@@ -89,7 +89,9 @@
     if (requestFrame) window.requestAnimationFrame = (callback) => requestFrame.call(window, (now) => {
       if (now !== lastFrame) {
         if (!state || gameTime === undefined) gameTime = now;
-        else if (state === 'playing' && lastFrame !== undefined) gameTime += Math.max(0, now - lastFrame);
+        // Advance clock in playing and ended states so that result-screen animations
+        // (e.g. a reveal sequence) can complete after the game finishes.
+        else if ((state === 'playing' || state === 'ended') && lastFrame !== undefined) gameTime += Math.max(0, now - lastFrame);
         lastFrame = now;
       }
       inFrame = true;
