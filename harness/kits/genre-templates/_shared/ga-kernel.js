@@ -120,8 +120,13 @@
 
     const wrapped = new WeakSet();
     let resetArgs;
+    let flowReset = false;
+    // The flow's own Reset returns to Ready. A reset from the game or an agent starts a fresh round
+    // in place, so a game's own Play or Retry control keeps working during and after a run.
     function restart() {
-      api.reset(...(resetArgs ?? [api.state().seed]));
+      flowReset = true;
+      try { api.reset(...(resetArgs ?? [api.state().seed])); }
+      finally { flowReset = false; }
     }
     function bind(game) {
       if (wrapped.has(game)) return;
@@ -146,7 +151,7 @@
         const result = reset.apply(this, args);
         if (game === api && !probing) {
           resetArgs = args;
-          setState('ready');
+          setState(flowReset || state === 'ready' || state === 'paused' ? 'ready' : 'playing');
         }
         return result;
       };
@@ -175,7 +180,7 @@
             Object.defineProperty(window, '__GA__', { value: game, writable: true, configurable: true, enumerable: true });
             return;
           }
-          controls = flowControls(setState, restart, () => api.status() === 'playing', readyPanel());
+          controls = flowControls(setState, restart, readyPanel());
           if (!document.querySelector('[data-ga-turn]')) root.dataset.gaTurn = 'turn';
         }
         resetArgs = undefined;
@@ -185,7 +190,7 @@
     });
   }
 
-  function flowControls(setState, restart, isPlaying, authoredReady) {
+  function flowControls(setState, restart, authoredReady) {
     const root = document.documentElement;
     const host = document.createElement('div');
     host.dataset.gaFlowControls = '';
@@ -303,9 +308,6 @@
           if (!control && event.key !== 'Tab') event.preventDefault();
           event.stopImmediatePropagation();
         }
-      } else if (state === 'ended' && event.type === 'click' && event.target.closest?.('[data-ga-ui="restart"]')) {
-        // A native replay begins a fresh round. The separate Reset control returns to Ready.
-        setTimeout(() => { if (isPlaying()) play(); }, 0);
       }
     }
     for (const type of ['keydown', 'pointerdown', 'click']) window.addEventListener(type, gate, true);

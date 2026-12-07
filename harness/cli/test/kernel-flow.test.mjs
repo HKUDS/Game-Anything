@@ -74,8 +74,9 @@ test('the shared run controls gate input, frame time and the published API', asy
     frame(10000);
     return seen;
   }), [['first', 40], ['last', 40]]);
+  // A reset from the game or an agent starts a fresh round in place; only the flow's Reset returns to Ready.
   await page.evaluate(() => __GA__.reset(23));
-  assert.equal(await state(), 'ready');
+  assert.equal(await state(), 'playing');
   await page.evaluate(() => __GA__.step('plant'));
   assert.equal(await state(), 'playing');
   await page.evaluate(() => __GA__.step('plant'));
@@ -85,6 +86,12 @@ test('the shared run controls gate input, frame time and the published API', asy
   await page.keyboard.press('r');
   assert.equal(await state(), 'ready');
   assert.deepEqual(await page.evaluate(() => [__GA__.state().seed, __GA__.state().turn]), [23, 0]);
+  await page.evaluate(() => __GA__.reset(23));
+  assert.equal(await state(), 'ready');
+  await page.evaluate(() => { __GA__.step('plant'); __GA__.step('plant'); });
+  assert.equal(await state(), 'ended');
+  await page.evaluate(() => __GA__.reset(23));
+  assert.equal(await state(), 'playing');
   await page.evaluate(() => {
     document.querySelectorAll('body > h1, body > p, #move').forEach((el) => el.remove());
     document.body.append(document.createElement('canvas'));

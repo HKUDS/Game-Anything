@@ -73,6 +73,9 @@ If the result screen also offers a separate Play Again button, it can begin a ne
   the run; the first action is taught in play, as `ga-ux-flow` already requires.
 - Keyboard: Enter or Space starts from `ready`; Escape toggles `playing`/`paused`; R resets
   while `paused` or `ended`. Every control also works by click or touch.
+- The framework's Reset (and R) always returns to `ready`. A `reset()` called by the game itself or
+  through the Game API keeps the run live: from `playing` or `ended` it starts a fresh round in
+  `playing`, so a game's own Play or Retry button works; from `ready` or `paused` it returns to `ready`.
 - **Nothing advances outside `playing`.** In `ready` and `paused`, simulated time, meters,
   idle costs, turn counters and fades stay exactly where they were. A game that charges for
   idling must not charge before the start control or while paused.
