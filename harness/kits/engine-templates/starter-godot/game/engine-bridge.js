@@ -25,7 +25,7 @@
   let stageHeight = stage.clientHeight;
   let speechHalf = 0;
   let revision = 0;
-  let changedAt = performance.now();
+  let changedAt = window.GAPlayTime();
 
   new ResizeObserver(() => {
     stageWidth = stage.clientWidth;
@@ -54,7 +54,7 @@
   }
 
   function changed() {
-    changedAt = performance.now();
+    changedAt = window.GAPlayTime();
     revision++;
     refresh();
   }
@@ -129,7 +129,7 @@
 
   window.GAEngine = Object.freeze({
     locale,
-    now: () => performance.now() / 1000,
+    now: () => window.GAPlayTime() / 1000,
     fail(reason) {
       if (error) return;
       error = true;
@@ -153,7 +153,7 @@
     paint(drawnRevision, px, py, wx, wy, ex, ey) {
       if (error || !translate || drawnRevision !== revision) return;
       const point = (x, y) => ({ x: x * stageWidth / 1000, y: y * stageHeight / 700 });
-      const elapsed = performance.now() - changedAt;
+      const elapsed = window.GAPlayTime() - changedAt;
       const { lastAction, lastResult } = kernel.S;
       const reacting = !!lastAction && elapsed < 370;
       const actor = (id, role, x, y, pose) => ({

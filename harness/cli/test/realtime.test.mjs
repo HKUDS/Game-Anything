@@ -12,7 +12,15 @@ const getBrowser = workerBrowser();
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
-const starter = fileURLToPath(new URL('../../kits/engine-templates/realtime/', import.meta.url));
+
+function generateStarter(t) {
+  const workspace = mkdtempSync(path.join(os.tmpdir(), 'ga-realtime-'));
+  t.after(() => rmSync(workspace, { recursive: true, force: true }));
+  const game = path.join(workspace, 'switchyard');
+  execFileSync(process.execPath,
+    [cli, 'init', game, '--id', 'switchyard', '--title', 'Switchyard', '--engine', 'realtime', '--style', 'none']);
+  return game;
+}
 
 function prepare(t, fixture) {
   const dir = mkdtempSync(path.join(os.tmpdir(), `${fixture}-`));
@@ -75,7 +83,7 @@ test('rt-tooeasy fails outcome because random agents win', (t) => {
 });
 
 test('real-time play accepts keyboard and touch, and hands off the clock to agents', async (t) => {
-  const dir = prepare(t, 'rt-good');
+  const dir = generateStarter(t);
   const server = await serve(dir);
   t.after(server.close);
   const browser = await getBrowser();
@@ -92,6 +100,9 @@ test('real-time play accepts keyboard and touch, and hands off the clock to agen
   await page.clock.pauseAt(start + 60000);
   await page.goto(url);
   await page.clock.runFor(450);
+  assert.deepEqual(await state(), { turn: 0, lane: 1 });
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(450);
   assert.deepEqual(await state(), { turn: 4, lane: 1 });
 
   await page.keyboard.press('ArrowLeft');
@@ -103,11 +114,18 @@ test('real-time play accepts keyboard and touch, and hands off the clock to agen
   await page.clock.runFor(100);
   assert.deepEqual(await state(), { turn: 6, lane: 1 });
 
-  await page.addScriptTag({ content: AGENT_SCRIPT });
+  await page.keyboard.press('Escape');
   await page.clock.runFor(1500);
   assert.deepEqual(await state(), { turn: 6, lane: 1 });
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(100);
+  assert.deepEqual(await state(), { turn: 7, lane: 1 });
+
+  await page.addScriptTag({ content: AGENT_SCRIPT });
+  await page.clock.runFor(1500);
+  assert.deepEqual(await state(), { turn: 7, lane: 1 });
   await page.evaluate(() => window.__GA__.step('right'));
-  assert.deepEqual(await state(), { turn: 7, lane: 2 });
+  assert.deepEqual(await state(), { turn: 8, lane: 2 });
 
   await page.goto(`${url}?fast=1`);
   await page.clock.runFor(1500);
@@ -117,7 +135,7 @@ test('real-time play accepts keyboard and touch, and hands off the clock to agen
 });
 
 test('the realtime starter stages rule cues during keyboard and touch play', async (t) => {
-  const server = await serve(starter);
+  const server = await serve(generateStarter(t));
   t.after(server.close);
   const browser = await getBrowser();
   const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
@@ -143,6 +161,7 @@ test('the realtime starter stages rule cues during keyboard and touch play', asy
   await page.clock.pauseAt(start + 60000);
   await page.goto(`${server.base}/game/index.html`);
   await page.evaluate(() => window.GAI18n);
+  await page.keyboard.press('Enter');
 
   const state = () => page.evaluate(() => window.__GA__.state());
   const pixel = (x, y) => page.locator('#yard').evaluate((canvas, point) => {
@@ -169,6 +188,7 @@ test('the realtime starter stages rule cues during keyboard and touch play', asy
   assert.deepEqual(await pixel(540, 230), [161, 107, 17, 255]);
 
   await page.evaluate(() => window.__GA__.reset(1));
+  await page.keyboard.press('Enter');
   await page.clock.runFor(50);
   const left = await page.locator('[data-ga-action="left"]').boundingBox();
   await page.touchscreen.tap(left.x + left.width / 2, left.y + left.height / 2);
@@ -185,6 +205,7 @@ test('the realtime starter stages rule cues during keyboard and touch play', asy
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => window.__GA__.reset(1));
+  await page.keyboard.press('Enter');
   await page.clock.runFor(50);
   await page.keyboard.press('ArrowLeft');
   await page.clock.runFor(1800);

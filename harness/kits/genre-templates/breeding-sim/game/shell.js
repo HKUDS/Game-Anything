@@ -18,12 +18,9 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fast = query.has('fast');
 const dictionary = {};
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
-let paused = false;
 let sound = false;
 let dirty = true;
 let frameTime = 0;
-let pauseStartedAt = 0;
-let pausedFor = 0;
 let effect = null;
 let layout;
 let geometry;
@@ -43,7 +40,7 @@ function text(el, value) {
 }
 
 function act(id) {
-  if (paused || G.status() !== 'playing') return;
+  if (G.status() !== 'playing') return;
   const focus = document.activeElement;
   keyboardAction = focus?.matches(':focus-visible') && focus.dataset.gaAction === id ? id : null;
   if (!G.step(id)) return;
@@ -103,10 +100,9 @@ function update() {
     ui, S, observed, t, locale: dictionary[lang], art: presentation.art, palette, config, status,
     legal: new Set(G.legalActions().map(({ id }) => id)), act,
   });
-  ui.objects.inert = paused || status !== 'playing';
-  ui.scenery.inert = paused || status !== 'playing';
+  ui.objects.inert = status !== 'playing';
+  ui.scenery.inert = status !== 'playing';
   ui.end.hidden = status === 'playing';
-  ui.menu.hidden = !paused;
   ui.stage.dataset.status = status;
   if (status !== 'playing') {
     text($('#end h2'), t(won ? 'win' : 'loss'));
@@ -143,7 +139,7 @@ function draw(now) {
     update();
   }
   const { w, h, dpr } = layout;
-  const time = Math.max(0, (paused ? pauseStartedAt : now) - pausedFor);
+  const time = now;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   scene.paint(ctx, { geometry, palette, w, h, dpr, art: presentation.art,
     time: reducedMotion.matches ? 0 : time / 1000,
@@ -153,8 +149,6 @@ function draw(now) {
 kernel.on((event, action) => {
   dirty = true;
   if (event === 'reset' || event === 'restore') {
-    paused = false;
-    pausedFor = 0;
     effect = null;
     if (event === 'reset') {
       guideFinished = false;
@@ -166,7 +160,7 @@ kernel.on((event, action) => {
     }
   } else {
     guidePending = action.id;
-    effect = { at: performance.now() - pausedFor, events: kernel.S.events };
+    effect = { at: window.GAPlayTime(), events: kernel.S.events };
   }
 });
 
@@ -183,27 +177,12 @@ ui.sound.onclick = () => {
   if (sound) playCue('good', 'triangle');
   dirty = true;
 };
-function pause(next) {
-  if (G.status() !== 'playing' || next === paused) return;
-  const now = performance.now();
-  if (next) pauseStartedAt = now;
-  else pausedFor += now - pauseStartedAt;
-  paused = next;
-  dirty = true;
-  draw(frameTime);
-  (paused ? ui.resume : ui.pause).focus();
-}
 function restart() {
   G.reset(seed);
   draw(frameTime);
   ui.objects.querySelector('[data-ga-action="pick-0"]')?.focus();
 }
-ui.pause.onclick = () => pause(true);
-ui.resume.onclick = () => pause(false);
-ui.restart.onclick = ui.reset.onclick = restart;
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') pause(!paused);
-});
+ui.restart.onclick = restart;
 document.fonts.ready.then(() => { dirty = true; });
 
 function frame(now) {
@@ -220,7 +199,7 @@ try {
   }));
   G.reset(seed);
   guidance = createTutorial({ script: presentation.tutorial, strings: tutorialStrings(), targetFor: tutorialTarget, onReplay: restart });
-  draw(performance.now());
+  draw(window.GAPlayTime());
   performance.mark('ga:first-playable-frame');
   window.__GA_READY__ = true;
   requestAnimationFrame(frame);

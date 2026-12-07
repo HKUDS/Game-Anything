@@ -76,6 +76,7 @@ or per-turn charges to disclose. `ux.loss: "event"` checks the visible `data-ga-
 on reproduced losses, while `ux.loss: "none"` requires that sampled episodes do not
 lose. The default loss model checks threshold and deadline warnings and named causes.
 The DOM `ux` and text-hide probes are inapplicable for declared canvas-only exports.
+The canvas-only render check permits the framework's start, pause, resume and reset controls.
 
 If a deadline is displayed in a separate clock, link its visible element from the
 meter with `aria-describedby`. A turn-based game can use

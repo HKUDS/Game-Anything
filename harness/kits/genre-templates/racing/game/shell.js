@@ -16,13 +16,10 @@ const seed = (Number(query.get('seed')) >>> 0) || 1;
 const dictionary = {};
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
-let paused = false;
 let sound = false;
 let dirty = true;
 let lastTime = 0;
 let sceneStartedAt = 0;
-let pauseStartedAt = 0;
-let pausedFor = 0;
 let actionTime = -10000;
 let effect = null;
 let layout;
@@ -55,7 +52,7 @@ function item(parent, tag, value, attrs, where) {
 }
 
 function act(id) {
-  if (paused || G.status() !== 'playing') return;
+  if (G.status() !== 'playing') return;
   const focus = document.activeElement;
   lastFocus = focus?.matches(':focus-visible') && focus.dataset.gaAction === id;
   if (!G.step(id)) return;
@@ -123,10 +120,9 @@ function draw(now) {
     const tutorial = S.turn < 2 && guideStep < 2;
     scene.view({ S, config, layout, status, t, locale, tutorial, button, label, stat,
       legal: new Set(G.legalActions().map(({ id }) => id)) });
-    ui.objects.inert = paused || status !== 'playing';
+    ui.objects.inert = status !== 'playing';
     ui.end.hidden = status === 'playing';
-    ui.menu.hidden = !paused;
-    ui.stage.dataset.status = status;
+      ui.stage.dataset.status = status;
     const notice = S.notice ? t(S.notice, {
       time: ((S.notice === 'slid' ? S.lastPenalty : S.lastCost) / 1000).toFixed(2),
     }) : '';
@@ -162,7 +158,7 @@ function draw(now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   scene.paint(ctx, {
     S: kernel.S, config, p: palette, layout, locale: dictionary[lang],
-    time: reducedMotion.matches ? 0 : Math.max(0, (paused ? pauseStartedAt : now) - sceneStartedAt - pausedFor) / 1000,
+    time: reducedMotion.matches ? 0 : Math.max(0, now - sceneStartedAt) / 1000,
     motion: !reducedMotion.matches, status: G.status(), effect,
     age: reducedMotion.matches ? 1200 : Math.max(0, now - actionTime),
   });
@@ -176,8 +172,7 @@ kernel.on((event, action) => {
       guideStep = 0;
       guidePending = 'reset';
     }
-    sceneStartedAt = performance.now();
-    pausedFor = 0;
+    sceneStartedAt = window.GAPlayTime();
     effect = null;
     actionTime = -10000;
   } else {
@@ -189,7 +184,7 @@ kernel.on((event, action) => {
       guidePending = 'skip';
     }
     effect = { id: action.id, good: S.ok };
-    actionTime = performance.now();
+    actionTime = window.GAPlayTime();
   }
 });
 
@@ -206,27 +201,13 @@ ui.sound.onclick = () => {
   if (sound) playCue('good', palette.wave);
   dirty = true;
 };
-function pause(next) {
-  if (G.status() !== 'playing') return;
-  const now = performance.now();
-  if (next) pauseStartedAt = now;
-  else pausedFor += now - pauseStartedAt;
-  paused = next;
-  dirty = true;
-  draw(lastTime);
-  (paused ? ui.resume : ui.pause).focus();
-}
 function restart() {
-  paused = false;
   G.reset(seed);
   draw(lastTime);
   ui.objects.querySelector('[data-primary]')?.focus();
 }
-ui.pause.onclick = () => pause(true);
-ui.resume.onclick = () => pause(false);
-ui.restart.onclick = ui.reset.onclick = restart;
+ui.restart.onclick = restart;
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') pause(!paused);
   const move = presentation.keys[event.key];
   if (!event.repeat && move && G.legalActions().some(({ id }) => id === move)) {
     event.preventDefault();

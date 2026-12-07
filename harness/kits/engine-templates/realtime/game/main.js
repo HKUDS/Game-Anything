@@ -41,7 +41,8 @@
 
   // ga also injects its driver on some pages without ?fast=1.
   const autoEnabled = () => !fast && !window.__GA_AGENTS__;
-  const running = () => autoEnabled() && !document.hidden && K.api.status() === 'playing';
+  const runState = () => document.documentElement.dataset.gaState;
+  const running = () => runState() === 'playing' && autoEnabled() && !document.hidden && K.api.status() === 'playing';
 
   function clearAcknowledgement() {
     clearTimeout(acknowledgementTimer);
@@ -93,13 +94,16 @@
     if (event.repeat || K.api.status() !== 'playing') return;
     acknowledge(buttons.find((button) => button.dataset.gaAction === action));
     unlockAudio();
-    if (running()) clock.press(event.timeStamp, event.code, action);
+    if (running()) clock.press(window.GAPlayTime(event.timeStamp), event.code, action);
     else if (!autoEnabled()) K.api.step(action);
   });
   window.addEventListener('keyup', (event) => {
-    if (keys.has(event.code) && running()) clock.release(event.timeStamp, event.code);
+    if (keys.has(event.code) && running()) clock.release(window.GAPlayTime(event.timeStamp), event.code);
   });
   window.addEventListener('blur', clock.clearInput);
+  window.addEventListener('ga:run-state', () => {
+    if (runState() === 'paused') clock.clearInput();
+  });
   document.addEventListener('visibilitychange', () => clock.reset());
 
   for (const button of buttons) {
@@ -110,18 +114,18 @@
       if (running()) {
         unlockAudio();
         button.setPointerCapture(event.pointerId);
-        clock.press(event.timeStamp, event.pointerId, action);
+        clock.press(window.GAPlayTime(event.timeStamp), event.pointerId, action);
       }
     });
     button.addEventListener('lostpointercapture', (event) => {
-      if (running()) clock.release(event.timeStamp, event.pointerId);
+      if (running()) clock.release(window.GAPlayTime(event.timeStamp), event.pointerId);
     });
     button.addEventListener('click', (event) => {
       // Pointer presses feed the fixed-step loop. Keyboard activation also emits a click.
       if (event.detail === 0) acknowledge(button);
       unlockAudio();
       if (!autoEnabled()) K.api.step(action);
-      else if (event.detail === 0 && running()) clock.press(event.timeStamp, null, action);
+      else if (event.detail === 0 && running()) clock.press(window.GAPlayTime(event.timeStamp), null, action);
     });
   }
   document.querySelector('#restart').addEventListener('click', () => K.api.reset(seed));
@@ -140,7 +144,7 @@
       for (const [wave, warning] of warnings) {
         if (warning.crossing < K.S.turn) warnings.delete(wave);
       }
-      const now = boundaryTime ?? performance.now();
+      const now = boundaryTime ?? window.GAPlayTime();
       for (const cue of K.S.events) {
         if (cue.kind === 'telegraph') {
           warnings.set(cue.wave, cue);
@@ -371,13 +375,13 @@
 
   function frame(now) {
     const alpha = running() ? clock.advance(now) : 1;
-    if (!running()) clock.reset();
+    if (!running() && runState() !== 'paused') clock.reset();
     draw(now, reducedMotion.matches ? 1 : alpha);
     requestAnimationFrame(frame);
   }
 
   K.api.reset(seed);
-  draw(performance.now(), 1);
+  draw(window.GAPlayTime(), 1);
   window.__GA__ = K.api;
   requestAnimationFrame(frame);
 })();

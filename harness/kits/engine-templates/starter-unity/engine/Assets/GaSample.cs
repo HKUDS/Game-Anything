@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class GaSample : MonoBehaviour
 {
     #if UNITY_WEBGL && !UNITY_EDITOR
+    [DllImport("__Internal")] private static extern double GA_Now();
     [DllImport("__Internal")] private static extern string GA_Frame(int revision);
     [DllImport("__Internal")] private static extern void GA_Paint(int revision, float px, float py, float wx, float wy, float ex, float ey);
     #endif
@@ -98,15 +99,18 @@ public sealed class GaSample : MonoBehaviour
     {
         if (sorter == null) return;
         #if UNITY_WEBGL && !UNITY_EDITOR
+        var now = (float)GA_Now();
         var json = GA_Frame(frame.revision);
         if (!string.IsNullOrEmpty(json))
         {
             frame = JsonUtility.FromJson<Frame>(json);
-            changedAt = Time.unscaledTime;
+            changedAt = now;
         }
+        #else
+        var now = Time.unscaledTime;
         #endif
-        var age = Time.unscaledTime - changedAt;
-        var clock = frame.reduced || frame.fast ? 0 : Time.unscaledTime;
+        var age = now - changedAt;
+        var clock = frame.reduced || frame.fast ? 0 : now;
         var staticCue = frame.reduced || frame.fast;
         var hasAction = frame.lastAction.Length > 0;
         var moving = hasAction && !staticCue && age < .73f;

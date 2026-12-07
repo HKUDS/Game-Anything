@@ -65,11 +65,11 @@ h1, h2, p { margin: 0; }
   pointer-events: none;
 }
 #news[data-ga-confirmed] { top: 32%; bottom: auto; }
-#end, #menu { position: absolute; z-index: 12; left: 50%; top: 43%; translate: -50% -50%; width: min(460px, calc(100% - 34px)); text-align: center; }
-#end::before, #menu::before { content: ""; position: absolute; inset: 0; box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ga-night) 43%, transparent); pointer-events: none; }
-#end :is(p,h2), #menu h2 { margin-bottom: var(--ga-space-sm); }
-#end h2, #menu h2 { font-size: var(--ga-type-title); line-height: 1; }
-#end button, #menu button { width: auto; text-align: center; }
+#end, #menu, #ready { position: absolute; z-index: 12; left: 50%; top: 43%; translate: -50% -50%; width: min(460px, calc(100% - 34px)); text-align: center; }
+:is(#end, #menu, #ready)::before { content: ""; position: absolute; inset: 0; box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ga-night) 43%, transparent); pointer-events: none; }
+:is(#end, #menu, #ready) :is(p, h2) { margin-bottom: var(--ga-space-sm); }
+:is(#end, #menu, #ready) h2 { font-size: var(--ga-type-title); line-height: 1; }
+:is(#end, #menu, #ready) button { width: auto; text-align: center; }
 #tally:empty { display: none; }
 .seal {
   margin: 0 auto var(--ga-space-sm);

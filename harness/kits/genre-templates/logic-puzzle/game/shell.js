@@ -4,6 +4,7 @@ import { playCue } from './sound.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
+const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
 const ui = Object.fromEntries(['stage', 'objects', 'settings', 'stats', 'news', 'end', 'menu', 'pause', 'resume',
   'reset', 'restart', 'locale', 'sound', 'hint', 'workbar', 'operation', 'hint-note', 'new-layout', 'board-description']
@@ -58,7 +59,7 @@ const t = (key, values = {}) => (copy[lang]?.[key] ?? key).replace(/\{(\w+)\}/g,
 const fill = (el, value) => { el.textContent = value; };
 
 function draw() {
-  const now = paused ? pauseTime : performance.now();
+  const now = paused ? pauseTime : playTime();
   const age = reduced.matches || !effect ? 2000 : now - effect.at;
   const time = reduced.matches ? 0 : Math.max(0, (now - start) / 1000);
   ctx.setTransform(layout.dpr, 0, 0, layout.dpr, 0, 0);
@@ -227,10 +228,10 @@ kernel.on((event, action) => {
   hint = 0;
   if (event === 'step') {
     poseRevision++;
-    effect = { at: performance.now(), ok: kernel.S.ok, id: action.id, slot: kernel.S.pieces.length };
+    effect = { at: playTime(), ok: kernel.S.ok, id: action.id, slot: kernel.S.pieces.length };
   } else {
     effect = null;
-    start = performance.now();
+    start = playTime();
     if (event === 'reset') {
       paused = false;
       guideStep = 0;
@@ -247,7 +248,7 @@ kernel.on((event, action) => {
 
 function pause(next) {
   if (G.status() !== 'playing') return;
-  const now = performance.now();
+  const now = playTime();
   if (next) pauseTime = now;
   else {
     const duration = now - pauseTime;

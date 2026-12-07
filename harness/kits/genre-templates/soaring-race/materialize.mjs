@@ -235,8 +235,8 @@ export function soaringFiles(name, options = {}) {
     .replace('      <div id="stats" data-ga-hud="critical"></div>',
       '      <div id="track" data-ga-hud="critical"></div>\n      <div id="stats" data-ga-hud="critical"></div>')
     .replace('    <div id="news"', '    <div id="cab" data-ga-hud></div>\n    <div id="news"')
-    .replace('      <button type="button" class="ga-button" id="reset"></button>',
-      '      <div id="course-picker"></div>\n      <button type="button" class="ga-button" id="reset"></button>');
+    .replace('      <h2></h2>\n      <button type="button" class="ga-button" data-ga-ui="resume"',
+      '      <h2></h2>\n      <div id="course-picker"></div>\n      <button type="button" class="ga-button" data-ga-ui="resume"');
   const domain = read('rules/domain.js');
   const themeView = { ...theme.art, render: options.style && pack ? (pack.id === 'toon-3d' ? 'cel' : 'faceted') : theme.art.render };
   const levels = { version: 1, sessionMinutes: 3, beats: phases.map((id, i) => ({

@@ -1,5 +1,7 @@
 {
   "en": {
+    "start": "Start",
+    "rules": "Build roads before homes so supplies can reach them. Save cash for upkeep.",
     "pause": "Pause",
     "resume": "Resume",
     "restart": "Try again",
@@ -63,6 +65,8 @@
     "grantHint": "Send supplies and collect {grant} cash."
   },
   "zh-CN": {
+    "start": "开始",
+    "rules": "先修路再建房，让物资送到住户手中。留足现金支付维护费用。",
     "pause": "暂停",
     "resume": "继续",
     "restart": "再试一次",

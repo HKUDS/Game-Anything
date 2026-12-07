@@ -112,11 +112,11 @@ body { color: var(--ga-ink); }
   font: var(--ga-weight) var(--desk-body)/1.3 var(--card-font); padding: var(--ga-space-sm); gap: var(--ga-space-xs);
 }
 .feedback small { font-size: var(--desk-meta); font-weight: var(--ga-weight); }
-#end, #menu {
+#end, #menu, #ready {
   position: fixed; padding: var(--ga-space-lg); z-index: 12; font-family: var(--card-font);
 }
-#end h2, #menu h2 { font-family: var(--ga-font); }
-#end button, #menu button { margin: 4px; }
+:is(#end, #menu, #ready) h2 { font-family: var(--ga-font); }
+:is(#end, #menu, #ready) button { margin: 4px; }
 #menu label { display: block; margin-top: 12px; text-align: start; font-size: var(--desk-body); }
 #menu select { min-height: 44px; width: 100%; margin-bottom: 5px; font: inherit; color: var(--ga-ink); background: var(--paper-bright); }
 .ga-tutorial__controls { display: none; }

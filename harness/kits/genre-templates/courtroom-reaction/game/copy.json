@@ -1,5 +1,8 @@
 {
   "en": {
+    "start": "Start",
+    "rules": "Check each claim against the signed record. Challenge only mismatches.",
+    "reset": "Back to start",
     "hear": "Hear the whole call",
     "pass": "Let it through",
     "wait": "Wait",
@@ -63,6 +66,9 @@
     "languageHint": "Switch to Chinese"
   },
   "zh-CN": {
+    "start": "开始",
+    "rules": "将每条陈述与签字记录核对。只有不符时才提出质疑。",
+    "reset": "返回开始",
     "hear": "听取完整交接",
     "pass": "准予放行",
     "wait": "等待",

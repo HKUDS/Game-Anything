@@ -34,7 +34,6 @@ const tutorialScript = { version: 1, goal: 'goal', steps: [
 const languages = ['en', 'zh-CN'];
 const table = {};
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
-let paused = false;
 let audio = false;
 let started = false;
 let dirty = true;
@@ -99,22 +98,13 @@ const measures = ['speed', 'lift', 'margin', 'height'].map((key) => {
 });
 
 function input(id) {
-  if (paused || G.status() !== 'playing') return false;
-  const now = performance.now();
+  if (G.status() !== 'playing') return false;
+  const now = window.GAPlayTime();
   if (!G.step(id)) return false;
   started = true;
   nextTick = now + R.TICK_MS;
   if (audio && id !== 'wait') playCue('good', id === 'steeper' ? 'sine' : 'triangle');
   return true;
-}
-
-function pause(value) {
-  if (G.status() !== 'playing' || paused === value) return;
-  paused = value;
-  if (!paused && started) nextTick = performance.now() + R.TICK_MS;
-  dirty = renderOne = true;
-  show();
-  (paused ? ui.resume : ui.pause).focus({ preventScroll: true });
 }
 
 function restart(focus = false) {
@@ -123,15 +113,13 @@ function restart(focus = false) {
   if (focus) buttons.get('faster').button.focus({ preventScroll: true });
 }
 
-ui.pause.onclick = () => pause(true);
-ui.resume.onclick = () => pause(false);
 ui.restart.onclick = () => restart(true);
-ui.reset.onclick = () => {
+// Commit the chosen course before the framework reset initializes the next run.
+ui.reset.addEventListener('click', () => {
   tier = Number(picker.value);
   query.set('day', tier);
   history.replaceState(null, '', '?' + query);
-  restart(true);
-};
+}, { capture: true });
 ui.locale.onclick = () => {
   lang = lang === 'en' ? 'zh-CN' : 'en';
   query.set('lang', lang);
@@ -147,15 +135,10 @@ ui.sound.onclick = () => {
   show();
 };
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    pause(!paused);
-    return;
-  }
   if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
   if (event.target.closest?.('select, input') || (event.key === ' ' && event.target.closest?.('button'))) return;
   const control = controls.find(({ key }) => key === event.key);
-  if (control && !paused && G.status() === 'playing') {
+  if (control && document.documentElement.dataset.gaState === 'playing' && G.status() === 'playing') {
     event.preventDefault();
     input(control.id);
   }
@@ -171,7 +154,7 @@ kernel.on((event, action) => {
   if (event === 'step') {
     prev = sample;
     sample = flight(S);
-    const now = performance.now();
+    const now = window.GAPlayTime();
     stepTime = now;
     lastAction = action.id;
     if (lastAction === 'faster' || lastAction === 'steeper') tutorialCue = lastAction;
@@ -184,7 +167,7 @@ kernel.on((event, action) => {
     lastAction = null;
     stepTime = -Infinity;
     nextTick = Infinity;
-    started = paused = false;
+    started = false;
     sceneTime = 0;
     tutorialCue = null;
     newRun = event === 'reset' || S.turn === 0;
@@ -209,6 +192,7 @@ function show() {
   const L = local();
   const status = G.status();
   const end = status !== 'playing';
+  const paused = document.documentElement.dataset.gaState === 'paused';
   ui.stage.dataset.status = status;
   document.documentElement.lang = lang;
   document.title = L.title;
@@ -225,7 +209,6 @@ function show() {
   pickerLabel.textContent = L.preset;
   for (const [i, opt] of options.entries()) opt.textContent = L.tierNames[i];
   if (!paused) picker.value = String(S.day);
-  ui.menu.hidden = !paused;
   ui.end.hidden = !end;
   ui.mast.inert = paused || end;
   ui.objects.inert = paused || end;
@@ -301,10 +284,13 @@ function show() {
   document.body.classList.toggle('past-tutorial', S.turn > helpAt + 24);
 }
 
+window.addEventListener('ga:run-state', () => { dirty = renderOne = true; });
+
 function frame(now) {
   const dt = lastFrame ? Math.min(80, now - lastFrame) : 0;
   lastFrame = now;
-  if (!paused && !document.hidden) {
+  const playing = document.documentElement.dataset.gaState === 'playing';
+  if (playing && !document.hidden) {
     sceneTime += dt;
     if (!fast && started && now >= nextTick && G.status() === 'playing') {
       G.step('wait');
@@ -312,7 +298,7 @@ function frame(now) {
     }
   }
   show();
-  if (renderOne || !paused && !reduced.matches && !document.hidden) {
+  if (renderOne || playing && !reduced.matches && !document.hidden) {
     scene.draw({ S: kernel.S, prev, age: now - stepTime, motion: !reduced.matches, elapsed: sceneTime, action: lastAction });
     renderOne = false;
   }

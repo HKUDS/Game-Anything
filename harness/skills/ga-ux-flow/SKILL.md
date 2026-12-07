@@ -80,6 +80,10 @@ compound failure.
 
 ## Non-negotiables (each is measured somewhere in `references/automated-checks.md`)
 
+- The run starts on a ready screen that states the goal and the 2–3 rules that decide it; play
+  begins only on `data-ga-ui="start"`.
+- No clock, meter, idle cost or turn counter advances in `ready` or `paused`. Pause, resume and
+  reset are always reachable, and Enter/Space, Escape and R work as their controls do.
 - A meaningful non-idle action is visible, enabled and unobstructed at t0, on every viewport.
 - At most 4 actions visible at the start; at most 7 in view at any decision point.
 - First purposeful action within 30 s for a blind first-time player.

@@ -5,6 +5,7 @@ import { createTutorial } from './tutorial.mjs';
 import { playCue } from './sound.js';
 import { createBenchPainter, createHallPainter, paintCertificate, paintGlyph } from './scene.js';
 
+const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
 const byId = (id) => document.getElementById(id);
 const text = (id, value) => { byId(id).textContent = value; };
@@ -228,7 +229,7 @@ kernel.on((event, action) => {
   const { last } = kernel.S;
   if (last.seat === 0) {
     step = action.id;
-    effect = { t: performance.now(), kind: last.kind, id: last.id, action: action.id, revision: kernel.S.turn };
+    effect = { t: playTime(), kind: last.kind, id: last.id, action: action.id, revision: kernel.S.turn };
   }
 });
 

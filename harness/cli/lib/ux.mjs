@@ -147,6 +147,13 @@ async function openingPage(ctx, lang, run) {
 }
 
 async function openingTimeline(page, firstAction, click, images) {
+  // A game that opens on a ready screen is sampled from its first playable screen; the ready
+  // screen itself is checked by the controls suite (ux-contract.md, "Start, pause and reset").
+  const startControl = page.locator('[data-ga-ui="start"]').filter({ visible: true });
+  if (await startControl.count()) {
+    await startControl.first().click({ timeout: BROWSER_READY_MS });
+    await page.clock.runFor(100);
+  }
   const read = async (ms) => ({ ms, ...await page.evaluate(playerCopy) });
   const start = await read(0);
   const samples = [start];
@@ -641,6 +648,7 @@ function installProbes() {
 
   async function replayLoss({ seed, trace, presentationMs }) {
     G.reset(seed);
+    document.querySelector('[data-ga-ui="start"]')?.click();
     await frames();
     const baseline = new Map();
     let thresholdDeclarations = 0, levelDeclarations = 0;

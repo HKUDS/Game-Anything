@@ -171,6 +171,20 @@ export function inspectCanvasSurface() {
     const style = getComputedStyle(canvas);
     return rect.width > 0 && rect.height > 0 && style.visibility === 'visible' && style.display !== 'none' && +style.opacity > 0;
   });
-  const renderedText = document.body.innerText.trim();
+  // The framework's own run controls sit outside the game presentation.
+  const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let renderedText = false;
+  while (nodes.nextNode()) {
+    const node = nodes.currentNode;
+    const parent = node.parentElement;
+    if (!node.textContent.trim() || parent.closest('[data-ga-flow-controls]') ||
+        getComputedStyle(parent).visibility !== 'visible') continue;
+    range.selectNodeContents(node);
+    if (range.getClientRects().length) {
+      renderedText = true;
+      break;
+    }
+  }
   return shown && !renderedText ? null : 'Canvas presentation requires a visible canvas and no rendered DOM text';
 }

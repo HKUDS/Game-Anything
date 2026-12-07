@@ -17,14 +17,13 @@ const news = $('#news');
 const scene = mountScene($('canvas'), presentation);
 const locales = {};
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
-let paused = false;
 let muted = true;
 let tutorial;
 let pendingTutorial;
 let layout;
 let dirty = true;
 let elapsed = 0;
-let time = Date.now() / 1000;
+let time = 0;
 let sinceContact = Infinity;
 let lastFrame;
 let lastRound;
@@ -36,7 +35,7 @@ const text = (el, value) => { if (el.textContent !== value) el.textContent = val
 const t = (key, values = {}) => locales[lang][key].replace(/\{(\w+)\}/g, (_, field) => values[field] ?? '');
 const wave = { lantern: 'triangle', camera: 'sine', relay: 'square' }[presentation.device];
 const offset = (S) => S.tick - S.cue.lead;
-const canMove = () => G.status() === 'playing' && !paused;
+const canMove = () => document.documentElement.dataset.gaState === 'playing' && G.status() === 'playing';
 const tutorialStrings = () => ({ ...locales[lang], goal: t('goal', game.S) });
 
 window.__GA__ = G;
@@ -130,9 +129,8 @@ function draw() {
     dirty = false;
     stage.dataset.status = status;
     $('#end').hidden = playing;
-    $('#menu').hidden = !paused;
     $('#pause').disabled = !playing;
-    objects.inert = paused || !playing;
+    objects.inert = !playing;
     formatHud(S, status);
     makeControls();
     if (!playing) scene.paintReceipt(receiptCanvas, S);
@@ -155,7 +153,7 @@ function draw() {
   }
   scene.paint({ S, config, status, age: sinceContact, recovering: sinceContact < recoveryMs,
     receipt: currentCue, time, reduced: reduced.matches,
-    fraction: !fast && !paused && !reduced.matches && S.round >= 2 ? elapsed / config.tickMs : 0,
+    fraction: !fast && !reduced.matches && S.round >= 2 ? elapsed / config.tickMs : 0,
   });
 }
 
@@ -183,16 +181,7 @@ game.on((event, move) => {
   if (!muted) playCue(G.status() === 'won' ? 'won' : S.ok ? 'good' : 'miss', wave);
 });
 
-function pause(value) {
-  if (G.status() !== 'playing' || value === paused) return;
-  paused = value;
-  dirty = true;
-  draw();
-  $(paused ? '#resume' : '#pause').focus({ preventScroll: true });
-}
-
 function restart() {
-  paused = false;
   G.reset(seed);
   refocus = true;
   draw();
@@ -201,10 +190,10 @@ function restart() {
 function frame(now) {
   const dt = lastFrame === undefined ? 0 : Math.min(100, now - lastFrame);
   lastFrame = now;
-  if (!paused && !document.hidden) {
-    time = (Date.now() % 256000) / 1000;
+  if (!document.hidden) {
+    time = (now % 256000) / 1000;
     sinceContact += dt;
-    if (!fast && G.status() === 'playing' && game.S.round >= 2 && sinceContact >= recoveryMs) {
+    if (!fast && canMove() && game.S.round >= 2 && sinceContact >= recoveryMs) {
       elapsed += Math.min(dt, sinceContact - recoveryMs);
       while (elapsed >= config.tickMs && G.status() === 'playing') {
         const round = game.S.round;
@@ -259,11 +248,8 @@ $('#sound').onclick = () => {
   dirty = true;
   draw();
 };
-$('#pause').onclick = () => pause(true);
-$('#resume').onclick = () => pause(false);
-$('#restart').onclick = $('#reset').onclick = restart;
+$('#restart').onclick = restart;
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') pause(!paused);
   if (event.code !== 'Space' || !canMove() || event.altKey || event.ctrlKey || event.metaKey ||
       event.target.closest('button:not(.contact)')) return;
   event.preventDefault();

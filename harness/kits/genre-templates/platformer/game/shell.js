@@ -3,6 +3,7 @@ import { playCue } from './sound.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
+const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
 const actions = { run: '››', jump: '↗', wait: '◇' };
 const ui = Object.fromEntries(['stage', 'objects', 'scenery', 'stats', 'news', 'end', 'menu', 'pause',
@@ -226,7 +227,7 @@ function clearInputs() {
 }
 
 kernel.on((event, action) => {
-  const S = kernel.S, now = performance.now();
+  const S = kernel.S, now = playTime();
   shown = null;
   if (event !== 'step') {
     lastState = { x: S.x, y: S.y, round: S.round, ground: S.ground };
@@ -270,7 +271,7 @@ for (const [id, symbol] of Object.entries(actions)) {
   create('span', el, 'verb');
   el.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || paused || G.status() !== 'playing') return;
-    const now = performance.now();
+    const now = playTime();
     if (id === 'run' && !fast && pointer === null) {
       pointer = event.pointerId;
       holdStarted = now + frameMs;
@@ -280,7 +281,7 @@ for (const [id, symbol] of Object.entries(actions)) {
   });
   el.addEventListener('click', (event) => {
     // Keyboard activation and assistive technology send a click without a pointer press.
-    if (!event.detail) stepLive(id, performance.now(), true);
+    if (!event.detail) stepLive(id, playTime(), true);
   });
   controls[id] = el;
 }
@@ -298,7 +299,7 @@ document.addEventListener('visibilitychange', clearInputs);
 
 function pause(next) {
   if ((G.status() !== 'playing' && !flight) || paused === next) return;
-  const now = performance.now();
+  const now = playTime();
   paused = next;
   if (next) {
     pauseAt = now;
@@ -319,7 +320,7 @@ function pause(next) {
 function restart() {
   paused = false;
   G.reset(seed);
-  draw(performance.now());
+  draw(playTime());
   controls.run.focus({ preventScroll: true });
 }
 ui.pause.onclick = () => pause(true);
@@ -336,7 +337,7 @@ ui.locale.onclick = () => {
   history.replaceState(null, '', '?' + query);
   guidance.setStrings(dictionary[lang]);
   shown = null;
-  draw(performance.now());
+  draw(playTime());
 };
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') { pause(!paused); return; }
@@ -346,7 +347,7 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   if (event.repeat) return;
   if (id === 'run') heldKey = event.code;
-  stepLive(id, performance.now(), true);
+  stepLive(id, playTime(), true);
 });
 document.addEventListener('keyup', (event) => {
   if (event.code === heldKey) heldKey = null;
@@ -387,7 +388,7 @@ try {
   G.reset(seed);
   size();
   guidance = createTutorial({ script: presentation.tutorial, strings: dictionary[lang], onReplay: restart });
-  draw(performance.now());
+  draw(playTime());
   window.__GA_READY__ = true;
   requestAnimationFrame(frame);
 } catch (error) {

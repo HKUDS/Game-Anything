@@ -1,5 +1,7 @@
 {
   "en": {
+    "start": "Start",
+    "rules": "Move to a square that lines up with the target. Read the guard before you strike.",
     "pause": "Pause",
     "paused": "On break",
     "resume": "Resume",
@@ -63,6 +65,8 @@
     "crossStrike": "Cross"
   },
   "zh-CN": {
+    "start": "开始",
+    "rules": "先移动到能对准目标的格子。看清守卫的动作后再出击。",
     "pause": "暂停",
     "paused": "休息中",
     "resume": "继续",

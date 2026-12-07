@@ -1,7 +1,7 @@
 // Opt-in diagnostics for "opens and plays". Uses the same server and browser as validate.
 import { promisify } from 'node:util';
 import { brotliCompress, constants, gzip } from 'node:zlib';
-import { BROWSER_READY_MS, gameReady, openPackageFile } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, openPackageFile, pressStart } from './runtime.mjs';
 import { gamePlatforms, platformSkipped, platformViewport } from './presentation.mjs';
 import { realpath } from 'node:fs/promises';
 import { readTemplate } from '../../kits/genre-templates/registry.mjs';
@@ -305,6 +305,7 @@ async function captureProfile(ctx, profile, budget, { actions, requireMark, seed
     for (const key of ['gzipBytes', 'brotliBytes', 'jsBytes', 'assetBytes']) {
       if (!missing.length || totals[key] > budget.limits[key]) observed[key] = totals[key];
     }
+    await pressStart(page);
     const rendererSamples = [];
     let rendererTicks = 0;
     for (const phase of ['idle', 'play']) {

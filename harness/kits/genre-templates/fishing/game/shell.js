@@ -3,6 +3,7 @@ import { playCue } from './sound.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
+const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
 const ui = Object.fromEntries(['stage', 'objects', 'scenery', 'settings', 'stats', 'news', 'end', 'menu',
   'pause', 'resume', 'reset', 'restart', 'locale', 'sound'].map((id) => [id, $('#' + id)]));
@@ -190,7 +191,7 @@ kernel.on((event, action) => {
       guideStep = 0;
       guidePending = 'reset';
     }
-    sceneStartedAt = performance.now();
+    sceneStartedAt = playTime();
     pausedFor = 0;
     effect = null;
     actionTime = -10000;
@@ -198,7 +199,7 @@ kernel.on((event, action) => {
     const S = kernel.S;
     if (S.ok && presentation.tutorial.steps[guideStep]?.action === action.id) guidePending = action.id;
     effect = { id: action.id };
-    actionTime = performance.now();
+    actionTime = playTime();
   }
 });
 
@@ -217,7 +218,7 @@ ui.sound.onclick = () => {
 };
 function pause(next) {
   if (G.status() !== 'playing') return;
-  const now = performance.now();
+  const now = playTime();
   if (next) pauseStartedAt = now;
   else pausedFor += now - pauseStartedAt;
   paused = next;

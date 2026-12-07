@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -7,19 +8,20 @@ import { fileURLToPath } from 'node:url';
 import { loadEnv } from '../lib/env.mjs';
 import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
 
-const templates = fileURLToPath(new URL('../../kits/engine-templates/', import.meta.url));
+const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 
 // Substitute the exporter entry fields and a fake engine loader. the component-editor engine's real jslib
 // runs with a mock WASM heap. the scene-editor engine's fake player performs the same interface calls
 // as the GDScript. Neither fake paints or supplies evidence for a native game.
-function mockExport(root, engine) {
+function mockExport(root, authoring, engine) {
   const output = path.join(root, 'game', 'web');
   mkdirSync(output);
   const unity = engine === 'unity';
   const shell = unity ? 'engine/Assets/WebGLTemplates/GA/index.html' : 'engine/shell.html';
-  let html = readFileSync(path.join(root, shell), 'utf8');
+  let html = readFileSync(path.join(authoring, shell), 'utf8');
   const boot = `
-    function connect(frame, paint) {
+    function connect(frame, paint, now) {
+      window.mockEngineClock = now;
       window.mockEngine = () => {
         const view = JSON.parse(frame(-1));
         paint(view.revision, 500, 424, 153, 232, 847, 235);
@@ -29,7 +31,7 @@ function mockExport(root, engine) {
   if (unity) {
     html = html.replace(/\{\{\{ (\w+)_FILENAME \}\}\}/g, (_, key) => key.toLowerCase() + '.js');
     mkdirSync(path.join(output, 'Build'));
-    const plugin = readFileSync(path.join(root, 'engine/Assets/Plugins/WebGL/GaBridge.jslib'), 'utf8');
+    const plugin = readFileSync(path.join(authoring, 'engine/Assets/Plugins/WebGL/GaBridge.jslib'), 'utf8');
     writeFileSync(path.join(output, 'Build/loader.js'), `
       ${boot}
       const LibraryManager = { library: {} };
@@ -41,14 +43,14 @@ function mockExport(root, engine) {
       ${plugin}
       window.createUnityInstance = async () => {
         const bridge = LibraryManager.library;
-        connect((revision) => bridge.GA_Frame(revision) ? heap : '', bridge.GA_Paint);
+        connect((revision) => bridge.GA_Frame(revision) ? heap : '', bridge.GA_Paint, bridge.GA_Now);
       };
     `);
   } else {
     html = html.replace('$GODOT_URL', 'index.js').replace('$GODOT_CONFIG', '{}');
     writeFileSync(path.join(output, 'index.js'), `
       ${boot}
-      window.Engine = class { async startGame() { connect(GAEngine.frame, GAEngine.paint); } };
+      window.Engine = class { async startGame() { connect(GAEngine.frame, GAEngine.paint, GAEngine.now); } };
     `);
   }
   writeFileSync(path.join(output, 'index.html'), html);
@@ -61,8 +63,8 @@ test('both generated shells boot the v1 rules before the first native paint and 
   t.after(() => rmSync(workspace, { recursive: true, force: true }));
   for (const engine of ['unity', 'godot']) {
     const root = path.join(workspace, engine);
-    cpSync(path.join(templates, 'starter-' + engine), root, { recursive: true });
-    mockExport(root, engine);
+    execFileSync(process.execPath, [cli, 'init', root, '--id', engine, '--title', 'Bridge fixture', '--engine', engine]);
+    mockExport(root, path.join(workspace, '.ga-tmp', 'engine-source', engine), engine);
     const server = await serve(root);
     const env = await loadEnv(root);
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -84,6 +86,15 @@ test('both generated shells boot the v1 rules before the first native paint and 
       assert.equal(await page.locator('html').getAttribute('lang'), lang);
       assert.match(await page.locator('[data-ga-action="left"]').innerText(), lang === 'en' ? /^Left\b/ : /^左侧/);
       assert.equal(await page.locator('[data-ga-action]:visible').count(), 3);
+      await page.evaluate(() => document.querySelector('[data-ga-action="left"]').click());
+      assert.deepEqual(await page.evaluate(() => window.__GA__.state()), env.api.state());
+      await page.locator('[data-ga-ui="start"]').click();
+
+      await page.locator('[data-ga-ui="pause"]').click();
+      const pausedAt = await page.evaluate(() => window.mockEngineClock());
+      await page.waitForTimeout(100);
+      assert.equal(await page.evaluate(() => window.mockEngineClock()), pausedAt);
+      await page.locator('[data-ga-ui="resume"]').click();
 
       for (const id of ['left', 'right', 'wait']) {
         await page.locator(`[data-ga-action="${id}"]`).click();

@@ -171,6 +171,7 @@ export function branchingStoryFiles(config, theme, options = {}) {
   ] };
   return {
     ...pinned.files,
+    'game/ga-kernel.js': read('../_shared/ga-kernel.js'),
     'ga.json': json(manifest), 'requirements.json': json(requirements), 'theme.json': json(theme),
     'design/levels.json': json(levels), 'design/knowledge.json': json(knowledge),
     'game/data/rules.json': configSource, 'game/data/domain.source.txt': domain, 'game/rules.js': compileRules(config, domain),
@@ -180,7 +181,7 @@ export function branchingStoryFiles(config, theme, options = {}) {
     ...Object.fromEntries([
       'build-rules.mjs', 'env-card.md', localSpec, 'design/branches.md', 'design/branch-graph.json', 'design/art.md',
       'agents/informed.mjs', 'agents/policy.mjs',
-      ...['index.html', 'ga-kernel.js', 'shell.js', 'scene.js', 'draw.js', 'sound.js', 'shell.css', 'scene.css',
+      ...['index.html', 'shell.js', 'scene.js', 'draw.js', 'sound.js', 'shell.css', 'scene.css',
         'tutorial.css', 'tutorial.mjs'].map((file) => 'game/' + file),
     ].map((file) => [file, read(file)])),
   };

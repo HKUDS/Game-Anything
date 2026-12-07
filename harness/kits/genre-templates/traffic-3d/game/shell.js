@@ -3,6 +3,7 @@ import { playCue } from './sound.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
+const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
 const ui = Object.fromEntries(['stage', 'yard', 'objects', 'locale', 'sound', 'pause', 'settings', 'desk', 'news',
   'shorter', 'longer', 'run', 'progress', 'shift', 'delay', 'changes', 'end', 'menu', 'resume', 'reset', 'restart']
@@ -222,7 +223,7 @@ function render() {
   text(ui.news, notice);
   ui.news.dataset.tone = s.warned ? 'danger' : 'success';
   ui.news.hidden = !notice || paused || !playing;
-  ui.objects.hidden = ui.desk.hidden = ui.pause.hidden = !playing;
+  ui.objects.hidden = ui.desk.hidden = !playing;
   ui.objects.inert = ui.desk.inert = ui.settings.inert = paused;
   ui.menu.hidden = !paused;
   ui.end.hidden = playing;
@@ -289,13 +290,13 @@ document.addEventListener('keydown', (event) => {
 });
 window.addEventListener('resize', () => {
   position();
-  yard.frame(performance.now(), false);
+  yard.frame(playTime(), false);
 });
 
 kernel.on((event, action) => {
   const s = kernel.S;
   if (event === 'step') {
-    animation = { id: action.id, time: performance.now() };
+    animation = { id: action.id, time: playTime() };
   } else {
     animation = null;
     paused = false;
@@ -316,7 +317,7 @@ kernel.on((event, action) => {
     if (!muted && started) playCue(s.status === 'won' ? 'won' : s.warned || s.status === 'lost' ? 'miss' : 'good',
       action.id === 'run' ? 'triangle' : 'sine');
   }
-  yard.frame(performance.now(), !fast && !reducedMotion.matches && !paused);
+  yard.frame(playTime(), !fast && !reducedMotion.matches && !paused);
 });
 setLocale();
 render();
@@ -334,7 +335,7 @@ function frame(now) {
   if (!paused && !document.hidden && !fast && !reducedMotion.matches) yard.frame(now, true);
   requestAnimationFrame(frame);
 }
-yard.frame(performance.now(), !fast && !reducedMotion.matches);
+yard.frame(playTime(), !fast && !reducedMotion.matches);
 started = true;
 window.__GA_READY__ = true;
 requestAnimationFrame(frame);

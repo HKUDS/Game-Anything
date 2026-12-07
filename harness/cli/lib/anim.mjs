@@ -1,7 +1,7 @@
 // Scheduling probes never run with browser automation’s virtual clock.
 import { setTimeout as delay } from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { BROWSER_READY_MS, gameReady } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, pressStart } from './runtime.mjs';
 
 const SAMPLE_MS = [32, 64, 96, 160, 224, 304, 600, 1008];
 const TIMING_MS = 900;
@@ -63,6 +63,7 @@ const advance = (page, ms, virtual) => virtual ? page.clock.runFor(ms) : page.wa
 
 async function prepare(page, scenario, virtual) {
   await page.evaluate((seed) => window.__GA__.reset(seed), scenario.seed);
+  if (await pressStart(page)) await advance(page, 32, virtual);
   const seen = [];
   for (const id of [...scenario.prefix, null]) {
     const state = await page.evaluate((id) => {

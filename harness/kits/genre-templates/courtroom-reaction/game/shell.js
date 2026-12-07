@@ -11,7 +11,8 @@ const ui = Object.fromEntries([
   'warning-value', 'packet', 'wire', 'signal-text', 'sheet', 'evidence', 'speaker', 'claims', 'clock',
   'clock-fill', 'clock-text', 'controls', 'news', 'end', 'result-title', 'result-cause', 'result-trust',
   'result-calls', 'result-record', 'restart', 'change-shift', 'menu', 'pause-title', 'change-label',
-  'shift-select', 'tier-label', 'tier-select', 'start-shift', 'resume',
+  'shift-select', 'tier-label', 'tier-select', 'start-shift', 'resume', 'reset', 'end-reset',
+  'ready', 'ready-title', 'ready-goal', 'ready-rules', 'start',
 ].map((id) => [id, $(id)]));
 const mark = document.querySelector('.dispatch-mark');
 const callBar = document.querySelector('.call-bar');
@@ -24,10 +25,12 @@ const languages = ['en', 'zh-CN'];
 const localeTables = new Map();
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
 let sound = false;
-let paused = false;
+let flow = 'ready';
+let choosingShift = false;
 let tutorial;
 let hasActed = false;
 let lastFrame = 0;
+let sceneTime = 0;
 let elapsed = 0;
 let changedAt = -Infinity;
 let lastCallCount = 0;
@@ -119,6 +122,9 @@ function render() {
   const finished = result !== 'playing';
   const lastCall = S.calls.at(-1);
   document.documentElement.lang = lang;
+  if (finished) flow = 'ended';
+  else if (flow === 'ended') flow = 'playing';
+  document.documentElement.dataset.gaState = flow;
   document.title = t('title');
   ui.stage.dataset.status = result;
   callBar.dataset.live = String(phase !== 'ask' || claims.length > 0);
@@ -126,6 +132,12 @@ function render() {
     set(id, t(id === 'locale' ? 'language' : id));
   }
   set('goal', t('goal', { target: scenario.thresholds.acquit }));
+  set('ready-title', t('title'));
+  set('ready-goal', ui.goal.textContent);
+  set('ready-rules', t('rules'));
+  set('start', t('start'));
+  set('reset', t('reset'));
+  set('end-reset', t('reset'));
   set('sound', t(sound ? 'mute' : 'sound'));
   ui.sound.setAttribute('aria-pressed', sound);
   ui.locale.setAttribute('aria-label', t('languageHint'));
@@ -160,7 +172,7 @@ function render() {
     recordRow(ui.claims, label, seen.has(check.id) ? valueLabel(seen.get(check.id)) : t('receive'), !seen.has(check.id));
   }
   ui.controls.replaceChildren(...G.legalActions().map((action) => button(action, phase)));
-  ui.controls.inert = paused || finished;
+  ui.controls.inert = flow !== 'playing';
   const slots = S.orders.flat();
   ui.ticker.replaceChildren(...slots.map((_slot, index) => {
     const cell = element('i', '');
@@ -183,9 +195,11 @@ function render() {
   ui.news.dataset.tone = lastCall ? (bad ? 'danger' : 'success') : '';
   animateClock();
 
-  ui.menu.hidden = !paused;
-  ui.end.hidden = !finished || paused;
-  desk.inert = paused;
+  ui.ready.hidden = flow !== 'ready';
+  ui.pause.hidden = flow !== 'playing';
+  ui.menu.hidden = flow !== 'paused' && !choosingShift;
+  ui.end.hidden = !finished || choosingShift;
+  desk.inert = flow === 'paused' || choosingShift;
   const verdict = { acquit: ['sent', 'achieved'], hung: ['stalled', 'hung'],
     guilty: ['lost', 'failed'], contempt: ['stopped', 'contempt'] }[S.verdict];
   if (verdict) {
@@ -212,11 +226,16 @@ function onState(event) {
     lastCallCount = kernel.S.calls.length;
     hasActed = false;
     mark.classList.remove('stamp');
-    if (event === 'reset') tutorial?.start();
+    if (event === 'reset') {
+      sceneTime = 0;
+      tutorial?.start();
+    }
+  } else if (flow === 'ready') {
+    flow = 'playing';
   }
   const changed = kernel.S.calls.length > lastCallCount;
   if (changed) {
-    changedAt = performance.now();
+    changedAt = sceneTime;
     lastCallCount = kernel.S.calls.length;
   }
   render();
@@ -234,10 +253,12 @@ const runtime = createRuntime(presentation.manifest, presentation.identity, (def
 }, rules);
 const G = runtime.api;
 G.env = runtime;
+const step = G.step;
+G.step = (action) => flow === 'paused' ? false : step(action);
 window.__GA__ = G;
 
 function act(id) {
-  if (paused || G.status() !== 'playing') return;
+  if (flow !== 'playing' || G.status() !== 'playing') return;
   const phase = viewState.phase;
   const calls = viewState.calls.length;
   if (!G.step(id)) return;
@@ -251,7 +272,8 @@ function act(id) {
 }
 
 function menu(open) {
-  paused = open;
+  if (flow === 'ended') choosingShift = open;
+  else flow = open ? 'paused' : 'playing';
   if (open) {
     const options = (entries) => entries.map(([value, label]) => {
       const option = element('option', label);
@@ -267,31 +289,44 @@ function menu(open) {
   (open ? ui['shift-select'] : G.status() === 'playing' ? ui.pause : ui.restart).focus({ preventScroll: true });
 }
 
-function restart() {
-  paused = false;
-  if (currentRun) runtime.reset(currentRun);
-  else G.reset(seed);
+function restart(ready = false) {
+  choosingShift = false;
+  flow = ready ? 'ready' : 'playing';
+  if (currentRun) {
+    runtime.reset(currentRun);
+    render();
+  } else G.reset(seed);
   if (viewState.tier === 2) tutorial?.skip();
-  ui.controls.querySelector('[data-primary]')?.focus({ preventScroll: true });
+  if (ready) ui.start.focus({ preventScroll: true });
+  else ui.controls.querySelector('[data-primary]')?.focus({ preventScroll: true });
+}
+
+function start() {
+  if (flow !== 'ready') return;
+  flow = 'playing';
+  ui.start.blur();
+  render();
 }
 
 function timerActive() {
-  if (fast || document.hidden || paused || G.status() !== 'playing') return false;
+  if (fast || document.hidden || flow !== 'playing' || G.status() !== 'playing') return false;
   if (viewState.tier === 2 && viewState.phase === 'ask') return true;
   return hasActed && viewState.phase !== 'ask' && (viewState.calls.length > 0 || viewState.tier === 2);
 }
 
 function frame(now) {
+  const dt = lastFrame ? Math.max(0, Math.min(100, now - lastFrame)) : 0;
+  if (flow === 'playing' || flow === 'ended' && !choosingShift) sceneTime += dt;
   if (timerActive()) {
-    elapsed += Math.max(0, Math.min(100, now - lastFrame));
+    elapsed += dt;
     const wait = viewState.phase === 'ask' ? 880 : 1000 * Math.min(visible.secondsLeft, rules.waitSeconds);
     if (elapsed >= wait) act('wait');
     else if (viewState.phase !== 'ask') animateClock();
   }
   lastFrame = now;
   const last = viewState.calls.at(-1);
-  drawing.paint(now, { live: visible.phase !== 'ask', age: now - changedAt,
-    ok: last?.delta > 0, stopped: last?.kind === 'sustained', paused });
+  drawing.paint(sceneTime, { live: visible.phase !== 'ask', age: sceneTime - changedAt,
+    ok: last?.delta > 0, stopped: last?.kind === 'sustained', paused: flow === 'paused' || choosingShift });
   requestAnimationFrame(frame);
 }
 
@@ -305,7 +340,9 @@ ui.locale.onclick = () => {
 ui.sound.onclick = () => { sound = !sound; if (sound) playCue('good'); render(); };
 ui.pause.onclick = ui['change-shift'].onclick = () => menu(true);
 ui.resume.onclick = () => menu(false);
-ui.restart.onclick = restart;
+ui.start.onclick = start;
+ui.restart.onclick = () => restart();
+ui.reset.onclick = ui['end-reset'].onclick = () => restart(true);
 ui['start-shift'].onclick = () => {
   const split = Object.entries(presentation.manifest.env.tasks.splits)
     .find(([, { from, to }]) => seed >= from && seed <= to);
@@ -315,11 +352,19 @@ ui['start-shift'].onclick = () => {
   restart();
 };
 document.addEventListener('keydown', (event) => {
+  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Escape') {
-    if (paused || G.status() === 'playing') menu(!paused);
+    if (flow === 'playing') menu(true);
+    else if (flow === 'paused' || choosingShift) menu(false);
     return;
   }
-  if (event.repeat || paused || event.target.matches('button,select,input') && ['Enter', ' '].includes(event.key)) return;
+  if (flow === 'ready' && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    start();
+    return;
+  }
+  if ((flow === 'paused' || flow === 'ended') && event.key.toLowerCase() === 'r') { restart(true); return; }
+  if (flow !== 'playing' || event.target.matches('button,select,input') && ['Enter', ' '].includes(event.key)) return;
   const key = event.key.toLowerCase();
   const id = { enter: 'pass', ' ': 'wait', a: 'arm' }[key] ?? presentation.keys[key];
   if (id && G.legalActions().some((action) => action.id === id)) {

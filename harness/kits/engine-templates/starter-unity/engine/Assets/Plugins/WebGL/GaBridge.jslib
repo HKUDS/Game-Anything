@@ -1,4 +1,7 @@
 mergeInto(LibraryManager.library, {
+  GA_Now: function () {
+    return window.GAEngine.now();
+  },
   GA_Frame: function (revision) {
     var json = window.GAEngine.frame(revision);
     if (!json) return 0;

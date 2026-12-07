@@ -5,6 +5,7 @@ import { playCue } from './sound.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
+const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
 const rules = window.GAME_RULES;
 const { config } = rules;
@@ -243,13 +244,13 @@ kernel.on((event, action) => {
   } else {
     actionId = action.id === '@env-step' ? kernel.S.lastAction : action.id;
     pending = actionId;
-    actionAt = performance.now();
+    actionAt = playTime();
   }
 });
 
 function pause(next) {
   if (G.status() !== 'playing') return;
-  const now = performance.now();
+  const now = playTime();
   if (next) pausedAt = now;
   else {
     pausedFor += now - pausedAt;

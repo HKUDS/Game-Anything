@@ -23,9 +23,6 @@ const tokens = getComputedStyle(document.documentElement);
 const p = Object.fromEntries(roles.map((key) => [key, tokens.getPropertyValue('--ga-' + key).trim()]));
 const wave = pack === 'monochrome-dither' ? 'square' : 'triangle';
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
-let paused = false;
-let pausedAt = 0;
-let pausedFor = 0;
 let sound = false;
 let layout;
 let dirty = true;
@@ -39,13 +36,13 @@ let previousSite;
 let previousTest;
 let lastFocus;
 let interacted = false;
-let motionOrigin = performance.now();
+let motionOrigin = window.GAPlayTime();
 
 window.__GA__ = G;
 window.__GA_READY__ = false;
 const t = (key, data = {}) => dictionary[lang][key].replace(/\{(\w+)\}/g, (_, name) => data[name] ?? '');
 const setText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
-const wallTime = () => ((paused ? pausedAt : performance.now()) - pausedFor - motionOrigin) / 1000;
+const wallTime = () => (window.GAPlayTime() - motionOrigin) / 1000;
 
 function node(parent, tag, cls, copy) {
   const el = document.createElement(tag);
@@ -70,7 +67,7 @@ function actionButton(parent, { id, name, cls, legal, label, selected = false, p
   return el;
 }
 function act(id) {
-  if (paused || effect || G.status() !== 'playing') return;
+  if (effect || G.status() !== 'playing') return;
   const focus = document.activeElement;
   lastFocus = focus?.matches(':focus-visible') && focus.dataset.gaAction === id ? id : undefined;
   interacted = true;
@@ -208,9 +205,8 @@ function render(S, g) {
   } });
   if (!effect) controls(S, g, status);
   occupation(S, g);
-  ui.objects.inert = paused || !live;
+  ui.objects.inert = !live;
   ui.end.hidden = live;
-  ui.menu.hidden = !paused;
   ui.stage.dataset.status = live ? 'playing' : status;
   const [copy, tone] = statusCopy(S);
   setText(ui.news, copy);
@@ -278,8 +274,7 @@ kernel.on((event, action) => {
     guideStep = event === 'reset' ? 0 : Math.min(tutorial.steps.length, S.turn);
     guideAbandoned = false;
     pendingGuide = event === 'reset' ? 'reset' : undefined;
-    motionOrigin = performance.now();
-    pausedFor = 0;
+    motionOrigin = window.GAPlayTime();
     lastFocus = undefined;
   } else {
     const moved = S.events.find((ev) => ev.kind === 'place' || ev.kind === 'remove');
@@ -294,18 +289,7 @@ kernel.on((event, action) => {
   previousTest = S.lastTest;
 });
 
-function pause(next) {
-  if (G.status() !== 'playing' && !effect) return;
-  const now = performance.now();
-  if (next) pausedAt = now;
-  else pausedFor += now - pausedAt;
-  paused = next;
-  dirty = true;
-  draw();
-  (paused ? ui.resume : ui.pause).focus();
-}
 function restart() {
-  paused = false;
   G.reset(seed);
   draw();
   ui.objects.querySelector('.member[data-primary]')?.focus();
@@ -324,12 +308,7 @@ ui.sound.onclick = () => {
   dirty = true;
   draw();
 };
-ui.pause.onclick = () => pause(true);
-ui.resume.onclick = () => pause(false);
-ui.restart.onclick = ui.reset.onclick = restart;
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !event.repeat) pause(!paused);
-});
+ui.restart.onclick = restart;
 
 function frame() {
   draw();

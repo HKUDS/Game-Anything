@@ -53,7 +53,7 @@ for `firstlook`. Repeat the first-minute path in both locales. Keep readable lab
 the sampled action controls in normal play and check the scene, response and endings
 again with text concealed in `notext`.
 
-## 3. Proposed checks (U1–U26)
+## 3. Proposed checks (U1–U27)
 
 ### Flow and onboarding
 
@@ -78,6 +78,16 @@ its computed style changed (outline/box-shadow). Reduced motion: a static highli
 **U26 Every legal action is reachable now** (FAIL). In every sampled state, each `legalActions()`
 id has a visible, in-viewport, unobstructed `[data-ga-action=id]` without any extra click, or
 behind at most one `[data-ga-ui]` click (count it; report depth).
+
+**U27 Start, pause and reset gate the clock** (FAIL). Load the game without input. Read
+`performance.now()`, the declared turn path and every `[data-ga-meter]` value twice, 2 s apart:
+they must be equal, `data-ga-state` must be `ready`, and no `[data-ga-action]` may start play.
+Click `[data-ga-ui=start]`: `data-ga-state` becomes `playing`. Click `[data-ga-ui=pause]`, wait
+2 s and read again: the same values must be unchanged and the pause panel visible. Click
+`[data-ga-ui=resume]`: play continues without a jump in the meter values. Click
+`[data-ga-ui=reset]`: the game returns to `ready` with its starting values. Keyboard: Enter or
+Space from `ready` starts, Escape toggles pause, R from `paused` resets. Report which control or
+key failed; a game with no state attribute reports NOT_RUN.
 
 ### Consequences, risk, limits
 
@@ -231,11 +241,13 @@ tiles. Use the tile check as a proxy for visual grouping, then confirm by eye.
 | U24 | HUD ≤ 30 % (FAIL > 45 %) | WARN/FAIL | house rule; bank-run review |
 | U25 | primary in top-10 % salient tiles | WARN | heuristic |
 | U26 | every legal action reachable, ≤ 1 UI click deep | FAIL | player-flow §2 |
+| U27 | start pauses the clock; pause freezes it; reset returns to ready | FAIL | ux-contract.md; house rule |
 
 ## 5. Where they fit
 
 - New suite `ux` in `harness/cli/lib/suites.mjs`: G1, G2, U1–U6, U9, U12–U17, U20–U22, U24, U26
-  (deterministic, `?fast=1` where possible).
+  (deterministic, `?fast=1` where possible). U27 ships as the `controls` suite today; it opens the
+  game without pressing Start, unlike the other suites.
 - New suite `feel`: U10, U11, U19, U23, U25 (real speed, more time).
 - Extend `readability` to the phone viewport and sampled states (G5), and run
   `frameMetrics` overlap over the same sample (G4).

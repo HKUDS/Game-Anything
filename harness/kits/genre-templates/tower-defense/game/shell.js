@@ -17,13 +17,10 @@ const dictionary = {};
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fast = query.has('fast');
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
-let paused = false;
 let sound = false;
 let dirty = true;
 let lastTime = 0;
 let sceneStartedAt = 0;
-let pauseStartedAt = 0;
-let pausedFor = 0;
 let actionTime = -10000;
 let effect = null;
 let acted = false;
@@ -61,7 +58,7 @@ function item(parent, tag, value, attrs, where) {
 }
 
 function act(id) {
-  if (paused || G.status() !== 'playing') return;
+  if (G.status() !== 'playing') return;
   acted = true;
   const focus = document.activeElement;
   lastFocus = focus?.matches(':focus-visible') && focus.dataset.gaAction === id;
@@ -150,10 +147,9 @@ function draw(now) {
     const tutorial = S.turn < 2 && guideStep < 2;
     scene.view({ S, config, layout, status, t, locale, tutorial, button, label, stat, cues: presentation.cues, palette,
       legal: new Set(G.legalActions().map(({ id }) => id)) });
-    ui.objects.inert = paused || status !== 'playing';
+    ui.objects.inert = status !== 'playing';
     ui.end.hidden = status === 'playing';
-    ui.menu.hidden = !paused;
-    ui.stage.dataset.status = status;
+      ui.stage.dataset.status = status;
     const cue = presentation.cues?.hud[S.notice || 'opening'];
     const name = locale.names[announcementGuest ?? S.guest] ?? '';
     const notice = cue ? t(cue, { name, budget: S.budget, cost: S.lastGrade?.cost }) :
@@ -193,13 +189,13 @@ function draw(now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   scene.paint(ctx, {
     S: kernel.S, config, p: palette, layout, locale: dictionary[lang],
-    time: reducedMotion.matches ? 0 : Math.max(0, (paused ? pauseStartedAt : now) - sceneStartedAt - pausedFor) / 1000,
+    time: reducedMotion.matches ? 0 : Math.max(0, now - sceneStartedAt) / 1000,
     motion: !reducedMotion.matches, status: G.status(), effect,
-    age: (paused ? pauseStartedAt : now) - actionTime, fast,
+    age: now - actionTime, fast,
   });
   if (w <= 0 || h <= 0) return;
   const clock = $('#clock');
-  if (clock && !fast && acted && !paused) {
+  if (clock && !fast && acted) {
     const seconds = Math.max(0, kernel.S.time * 7 - Math.floor(wallClock / 1000));
     text(clock, t('seconds', { time: seconds }));
   }
@@ -211,11 +207,11 @@ kernel.on((event, action) => {
     announcementGuest = prevGuest = kernel.S.guest;
     prevRound = kernel.S.round;
     if (event === 'reset') {
+      acted = false;
       guideStep = 0;
       guidePending = 'reset';
     }
-    sceneStartedAt = performance.now();
-    pausedFor = 0;
+    sceneStartedAt = window.GAPlayTime();
     effect = null;
     actionTime = -10000;
     wallClock = 0;
@@ -226,7 +222,7 @@ kernel.on((event, action) => {
     if (S.ok && presentation.tutorial.steps[guideStep]?.action === action.id) guidePending = action.id;
     effect = { id: action.id, good: S.ok, newRound: S.round !== prevRound };
     prevRound = S.round;
-    actionTime = performance.now();
+    actionTime = window.GAPlayTime();
   }
 });
 
@@ -243,37 +239,17 @@ ui.sound.onclick = () => {
   if (sound) playCue('good', palette.wave);
   dirty = true;
 };
-function pause(next) {
-  if (G.status() !== 'playing') return;
-  const now = performance.now();
-  if (next) pauseStartedAt = now;
-  else {
-    pausedFor += now - pauseStartedAt;
-    actionTime += now - pauseStartedAt;
-  }
-  paused = next;
-  dirty = true;
-  draw(lastTime);
-  (paused ? ui.resume : ui.pause).focus();
-}
 function restart() {
-  paused = false;
-  acted = false;
   G.reset(seed);
   draw(lastTime);
   ui.objects.querySelector('[data-primary]')?.focus();
 }
-ui.pause.onclick = () => pause(true);
-ui.resume.onclick = () => pause(false);
-ui.restart.onclick = ui.reset.onclick = restart;
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') pause(!paused);
-});
+ui.restart.onclick = restart;
 
 function frame(now) {
   const dt = Math.min(now - lastTime, 100);
   lastTime = now;
-  if (!paused && !document.hidden) {
+  if (document.documentElement.dataset.gaState === 'playing' && !document.hidden) {
     if (!fast && acted && scene.clock && G.status() === 'playing') {
       wallClock += dt;
       const cost = Math.min(kernel.S.time, config.rework) * 7000;

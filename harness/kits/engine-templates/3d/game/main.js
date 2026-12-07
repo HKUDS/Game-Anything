@@ -49,7 +49,7 @@ function clearInput() {
 }
 
 function arm(source, id, hold = false) {
-  if (!legal(id)) return;
+  if (document.documentElement.dataset.gaState !== 'playing' || !legal(id)) return;
   if (!liveInput()) {
     K.api.step(id);
     return;
@@ -84,6 +84,12 @@ window.addEventListener('keydown', (event) => {
 });
 window.addEventListener('keyup', (event) => held.delete(event.code));
 window.addEventListener('blur', clearInput);
+window.addEventListener('ga:run-state', () => {
+  if (document.documentElement.dataset.gaState !== 'playing') {
+    clearInput();
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+  }
+});
 document.addEventListener('visibilitychange', clearInput);
 
 for (const button of buttons) {
@@ -206,7 +212,8 @@ function draw(now, alpha) {
 }
 
 function frame(now) {
-  const running = liveInput() && started && !document.hidden && K.api.status() === 'playing';
+  const running = document.documentElement.dataset.gaState === 'playing' &&
+    liveInput() && started && !document.hidden && K.api.status() === 'playing';
   if (running) {
     if (lastFrame !== null) elapsed += Math.min(Math.max(0, now - lastFrame), 3 * TICK_MS);
     lastFrame = now;
@@ -234,7 +241,7 @@ try {
     low: query.get('quality') === 'low', inspect: query.get('inspect') === '1',
   });
   // Draw the opening pose before depending on animation-frame delivery.
-  frame(performance.now());
+  frame(window.GAPlayTime());
   document.querySelector('.pad').inert = false;
   view.start(frame);
 } catch (error) {

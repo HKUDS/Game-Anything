@@ -17,7 +17,7 @@
   const line = speech.querySelector('[data-ga-life-line]');
   let translate, painted, audio, error;
   let revision = 0;
-  let changedAt = performance.now();
+  let changedAt = window.GAPlayTime();
 
   function refresh() {
     if (!translate) return;
@@ -35,7 +35,7 @@
   }
 
   function changed() {
-    changedAt = performance.now();
+    changedAt = window.GAPlayTime();
     revision++;
     refresh();
   }
@@ -103,6 +103,7 @@
 
   window.GAEngine = Object.freeze({
     locale,
+    now: () => window.GAPlayTime() / 1000,
     fail(reason) {
       if (error) return;
       error = true;
@@ -126,7 +127,7 @@
       if (error || !translate || drawnRevision !== revision) return;
       const { width, height } = stage.getBoundingClientRect();
       const point = (x, y) => ({ x: x * width / 1000, y: y * height / 700 });
-      const elapsed = performance.now() - changedAt;
+      const elapsed = window.GAPlayTime() - changedAt;
       const { lastAction, lastResult } = kernel.S;
       const reacting = !!lastAction && elapsed < 370;
       const actor = (id, role, x, y, pose) => ({

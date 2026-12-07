@@ -16,7 +16,6 @@ const tables = {};
 window.ga = window.__GA__ = game;
 window.__GA_READY__ = false;
 
-let paused = false;
 let sound = false;
 let dirty = true;
 let lastFrame;
@@ -47,7 +46,7 @@ function place(parent, kind, value, className, [x, y]) {
 }
 
 function apply(id) {
-  if (paused || game.status() !== 'playing') return;
+  if (game.status() !== 'playing') return;
   if (!fast && config.tickMs && engine.S.round >= 2) {
     pending = id;
     dirty = true;
@@ -127,8 +126,6 @@ function updateHud() {
   else delete news.dataset.gaConfirmed;
   news.dataset.tone = state.ok ? 'success' : 'danger';
   show('#end', !playing);
-  show('#menu', paused);
-  $('#objects').inert = paused;
   if (!playing) {
     text('#end h2', labels[status]);
     text('#end .recap', format('finalScore', state));
@@ -156,7 +153,7 @@ engine.on((event, move) => {
   if (event !== 'step') {
     elapsed = 0;
     visibleElapsed = 0;
-    presentationOrigin = performance.now();
+    presentationOrigin = window.GAPlayTime();
     lastFrame = undefined;
     actionAt = -1000;
     result = null;
@@ -174,16 +171,7 @@ engine.on((event, move) => {
   if (sound && engine.S.notice) playCue(game.status() === 'won' ? 'won' : engine.S.ok ? 'good' : 'miss');
 });
 
-function setPaused(value) {
-  if (game.status() !== 'playing' || value === paused) return;
-  paused = value;
-  dirty = true;
-  draw();
-  $(value ? '#resume' : '#pause').focus();
-}
-
 function restart() {
-  paused = false;
   game.reset(seed);
   draw();
   $('#objects [data-primary]')?.focus();
@@ -193,9 +181,10 @@ function frame(now) {
   const wallDelta = lastFrame === undefined ? 0 : now - lastFrame;
   const dt = Math.min(100, wallDelta);
   lastFrame = now;
-  if (!paused && !document.hidden) {
+  if (!document.hidden) {
     visibleElapsed = Math.max(0, now - presentationOrigin);
-    if (!fast && config.tickMs && game.status() === 'playing' && engine.S.round >= 2) {
+    if (!fast && config.tickMs && document.documentElement.dataset.gaState === 'playing' &&
+        game.status() === 'playing' && engine.S.round >= 2) {
       elapsed += dt;
       while (elapsed >= config.tickMs && game.status() === 'playing') {
         const remainder = elapsed - config.tickMs;
@@ -227,11 +216,8 @@ $('#sound').onclick = () => {
   if (sound) playCue('good');
   dirty = true;
 };
-$('#pause').onclick = () => setPaused(true);
-$('#resume').onclick = () => setPaused(false);
-$('#reset').onclick = $('#restart').onclick = restart;
+$('#restart').onclick = restart;
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') setPaused(!paused);
   if (!event.repeat && Object.hasOwn(presentation.keys, event.key)) {
     event.preventDefault();
     apply(presentation.keys[event.key]);

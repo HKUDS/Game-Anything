@@ -3,6 +3,7 @@ import { playCue } from './sound.js';
 import presentation from './presentation.js';
 import { createChart, flightView } from './scene.js';
 
+const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
 const ui = Object.fromEntries([
   'stage', 'mast', 'settings', 'flight', 'chart', 'legend', 'console', 'stats', 'dispatch', 'delivery', 'steps', 'receiver',
@@ -228,7 +229,7 @@ function render() {
 
 kernel.on((event, action) => {
   dirty = true;
-  changedAt = performance.now();
+  changedAt = playTime();
   if (event === 'reset') {
     guideStep = 0;
     guideHidden = false;

@@ -2,7 +2,7 @@ import { checkRuleSources, ruleSourceProblems } from '../../skills/ga-domain/rul
 // Every suite returns { status: 'PASS' | 'FAIL' | 'NOT_RUN', summary, details }.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { BROWSER_READY_MS, RESULT_PRESENTATION_MS, launchBrowser, openGame, imageStats, tighten } from './runtime.mjs';
+import { BROWSER_READY_MS, RESULT_PRESENTATION_MS, launchBrowser, openGame, imageStats, pressStart, tighten } from './runtime.mjs';
 import { BLIND_REPORT, blindSuite as blind, packageBytes, packageJSON, playableIdentity } from './blind.mjs';
 import { copySuite } from './copy.mjs';
 import { firstlook } from './firstlook.mjs';
@@ -347,6 +347,84 @@ export async function restart(ctx) {
   });
 }
 
+// U27: the run controls gate the clock. Ready and paused must not advance declared state.
+export async function controls(ctx) {
+  return withGame(ctx, { seed: 1, fast: true, start: false }, async ({ page, agentReady }) => {
+    if (!agentReady) return result(NOT_RUN, 'Game API is missing. Run ga verify <dir> --only launch.');
+    const read = () => page.evaluate(() => {
+      const G = window.__GA__;
+      const at = (path) => path.split('.').reduce((value, key) => value?.[key], G.state());
+      const meters = [...document.querySelectorAll('[data-ga-meter]')]
+        .map((el) => [el.dataset.gaMeter, at(el.dataset.gaMeter)]);
+      const turnEl = document.querySelector('[data-ga-turn]');
+      return {
+        state: document.documentElement.dataset.gaState ?? null,
+        meters,
+        turn: turnEl ? at(turnEl.dataset.gaTurn) : null,
+        status: G.status(),
+      };
+    });
+    const first = await read();
+    if (!first.state) {
+      return result(NOT_RUN, 'No data-ga-state on <html>; see ux-contract.md "Start, pause and reset".',
+        { state: null });
+    }
+    const problems = [];
+    const same = (a, b) => JSON.stringify([a.meters, a.turn]) === JSON.stringify([b.meters, b.turn]);
+    if (first.state !== 'ready') problems.push(`opens in ${first.state}, not ready`);
+    await wait(2000);
+    const idle = await read();
+    if (!same(first, idle)) problems.push('state advanced during ready (2 s without input)');
+    const click = async (name) => {
+      const control = page.locator(`[data-ga-ui="${name}"]`).filter({ visible: true }).first();
+      if (!(await control.count())) throw new Error(`no visible [data-ga-ui="${name}"]`);
+      await control.click({ timeout: BROWSER_READY_MS });
+      await wait(200);
+      return read();
+    };
+    const details = { first, idle };
+    try {
+      details.started = await click('start');
+      if (details.started.state !== 'playing') problems.push(`start left the game in ${details.started.state}`);
+      details.paused = await click('pause');
+      if (details.paused.state !== 'paused') problems.push(`pause left the game in ${details.paused.state}`);
+      if (details.paused.status === 'playing') {
+        await wait(2000);
+        const held = await read();
+        if (!same(details.paused, held)) problems.push('state advanced while paused (2 s)');
+      }
+      details.resumed = await click('resume');
+      if (details.resumed.state !== 'playing') problems.push(`resume left the game in ${details.resumed.state}`);
+      // Reset lives on the pause panel (ux-contract.md), so pause again before using it.
+      details.repaused = await click('pause');
+      details.reset = await click('reset');
+      if (details.reset.state !== 'ready') problems.push(`reset left the game in ${details.reset.state}`);
+      if (!same(first, details.reset)) problems.push('reset did not restore the starting state');
+      // Keyboard: Enter starts, Escape toggles, R resets.
+      await page.keyboard.press('Enter');
+      await wait(200);
+      details.keyStart = await read();
+      if (details.keyStart.state !== 'playing') problems.push('Enter did not start the game');
+      await page.keyboard.press('Escape');
+      await wait(200);
+      details.keyPause = await read();
+      if (details.keyPause.state !== 'paused') problems.push('Escape did not pause the game');
+      await page.keyboard.press('Escape');
+      await wait(200);
+      await page.keyboard.press('Escape');
+      await wait(200);
+      await page.keyboard.press('r');
+      await wait(200);
+      details.keyReset = await read();
+      if (details.keyReset.state !== 'ready') problems.push('R did not reset to ready');
+    } catch (error) {
+      problems.push(error.message.split('\n')[0]);
+    }
+    return result(problems.length ? FAIL : PASS,
+      problems.join('; ') || 'start, pause, resume, reset and their keys agree with the state', details);
+  });
+}
+
 export async function coreLoop(ctx) {
   const keys = ['random', 'informed', 'idle'];
   const R = await runs(ctx, keys);
@@ -637,6 +715,7 @@ export async function capturePath(ctx, every = 8) {
     if (!apiReady) throw new Error(`path replay unavailable: ${[readinessError, ...errors].filter(Boolean).join('; ')}`);
     const files = [];
     await page.evaluate((s) => window.__GA__.reset(s), win.seed);
+    await pressStart(page);
     await wait(500);
     for (let i = 0; i <= win.trace.length; i++) {
       if (i % every === 0 || i === win.trace.length) {
@@ -934,4 +1013,4 @@ export async function dominance(ctx) {
     : `no single action type wins on its own (best: ${rows.sort((a, b) => b.win - a.win)[0]?.type || '-'} ${pct(rows[0]?.win || 0)})${warn.length ? `; warning ≥25%: ${warn.join(', ')}` : ''}`, { rows, warn });
 }
 
-export const SUITES = { launch, render, input, determinism, restart, coreLoop, outcome, groundTruth, readability, spec, blind, onboarding, copy: copySuite, firstlook, difficulty, dominance };
+export const SUITES = { launch, render, input, determinism, restart, controls, coreLoop, outcome, groundTruth, readability, spec, blind, onboarding, copy: copySuite, firstlook, difficulty, dominance };

@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { playableIdentity } from './blind.mjs';
 import { performanceBudget } from './perf.mjs';
-import { BROWSER_READY_MS, gameReady, UsageError } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, pressStart, UsageError } from './runtime.mjs';
 import { gamePlatforms, isCanvasOnly, platformSkipped, platformViewport } from './presentation.mjs';
 import { scriptMatches } from './i18n.mjs';
 
@@ -322,6 +322,7 @@ async function captureProfile(ctx, name, profile, settings) {
     const response = await page.goto(`${base}/${entry}?${query}`, { waitUntil: 'commit', timeout: BROWSER_READY_MS });
     if (!response?.ok()) throw new Error(`Opening returned HTTP ${response?.status() ?? 0}.`);
     await (await page.waitForFunction(gameReady, null, { polling: 50, timeout: BROWSER_READY_MS })).dispose();
+    await pressStart(page);
     let documentOrigin = await page.evaluate(() => performance.timeOrigin);
     let position = await page.evaluate(readGame);
     const initial = position;
@@ -371,6 +372,7 @@ async function captureProfile(ctx, name, profile, settings) {
         if (!Object.hasOwn(endings, position.status)) throw new Error(`Unexpected game status “${position.status}”.`);
         endings[position.status]++;
         await page.evaluate((value) => { window.__GA__.reset(value); }, seed);
+        await pressStart(page);
         position = await page.evaluate(readGame);
         if (!samePosition(initial, position)) throw new Error('Retry did not return to the same seeded opening.');
         events.push({ kind: 'retry', atMs: at(start), afterInputs: inputs.length, seed });
@@ -403,6 +405,7 @@ async function captureProfile(ctx, name, profile, settings) {
         const next = switchCount++ ? initialLocale : otherLocale;
         const { documentOrigin: afterLocaleOrigin, ...result } = await changeLocale(page, profile, position, next, isCanvasOnly(pkg.manifest));
         if (result.navigated) {
+          await pressStart(page);
           navigated = true;
           documentOrigin = afterLocaleOrigin;
           await page.evaluate(() => window.__gaSoakFrames.start());

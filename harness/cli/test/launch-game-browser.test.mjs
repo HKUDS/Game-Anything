@@ -184,6 +184,9 @@ test('Bridge exposes Long Ravine’s edge slot to a DPR-1 phone and displays the
       }
     }, actions);
     await replay(moves.slice(0, edge));
+    // Bridge re-places its hotspots in a rAF after a HUD/prompt resize; measure once that frame has landed
+    // so the locator cannot resolve to a node that is replaced before getBoundingClientRect runs.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const slot = page.locator('[data-ga-action="slot-0"]');
     const point = await slot.evaluate((button) => {
       const { x, y, width, height } = button.getBoundingClientRect();

@@ -4,6 +4,7 @@ import { createTutorial } from './tutorial.mjs';
 import { paintScene, paintTrace } from './scene.js';
 import presentation from './presentation.js';
 
+const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
 const at = (id) => document.getElementById(id);
 const stage = at('stage');
@@ -171,7 +172,7 @@ function draw() {
   stage.dataset.stage = o.stage;
   at('menu').hidden = !paused;
   showEnd(status, o, S);
-  paint(performance.now());
+  paint(playTime());
 }
 
 function paint(now) {
@@ -206,16 +207,16 @@ kernel.on((kind, action) => {
   }
   const { S } = kernel;
   const last = S.history.at(-1);
-  if (S.events[0]?.kind === 'pennant') pennantAt = performance.now();
+  if (S.events[0]?.kind === 'pennant') pennantAt = playTime();
   if (last && last !== shownReveal) {
-    impactAt = performance.now();
+    impactAt = playTime();
     shownReveal = last;
   }
   draw();
   if (S.turn === 1 && action.id === 'temp-warmer') tutorial?.actionApplied(action.id);
   else if (S.turn === 2) {
     if (!tutorial?.actionApplied(action.id)) tutorial?.skip();
-    announcementAt = performance.now();
+    announcementAt = playTime();
     const stamp = announcementAt;
     setTimeout(() => {
       if (announcementAt === stamp) document.body.classList.add('past-tutorial');
@@ -260,7 +261,7 @@ document.addEventListener('keydown', (event) => {
 window.addEventListener('resize', () => {
   if (!palette) return;
   paintTrace(at('trend-canvas'), env.observe(kernel.S).trace, palette);
-  paint(performance.now());
+  paint(playTime());
 });
 
 try {

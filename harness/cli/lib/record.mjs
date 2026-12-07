@@ -6,7 +6,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { packageBytes, packageJSON } from './blind.mjs';
-import { AGENT_SCRIPT, BROWSER_READY_MS, gameReady, openBrowser, openGame, UsageError } from './runtime.mjs';
+import { AGENT_SCRIPT, BROWSER_READY_MS, gameReady, openBrowser, openGame, pressStart, UsageError } from './runtime.mjs';
 import { gamePlatforms, platformSkipped, platformViewport } from './presentation.mjs';
 
 const exec = promisify(execFile);
@@ -98,9 +98,10 @@ async function capture(ctx, run, viewport, isPhone, videoSize, raw, { tickMs, in
     httpStatus = response?.status() ?? 0;
     if (httpStatus !== 200) throw new Error('entry did not return HTTP 200');
     await page.waitForFunction(gameReady, null, { polling: 50, timeout: BROWSER_READY_MS });
-    const start = await page.evaluate(async (seed) => {
+    await page.evaluate((seed) => window.__GA__.reset(seed), seed);
+    await pressStart(page);
+    const start = await page.evaluate(async () => {
       const game = window.__GA__;
-      game.reset(seed);
       let deadline;
       try {
         await Promise.race([
@@ -109,7 +110,7 @@ async function capture(ctx, run, viewport, isPhone, videoSize, raw, { tickMs, in
         ]);
       } finally { clearTimeout(deadline); }
       return { status: game.status(), phase: game.phase?.() ?? null };
-    }, seed);
+    });
     if (start.status !== 'playing') throw new Error(`Recording started with status ${start.status}`);
 
     // browser automation saves wall-clock video. Plan in fast mode on another page so search never

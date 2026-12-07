@@ -402,6 +402,8 @@ class YardScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    const runState = document.documentElement.dataset.gaState;
+    if (runState === 'ready' || runState === 'paused') delta = 0;
     const dt = Math.min(delta, 44);
     if (!fast) this.life += Math.min(delta, 100);
     this.cast.advance(Math.min(delta, 100));

@@ -5,7 +5,7 @@ import presentation from './presentation.js';
 
 const $ = (selector) => document.querySelector(selector);
 const ui = Object.fromEntries(['stage', 'objects', 'scenery', 'settings', 'stats', 'news', 'end', 'menu',
-  'pause', 'resume', 'reset', 'restart', 'locale', 'sound'].map((id) => [id, $('#' + id)]));
+  'ready', 'start', 'pause', 'resume', 'reset', 'restart', 'end-reset', 'locale', 'sound'].map((id) => [id, $('#' + id)]));
 const canvas = $('canvas');
 const ctx = canvas.getContext('2d', { alpha: false });
 const kernel = window.GAKernel(window.GAME_RULES);
@@ -17,6 +17,9 @@ const dictionary = {};
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const fast = query.has('fast');
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
+// ready → playing ⇄ paused → ended. The rules engine is created on load, but nothing advances
+// until the player starts, and nothing advances while paused (see ux-contract.md).
+let flow = 'ready';
 let paused = false;
 let sound = false;
 let dirty = true;
@@ -38,8 +41,11 @@ let prevGuest;
 let announcementGuest;
 let prevRound = 0;
 
+document.documentElement.dataset.gaFlow = 'off';
 window.__GA__ = G;
 window.__GA_READY__ = false;
+const step = G.step;
+G.step = (action) => flow === 'paused' ? false : step(action);
 const t = (key, values = {}) => (dictionary[lang]?.[key] ?? key).replace(/\{\s*(\w+)\s*\}/g, (_, name) => values[name] ?? '');
 const text = (el, value) => { if (el.textContent !== value) el.textContent = value; };
 const set = (el, attrs) => {
@@ -61,7 +67,7 @@ function item(parent, tag, value, attrs, where) {
 }
 
 function act(id) {
-  if (paused || G.status() !== 'playing') return;
+  if (flow !== 'playing' || G.status() !== 'playing') return;
   acted = true;
   const focus = document.activeElement;
   lastFocus = focus?.matches(':focus-visible') && focus.dataset.gaAction === id;
@@ -125,6 +131,9 @@ function draw(now) {
     const S = kernel.S;
     const locale = dictionary[lang];
     const status = G.status();
+    if (status !== 'playing') flow = 'ended';
+    else if (flow === 'ended') flow = 'playing';
+    document.documentElement.dataset.gaState = flow;
     text($('#mast h1'), t('title'));
     text($('.goal'), t('goal', S));
     text(ui.pause, t('pause'));
@@ -135,6 +144,11 @@ function draw(now) {
     text(ui.resume, t('resume'));
     text(ui.reset, t('restart'));
     text(ui.restart, t('restart'));
+    text(ui['end-reset'], lang === 'en' ? 'Back to start' : '返回开始');
+    text($('#ready h2'), t('title'));
+    text($('#ready .goal'), t('goal', S));
+    text($('#ready #rules'), t('rules'));
+    text(ui.start, t('start'));
     ui.objects.replaceChildren();
     ui.scenery.replaceChildren();
     ui.stats.replaceChildren();
@@ -149,9 +163,12 @@ function draw(now) {
     const tutorial = S.turn < 2 && guideStep < 2;
     scene.view({ S, config, layout, status, t, locale, tutorial, button, label, stat, cues: presentation.cues, palette,
       legal: new Set(G.legalActions().map(({ id }) => id)) });
-    ui.objects.inert = paused || status !== 'playing';
+    ui.objects.inert = flow !== 'playing' || status !== 'playing';
     ui.end.hidden = status === 'playing';
-    ui.menu.hidden = !paused;
+    ui.menu.hidden = flow !== 'paused';
+    ui.ready.hidden = flow !== 'ready';
+    ui.pause.hidden = flow !== 'playing';
+    ui['end-reset'].hidden = flow !== 'ended';
     ui.stage.dataset.status = status;
     const cue = presentation.cues?.hud[S.notice || 'opening'];
     const name = locale.names[announcementGuest ?? S.guest] ?? '';
@@ -189,15 +206,16 @@ function draw(now) {
   }
   const { w, h, dpr } = layout;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const clockNow = flow === 'ready' ? sceneStartedAt : paused ? pauseStartedAt : now;
   scene.paint(ctx, {
     S: kernel.S, config, p: palette, layout, locale: dictionary[lang],
-    time: reducedMotion.matches ? 0 : Math.max(0, (paused ? pauseStartedAt : now) - sceneStartedAt - pausedFor) / 1000,
+    time: reducedMotion.matches ? 0 : Math.max(0, clockNow - sceneStartedAt - pausedFor) / 1000,
     motion: !reducedMotion.matches, status: G.status(), effect,
-    age: reducedMotion.matches ? 1200 : now - actionTime,
+    age: reducedMotion.matches ? 1200 : clockNow - actionTime,
   });
   if (w <= 0 || h <= 0) return;
   const clock = $('#clock');
-  if (clock && !fast && acted && !paused) {
+  if (clock && !fast && acted && flow === 'playing') {
     const seconds = Math.max(0, kernel.S.time * 7 - Math.floor(wallClock / 1000));
     text(clock, t('seconds', { time: seconds }));
   }
@@ -205,6 +223,14 @@ function draw(now) {
 
 kernel.on((event, action) => {
   dirty = true;
+  // An external driver (the Game API used by agents and QA) can step the run before the player
+  // presses Start; the view follows the rules and leaves the ready screen.
+  if (flow === 'ready' && event === 'step') {
+    flow = 'playing';
+    paused = false;
+    pausedFor = 0;
+    sceneStartedAt = performance.now();
+  }
   if (event === 'reset' || event === 'restore') {
     announcementGuest = prevGuest = kernel.S.guest;
     prevRound = kernel.S.round;
@@ -241,12 +267,30 @@ ui.sound.onclick = () => {
   if (sound) playCue('good', palette.wave);
   dirty = true;
 };
+function start() {
+  if (flow !== 'ready') return;
+  sceneStartedAt = performance.now();
+  pausedFor = 0;
+  paused = false;
+  acted = false;
+  flow = 'playing';
+  dirty = true;
+  draw(lastTime);
+  ui.objects.querySelector('[data-primary]')?.focus();
+}
 function pause(next) {
   if (G.status() !== 'playing') return;
+  if (next && flow !== 'playing') return;
+  if (!next && flow !== 'paused') return;
   const now = performance.now();
   if (next) pauseStartedAt = now;
-  else pausedFor += now - pauseStartedAt;
+  else {
+    const pausedMs = now - pauseStartedAt;
+    pausedFor += pausedMs;
+    actionTime += pausedMs;
+  }
   paused = next;
+  flow = next ? 'paused' : 'playing';
   dirty = true;
   draw(lastTime);
   (paused ? ui.resume : ui.pause).focus();
@@ -254,21 +298,41 @@ function pause(next) {
 function restart() {
   paused = false;
   acted = false;
+  flow = 'playing';
+  pausedFor = 0;
   G.reset(seed);
+  sceneStartedAt = performance.now();
   draw(lastTime);
   ui.objects.querySelector('[data-primary]')?.focus();
 }
+// Reset abandons the run and returns to the ready screen; the start control begins the next one.
+function reset() {
+  paused = false;
+  acted = false;
+  flow = 'ready';
+  pausedFor = 0;
+  G.reset(seed);
+  sceneStartedAt = performance.now();
+  dirty = true;
+  draw(lastTime);
+  ui.start.focus();
+}
+ui.start.onclick = start;
 ui.pause.onclick = () => pause(true);
 ui.resume.onclick = () => pause(false);
-ui.restart.onclick = ui.reset.onclick = restart;
+ui.restart.onclick = restart;
+ui.reset.onclick = ui['end-reset'].onclick = reset;
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') pause(!paused);
+  if (event.repeat || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'Escape') { pause(flow === 'playing'); return; }
+  if (flow === 'ready' && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); start(); return; }
+  if ((flow === 'paused' || flow === 'ended') && event.key.toLowerCase() === 'r') { reset(); return; }
 });
 
 function frame(now) {
   const dt = Math.min(now - lastTime, 100);
   lastTime = now;
-  if (!paused && !document.hidden) {
+  if (flow === 'playing' && !document.hidden) {
     if (!fast && acted && scene.clock && G.status() === 'playing') {
       wallClock += dt;
       const cost = Math.min(kernel.S.time, config.rework) * 7000;
