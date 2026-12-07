@@ -74,6 +74,10 @@ test('real builder inputs produce a local JSON download, aligned heatmap and che
         assert.deepEqual(errors, []);
         const first = await page.screenshot();
         await put('game-first-' + size + '-' + lang + '.png', first);
+        // Games that open on a ready screen are driven from their first playable screen
+        // (ux-contract.md, "Start, pause and reset").
+        const startControl = page.locator('[data-ga-ui="start"]').filter({ visible: true });
+        if (await startControl.count()) await startControl.first().click();
         if (size === 'phone' && lang === 'en') {
           await attach(page, { game: pkg.manifest.id, build: pkg.manifest.version });
           assert.equal(await page.evaluate(() => window.proof.telemetry.start({ consent: true, recover: true })), true);

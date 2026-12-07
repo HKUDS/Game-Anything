@@ -1,7 +1,7 @@
 // Judge the rendered game using the public Game API and the screen pixels.
 import { setTimeout as delay } from 'node:timers/promises';
 import sharp from 'sharp';
-import { AGENT_SCRIPT, BROWSER_READY_MS, gameReady, openGame } from './runtime.mjs';
+import { AGENT_SCRIPT, BROWSER_READY_MS, gameReady, openGame, pressStart } from './runtime.mjs';
 import { gamePlatforms, platformViewport } from './presentation.mjs';
 import { playerCopy } from './ux.mjs';
 
@@ -114,7 +114,11 @@ async function openView(context, url) {
   const deadline = performance.now() + BROWSER_READY_MS;
   for (let i = 0; performance.now() < deadline; i++) {
     await page.clock.runFor(100);
-    if (await page.evaluate(gameReady)) return page;
+    if (await page.evaluate(gameReady)) {
+      // The probe measures play: leave the ready screen and paint the started frame.
+      if (await pressStart(page)) await page.clock.runFor(100);
+      return page;
+    }
     // Fetch and WASM compilation need wall time, even while the render clock is paused.
     if (await page.evaluate(() => window.__GA_READY__ === false)) await delay(50);
     else if (i >= 79) break;

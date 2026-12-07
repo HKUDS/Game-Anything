@@ -25,18 +25,19 @@ h1, h2, p { margin: 0; }
 .target .symbol { display: inline-block; margin-inline-end: var(--ga-space-xs); }
 .action-sub { display: block; margin-top: var(--ga-space-xs); font-size: max(var(--ga-type-small), var(--ga-type-body)); }
 #news { position: absolute; z-index: 3; left: var(--safe); bottom: var(--safe); max-width: min(78vw, 540px); pointer-events: none; }
-#end, #menu { position: absolute; z-index: 12; left: 50%; top: 50%; translate: -50% -50%; width: min(460px, calc(100% - 34px)); text-align: center; }
-#end::before, #menu::before { content: ""; position: absolute; inset: 0; box-shadow: 0 0 0 100vmax var(--veil); pointer-events: none; }
-#end :is(p,h2), #menu h2 { margin-bottom: var(--ga-space-sm); }
-#end h2, #menu h2 { font-size: var(--ga-type-title); line-height: 1; }
-#end button, #menu button { width: auto; text-align: center; }
+#end, #menu, #ready { position: absolute; z-index: 12; left: 50%; top: 50%; translate: -50% -50%; width: min(460px, calc(100% - 34px)); text-align: center; }
+#end::before, #menu::before, #ready::before { content: ""; position: absolute; inset: 0; box-shadow: 0 0 0 100vmax var(--veil); pointer-events: none; }
+#end :is(p,h2), #menu h2, #ready :is(p,h2) { margin-bottom: var(--ga-space-sm); }
+#end h2, #menu h2, #ready h2 { font-size: var(--ga-type-title); line-height: 1; }
+#end button, #menu button, #ready button { width: auto; text-align: center; }
+#ready #rules { max-width: 42ch; margin-inline: auto; }
 #tally { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ga-space-xs); margin-block: var(--ga-space-md); }
 .seal { margin: 0 auto var(--ga-space-sm); width: 60px; height: 60px; border: var(--ga-border) solid var(--ga-ink); border-radius: var(--ga-radius-icon, var(--ga-radius-edge)); background: var(--ga-success); position: relative; }
 .seal::before { content: ""; position: absolute; inset: 16px 14px 20px 14px; border: solid var(--ga-surface); border-width: 0 var(--ga-border) var(--ga-border) 0; rotate: 45deg; }
 [data-status="lost"] .seal { background: var(--ga-danger); }
 [data-status="lost"] .seal::before { inset: 27px 14px; border: 0; background: var(--ga-surface); rotate: 0deg; }
 :root { --veil-local: color-mix(in srgb, var(--ga-night) 48%, transparent); }
-#end::before, #menu::before { --veil: var(--veil-local); }
+#end::before, #menu::before, #ready::before { --veil: var(--veil-local); }
 .annotation.speech { width: min(180px, 48vw); display: flex; align-items: center; gap: var(--ga-space-xs); text-align: start;
   translate: -50% -100%; border: var(--ga-border) solid var(--ga-ink); border-radius: var(--ga-radius-edge);
   box-shadow: var(--ga-shadow); font-size: max(var(--ga-type-small), var(--ga-type-body)); }

@@ -277,6 +277,7 @@ export async function openBrowser(engine, options) {
 // Open the game, wait for the Game API, inject the agents. Collects page errors.
 export async function openGame(browser, pkg, base, {
   seed = 1, fast = true, viewport, lang, deviceScaleFactor = 1, hasTouch = false, timeout = BROWSER_READY_MS, injectAgent = true,
+  start = true,
 } = {}) {
   const context = await browser.newContext({ viewport: viewport || pkg.viewport, deviceScaleFactor, hasTouch });
   const errors = [];
@@ -297,6 +298,12 @@ export async function openGame(browser, pkg, base, {
       phase = 'waiting for window.__GA__ and first paint';
       await page.waitForFunction(gameReady, null, { polling: 50, timeout });
       apiReady = true;
+      // Verification suites measure play, so a game that opens on a ready screen (ux-contract.md,
+      // "Start, pause and reset") is started here. The controls suite opts out with start: false.
+      if (start) {
+        const control = page.locator('[data-ga-ui="start"]').filter({ visible: true });
+        if (await control.count()) await control.first().click({ timeout });
+      }
       if (!injectAgent) return { page, context, errors, apiReady, agentReady, httpStatus, url };
       phase = 'injecting the browser agent';
       await page.addScriptTag({ content: AGENT_SCRIPT });
@@ -313,6 +320,19 @@ export async function openGame(browser, pkg, base, {
 }
 
 // Pixel statistics of a PNG, computed in a blank page so no image library is needed.
+// Direct page openers (animation, no-text and feel probes) press Start themselves: they measure play,
+// and a game that opens on a ready screen keeps its action targets out of the DOM until play begins
+// (ux-contract.md, "Start, pause and reset"). The click runs inside the page so a paused probe clock
+// cannot stall Playwright's actionability checks. Games without a start control are left alone.
+export function pressStart(page) {
+  return page.evaluate(() => {
+    const control = document.querySelector('[data-ga-ui="start"]');
+    if (!control || !control.getClientRects().length) return false;
+    control.click();
+    return true;
+  });
+}
+
 export async function imageStats(browser, png) {
   const page = await browser.newPage();
   try {

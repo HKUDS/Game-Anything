@@ -503,7 +503,7 @@ function resize() {
   for (let pass = 0; pass < 5; pass++) {
     ward.resize(w, h, { left: phone ? 6 : 24, right: w - (phone ? 6 : 24), top: head.bottom + cardH + 6, bottom: Math.min(foot.top, button.top - coachH) - trayH });
     fit = cardWidth(phone);
-    probeCard.style.inlineSize = `${fit.width}px`;
+    probeCard.style.width = `${fit.width}px`;
     probeCard.toggleAttribute('data-tight', tight(fit.width));
     cardTall = probeHeight();
     let again = cardTall > cardH;
@@ -522,7 +522,7 @@ function resize() {
     if (!again) break;
   }
   for (const b of beds) {
-    b.card.style.inlineSize = `${fit.width}px`;
+    b.card.style.width = `${fit.width}px`;
     b.card.toggleAttribute('data-tight', tight(fit.width));
   }
   // Dose names: full names if three pills fit between two beds, else short names, else short names in tight type.
