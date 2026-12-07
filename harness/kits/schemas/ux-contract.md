@@ -77,10 +77,9 @@ values and returns the player to `ready`.
   idling must not charge before the start control or while paused.
 
 **Custom controls.** If your game provides the whole flow, set `data-ga-flow="off"` on
-`<html>` or include a `[data-ga-ui="start"]` control in the DOM, as
-[sorter](../../../games/sorter/game/index.html) does. If either marker is present when the
-game first publishes `window.__GA__`, the kernel skips the entire control
-set. Your game supplies the tagged controls and shortcuts, updates `data-ga-state` on
+`<html>` or include a `[data-ga-ui="start"]` control in the DOM, as sorter does. If either
+marker is present when the game first publishes `window.__GA__`, the kernel skips the entire
+control set. Your game supplies the tagged controls and shortcuts, updates `data-ga-state` on
 `<html>`, and keeps the simulation frozen in `ready` and `paused`.
 
 Run the U27 controls check with your game's directory name in place of `<id>`.

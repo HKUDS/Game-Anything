@@ -181,6 +181,7 @@
     const style = document.createElement('style');
     style.textContent = `
       [data-ga-flow-controls] { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; }
+      [data-ga-flow-controls]::before { content: ''; position: fixed; inset: 0; background: rgba(0,0,0,0.01); }
       [data-ga-flow-controls] [hidden] { display: none !important; }
       [data-ga-flow-controls] .ga-panel {
         position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
@@ -204,6 +205,7 @@
     function panel() {
       const el = element('dialog', host);
       el.className = 'ga-panel';
+      el.setAttribute('aria-modal', 'true');
       el.open = true;
       return el;
     }
