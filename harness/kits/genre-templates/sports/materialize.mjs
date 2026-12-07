@@ -19,7 +19,7 @@ const integer = { type: 'integer' };
 const object = (properties) => ({ type: 'object', properties });
 const ints = (...names) => Object.fromEntries(names.map((key) => [key, integer]));
 const gameSources = ['index.html', 'shell.css', 'shell.js', 'scene.css', 'scene.js', 'draw.js',
-  'sound.js', 'ga-kernel.js', 'tutorial.css', 'tutorial.mjs', 'presentation.js'];
+  'sound.js', 'tutorial.css', 'tutorial.mjs', 'presentation.js'];
 const designSources = ['knowledge.json', 'levels.json', 'references.md', 'art.md', 'club-rules.md', 'concept.md'];
 
 export function sportsFiles(name = 'default', options = {}) {
@@ -95,6 +95,7 @@ export function sportsFiles(name = 'default', options = {}) {
   const designFiles = Object.fromEntries(designSources.map((file) => ['design/' + file, read('design/' + file)]));
   return {
     ...gameFiles, ...designFiles, ...styleFiles,
+    'game/ga-kernel.js': read('../_shared/ga-kernel.js'),
     'game/rules.js': compileRules(config, environment, domain),
     'game/data/rules.json': json(config),
     'game/data/environment.source.txt': environment,

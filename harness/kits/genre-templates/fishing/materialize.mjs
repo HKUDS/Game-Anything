@@ -113,6 +113,7 @@ export function fishingFiles({ theme, config, id, title, titleZh }) {
   const domain = read('rules/domain.js');
   return {
     ...sharedStyle.files,
+    'game/ga-kernel.js': read('../_shared/ga-kernel.js'),
     'ga.json': json(manifest),
     'requirements.json': json(requirements),
     'theme.json': json(theme),
@@ -120,7 +121,7 @@ export function fishingFiles({ theme, config, id, title, titleZh }) {
     'build-rules.mjs': read('build-rules.mjs'),
     ...Object.fromEntries(['levels.json', 'knowledge.json', 'rules.md', 'references.md'].map((file) => ['design/' + file, read('design/' + file)])),
     ...Object.fromEntries(['shell.js', 'shell.css', 'tutorial.mjs', 'tutorial.css', 'scene.js', 'scene.css', 'water.js',
-      'sound.js', 'draw.js', 'ga-kernel.js', 'presentation.js'].map((file) => ['game/' + file, read('game/' + file)])),
+      'sound.js', 'draw.js', 'presentation.js'].map((file) => ['game/' + file, read('game/' + file)])),
     'game/index.html': read('game/index.html').replace(/data-pack="[^"]+"/, 'data-pack="' + pack.id + '"'),
     'game/assets/manifest.json': json({ assets: sharedStyle.assets,
       provenance: 'Original water, shoreline, boat and fish in game/water.js and game/scene.js. Sound is synthesized.' }),

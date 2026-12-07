@@ -27,7 +27,7 @@ const fixed = [
   'agents/informed.mjs', 'agents/policy.mjs', 'build-rules.mjs',
   'design/knowledge.json', 'design/levels.json', 'design/domain.md', 'design/design.md', 'design/playtest.md', 'design/provenance.md', 'design/strategy.md',
   'env-card.md', 'requirements.json', 'game/assets/manifest.json',
-  ...['draw.js', 'ga-kernel.js', 'scene.js', 'scene.css', 'shell.js', 'shell.css', 'sound.js', 'tutorial.css', 'tutorial.mjs']
+  ...['draw.js', 'scene.js', 'scene.css', 'shell.js', 'shell.css', 'sound.js', 'tutorial.css', 'tutorial.mjs']
     .map((file) => 'game/' + file),
 ];
 
@@ -165,6 +165,7 @@ export function autoBattlerFiles(name = 'default', options = {}) {
   ] };
   return {
     ...Object.fromEntries(fixed.map((file) => [file, read(file)])),
+    'game/ga-kernel.js': read('../_shared/ga-kernel.js'),
     'theme.json': json(theme),
     'ga.json': json(manifest(config, theme, pack, locales, options)),
     'game/data/rules.json': json(config), 'game/data/environment.source.txt': common, 'game/data/domain.source.txt': domain,
