@@ -278,11 +278,17 @@
         event.stopImmediatePropagation();
         if (!event.repeat) action();
       } else if (state === 'ready' || state === 'paused') {
-        // Native button activation and Tab still work. A focused menu button must
-        // not leak gameplay shortcuts to document/window keydown handlers.
-        if (event.type === 'keydown' || !control) {
-          if (!control && event.key !== 'Tab') event.preventDefault();
-          event.stopImmediatePropagation();
+        // A game-action click in ready state starts the game and passes through so the
+        // game's own handler (which may not go via api.step) can run.
+        if (state === 'ready' && event.type === 'click' && event.target.closest?.('[data-ga-action]')) {
+          setState('playing');
+        } else {
+          // Native button activation and Tab still work. A focused menu button must
+          // not leak gameplay shortcuts to document/window keydown handlers.
+          if (event.type === 'keydown' || !control) {
+            if (!control && event.key !== 'Tab') event.preventDefault();
+            event.stopImmediatePropagation();
+          }
         }
       } else if (state === 'ended' && event.type === 'click' && control?.matches('[data-ga-ui="restart"]')) {
         // Some native end screens start a fresh round without calling the published API.
