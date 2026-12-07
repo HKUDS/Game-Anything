@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { AGENT_SCRIPT, imageStats, openBrowser, serve } from '../lib/runtime.mjs';
+import { AGENT_SCRIPT, imageStats, openBrowser, pressStart, serve } from '../lib/runtime.mjs';
 import { ownedResources } from './owned-resources.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
@@ -181,6 +181,7 @@ test('live 3D input shares the fixed tick across keyboard, touch, and mouse cont
   await page.waitForFunction(() => window.__GA__?.version === 1);
   const state = () => page.evaluate(() => window.__GA__.state());
   await page.waitForFunction(() => typeof window.__GA_LIFE__ === 'function', null, { polling: 50 });
+  assert.equal(await pressStart(page), true);
 
   await page.clock.runFor(500);
   assert.equal((await state()).turn, 0, 'live clock waits for the first action');
@@ -241,6 +242,7 @@ test('3D dialogue and the fire control stay separate during the opening advance'
   await page.clock.pauseAt(time + 60000);
   await page.goto(`${server.base}/game/index.html?seed=1&inspect=1`);
   await page.waitForFunction(() => window.__GA_THREE__?.(), null, { polling: 50 });
+  assert.equal(await pressStart(page), true);
   const bubble = page.locator('#speech');
   await bubble.getByRole('button', { name: 'Skip dialogue' }).click();
   assert.equal(await page.evaluate(() => window.__GA__.step('forward')), true);

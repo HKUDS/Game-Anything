@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { frameMetrics } from '../lib/art.mjs';
 import { tableProblems } from '../lib/i18n.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, pressStart, serve } from '../lib/runtime.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const examples = {
@@ -121,6 +121,7 @@ test('fresh starters localize phone layouts, controls and both endings without c
               await page.waitForFunction(() => window.sceneOpeningLine !== undefined);
               assert.equal(await page.evaluate(() => window.sceneOpeningLine),
                 lang === 'en' ? 'Match the open ports.' : '对准两处接口。');
+              assert.equal(await pressStart(page), true);
               await page.getByRole('button', { name: lang === 'en' ? 'Talk to keeper' : '和站务员说话' }).tap();
               await expectCopy(page, ['#line', 'ports meet.', '接口对齐了。'], lang);
               await page.evaluate(() => {

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import vm from 'node:vm';
-import { openBrowser, serve } from '../lib/runtime.mjs';
+import { openBrowser, pressStart, serve } from '../lib/runtime.mjs';
 
 const starter = new URL('../../kits/engine-templates/realtime/', import.meta.url);
 const scripts = ['game/ga-kernel.js', 'game/clock.js', 'game/action-feel.js', 'feel-gallery/rules.js']
@@ -213,6 +213,7 @@ test('The verification browser comparison follows the same round and restores ca
   await page.goto(`${server.base}/game/index.html?fast=1`);
   await page.waitForFunction(() => window.__GA__?.version === 1, null, { polling: 100 });
   const left = page.locator('[data-ga-action="left"]');
+  assert.equal(await pressStart(page), true);
   await left.tap();
   assert.deepEqual(await left.evaluate((button) => ({
     acknowledged: button.classList.contains('acknowledged'),

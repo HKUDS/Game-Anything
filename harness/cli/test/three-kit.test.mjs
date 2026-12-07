@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import * as THREE from '../../kits/engine-templates/3d/game/assets/three/three.module.js';
 import { boxEntry, makeCameraRig } from '../../skills/ga-build/kit/three/camera.js';
 import { loadEnv } from '../lib/env.mjs';
-import { AGENT_SCRIPT, openBrowser, serve } from '../lib/runtime.mjs';
+import { AGENT_SCRIPT, openBrowser, pressStart, serve } from '../lib/runtime.mjs';
 
 const kit = new URL('../../skills/ga-build/kit/three/', import.meta.url);
 const starter = fileURLToPath(new URL('../../kits/engine-templates/3d/', import.meta.url));
@@ -76,6 +76,7 @@ test('real 3D keyboard and touch replay in Node while camera modes and occlusion
     };
     const ready = () => page.waitForFunction(() => window.__GA_THREE__?.(), null, { polling: 50 });
     await ready();
+    assert.equal(await pressStart(page), true);
     env.reset({ seed: 7 });
     const parity = async () => assert.deepEqual(await state(), env.snapshot().state);
     // A touch tap reaches the button as a synthesized click after tap() returns, so wait for the page to

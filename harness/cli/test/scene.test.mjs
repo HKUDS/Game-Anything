@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { measureArtFrame } from '../lib/artchecks.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { imageStats, loadPackage, openGame, serve } from '../lib/runtime.mjs';
+import { imageStats, loadPackage, openGame, pressStart, serve } from '../lib/runtime.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 
@@ -121,6 +121,7 @@ test('ga init --engine scene creates a playable Phaser diorama that passes valid
     const pixels = await imageStats(browser, Buffer.from(canvasPng, 'base64'));
     assert.ok(pixels.variance >= 40 && pixels.colors >= 12, JSON.stringify(pixels));
 
+    assert.equal(await pressStart(page), true);
     const upper = page.getByRole('button', { name: 'Latch upper relay' });
     const original = await upper.boundingBox();
     assert.ok(original);
@@ -194,6 +195,7 @@ test('ga init --engine scene creates a playable Phaser diorama that passes valid
     assert.ok(await phone.evaluate(() => window.__GA_LIFE__().depth.mode === 'isometric'));
     await phone.clock.install();
     await phone.clock.pauseAt(new Date(Date.now() + 60000));
+    assert.equal(await pressStart(phone), true);
     await phone.getByRole('button', { name: 'Talk to keeper' }).tap();
     await phone.clock.runFor(100);
     await phone.locator('#bubble[data-speaker="keeper"][data-recipient="operator"]').waitFor({ state: 'visible' });

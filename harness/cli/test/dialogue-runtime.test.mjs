@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { checkManifest } from '../lib/assets.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { tableProblems } from '../lib/i18n.mjs';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, pressStart, serve } from '../lib/runtime.mjs';
 import { buildDialogueRules, compileDialogue } from '../../skills/ga-narrative/tools/compile-dialogue.mjs';
 import { setupBakery } from './fixtures/dialogue-bakery/setup.mjs';
 
@@ -196,6 +196,8 @@ test('The verification browser clicks and save files replay the same Ink story i
         assert.equal(await subtitle.textContent(), strings['dialogue.line.nell_flour']);
         await page.locator('#save').click();
         await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => document.documentElement.dataset.gaState === 'ready');
+        assert.equal(await pressStart(page), true);
         await page.locator('#load:enabled').click();
         assert.equal(await subtitle.textContent(), strings['dialogue.line.nell_flour']);
         assert.deepEqual(await state(), env.api.state());

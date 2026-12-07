@@ -268,6 +268,7 @@ finally:
         await firstAction.waitFor({ state: 'visible' });
         if (evidence) await page.screenshot({ path: path.join(evidence, `opening-${width}x${height}-${locale}.png`) });
         if (width === 1280 && locale === 'en') {
+          await frame.locator('[data-ga-ui="start"]').click();
           await firstAction.click();
           if (evidence) await page.screenshot({ path: path.join(evidence, 'mid-play.png') });
           for (let i = 0; i < 10; i++) await frame.locator('[data-ga-action="wait"]').click();
