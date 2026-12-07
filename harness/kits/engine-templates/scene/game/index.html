@@ -4,9 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" href="data:,">
-  <script src="ga-kernel.js"></script>
-  <script src="rules.js"></script>
-  <script src="boot.js"></script>
   <link rel="stylesheet" href="graybox.css" data-ga-graybox>
   <link rel="stylesheet" href="style.css">
   <title data-i18n="title"></title>
@@ -40,8 +37,12 @@
       <button class="ga-button" id="zoom-in" type="button" data-i18n-label="a11y.zoomIn">+</button>
     </div>
     <div id="global-actions"></div>
+    <button class="ga-button" id="pause" type="button"></button>
     <button class="ga-button" id="restart" type="button" data-ga-ui="restart" data-i18n="action.restart" hidden></button>
   </footer>
+  <script src="ga-kernel.js"></script>
+  <script src="rules.js"></script>
+  <script src="boot.js"></script>
   <script src="i18n.js"></script>
   <script type="module" src="main.js" async></script>
 </body>
