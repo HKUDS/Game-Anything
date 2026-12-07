@@ -48,20 +48,26 @@ screen a player can see before making a choice.
 </html>
 ```
 
-## Start, pause and reset
+## Start, pause and reset（框架默认）
 
-A game opens in `ready`; play starts only when the player starts it. The flow is
-`ready → playing ⇄ paused → ended`, and `reset` returns to `ready` from any state.
+`ga init` includes the shared kernel in `game/ga-kernel.js`. When the game publishes
+`window.__GA__`, the kernel adds a `[data-ga-flow-controls]` container with Start, Pause,
+Resume and Reset buttons and sets `data-ga-state` on `<html>`. New games get these controls
+and their keyboard shortcuts automatically.
 
-| State | Shows | Controls |
+The player flow is `ready → playing ⇄ paused → ended`. Play starts on Start, can be
+paused and resumed, and ends when the rules report a result. Reset restores the starting
+values and returns the player to `ready`.
+
+| State on `<html>` | Shows | Framework controls |
 | --- | --- | --- |
 | `ready` | Goal in one sentence, the 2–3 rules that decide it, and the start control | `data-ga-ui="start"` |
 | `playing` | The world and HUD described above | `data-ga-ui="pause"`, always visible and reachable |
 | `paused` | A pause panel over the frozen world | `data-ga-ui="resume"`, `data-ga-ui="reset"` |
-| `ended` | The result screen | `data-ga-ui="restart"` plays again at once; `data-ga-ui="reset"` is optional |
+| `ended` | The game's result screen | `data-ga-ui="reset"` (the game may also offer its own `data-ga-ui="restart"` to play again) |
 
-- Put `data-ga-state="ready|playing|paused|ended"` on `<html>` or the world region. The rules
-  engine behind it may already report `playing`; the attribute is what the player sees.
+- The `data-ga-state` attribute tracks what the player sees. The rules engine may already
+  report `playing` while the player is on the ready screen.
 - The `ready` screen does not teach every action. It states the goal and the rules that decide
   the run; the first action is taught in play, as `ga-ux-flow` already requires.
 - Keyboard: Enter or Space starts from `ready`; Escape toggles `playing`/`paused`; R resets
@@ -69,6 +75,19 @@ A game opens in `ready`; play starts only when the player starts it. The flow is
 - **Nothing advances outside `playing`.** In `ready` and `paused`, simulated time, meters,
   idle costs, turn counters and fades stay exactly where they were. A game that charges for
   idling must not charge before the start control or while paused.
+
+**Custom controls.** If your game provides the whole flow, set `data-ga-flow="off"` on
+`<html>` or include a `[data-ga-ui="start"]` control in the DOM, as
+[sorter](../../../games/sorter/game/index.html) does. If either marker is present when the
+game first publishes `window.__GA__`, the kernel skips the entire control
+set. Your game supplies the tagged controls and shortcuts, updates `data-ga-state` on
+`<html>`, and keeps the simulation frozen in `ready` and `paused`.
+
+Run the U27 controls check with your game's directory name in place of `<id>`.
+
+```sh
+node harness/cli/ga.mjs verify games/<id> --only controls
+```
 
 ## What the runner measures
 
