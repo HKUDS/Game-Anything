@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { readRounds, roundDir, shotPlan, artViewport } from './art.mjs';
 import { artStagingChecks } from './artstaging.mjs';
-import { BROWSER_READY_MS, gameReady, openGame } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, openGame, pressStart } from './runtime.mjs';
 
 const BOARD_FACTOR = 0.75;
 const IMAGE_FILE = /\.(?:jpe?g|png)$/i;
@@ -665,6 +665,8 @@ export async function artLiveChecks(ctx, capture) {
         // Agent search can leave effects in the renderer outside the game snapshot.
         await page.reload({ waitUntil: 'load' });
         await page.waitForFunction(gameReady, null, { polling: 50, timeout: BROWSER_READY_MS });
+        // A reload returns a game with a ready screen to that screen; the frames measured here are play.
+        await pressStart(page);
         await page.evaluate((s) => window.__GA__.reset(s), seed);
         let at = 0;
         for (const step of stops) {

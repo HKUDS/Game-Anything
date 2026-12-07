@@ -7,6 +7,8 @@ body { -webkit-tap-highlight-color: transparent; }
 #hud { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between;
   gap: var(--ga-space-sm); padding: var(--ga-space-md); pointer-events: none; }
 #hud > * { pointer-events: auto; }
+#controls { display: flex; align-items: center; gap: var(--ga-space-xs); }
+#pause { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 #titlecard { max-width: 34rem; }
 #titlecard h1 { margin: 0; font-size: var(--ga-type-title); line-height: 1.05; letter-spacing: 0; }
 #titlecard p { margin: var(--ga-space-xs) 0 0; }
@@ -71,6 +73,15 @@ body { -webkit-tap-highlight-color: transparent; }
 #belt-methods canvas { height: 1.75rem; }
 
 #result { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(30rem, 90vw); }
+/* Start and pause panels. They sit above the world and below the result card. */
+#ready, #pausemenu { position: fixed; z-index: 9; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(30rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+  display: grid; gap: var(--ga-space-sm); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--ga-ink) 50%, transparent); }
+#ready[hidden], #pausemenu[hidden] { display: none; }
+#ready h2, #pausemenu h2 { margin: 0; font-size: var(--ga-type-title); line-height: 1.05; }
+#ready p, #pausemenu p { margin: 0; }
+#ready-goal { border-top: var(--ga-border) dashed var(--ga-ink); padding-top: var(--ga-space-xs); }
+#ready .ga-button, #pausemenu .ga-button { justify-self: start; }
 #result h2 { margin: 0 0 var(--ga-space-sm); font-size: var(--ga-type-title); }
 #result ul { margin: 0 0 var(--ga-space-md); padding-left: var(--ga-space-lg); }
 #result-actions { display: flex; gap: var(--ga-space-sm); flex-wrap: wrap; }

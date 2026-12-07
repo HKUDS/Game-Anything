@@ -19,7 +19,7 @@ screen a player can see before making a choice.
 | `data-ga-meter-label` | Optional child containing the meter's visible name. Use it when the meter's rendered text includes other copy such as units or warnings. |
 | `data-ga-cause` | Visible line on the loss screen naming a meter that crossed onto its losing side, using its player-facing label. |
 | `data-ga-risk="heavy\|fatal"` | On the action. Routine actions omit it. A visible caution cue can satisfy U9 for a fatal action when its actual click opens a confirmation before committing. |
-| `data-ga-ui="<name>"` | Non-rule control. Use `confirm` for the control that commits a confirmed action. |
+| `data-ga-ui="<name>"` | Non-rule control. Use `start`, `pause`, `resume`, `reset` for the run controls below, and `confirm` for the control that commits a confirmed action. |
 | `data-ga-hud="critical\|status\|reference"` | HUD role. Mark goals or other always-visible readouts that deserve critical layout checks as `critical`. All tagged meters get layout checks. |
 | `data-ga-world` | World region or canvas. Mark a readable canvas directly, or put it inside the marked region, for latency sampling. |
 | `data-ga-feedback` | Visible view that changes when input is acknowledged, such as a status line. Useful for animated or unreadable canvases, or when feedback lives outside actions, meters and the HUD. |
@@ -48,6 +48,28 @@ screen a player can see before making a choice.
 </html>
 ```
 
+## Start, pause and reset
+
+A game opens in `ready`; play starts only when the player starts it. The flow is
+`ready → playing ⇄ paused → ended`, and `reset` returns to `ready` from any state.
+
+| State | Shows | Controls |
+| --- | --- | --- |
+| `ready` | Goal in one sentence, the 2–3 rules that decide it, and the start control | `data-ga-ui="start"` |
+| `playing` | The world and HUD described above | `data-ga-ui="pause"`, always visible and reachable |
+| `paused` | A pause panel over the frozen world | `data-ga-ui="resume"`, `data-ga-ui="reset"` |
+| `ended` | The result screen | `data-ga-ui="restart"` plays again at once; `data-ga-ui="reset"` is optional |
+
+- Put `data-ga-state="ready|playing|paused|ended"` on `<html>` or the world region. The rules
+  engine behind it may already report `playing`; the attribute is what the player sees.
+- The `ready` screen does not teach every action. It states the goal and the rules that decide
+  the run; the first action is taught in play, as `ga-ux-flow` already requires.
+- Keyboard: Enter or Space starts from `ready`; Escape toggles `playing`/`paused`; R resets
+  while `paused` or `ended`. Every control also works by click or touch.
+- **Nothing advances outside `playing`.** In `ready` and `paused`, simulated time, meters,
+  idle costs, turn counters and fades stay exactly where they were. A game that charges for
+  idling must not charge before the start control or while paused.
+
 ## What the runner measures
 
 - U8 checks horizontal document overflow and probes the bounds and hit testing of visible actions,
@@ -69,6 +91,12 @@ screen a player can see before making a choice.
 - U18 measures actual pointer input at 1920×1080 without `fast=1`. It observes a visible response
   in tagged UI or a readable, stable world canvas. An animated canvas can expose a DOM
   acknowledgement with `data-ga-feedback`. The budget is p95 ≤ 100 ms.
+- U27 checks the run controls and the clock. The game loads with `data-ga-state="ready"`; no
+  `[data-ga-action]` starts play; the declared turn path and every `[data-ga-meter]` value are
+  unchanged after 2 s without input. `[data-ga-ui=start]` moves to `playing`; `[data-ga-ui=pause]`
+  moves to `paused` and freezes the same values for 2 s; `[data-ga-ui=resume]` returns without a
+  jump in those values; `[data-ga-ui=reset]` returns to `ready` with the same starting values.
+  Enter or Space from `ready` and Escape from `playing` must do the same as their controls.
 
 Legacy games can omit these attributes. A check reports **NOT_RUN** when its required declarations
 or measurable samples are absent, with the missing evidence identified. When enough of the

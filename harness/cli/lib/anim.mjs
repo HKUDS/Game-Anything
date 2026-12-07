@@ -1,7 +1,7 @@
 // Scheduling probes never run with browser automation’s virtual clock.
 import { setTimeout as delay } from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { BROWSER_READY_MS, gameReady } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, pressStart } from './runtime.mjs';
 
 const SAMPLE_MS = [32, 64, 96, 160, 224, 304, 600, 1008];
 const TIMING_MS = 900;
@@ -56,6 +56,9 @@ async function openPage(context, url, virtual) {
   } else {
     await page.waitForFunction(gameReady, null, { polling: 50, timeout: BROWSER_READY_MS });
   }
+  // The probe measures play: leave the ready screen (or no-op for games without one) and let the
+  // started frame paint so action targets exist before a case is prepared.
+  if (await pressStart(page)) await advance(page, 32, virtual);
   return page;
 }
 

@@ -52,7 +52,7 @@ function sharedShell() {
     ["    prevRound = kernel.S.round;", "    prevRound = kernel.S.round;\n    lastPose = { x: kernel.S.x, y: kernel.S.y };"],
     ["    effect = { id: action.id, good: S.ok, newRound: S.round !== prevRound };",
       "    effect = { id: action.id, good: S.ok, newRound: S.round !== prevRound, fromX: lastPose.x, fromY: lastPose.y };\n    lastPose = { x: S.x, y: S.y };"],
-    ["  if (event.key === 'Escape') pause(!paused);", `  if (event.key === 'Escape') { pause(!paused); return; }
+    ["  if (event.key === 'Escape') { pause(flow === 'playing'); return; }", `  if (event.key === 'Escape') { pause(flow === 'playing'); return; }
   if (event.altKey || event.ctrlKey || event.metaKey ||
       (event.code === 'Space' && event.target.closest?.('button'))) return;
   const id = scene.keyAction(event.code);

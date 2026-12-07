@@ -17,6 +17,19 @@
   const canvas = $('stage');
   const g = canvas.getContext('2d');
 
+  // ready → playing ⇄ paused → ended (ux-contract.md, "Start, pause and reset"). The rules state
+  // exists from load, but the view and the frame clock only advance while playing.
+  let flow = 'ready';
+  let frozenAt = 0;
+  function setFlow(next) {
+    flow = next;
+    frozenAt = performance.now();
+    document.documentElement.dataset.gaState = next;
+    $('ready').hidden = next !== 'ready';
+    $('pausemenu').hidden = next !== 'paused';
+    $('pause').hidden = next !== 'playing';
+  }
+
   // ---------------------------------------------------------------- pixels
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const patterns = new Map();
@@ -445,6 +458,9 @@
   // ---------------------------------------------------------------- reacting to the rules
   K.on((ev) => {
     vrState = ((K.S?.turn ?? 0) * 2654435761 + 7) >>> 0;
+    // An external driver (the Game API used by agents and QA) can step the run before the player
+    // presses Start; the view follows the rules and leaves the ready screen.
+    if (flow === 'ready' && ev === 'step') setFlow('playing');
     if (ev !== 'step') { finishAll(); hardSync(); return; }
     finishAll();
     receipt = null;
@@ -875,26 +891,29 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (!K.S) return;
-    if (fx.hitstop > 0 && !still()) { fx.hitstop -= now - (last || now); last = now; return; }
-    last = now;
-    tickQueue(now);
+    // Outside playing the whole view reads a frozen clock, so nothing moves before Start or while
+    // paused (ux-contract.md, U27).
+    const clock = flow === 'playing' ? now : frozenAt;
+    if (fx.hitstop > 0 && !still()) { fx.hitstop -= clock - (last || clock); last = clock; return; }
+    last = clock;
+    tickQueue(clock);
     const shake = still() ? 0 : fx.shake;
     fx.shake = Math.max(0, fx.shake - 0.25);
     g.setTransform(1, 0, 0, 1, Math.round((vr() - 0.5) * shake), Math.round((vr() - 0.5) * shake));
     g.drawImage(backdrop, 0, 0);
     drawDawn();
-    drawLamps(now);
-    drawTruck(now);
+    drawLamps(clock);
+    drawTruck(clock);
     drawOutbound();
-    drawBelt(now);
-    drawCrates(now);
-    drawBit(now);
-    liftHead = drawLift(now);
-    drawGauge(now);
-    drawEffects(now);
+    drawBelt(clock);
+    drawCrates(clock);
+    drawBit(clock);
+    liftHead = drawLift(clock);
+    drawGauge(clock);
+    drawEffects(clock);
     g.setTransform(1, 0, 0, 1, 0, 0);
     placeFloating();
-    fades(now);
+    fades(clock);
     updateMeter();
   }
 
@@ -986,6 +1005,7 @@
     if (!S) return;
     const st = K.api.status();
     $('goal').textContent = t('goal', { trucks: S.trucks });
+    $('ready-goal').textContent = t('goal', { trucks: S.trucks });
     $('titlecard').classList.toggle('small', S.turn > 0);
     const T = S.plan[Math.min(S.truck, S.plan.length - 1)];
     const info = (text, cls) => { const e = document.createElement('span'); e.textContent = text; if (cls) e.className = cls; return e; };
@@ -993,7 +1013,8 @@
       info(' · ', 'dot'), info(t('hud.crates', { n: S.keys.length }), 'line'), info(' · ', 'dot'), info(t(`shape.${T.shape}`), 'line'));
     hand.replaceChildren();
     beltMethods.replaceChildren();
-    const canChoose = st === 'playing' && !resolving;
+    // The ready screen shows the goal and rules only; a paused board keeps its hand and prompts.
+    const canChoose = flow !== 'ready' && st === 'playing' && !resolving;
     const sig = canChoose ? K.api.legalActions().map((a) => a.id).join(',') : st;
     if (sig !== handSig) { handSig = sig; dealAt = performance.now(); }
     dockTitle.textContent = '';
@@ -1058,8 +1079,9 @@
     // Result.
     const res = $('result');
     res.hidden = !(st !== 'playing' && resultShown);
+    if (!res.hidden && flow === 'playing') setFlow('ended');
     res.classList.toggle('victory', st === 'won');
-    $('bubble').hidden = !res.hidden && st === 'won';
+    $('bubble').hidden = flow !== 'playing' || (!res.hidden && st === 'won');
     if (!res.hidden) {
       $('result-title').textContent = t(st === 'won' ? 'result.won' : 'result.lost');
       const lines = [t('result.trucks', { d: S.delivered, n: S.trucks }), t('result.spent', { s: S.spent }), t('result.left', { b: S.battery })];
@@ -1178,9 +1200,30 @@
   lateCrate.addEventListener('click', () => beltMethods.querySelector('button')?.focus());
   document.body.addEventListener('click', (e) => {
     const el = e.target.closest('[data-ga-action]');
-    if (el) { K.api.step(el.getAttribute('data-ga-action')); return; }
-    if (e.target.closest('#btn-next')) { seed += 1; K.api.reset(seed); return; }
-    if (e.target.closest('#btn-retry')) { K.api.reset(seed); return; }
+    if (el) { if (flow === 'playing') K.api.step(el.getAttribute('data-ga-action')); return; }
+    if (e.target.closest('#btn-next')) { seed += 1; K.api.reset(seed); setFlow('playing'); return; }
+    if (e.target.closest('#btn-retry')) { K.api.reset(seed); setFlow('playing'); return; }
+  });
+  const go = (next) => { setFlow(next); renderUI(); };
+  $('btn-start').addEventListener('click', () => go('playing'));
+  $('pause').addEventListener('click', () => go('paused'));
+  $('btn-resume').addEventListener('click', () => go('playing'));
+  $('btn-reset').addEventListener('click', () => { K.api.reset(seed); go('ready'); });
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (flow === 'playing') setFlow('paused');
+      else if (flow === 'paused') setFlow('playing');
+      return;
+    }
+    if (flow === 'ready' && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      setFlow('playing');
+      return;
+    }
+    if (event.key.toLowerCase() === 'r' && (flow === 'paused' || flow === 'ended')) {
+      K.api.reset(seed);
+      setFlow('ready');
+    }
   });
   $('lang').addEventListener('click', async (e) => {
     e.preventDefault();
@@ -1197,6 +1240,7 @@
   K.api.reset(seed);
   bit.x = bit.tx = (L.x0 + L.x1) / 2;
   window.__GA__ = K.api;
+  setFlow('ready');
   renderUI();
   requestAnimationFrame(frame);
 })();

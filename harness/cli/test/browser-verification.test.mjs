@@ -63,9 +63,9 @@ test('restart checks the live result button as well as deterministic reset and r
 
   const file = pkg.path('game/shell.js');
   const shell = readFileSync(file, 'utf8');
-  const binding = 'ui.restart.onclick = ui.reset.onclick = restart;';
+  const binding = 'ui.restart.onclick = restart;';
   assert.ok(shell.includes(binding));
-  writeFileSync(file, shell.replace(binding, 'ui.reset.onclick = restart;'));
+  writeFileSync(file, shell.replace(binding, 'ui.restart.onclick = () => {};'));
   const broken = await restart(ctx);
   assert.equal(broken.status, 'FAIL', broken.summary);
   assert.equal(broken.details.h0, broken.details.h1);
