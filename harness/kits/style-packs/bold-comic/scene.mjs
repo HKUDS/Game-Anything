@@ -12,7 +12,7 @@ sample({
   },
   goal: targets.length,
   hitFile: 'assets/style-bold-comic/contact.ogg',
-  images: { pilot:'pilot.png', red:'red.png', green:'green.png', blue:'blue.png' },
+  images: { pilot:'pilot.png', red:'red.png', green:'green.png', blue:'blue.png', meteor:'meteor.png' },
   setup(api) {
     const g = api.canvas.getContext('2d');
     const ground = layer(W,H,c => {
@@ -58,6 +58,7 @@ sample({
     });
     return (t,still) => {
       g.drawImage(ground,0,0);
+      stamp(api.sprites.meteor,112,104,70,still ? .3 : .3+t*.15);
       targets.forEach(([x,y],i) => {
         const delay = t-(rescued.get(i)??-20);
         const moving = rescued.has(i) && !still && delay<.48;

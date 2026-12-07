@@ -172,6 +172,16 @@
       "licensePath": "art-cc0.txt"
     },
     {
+      "path": "meteor.png",
+      "kind": "sprite",
+      "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Space%20Shooter%20Remastered/Meteors/meteorBrown_big1.png",
+      "sha256": "9ca103623ae123cb4ebcdcc218325c7d70e8fc5ecb5d3377dc43a00800a316e8",
+      "license": "CC0-1.0",
+      "author": "Kenney Vleugels",
+      "sourceUrl": "https://kenney.nl/assets/space-shooter-remastered",
+      "licensePath": "art-cc0.txt"
+    },
+    {
       "path": "art-cc0.txt",
       "kind": "reference",
       "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/CC0-1.0.txt",
