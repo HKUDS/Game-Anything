@@ -1,0 +1,190 @@
+{
+  "id": "percentages",
+  "title": "Percentages, Decimals and Discounts",
+  "titleZh": "百分数、小数与折扣",
+  "tagline": "Read a percent as a decimal, apply it to the right base, and chain a discount and a tax without losing track of what the percentage is a percentage OF.",
+  "knowledgeGoal": "Percent-as-decimal, percent-of-base, the discount base being the ORIGINAL price, and chaining a discount and a tax so the second rate applies to the price as it stands after the first. The learner types every answer, so the skill cannot be pattern-matched instead of understood.",
+  "genre": "numeric drill (percentages)",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "playtest": {
+    "episodes": 12,
+    "randomEpisodes": 40,
+    "idleEpisodes": 6,
+    "maxSteps": 60,
+    "minWinSteps": 20,
+    "rollouts": 4,
+    "rolloutDepth": 24
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "en",
+      "zh-CN"
+    ],
+    "default": "en",
+    "dir": "game/i18n"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "properties": {
+        "round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "of",
+            "discount",
+            "chain"
+          ]
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "answered": {
+          "type": "boolean"
+        },
+        "correct": {
+          "type": "boolean"
+        },
+        "streak": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "correctCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wrongCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "actionSpace": {
+      "answer": {
+        "type": "object",
+        "params": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100000,
+              "description": "the amount, as a plain number"
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "next": {
+        "type": "object",
+        "params": {}
+      },
+      "pass": {
+        "type": "object",
+        "params": {}
+      },
+      "finish": {
+        "type": "object",
+        "params": {}
+      }
+    },
+    "tasks": {
+      "difficulties": [
+        1,
+        2,
+        3
+      ],
+      "defaultDifficulty": 1,
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      "typed-numeric-answer"
+    ]
+  },
+  "engine": "plain",
+  "style": {
+    "source": "project",
+    "artBible": "design/art.md",
+    "palette": "design/palette.json"
+  },
+  "art": {
+    "line": "gen"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "mid-century-editorial",
+    "stylisation": "Shop-counter arithmetic on cream newsprint: one hot accent for the answer, a teal band for the worked example, ink rules and a ledger-like question card."
+  },
+  "domain": "Decimal and percentage arithmetic: percent-as-decimal, percent-of-base, discount base, and chained discount-plus-tax ordering.",
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "pipeline": 2,
+  "onboarding": {
+    "firstAction": "answer"
+  },
+  "catalogue": {
+    "setting": "shop-counter",
+    "era": "mid-century-1950s",
+    "coreVerb": "compute",
+    "layout": "straight-on-counter"
+  },
+  "firstlook": {
+    "en": {
+      "about": [
+        "working out a percentage of a price",
+        "a discount and a tax chained in order",
+        "decimals that do not come out whole"
+      ],
+      "tags": [
+        "percentages",
+        "decimals",
+        "discounts",
+        "arithmetic"
+      ]
+    },
+    "zh-CN": {
+      "about": [
+        "算出一个价格的百分之几",
+        "折扣与税费按顺序连算",
+        "结果不是整数的小数"
+      ],
+      "tags": [
+        "百分数",
+        "小数",
+        "折扣",
+        "算术"
+      ]
+    }
+  }
+}

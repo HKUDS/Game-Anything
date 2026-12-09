@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "Domain: decimals and percentages \u2014 percent-as-decimal, percent-of-base, the discount base being the ORIGINAL price, and chaining a discount and a tax so the second rate applies to the price as it stands after the first. The learner types every answer, so the skill cannot be pattern-matched instead of understood.",
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "quote": "percent of an amount",
+      "text": "Round 1 asks for a percentage of a single amount (25% of 80). The learner types the number."
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "quote": "discount uses the original price as its base",
+      "text": "Round 2 frames the same maths as a shop discount. The discount is a percentage of the ORIGINAL listed price, not of a price already reduced."
+    },
+    {
+      "id": "R3",
+      "source": "user",
+      "quote": "discount and tax chained in order",
+      "text": "Round 3 chains a discount and a tax and states the order. The second rate applies to the price as it stands after the first, so 25% off then 10% tax on 100 is 82.50, not 85."
+    },
+    {
+      "id": "R4",
+      "source": "user",
+      "quote": "typing the answer",
+      "text": "The learner types the answer; a trailing % is rejected rather than reinterpreted, because the question asks for an amount."
+    },
+    {
+      "id": "R5",
+      "source": "user",
+      "quote": "guessing must not pass",
+      "text": "The campaign needs at least 60% correct to win, so a learner who guesses does not clear the shop."
+    }
+  ]
+}

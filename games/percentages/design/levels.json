@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "of",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "a percent is a decimal: 20% is 0.2",
+        "x% of y is y multiplied by that decimal"
+      ],
+      "goal": "Answer three straight percentage questions, starting with clean numbers."
+    },
+    {
+      "id": "discount",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K4"
+      ],
+      "newConcepts": [
+        "a discount is a percentage of the ORIGINAL listed price",
+        "so the price you pay is the original minus that part of it"
+      ],
+      "goal": "Same arithmetic, but the question is now a shop discount. Name the original price as the base before you compute."
+    },
+    {
+      "id": "chain",
+      "kind": "test",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5"
+      ],
+      "newConcepts": [
+        "the order of a discount and a tax is stated in the question",
+        "the second rate applies to the price as it stands after the first"
+      ],
+      "goal": "Discount and tax, in the order given. Before every answer, ask: what is this percentage a percentage OF?"
+    }
+  ],
+  "sessionMinutes": 8,
+  "mortalityCohorts": [
+    {
+      "id": "wrong-base",
+      "note": "The learner applies the tax to the ORIGINAL price instead of the reduced one. The feedback band shows the correct base, so the next round should be attempted from the base rather than from the number."
+    },
+    {
+      "id": "percent-answer",
+      "note": "The learner answers with a percentage (for example 20 for 20% of 80) rather than an amount. The input rejects a trailing % sign and says the question wants an amount."
+    }
+  ]
+}

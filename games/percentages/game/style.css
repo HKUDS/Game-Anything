@@ -1,0 +1,182 @@
+/* Percentages — the shop-counter look: cream paper, ink rules, one hot accent. */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-family: var(--font-family);
+  font-size: var(--type-body);
+  line-height: var(--leading-snug);
+}
+
+/* ---------- header ---------- */
+#hud {
+  position: relative;
+  z-index: 2;
+  background: var(--c-paper);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--stroke) solid var(--c-ink);
+  flex-wrap: wrap;
+}
+#plate { flex: 1 1 320px; }
+#t-title {
+  margin: 0;
+  font-size: var(--type-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-solid);
+}
+#t-sub {
+  margin: var(--space-1) 0 0;
+  font-size: 18px;
+  color: var(--c-deep-teal);
+}
+#contract {
+  font-size: 18px;
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+#round { color: var(--c-hot); font-weight: var(--weight-bold); font-size: 18px; }
+#meters { display: flex; gap: var(--space-3); }
+.meter { min-width: 120px; font-size: 18px; }
+.meter .bar {
+  display: block;
+  height: 8px;
+  background: var(--c-paper-shade);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.meter .bar > i { display: block; height: 100%; background: var(--c-cool); }
+.meter .v { font-weight: var(--weight-bold); }
+#lang {
+  border: var(--stroke) solid var(--c-ink);
+  background: var(--c-paper-hi);
+  color: var(--c-ink);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-family);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* ---------- the world ---------- */
+/* The world IS the page: the canvas is fixed and full-bleed, and the quiz
+   sits over it. The harness measures the visible world area and needs it to
+   fill the viewport, so the canvas is the ground, not an illustration. */
+#world {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+#stage { display: block; width: 100vw; height: 100vh; }
+#stage-wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+}
+
+/* ---------- the question ---------- */
+#quiz {
+  background: var(--c-paper-hi);
+  box-shadow: 0 6px 0 rgba(30, 51, 70, 0.18);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+#question {
+  margin: 0 0 var(--space-4);
+  font-size: 24px;
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+#answer-form { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+#answer-label { flex: 1 1 100%; font-size: 18px; color: var(--c-deep-teal); }
+#answer-prompt { flex: 1 1 100%; margin: 0; font-size: 18px; color: var(--c-deep-teal); }
+#answer-prompt:empty { display: none; }
+#answer {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-family: var(--font-family);
+  font-size: 18px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--radius);
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+#answer:disabled { background: var(--c-paper-shade); color: var(--c-disabled); }
+button {
+  font-family: var(--font-family);
+  font-size: 18px;
+  font-weight: var(--weight-bold);
+  padding: var(--space-2) var(--space-4);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--radius);
+  background: var(--c-hot);
+  color: var(--c-paper-hi);
+  cursor: pointer;
+}
+button:disabled { background: var(--c-disabled); border-color: var(--c-disabled); cursor: not-allowed; }
+#answer-btn { font-size: 18px; }
+
+#feedback { margin: var(--space-3) 0 0; font-weight: var(--weight-bold); font-size: 18px; min-height: 1.2em; }
+#feedback.ok { color: var(--c-deep-teal); }
+#feedback.bad { color: var(--c-deep-red); }
+#hint { margin: var(--space-2) 0 0; color: var(--c-deep-teal); font-size: 18px; }
+#example {
+  margin-top: var(--space-4);
+  line-height: 1.25;
+  padding: var(--space-3);
+  background: var(--c-meet);
+  border-radius: var(--radius);
+  font-size: 18px;
+}
+#example:empty { display: none; }
+
+/* ---------- console ---------- */
+#console {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+  background: linear-gradient(to top, var(--c-paper) 70%, transparent);
+}
+#console .row { display: flex; gap: var(--space-2); }
+#console button { font-size: 18px; }
+
+/* ---------- result ---------- */
+#cause { padding: 0 var(--space-4); color: var(--c-deep-red); font-weight: var(--weight-bold); font-size: 18px; }
+#result {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(30, 51, 70, 0.55);
+}
+#result[hidden] { display: none; }
+#result .card {
+  background: var(--c-paper-hi);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  max-width: 560px;
+  text-align: center;
+}
+#r-title { margin: 0 0 var(--space-2); font-size: 24px; }
+#r-stats { margin: 0 0 var(--space-2); font-size: 18px; }
+#r-lesson { margin: 0 0 var(--space-4); color: var(--c-deep-teal); font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
