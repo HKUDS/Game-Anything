@@ -37,13 +37,14 @@ export function createEpisodeReset(tasks, extension, resetState) {
   }
 
   function reset(options = {}) {
-    const { seed = 1, split, difficulty, scenario } = typeof options === 'number' ? { seed: options } : options;
+    const { seed = 1, split, difficulty, scenario, specOverride } = typeof options === 'number' ? { seed: options } : options;
     check(Number.isSafeInteger(seed), 'Seed must be an integer');
     const nextTask = split === undefined ? null : generate({ seed, split, difficulty, scenario });
     check(nextTask || (difficulty === undefined && scenario === undefined), 'Difficulty and scenario require a split');
     if (nextTask) {
-      const { spec, ...descriptor } = nextTask;
-      resetState(seed, (state) => extension.setup(state, clone(nextTask)), descriptor);
+      const task = specOverride ? { ...nextTask, spec: { ...nextTask.spec, ...specOverride } } : nextTask;
+      const { spec: _spec, ...descriptor } = nextTask;
+      resetState(seed, (state) => extension.setup(state, clone(task)), descriptor);
     } else resetState(seed);
     return nextTask;
   }

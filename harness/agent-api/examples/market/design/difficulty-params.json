@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "policy": "random",
+  "param": "rent",
+  "n": 32,
+  "scenario": "solo",
+  "results": [
+    {
+      "difficulty": 0,
+      "targetRate": 0.9,
+      "rent": 11,
+      "measuredRate": 0.906,
+      "interval": [
+        0.7578184527161212,
+        0.9675984487016337
+      ],
+      "converged": true
+    },
+    {
+      "difficulty": 1,
+      "targetRate": 0.75,
+      "rent": 14,
+      "measuredRate": 0.75,
+      "interval": [
+        0.5789344100575552,
+        0.8674759908149096
+      ],
+      "converged": true
+    },
+    {
+      "difficulty": 2,
+      "targetRate": 0.6,
+      "rent": 16,
+      "measuredRate": 0.625,
+      "interval": [
+        0.4525440735307745,
+        0.7706611269054578
+      ],
+      "converged": true
+    },
+    {
+      "difficulty": 3,
+      "targetRate": 0.45,
+      "rent": 17,
+      "measuredRate": 0.469,
+      "interval": [
+        0.30869387108068835,
+        0.6355048288102536
+      ],
+      "converged": true
+    },
+    {
+      "difficulty": 4,
+      "targetRate": 0.3,
+      "rent": 20,
+      "measuredRate": 0.281,
+      "interval": [
+        0.15564580497742764,
+        0.45374509425916565
+      ],
+      "converged": true
+    },
+    {
+      "difficulty": 5,
+      "targetRate": 0.15,
+      "rent": 23,
+      "measuredRate": 0.156,
+      "interval": [
+        0.0686442028250571,
+        0.3175414959753039
+      ],
+      "converged": true
+    },
+    {
+      "difficulty": 6,
+      "targetRate": 0.05,
+      "rent": 53,
+      "measuredRate": 0,
+      "interval": [
+        0,
+        0.1071791982550706
+      ],
+      "converged": true
+    }
+  ]
+}

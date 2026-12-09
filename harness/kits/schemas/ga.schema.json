@@ -250,6 +250,36 @@
             "type": "object",
             "properties": { "params": { "$ref": "#/$defs/space" } }
           }
+        },
+        "calibrate": {
+          "type": "object",
+          "required": ["param", "range", "targets"],
+          "description": "Difficulty-tier calibration plan for ga calibrate.",
+          "properties": {
+            "policy": { "type": "string", "pattern": "\\S", "default": "random", "description": "Policy whose success rate is calibrated against the targets." },
+            "param": { "type": "string", "pattern": "\\S", "description": "Spec field the calibrator varies. Higher values must make the game harder." },
+            "range": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "integer" },
+              "description": "Inclusive integer search bounds [min, max] for the param."
+            },
+            "n": { "type": "integer", "minimum": 4, "maximum": 1024, "default": 32, "description": "Seeds sampled per probe." },
+            "scenario": { "type": "string", "pattern": "\\S" },
+            "targets": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["difficulty", "rate"],
+                "properties": {
+                  "difficulty": { "type": "integer", "minimum": 0 },
+                  "rate": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+                }
+              }
+            }
+          }
         }
       },
       "dependentSchemas": {

@@ -1,7 +1,7 @@
 // Corner Market: receive crates, set the shelf price, then work the till.
 (() => {
   const DAYS = 14, START_CASH = 180, COST = 5;
-  const rents = [10, 17, 23, 29, 35, 41, 49];
+  const rents = [11, 14, 16, 17, 20, 23, 53];
   const prices = [8, 11, 14];
   const ids = ['player', 'rival'];
   const commands = {
@@ -112,7 +112,7 @@
   window.GAME_RULES = {
     init(_seed, t) {
       return {
-        day: 1, days: DAYS, rent: rents[3], target: 130, weekStart: t.int(0, 6),
+        day: 1, days: DAYS, rent: 29, target: 130, weekStart: t.int(0, 6),
         weather: Array.from({ length: DAYS }, () => t.chance(0.35) ? 'rain' : 'fair'),
         shocks: Array.from({ length: DAYS }, () => t.int(-3, 3)),
         active: 'player', shops: { player: shop() }, events: [],

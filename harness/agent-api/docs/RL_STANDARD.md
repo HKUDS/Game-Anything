@@ -121,6 +121,33 @@ window picks the tier nearest 40% and serves fresh cases from it. Report easier 
 a two-seat game, its opponent. Record an empty window when none of the tiers fits. A
 difficulty band is a run condition and can move as a policy improves.
 
+Use `ga calibrate` to set difficulty-tier parameters so each tier hits a declared target
+success rate. Declare a `calibrate` block in `ga.json` under `env` with the spec parameter
+to vary (`param`), its integer search range, and a target success rate per tier. The
+calibrator binary-searches on heldout seeds and writes the found values to
+`design/difficulty-params.json`. Copy those values into the game's rules as the new tier
+mapping. The env gate's separation check (`ga verify --only env`) then confirms that
+adjacent tiers remain distinguishable on a policy with real spread.
+
+```json
+"calibrate": {
+  "policy": "random",
+  "param": "rent",
+  "range": [5, 100],
+  "n": 32,
+  "scenario": "solo",
+  "targets": [
+    { "difficulty": 0, "rate": 0.90 },
+    { "difficulty": 1, "rate": 0.75 },
+    { "difficulty": 2, "rate": 0.60 },
+    { "difficulty": 3, "rate": 0.45 },
+    { "difficulty": 4, "rate": 0.30 },
+    { "difficulty": 5, "rate": 0.15 },
+    { "difficulty": 6, "rate": 0.05 }
+  ]
+}
+```
+
 Report these measurements.
 
 - **Verified success and return.** Report successes / episodes, success rate, mean sum of

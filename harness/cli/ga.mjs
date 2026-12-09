@@ -439,7 +439,7 @@ async function main() {
     const { wrapCommand } = await import('./lib/wrap.mjs');
     return wrapCommand(dir, args);
   }
-  if (['env', 'arena', 'window', 'evolve'].includes(cmd)) {
+  if (['env', 'arena', 'window', 'evolve', 'calibrate'].includes(cmd)) {
     if (!dir) throw new UsageError(`ga ${cmd} <game-dir> [options]`);
     const { isWrappedPackage, wrappedEnvCommand } = await import('./lib/wrap-env.mjs');
     if (await isWrappedPackage(dir)) return wrappedEnvCommand(cmd, path.resolve(dir), args);

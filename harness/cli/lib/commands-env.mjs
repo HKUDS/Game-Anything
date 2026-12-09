@@ -5,6 +5,7 @@ import { reportAgentRun } from './env-analytics.mjs';
 import { makeLadder, runArena } from './arena.mjs';
 import { runWindow } from './window.mjs';
 import { runEvolution } from './evolve.mjs';
+import { runCalibrate } from './calibrate.mjs';
 
 const list = (value) => value === undefined ? undefined : String(value).split(',').filter(Boolean);
 function policyList(value) {
@@ -56,6 +57,13 @@ export async function window(dir, args = {}) {
   return 0;
 }
 
+export async function calibrate(dir, args = {}) {
+  const result = await runCalibrate(dir, { out: args.out });
+  console.log(JSON.stringify(result, null, 2));
+  const failed = result.results.filter((r) => !r.converged);
+  return failed.length ? 1 : 0;
+}
+
 export async function evolve(dir, args = {}) {
   const report = await runEvolution(dir, {
     champion: args.champion, reviser: args.reviser, out: args.out,
@@ -71,7 +79,7 @@ export async function evolve(dir, args = {}) {
 // Direct entry point also works before the main CLI registers these handlers.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [command, dir, ...flags] = process.argv.slice(2);
-  const handler = { env, arena, window, evolve }[command];
+  const handler = { env, arena, window, evolve, calibrate }[command];
   try {
     if (!handler || !dir || flags.length % 2) throw new Error('Usage: commands-env.mjs <env|arena|window|evolve> <package> [--option value]');
     const args = {};

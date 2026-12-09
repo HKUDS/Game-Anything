@@ -131,6 +131,45 @@ function pairedDecline(easierOnly, harderOnly) {
   return 2 * tail;
 }
 
+// Adjacent declared difficulties must be distinguishable: on the random
+// policy curve, consecutive tiers need a paired success-rate gap large enough
+// that equal true rates are unlikely (one-sided binomial tail on the paired
+// disagreement), or the tier is redundant on the ladder.
+function assessSeparation(curves, outcomes, problems) {
+  const rows = [];
+  // A policy whose curve is flat carries no difficulty signal: its rates do not
+  // vary across tiers. Only curves with a real spread can witness separation.
+  const spread = Object.fromEntries(Object.entries(curves)
+    .filter(([name]) => name === 'random' || name === 'greedy')
+    .map(([name, curve]) => {
+      const rates = curve.map(({ rate }) => rate);
+      return [name, Math.max(...rates) - Math.min(...rates) >= 0.10];
+    }));
+  const witnessesByPair = new Map();
+  for (const [name, curve] of Object.entries(curves)) {
+    if (!(name === 'random' || name === 'greedy') || !spread[name]) continue;
+    for (let i = 0; i + 1 < curve.length; i++) {
+      const easier = curve[i], harder = curve[i + 1];
+      const a = outcomes[name][i], b = outcomes[name][i + 1];
+      const easierOnly = a.filter((win, j) => win && !b[j]).length;
+      const harderOnly = b.filter((win, j) => !a[j] && win).length;
+      const n = easierOnly + harderOnly;
+      const pValue = n ? pairedDecline(easierOnly, harderOnly) : 1;
+      const separated = (n >= 6 && pValue < 0.05) || easier.rate - harder.rate >= 0.10;
+      const row = { policy: name, easier: easier.difficulty, harder: harder.difficulty,
+        rateEasier: easier.rate, rateHarder: harder.rate, easierOnly, harderOnly, pValue, separated };
+      rows.push(row);
+      const key = `${easier.difficulty}:${harder.difficulty}`;
+      if (separated) witnessesByPair.set(key, true);
+    }
+  }
+  for (const row of rows) {
+    if (witnessesByPair.get(`${row.easier}:${row.harder}`)) continue;
+    problems.push(`window: no measurable policy separates difficulty ${row.easier} from ${row.harder} (rates ${row.rateEasier.toFixed(2)} vs ${row.rateHarder.toFixed(2)})`);
+  }
+  return rows;
+}
+
 function assessWindow(curves, outcomes, problems) {
   const witnesses = [];
   for (const [name, curve] of Object.entries(curves)) {
@@ -175,6 +214,7 @@ async function checkWindow(env, difficulties, maxSteps, scenario, problems, { pk
   const seats = new Set();
   const initialProblemCount = problems.length;
   let witnesses = [];
+  let separation = [];
   async function measure([declaredPolicy]) {
     const trainingTasks = sampleTasks(env, { split: 'train', n: train, scenario, difficulty: difficulties[0] });
     // Compare frozen policies, not separately fitted policies with different skills.
@@ -206,13 +246,14 @@ async function checkWindow(env, difficulties, maxSteps, scenario, problems, { pk
       }
     }
     witnesses = assessWindow(curves, outcomes, problems);
+    separation = assessSeparation(curves, outcomes, problems);
   }
   try {
     await withVerifiedPolicies(pkg, env, useDeclared ? ['informed'] : [], { allowed: trust.allowed, ran }, measure);
   } catch (error) {
     problems.push(`window: ${String(error.message || error).split('\n')[0]}`);
   }
-  return { pass: problems.length === initialProblemCount, scenario: scenario ?? null, split: 'heldout', seats: [...seats], curves, witnesses,
+  return { pass: problems.length === initialProblemCount, scenario: scenario ?? null, split: 'heldout', seats: [...seats], curves, witnesses, separation,
     policySources: { random: 'legal-random', greedy: 'train-only immediate rewards',
       informed: useDeclared ? file : 'train-only verifier outcomes',
       ...(useDeclared && { trainedInformed: 'train-only verifier outcomes' }) },
