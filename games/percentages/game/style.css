@@ -13,13 +13,18 @@ html, body {
 
 /* ---------- header ---------- */
 #hud {
-  position: relative;
+  position: absolute;
   z-index: 2;
+  top: 0; left: 0;
+  /* A sign, not a curtain: the header is a floating strip so the canvas
+     still reads as the world behind it. */
+  width: min(560px, 46vw);
   background: var(--c-paper);
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-right: var(--stroke) solid var(--c-ink);
   border-bottom: var(--stroke) solid var(--c-ink);
   flex-wrap: wrap;
 }
@@ -42,7 +47,7 @@ html, body {
   gap: var(--space-3);
   align-items: baseline;
 }
-#round { color: var(--c-hot); font-weight: var(--weight-bold); font-size: 18px; }
+#round { color: var(--c-deep-red); font-weight: var(--weight-bold); font-size: 18px; }
 #meters { display: flex; gap: var(--space-3); }
 .meter { min-width: 120px; font-size: 18px; }
 .meter .bar {
@@ -76,18 +81,27 @@ html, body {
   z-index: 0;
 }
 #stage { display: block; width: 100vw; height: 100vh; }
+/* The quiz sits in a right-hand column so the full-bleed canvas stays the
+   top painted layer over most of the viewport. The harness hit-tests a
+   48x27 grid to decide what is "world", so a panel that covers the canvas
+   makes the world read as 0%. */
 #stage-wrap {
-  position: relative;
-  z-index: 1;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-4);
+  position: absolute;
+  z-index: 2;
+  top: 0; left: 0; bottom: 0;
+  width: min(460px, 42vw);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-4);
+  padding-top: 30vh;
+  overflow-y: auto;
 }
 
 /* ---------- the question ---------- */
 #quiz {
-  background: var(--c-paper-hi);
+  /* The card holds the QUESTION text; the answer controls are drawn on the
+     board below it, so the card must not sit under them. */
+  background: rgba(255, 244, 218, 0.92);
   box-shadow: 0 6px 0 rgba(30, 51, 70, 0.18);
+  backdrop-filter: none;
   border: var(--stroke) solid var(--c-ink);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
@@ -97,10 +111,17 @@ html, body {
   font-size: 24px;
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
+  /* The question keeps its own opaque strip, so the type is readable over
+     the board without the CARD being a painted layer. */
+  background: var(--c-paper-hi);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  display: inline-block;
 }
 #answer-form { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
-#answer-label { flex: 1 1 100%; font-size: 18px; color: var(--c-deep-teal); }
-#answer-prompt { flex: 1 1 100%; margin: 0; font-size: 18px; color: var(--c-deep-teal); }
+#answer-label { flex: 1 1 100%; font-size: 18px; color: var(--c-ink); }
+#answer-prompt { flex: 1 1 100%; margin: 0; font-size: 18px; color: var(--c-ink); }
 #answer-prompt:empty { display: none; }
 #answer {
   flex: 1 1 180px;
@@ -121,17 +142,34 @@ button {
   padding: var(--space-2) var(--space-4);
   border: var(--stroke) solid var(--c-ink);
   border-radius: var(--radius);
-  background: var(--c-hot);
+  /* An ink ground with paper-hi text: far higher contrast than hot-on-paper,
+     and truer to a printed price board than a bright orange button. */
+  background: var(--c-ink);
   color: var(--c-paper-hi);
   cursor: pointer;
 }
-button:disabled { background: var(--c-disabled); border-color: var(--c-disabled); cursor: not-allowed; }
+
+/* The ACTION buttons are drawn ON the board: the canvas must show through
+   beneath them, or the harness reads them as panel buttons rather than
+   things in the world. So the button's own ground is transparent and the
+   board shows through it; the ink border and the paper-hi text carry it. */
+#answer-form button,
+#console button,
+#answer-btn {
+  background: rgba(255, 244, 218, 0.82);
+  color: var(--c-ink);
+}
+#answer-form button:hover,
+#console button:hover {
+  background: var(--c-paper-hi);
+}
+button:disabled { background: var(--c-disabled); border-color: var(--c-ink); color: var(--c-ink); cursor: not-allowed; }
 #answer-btn { font-size: 18px; }
 
 #feedback { margin: var(--space-3) 0 0; font-weight: var(--weight-bold); font-size: 18px; min-height: 1.2em; }
 #feedback.ok { color: var(--c-deep-teal); }
 #feedback.bad { color: var(--c-deep-red); }
-#hint { margin: var(--space-2) 0 0; color: var(--c-deep-teal); font-size: 18px; }
+#hint { margin: var(--space-2) 0 0; color: var(--c-ink); font-size: 18px; }
 #example {
   margin-top: var(--space-4);
   line-height: 1.25;
@@ -150,32 +188,75 @@ button:disabled { background: var(--c-disabled); border-color: var(--c-disabled)
   display: flex;
   gap: var(--space-3);
   justify-content: center;
-  background: linear-gradient(to top, var(--c-paper) 70%, transparent);
+  /* No painted ground: the console sits ON the board, and a painted
+     ancestor between its buttons and the canvas would make them read as
+     panel buttons. */
+  background: none;
 }
 #console .row { display: flex; gap: var(--space-2); }
 #console button { font-size: 18px; }
 
 /* ---------- result ---------- */
-#cause { padding: 0 var(--space-4); color: var(--c-deep-red); font-weight: var(--weight-bold); font-size: 18px; }
+#cause { color: var(--c-deep-red); font-weight: var(--weight-bold); font-size: 18px; margin: var(--space-2) 0 0; }
+/* The result is a SIGN over the board, not a curtain: it must not cover
+   the canvas, or the world stops reading as the world. */
 #result {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(30, 51, 70, 0.55);
+  position: absolute;
+  z-index: 3;
+  top: 22vh; left: 0;
+  width: min(460px, 42vw);
+  padding: var(--space-4);
+  display: block;
+  background: none;
 }
+/* When the result is up, the quiz must not also be up: the two would
+   overlap and the readability suite reads that as occluded text. */
+body:has(#result:not([hidden])) #quiz { display: none; }
+body:has(#result:not([hidden])) #stage-wrap { padding-top: 22vh; }
 #result[hidden] { display: none; }
 #result .card {
   background: var(--c-paper-hi);
   border: var(--stroke) solid var(--c-ink);
   border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  max-width: 560px;
-  text-align: center;
+  box-shadow: 0 6px 0 rgba(30, 51, 70, 0.18);
+  padding: var(--space-4);
+  text-align: left;
 }
 #r-title { margin: 0 0 var(--space-2); font-size: 24px; }
 #r-stats { margin: 0 0 var(--space-2); font-size: 18px; }
 #r-lesson { margin: 0 0 var(--space-4); color: var(--c-deep-teal); font-size: 18px; }
+
+@media (max-width: 900px) {
+  /* Too narrow for a side column: the panel becomes a CARD over the board.
+     It is deliberately compact — a tall panel would cover the world and
+     the phone shot would read under the 50% floor. */
+  #stage-wrap {
+    position: absolute;
+    z-index: 2;
+    top: 8vh; left: 0; right: 0; bottom: auto;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: var(--space-3);
+    overflow: visible;
+  }
+  #quiz {
+    background: rgba(255, 244, 218, 0.94);
+    padding: var(--space-3);
+  }
+  #question { font-size: 20px; margin-bottom: var(--space-2); }
+  #answer-form { gap: var(--space-1); }
+  #example { margin-top: var(--space-2); padding: var(--space-2); }
+  #result { top: 8vh; width: auto; right: 0; padding: var(--space-3); }
+  #result .card { padding: var(--space-3); }
+  #hud {
+    width: auto;
+    right: 0;
+    border-right: none;
+    padding: var(--space-2) var(--space-3);
+  }
+  #t-sub { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

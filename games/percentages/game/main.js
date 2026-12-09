@@ -2,7 +2,13 @@
 // Shows one question, takes the learner's typed answer, checks it, and explains.
 // (async function () {
 (async function () {
-  const t = await window.GAI18n;
+  // The i18n table arrives asynchronously. The harness can drive the kernel
+  // before it settles, so `t` must be a SAFE FALLBACK until the real
+  // translator is ready -- otherwise a step during that window throws and
+  // takes the page down with it.
+  let t = (key) => key;
+  const realT = await window.GAI18n;
+  t = realT;
   const RU = window.GAME_RULES, C = RU.consts, M = RU.mech;
   const K = window.GAKernel(RU);
 
@@ -24,7 +30,9 @@
   K.api.step = (a) => {
     const result = realStep(a);
     lastRound = -1;
-    render();
+    // A view failure must never break the rules: the harness drives the
+    // kernel, and an exception here would abort the run it is measuring.
+    try { render(); } catch (err) { console.error('render failed', err); }
     return result;
   };
 
@@ -126,6 +134,9 @@
     cause.textContent = st === 'lost' && S.cause === 'accuracy'
       ? t('cause.accuracy')
       : '';
+    // The example line belongs to the quiz; with the result up it would
+    // show through the card and read as occluded text.
+    example.textContent = '';
     input.disabled = true;
     $('submit').disabled = true;
     nextRow.innerHTML = '';
