@@ -711,7 +711,8 @@ export async function capturePath(ctx, every = 8) {
   const win = R.informed.find((e) => e.status === 'won') || R.informed[0];
   if (!win) return [];
   mkdirSync(ctx.shotsDir, { recursive: true });
-  return withGame(ctx, { seed: win.seed, fast: false }, async ({ page, apiReady, readinessError, errors }) => {
+  // Trace replay must not let the game clock run: see notext.mjs endEvidence.
+  return withGame(ctx, { seed: win.seed, fast: true }, async ({ page, apiReady, readinessError, errors }) => {
     if (!apiReady) throw new Error(`path replay unavailable: ${[readinessError, ...errors].filter(Boolean).join('; ')}`);
     const files = [];
     await page.evaluate((s) => window.__GA__.reset(s), win.seed);

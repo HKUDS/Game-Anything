@@ -666,7 +666,8 @@ export async function artLiveChecks(ctx, capture) {
     const { width, height, dpr } = artViewport(pkg.manifest, viewport);
     for (const seed of plan.seeds) {
       const { page, context, agentReady, readinessError, errors, httpStatus } = await openGame(browser, pkg, base,
-        { seed, fast: false, viewport: { width, height }, deviceScaleFactor: dpr });
+        // Trace replay must not let the game clock run: see notext.mjs endEvidence.
+        { seed, fast: true, viewport: { width, height }, deviceScaleFactor: dpr });
       try {
         if (!agentReady) return result('NOT_RUN', `${viewport} browser agent unavailable (HTTP ${httpStatus}): ${readinessError}`, { errors, frames });
         const { trace, stops } = await replayPlan(page, pkg, seed, plan.steps, lightingPhases);
