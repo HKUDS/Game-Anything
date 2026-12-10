@@ -150,7 +150,7 @@ test('serve prints a working URL for entry names with URL-reserved characters', 
   assert.equal(await response.text(), '<title>Playable entry</title>');
 });
 
-test('a packed newcomer can verify, pack, preview and play a fresh game; a bad entry is rejected at both boundaries', { timeout: 480000 }, async (t) => {
+test('a packed newcomer can verify, pack, export, preview and play a fresh game; a bad entry is rejected at both boundaries', { timeout: 480000 }, async (t) => {
   // Use the real `npm pack` package file list, with already-installed dependencies for an offline test.
   const root = scratch(t);
   const npmRoot = path.join(root, 'node_modules', 'game-anything');
@@ -158,7 +158,7 @@ test('a packed newcomer can verify, pack, preview and play a fresh game; a bad e
   const archive = runTool('npm', ['pack', '--ignore-scripts', '--silent', '--pack-destination', root],
     { cwd: repo, encoding: 'utf8' }).trim();
   runTool('tar', ['-xzf', path.join(root, archive), '-C', npmRoot, '--strip-components=1']);
-  for (const name of ['playwright', 'playwright-core', 'sharp', 'es-module-lexer', 'parse5']) {
+  for (const name of ['playwright', 'playwright-core', 'sharp', 'es-module-lexer', 'esbuild', 'parse5']) {
     symlinkSync(path.join(repo, 'node_modules', name), path.join(root, 'node_modules', name), 'dir');
   }
 
@@ -177,6 +177,10 @@ test('a packed newcomer can verify, pack, preview and play a fresh game; a bad e
   assert.equal(existsSync(path.join(dir, 'game/style-pack')), false);
   assert.equal(json(path.join(dir, 'game/i18n/en.json')).title, 'Lantern Loom');
   assert.equal(json(path.join(dir, 'game/i18n/zh-CN.json')).title, '灯火织场');
+
+  const exported = JSON.parse(pass('export', relative, '--json'));
+  assert.equal(exported.zip, path.join(realpathSync(root), 'lantern-loom.zip'));
+  assert.ok(exported.bytes > 0 && existsSync(exported.zip));
 
   // The kit supplies a browser/headless toy. Make independent, geometric cover art for this test.
   const store = path.join(dir, 'store');

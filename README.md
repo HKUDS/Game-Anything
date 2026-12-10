@@ -312,9 +312,22 @@ Game-Anything is a harness for AI coding tools. It has five layers.
 | `ga checkpoint <dir> style\|greybox` | A review page for the style or the first two minutes. |
 | `ga verify <dir>` | Six checks and a report at `qa/verification.json`. |
 | `ga pack <dir>` | Store covers and, with `--gif`, a gameplay clip. |
+| `ga export [<dir>] [--share]` | A playable ZIP and, with `--share`, an online play link. |
 | `ga publish <dir>` | A registry entry when the game's release checks pass. |
 | `ga hub --root .` | A local GameHub catalogue. |
 | `ga mod init\|remix\|release` | Build an always-on enhancement for your save or add one alongside an existing mod, then publish it for GameHub downloads. [Supported games and install guide](harness/skills/ga-mod/SKILL.md) |
+
+### Export a game you just made
+
+```sh
+ga export my-game --share
+```
+
+Set `NETLIFY_SITE_ID` to your Netlify project's ID and `NETLIFY_AUTH_TOKEN` to a personal access token before sharing. Use a project with publicly accessible draft deploys. The command uploads the verified ZIP as a draft deploy and prints that version's HTTPS play link when it is ready. Anyone with the link can play. [Netlify API setup](https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api/)
+
+Omit `--share` to export locally. Run `ga export` inside the game directory or supply the directory explicitly. The default output is `<game-id>.zip` in the current directory. Use `--out <path.zip>` to write to an existing directory under a different filename or location. Existing ZIPs are preserved.
+
+Export needs `zip`, `unzip` and Playwright Chromium (`npx playwright install chromium`). The CLI checks startup in the extracted ZIP for each shipped locale with networking disabled. Players can extract the entire ZIP and open `index.html` in desktop Chrome or Chromium. Games that require a server or external resources may fail the offline check. The ZIP stays on disk if the upload fails. Use `--json` to read the ZIP path and share URL from a script.
 
 <details>
 <summary>Agent, review and maintenance commands</summary>

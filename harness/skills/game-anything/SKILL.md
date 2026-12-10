@@ -134,5 +134,11 @@ The portfolio requires both claims, `zh-CN` and `en`, and evidence under the
 Run `npx ga verify <dir>` on the candidate. Treat automated results as entry gates and diagnostics.
 Keep independent requirement, art and first-play evidence tied to that build. For delivery,
 provide the browser and headless launch commands, locale links, check results, the play-first
-record and the owner verdict. Any grade below B blocks release. When asked to publish,
+record and the owner verdict.
+
+For a playable ZIP, run `npx ga export <dir>`. Add `--share` when the owner asks for
+an online play link and has configured `NETLIFY_SITE_ID` and `NETLIFY_AUTH_TOKEN`.
+Anyone with the resulting link can play.
+
+Any grade below B blocks release. When asked to publish,
 run `npx ga verify <dir> --profile portfolio --level auto` for Auto admission and confirm the [release conditions](references/acceptance.md#four-grades-and-the-release-floor).
