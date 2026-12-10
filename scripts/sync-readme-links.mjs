@@ -3,7 +3,10 @@ import { posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const readmes = { 'README.md': 'en', 'README_zh.md': 'zh-CN' };
+const readmes = { 'README.md': 'en', 'README_zh.md': 'zh-CN', 'README_pt-BR.md': 'pt-BR' };
+// GameHub and the launch games ship English and Simplified Chinese only. A locale without its own
+// strings links with ?lang=en so a reader is not sent to a silent fallback.
+const gamehubLocales = new Set(['en', 'zh-CN']);
 const workflow = '.github/workflows/test.yml';
 const block = /<!-- BEGIN SITE LINKS -->[\s\S]*?<!-- END SITE LINKS -->/;
 const badgeBlock = /<!-- BEGIN SITE BADGES -->[\s\S]*?<!-- END SITE BADGES -->/;
@@ -57,10 +60,10 @@ export function syncReadme(source, { hub, lobby = '', play = '', github, locale,
   const badgeSection = badgeBlock.test(source) ? badgeBlock : legacyBadges;
   if (!badgeSection.test(source)) throw new Error('Missing the README site badges block.');
   const body = source.replace(badgeSection, '');
-  const labels = [...body.matchAll(/\[(?:Play|试玩)\]\[play-([a-z0-9]+(?:-[a-z0-9]+)*)\]/g)];
+  const labels = [...body.matchAll(/\[(?:Play|试玩|Jogar)\]\[play-([a-z0-9]+(?:-[a-z0-9]+)*)\]/g)];
   const ids = [...new Set(labels.map(([, id]) => id))].sort();
   if (ids.length === 0 || ids.length !== labels.length ||
-      ids.length !== [...body.matchAll(/\[(?:Play|试玩)\](?=[[(])/g)].length) {
+      ids.length !== [...body.matchAll(/\[(?:Play|试玩|Jogar)\](?=[[(])/g)].length) {
     throw new Error('Each game must have one Play link using its play-<id> reference.');
   }
 
@@ -68,8 +71,8 @@ export function syncReadme(source, { hub, lobby = '', play = '', github, locale,
   const ciImage = github
     ? flat(`https://img.shields.io/github/actions/workflow/status/${github.replace('https://github.com/', '')}/${posix.basename(workflow)}`, 'githubactions') + '&label=CI'
     : flat(badge('CI', 'GitHub Actions', '2088FF'), 'githubactions');
-  const ciLabel = locale === 'zh-CN' ? '自动检查' : 'CI workflow';
-  const licenseLabel = locale === 'zh-CN' ? 'MIT 许可证' : 'MIT License';
+  const ciLabel = { 'zh-CN': '自动检查', 'pt-BR': 'Fluxo de CI' }[locale] ?? 'CI workflow';
+  const licenseLabel = { 'zh-CN': 'MIT 许可证', 'pt-BR': 'Licença MIT' }[locale] ?? 'MIT License';
   const tech = [
     `[![Node.js ${minimum(node).slice(0, -1)} or later](${flat(badge('Node.js', minimum(node), '339933'), 'nodedotjs')})][node-requirement]`,
     ...(python ? [`[![Python ${minimum(python).slice(0, -1)} or later](${flat(badge('Python', minimum(python), '3776AB'), 'python')})][python-requirement]`] : []),
@@ -91,7 +94,8 @@ export function syncReadme(source, { hub, lobby = '', play = '', github, locale,
     '', '<!-- END SITE BADGES -->',
   ];
 
-  const hubLink = (page, fallback) => hub ? `${hub}/${page}?lang=${locale}` : fallback;
+  const linkLocale = gamehubLocales.has(locale) ? locale : 'en';
+  const hubLink = (page, fallback) => hub ? `${hub}/${page}?lang=${linkLocale}` : fallback;
   const lines = [
     '<!-- BEGIN SITE LINKS -->', '',
     `[license-badge]: ${badge('License', 'MIT', 'green')}`,
@@ -99,7 +103,7 @@ export function syncReadme(source, { hub, lobby = '', play = '', github, locale,
     ...(python ? [`[python-badge]: ${badge('Python', python, '3776ab')}`] : []),
     `[ci-workflow]: ${ciWorkflow}`,
     `[gamehub]: ${lobby || hubLink('', 'games/')}`,
-    ...ids.map((id) => `[play-${id}]: ${play ? `${play.replace('{id}', id)}?lang=${locale}` : hubLink(`play/${id}/`, `games/${id}/`)}`),
+    ...ids.map((id) => `[play-${id}]: ${play ? `${play.replace('{id}', id)}?lang=${linkLocale}` : hubLink(`play/${id}/`, `games/${id}/`)}`),
     '', '<!-- END SITE LINKS -->',
   ];
   return source.replace(badgeSection, () => badges.join('\n')).replace(block, () => lines.join('\n'));
@@ -177,7 +181,7 @@ async function main(args) {
   }
   if (pack) {
     await stageReadmes(args[1]);
-    console.log('Wrote two README copies for the package.');
+    console.log('Wrote the README copies for the package.');
     return;
   }
 
@@ -194,7 +198,7 @@ async function main(args) {
     }
   }
   if (stale) process.exitCode = 1;
-  else console.log('Both README link blocks are current.');
+  else console.log('All README link blocks are current.');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

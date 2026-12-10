@@ -25,7 +25,7 @@ async function temp(t) {
 test('source installation guides agree with the verified Node.js minimum', async () => {
   const { engines } = await readJSON(root, 'package.json');
   assert.equal(engines.node, '>=20.10.0');
-  for (const file of ['README.md', 'README_zh.md', 'CONTRIBUTING.md', notes]) {
+  for (const file of ['README.md', 'README_zh.md', 'README_pt-BR.md', 'CONTRIBUTING.md', notes]) {
     const doc = await read(root, file);
     assert.match(doc, /Node\.js 20\.10\b/, file);
     assert.doesNotMatch(doc, /Node\.js 20\.9\b/, file);
