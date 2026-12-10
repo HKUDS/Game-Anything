@@ -489,7 +489,12 @@ async function main() {
       console.error(`Style gallery UI is using English for ${args.lang}.`);
     }
     if (args.match) {
-      const reference = JSON.parse(readFileSync(path.resolve(args.match), 'utf8'));
+      let reference;
+      try {
+        reference = JSON.parse(readFileSync(path.resolve(args.match), 'utf8'));
+      } catch (error) {
+        throw new UsageError(`Could not read style reference: ${error.message}`);
+      }
       console.log(JSON.stringify(resolveStyleChoice(REPO, { engine: args.engine, reference }), null, 2));
       return 0;
     }
@@ -1219,8 +1224,11 @@ async function main() {
     const standaloneRoot = args['standalone-root'] && path.resolve(args['standalone-root']);
     const evidenceRoot = path.resolve(args['evidence-root'] ?? process.env.GA_RELEASE_EVIDENCE_ROOT ??
       path.join(root, '.ga-tmp', 'release-evidence'));
-    const evidenceDir = preview && !args['evidence-root'] && !process.env.GA_RELEASE_EVIDENCE_ROOT ? pkg.root :
-      externalEvidenceDirectory(pkg.root, releaseEvidenceDirectory(evidenceRoot, m.id));
+    let evidenceDir = pkg.root;
+    if (!preview || args['evidence-root'] || process.env.GA_RELEASE_EVIDENCE_ROOT) {
+      try { evidenceDir = externalEvidenceDirectory(pkg.root, releaseEvidenceDirectory(evidenceRoot, m.id)); }
+      catch (error) { throw new UsageError(error.message); }
+    }
     const extra = [...(standaloneRoot ? ['--standalone-root', standaloneRoot] : []),
       ...(evidenceDir !== pkg.root ? ['--evidence-dir', evidenceDir] : [])];
     const rerun = [...cliInvocation, 'verify', quoteWord(pkg.root), '--profile', 'portfolio', '--level', level,

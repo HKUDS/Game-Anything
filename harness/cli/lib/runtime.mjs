@@ -93,7 +93,10 @@ export function loadPackage(dir, { evidenceDir } = {}) {
     const p = path.join(root, rel);
     return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null;
   };
-  const evidenceRoot = evidenceDir ? externalEvidenceDirectory(root, evidenceDir) : root;
+  let evidenceRoot = root;
+  if (evidenceDir) {
+    try { evidenceRoot = externalEvidenceDirectory(root, evidenceDir); } catch (error) { throw new UsageError(error.message); }
+  }
   const filePath = (...parts) => {
     const relative = parts.join('/');
     const directory = /^(?:game|agents|store)$/.test(relative);

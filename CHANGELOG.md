@@ -44,6 +44,7 @@
 - `ga arena` refuses fixed seeds that reset to the same starting state, such as `1,0`, so the reported interval does not count one environment twice.
 - The Verifiers adapter reports the reward collected so far when a trace stops before the game ends, instead of 0.
 - `VecEnv.step_selected` checks every worker index before stepping any worker, so a bad index no longer leaves the other workers already stepped.
+- `ga verify --evidence-dir` inside the game package, `ga publish` of a package whose id is not a lowercase slug, and `ga styles --match` with a missing or malformed file print a one-line `ga:` message instead of a stack trace.
 
 ## 0.1.1 (2026-12-06)
 
