@@ -1286,7 +1286,13 @@ async function main() {
     return 0;
   }
 
-  const selected = args.only?.split(',');
+  const selected = args.only?.split(',').map((name) => name.trim());
+  const unknown = selected?.filter((name) => !Object.hasOwn(SUITES, name)) ?? [];
+  if (unknown.length) {
+    const named = unknown.filter(Boolean);
+    const suites = Object.keys(SUITES).sort((a, b) => a.localeCompare(b, 'en')).join(', ');
+    throw new UsageError(`${named.length ? `unknown --only suite: ${named.join(', ')}` : `--only has an empty suite name in "${args.only}"`}; choose from: ${suites}`);
+  }
   const portfolio = args.profile === 'portfolio';
   const level = args.level ?? 'reviewed';
   const standaloneRoot = args['standalone-root'] && path.resolve(args['standalone-root']);

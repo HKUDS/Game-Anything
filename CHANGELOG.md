@@ -45,6 +45,7 @@
 - The Verifiers adapter reports the reward collected so far when a trace stops before the game ends, instead of 0.
 - `VecEnv.step_selected` checks every worker index before stepping any worker, so a bad index no longer leaves the other workers already stepped.
 - `ga verify --evidence-dir` inside the game package, `ga publish` of a package whose id is not a lowercase slug, and `ga styles --match` with a missing or malformed file print a one-line `ga:` message instead of a stack trace.
+- `ga verify --only` with a mistyped suite names it and lists the valid suites, and an empty entry such as `--only launch,` says so instead of reporting a blank name.
 
 ## 0.1.1 (2026-12-06)
 
