@@ -133,17 +133,30 @@
       g.restore();
     }
 
-    // The streak chips.
-    const chipY = h - pad - 34;
-    let chipX = pad;
+    // The streak pips: a filled warm dot for each question answered
+    // correctly, an outlined one for the rest. Round pips read as a row of
+    // counters rather than as glyphs.
+    const chipY = h - pad - 26;
+    const r = 9;
+    let chipX = pad + r;
     for (let i = 0; i < Math.max(1, S.total); i++) {
       const filled = i < S.correctCount;
-      g.fillStyle = filled ? warm : 'rgba(30,51,70,0.12)';
-      g.strokeStyle = ink;
-      g.lineWidth = 2;
-      g.fillRect(chipX, chipY, 26, 26);
-      g.strokeRect(chipX, chipY, 26, 26);
-      chipX += 32;
+      g.beginPath();
+      g.arc(chipX, chipY, r, 0, Math.PI * 2);
+      if (filled) {
+        g.fillStyle = warm;
+        g.fill();
+        g.strokeStyle = ink;
+        g.lineWidth = 2;
+        g.stroke();
+      } else {
+        g.fillStyle = 'rgba(30,51,70,0.10)';
+        g.fill();
+        g.strokeStyle = ink;
+        g.lineWidth = 2;
+        g.stroke();
+      }
+      chipX += r * 3;
     }
   }
 
