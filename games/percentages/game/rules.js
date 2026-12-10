@@ -25,9 +25,13 @@
 (() => {
   // Short enough that a full run reaches a terminal state within the
   // harness's episode budget, and long enough to teach: one of each kind.
-  const ROUNDS = { 1: 3, 2: 3, 3: 3 };
+  // 8 rounds. Enough that a random player (right about 1 time in
+  // CANDIDATES) cannot reach the 60% pass mark, and a win is a real
+  // achievement rather than a coin flip; short enough that a run still
+  // finishes inside the harness's episode budget.
+  const ROUNDS = { 1: 8, 2: 8, 3: 8 };
   const PASS_RATE = 0.6;          // you must get at least 60% right to win
-  const CANDIDATES = 4;
+  const CANDIDATES = 6;
 
   const pct = (n, d = 100) => ({ n, d });
   const asDecimal = (p) => p.n / p.d;
@@ -221,6 +225,28 @@
     S.ev.push({ kind: 'won' });
   }
 
+  // Which knowledge rule each named mistake breaks. This is what lets the
+  // harness measure the misconception: it is offered (a legal candidate),
+  // chosen (this tag), and punished (the round is wrong).
+  const ERROR_RULE = {
+    // ofTask
+    'the rate as an amount of money': 'K1',
+    'the decimal moved one place': 'K1',
+    'the complement (100% minus the rate)': 'K2',
+    'the complement, ten times too big': 'K2',
+    // discountTask (K4: the base is the ORIGINAL price)
+    'the discount taken off the REDUCED price': 'K4',
+    'the amount of the discount, not the price you pay': 'K4',
+    'the discount added instead of taken off': 'K2',
+    'the rate moved one place': 'K2',
+    // chainTask (K3: the second rate takes the REDUCED price as its base;
+    // K5: the tax takes the price as it stands)
+    'both rates taken on the ORIGINAL price': 'K3',
+    'only the first step applied': 'K3',
+    'the two rates added together and applied once': 'K3',
+    'the right order, ten percent too much tax': 'K5',
+  };
+
   window.GAME_RULES = {
     consts: {
       ROUNDS,
@@ -329,17 +355,25 @@
       return S.correctCount / Math.max(1, S.total);
     },
 
+    // Tagging. The RIGHT candidate follows the rules its round exercises;
+    // a WRONG one VIOLATES the rule its error maps to, so the harness can
+    // measure both that the misconception is offered and that acting it out
+    // loses.
+    //
+    // The error strings are the candidate's own `error` field (see `dedupe`
+    // and the task builders); the mapping below is the knowledge rule each
+    // mistake breaks.
     tags(S, a) {
       const k = S.task.kind;
-      if (k === 'of') return ['K1:follow', 'K2:follow'];
-      if (k === 'discount') return ['K1:follow', 'K2:follow', 'K4:follow'];
-      if (k === 'chain') {
-        const order = S.task.taxFirst
-          ? ['K5:follow', 'K3:follow']
-          : ['K3:follow', 'K5:follow'];
-        return [...order, 'K1:follow', 'K2:follow'];
-      }
-      return [];
+      const follow = k === 'of' ? ['K1:follow', 'K2:follow']
+        : k === 'discount' ? ['K1:follow', 'K2:follow', 'K4:follow']
+        : [...(S.task.taxFirst ? ['K5:follow', 'K3:follow'] : ['K3:follow', 'K5:follow']),
+           'K1:follow', 'K2:follow'];
+      if (!a.id.startsWith('answer')) return follow;
+      const index = Number(a.id.split('-')[1]) - 1;
+      const chosen = S.candidates[index];
+      if (!chosen || chosen.error === null) return follow;
+      return [...follow, `${ERROR_RULE[chosen.error] || 'K2'}:violate`];
     },
 
     phase(S) {

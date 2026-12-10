@@ -13,7 +13,7 @@
       "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
       "dependsOn": [],
       "mechanic": "rules.js ofTask(): the candidates include the rate itself and the decimal moved one place, each naming the misconception that produces it; tags() reports K1:follow on any percent-of question.",
-      "verification": "game/rules.js tags(). The groundTruth suite compares informed play with K1 misconception play (the ablated baseline).",
+      "verification": "20% is 0.2: `ofTask` offers the rate as a money amount (20 dollars for 20% of 80) and as a decimal moved one place. Both are candidates; only 0.2 x base is right.",
       "asOf": "2026-12-09"
     },
     {
@@ -28,7 +28,7 @@
         "K1"
       ],
       "mechanic": "rules.js: every candidate is built from a named base, and the tag K2:follow is reported on every round, so the base is chosen before the arithmetic is checked.",
-      "verification": "game/rules.js tags(). The coverage suite requires every rule family to be exercised by the informed baseline.",
+      "verification": "x% of y = y * (x/100): `ofTask` offers the complement (base - right) as a candidate, which is the answer to (100-x)% of y.",
       "asOf": "2026-12-09"
     },
     {
@@ -45,7 +45,7 @@
         "K5"
       ],
       "mechanic": "rules.js chainTask(): the candidates include the both-on-the-original-price method, the one-step answer, and the two rates summed; the ablated baseline plays the both-on-the-original method and loses the chain round.",
-      "verification": "agents/agents.test.mjs: the ablated baseline must score below the informed one on the chain round and match it on the single-rate rounds.",
+      "verification": "25% off then 10% tax on $100 is $82.50: `chainTask` offers the tax taken on the ORIGINAL $100 ($85.00) as a candidate.",
       "asOf": "2026-12-09"
     },
     {
@@ -61,7 +61,7 @@
         "K2"
       ],
       "mechanic": "rules.js discountTask(): the candidates include the discount applied to the reduced price, which only differs from the right answer when the rate is non-trivial.",
-      "verification": "game/rules.js tags(). The coverage suite requires the K4 family to be exercised.",
+      "verification": "A $60 jacket at 20% off is $48: `discountTask` offers the discount taken off the REDUCED price, and the discount amount itself, as candidates.",
       "asOf": "2026-12-09"
     },
     {
@@ -77,7 +77,7 @@
         "K4"
       ],
       "mechanic": "rules.js chainTask(): taxFirst flips which rate runs first, so the tax base is the discounted price in one order and the original in the other; tags() reports K5 before K3 when the tax runs first.",
-      "verification": "game/rules.js tags(). Round 3 varies the order so the base has to be reasoned about rather than memorised.",
+      "verification": "Tax applies to the price as it stands: in a chain the second rate is applied to the post-first price, and the candidate set includes the reading where it is not.",
       "asOf": "2026-12-09"
     }
   ]
