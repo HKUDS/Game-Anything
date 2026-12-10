@@ -1317,12 +1317,21 @@
   K.on((ev, a) => {
     if (!pending) { pending = { reset: false, steps: [] }; queueMicrotask(present); }
     if (ev === 'reset' || ev === 'restore') { pending.reset = true; pending.steps = []; return; }
-    pending.steps.push({ a, events: (K.S.events || []).slice() });
+    pending.steps.push({ a, events: (K.S.events || []).slice(), site: K.S.site.id });
   });
   function present() {
     const p = pending;
     pending = null;
     if (p.reset) presentReset(K.S);
+    // A batch can cross a site change: an agent may finish one site and start the next before the
+    // microtask runs. Steps recorded on a site that has been left name slots that do not exist on
+    // the site now on screen, so present only the steps that belong to the current one.
+    const site = K.S.site.id;
+    const first = p.steps.findIndex((s) => s.site === site);
+    if (first !== 0) {
+      if (!p.reset) presentReset(K.S);
+      p.steps = first < 0 ? [] : p.steps.slice(first);
+    }
     for (const s of p.steps) presentStep(K.S, s.a, s.events);
   }
   function presentReset(S) {
@@ -1375,18 +1384,29 @@
   }
 
   // ---------- life witness (who is on screen, doing what) ----------
+  // The gate reads the generic actor shape from game-api.md "Visible cast and staging": a stable
+  // id, role, projected head, pixel height, generic state, revision and the action whose reaction
+  // is showing. Poses are mapped to the six states the gate names.
+  const LIFE_STATE = {
+    'lin-idle': 'idle', 'lin-wince': 'react', 'lin-point': 'work', 'lin-cheer': 'celebrate', 'lin-shock': 'fail',
+    'bao-nervous': 'idle', 'bao-thumbs': 'celebrate', 'bao-panic': 'fail',
+    'granny-cross': 'idle', 'granny-clap': 'celebrate', 'granny-cane': 'react',
+    'kid-cheer': 'idle', 'kid-gasp': 'fail',
+  };
   window.__GA_LIFE__ = () => {
     const world = document.getElementById('world').getBoundingClientRect();
     const actors = ['lin', 'bao', 'granny', 'kid'].map((id) => {
       const c = cast[id];
       if (!c.screen) return null;
       const head = toCss(c.screen.x, c.screen.y + 6);
-      return { id, role: id === 'lin' ? 'player' : 'npc', head: { x: head.x - world.left, y: head.y - world.top },
-        height: c.screen.h * cam.p / cam.dpr, pose: c.pose, poseRevision: c.rev, action: c.action || null,
+      const x = head.x - world.left, y = head.y - world.top;
+      return { id, role: id === 'lin' ? 'player' : 'npc', x, y, head: { x, y },
+        height: c.screen.h * cam.p / cam.dpr, state: LIFE_STATE[c.pose] ?? 'idle', revision: c.rev,
+        pose: c.pose, poseRevision: c.rev, action: c.action || null,
         line: c.line && performance.now() < c.lineUntil ? c.line : '' };
     }).filter(Boolean);
-    const o = toCss(...Object.values(P(0, 0, ZD))), ai = toCss(...Object.values(P(1, 0, ZD))), aj = toCss(...Object.values(P(0, 1, ZD))), up = toCss(...Object.values(P(0, 0, ZD + 12)));
-    return { actors, depth: { mode: 'isometric', origin: o, across: ai, away: aj, up } };
+    const o = toCss(...Object.values(P(0, 0, ZD))), ai = toCss(...Object.values(P(1, 0, ZD))), aj = toCss(...Object.values(P(0, 1, ZD))), raised = toCss(...Object.values(P(0, 0, ZD + 12)));
+    return { actors, depth: { mode: 'isometric', origin: o, across: ai, away: aj, raised, up: raised } };
   };
 
   // ---------- main loop ----------
