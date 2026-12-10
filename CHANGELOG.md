@@ -28,6 +28,7 @@
 - Piece by Piece, Street Band and Truss Me! leave Space and Enter to a focused button, so the keyboard switches language or starts a new run without also playing a move. Street Band's chord pads keep the shortcuts.
 - Space Courier keeps the run in progress when the player switches between Chinese and English. The switch used to reload the page and start the run over.
 - Not One Atom's brass balance sits level only when every element balances. An unbalanced recipe whose two sides nearly match in mass, such as ethane at 1, 1, 1, 1, used to leave the beam looking level.
+- `ga init` without `--template` rejects a game id that is not a lowercase slug, as template builds already did, instead of creating a package that later steps refuse.
 
 ## 0.1.1 (2026-12-06)
 

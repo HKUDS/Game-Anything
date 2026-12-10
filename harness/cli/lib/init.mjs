@@ -3,6 +3,7 @@ import { constants, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdt
 import path from 'node:path';
 import { UsageError } from './runtime.mjs';
 import { materializeTemplate } from '../../kits/genre-templates/build.mjs';
+import { templateSlug } from '../../kits/genre-templates/registry.mjs';
 import { isPackageBodyPath } from './package-layout.mjs';
 
 const exportEngines = ['unity', 'godot'];
@@ -112,6 +113,7 @@ export async function adoptTarget(dir, args, init, log = console.log) {
 
 export function initGame(repo, dir, { id, title, engine = 'plain', template, theme, style, 'title-zh': titleZh }, log = console.log) {
   if (!dir || !id || !title) throw new UsageError('ga init <dir> --id <id> --title <title> [--engine <name>]');
+  if (!templateSlug.test(id)) throw new UsageError('Game id must be a lowercase slug');
   const target = path.resolve(dir);
   if (existsSync(target)) throw new UsageError(`${target} already exists`);
   if (template) {
