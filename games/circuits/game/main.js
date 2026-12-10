@@ -754,8 +754,8 @@
   const blowNotes = new Map();   // line id -> {amps, fuse, tick, heater, then}; then is the town as it was at the bang
   let tripNote = null;           // {amps, max, tick, heater}
   let freshBlows = [];           // lines that blew in the half hour that just ran
-  const low = (s) => (I.lang === 'en' ? s.toLowerCase() : s);
-  const GAP = () => (I.lang === 'en' ? ' ' : '');   // sentences: spaced in English, run on in Chinese
+  const low = (s) => (I.lang !== 'zh-CN' ? s.toLowerCase() : s);
+  const GAP = () => (I.lang !== 'zh-CN' ? ' ' : '');   // sentences: spaced in English and Portuguese, run on in Chinese
   // Each term: {at: element id it is drawn under, label, amps, isNew}
   function lineTerms(st, line, tick, heater = {}) {
     const terms = [];
@@ -1034,7 +1034,7 @@
     updateHud();
   }
   const fmt = (x) => (Math.round(x * 10) / 10).toString();
-  const cap = (s) => (I.lang === 'en' ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  const cap = (s) => (I.lang !== 'zh-CN' ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
   function updateHud() {
     const st = S();
@@ -1260,7 +1260,7 @@
     const target = e.target.closest('[data-ga-action]');
     if (target) { act(target.getAttribute('data-ga-action')); return; }
   });
-  document.getElementById('lang').addEventListener('click', () => { I.set(I.lang === 'en' ? 'zh-CN' : 'en'); layout(); });
+  document.getElementById('lang').addEventListener('click', () => { I.set(I.other()); layout(); });
   document.getElementById('again').addEventListener('click', () => restart(S().seed));
   document.getElementById('newNight').addEventListener('click', () => restart((S().seed % 100000) + 1));
   function restart(seed) {

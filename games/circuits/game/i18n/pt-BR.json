@@ -1,0 +1,111 @@
+{
+  "title": "Acenda a Cidade",
+  "subtitle": "Acenda todas as lojas. Não deixe um fusível queimar.",
+  "goal": "Mantenha a cidade acesa até a meia-noite.",
+  "lang": "PT",
+  "hud": {
+    "mood": "Humor da cidade",
+    "main": "Cidade {amps} / {max} A"
+  },
+  "line": {
+    "a": "Linha A",
+    "b": "Linha B",
+    "c": "Linha C",
+    "meter": "{amps} / {fuse} A",
+    "wire": "O fio aguenta {max} A",
+    "closed": "Abre às {clock}",
+    "blewAt": "Queimou em",
+    "chip": "{amps} A"
+  },
+  "act": {
+    "hang": "Paralelo",
+    "chain": "Série",
+    "swap": "Fusível maior",
+    "mend": "Fusível novo",
+    "run": "Ir até {clock}",
+    "end": "Ir até meia-noite"
+  },
+  "tut": {
+    "first": "Toque em Paralelo para ligar a casa da vovó Bo à linha A.",
+    "firstDone": "Acendeu! 120 V ÷ 40 Ω = 3 A na linha A.",
+    "second": "Novo cliente: {name}. Ligue na linha B.",
+    "secondDone": "Duas lojas acesas. Cada uma soma a sua corrente.",
+    "run": "Agora deixe o relógio andar."
+  },
+  "card": {
+    "wants": "{name} quer energia",
+    "ohms": "{ohms} Ω em 120 V",
+    "app": "{app} {ohms} Ω das {from} às {to}",
+    "lantern": "{n} lanternas · {vr} V cada · {ohms} Ω cada"
+  },
+  "names": {
+    "house": "casa da vovó Bo",
+    "noodle": "lanchonete de macarrão",
+    "karaoke": "karaokê",
+    "arcade": "fliperama",
+    "bakery": "padaria",
+    "laundry": "lavanderia",
+    "teahouse": "casa de chá",
+    "lantern": "varal de lanternas"
+  },
+  "apps": {
+    "kettle": "Chaleira",
+    "stove": "Fogão",
+    "speaker": "Caixas de som",
+    "cabinet": "Máquina de jogos",
+    "oven": "Forno",
+    "dryer": "Secadora",
+    "boiler": "Aquecedor de água"
+  },
+  "coach": {
+    "start": "Toda loja usa 120 V. Quanto menor a resistência, mais corrente.",
+    "placed": "Em paralelo, ela recebe os 120 V inteiros.",
+    "chainDim": "Lojas em série dividem os 120 V. As duas ficam fracas!",
+    "lanternChain": "Cada lanterna recebe uma parte dos 120 V. Na medida certa.",
+    "lanternHang": "Em paralelo, cada lanterna recebe 120 V. É tensão demais!",
+    "swapSafe": "Fio grosso, fusível maior. Isso é seguro.",
+    "swapUnsafe": "Esse fusível é maior do que o fio aguenta.",
+    "mended": "Fusível novo no lugar. A linha voltou a funcionar.",
+    "blew": "Pá! Uma linha puxou mais corrente do que o fusível aguenta.",
+    "trip": "O disjuntor geral desarmou. Corrente demais de uma vez!",
+    "burnout": "Pop! As lanternas receberam tensão demais.",
+    "lineOpen": "A linha C está pronta. O fusível antigo dela é de só 15 A.",
+    "request": "Um novo cliente está esperando.",
+    "quiet": "Tudo calmo. Deixe o relógio andar.",
+    "won": "Meia-noite! A cidade inteira aguentou.",
+    "lost": "Janelas apagadas demais. A cidade desistiu.",
+    "fire": "O fio superaqueceu. Incêndio!"
+  },
+  "trip": {
+    "bang": "Pá!",
+    "blew": "{line} puxou {amps} A num fusível de {fuse} A.",
+    "culprit": "A gota d'água: {what} A.",
+    "fresh": "Novidade nesta meia hora: {list} A.",
+    "already": "Nada novo: já estava acima do limite.",
+    "town": "O disjuntor geral desarmou: {sum} = {amps} A, acima de {max} A.",
+    "over": "{line}: {amps} A num fusível de {fuse} A. Queima se o relógio andar.",
+    "term": "{label} {amps}",
+    "heater": "aquecedor ({name})",
+    "chain": "série de {names}",
+    "and": " e ",
+    "list": ", "
+  },
+  "bark": {
+    "lit": "Luz!",
+    "dark": "Ei, está escuro!",
+    "dim": "Tão fraca…",
+    "surprise": "Aquecedor ligado!",
+    "burn": "Pop!",
+    "declined": "Sem energia?"
+  },
+  "res": {
+    "won": "Meia-noite!",
+    "lost": "Apagão",
+    "fire": "Fio em chamas",
+    "lit": "{n} meias horas acesas (lojas e lanternas)",
+    "blows": "Fusíveis queimados: {n}",
+    "mood": "Humor restante: {n}",
+    "again": "Jogar de novo",
+    "next": "Nova noite"
+  }
+}
