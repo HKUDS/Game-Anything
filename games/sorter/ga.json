@@ -5,6 +5,7 @@
  "domain": "Sorting and searching algorithms: comparison counts, best and worst cases, the n log n lower bound, counting sort, binary search",
  "knowledgeGoal": "Choose the sorting or search method whose real comparison count is lowest for the data in front of you.",
  "genre": "roguelite deckbuilder",
+ "playerModes": ["single"],
  "minutes": 8,
  "entry": "game/index.html",
  "pipeline": 2,

@@ -6,6 +6,7 @@
  "domain": "Synoptic and local weather signs for an inland mid-latitude valley: fronts, pressure tendency, cloud genera, wind shifts and radiation fog",
  "knowledgeGoal": "Forecast tomorrow's sky and temperature trend from today's observable signs: the warm-front cloud ladder, barometer tendency, upstream weather, cold-front clearing, fair cumulus, towering cumulus and radiation-fog conditions.",
  "genre": "daily forecasting duel (deduction under uncertainty)",
+ "playerModes": ["single"],
  "minutes": 9,
  "entry": "game/index.html",
  "version": "0.1.1",

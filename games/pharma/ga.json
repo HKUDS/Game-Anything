@@ -9,6 +9,7 @@
   "genre": "Turn-based ward management (one med round per hour)",
   "entry": "game/index.html",
   "version": "0.1.1",
+  "playerModes": ["single"],
   "minutes": 8,
   "pipeline": 2,
   "viewport": {

@@ -4,6 +4,7 @@
   "tagline": "Haul cargo between stations on a thimble of fuel: plan each burn and watch the ellipse play out.",
   "knowledgeGoal": "Plan two-body orbital transfers: size burns for two-burn tangent transfers with the vis-viva equation, leave at the phase window, drop to a lower orbit to catch up, and keep the low point above the atmosphere, all on a rocket-equation fuel budget.",
   "genre": "orbital delivery puzzle",
+  "playerModes": ["single"],
   "minutes": 8,
   "entry": "game/index.html",
   "viewport": {

@@ -4,6 +4,7 @@
   "tagline": "Chair the central bank for twelve meetings: your words move markets today, your rates reach the street months later.",
   "knowledgeGoal": "Set the policy rate and forward guidance from the inflation forecast using a rate rule that responds to inflation and output gaps, looking through supply shocks and respecting policy lags, so inflation lands near 2% without a recession.",
   "genre": "turn-based management sim (central bank)",
+  "playerModes": ["single"],
   "minutes": 8,
   "entry": "game/index.html",
   "viewport": {

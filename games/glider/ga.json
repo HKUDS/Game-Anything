@@ -6,6 +6,7 @@
  "knowledgeGoal": "Read where the air rises, climb in it without stalling, and pick the speed to fly between thermals (slow in lift, fast in sink) so a glider gets home before sunset.",
  "entry": "game/index.html",
  "version": "0.1.1",
+ "playerModes": ["single"],
  "minutes": 8,
  "viewport": {
   "width": 1280,

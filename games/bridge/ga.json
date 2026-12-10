@@ -7,6 +7,7 @@
   "domain": "Static equilibrium of plane trusses: method of joints, cable tension-only members, Euler buckling and member capacity",
   "knowledgeGoal": "Decide which truss members are pulled and which are pushed, brace every panel into triangles, and give each member a material that carries its force before the truck crosses.",
   "genre": "bridge-building physics puzzle",
+  "playerModes": ["single"],
   "minutes": 8,
   "entry": "game/index.html",
   "viewport": {

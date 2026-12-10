@@ -6,6 +6,7 @@
   "knowledgeGoal": "Recognize when a prosecutor's question gives grounds for an objection, choose the specific ground promptly, and let proper questions stand.",
   "entry": "game/index.html",
   "version": "0.1.1",
+  "playerModes": ["single"],
   "minutes": 10,
   "workflow": "timing-arcade",
   "catalogue": {

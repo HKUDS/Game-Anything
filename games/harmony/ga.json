@@ -4,6 +4,7 @@
   "tagline": "Keep the street band going: pick the chord that lands on the downbeat.",
   "knowledgeGoal": "Choose chords that harmonise a melody note, follow tonic–predominant–dominant–tonic order, avoid parallel fifths and octaves, and close phrases with the right cadence in time.",
   "genre": "rhythm",
+  "playerModes": ["single"],
   "minutes": 8,
   "entry": "game/index.html",
   "viewport": {

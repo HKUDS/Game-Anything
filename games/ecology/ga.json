@@ -4,6 +4,7 @@
   "tagline": "Keep a valley's wolves, deer and meadow alive for ten years.",
   "knowledgeGoal": "Time culls, wolf releases and habitat work against lagged predator–prey swings and the meadow's carrying capacity.",
   "genre": "turn-based ecosystem management",
+  "playerModes": ["single"],
   "minutes": 10,
   "entry": "game/index.html",
   "viewport": {
