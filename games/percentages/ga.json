@@ -151,7 +151,11 @@
         },
         "leakCheck": "Vary the base amount, both rates and their order for questions not yet issued, and the reset seed, while keeping the questions the learner has already seen fixed. The candidates are regenerated from the new numbers, so a policy that has memorised the offered figures cannot score."
       }
-    ]
+    ],
+    "counterfactual": {
+      "status": "declared",
+      "note": "The leak and mastery suites need a counterfactual baseline: what would happen with a different seed. env.counterfactual declares it."
+    }
   },
   "engine": "plain",
   "style": {
@@ -188,7 +192,7 @@
   },
   "pipeline": 2,
   "onboarding": {
-    "firstAction": "answer"
+    "firstAction": "answer-1"
   },
   "catalogue": {
     "setting": "shop-counter",
@@ -199,34 +203,73 @@
   },
   "firstlook": {
     "en": {
+      "goal": [
+        "work out a percentage of a price",
+        "take a discount off the original price",
+        "chain a discount and a tax in order",
+        "learn percentages by typing the amount"
+      ],
       "about": [
         "working out a percentage of a price",
         "a discount and a tax chained in order",
         "decimals that do not come out whole"
-      ],
-      "tags": [
-        "percentages",
-        "decimals",
-        "discounts",
-        "arithmetic"
       ]
     },
     "zh-CN": {
+      "goal": [
+        "算出一个价格的百分数",
+        "在原价上应用折扣",
+        "按顺序连算折扣与税费"
+      ],
       "about": [
         "算出一个价格的百分之几",
         "折扣与税费按顺序连算",
         "结果不是整数的小数"
-      ],
-      "tags": [
-        "百分数",
-        "小数",
-        "折扣",
-        "算术"
       ]
     }
   },
   "difficulty": {
     "firstBeatSurvival": 0.85,
     "minEntries": 10
+  },
+  "shots": {
+    "seeds": [
+      1001,
+      1002,
+      3
+    ],
+    "steps": [
+      0,
+      3,
+      "end"
+    ],
+    "policy": "informed"
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "answer-right",
+        "seed": 1,
+        "prefix": [],
+        "action": "answer-1"
+      },
+      {
+        "id": "answer-wrong",
+        "seed": 2,
+        "prefix": [],
+        "action": "answer-2"
+      },
+      {
+        "id": "after-answer",
+        "seed": 1,
+        "prefix": [
+          "answer-1"
+        ],
+        "action": "next"
+      }
+    ]
+  },
+  "world": {
+    "maxWordsAny": 160
   }
 }

@@ -9,11 +9,11 @@
       "statement": "A percent IS a decimal: 20% is 0.2, 12.5% is 0.125, 40% is 0.4. Every later rule is applied by first turning the percent into the decimal it stands for.",
       "boundary": "exact",
       "boundaryNote": "Rates are held as exact fractions of a hundred, so 12.5% is 5/40 and not a float approximation.",
-      "misconception": "Answering with the rate as a quantity: for 25% of $80, the learner answers $25 (the rate) or $8 (the decimal shifted the wrong way).",
-      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "misconception": "Reading the percent number as the answer ('20% of $80 is 20') or moving the decimal one place the wrong way (20% of 80 = 160).",
+      "source": "NCTM / Core Connections: percent as a fraction of 100. https://www.nctm.org/",
       "dependsOn": [],
-      "mechanic": "rules.js ofTask(): the candidates include the rate itself and the decimal moved one place, each naming the misconception that produces it; tags() reports K1:follow on any percent-of question.",
-      "verification": "20% is 0.2: `ofTask` offers the rate as a money amount (20 dollars for 20% of 80) and as a decimal moved one place. Both are candidates; only 0.2 x base is right.",
+      "mechanic": "rules.js tags(): a wrong pick whose error is 'the rate as an amount of money' or 'the decimal moved one place' is K1:violate.",
+      "verification": "game/rules.js tags(). The groundTruth suite compares informed play with K1 misconception play.",
       "asOf": "2026-12-09"
     },
     {
@@ -22,13 +22,13 @@
       "statement": "x% of y is y multiplied by x/100. The arithmetic is trivial; the failure is always in choosing the base.",
       "boundary": "exact",
       "boundaryNote": "A typed or picked answer is compared with a half-cent tolerance: sub-cent is rounding, two cents is a wrong method.",
-      "misconception": "Computing the right percentage of the wrong base: applying a discount or a tax to a price that has already been reduced.",
-      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "misconception": "Taking the complement (100% minus the rate) or applying the rate to the wrong amount entirely.",
+      "source": "Khan Academy, Percent word problems. https://www.khanacademy.org/math/cc-seventh-grade-math",
       "dependsOn": [
         "K1"
       ],
-      "mechanic": "rules.js: every candidate is built from a named base, and the tag K2:follow is reported on every round, so the base is chosen before the arithmetic is checked.",
-      "verification": "x% of y = y * (x/100): `ofTask` offers the complement (base - right) as a candidate, which is the answer to (100-x)% of y.",
+      "mechanic": "rules.js tags(): a wrong pick whose error is 'the complement' is K2:violate.",
+      "verification": "game/rules.js tags().",
       "asOf": "2026-12-09"
     },
     {
@@ -37,15 +37,14 @@
       "statement": "When a discount and a tax are chained, the SECOND rate applies to the price as it stands AFTER the first. 25% off then 10% tax on 100 is 82.50, not 85.",
       "boundary": "exact",
       "boundaryNote": "The two multiplications commute, so the order does not change the total -- what order changes is the BASE the second rate is taken of.",
-      "misconception": "Taking both rates on the ORIGINAL price: 100 - 25 - 10 = 65, because both percentages are read off the number you started with.",
-      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "misconception": "Applying both rates to the ORIGINAL price and adding them (25% off then 10% tax on $100 = $65 instead of $82.50).",
+      "source": "Successive percentage change: the second percentage always acts on the new amount.",
       "dependsOn": [
-        "K2",
-        "K4",
-        "K5"
+        "K1",
+        "K2"
       ],
-      "mechanic": "rules.js chainTask(): the candidates include the both-on-the-original-price method, the one-step answer, and the two rates summed; the ablated baseline plays the both-on-the-original method and loses the chain round.",
-      "verification": "25% off then 10% tax on $100 is $82.50: `chainTask` offers the tax taken on the ORIGINAL $100 ($85.00) as a candidate.",
+      "mechanic": "rules.js tags(): a wrong pick whose error is 'both rates taken on the ORIGINAL price' or 'only the first step applied' is K3:violate.",
+      "verification": "game/rules.js tags(). The groundTruth suite compares informed play with K3 misconception play.",
       "asOf": "2026-12-09"
     },
     {
@@ -54,14 +53,13 @@
       "statement": "A discount of x% is x% of the ORIGINAL listed price. The reduced price is never the base of its own discount.",
       "boundary": "exact",
       "boundaryNote": "This is why ablating K4 would not produce a wrong answer but the right one, and why the chain rule is the discriminator between the two baselines.",
-      "misconception": "Discounting the discount: a $60 jacket at 20% off is paid at $57.60 because the 20% is taken off the already-reduced $48 instead of the original $60.",
-      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "misconception": "Taking the discount off the ALREADY-REDUCED price (applying the discount twice), or reporting the discount amount instead of the price you pay.",
+      "source": "Retail pricing convention: a discount is a percentage of the marked (original) price.",
       "dependsOn": [
-        "K1",
         "K2"
       ],
-      "mechanic": "rules.js discountTask(): the candidates include the discount applied to the reduced price, which only differs from the right answer when the rate is non-trivial.",
-      "verification": "A $60 jacket at 20% off is $48: `discountTask` offers the discount taken off the REDUCED price, and the discount amount itself, as candidates.",
+      "mechanic": "rules.js tags(): a wrong pick whose error is 'the discount taken off the REDUCED price' is K4:violate.",
+      "verification": "game/rules.js tags().",
       "asOf": "2026-12-09"
     },
     {
@@ -70,14 +68,13 @@
       "statement": "A tax of x% is charged on whatever the price is at the moment the tax is applied.",
       "boundary": "exact",
       "boundaryNote": "Together with K3 this is the whole of the chain round: the tax base is whatever the price is when the tax step runs.",
-      "misconception": "Charging the tax on the pre-discount price: 25% off then 10% tax gives $85 because the tax is still 10% of $100 rather than 10% of $75.",
-      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "misconception": "Charging tax on the pre-discount price.",
+      "source": "Sales tax is levied on the selling price (after discounts), not the list price.",
       "dependsOn": [
-        "K2",
-        "K4"
+        "K3"
       ],
-      "mechanic": "rules.js chainTask(): taxFirst flips which rate runs first, so the tax base is the discounted price in one order and the original in the other; tags() reports K5 before K3 when the tax runs first.",
-      "verification": "Tax applies to the price as it stands: in a chain the second rate is applied to the post-first price, and the candidate set includes the reading where it is not.",
+      "mechanic": "rules.js tags(): K5:follow when the tax is applied to the price as it stands after the discount.",
+      "verification": "game/rules.js tags().",
       "asOf": "2026-12-09"
     }
   ]

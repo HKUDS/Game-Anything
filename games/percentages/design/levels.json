@@ -54,113 +54,73 @@
       "beat": "discount",
       "routes": [
         {
-          "seed": 99001,
+          "seed": 1000,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99002,
+          "seed": 1001,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99003,
+          "seed": 1002,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99004,
+          "seed": 1003,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99005,
+          "seed": 1004,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99006,
+          "seed": 1005,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99007,
+          "seed": 1006,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99008,
+          "seed": 1007,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99009,
+          "seed": 1008,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99010,
+          "seed": 1009,
           "actions": [
-            "answer-4",
-            "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         }
       ]
@@ -169,113 +129,93 @@
       "beat": "chain",
       "routes": [
         {
-          "seed": 99001,
+          "seed": 2000,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99002,
+          "seed": 2001,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99003,
+          "seed": 2002,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99004,
+          "seed": 2003,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99005,
+          "seed": 2004,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99006,
+          "seed": 2005,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99007,
+          "seed": 2006,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99008,
+          "seed": 2007,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99009,
+          "seed": 2008,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         },
         {
-          "seed": 99010,
+          "seed": 2009,
           "actions": [
-            "answer-4",
+            "answer-1",
             "next",
-            "answer-4",
-            "next",
-            "answer-4",
-            "finish"
+            "answer-1",
+            "next"
           ]
         }
       ]
