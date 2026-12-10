@@ -27,5 +27,6 @@
   "result.stats": "{correct}/{total} correct. Best streak {streak}.",
   "result.lesson.won": "You held the base in mind while the rate was applied. That is the skill.",
   "result.lesson.lost": "You need {rate}% correct. Name the base before you compute.",
-  "cause.accuracy": "Not enough correct answers."
+  "cause.accuracy": "Not enough correct answers.",
+  "feedback.misconception": "That is {error}."
 }

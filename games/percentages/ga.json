@@ -70,39 +70,43 @@
         "wrongCount": {
           "type": "integer",
           "minimum": 0
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
         }
       }
     },
     "actionSpace": {
-      "answer": {
+      "answer-1": {
         "type": "object",
-        "params": {
-          "type": "object",
-          "properties": {
-            "value": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 100000,
-              "description": "the amount, as a plain number"
-            }
-          },
-          "required": [
-            "value"
-          ],
-          "additionalProperties": false
-        }
+        "properties": {}
+      },
+      "answer-2": {
+        "type": "object",
+        "properties": {}
+      },
+      "answer-3": {
+        "type": "object",
+        "properties": {}
+      },
+      "answer-4": {
+        "type": "object",
+        "properties": {}
       },
       "next": {
         "type": "object",
-        "params": {}
+        "properties": {}
       },
       "pass": {
         "type": "object",
-        "params": {}
+        "properties": {}
       },
       "finish": {
         "type": "object",
-        "params": {}
+        "properties": {}
       }
     },
     "tasks": {
@@ -128,21 +132,54 @@
       }
     },
     "capabilities": [
-      "typed-numeric-answer"
+      {
+        "id": "decimal-percentage-arithmetic",
+        "description": "Compute a percentage of a stated base, apply a discount to the ORIGINAL listed price, and chain a discount and a tax in a stated order so the second rate applies to the price as it stands after the first. The learner picks the one correct candidate, so the capability is the arithmetic and the choice of base, not the selection of a guess.",
+        "eval": {
+          "split": "heldout",
+          "difficulties": [
+            1,
+            2,
+            3
+          ],
+          "metrics": [
+            "success",
+            "score",
+            "correct",
+            "bestStreak"
+          ]
+        },
+        "leakCheck": "Vary the base amount, both rates and their order for questions not yet issued, and the reset seed, while keeping the questions the learner has already seen fixed. The candidates are regenerated from the new numbers, so a policy that has memorised the offered figures cannot score."
+      }
     ]
   },
   "engine": "plain",
   "style": {
     "source": "project",
     "artBible": "design/art.md",
-    "palette": "design/palette.json"
+    "palette": "design/palette.json",
+    "fonts": []
   },
   "art": {
-    "line": "gen"
+    "line": "gen",
+    "staging": {
+      "grounding": "not-applicable",
+      "reason": "A price board has no painted subject to ground: the canvas draws the question as ledger rows (base, rate, answer), and every action is a DOM control on the board. There is no character, object or place to anchor."
+    }
   },
   "look": {
     "dimension": "2d",
-    "style": "mid-century-editorial",
+    "style": "shop-counter-ledger",
+    "palette": [
+      "#1E3346",
+      "#F2E3C2",
+      "#E0592A",
+      "#EDB23C",
+      "#2F8C86",
+      "#A8341A"
+    ],
+    "camera": "A straight-on price board: the question large on the left, the answer field below it, the board rows drawn on the canvas behind.",
+    "conceit": "A 1950s shop counter that only deals in percentages",
     "stylisation": "Shop-counter arithmetic on cream newsprint: one hot accent for the answer, a teal band for the worked example, ink rules and a ledger-like question card."
   },
   "domain": "Decimal and percentage arithmetic: percent-as-decimal, percent-of-base, discount base, and chained discount-plus-tax ordering.",
@@ -156,8 +193,9 @@
   "catalogue": {
     "setting": "shop-counter",
     "era": "mid-century-1950s",
-    "coreVerb": "compute",
-    "layout": "straight-on-counter"
+    "coreVerb": "compute-the-amount",
+    "layout": "straight-on-counter",
+    "paletteFamily": "five-ink-screen-print"
   },
   "firstlook": {
     "en": {
@@ -186,5 +224,9 @@
         "算术"
       ]
     }
+  },
+  "difficulty": {
+    "firstBeatSurvival": 0.85,
+    "minEntries": 10
   }
 }

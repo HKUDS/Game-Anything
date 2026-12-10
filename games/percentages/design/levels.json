@@ -51,12 +51,234 @@
   "sessionMinutes": 8,
   "mortalityCohorts": [
     {
-      "id": "wrong-base",
-      "note": "The learner applies the tax to the ORIGINAL price instead of the reduced one. The feedback band shows the correct base, so the next round should be attempted from the base rather than from the number."
+      "beat": "discount",
+      "routes": [
+        {
+          "seed": 99001,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99002,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99003,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99004,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99005,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99006,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99007,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99008,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99009,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99010,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        }
+      ]
     },
     {
-      "id": "percent-answer",
-      "note": "The learner answers with a percentage (for example 20 for 20% of 80) rather than an amount. The input rejects a trailing % sign and says the question wants an amount."
+      "beat": "chain",
+      "routes": [
+        {
+          "seed": 99001,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99002,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99003,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99004,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99005,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99006,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99007,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99008,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99009,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        },
+        {
+          "seed": 99010,
+          "actions": [
+            "answer-4",
+            "next",
+            "answer-4",
+            "next",
+            "answer-4",
+            "finish"
+          ]
+        }
+      ]
     }
   ]
 }

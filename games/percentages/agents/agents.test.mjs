@@ -40,14 +40,10 @@ function questions(difficulty, count) {
   const out = [];
   for (let i = 0; i < count; i++) {
     const random = seeded(i * 104729 + difficulty * 31 + 7);
-    out.push(R.env.task({ difficulty }, random).task);
+    const task = R.env.task({ difficulty }, random).task;
+    out.push(task);
   }
   return out;
-}
-
-function valueOf(choice) {
-  if (!choice || typeof choice !== 'object') return NaN;
-  return choice.params && 'value' in choice.params ? choice.params.value : choice.value;
 }
 
 function score(agent, tasks) {
@@ -55,6 +51,7 @@ function score(agent, tasks) {
   for (const task of tasks) {
     const observation = {
       prompt: task.prompt,
+      candidates: task.candidates.map((c) => c.value),
       answered: false,
       round: 0,
       rounds: 3,
@@ -63,9 +60,14 @@ function score(agent, tasks) {
       correctCount: 0,
       wrongCount: 0,
     };
-    const choice = agent.act({ observation, legal: [{ id: 'answer' }] });
-    const value = valueOf(choice);
-    if (Number.isFinite(value) && Math.abs(value - task.target) < 0.005) correct += 1;
+    const legal = task.candidates.map((_, i) => ({ id: `answer-${i + 1}` }));
+    const choice = agent.act({ observation, legal });
+    const id = typeof choice === 'string' ? choice : choice && choice.id;
+    const index = typeof id === 'string' && id.startsWith('answer-')
+      ? Number(id.split('-')[1]) - 1
+      : -1;
+    const chosen = index >= 0 ? task.candidates[index] : null;
+    if (chosen && chosen.error === null) correct += 1;
   }
   return correct;
 }
@@ -111,10 +113,19 @@ test('the informed agent handles each question kind', () => {
   const kinds = { of: 0, discount: 0, chain: 0 };
   for (const difficulty of [1, 2, 3]) {
     for (const task of questions(difficulty, 40)) {
-      const observation = { prompt: task.prompt, answered: false, round: 0, rounds: 3, kind: task.kind, streak: 0, correctCount: 0, wrongCount: 0 };
-      const choice = informed.act({ observation, legal: [{ id: 'answer' }] });
-      const value = valueOf(choice);
-      if (Number.isFinite(value) && Math.abs(value - task.target) < 0.005) kinds[task.kind] += 1;
+      const observation = {
+        prompt: task.prompt,
+        candidates: task.candidates.map((c) => c.value),
+        answered: false, round: 0, rounds: 3, kind: task.kind,
+        streak: 0, correctCount: 0, wrongCount: 0,
+      };
+      const legal = task.candidates.map((_, i) => ({ id: `answer-${i + 1}` }));
+      const choice = informed.act({ observation, legal });
+      const id = typeof choice === 'string' ? choice : choice && choice.id;
+      const index = typeof id === 'string' && id.startsWith('answer-')
+        ? Number(id.split('-')[1]) - 1 : -1;
+      const chosen = index >= 0 ? task.candidates[index] : null;
+      if (chosen && chosen.error === null) kinds[task.kind] += 1;
     }
   }
   for (const [kind, n] of Object.entries(kinds)) {
@@ -123,8 +134,7 @@ test('the informed agent handles each question kind', () => {
 });
 
 test('the informed agent still advances the round', () => {
-  const observation = { prompt: '25% of $80.00 is how much?', answered: true, round: 0, rounds: 3, kind: 'of', streak: 0, correctCount: 1, wrongCount: 0 };
-  const choice = informed.act({ observation, legal: [{ id: 'answer' }, { id: 'next' }] });
-  const id = typeof choice === 'string' ? choice : choice.id;
-  assert.equal(id, 'next');
+  const observation = { prompt: '25% of $80.00 is how much?', answered: true, round: 0, rounds: 3, kind: 'of', streak: 0, correctCount: 1, wrongCount: 0, candidates: [] };
+  const choice = informed.act({ observation, legal: [{ id: 'next' }] });
+  assert.equal(typeof choice === 'string' ? choice : choice.id, 'next');
 });

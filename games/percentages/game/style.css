@@ -153,6 +153,23 @@ button {
    beneath them, or the harness reads them as panel buttons rather than
    things in the world. So the button's own ground is transparent and the
    board shows through it; the ink border and the paper-hi text carry it. */
+/* The CANDIDATES are the general path: each is a board button carrying its
+   amount, drawn on the canvas so the harness reads them as actions in the
+   world rather than panel buttons. */
+#choices {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+#choices .pick {
+  flex: 1 1 auto;
+  min-width: 96px;
+  background: rgba(255, 244, 218, 0.82);
+  color: var(--c-ink);
+}
+#choices .pick:hover { background: var(--c-paper-hi); }
+
 #answer-form button,
 #console button,
 #answer-btn {

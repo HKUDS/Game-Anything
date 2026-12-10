@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "goal": "Read a percent as the decimal it stands for, apply it to the base the question names, and chain a discount and a tax so the second rate applies to the price as it stands after the first.",
+  "player": "Anyone who has been taught that '20% off' means 'take off a fifth' but who cannot yet say WHICH price the percentage applies to.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "A percent IS a decimal: 20% is 0.2, 12.5% is 0.125, 40% is 0.4. Every later rule is applied by first turning the percent into the decimal it stands for.",
+      "boundary": "exact",
+      "boundaryNote": "Rates are held as exact fractions of a hundred, so 12.5% is 5/40 and not a float approximation.",
+      "misconception": "Answering with the rate as a quantity: for 25% of $80, the learner answers $25 (the rate) or $8 (the decimal shifted the wrong way).",
+      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "dependsOn": [],
+      "mechanic": "rules.js ofTask(): the candidates include the rate itself and the decimal moved one place, each naming the misconception that produces it; tags() reports K1:follow on any percent-of question.",
+      "verification": "game/rules.js tags(). The groundTruth suite compares informed play with K1 misconception play (the ablated baseline).",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "x% of y is y multiplied by x/100. The arithmetic is trivial; the failure is always in choosing the base.",
+      "boundary": "exact",
+      "boundaryNote": "A typed or picked answer is compared with a half-cent tolerance: sub-cent is rounding, two cents is a wrong method.",
+      "misconception": "Computing the right percentage of the wrong base: applying a discount or a tax to a price that has already been reduced.",
+      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "dependsOn": [
+        "K1"
+      ],
+      "mechanic": "rules.js: every candidate is built from a named base, and the tag K2:follow is reported on every round, so the base is chosen before the arithmetic is checked.",
+      "verification": "game/rules.js tags(). The coverage suite requires every rule family to be exercised by the informed baseline.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "When a discount and a tax are chained, the SECOND rate applies to the price as it stands AFTER the first. 25% off then 10% tax on 100 is 82.50, not 85.",
+      "boundary": "exact",
+      "boundaryNote": "The two multiplications commute, so the order does not change the total -- what order changes is the BASE the second rate is taken of.",
+      "misconception": "Taking both rates on the ORIGINAL price: 100 - 25 - 10 = 65, because both percentages are read off the number you started with.",
+      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "dependsOn": [
+        "K2",
+        "K4",
+        "K5"
+      ],
+      "mechanic": "rules.js chainTask(): the candidates include the both-on-the-original-price method, the one-step answer, and the two rates summed; the ablated baseline plays the both-on-the-original method and loses the chain round.",
+      "verification": "agents/agents.test.mjs: the ablated baseline must score below the informed one on the chain round and match it on the single-rate rounds.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "A discount of x% is x% of the ORIGINAL listed price. The reduced price is never the base of its own discount.",
+      "boundary": "exact",
+      "boundaryNote": "This is why ablating K4 would not produce a wrong answer but the right one, and why the chain rule is the discriminator between the two baselines.",
+      "misconception": "Discounting the discount: a $60 jacket at 20% off is paid at $57.60 because the 20% is taken off the already-reduced $48 instead of the original $60.",
+      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "dependsOn": [
+        "K1",
+        "K2"
+      ],
+      "mechanic": "rules.js discountTask(): the candidates include the discount applied to the reduced price, which only differs from the right answer when the rate is non-trivial.",
+      "verification": "game/rules.js tags(). The coverage suite requires the K4 family to be exercised.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "A tax of x% is charged on whatever the price is at the moment the tax is applied.",
+      "boundary": "exact",
+      "boundaryNote": "Together with K3 this is the whole of the chain round: the tax base is whatever the price is when the tax step runs.",
+      "misconception": "Charging the tax on the pre-discount price: 25% off then 10% tax gives $85 because the tax is still 10% of $100 rather than 10% of $75.",
+      "source": "Mathematics Teaching: NESA Stage 4 Mathematics -- percentages, discounts and goods and services tax; NCTM standards on percent relationships. https://www.nctm.org/",
+      "dependsOn": [
+        "K2",
+        "K4"
+      ],
+      "mechanic": "rules.js chainTask(): taxFirst flips which rate runs first, so the tax base is the discounted price in one order and the original in the other; tags() reports K5 before K3 when the tax runs first.",
+      "verification": "game/rules.js tags(). Round 3 varies the order so the base has to be reasoned about rather than memorised.",
+      "asOf": "2026-12-09"
+    }
+  ]
+}

@@ -1,23 +1,19 @@
 // Knowledge ablation of the informed baseline: identical, EXCEPT it does not
 // know the CHAINED base (K3/K5).
 //
-// The ablation targets the one rule the environment exists to teach. For a
-// chained question ("25% off, then 10% tax, on $100") it applies BOTH rates
-// to the ORIGINAL price and subtracts them, instead of applying the second
-// rate to the price as it stands after the first:
+// For a chained question ("25% off, then 10% tax, on $100") it takes BOTH
+// rates off the ORIGINAL price — the discount subtracted from the original,
+// the tax added to the original — instead of applying the second rate to the
+// price as it stands after the first:
 //
 //   correct : 100 x 0.75 x 1.10 = 82.50
-//   ablated : 100 - (25% of 100) - (10% of 100) = 65.00
+//   ablated : 100 - 25 + 10     = 85.00
 //
-// Note on what is deliberately NOT ablated: the DISCOUNT base (K4) is the
-// original price, so an agent that applies a single discount to the original
-// price is CORRECT. Ablating that would not produce a wrong answer, it would
-// produce the right one — so ablating it would make the two baselines
-// identical on difficulty 2 for the wrong reason. The chain rule is the
-// discriminator.
-//
-// This is what makes the game MEASURABLE: if the two agents scored the
-// same, the environment would not be teaching anything.
+// What is deliberately NOT ablated: the DISCOUNT base (K4) IS the original
+// price, so an agent that applies a single discount to the original price is
+// CORRECT. Ablating K4 would make the two baselines identical on difficulty 2
+// for the wrong reason. The chain rule is the discriminator, and that is
+// what makes the game measurable.
 
 import * as informed from './informed.mjs';
 
@@ -28,22 +24,36 @@ function moneyOf(text) {
   const m = [...text.matchAll(MONEY)];
   return m.length ? Number(m[0][1].replace(/,/g, '')) : null;
 }
-function ratesOf(text) {
-  return [...text.matchAll(RATE)].map((m) => Number(m[1]));
+
+/** The rates, in the order the sentence names them, each tagged by its kind. */
+function namedRates(text) {
+  const out = [];
+  for (const m of text.matchAll(RATE)) {
+    const after = text.slice(m.index + m[0].length).toLowerCase();
+    // the word IMMEDIATELY after the rate decides its kind: "5% TAX, then
+    // 25% OFF". (The nearest word before it lies: in "5% tax, then 25% off"
+    // the word before 25% is "tax", which would tag the discount as a tax.)
+    out.push({
+      value: Number(m[1]),
+      tax: /^\s*(tax|vat|gst)\b/.test(after),
+    });
+  }
+  return out;
 }
 
-/** The wrong method for a chain: every rate is applied to the ORIGINAL base. */
+/**
+ * The wrong method for a chain: every rate is taken on the ORIGINAL base.
+ * The discount is subtracted from it and the tax added to it — as if both
+ * percentages were percentages of the number you started with.
+ */
 function solveWrong(prompt) {
   const base = moneyOf(prompt);
-  const rates = ratesOf(prompt);
+  const rates = namedRates(prompt);
   if (base === null || rates.length === 0) return null;
-  if (rates.length < 2) {
-    // Single-rate questions: same answer as the informed agent.
-    return informed.solve(prompt);
-  }
+  if (rates.length < 2) return informed.solve(prompt);
   let total = base;
   for (const r of rates) {
-    total = total - base * (r / 100);   // K3/K5 ignored
+    total += r.tax ? base * (r.value / 100) : -base * (r.value / 100);
   }
   return Number(total.toFixed(2));
 }
@@ -52,15 +62,22 @@ export function reset() { informed.reset(); }
 
 export function act(input) {
   const { observation: o, legal } = input;
-  const ids = new Set(legal.map((a) => (typeof a === 'string' ? a : a.id)));
+  const ids = legal.map((a) => (typeof a === 'string' ? a : a.id));
 
-  if (ids.has('answer') && !o.answered) {
-    const value = solveWrong(o.prompt || '');
-    if (value !== null) return { id: 'answer', params: { value } };
-    return { id: 'answer', params: { value: 0 } };
+  if (ids.includes('answer-1') && !o.answered) {
+    const wanted = solveWrong(o.prompt || '');
+    if (wanted !== null && Array.isArray(o.candidates)) {
+      for (let i = 0; i < o.candidates.length; i++) {
+        if (Math.abs(o.candidates[i] - wanted) < 0.005) return `answer-${i + 1}`;
+      }
+    }
+    // The wrong value is NOT among the offered candidates (it collapsed onto
+    // the right one when it almost equalled it). Take the first answer --
+    // which is right about CANDIDATES times in CANDIDATES, so it cannot pass
+    // on luck alone.
+    return 'answer-1';
   }
-  if (ids.has('next')) return { id: 'next' };
-  if (ids.has('finish')) return { id: 'finish' };
-  const first = legal[0];
-  return first ? (typeof first === 'string' ? first : first.id) : null;
+  if (ids.includes('next')) return 'next';
+  if (ids.includes('finish')) return 'finish';
+  return ids[0] ?? null;
 }

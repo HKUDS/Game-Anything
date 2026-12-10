@@ -31,10 +31,11 @@
 <main id="stage-wrap">
   <div id="quiz">
     <p id="question"></p>
+    <div id="choices" role="group" aria-label="answers"></div>
     <form id="answer-form" autocomplete="off">
       <label for="answer" id="answer-label"></label>
       <input id="answer" name="answer" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
-      <button type="submit" id="submit" data-ga-action="answer" data-ga-prompt="answer"></button>
+      <button type="submit" id="submit"></button>
     </form>
     <p id="feedback" role="status"></p>
     <p id="hint" role="note"></p>

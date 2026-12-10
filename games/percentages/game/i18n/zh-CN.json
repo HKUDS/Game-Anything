@@ -27,5 +27,6 @@
   "result.stats": "答对 {correct}/{total}。最高连对 {streak}。",
   "result.lesson.won": "你在套用比率时抓住了基数 —— 这就是全部的要点。",
   "result.lesson.lost": "至少要答对 {rate}%。先问基数是什么。",
-  "cause.accuracy": "答对的题数不够。"
+  "cause.accuracy": "答对的题数不够。",
+  "feedback.misconception": "这是{error}。"
 }

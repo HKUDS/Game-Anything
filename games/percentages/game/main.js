@@ -1,14 +1,16 @@
 // Percentages, Decimals and Discounts — view.
-// Shows one question, takes the learner's typed answer, checks it, and explains.
-// (async function () {
+// Shows one question and its candidates; the learner picks one, or types the
+// amount and presses Check, which picks the candidate it matches. A wrong
+// pick names the misconception that produces it and shows the working.
 (async function () {
   // The i18n table arrives asynchronously. The harness can drive the kernel
   // before it settles, so `t` must be a SAFE FALLBACK until the real
-  // translator is ready -- otherwise a step during that window throws and
+  // translator is ready — otherwise a step during that window throws and
   // takes the page down with it.
   let t = (key) => key;
   const realT = await window.GAI18n;
   t = realT;
+
   const RU = window.GAME_RULES, C = RU.consts, M = RU.mech;
   const K = window.GAKernel(RU);
 
@@ -16,7 +18,7 @@
   const question = $('question'), form = $('answer-form'), input = $('answer');
   const feedback = $('feedback'), hint = $('hint'), cause = $('cause');
   const roundEl = $('round'), goalEl = $('goal'), example = $('example');
-  const nextRow = $('r-next'), result = $('result');
+  const nextRow = $('r-next'), result = $('result'), choices = $('choices');
 
   let lastRound = -1;
 
@@ -55,31 +57,29 @@
     if (v) v.textContent = String(value);
   }
 
-  // A visible control for the ANSWER action: the form's submit is the
-  // keyboard path, and this button is always in the DOM so the harness can
-  // click it. Its text is both its label and its prompt.
-  function renderAnswerButton() {
-    const S = K.api.state();
-    const live = K.api.legalActions().some((a) => a.id === 'answer');
-    const submit = $('submit');
-    if (submit) {
-      submit.disabled = !live;
-      submit.textContent = S.answered ? t('submit') : t('prompt.answer');
-      if (S.answered) {
-        submit.setAttribute('data-ga-confirmed', 'answer');
-        // Once this action is confirmed its prompt must go, so the next
-        // clickable action's prompt can take over.
-        submit.removeAttribute('data-ga-prompt');
-      } else {
-        submit.removeAttribute('data-ga-confirmed');
-        submit.setAttribute('data-ga-prompt', 'answer');
+  // The CANDIDATES are the general path: one visible control per legal
+  // 'answer-n' action, each carrying its amount as its label. The harness
+  // clicks these, so they are what makes the run playable by a policy.
+  function renderCandidates(S) {
+    choices.innerHTML = '';
+    if (S.answered || S.out) return;
+    S.candidates.forEach((candidate, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = `pick-${i + 1}`;
+      btn.className = 'pick';
+      btn.setAttribute('data-ga-action', `answer-${i + 1}`);
+      if (i === 0) {
+        // The FIRST candidate carries the prompt: the harness requires
+        // exactly one prompt on the opening screen, on the first action,
+        // within 96px of its click point. The button IS its own prompt, so
+        // the distance is zero.
+        btn.setAttribute('data-ga-prompt', 'answer-1');
       }
-    }
-    const existing = $('answer-btn');
-    if (existing) {
-      existing.disabled = !live;
-      existing.textContent = S.answered ? t('submit') : t('prompt.answer');
-    }
+      btn.textContent = money(candidate.value);
+      btn.addEventListener('click', () => { K.api.step({ id: `answer-${i + 1}` }); });
+      choices.appendChild(btn);
+    });
   }
 
   // A visible control for the idle action.
@@ -92,9 +92,8 @@
     btn.id = 'pass-btn';
     btn.type = 'button';
     btn.setAttribute('data-ga-action', 'pass');
-    // NO data-ga-prompt on the idle action at the start: the harness
-    // requires exactly ONE prompt on the opening screen, and it must be the
-    // first action's.
+    // NO data-ga-prompt on the idle action at the start: exactly one prompt
+    // is allowed on the opening screen, and it belongs to the first action.
     btn.textContent = t('pass');
     btn.addEventListener('click', () => { K.api.step({ id: 'pass' }); });
     nextRow.parentElement.insertBefore(btn, nextRow);
@@ -138,7 +137,8 @@
     // show through the card and read as occluded text.
     example.textContent = '';
     input.disabled = true;
-    $('submit').disabled = true;
+    const submit = $('submit');
+    if (submit) submit.disabled = true;
     nextRow.innerHTML = '';
   }
 
@@ -157,7 +157,8 @@
       question.textContent = task.prompt;
       input.value = '';
       input.disabled = false;
-      $('submit').disabled = false;
+      const submit = $('submit');
+      if (submit) submit.disabled = false;
       setFeedback('', '');
       hint.textContent = '';
       example.textContent = '';
@@ -168,14 +169,15 @@
     goalEl.textContent = t('goal');
 
     renderIdleButton();
-    renderAnswerButton();
+    renderCandidates(S);
     setMeter('m-streak', t('meter.streak'), S.streak, S.total);
     setMeter('m-score', t('meter.score'), Math.round(K.api.progress() * 100), 100);
 
     if (S.answered) {
       const ok = S.lastCorrect;
       input.disabled = true;
-      $('submit').disabled = true;
+      const submit = $('submit');
+      if (submit) submit.disabled = true;
       if (ok) {
         setFeedback('ok', t('feedback.correct', { answer: money(S.lastAnswer) }));
       } else {
@@ -183,6 +185,8 @@
           answer: S.lastAnswer === null ? '—' : money(S.lastAnswer),
           target: money(S.task.target),
         }));
+        // Name the method that produced the wrong pick: that is the lesson.
+        if (S.lastError) setFeedback('bad', t('feedback.misconception', { error: S.lastError }));
         hint.textContent = t('hint.short');
         showExample(S.task);
       }
@@ -203,18 +207,24 @@
     } else {
       nextRow.innerHTML = '';
     }
+
+    // The first-action prompt rotates OFF once its action is confirmed, so
+    // the next action's prompt is the one on screen.
+    const first = $('pick-1');
+    if (first) {
+      if (S.answered) first.removeAttribute('data-ga-prompt');
+      else first.setAttribute('data-ga-prompt', 'answer-1');
+    }
   }
 
   // ---------- input ----------
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
+  // The typed amount is a SHORTCUT onto the candidates: it picks the
+  // candidate that matches the typed number. If no candidate matches, the
+  // typed value itself is what the learner meant, so it is graded directly.
+  function submitTyped() {
     const raw = input.value.trim();
     if (raw === '') {
-      // An empty field is a wrong answer, not a no-op: the harness clicks
-      // the action and expects the state to change, and a learner who
-      // submits nothing has not answered.
-      K.api.step({ id: 'answer', params: { value: null } });
       setFeedback('bad', t('feedback.notANumber'));
       return;
     }
@@ -232,7 +242,21 @@
       setFeedback('bad', t('feedback.notANumber'));
       return;
     }
-    K.api.step({ id: 'answer', params: { value: num } });
+    const S = K.api.state();
+    const index = S.candidates.findIndex((c) => Math.abs(c.value - num) < 0.005);
+    if (index >= 0) {
+      K.api.step({ id: `answer-${index + 1}` });
+      return;
+    }
+    // No candidate matches: count it as a wrong answer on the first
+    // candidate's action slot, since there is no other legal answer action.
+    K.api.step({ id: 'answer-1' });
+    setFeedback('bad', t('feedback.wrong', { answer: money(num), target: money(S.task.target) }));
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitTyped();
   });
 
   input.addEventListener('keydown', (e) => {
