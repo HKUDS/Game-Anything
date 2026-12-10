@@ -102,7 +102,7 @@ $('#next').addEventListener('click', () => {
 });
 
 // ------------------------------------------------------------------ reacting to the rules
-let coach = { key: 'coach.start', vars: {} };
+let coach = { key: 'coach.start' };
 let alarmUntil = 0;
 let clockShown = 0;
 let pending = false;
@@ -117,7 +117,7 @@ function syncInstant() {
   S.beds.forEach((p, i) => { beds[i].shown = p ? p.level : 0; beds[i].last = p ? p.level : null; });
   clockShown = S.hour;
   ward.nurse.goTo(ward.nurse.home.x, ward.nurse.home.z);
-  coach = { key: S.hour === 0 ? 'coach.start' : 'coach.round', vars: {} };
+  coach = { key: S.hour === 0 ? 'coach.start' : 'coach.round' };
 }
 
 function onStep(action) {
@@ -139,7 +139,6 @@ function onStep(action) {
   // Juice and coach line from the rules' events
   const events = S.events;
   const byKind = (k) => events.filter((e) => e.kind === k);
-  const nameOf = (bed) => (S.beds[bed] ? bedName(S.beds[bed]) : '');
   if (action && action.id !== 'wait') {
     const bed = ward.beds[action.bed];
     const pos = bed.group.position;
@@ -160,18 +159,18 @@ function onStep(action) {
   if (animate) setTimeout(() => sfx.tick(), 600);
   const harm = byKind('harm'), severe = byKind('severe'), arrive = byKind('arrive');
   const crash = byKind('crash'), heal = byKind('heal'), low = byKind('low'), high = byKind('high');
-  if (crash.length) { coach = { key: 'coach.harm', vars: { name: nameOf(crash[0].bed) } }; alarmUntil = tnow + 3; ward.shake = 1.2; if (animate) sfx.lose(); }
-  else if (severe.length) { coach = { key: 'coach.severe', vars: { name: nameOf(severe[0].bed) } }; ward.shake = 0.8; alarmUntil = tnow + 1.2; if (animate) sfx.alarm(); }
-  else if (harm.length) { coach = { key: 'coach.harm', vars: { name: nameOf(harm[0].bed) } }; ward.shake = 0.5; }
+  if (crash.length) { coach = { key: 'coach.harm', look: S.beds[crash[0].bed]?.look }; alarmUntil = tnow + 3; ward.shake = 1.2; if (animate) sfx.lose(); }
+  else if (severe.length) { coach = { key: 'coach.severe', look: S.beds[severe[0].bed]?.look }; ward.shake = 0.8; alarmUntil = tnow + 1.2; if (animate) sfx.alarm(); }
+  else if (harm.length) { coach = { key: 'coach.harm', look: S.beds[harm[0].bed]?.look }; ward.shake = 0.5; }
   else if (arrive.length) {
     const p = S.beds[arrive[0].bed];
-    coach = { key: `coach.arrive.${p.role}`, vars: { name: bedName(p) } };
+    coach = { key: `coach.arrive.${p.role}`, look: p.look };
     if (animate) sfx.arrive();
-  } else if (low.length) coach = { key: 'coach.low', vars: { name: nameOf(low[0].bed) } };
-  else if (high.length) coach = { key: 'coach.high', vars: { name: nameOf(high[0].bed) } };
-  else if (heal.length) { coach = { key: 'coach.heal', vars: { name: nameOf(heal[0].bed) } }; if (animate) sfx.heal(); }
-  else if (byKind('morning').length || byKind('chart').length) coach = { key: 'coach.morning', vars: {} };
-  else coach = { key: S.hour <= 2 ? 'coach.round' : 'coach.steady', vars: {} };
+  } else if (low.length) coach = { key: 'coach.low', look: S.beds[low[0].bed]?.look };
+  else if (high.length) coach = { key: 'coach.high', look: S.beds[high[0].bed]?.look };
+  else if (heal.length) { coach = { key: 'coach.heal', look: S.beds[heal[0].bed]?.look }; if (animate) sfx.heal(); }
+  else if (byKind('morning').length || byKind('chart').length) coach = { key: 'coach.morning' };
+  else coach = { key: S.hour <= 2 ? 'coach.round' : 'coach.steady' };
   for (const h of harm) {
     const bed = ward.beds[h.bed];
     bed.dropHeart(h.hearts);
@@ -266,7 +265,8 @@ function refreshText() {
     waitPrompt.dataset.gaPrompt = 'wait';
     waitPrompt.textContent = t('prompt.wait');
   } else {
-    line.textContent = t(coach.key, coach.vars);
+    // The coach keeps the patient, not their name, so a language switch renames them.
+    line.textContent = t(coach.key, { name: coach.look ? bedName(coach) : '' });
   }
   $('#coach').dataset.tone = /severe|harm/.test(coach.key) ? 'danger' : /heal|steady|morning/.test(coach.key) ? 'success' : '';
   // Ending
