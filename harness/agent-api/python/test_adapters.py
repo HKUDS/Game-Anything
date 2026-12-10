@@ -290,6 +290,8 @@ class VerifiersTests(unittest.TestCase):
                         turn = result["turn"]
                         result = toolset.act(turn, action)
                         self.assertEqual(toolset.act(turn, action), result)
+                        if not result["done"]:
+                            self.assertEqual(toolset.state.episode_return, total)
                     self.assertEqual(result["verdict"]["success"], info["outcome"]["success"])
                     self.assertTrue(info["outcome"]["success"])
                     self.assertEqual(toolset.state.episode_return, total)

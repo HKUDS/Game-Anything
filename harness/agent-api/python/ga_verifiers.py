@@ -107,6 +107,8 @@ class GameTools(vf.Toolset[vf.ToolsetConfig, GameState]):
         result = self.client.request("step", seat=self.client.seat, action=move)
         reward = result["rewards"][self.client.seat]
         self.total_return += reward
+        # Report the accumulated return even if the trace stops before a terminal verdict.
+        self.state.episode_return = self.total_return
         self.turn += 1
         self.done = result["terminated"] or result.get("truncated", False) or self.turn >= self.max_steps
         self.verdict = result["outcomes"][self.client.seat]
