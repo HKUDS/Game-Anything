@@ -669,11 +669,14 @@
 
   // ---- feedback, news, ceremonies --------------------------------------------------------------
   let firstAct = null;
-  function setFeedback(text, confirmKey) {
+  // The toast keeps how to build its line, so a language switch can build it again.
+  let feedbackLine = null;
+  function setFeedback(render, confirmKey) {
+    feedbackLine = render ? [render, confirmKey] : null;
     feedback.innerHTML = '';
-    if (!text) return;
+    if (!render) return;
     const span = document.createElement('span');
-    span.textContent = text;
+    span.textContent = render();
     if (confirmKey) { span.className = 'confirmed'; span.dataset.gaConfirmed = confirmKey; }
     feedback.appendChild(span);
   }
@@ -731,11 +734,14 @@
       if (kinds.has('broken')) { cue('wire', 'react', 'wire-gasp', act.id); cue('radio', 'react', 'radio-ask', act.id); window.GAAudio?.play('gasp'); }
       stampFx(d);
       const rate = S.rate.toFixed(2);
-      let line = t(d > 0 ? 'fb.hike' : d < 0 ? 'fb.cut' : 'fb.hold', { rate });
-      if (kinds.has('broken')) line += ` ${t('fb.broken')}`;
-      else if (kinds.has('surprise')) line += ` ${t('fb.surprise')}`;
-      else if (kinds.has('kept')) line += ` ${t('fb.kept')}`;
-      if (S.month === 1 && act.id === 'hike-25' && !firstDone) setFeedback(t('confirm.hike-25', { rate }), 'hike-25');
+      const line = () => {
+        let text = t(d > 0 ? 'fb.hike' : d < 0 ? 'fb.cut' : 'fb.hold', { rate });
+        if (kinds.has('broken')) text += ` ${t('fb.broken')}`;
+        else if (kinds.has('surprise')) text += ` ${t('fb.surprise')}`;
+        else if (kinds.has('kept')) text += ` ${t('fb.kept')}`;
+        return text;
+      };
+      if (S.month === 1 && act.id === 'hike-25' && !firstDone) setFeedback(() => t('confirm.hike-25', { rate }), 'hike-25');
       else setFeedback(line);
       firstDone = true;
       const asker = ['wire', 'radio', 'cam'][S.month % 3];
@@ -747,7 +753,7 @@
       if (act.id !== 'no-comment') flash();
       for (const e of ev) if (e.kind === 'month') news(e.news);
       if (G.status() === 'playing') {
-        setFeedback(`${t('fb.month')} ${t('fb.said')}`);
+        setFeedback(() => `${t('fb.month')} ${t('fb.said')}`);
         say([{ speaker: 'hawk', to: 'dove', key: S.lines.hawk }, { speaker: 'dove', to: 'hawk', key: S.lines.dove }]);
       }
       // a balloon that has drifted its full course lands in town this month
@@ -802,6 +808,7 @@
     lang = next; document.documentElement.lang = next;
     const u = new URL(location.href); u.searchParams.set('lang', next); history.replaceState(null, '', u);
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+    if (feedbackLine) setFeedback(...feedbackLine);
     talk.drawn = null; hud(); buildControls();
     if (G.status() !== 'playing') ending();
   });
