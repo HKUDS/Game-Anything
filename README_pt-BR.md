@@ -77,17 +77,23 @@ O Game-Anything transforma o aprendizado em desafios de jogo interativos nas ár
 
 ## 📰 Novidades
 
+- **2026-12-11** 🧱 **Escolha o jogo, o visual e o tema separadamente, e verificações que jogam o jogo** — cada modelo de gênero agora é um material: você escolhe separadamente como ele se joga, como é o visual e o que ele ensina, e todo modelo 2D vem com três estilos de arte que mudam a forma como as coisas são desenhadas, não só as cores. O `ga verify` agora escuta o som ao longo de uma partida real, joga por teclado e por toque e confere se cada nível muda o que o jogador decide. Jogos que guardam um save oferecem Continuar ou Recomeçar depois que a página é recarregada, e o `ga export` transforma um jogo em um único arquivo que o professor pode enviar aos alunos, jogado do início ao fim offline uma vez antes da entrega.
+  Os agentes treinam nos mesmos jogos: as tarefas reservadas para avaliação agora são diferentes das de treino, então uma política que só decora a abertura não passa mais.
+
+- **2026-12-10** 🎨 **Design antes dos modelos, arte gerada por padrão e mais três agentes de código** — um pedido de uma linha agora recebe uma experiência projetada antes de qualquer modelo: um revisor separado avalia os conceitos com uma rubrica de oito partes, e um design que só conduz o jogador pelo procedimento do tema, ou que marca na tela a próxima jogada, é vetado. Todo modelo de gênero passa no `ga verify` assim que é criado, e cada jogo novo escreve a própria bíblia de arte, faz primeiro a arte principal e tira dela os cenários, o elenco e os objetos (`ga art`). Gemini CLI, Antigravity CLI e DeepSeek Harness entram como hosts de revisão; Gemini e Antigravity também avaliam capturas de tela e jogam turnos na arena.
+  O `ga assets gen --provider meshy` cria modelos 3D texturizados com a sua própria chave do Meshy ([@ChenZiHong-Gavin](https://github.com/ChenZiHong-Gavin), [#5](https://github.com/HKUDS/Game-Anything/pull/5)), e cada provedor de geração agora é um único arquivo, então você pode adicionar o seu (`ga assets providers`). Mais novidades vindas da comunidade: Piece by Piece, Street Band e Truss Me! deixam Espaço e Enter para o botão em foco, Space Courier mantém a partida quando você troca de idioma, a balança de Not One Atom só fica nivelada quando todos os elementos estão balanceados, e os testes de chamada de modelo rodam mesmo quando o caminho do Node tem um espaço ([@XAE-A-Xii](https://github.com/XAE-A-Xii), [#23](https://github.com/HKUDS/Game-Anything/pull/23), [#24](https://github.com/HKUDS/Game-Anything/pull/24), [#25](https://github.com/HKUDS/Game-Anything/pull/25), [#26](https://github.com/HKUDS/Game-Anything/pull/26)); os modelos GLB mantêm as texturas no GameHub ([@HEOJUNFO](https://github.com/HEOJUNFO), [#27](https://github.com/HKUDS/Game-Anything/pull/27)), e o painel dos últimos cinco resultados mantém o layout por lá ([@ameya-amg](https://github.com/ameya-amg), [#20](https://github.com/HKUDS/Game-Anything/pull/20)). A partir de relatos de jogadores ([#21](https://github.com/HKUDS/Game-Anything/issues/21), [#4](https://github.com/HKUDS/Game-Anything/issues/4)), Truss Me! e Big-O Warehouse agora dizem qual número é qual na tela de encerramento, e os dois ganham áreas de toque maiores no celular.
+
 - **2026-12-09** 🧩 **Downloads de mods no GameHub, seus últimos cinco resultados e agentes que enxergam o que constroem** — o GameHub oferece mods sempre ativos para cinco jogos que você já tem, e cada um acrescenta uma regra de verdade ao seu dia a dia de jogo, no seu próprio save. Todo download vem marcado como não testado até alguém jogar o mod até o fim no jogo; `ga mod release --preview` publica um antes dessa partida.
   Os jogos novos mostram os últimos cinco resultados na tela de encerramento, e `ga serve` mantém cada jogo no mesmo endereço local, para que esse histórico sobreviva ([@TAN-Yiyang](https://github.com/TAN-Yiyang), [#16](https://github.com/HKUDS/Game-Anything/pull/16)). O `install.sh` também instala um navegador para que os agentes possam tirar capturas de tela do que fazem; `GA_SKIP_BROWSER=1` pula essa etapa. Mais novidades vindas da comunidade: os painéis de Iniciar e Pausar ficam centralizados no GameHub ([@HEOJUNFO](https://github.com/HEOJUNFO), [#18](https://github.com/HKUDS/Game-Anything/pull/18)), `ga init` com um pacote de estilo funciona no Windows ([@Ryo1996-04](https://github.com/Ryo1996-04), [#17](https://github.com/HKUDS/Game-Anything/pull/17)), a padaria do Cozy Pixel ganha um cupcake CC0 ([@Abdeltoto](https://github.com/Abdeltoto), [#12](https://github.com/HKUDS/Game-Anything/pull/12)) e o README passa a dizer quem joga no GameHub e quem joga numa arena do AGX ([@Edson-Edwin](https://github.com/Edson-Edwin), [#15](https://github.com/HKUDS/Game-Anything/pull/15)).
+
+<details>
+<summary>Novidades anteriores</summary>
 
 - **2026-12-08** 🎮 **Iniciar, pausar e jogar de novo em todo jogo novo** — os jogos criados com `ga init` agora abrem numa tela de preparação que informa o objetivo e as regras que o decidem. O jogador inicia, pausa, retoma, vê o resultado e joga de novo por teclado, mouse ou toque, e nada se move na tela de preparação nem durante a pausa. Contribuição de [@TAN-Yiyang](https://github.com/TAN-Yiyang) no [#3](https://github.com/HKUDS/Game-Anything/pull/3).
   O botão Jogar ou Tentar de novo do próprio jogo continua funcionando, cada modelo de engine coloca o Pausar na sua própria barra de controles, e `ga verify <dir> --only controls` confere o fluxo. Os 16 jogos de lançamento não mudam.
 
 - **2026-12-07** 🌠 **Primeira contribuição da comunidade, uma instalação para todos os agentes de código e `ga mod`** — os jogos espaciais feitos com o pacote de estilo Bold Comic ganham um sprite de meteoro CC0 pronto para uso, fixado por checksum e com cópia offline, contribuição de [@Yasas-Sri](https://github.com/Yasas-Sri) no [#2](https://github.com/HKUDS/Game-Anything/pull/2). O `install.sh <workspace>` não recebe mais uma flag de host: uma única execução dá a cada agente de código compatível a sua própria cópia das skills, o `ga doctor` confere as pastas que cada agente lê, e `ga init` e as builds por modelo agora funcionam também no Windows ([#1](https://github.com/HKUDS/Game-Anything/issues/1)).
   O `ga mod` cria melhorias sempre ativas para seis jogos que você já joga. Instale uma no seu próprio save ou mundo para ver como regras reais mudam o jogo do dia a dia. As verificações dos pull requests agora rodam contra o main atual, então uma correção no main chega aos pull requests abertos sem precisar de rebase.
-
-<details>
-<summary>Novidades anteriores</summary>
 
 - **2026-12-06** 🚀 **Lançamento inicial** — o harness `ga`, a API para agentes e os 16 jogos de lançamento no GameHub.
 
@@ -164,6 +170,10 @@ O [GameHub](https://agx.cool/#/gamehub) é o hub da comunidade para jogos do Gam
 Explore os **16 jogos de lançamento do GameHub, em dez áreas**.
 
 [![Os 16 jogos de lançamento](assets/readme/cover-wall.webp)][gamehub]
+
+### Mods para jogos que você já tem
+
+Os mods acrescentam uma regra de verdade a um jogo que você já joga, no seu próprio save ou mundo. Todo download do GameHub vem marcado como não testado até alguém jogar o mod até o fim no jogo. [Crie e instale um](harness/skills/ga-mod/SKILL.md)
 
 ## Crie o seu próprio jogo
 
@@ -527,13 +537,13 @@ AGX · Cloudflare · OpenAI · GPT Image · ImageGen · VideoGen · ElevenLabs �
 
 ## Grupo no WeChat
 
-Entre no **AGX 平台交流群 5** para conversar sobre criação de jogos, compartilhar a sua experiência e sugerir melhorias. Escaneie o QR code com o WeChat, ou clique na imagem para vê-la em tamanho real.
+Entre no **AGX 平台交流群 6** para conversar sobre criação de jogos, compartilhar a sua experiência e sugerir melhorias. Escaneie o QR code com o WeChat, ou clique na imagem para vê-la em tamanho real.
 
 <p align="center">
-<a href="https://github.com/HKUDS/Game-Anything/blob/main/assets/readme/wechat-group.png"><img src="assets/readme/wechat-group.png" width="360" alt="QR code do WeChat para o grupo 5 da comunidade AGX"></a>
+<a href="https://github.com/HKUDS/Game-Anything/blob/main/assets/readme/wechat-group.png"><img src="assets/readme/wechat-group.png" width="360" alt="QR code do WeChat para o grupo 6 da comunidade AGX"></a>
 </p>
 
-QR code válido **antes de 14 de dezembro de 2026**.
+QR code válido **antes de 17 de dezembro de 2026**.
 
 ## Como contribuir
 
