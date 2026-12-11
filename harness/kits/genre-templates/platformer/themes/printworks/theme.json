@@ -35,7 +35,7 @@
       "tutorial.replay": "Replay hints",
       "keys": "→ Run · Space Jump · ↓ Coast",
       "stageLabel": "Inspection route",
-      "title": "Pressroom Courier",
+      "title": "XXX",
       "goal": "Deliver 5 proofs to the last press.",
       "wonReason": "The last press has all five proofs.",
       "rooms": [
@@ -45,7 +45,7 @@
         "Dryer Walk",
         "Last Press"
       ],
-      "subtitle": "Run faster, jump farther.",
+      "subtitle": "XXX",
       "start": "Start",
       "back": "Start screen",
       "rules": "Run to build speed. Your jump carries it. Reach each dock before your moves run out.",
@@ -81,7 +81,7 @@
       "tutorial.replay": "重看提示",
       "keys": "→ 跑 · 空格跳 · ↓ 滑行",
       "stageLabel": "巡检路线",
-      "title": "印房飞递",
+      "title": "XXX",
       "goal": "送 5 张校样到末端印刷机。",
       "wonReason": "末端印刷机收齐了五张校样。",
       "rooms": [
@@ -91,7 +91,7 @@
         "烘干栈桥",
         "末端印刷机"
       ],
-      "subtitle": "跑得快，跳得远。",
+      "subtitle": "XXX",
       "start": "开始",
       "back": "返回开场",
       "rules": "助跑提速，起跳后保持速度。步数用完前抵达取货点。",

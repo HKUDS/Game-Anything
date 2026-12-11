@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "subject": "Mathematics",
+  "topic": "Oriented area on a coordinate grid",
+  "goal": "Read the marked frame and release each target before the approach closes.",
+  "rules": [
+    {
+      "id": "K1",
+      "shape": "ratio-trade-off",
+      "claim": "For a fixed altitude, doubling the base of a triangle doubles its oriented area magnitude.",
+      "terms": [
+        "oriented area",
+        "triangle altitude"
+      ],
+      "parameters": {
+        "input": 3,
+        "scale": 4,
+        "multiplier": "half-product"
+      },
+      "kind": "skill",
+      "statement": "For a fixed altitude, doubling the base of a triangle doubles its oriented area magnitude.",
+      "misconception": "The same swing carries the same output from any distance.",
+      "sourceId": "signed-area",
+      "source": "https://ocw.mit.edu/ans7870/18/18.013a/textbook/HTML/chapter04/section01.html",
+      "section": "18.013A §4.1",
+      "accuracy": "simplified",
+      "boundary": "simplified",
+      "boundaryNote": "A planar, grid-sampled example. The fictional target, guard and acceptance deadline apply only inside the campaign.",
+      "verification": "Compare short and long contacts using the same input; doubling the span doubles the magnitude.",
+      "dependsOn": []
+    },
+    {
+      "id": "K2",
+      "shape": "spatial-constraint",
+      "claim": "Only perpendicular height contributes to a triangle's area; sliding the third point parallel to its base does not change it.",
+      "terms": [
+        "perpendicular height",
+        "third vertex"
+      ],
+      "parameters": {
+        "frame": [
+          4,
+          0
+        ],
+        "direction": [
+          3,
+          2
+        ],
+        "projection": "half signed cross-product"
+      },
+      "kind": "skill",
+      "statement": "Only perpendicular height contributes to a triangle's area; sliding the third point parallel to its base does not change it.",
+      "misconception": "Every line through a reachable contact is equally effective.",
+      "sourceId": "signed-area",
+      "source": "https://ocw.mit.edu/ans7870/18/18.013a/textbook/HTML/chapter04/section01.html",
+      "section": "18.013A §4.1",
+      "accuracy": "simplified",
+      "boundary": "simplified",
+      "boundaryNote": "A planar, grid-sampled example. The fictional target, guard and acceptance deadline apply only inside the campaign.",
+      "verification": "Compare head-on and sideways lines from one contact; the parallel line contributes zero.",
+      "dependsOn": [
+        "K1"
+      ]
+    },
+    {
+      "id": "K3",
+      "shape": "additive-combination",
+      "claim": "Two triangles on opposite sides of the same oriented edge with equal base and height cancel in a signed sum of areas.",
+      "terms": [
+        "signed sum of areas",
+        "oriented edge"
+      ],
+      "parameters": {
+        "contributions": [
+          4,
+          -4
+        ],
+        "aggregation": "sum signed",
+        "zeroResult": 0
+      },
+      "kind": "skill",
+      "statement": "Two triangles on opposite sides of the same oriented edge with equal base and height cancel in a signed sum of areas.",
+      "misconception": "Opposed contributions always reinforce each other.",
+      "sourceId": "signed-area",
+      "source": "https://ocw.mit.edu/ans7870/18/18.013a/textbook/HTML/chapter04/section01.html",
+      "section": "18.013A §4.1",
+      "accuracy": "simplified",
+      "boundary": "simplified",
+      "boundaryNote": "A planar, grid-sampled example. The fictional target, guard and acceptance deadline apply only inside the campaign.",
+      "verification": "Compare equal opposed inputs with an unopposed input; repeat on either side of the frame.",
+      "dependsOn": [
+        "K1",
+        "K2"
+      ]
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "claim": "A mark is accepted only when its signed triangle area is strictly above a stated minimum, which excludes the mirrored mark.",
+      "terms": [
+        "minimum signed area",
+        "mirrored point"
+      ],
+      "parameters": {
+        "input": 4,
+        "limit": 3,
+        "comparison": ">"
+      },
+      "kind": "skill",
+      "statement": "A mark is accepted only when its signed triangle area is strictly above a stated minimum, which excludes the mirrored mark.",
+      "misconception": "Touching the boundary, or exceeding it in the wrong direction, is sufficient.",
+      "sourceId": "campaign-rule-fill",
+      "source": "design/fixture-spec.md",
+      "section": "Oriented area on a coordinate grid",
+      "accuracy": "simplified",
+      "boundary": "simplified",
+      "boundaryNote": "A planar, grid-sampled example. The fictional target, guard and acceptance deadline apply only inside the campaign.",
+      "verification": "Try below, on and above the stated boundary and replay the reversed sign.",
+      "dependsOn": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    }
+  ],
+  "calibration": {
+    "l01": 1.55,
+    "l04": 1.06,
+    "l05": 1.2,
+    "l07": 1.06
+  },
+  "sources": [
+    {
+      "id": "signed-area",
+      "publisher": "MIT OpenCourseWare",
+      "url": "https://ocw.mit.edu/ans7870/18/18.013a/textbook/HTML/chapter04/section01.html",
+      "version": "18.013A §4.1",
+      "summary": "The determinant is signed and linear in the vectors, and gives planar oriented area.",
+      "scope": "public"
+    },
+    {
+      "id": "campaign-rule-fill",
+      "publisher": "Template authors",
+      "file": "design/fixture-spec.md",
+      "version": "2",
+      "summary": "Defines the fixture, guard, fitting and release condition used in the campaign.",
+      "scope": "public"
+    }
+  ]
+}

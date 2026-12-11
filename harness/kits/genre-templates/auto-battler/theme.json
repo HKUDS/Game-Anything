@@ -7,7 +7,7 @@
   },
   "locales": {
     "en": {
-      "title": "Last Dispatch",
+      "title": "XXX",
       "posts": [
         "Feed",
         "Stamp",
@@ -23,11 +23,11 @@
       "confirm": "Stamper is on your crew.",
       "nextPrompt": "Put the Stamper at Stamp.",
       "goal": "Win {target} of {rounds} heats.",
-      "subtitle": "Parcel depot line race",
+      "subtitle": "XXX",
       "about": "Staff a parcel depot line and race a rival crew to ship more parcels before the bell."
     },
     "zh-CN": {
-      "title": "末班发车",
+      "title": "XXX",
       "posts": [
         "进件",
         "盖戳",
@@ -43,7 +43,7 @@
       "confirm": "盖戳手已入队。",
       "nextPrompt": "派盖戳手去盖戳位。",
       "goal": "{rounds} 场赢 {target} 场",
-      "subtitle": "包裹站流水线对赛",
+      "subtitle": "XXX",
       "about": "给包裹站流水线招工排班，和对手班组比铃响前谁出货多。"
     }
   }

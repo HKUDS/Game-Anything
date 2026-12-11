@@ -63,6 +63,21 @@ test('the script accepts no guidance and rejects malformed or untranslated activ
   assert.throws(() => validateScript({ ...script, steps: [{ ...script.steps[0], target: false }] }, strings), /Invalid tutorial step/);
 });
 
+test('the first tutorial step can use an authored visual target', () => {
+  const strings = { goal: 'Cross', confirm: 'Track lined up', 'tutorial.skip': 'Skip', 'tutorial.replay': 'Replay' };
+  const step = { action: 'pull-lever', visual: true, confirm: 'confirm' };
+  assert.doesNotThrow(() => validateScript({ version: 1, goal: 'goal', steps: [step] }, strings));
+});
+
+test('visual tutorial targets require the first step and a single cue', () => {
+  const strings = { goal: 'Cross', prompt: 'Pull', confirm: 'Track lined up', 'tutorial.skip': 'Skip', 'tutorial.replay': 'Replay' };
+  const visual = { action: 'pull-lever', visual: true, confirm: 'confirm' };
+  const text = { action: 'clear-signal', prompt: 'prompt', confirm: 'confirm' };
+  const script = { version: 1, goal: 'goal' };
+  assert.throws(() => validateScript({ ...script, steps: [text, visual] }, strings), /Invalid tutorial step/);
+  assert.throws(() => validateScript({ ...script, steps: [{ ...visual, prompt: 'prompt' }] }, strings), /Invalid tutorial step/);
+});
+
 test('HX2 accepts the game with the tutorial kit in both locales', async (t) => {
   const result = await runOnboarding(t, false);
   assert.equal(result.status, 'PASS');

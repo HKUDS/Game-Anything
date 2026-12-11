@@ -1,4 +1,5 @@
 import * as THREE from './assets/three/three.module.js';
+import { bindLook, newLook, profile, sampleEvent, sceneEvent } from './art-look.js';
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const modulo = (n, m) => ((n % m) + m) % m;
@@ -29,27 +30,25 @@ function shadowMap() {
 }
 
 export function createYard(canvas, art, timing) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+  const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(art.sky);
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-20, 20, 12, -12, .1, 180);
-  const sun = new THREE.DirectionalLight(art.sun, 2.05);
-  sun.position.set(-11, 24, 9);
-  scene.add(sun, new THREE.HemisphereLight(art.fill, art.edge, 2.0));
-  const ramp = art.finish === 'cel' ? new THREE.DataTexture(new Uint8Array([70, 150, 238]), 3, 1, THREE.RedFormat) : null;
-  if (ramp) ramp.needsUpdate = true;
-  const materials = new Map();
-  function material(color, unlit = false) {
-    const key = color + (unlit ? '-lit' : '');
-    if (!materials.has(key)) {
-      const opts = { color };
-      materials.set(key, unlit ? new THREE.MeshBasicMaterial(opts) :
-        ramp ? new THREE.MeshToonMaterial({ ...opts, gradientMap: ramp }) :
-          new THREE.MeshLambertMaterial({ ...opts, flatShading: true }));
-    }
-    return materials.get(key);
+  const look = bindLook(newLook(THREE, scene));
+  const lightStyle = look.background({ role: 'world', recipe: true });
+  if (art.native) {
+    const palette = (role) => getComputedStyle(canvas).getPropertyValue('--ga-' + role).trim();
+    art = { ...art, sky: lightStyle.sky, road: palette('ink'), deck: palette('surface'),
+      ground: palette('ground'), edge: palette('night'), trim: palette('on-accent'),
+      building: palette('mid'), awning: palette('accent'), cargo: palette('mid'),
+      landmark: { rounded: 'kilns', facet: 'glasshouses', graphic: 'pavilions', block: 'workshops' }[profile.model] };
   }
+  renderer.setClearColor(art.sky);
+  const camera = new THREE.OrthographicCamera(-20, 20, 12, -12, .1, 180);
+  const sun = new THREE.DirectionalLight(art.native ? lightStyle.key : art.sun, art.native ? lightStyle.keyPower : 2.05);
+  sun.position.set(-11, 24, 9);
+  scene.add(sun, new THREE.HemisphereLight(art.native ? lightStyle.fill : art.fill, art.edge, art.native ? lightStyle.fillPower : 2.0));
+  const material = (color, unlit = false) =>
+    look.entity({ role: 'vehicle', color, unlit, recipe: true }).material;
   const shadow = shadowMap();
   const shadows = new THREE.MeshBasicMaterial({ map: shadow, transparent: true, depthWrite: false, opacity: .7 });
   const parent = new THREE.Group();
@@ -65,13 +64,18 @@ export function createYard(canvas, art, timing) {
     return transform.matrix;
   }
   function instance(shape, mat, x, y, z, sx, sy, sz, ry = 0) {
-    const key = shape.id + '/' + mat.id;
-    if (!batch.has(key)) batch.set(key, { shape, mat, matrices: [] });
-    batch.get(key).matrices.push(pose(x, y, z, sx, sy, sz, ry).clone());
+    const shared = mat === shadows ? shadows : material(0xffffff, mat.isMeshBasicMaterial);
+    const key = shape.id + '/' + shared.id;
+    if (!batch.has(key)) batch.set(key, { shape, shared, pieces: [] });
+    batch.get(key).pieces.push({ matrix: pose(x, y, z, sx, sy, sz, ry).clone(), color: mat.color });
   }
-  const box = (color, x, y, z, w, h, d, ry = 0) => instance(cube, material(color), x, y, z, w, h, d, ry);
+  const box = (color, x, y, z, w, h, d, ry = 0) => {
+    const method = y < 0.1 ? 'tile' : 'background';
+    const materialRecipe = look[method]({ role: method === 'tile' ? 'deck' : 'landmark', color, recipe: true });
+    instance(cube, materialRecipe.material, x, y, z, w, h, d, ry);
+  };
   const cylinder = (color, x, y, z, w, h, d = w, shape = drum) => instance(shape, material(color), x, y, z, w, h, d);
-  const mark = (color, x, z, w, d) => instance(stripe, material(color, true), x, .049, z, w, 1, d);
+  const mark = (color, x, z, w, d) => instance(stripe, look.link({ role: 'track', color, unlit: true, recipe: true }).material, x, .049, z, w, 1, d);
   const shade = (x, y, z, w, d) => instance(stripe, shadows, x, y, z, w, 1, d);
 
   const linkTotal = timing.junctions.reduce((total, j) => total + j.link, 0);
@@ -151,9 +155,17 @@ export function createYard(canvas, art, timing) {
       cylinder(art.cargo, x + dx * size, 1.53, z + 1.58, .32, .33, .32, lampShape);
     }
   }
-  const landmark = { kilns: kiln, glasshouses: greenhouse, pavilions: pavilion }[art.landmark];
+  function workshop(x, z, size) {
+    box(art.edge, x, .28, z, size * 1.65, .4, size * 1.5);
+    for (let tier = 0; tier < 3; tier++) {
+      box(tier === 2 ? art.trim : art.building, x - tier * .18, .78 + tier * .58, z,
+        size * (1.6 - tier * .29), .6, size * (1.4 - tier * .22));
+    }
+    box(art.road, x, .78, z + size * .71, size * .53, .59, .08);
+  }
+  const landmark = { kilns: kiln, glasshouses: greenhouse, pavilions: pavilion, workshops: workshop }[art.landmark];
   // Each landmark breathes: kiln smoke, glasshouse vent steam or pavilion incense rises from its top.
-  const ventHeight = { kilns: 3.5, glasshouses: 2.05, pavilions: 2.75 }[art.landmark];
+  const ventHeight = { kilns: 3.5, glasshouses: 2.05, pavilions: 2.75, workshops: 2.44 }[art.landmark];
   const vents = [];
   for (let k = 0; k < 2; k++) {
     const x = (xs[k] + xs[k + 1]) / 2;
@@ -181,46 +193,39 @@ export function createYard(canvas, art, timing) {
   }
 
   let staticInstances = 0;
-  for (const { shape, mat, matrices } of batch.values()) {
-    const mesh = new THREE.InstancedMesh(shape, mat, matrices.length);
-    matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
+  for (const { shape, shared, pieces } of batch.values()) {
+    const mesh = new THREE.InstancedMesh(shape, shared, pieces.length);
+    pieces.forEach(({ matrix, color }, i) => {
+      mesh.setMatrixAt(i, matrix);
+      if (shared !== shadows) mesh.setColorAt(i, color);
+    });
     mesh.instanceMatrix.needsUpdate = true;
     parent.add(mesh);
-    staticInstances += matrices.length;
+    staticInstances += pieces.length;
   }
-  function pool(shape, mat, size) {
-    const mesh = new THREE.InstancedMesh(shape, mat, size);
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    mesh.count = 0;
-    scene.add(mesh);
-    return mesh;
-  }
-  const plain = material(0xffffff);
-  const glow = material(0xffffff, true);
-  const bodies = pool(cube, plain, 160);
-  const crates = pool(art.vehicle === 'float' ? lampShape : cube, plain, 160);
-  const ribbons = pool(stripe, glow, 12);
-  const signals = pool(lampShape, glow, 6);
-  const punches = pool(stripe, glow, 12);
-  const wheels = pool(cube, material(art.road), 160);
+  const pool = (method, role, id, geometry, color, capacity, form, unlit) =>
+    look[method]({ role, id, geometry, color, capacity, form, unlit });
+  const bodies = pool('entity', 'vehicle', 'vehicle-pool', cube, 0xffffff, 160, 'vehicle');
+  const crates = pool('entity', 'cargo', 'cargo-pool', art.vehicle === 'float' ? lampShape : cube, 0xffffff, 160, 'cargo');
+  const ribbons = pool('link', 'track', 'ribbon-pool', stripe, 0xffffff, 12, undefined, true);
+  const signals = pool('hint', 'signal', 'signal-pool', lampShape, 0xffffff, 6, undefined, true);
+  const punches = pool('effect', 'contact', 'warning-pool', stripe, 0xffffff, 12, undefined, true);
+  const wheels = pool('entity', 'vehicle', 'wheel-pool', cube, art.road, 160);
   const cargoTint = new THREE.Color(art.cargo);
   const crewTint = new THREE.Color(art.deck);
   const liveColors = signalOn.map((value) => new THREE.Color(value));
   const idleTint = new THREE.Color(art.edge);
-  const puffs = pool(lampShape, plain, vents.length * 4);
+  const puffs = pool('effect', 'plume', 'vent-pool', lampShape, 0xffffff, vents.length * 4, 'ornament');
   const puffTint = new THREE.Color(art.deck);
   const puffFar = new THREE.Color(art.sky);
   const sootTint = new THREE.Color(art.edge);
   // The dispatch lectern stands on the table in front of the diorama: a cycle dial whose hand sweeps
   // once per cycle and the release lever. resize() moves it to suit the camera.
   const desk = new THREE.Group();
+  let deskParts = 0;
   const deskPart = (geometry, color, x, y, z, w, h, d, holder = desk) => {
-    const mesh = new THREE.Mesh(geometry, material(color));
-    mesh.position.set(x, y, z);
-    mesh.scale.set(w, h, d);
-    holder.add(mesh);
-    return mesh;
+    return look.meter({ role: 'dial', id: 'desk-' + deskParts++, geometry, color, parent: holder,
+      at: [x, y, z], size: [w, h, d], form: geometry === drum ? 'round' : 'fixture' });
   };
   const deskShadow = new THREE.Mesh(stripe, shadows);
   deskShadow.position.set(.3, .02, .3);
@@ -231,10 +236,13 @@ export function createYard(canvas, art, timing) {
   deskPart(cube, art.deck, 0, 1.85, 0, 3.6, .1, 2.4);
   deskPart(drum, art.edge, -.5, 1.98, 0, 1.7, .18);
   const dialPlate = deskPart(drum, art.deck, -.5, 2.08, 0, 1.5, .05);
-  for (let i = 0; i < 12; i++) {
+  const dialTicks = new THREE.InstancedMesh(cube, material(art.road), 12);
+  for (let i = 0; i < dialTicks.count; i++) {
     const a = i / 12 * Math.PI * 2;
-    deskPart(cube, art.road, -.5 + Math.sin(a) * .64, 2.12, -Math.cos(a) * .64, .07, .03, i % 3 ? .1 : .22).rotation.y = -a;
+    dialTicks.setMatrixAt(i, pose(-.5 + Math.sin(a) * .64, 2.12, -Math.cos(a) * .64, .07, .03,
+      i % 3 ? .1 : .22, -a));
   }
+  desk.add(dialTicks);
   const dialHand = deskPart(cube, art.lamp, -.5, 2.14, 0, .09, .05, .62);
   deskPart(cube, art.edge, 1.15, 2.05, 0, .46, .3, .8);
   const lever = new THREE.Group();
@@ -258,12 +266,10 @@ export function createYard(canvas, art, timing) {
     const at = { x: x + 3.3, z: 3.5 };
     const group = new THREE.Group();
     group.position.set(at.x, 0, at.z);
+    let parts = 0;
     const part = (geometry, mat, px, py, pz, sx, sy, sz, holder = group) => {
-      const mesh = new THREE.Mesh(geometry, mat);
-      mesh.position.set(px, py, pz);
-      mesh.scale.set(sx, sy, sz);
-      holder.add(mesh);
-      return mesh;
+      return look.entity({ role: 'actor', id: 'marshal-' + k + '-' + parts++, geometry, material: mat, parent: holder,
+        at: [px, py, pz], size: [sx, sy, sz], form: geometry === headShape ? 'ornament' : undefined });
     };
     part(cube, trousers, -.12, .31, 0, .18, .62, .22);
     part(cube, trousers, .12, .31, 0, .18, .62, .22);
@@ -377,13 +383,13 @@ export function createYard(canvas, art, timing) {
     const phone = width < 680;
     const short = !phone && height < 520;
     const aspect = width / height;
-    // Full device resolution: a scaled backing store blurs the faceted edges on phones.
-    const dpr = Math.min(3, devicePixelRatio || 1);
+    // The faceted yard needs fewer pixels than the text and controls layered over it.
+    const dpr = Math.min(devicePixelRatio || 1, phone ? 1.25 : 1.5, Math.sqrt(720_000 / (width * height)));
     const key = [inset.top, inset.bottom, inset.left].join();
-    if (width === layout.width && height === layout.height && dpr === layout.dpr && key === layout.key) return layout;
+    const resized = width !== layout.width || height !== layout.height || dpr !== layout.dpr;
+    if (!resized && key === layout.key) return layout;
     Object.assign(layout, { width, height, dpr, phone, short, key });
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height, false);
+    if (resized) renderer.setDrawingBufferSize(width, height, dpr);
     const { top = 0, bottom = 0, left = 0 } = inset;
     // Desktop looks across the yard from the front; a phone looks down the line from the exit end,
     // so the three gates stack down the screen with their kerbs on the left.
@@ -431,10 +437,17 @@ export function createYard(canvas, art, timing) {
     return layout;
   }
 
+  let feedback;
   function sync(s, observation, effect) {
     latest = s;
     view = observation;
-    if (effect && effect !== seenAction) revision++;
+    if (effect && effect !== seenAction) {
+      revision++;
+      const gate = Number(effect.id.at(-1));
+      const kind = s.status !== 'playing' ? 'terminal-payoff' : effect.id === 'run' ? 'transfer' : 'state-change';
+      feedback = sceneEvent('signal-' + revision, kind, 'signal', xs[gate] ?? xs[2], 1.65, 3, s.status);
+    }
+    if (!effect) feedback = null;
     seenAction = effect;
     action = effect;
   }
@@ -481,7 +494,9 @@ export function createYard(canvas, art, timing) {
     if (!latest) return;
     bodies.count = crates.count = signals.count = ribbons.count = punches.count = wheels.count = 0;
     const age = action && moving ? now - action.time : 1000;
-    const pulse = age >= 0 && age < 580 ? Math.sin(Math.PI * Math.sqrt(age / 580)) : 0;
+    const cue = feedback && sampleEvent(feedback, moving ? age : 0, !moving);
+    const pulse = cue ? (moving && cue.treatment !== 'held-pose'
+      ? Math.sin(Math.PI * Math.sqrt(cue.phase)) : .48) : 0;
     const active = latest.status === 'playing';
     const convoy = action?.id === 'run' && latest.events.includes('green-wave') && age >= 0 && age < 950;
     const tick = moving && active ? (now - clockStart) / 3800 * 60 / latest.cycle : .29;
@@ -492,7 +507,7 @@ export function createYard(canvas, art, timing) {
       const seconds = phaseAt * latest.cycle;
       const green = seconds < mainGreen ? 0 :
         seconds >= mainGreen + timing.lost / 2 && seconds < latest.cycle - timing.lost / 2 ? 1 : -1;
-      const flashes = action?.id.endsWith('-' + k) && action.id !== 'run' && pulse > 0;
+      const flashes = cue?.at.x === x && action?.id.endsWith('-' + k) && pulse > 0;
       for (let i = 0; i < 2; i++) {
         const index = signals.count++;
         light.copy(latest.status === 'won' ? liveColors[0] : latest.status === 'lost' ? trackWarnings
@@ -588,6 +603,6 @@ export function createYard(canvas, art, timing) {
       base: project(desk.position.x, desk.position.y, desk.position.z) }),
     stats: () => ({ drawCalls,
       instances: staticInstances + signals.count + bodies.count + crates.count + wheels.count + ribbons.count + punches.count + puffs.count,
-      textureBytes: 64 * 64 * 4 + (ramp ? 3 : 0) }),
+      textureBytes: 64 * 64 * 4 + (profile.ramp?.length ?? 0) }),
   };
 }

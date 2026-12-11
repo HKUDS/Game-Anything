@@ -208,7 +208,10 @@ export async function buildPack(dir, opts = {}) {
       report.covers = { ...covers, sheet: 'store/pack-sheet.jpg',
         keyart: Object.fromEntries(Object.entries(art).map(([ratio, a]) => [ratio, { file: `store/keyart-${ratio}.png`, width: a.width, height: a.height, sha256: a.sha256 }])),
         font: { family: font.family ?? 'system sans', source: font.source, license: font.license ?? null } };
-      if (handoff) report.registryCover = await handoff(covers[languages.default].hub.webp);
+      if (handoff) {
+        report.registryCover = await handoff(covers[languages.default].hub.webp);
+        progress('pack: official registry cover written. Run release verification with this cover in place.');
+      }
     }
     if (gifPlan) {
       server ??= await serve(game.root);

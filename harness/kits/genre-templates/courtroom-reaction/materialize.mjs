@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinnedStyleFiles } from '../balance-3d/pinned-style.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
 import { buildRules, grounds, phases } from './build-rules.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
 
@@ -22,6 +23,60 @@ const enumeration = (ids) => ({ enum: ids });
 const object = (properties) => ({ type: 'object', properties });
 const array = (items, maxItems) => ({ type: 'array', items, maxItems });
 const goal = 'Compare incoming statements with a signed record, intervene on the right ground in time, and let matching statements stand.';
+const looks = ['cozy-pixel', 'ink-and-paper', 'bold-comic'];
+const machineStates = ['working', 'clear', 'held', 'won', 'lost', 'draw'];
+const poses = ['idle', 'work', 'react', 'celebrate', 'fail'];
+const roles = {
+  background: { 'dispatch-room': [] },
+  entity: { 'dispatch-machine': machineStates, caller: poses, clerk: poses },
+  link: { 'receiver-wire': [] },
+  surface: { 'record-backing': [], plate: [], panel: [], 'desk-tool': ['available', 'primary'], 'record-line': ['reading', 'active'] },
+  meter: { 'shift-dial': [], 'dispatch-meter': ['ok', 'danger'] },
+  hint: { 'wall-receiver': ['idle', 'ringing'], control: [], 'dispatch-feedback': ['success', 'danger'] },
+  effect: { 'pendant-light': [], presentation: ['contact', 'rejected', 'clear', 'held', 'won', 'lost', 'draw'] },
+};
+
+function lookFiles(pack, theme, locales) {
+  const adapter = looks.includes(pack.id) ? pack.id : 'ink-and-paper';
+  const copy = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs', '_shared/look/geometry.mjs',
+    '_shared/look/content.mjs', '_shared/look/presentation.mjs', '_shared/look/overlay.css',
+    adapter + '/look.mjs', adapter + '/look.css', adapter + '/look/courtroom-reaction.mjs'];
+  const nouns = (key) => Object.fromEntries(languages.map((lang) => [lang, locales[lang][key]]));
+  return {
+    ...Object.fromEntries(copy.map((file) => ['game/look-packs/' + file, read('../../style-packs/' + file)])),
+    'game/data/content.json': json({ roles: {
+      'dispatch-machine': { noun: nouns('room'), visual: { symbol: theme.art.machine }, cues: { trust: { text: nouns('trust') } } },
+      'record-backing': { noun: nouns('sheet'), visual: { symbol: 'ticket' } },
+      caller: { noun: nouns('speaker'), visual: { symbol: 'caller' } },
+    } }),
+    'game/art-look.js': `import { createLook, role } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { pack as base } from './look-packs/${adapter}/look.mjs';
+import { painters } from './look-packs/${adapter}/look/courtroom-reaction.mjs';
+import topic from './data/content.json' with { type: 'json' };
+export const roles = ${JSON.stringify(roles)};
+const standard = { 'receiver-wire': 'rail', 'shift-dial': 'readout', 'desk-tool': 'plate',
+  'record-line': 'plate', 'dispatch-meter': 'readout', 'dispatch-feedback': 'label' };
+const pack = { ...base };
+for (const [method, required] of Object.entries(roles)) {
+  const named = { ...base[method].roles };
+  for (const [id, states] of Object.entries(required)) {
+    const paint = painters[id] ?? base[method].roles[standard[id] ?? id]?.paint;
+    if (typeof paint !== 'function') throw new Error('Missing dispatch painter: ' + id);
+    named[id] = role(paint, states);
+  }
+  pack[method] = { ...base[method], roles: named };
+}
+export const palette = ${JSON.stringify(pack.tokens.palette)};
+const motion = ${JSON.stringify(pack.motion)};
+export const effectDuration = motion.actionMs;
+export const content = createContentBindings(topic, { required: ['dispatch-machine', 'record-backing', 'caller'] });
+export const effects = createPresentation(content, { motion }, base.presentation);
+export const look = createLook(pack, { content });
+`,
+  };
+}
 
 function validateTheme(theme, config, pack) {
   if (typeof theme.id !== 'string' || !idPattern.test(theme.id) || !theme.world?.trim() || !theme.domain?.trim() || !['2d', '2.5d'].includes(pack.dimension) ||
@@ -107,14 +162,15 @@ function styleReferences(pack) {
     'bold-comic': 'Halftone in broad shadow bands, dark contours and a diagonal line of action.',
     'monochrome-dither': 'Stable screen-space dither, dark field and isolated light silhouettes.' }[pack.id] ?? pack.render.recipe;
   return '# Style study\n\nRepository style specimen: `harness/kits/style-packs/' + pack.id + '/scene.mjs`. ' + trait +
-    '\n\nThe template paints its own machinery and markings with the pack palette. Review the sample scene beside the opening, a ruling and an ending.\n';
+    '\n\nReview the sample scene beside the opening, a ruling and an ending.\n';
 }
 
 export function courtroomFiles(name = 'default', options = {}) {
   if (!idPattern.test(name)) throw new Error('Theme must be a lowercase slug');
   const theme = parse(name === 'default' ? 'theme.json' : 'themes/' + name + '/theme.json');
   const config = parse('rules/' + name + '.json');
-  if (options.style !== undefined) theme.pack = options.style;
+  if (options.pack !== undefined && !looks.includes(options.pack)) throw new Error('Choose a courtroom look: ' + looks.join(', '));
+  theme.pack = options.pack ?? options.style ?? theme.pack;
   if (typeof theme.pack !== 'string' || !idPattern.test(theme.pack)) throw new Error('Style must be a pack slug');
   const pack = parse('../../style-packs/' + theme.pack + '/pack.json');
   validateTheme(theme, config, pack);
@@ -146,10 +202,11 @@ export function courtroomFiles(name = 'default', options = {}) {
     .map(([field, phrases]) => [field, phrases.map((phrase) => phrase.replaceAll('{target}', target))]))]));
   const manifest = {
     id, title: locales.en.title, version: '0.1.0', pipeline: 2, entry: 'game/index.html',
+    ...(languages.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     genre: 'Courtroom reaction', workflow: 'timing-arcade', template: 'courtroom-reaction', engine: 'realtime',
     domain: theme.domain, knowledgeGoal: goal, minutes: 2,
     platforms: ['desktop', 'phone'], orientation: 'any', viewport: { width: 1280, height: 800 },
-    catalogue: { setting: theme.id, era: 'contemporary', coreVerb: 'stop-contradiction',
+    catalogue: { setting: 'XXX', era: 'contemporary', coreVerb: 'stop-contradiction',
       layout: 'dispatch-desk', paletteFamily: pack.id },
     look: { dimension: pack.dimension, style: pack.style, palette: Object.values(pack.tokens.palette),
       stylisation: pack.description.en, camera: 'Across the dispatch room: the machine floor and its crew on one side, the comparison slip pinned beside them, the handset and clear stamp on the counter in front.', conceit: theme.world },
@@ -216,8 +273,10 @@ export function courtroomFiles(name = 'default', options = {}) {
   const html = shared('index.html')
     .replace('<html lang="zh-CN">', '<html lang="zh-CN" data-pack="' + pack.id + '">')
     .replace('<link rel="stylesheet" href="graybox.css" data-ga-graybox>', '<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>')
-    .replace(/<main[\s\S]*?<\/main>/, read('game/layout.html').trim());
-  return {
+    .replace(/<main[\s\S]*?<\/main>/, read('game/layout.html').trim())
+    .replace('</head>', '  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">\n' +
+      (looks.includes(pack.id) ? '  <link rel="stylesheet" href="look-packs/' + pack.id + '/look.css">\n' : '') + '</head>');
+  return stagePackAudio(pack, {
     ...style.files, 'ga.json': json(manifest), 'requirements.json': json(requirementFiles(manifest, config)),
     'theme.json': json(theme),
     'design/knowledge.json': json(knowledge), 'design/levels.json': json(levels),
@@ -238,12 +297,13 @@ export function courtroomFiles(name = 'default', options = {}) {
     'game/data/domain.source.txt': authored,
     'game/shell.js': read('game/shell.js'), 'game/scene.js': read('game/scene.js'),
     'game/scene.css': read('game/scene.css'), 'game/shell.css': shared('shell.css'),
-    'game/sound.js': shared('sound.js'), 'game/tutorial.css': shared('tutorial.css'),
+    ...lookFiles(pack, theme, locales),
+    'game/tutorial.css': shared('tutorial.css'),
     'game/tutorial.mjs': read('../../../skills/ga-ux-flow/kit/tutorial.mjs'),
     'game/env-runtime.mjs': read('../../../agent-api/js/env-runtime.mjs'),
     'game/presentation.js': 'export default ' + json({ art: theme.art, manifest, identity, tutorial }),
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
-  };
+  });
 }
 
 function write(root, files) {

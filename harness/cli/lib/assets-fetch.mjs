@@ -54,11 +54,17 @@ for (const [address, prefix] of [
 for (const [address, prefix] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['3fff::', 20]]) {
   nonPublic.addSubnet(address, prefix, 'ipv6');
 }
+// Fake-IP proxies (common where most sites need a proxy) answer every domain name with an address in
+// 198.18.0.0/15 and route the connection to the real host. A name resolving there is allowed; a URL
+// that names such an address directly is not.
+const fakeIp = new BlockList();
+fakeIp.addSubnet('198.18.0.0', 15);
 const globalV6 = new BlockList();
 globalV6.addSubnet('2000::', 3, 'ipv6');
 
-function checkAddress(address, family, allowLoopback) {
+export function checkAddress(address, family, allowLoopback, resolvedName = false) {
   if (allowLoopback === true && (address === '127.0.0.1' || address === '::1')) return;
+  if (resolvedName && family === 4 && fakeIp.check(address, 'ipv4')) return;
   const ipv6 = family === 6;
   if (isIP(address) !== family || (ipv6 && !globalV6.check(address, 'ipv6')) ||
       nonPublic.check(address, ipv6 ? 'ipv6' : 'ipv4')) {
@@ -114,7 +120,7 @@ function requestAsset(url, signal, allowLoopback, httpsOnly) {
           if (error) { callback(error); return; }
           try {
             if (!addresses.length) throw new Error('asset URL did not resolve');
-            for (const entry of addresses) checkAddress(entry.address, entry.family, allowLoopback);
+            for (const entry of addresses) checkAddress(entry.address, entry.family, allowLoopback, true);
           } catch (error) { callback(error); return; }
           if (options.all) callback(null, addresses);
           else callback(null, addresses[0].address, addresses[0].family);
@@ -289,4 +295,20 @@ export async function fetchAsset(pkg, { url, license, author, out, kind, sourceU
     },
   };
   return { file: publish(pkg, entry, body), entry };
+}
+
+/**
+ * Download one archive pinned by SHA-256, with the same public-address, redirect and size checks as
+ * fetchAsset, and return its bytes without writing anything into a package.
+ * Args: url: HTTPS address; sha256: expected digest; types: accepted Content-Types;
+ *   maxBytes: size cap; allowLoopback: tests only (also allows plain HTTP to 127.0.0.1).
+ * Returns: the verified bytes.
+ */
+export async function downloadPinned(url, { sha256, types = ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'],
+  maxBytes = MAX_BYTES, allowLoopback = false } = {}) {
+  if (!/^[a-f0-9]{64}$/.test(sha256 ?? '')) throw new Error('sha256 needs 64 lowercase hex characters');
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_BYTES) throw new Error('maxBytes must be 1 byte to 64 MiB');
+  const { body } = await download(httpUrl(url), maxBytes, types, allowLoopback, !allowLoopback);
+  if (createHash('sha256').update(body).digest('hex') !== sha256) throw new Error(`checksum mismatch: ${url}`);
+  return body;
 }

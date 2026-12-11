@@ -14,11 +14,13 @@ export function validateScript(script, table) {
   copy(table, script.goal);
   for (const key of ['tutorial.skip', 'tutorial.replay']) copy(table, key);
   for (const [index, step] of script.steps.entries()) {
-    if (!step || ![step.action, step.prompt, step.confirm].every(string) ||
+    const visual = index === 0 && step?.visual === true;
+    if (!step || ![step.action, step.confirm].every(string) ||
+        (visual ? step.prompt !== undefined : !string(step.prompt) || step.visual !== undefined) ||
         (step.target !== undefined && !string(step.target))) {
       throw new TypeError(`Invalid tutorial step at index ${index}`);
     }
-    copy(table, step.prompt);
+    if (!visual) copy(table, step.prompt);
     copy(table, step.confirm);
   }
 }
@@ -124,7 +126,8 @@ export function createTutorial({ mount = document.body, script, strings, targetF
     const width = view.innerWidth, height = view.innerHeight;
     const active = current(), done = previous();
     const activeRect = active ? visibleRect(resolveTarget(targetId(active)), width, height) : null;
-    spot.hidden = prompt.hidden = !activeRect;
+    spot.hidden = !activeRect || active.visual === true;
+    prompt.hidden = spot.hidden;
     const header = [controls, goal].filter((node) => !node.hidden).map((node) => node.getBoundingClientRect());
     let promptRect;
     if (activeRect) {
@@ -135,7 +138,7 @@ export function createTutorial({ mount = document.body, script, strings, targetF
       const spotHeight = `${Math.round(bottom - top)}px`;
       if (spot.style.width !== spotWidth) spot.style.width = spotWidth;
       if (spot.style.height !== spotHeight) spot.style.height = spotHeight;
-      promptRect = place(prompt, activeRect, [activeRect, ...header], width, height);
+      if (!prompt.hidden) promptRect = place(prompt, activeRect, [activeRect, ...header], width, height);
       const useRight = width - right >= 24;
       const cueSide = useRight ? 'right' : 'left';
       if (cue.dataset.side !== cueSide) cue.dataset.side = cueSide;
@@ -157,8 +160,8 @@ export function createTutorial({ mount = document.body, script, strings, targetF
     const active = current(), done = previous();
     goal.hidden = !active;
     goal.textContent = copy(strings, goalText);
-    prompt.textContent = active ? copy(strings, active.prompt) : '';
-    if (active) prompt.dataset.gaPrompt = active.action;
+    prompt.textContent = active?.prompt ? copy(strings, active.prompt) : '';
+    if (active?.prompt) prompt.dataset.gaPrompt = active.action;
     else delete prompt.dataset.gaPrompt;
     confirmation.hidden = !done;
     confirmation.textContent = done ? copy(strings, done.confirm) : '';

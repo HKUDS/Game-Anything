@@ -6,7 +6,7 @@
 }
 /* Large screens keep every label at a readable size. */
 @media (min-width: 1600px) and (min-height: 950px) {
-  :root { --ga-type-small: 18px; --ga-type-body: 20px; --ga-type-label: 24px; --ga-type-title: 34px; --ga-type-display: 62px; --pad: 52px; }
+  :root { --pad: 52px; --ga-type-small: 18px; --ga-type-body: max(18px, 1vw); }
 }
 html { background: var(--ga-sky); }
 body { color: var(--ga-ink); font-family: var(--ga-font); }
@@ -17,10 +17,10 @@ body { color: var(--ga-ink); font-family: var(--ga-font); }
 #mast .goal { max-width: min(520px, 90vw); font: var(--ga-weight) var(--ga-type-body)/1.3 var(--ga-font); text-wrap: pretty; }
 #settings .setting { font: var(--ga-weight) var(--ga-type-small)/1 var(--ga-font); min-height: 44px; min-width: 51px; padding: var(--ga-space-sm) var(--ga-space-md); }
 /* Each meter is its own gauge chip, so the world shows between them. */
-#stats { width: max-content; max-width: 100%; gap: 6px; font: var(--ga-weight) var(--ga-type-small)/1.2 var(--ga-font); }
+#stats { width: max-content; max-width: 100%; gap: var(--ga-space-xs); font: var(--ga-weight) var(--ga-type-small)/1.2 var(--ga-font); }
 #stats .measure {
   align-self: stretch; display: grid; grid-template-columns: repeat(4, auto); justify-content: start;
-  align-items: baseline; align-content: start; row-gap: 2px; padding: 4px var(--ga-space-sm);
+  align-items: baseline; align-content: start; padding: var(--ga-space-xs) var(--ga-space-sm);
   border: var(--ga-border) solid var(--ga-ink); border-radius: var(--ga-radius-edge);
 }
 #stats .measure > [data-ga-meter-label], #progress { grid-column: 1 / -1; }
@@ -45,7 +45,6 @@ body { color: var(--ga-ink); font-family: var(--ga-font); }
   position: absolute;
   translate: -50% 0;
   width: max-content;
-  min-width: 112px;
   padding: var(--ga-space-xs) var(--ga-space-sm);
   background: var(--ga-surface);
   color: var(--ga-ink);
@@ -93,8 +92,8 @@ body { color: var(--ga-ink); font-family: var(--ga-font); }
 .split-cross { fill: var(--amber); stroke: var(--ga-ink); stroke-width: 1; }
 
 /* Pads sit on the kerb in front of each gate: two route pads, then the offset pads downstream. */
-.gate-pads { z-index: 2; position: absolute; display: grid; gap: 10px; justify-items: center; pointer-events: none; }
-.split-buttons, .offsets { display: flex; gap: 10px; }
+.gate-pads { z-index: 2; position: absolute; display: grid; gap: var(--ga-space-sm); justify-items: center; pointer-events: none; }
+.split-buttons, .offsets { display: flex; gap: var(--ga-space-sm); }
 .offsets { justify-content: center; }
 .gate-pads button, #dispatch button {
   pointer-events: auto;
@@ -102,7 +101,7 @@ body { color: var(--ga-ink); font-family: var(--ga-font); }
   min-width: var(--pad);
   padding: var(--ga-space-xs) var(--ga-space-md);
   border: var(--ga-border) solid var(--ga-ink);
-  border-radius: 999px;
+  border-radius: var(--ga-radius-action);
   font: var(--ga-weight) var(--ga-type-small)/1.12 var(--ga-font);
   text-align: center;
   white-space: nowrap;
@@ -114,12 +113,12 @@ body { color: var(--ga-ink); font-family: var(--ga-font); }
 .face { display: contents; }
 /* The last press a control has this window is flagged on the pad itself, above its label. */
 .last-use {
-  display: block; width: fit-content; margin: 0 auto 2px; padding: 0 5px; border-radius: 999px;
+  display: block; width: fit-content; margin: 0 auto 2px; padding: 0 var(--ga-space-xs); border-radius: var(--ga-radius-action);
   background: var(--ga-ink); color: var(--ga-surface); font: var(--ga-weight) var(--ga-type-small)/1.2 var(--ga-font);
   white-space: nowrap;
 }
 .last-use[hidden] { display: none; }
-.phase-button { display: grid; justify-items: center; align-content: center; gap: 2px; }
+.phase-button { display: grid; justify-items: center; align-content: center; }
 .phase-button.main { background: var(--jade); color: var(--ga-ink); }
 .phase-button.cross { background: var(--amber); color: var(--ga-ink); }
 .phase-button .route { font-size: var(--ga-type-body); }
@@ -128,10 +127,10 @@ body { color: var(--ga-ink); font-family: var(--ga-font); }
 .gate-offset { margin-top: var(--ga-space-xs); font-size: var(--ga-type-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* The dispatch post: cycle dial pads and the release lever. */
-#dispatch { z-index: 6; position: absolute; display: flex; gap: 12px; align-items: center; pointer-events: none; }
-#dial { display: flex; gap: 10px; align-items: center; }
+#dispatch { z-index: 6; position: absolute; display: flex; gap: var(--ga-space-sm); align-items: center; pointer-events: none; }
+#dial { display: flex; gap: var(--ga-space-sm); align-items: center; }
 #dial-read {
-  padding: 4px var(--ga-space-sm);
+  padding: var(--ga-space-xs) var(--ga-space-sm);
   border-radius: var(--ga-radius-action);
   background: var(--ga-surface);
   border: 1px solid color-mix(in srgb, var(--ga-ink) 45%, transparent);
@@ -201,55 +200,57 @@ body [data-ga-flow-controls] > button[data-ga-ui="reset"] { top: auto; bottom: v
 
 .ga-tutorial .ga-tutorial__goal { display: none; }
 .ga-tutorial .ga-tutorial__toggle { font: var(--ga-weight) var(--ga-type-small)/1.2 var(--ga-font); min-height: 44px; }
-.ga-tutorial .ga-tutorial__prompt, .ga-tutorial .ga-tutorial__confirmed { font: var(--ga-weight) var(--ga-type-body)/1.3 var(--ga-font); max-inline-size: min(17rem, calc(100% - 16px)); }
+.ga-tutorial .ga-tutorial__prompt, .ga-tutorial .ga-tutorial__confirmed {
+  padding: var(--ga-space-xs) var(--ga-space-sm);
+  font: var(--ga-weight) var(--ga-type-body)/1.3 var(--ga-font);
+  max-inline-size: min(17rem, calc(100% - 16px));
+}
 .show-modal .ga-tutorial { display: none; }
+@media (min-width: 680px) {
+  :root:has(#stage[data-look-pack="low-poly-diorama"]) { --tutorial-top: 90px; }
+}
 @media (max-width: 679px) {
   :root { --tutorial-top: 9px; }
   #settings { left: 0; right: auto; flex-wrap: nowrap; }
   #mast .goal { max-width: none; font-size: var(--ga-type-small); }
   #subtitle { margin-block: 3px; font-size: var(--ga-type-body); }
-  #stats { gap: 4px; }
-  #stats .measure { padding: 3px 6px; grid-template-columns: auto auto; }
+  #stats .measure { padding: var(--ga-space-xs); grid-template-columns: auto auto; }
   #stats b { font-size: var(--ga-type-small); }
   /* Phone chips stack each preview under its value, so the four meters keep one row. */
   #stats .measure > :is(.next, .cost) { grid-column: 1 / -1; margin-left: 0; }
   #stats #changes > b { grid-column: 1 / -1; }
   #stats #changes > small { grid-column: auto; }
   #stats #changes > small + small { margin-left: var(--ga-space-xs); }
-  .last-use { font-size: 12px; line-height: 1.1; }
-  .gate-pads, .split-buttons, .offsets { gap: 8px; }
+  .last-use { line-height: 1.1; }
   .gate-pads button { padding-inline: var(--ga-space-sm); }
-  .gate-tag { min-width: 0; max-width: 176px; }
+  .gate-tag { max-width: 176px; }
   .gate-heading { flex-wrap: wrap; row-gap: 0; }
   .gate-offset { white-space: normal; }
   .phase-button .route { font-size: var(--ga-type-small); }
-  #dispatch { gap: 8px; }
   #news { left: 50%; translate: -50% 0; bottom: calc(var(--pad) + 22px); }
-  #dial { gap: 8px; }
   #dispatch #run { padding-inline: var(--ga-space-md); }
 }
 /* A short landscape screen keeps the HUD in a left column and frames the yard beside it. */
 body.short-screen #mast { inset: 8px auto auto 8px; width: 224px; }
-body.short-screen #mast h1 { font-size: 26px; }
+body.short-screen #mast h1 { font-size: var(--ga-type-title); }
 body.short-screen #subtitle { display: none; }
 body.short-screen #mast .goal { font-size: var(--ga-type-small); }
 body.short-screen #settings { position: fixed; top: 8px; right: 8px; left: auto; }
-body.short-screen #stats { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 4px; margin-top: 6px; }
-body.short-screen #stats .measure { padding: 2px 6px; grid-template-columns: auto auto; }
+body.short-screen #stats { display: grid; grid-template-columns: auto auto; margin-top: 6px; }
+body.short-screen #stats .measure { padding: var(--ga-space-xs); grid-template-columns: auto auto; }
 body.short-screen #stats .measure > :is(.next, .cost) { grid-column: 1 / -1; margin-left: 0; }
 body.short-screen #stats #changes > b { grid-column: 1 / -1; }
 body.short-screen #stats #changes > small { grid-column: auto; }
 body.short-screen #stats #changes > small + small { margin-left: var(--ga-space-xs); }
-body.short-screen .last-use { font-size: 12px; line-height: 1.1; }
+body.short-screen .last-use { line-height: 1.1; }
 body.short-screen #stats b { font-size: var(--ga-type-small); }
-body.short-screen #dispatch { width: 224px; flex-wrap: wrap; gap: 8px; }
-body.short-screen #dial { gap: 8px; }
-body.short-screen #dispatch #run { width: 100%; justify-content: center; }
-body.short-screen .gate-pads { display: flex; gap: 8px; }
-body.short-screen .split-buttons, body.short-screen .offsets { flex-direction: column; gap: 8px; }
+body.short-screen #dispatch { flex-direction: column; align-items: flex-start; }
+body.short-screen #dispatch #run { justify-content: center; }
+body.short-screen .gate-pads { display: flex; }
+body.short-screen .split-buttons, body.short-screen .offsets { flex-direction: column; }
 body.short-screen .gate-pads button { padding-inline: var(--ga-space-sm); }
 body.short-screen .phase-button .route { font-size: var(--ga-type-small); }
-body.short-screen .gate-tag { min-width: 0; max-width: 124px; }
+body.short-screen .gate-tag { max-width: 124px; }
 body.short-screen .gate-heading { flex-wrap: wrap; row-gap: 0; }
 body.short-screen .gate-offset { white-space: normal; }
 body.short-screen #news { left: 8px; right: auto; translate: none; bottom: 8px; max-width: 224px; }
@@ -257,13 +258,11 @@ body.short-screen #news { left: 8px; right: auto; translate: none; bottom: 8px; 
    dispatch post on one row, so the yard keeps the height between them. */
 @media (max-width: 365px) {
   #subtitle { display: none; }
-  #stats { gap: 3px; font-size: 12px; }
-  #stats b { font-size: 12px; }
-  #stats .measure { padding: 2px 3px; }
+  #stats b { font-size: var(--ga-type-small); }
   .gate-tag { max-width: 124px; }
   #dispatch { width: calc(100% - 16px); }
-  #dispatch .dial-step { padding-inline: 4px; }
-  #dial-read { padding-inline: 4px; }
+  #dispatch .dial-step { padding-inline: var(--ga-space-xs); }
+  #dial-read { padding-inline: var(--ga-space-xs); }
   #dispatch #run { flex: 1; justify-content: center; padding-inline: var(--ga-space-sm); font-size: var(--ga-type-small); }
-  .gate-pads button { padding-inline: 6px; }
+  .gate-pads button { padding-inline: var(--ga-space-xs); }
 }

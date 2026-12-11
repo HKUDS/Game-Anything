@@ -35,7 +35,7 @@ and a drag release can all submit that destination. Name the selected tray and s
 ## 2. Adapt the play surface
 
 Play the opening, one busy section, the result and retry at 1280×800 and 390×844 or the declared
-smallest phone viewport. Test both base locales and any other shipped locale. Keep phone controls in
+smallest phone viewport. Test every shipped locale. Catalogue review includes English and Simplified Chinese. Keep phone controls in
 reach with actual touch targets of at least 44×44 CSS px as the harness design target. Reserve space
 for system safe areas and the longest caption. Move the HUD off the active object before shrinking
 the world. Use device pixels for canvas sharpness and CSS pixels for hit areas. Recompute hot spots
@@ -61,8 +61,13 @@ ga record "$game" --serial --trusted-input
 
 Set `game` to the package directory. Use `data-ga-action` for ordinary clickable actions. For timed
 keys, drag, pointer lock or text entry, declare a version 2 [live input witness](../../kits/schemas/game-api.md#live-input-witness).
-Use a case with real browser gestures and an observable state field that changes as expected. For an
+Use a case with real browser gestures and an observable state field that changes as expected.
+Run `ga verify <dir> --only input,controls` from a fresh profile in the shipped default language.
+Touch Start if needed, then touch the named first world action. If the game can pause, try the
+same input while paused, compare rule state, then resume. Reach an ending and Retry on the
+declared primary touch profile. Keep the viewport, input method, before and after state and
+feedback from the same run. For an
 analog drag, the current `axis` driver dispatches mouse movement. Test native touch and supported
 gamepads separately on real hardware. Record device, viewport, locale, seed, input, submitted action
 and observed state. Compare an equivalent normalized action trace with the headless run. Give the
-visual reviewer four bilingual opening views, mid-play and result, including any changed touch layout.
+visual reviewer openings for the shipped locales and layouts, mid-play and result, including any changed touch layout.

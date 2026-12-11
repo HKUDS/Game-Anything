@@ -248,14 +248,16 @@ function checkedBallot(ballot, id) {
 const toResult = (winner, candidateSide) => winner === 'tie' ? 'tie' : winner === candidateSide ? 'win' : 'loss';
 
 function adjudicate(forward, swapped) {
-  const preferences = [toResult(forward.winner, 'a'), toResult(swapped.winner, 'b')];
-  const raw = preferences[0] === preferences[1] ? preferences[0] : 'tie';
-  const candidate = [forward.a.checks, swapped.b.checks];
+  const preferences = [forward && toResult(forward.winner, 'a'), swapped && toResult(swapped.winner, 'b')].filter(Boolean);
+  const orderDisagreement = preferences.length === 2 && preferences[0] !== preferences[1];
+  const raw = preferences.length === 2 && !orderDisagreement ? preferences[0] : 'unresolved';
+  const candidate = [forward?.a.checks, swapped?.b.checks].filter(Boolean);
   const failed = checks.filter((key) => candidate.some((side) => side[key] === 'fail'));
   const unseen = checks.filter((key) => candidate.some((side) => side[key] === 'unseen'));
   const result = failed.length ? 'loss' : raw;
-  return { raw, result, preferences, orderDisagreement: preferences[0] !== preferences[1], failed, unseen,
-    status: result === 'loss' ? 'fail' : unseen.length ? 'pending' : 'pass' };
+  return { raw, result, preferences, orderDisagreement, failed, unseen,
+    ...(orderDisagreement && { unresolvedReason: 'The two image orders disagree on the preferred screenshot' }),
+    status: result === 'loss' ? 'fail' : result === 'unresolved' || unseen.length ? 'pending' : 'pass' };
 }
 
 function caseStatus(rows) {
@@ -460,7 +462,7 @@ export async function runVisualJudge({ planFile, out, game, evidenceRoot, host, 
       }
       row.ballots[direction] = { ...ballot, crops, cropDigests };
     }
-    if (row.ballots.forward && row.ballots.swapped) Object.assign(row, adjudicate(row.ballots.forward, row.ballots.swapped));
+    Object.assign(row, adjudicate(row.ballots.forward, row.ballots.swapped));
     rows.push(row);
   }
   const result = { version: reviewVersion, at: new Date().toISOString(), mode: input.plan.mode,
@@ -490,9 +492,26 @@ export async function verifyVisualJudge({ planFile, reportFile, game, evidenceRo
   const result = await json(reportFile);
   const problems = judgeReleaseProblems(result, { buildDigest: game.buildDigest, packId: game.pack.id,
     packDigest: game.packDigest, planDigest: input.planDigest });
-  if (problems.length) return { status: result.status === 'pending' && result.planDigest === input.planDigest &&
-      result.buildDigest === game.buildDigest && result.pack?.digest === game.packDigest ? 'NOT_RUN' : 'FAIL',
-    summary: result.unavailable ?? problems.join('. ') };
+  if (problems.length) {
+    const current = result.planDigest === input.planDigest && result.buildDigest === game.buildDigest &&
+      result.pack?.id === game.pack.id && result.pack.digest === game.packDigest;
+    const rows = current && Array.isArray(result.pairs) ? result.pairs.flatMap((row, i) => {
+      const pair = input.pairs[i];
+      if (row?.id !== pair?.id || !pair || row.candidate?.sha256 !== pair.candidate.sha256 ||
+          row.anchor?.sha256 !== pair.anchor.image.sha256 || !row.ballots) return [];
+      const checked = orders.map((order) => {
+        const ballot = row.ballots[order];
+        try { return ballot && checkedBallot(ballot, ballotKey(pair, order)); }
+        catch { return undefined; }
+      });
+      const { failed, unseen, unresolvedReason } = adjudicate(...checked);
+      return failed.length || unseen.length || unresolvedReason ? [{ id: row.id, failed, unseen, unresolvedReason }] : [];
+    }) : [];
+    const disagreement = rows.find(({ unresolvedReason }) => unresolvedReason);
+    return { status: result.status === 'pending' && current ? 'NOT_RUN' : 'FAIL',
+      summary: result.unavailable ?? disagreement?.unresolvedReason ?? problems.join('. '),
+      details: { problems, diagnostics: rows } };
+  }
   assert(result.pairs.length === input.pairs.length, 'visual comparison pair count differs from the plan');
   const reviewer = reviewerSettings(input.plan, result.reviewer);
   if (reviewer.host === 'human') {

@@ -5,7 +5,7 @@ Each game gets its own look, made for it, and every image matches it. The tools 
 
 ## 1. Find this game's own look
 
-Run `npx ga art bible <dir>`. It writes `design/art-bible.json`; fill every field and run it again
+Run `npx --no-install ga art bible <dir>`. It writes `design/art-bible.json`; fill every field and run it again
 until it passes.
 
 - **Start from the subject's own world, not from a game style.** Ask what its people actually look
@@ -22,33 +22,36 @@ until it passes.
   hierarchy (the playable thing reads first), materials you can recognise, and calm areas around the
   detail. It does not mean more saturation.
 
-Show the owner the bible with the key art (step 2) at the style checkpoint.
+Once the template is in and the art is in the game, show the owner one still, the key art
+(step 2 below) or the opening shot, at the style checkpoint
+(`ga checkpoint <dir> style --still <image>`). An independent art reviewer's look at the still
+beforehand can catch drift from the bible, but it is optional and adds no step.
 
 ## 2. Key art first
 
 ```bash
-npx ga art prompt <dir> keyart --scene "<the hero, the moment of play, the landmark>"
+npx --no-install ga art prompt <dir> keyart --scene "<the hero, the moment of play, the landmark>"
 ```
 
 Generate it with your host's image tool from the saved prompt, `design/art-prompts/keyart.txt`.
-Paste the prompt exactly. Without an image tool, run `npx ga art gen <dir> --as keyart --yes`,
+Paste the prompt exactly. Without an image tool, run `npx --no-install ga art gen <dir> --as keyart --yes`,
 which uses the person's own `OPENAI_API_KEY` and costs a paid call. Look at the result. If it is
 generic, change the bible, not just the wording, and generate it again. Then add it:
 
 ```bash
-npx ga art add <dir> <image> --as keyart --provider <tool>
+npx --no-install ga art add <dir> <image> --as keyart --provider <tool>
 ```
 
 This image is the anchor. Every later image matches it, and the ledger records that link.
 
 ## 3. Everything else from recipes
 
-`npx ga art recipes` lists them: `backdrop` (wide and tall), `cast`, `props`, `buildings`,
+`npx --no-install ga art recipes` lists them: `backdrop` (wide and tall), `cast`, `props`, `buildings`,
 `states` and `ui`. Write one line per item, in the order you want the sprites:
 
 ```bash
-npx ga art prompt <dir> cast --items cast.txt --name cast-a     # prints the --grid to cut with
-npx ga art add <dir> <sheet.png> --as cast-a --provider <tool> --grid 3x2 --names steer,warn,cheer,...
+npx --no-install ga art prompt <dir> cast --items cast.txt --name cast-a     # prints the --grid to cut with
+npx --no-install ga art add <dir> <sheet.png> --as cast-a --provider <tool> --grid 3x2 --names steer,warn,cheer,...
 ```
 
 `add` keys out the magenta or transparent background and cuts the sheet into sprites by finding the
@@ -66,19 +69,19 @@ Make what the rules need. Typical sets:
 
 Lay the backdrop full-bleed, then stand the sprites on its ground line at the bible's camera height.
 Drive poses and states from the rules. Bring the palette into the CSS tokens so the interface belongs
-to the same world. Then run `npx ga shots <dir>` and look. Most problems show up there: a sprite that
+to the same world. Then run `npx --no-install ga shots <dir>` and look. Most problems show up there: a sprite that
 floats, a scale mismatch, or text over a busy area of the backdrop.
 
 ## Models, sound, voice and music
 
-Run `npx ga art tier <dir>` first. It says what this machine can make for each kind (T0 code only,
+Run `npx --no-install ga art tier <dir>` first. It says what this machine can make for each kind (T0 code only,
 T1 open libraries, T2 local models, T3 the person's paid key) and what would upgrade it. For every
 asset, in this order:
 
-1. **Search open libraries.** `npx ga art search <dir> "<words>" --kind model|texture|hdri|sound|music|image`,
-   then `npx ga art use <dir> <id>`. The file, its ledger entry and its credit in `THIRD_PARTY_NOTICES.md`
+1. **Search open libraries.** `npx --no-install ga art search <dir> "<words>" --kind model|texture|hdri|sound|music|image`,
+   then `npx --no-install ga art use <dir> <id>`. The file, its ledger entry and its credit in `THIRD_PARTY_NOTICES.md`
    are written together. Use it only if it fits the bible; a mismatched free asset is worse than none.
-2. **Generate.** `npx ga art make <dir> <kind> --as <name> …` with `cutout` (runs here), `image`
+2. **Generate.** `npx --no-install ga art make <dir> <kind> --as <name> …` with `cutout` (runs here), `image`
    (ComfyUI or a local command), `model` (Meshy or Tripo, `--rig biped --animations …`), `sound`,
    `voice` or `music` (ElevenLabs, or a local model). Paid calls need the person's key and `--yes`;
    say the price before you run one. Key art must exist first so everything links to it.
@@ -95,16 +98,20 @@ only, so they are never used for shipped lines.
 
 Write the bible anyway, then step down in this order and tell the owner which step the game is on.
 
-1. **A local image model.** If `npx ga art tier <dir>` reports one (ComfyUI or a local command), make
-   the key art and sheets with `npx ga art make <dir> image …` and continue from step 2 above. Check
+1. **A local image model.** If `npx --no-install ga art tier <dir>` reports one (ComfyUI or a local command), make
+   the key art and sheets with `npx --no-install ga art make <dir> image …` and continue from step 2 above. Check
    `harness/kits/art-recipes/tiers.json` that its outputs may ship.
 2. **One open asset family.** Real drawn art beats code shapes. Look for one family that covers the
-   cast, props, ground and interface in one hand: first a style pack that ships an open family whose
-   look fits the bible, then `npx ga art search <dir> "<subject> sprites" --kind sprite` (and
-   `--kind image` for backdrops), preferring results from the same author or pack. Bring them in with
-   `npx ga art use <dir> <id>`, which records the licence and credit, and declare
-   `"art": { "line": "open" }`. Match palette, outline, scale and light before importing more. Never
+   cast, props, ground and interface in one hand. `npx --no-install ga art family` lists whole CC0 packs
+   (pixel, 1-bit, flat vector, hand-drawn; top-down and side view) with their looks and palettes;
+   `npx --no-install ga art family <dir> <id> --list` shows the files and `--only <groups>` imports the
+   parts you need with their licence and credit. Next, a style pack that ships an open family whose
+   look fits the bible. Only then `npx --no-install ga art search <dir> "<subject> sprites" --kind sprite`
+   (and `--kind image` for backdrops), preferring results from the same author or pack, brought in with
+   `npx --no-install ga art use <dir> <id>`. Declare `"art": { "line": "open" }`. Match palette, outline, scale and light before importing more. Never
    mix unrelated free images: a scene of mismatched assets is worse than a clean code-drawn one.
-3. **Code-drawn kits, last.** Only when no family fits: the code-drawn kit (`ga init --style …`) or the
-   3D diorama kit, following the code line in [art lines](../../ga-art-direction/references/art-lines.md).
+3. **Code-drawn kits, last.** Only when no family fits and the attempts are recorded in
+   `design/art-route.json`: draw in code with the kits in `harness/kits/art-kits/` (textures and the
+   3D diorama kit), following the code line in [art lines](../../ga-art-direction/references/art-lines.md).
+   The template is added without `--style`.
    The bible's palette and light still shape it. Say plainly that this is the lowest tier.

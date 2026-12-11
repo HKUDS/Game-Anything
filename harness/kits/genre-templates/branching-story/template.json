@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "The Lantern Edition",
-        "zh-CN": "灯巷夜刊"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     },
     {
       "id": "cinema",
       "title": {
-        "en": "Courtyard Reel",
-        "zh-CN": "小院放映"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     },
     {
       "id": "radio",
       "title": {
-        "en": "Six on Air",
-        "zh-CN": "六点开麦"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     }
   ],
   "readme": [
     "Branching story (`branching-story`)",
-    "**The Lantern Edition**, Ink & Paper. Keep a promise and clear the night edition for print.",
-    "**Six on Air**, Bold Comic. **Courtyard Reel**, Cozy Pixel."
+    "Clear a release while keeping a promise.",
+    "Print, radio and cinema settings."
   ],
   "perf": {
     "laptop": [
@@ -60,5 +60,10 @@
       "theme",
       "options"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

@@ -1,5 +1,6 @@
 import * as THREE from './assets/three/three.module.js';
 import art from './art-settings.js';
+import { bindLook, newLook, profile, sampleEvent, sceneEvent } from './art-look.js';
 
 const X = 0.32;
 const Y = 0.75;
@@ -30,44 +31,52 @@ function shape(points, depth) {
   return geometry;
 }
 
-function wing(material, color, trim, ink, version) {
+function wing(look, id, color, trim, ink, version) {
   const g = new THREE.Group();
   const { root, tip, span, tail } = tailShape[version];
-  const skin = material(color);
-  const accent = material(trim);
-  const underside = material(ink);
-  const hull = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 2, 90, 7), skin);
+  let part = 0;
+  const mesh = (geometry, paint) => look.entity({ id: id + '-' + part++, role: 'wing', geometry, color: paint, parent: g });
+  if (profile.model === 'block') {
+    const block = (at, size, paint) => look.entity({ id: id + '-' + part++, role: 'wing', form: 'box', at, size, color: paint, parent: g });
+    block([-7, 0, 0], [96, 12, 13], color);
+    block([43, 0, 0], [16, 9, 10], trim);
+    block([16, 7, 0], [26, 6, 10], ink);
+    for (const side of [-1, 1]) {
+      block([2, 0, side * 21], [33, 5, 44], color);
+      block([-10, 0, side * 47], [26, 4, 28], color);
+      block([-19, 0, side * 67], [20, 4, 16], trim);
+      block([-51, 5, side * 14], [22, 8, 20], trim);
+    }
+    block([-56, 12, 0], [13, 18, 8], color);
+    g.rotation.order = 'YXZ';
+    return g;
+  }
+  const sides = profile.model === 'facet' ? 5 : 9;
+  const hull = mesh(new THREE.CylinderGeometry(6.5, 2, 90, sides), color);
   hull.rotation.z = -Math.PI / 2;
   hull.position.x = -9;
-  g.add(hull);
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(6.5, 23, 7), accent);
+  const nose = mesh(new THREE.ConeGeometry(6.5, 23, sides), trim);
   nose.rotation.z = -Math.PI / 2;
   nose.position.x = 44;
-  g.add(nose);
-  const cockpit = new THREE.Mesh(new THREE.IcosahedronGeometry(8, 1), underside);
+  const cockpit = mesh(new THREE.IcosahedronGeometry(8, profile.model === 'facet' ? 0 : 1), ink);
   cockpit.scale.set(2.6, 1, 0.72);
   cockpit.position.set(17, 5, 0);
-  g.add(cockpit);
   const foil = (spanOffset, a, b) => shape([[a + 27, 0], [a - 12, 0], [b - 8, spanOffset], [b + 8, spanOffset]], 3);
   for (const side of [-1, 1]) {
-    const plane = new THREE.Mesh(foil(span, root, tip), skin);
+    const plane = mesh(foil(span, root, tip), color);
     plane.scale.z = side;
-    g.add(plane);
-    const stripe = new THREE.Mesh(foil(18, tip + 1, tip), accent);
+    const stripe = mesh(foil(18, tip + 1, tip), trim);
     stripe.position.set(0, 0.6, side * (span - 17));
     stripe.scale.z = side;
     stripe.scale.x = 0.55;
     stripe.position.x = tip * 0.45;
-    g.add(stripe);
   }
-  const stabilizer = new THREE.Mesh(shape([[-37, -23], [-56, -18], [-60, 18], [-39, 23]], 2.6), accent);
+  const stabilizer = mesh(shape([[-37, -23], [-56, -18], [-60, 18], [-39, 23]], 2.6), trim);
   stabilizer.position.y = 3;
-  g.add(stabilizer);
   for (const z of tail) {
-    const fin = new THREE.Mesh(shape([[0, 0], [-23, 0], [-22, 19], [-12, 15]], 3), accent);
+    const fin = mesh(shape([[0, 0], [-23, 0], [-22, 19], [-12, 15]], 3), trim);
     fin.rotation.x = -Math.PI / 2;
     fin.position.set(-36, 3, z);
-    g.add(fin);
   }
   g.rotation.order = 'YXZ';
   return g;
@@ -77,38 +86,35 @@ export function createScene(canvas, R) {
   const css = getComputedStyle(document.documentElement);
   const colors = Object.fromEntries(paletteRoles.map((key) => [key, new THREE.Color(css.getPropertyValue('--ga-' + key).trim())]));
   const tint = (a, b, amount) => colors[a].clone().lerp(colors[b], amount);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, powerPreference: 'low-power' });
   renderer.setClearColor(colors.sky, 0);
   const scene = new THREE.Scene();
+  const look = bindLook(newLook(THREE, scene));
+  const world = look.background({ role: 'world', recipe: true });
   const camera = new THREE.PerspectiveCamera(44, 1, 5, 14500);
+  const stage = canvas.closest('[data-ga-world]') ?? canvas.parentElement;
+  const instruments = stage.querySelector('#stats');
+  const deck = stage.querySelector('.grips');
   let width = 0;
   let height = 0;
   let instanceCount = 0;
   const fog = new THREE.Fog(colors.sky, 1550, 7560);
   scene.fog = fog;
-  const hemisphere = new THREE.HemisphereLight(tint('surface', 'sky', 0.25), tint('mid', 'night', 0.65), 2.1);
-  const sunlight = new THREE.DirectionalLight(tint('surface', 'on-accent', 0.38), 2.0);
+  const hemisphere = new THREE.HemisphereLight(world.fill, world.shade, world.fillPower);
+  const sunlight = new THREE.DirectionalLight(world.key, world.keyPower);
   sunlight.position.set(-480, 740, 300);
   scene.add(hemisphere, sunlight);
 
-  const ramp = art.render === 'cel'
-    ? new THREE.DataTexture(new Uint8Array([45, 129, 255]), 3, 1, THREE.RedFormat) : null;
-  if (ramp) ramp.needsUpdate = true;
-  function material(color, properties = {}) {
-    const settings = { color, flatShading: true, ...properties };
-    if (art.render === 'cel') return new THREE.MeshToonMaterial({ ...settings, gradientMap: ramp });
-    if (art.render === 'contour') {
-      delete settings.flatShading;
-      return new THREE.MeshBasicMaterial(settings);
-    }
-    return new THREE.MeshLambertMaterial(settings);
-  }
+  const material = (color, properties) => look.tile({
+    role: 'terrain', color, properties, recipe: true, unlit: art.render === 'contour' && !profile.ramp,
+  }).material;
 
-  const me = wing(material, colors.surface, colors.accent, colors.ink, art.wing);
-  const rival = wing(material, tint('surface', 'sky', 0.35), colors.danger, colors.ink, 'straight');
+  const me = wing(look, 'pilot', colors.surface, colors.accent, colors.ink, art.wing);
+  const rival = wing(look, 'rival', tint('surface', 'sky', 0.35), colors.danger, colors.ink, 'straight');
   rival.scale.setScalar(0.76);
   const lineGuide = new THREE.Mesh(new THREE.RingGeometry(31, 36, 48),
-    new THREE.MeshBasicMaterial({ color: colors.surface, side: THREE.DoubleSide, transparent: true, opacity: 0.45, depthWrite: false }));
+    new THREE.MeshBasicMaterial({ color: colors.surface, side: THREE.DoubleSide, forceSinglePass: true,
+      transparent: true, opacity: 0.45, depthWrite: false }));
   lineGuide.rotation.x = -Math.PI / 2;
   scene.add(me, rival, lineGuide);
 
@@ -144,7 +150,7 @@ export function createScene(canvas, R) {
   const plume = (isLocal = false) => {
     const group = new THREE.Group();
     const mist = new THREE.MeshBasicMaterial({ color: tint('sky', 'surface', 0.49),
-      transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide });
+      transparent: true, opacity: 0.15, depthWrite: false });
     const column = new THREE.Mesh(new THREE.CylinderGeometry(0.93, 0.28, 1, 12, 1, true), mist);
     if (!isLocal) group.add(column);
     const ringGeometry = new THREE.RingGeometry(0.935, 1, 24);
@@ -152,7 +158,7 @@ export function createScene(canvas, R) {
     const bands = Array.from({ length: isLocal ? 2 : 5 }, () => {
       const ring = new THREE.Mesh(ringGeometry, new THREE.MeshBasicMaterial({
         color: isLocal ? colors['on-accent'] : colors.success,
-        transparent: true, depthWrite: false, opacity: 0.4, side: THREE.DoubleSide,
+        transparent: true, depthWrite: false, opacity: 0.4, side: THREE.DoubleSide, forceSinglePass: true,
       }));
       group.add(ring);
       return ring;
@@ -166,8 +172,10 @@ export function createScene(canvas, R) {
   const columns = Array.from({ length: 8 }, () => plume());
   const localLift = plume(true);
   const course = new THREE.Group();
+  let courseLook;
   scene.add(course);
-  const terrain = terrainDressing[art.scenery];
+  const scenery = profile.model === 'block' ? 'glasshouse' : art.scenery;
+  const terrain = terrainDressing[scenery];
 
   function landHeight(S, x, z) {
     const dist = Math.abs(z);
@@ -213,7 +221,7 @@ export function createScene(canvas, R) {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(fills, 3));
     geometry.computeVertexNormals();
-    course.add(new THREE.Mesh(geometry, material(new THREE.Color(1, 1, 1), { vertexColors: true, side: THREE.DoubleSide })));
+    course.add(new THREE.Mesh(geometry, material(new THREE.Color(1, 1, 1), { vertexColors: true })));
     const lines = (points, color, opacity) => {
       const data = new THREE.BufferGeometry();
       data.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
@@ -223,9 +231,11 @@ export function createScene(canvas, R) {
     if (seam.length) lines(seam, colors.ink, 0.22);
   }
 
-  function instanced(geometry, color, placements) {
+  function instanced(id, geometry, color, placements) {
     if (!placements.length) { geometry.dispose(); return; }
-    const mesh = new THREE.InstancedMesh(geometry, material(color), placements.length);
+    const mesh = courseLook.background({ role: 'landmark', id, geometry, color, capacity: placements.length });
+    mesh.count = placements.length;
+    mesh.frustumCulled = true;
     const pivot = new THREE.Object3D();
     placements.forEach(({ x, y, z, sx, sy, sz, heading }, index) => {
       pivot.position.set(x, y, z);
@@ -236,7 +246,6 @@ export function createScene(canvas, R) {
     });
     mesh.computeBoundingSphere();
     mesh.onBeforeRender = () => { instanceCount += mesh.count; };
-    course.add(mesh);
   }
 
   function dress(S) {
@@ -250,7 +259,7 @@ export function createScene(canvas, R) {
       const z = (i % 2 ? -1 : 1) * (122 + hash(i, 11) * 96);
       // Landmark silhouette follows both the art slot and the source category.
       const category = ['village', 'field', 'slope'].indexOf(source.kind);
-      if (art.scenery === 'kiln') {
+      if (scenery === 'kiln') {
         for (let j = 0; j < 3; j++) {
           const along = x + j * 120 - 105;
           put(bases, along, z + j * 29, 48 + category * 8, 20, 50);
@@ -258,7 +267,7 @@ export function createScene(canvas, R) {
         }
         put(vents, x + 70, z - 29, 11, 78 + category * 13, 11);
         put(vents, x - 70, z + 30, 10, 61 + category * 9, 10);
-      } else if (art.scenery === 'glasshouse') {
+      } else if (scenery === 'glasshouse') {
         for (let j = 0; j < 3; j++) {
           put(bases, x + j * 90 - 87, z + j * 100, 66, 20, 76);
           put(tops, x + j * 90 - 87, z + j * 100, 71, 28 + category * 3, 83, 18, Math.PI / 4);
@@ -274,28 +283,28 @@ export function createScene(canvas, R) {
       const x = (S.goal + 4300) * hash(i, 17) - 890;
       const z = (i % 2 ? -1 : 1) * (290 + hash(i, 19) * terrain.width * 1.7);
       const size = 10 + hash(i, 23) * 22;
-      put(needles, x, z, size, size * (art.scenery === 'snow' ? 1.8 : 2.5), size, 0, i);
-      if (art.scenery === 'glasshouse') {
+      put(needles, x, z, size, size * (scenery === 'snow' ? 1.8 : 2.5), size, 0, i);
+      if (scenery === 'glasshouse') {
         put(needles, x + 50, z + 29, size * 0.8, size * 2.3, size * 0.8, 0, i);
         put(needles, x + 110, z + 35, size, size * 2.6, size, 0, i);
       }
     }
-    instanced(new THREE.BoxGeometry(), tint('surface', 'mid', 0.36), bases);
-    instanced(new THREE.ConeGeometry(0.68, 1, 4), tint('accent', 'sky', art.scenery === 'glasshouse' ? 0.58 : 0.16), tops);
-    instanced(new THREE.CylinderGeometry(0.7, 1, 1, 7), tint('ink', 'mid', 0.49), vents);
-    instanced(new THREE.ConeGeometry(0.75, 1, art.scenery === 'snow' ? 5 : 6),
+    instanced('bases', new THREE.BoxGeometry(), tint('surface', 'mid', 0.36), bases);
+    instanced('roofs', profile.model === 'block' ? new THREE.BoxGeometry() : new THREE.ConeGeometry(0.68, 1, 4), tint('accent', 'sky', scenery === 'glasshouse' ? 0.58 : 0.16), tops);
+    instanced('vents', new THREE.CylinderGeometry(0.7, 1, 1, 7), tint('ink', 'mid', 0.49), vents);
+    instanced('trees', profile.model === 'block' ? new THREE.BoxGeometry() : new THREE.ConeGeometry(0.75, 1, scenery === 'snow' ? 5 : 6),
       tint('night', 'mid', 0.30), needles);
   }
 
   function gate(S) {
     const base = R.ground(S.terrain, S.goal) * Y;
     const gate = new THREE.Group();
-    const bar = material(colors.accent);
-    const light = material(colors.surface);
-    function block(dims, pos, mat) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...dims), mat);
-      mesh.position.set(...pos);
-      gate.add(mesh);
+    const bar = colors.accent;
+    const light = colors.surface;
+    let gatePart = 0;
+    function block(dims, pos, color) {
+      courseLook.hint({ role: 'signal', id: 'gate-' + gatePart++, geometry: new THREE.BoxGeometry(...dims), color,
+        parent: gate, at: pos });
     }
     for (const z of [-108, 108]) {
       block([35, 180, 34], [0, 90, z], bar);
@@ -320,10 +329,12 @@ export function createScene(canvas, R) {
     const resources = new Set();
     course.traverse((child) => {
       if (child.geometry) resources.add(child.geometry);
-      if (child.material) resources.add(child.material);
+      if (child.material?.isLineBasicMaterial) resources.add(child.material);
     });
     for (const resource of resources) resource.dispose();
+    courseLook?.dispose();
     course.clear();
+    courseLook = newLook(THREE, course);
     buildTerrain(S);
     dress(S);
     gate(S);
@@ -361,15 +372,16 @@ export function createScene(canvas, R) {
     }
   }
 
+  let pixelRatio;
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (w === width && h === height) return;
+    const phone = w < 680;
+    const dpr = Math.min(devicePixelRatio || 1, phone ? 1.25 : 1.5, Math.sqrt(720_000 / (w * h)));
+    if (w === width && h === height && dpr === pixelRatio) return;
     width = w;
     height = h;
-    const phone = width < 680;
-    // Full device resolution up to 3x: a scaled-up buffer blurs the wing and the plume rings.
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 3));
-    renderer.setSize(width, height, false);
+    pixelRatio = dpr;
+    renderer.setDrawingBufferSize(width, height, dpr);
     camera.aspect = width / Math.max(1, height);
     camera.fov = phone ? 54 : 44;
     camera.updateProjectionMatrix();
@@ -379,10 +391,10 @@ export function createScene(canvas, R) {
   // the last stick input. Coordinates are CSS pixels inside the world stage.
   const box = new THREE.Box3();
   const corner = new THREE.Vector3();
+  const anchor = new THREE.Vector3();
   const poses = { faster: 'work', slower: 'work', steeper: 'react', shallower: 'react', wait: 'walk' };
   let witness = { actors: [], subjects: [] };
   function witnessFrame(S, age, action, revision) {
-    const stage = canvas.closest('[data-ga-world]') ?? canvas.parentElement;
     const origin = stage.getBoundingClientRect(), frame = canvas.getBoundingClientRect();
     box.setFromObject(me);
     let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
@@ -406,6 +418,7 @@ export function createScene(canvas, R) {
   window.__GA_LIFE__ = () => ({ actors: witness.actors });
   window.__GA_ART_STAGE__ = () => ({ scene: art.scenery, subjects: witness.subjects });
 
+  let lastRevision, feedback;
   function draw({ S, prev, age, motion, elapsed, move: action, moveAge, revision = 0 }) {
     layout(S);
     resize();
@@ -416,6 +429,11 @@ export function createScene(canvas, R) {
     place(rival, prev.rival, S.rival, u, true);
     rival.visible = !['out', 'home'].includes(S.rival.mode);
     const position = me.position;
+    if (lastRevision !== revision || !action) {
+      lastRevision = revision;
+      feedback = action ? sceneEvent('trim-' + revision, 'state-change', 'wing', position.x, position.y, position.z) : null;
+    }
+    const cue = feedback && sampleEvent(feedback, moveAge, !motion);
     const [dx, dy, dz] = art.camera;
     const active = motion && moveAge < 320 && action;
     if (active && (action === 'faster' || action === 'slower')) me.rotation.z += Math.sin(moveAge / 320 * Math.PI) * (action === 'faster' ? -0.14 : 0.13);
@@ -430,6 +448,18 @@ export function createScene(canvas, R) {
     focus.y -= phone ? (height < 670 ? 0 : 50) : 53;
     focus.z -= phone ? 27 : 0;
     camera.lookAt(focus);
+    if (camera.view?.enabled) camera.clearViewOffset();
+    if (width < 385) {
+      // Frame the wing in the strip between the instruments and the deck's two tutorial lines.
+      const top = instruments.getBoundingClientRect().bottom;
+      const bottom = deck.getBoundingClientRect().top - 88;
+      if (bottom > top) {
+        camera.updateMatrixWorld();
+        const screenY = (1 - anchor.copy(position).project(camera).y) * height / 2;
+        const targetY = (top + bottom) / 2 - canvas.getBoundingClientRect().top;
+        camera.setViewOffset(width, height, 0, screenY - targetY, width, height);
+      }
+    }
     sun.position.set(position.x + 5800, position.y + 2180, position.z - 2500);
     sun.quaternion.copy(camera.quaternion);
 
@@ -453,16 +483,16 @@ export function createScene(canvas, R) {
     lineGuide.position.set(position.x, landHeight(S, S.x, S.z) + 3, position.z);
     lineGuide.visible = !end && S.bank > 0;
     for (const [id, mark] of Object.entries(glyphMeshes)) {
-      mark.visible = Boolean(active && action === id);
+      mark.visible = Boolean(cue && moveAge < 320 && action === id);
       if (mark.visible) {
         mark.position.set(position.x + (id === 'slower' ? -74 : id === 'wait' ? 0 : 64), position.y + (id === 'wait' ? 72 : 61), position.z + 3);
         mark.quaternion.copy(camera.quaternion);
-        mark.scale.setScalar(1 + Math.sin(moveAge / 320 * Math.PI) * 0.21);
+        mark.scale.setScalar(1 + (cue.reducedMotion || cue.treatment === 'held-pose' ? .15 : Math.sin(moveAge / 320 * Math.PI) * .21));
       }
     }
     const late = limit((S.t / S.tEnd - 0.63) / 0.37, 0, 1);
     fog.color.copy(tint('sky', 'mid', late * 0.54));
-    hemisphere.intensity = 2.1 - late * 0.70;
+    hemisphere.intensity = world.fillPower - late * 0.70;
     sunlight.intensity = 2.0 - late * 0.66;
     instanceCount = 0;
     renderer.render(scene, camera);
@@ -470,6 +500,6 @@ export function createScene(canvas, R) {
   }
 
   return { draw, stats: () => ({
-    drawCalls: renderer.info.render.calls, instances: instanceCount, textureBytes: ramp?.image.data.byteLength ?? 0,
+    drawCalls: renderer.info.render.calls, instances: instanceCount, textureBytes: profile.ramp?.length ?? 0,
   }) };
 }

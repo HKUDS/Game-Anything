@@ -1,3 +1,4 @@
+import { stageThreeLook } from '../../style-packs/_shared/look/three/stage.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -109,8 +110,9 @@ export function trafficFiles(data, theme, options = {}) {
   const selected = styleFiles(theme);
   const base = JSON.parse(read('game/copy.json'));
   const locales = Object.fromEntries(languages.map((lang) => [lang, { ...base[lang], ...theme.locales[lang] }]));
-  locales.en.title = options.title ?? locales.en.title;
-  locales['zh-CN'].title = options.titleZh ?? locales['zh-CN'].title;
+  locales.en.title = options.title ?? 'XXX';
+  locales['zh-CN'].title = options.titleZh ?? 'XXX';
+  for (const copy of Object.values(locales)) copy.subtitle = 'XXX';
   const tutorial = { version: 1, goal: 'goal', steps: [
     { action: firstAction, prompt: 'intro', confirm: 'confirm' },
     { action: 'cycle-down', prompt: 'next', confirm: 'nextConfirm' },
@@ -124,6 +126,8 @@ export function trafficFiles(data, theme, options = {}) {
       nextAction: [copy.next, step] }];
   }));
   const manifest = {
+    ...(options.pack && { templateStyle: { pack: selected.id, version: 1, status: 'preview' } }),
+    material: { version: 1, kind: 'template' },
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0', template: family, engine: '3d',
     genre: '3D traffic management sim', workflow: 'management-sim', entry: 'game/index.html',
     domain: theme.domain, knowledgeGoal: goal, minutes: 5, platforms: ['desktop', 'phone'],
@@ -160,13 +164,13 @@ export function trafficFiles(data, theme, options = {}) {
     licenseFile: 'assets/three/LICENSE', version: 'r187', source,
     sha256: createHash('sha256').update(vendor[file]).digest('hex') }));
   const { saturation, lanes, lostPerPhase, cycle, split, offsetStep } = data;
-  return {
+  return stageThreeLook({
     ...selected.files,
     ...Object.fromEntries(Object.entries(vendor).map(([file, bytes]) => ['game/assets/three/' + file, bytes])),
     'ga.json': json(manifest), 'requirements.json': json(requirements),
     'env-card.md': read('env-card.md').replace('{title}', manifest.title),
     'theme.json': json({ ...theme, locales: Object.fromEntries(languages.map((lang) =>
-      [lang, { ...theme.locales[lang], title: locales[lang].title }])) }),
+      [lang, { ...theme.locales[lang], title: locales[lang].title, subtitle: 'XXX' }])) }),
     'design/knowledge.json': read('design/knowledge.json'), 'design/levels.json': json(levels),
     'build-rules.mjs': read('build-rules.mjs'),
     'game/assets/manifest.json': json({ assets: [...selected.assets, ...reuse.map(({ path: file, source }) =>
@@ -174,16 +178,17 @@ export function trafficFiles(data, theme, options = {}) {
       { path: 'three/LICENSE', kind: 'reference', source }], reuse }),
     'game/THIRD-PARTY-NOTICES.md': read('vendor/NOTICES.md'),
     'game/data/rules.json': json(data), 'game/data/domain.source.txt': read('rules/domain.js'), 'game/rules.js': rules,
-    'game/presentation.js': 'export default ' + json({ art: theme.art, tutorial }),
+    'game/presentation.js': 'export default ' + json({ art: { ...theme.art, native: Boolean(options.pack) }, tutorial }),
     'game/ga-kernel.js': read('../_shared/ga-kernel.js'), 'game/shell.css': read('../_shared/shell.css'),
-    'game/sound.js': read('../_shared/sound.js'),
     'game/tutorial.mjs': read('../../../skills/ga-ux-flow/kit/tutorial.mjs'),
     'game/tutorial.css': read('../_shared/tutorial.css'),
     'agents/informed.mjs': read('agents/informed.mjs'),
     'agents/timing.mjs': 'export const timing = ' + json({ saturation, lanes, lostPerPhase, cycle, split, offsetStep }),
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
     ...Object.fromEntries(['index.html', 'shell.js', 'scene.js', 'scene.css'].map((file) => ['game/' + file, read('game/' + file)])),
-  };
+  }, theme.pack, 'clay-stopmotion', [
+    ['hint', 'signal', 'Signal', '信号灯'], ['entity', 'vehicle', 'Vehicle', '车辆'], ['link', 'track', 'Lane', '车道'],
+  ]);
 }
 
 export function trafficPackageFiles(name = 'default', options = {}) {
@@ -191,7 +196,7 @@ export function trafficPackageFiles(name = 'default', options = {}) {
   if (options.id !== undefined && !slug.test(options.id)) throw new Error('Game id must be a lowercase slug');
   if ([options.title, options.titleZh].some((value) => value !== undefined && !text(value))) throw new Error('Title must be nonempty');
   const theme = JSON.parse(read(name === 'default' ? 'theme.json' : 'themes/' + name + '/theme.json'));
-  if (options.style !== undefined) theme.pack = options.style || null;
+  if (options.pack !== undefined || options.style !== undefined) theme.pack = (options.pack ?? options.style) || null;
   return trafficFiles(JSON.parse(read('rules/' + name + '.json')), theme, options);
 }
 

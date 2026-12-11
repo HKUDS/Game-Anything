@@ -141,3 +141,47 @@ test('blank ends retain the hammer and the club draw cap keeps a tied match fini
   assert.equal(G.status(), 'draw');
   assert.equal(rules.env.verify(state).outcome, 'draw');
 });
+
+const phaseWitnesses = JSON.parse(read('design/phase-witnesses.json'));
+for (const name of ['default', 'cedar', 'glasshouse']) {
+  test(name + ' phase pairs replay from the same state and two different strategies win', () => {
+    const { rules, kernel: { api: G } } = open(name);
+    const { routes, wins } = phaseWitnesses[name];
+    const play = (actions) => actions.forEach((id) => assert.equal(G.step(id), true, id));
+    const seen = new Set();
+    for (const { seed, actions, cases } of routes) {
+      G.reset(seed);
+      play(actions);
+      assert.equal(G.status(), 'won');
+      for (const { phase, rule, at, follows, misread } of cases) {
+        G.reset(seed);
+        play(actions.slice(0, at));
+        assert.equal(G.phase(), phase);
+        const start = G.snapshot();
+        for (const [branch, tag] of [[follows, 'follow'], [misread, 'violate']]) {
+          G.restore(start);
+          assert.ok(G.actionTags(branch.acts[0]).includes(rule + ':' + tag));
+          play(branch.acts);
+          const { player, rival } = rules.score(G.state().stones);
+          assert.deepEqual([player, rival], [branch.player, branch.rival]);
+        }
+        assert(follows.player - follows.rival > misread.player - misread.rival);
+        seen.add(phase + '/' + rule);
+      }
+    }
+    for (const phase of ['opening', 'middle', 'final']) {
+      for (const id of ['K1', 'K2', 'K3']) {
+        if (name === 'glasshouse' && phase === 'middle' && id === 'K3') continue;
+        assert(seen.has(phase + '/' + id), 'missing witness for ' + phase + '/' + id);
+      }
+    }
+    for (const { seed, actions, outcome } of Object.values(wins)) {
+      G.reset(seed);
+      play(actions);
+      assert.equal(G.status(), 'won');
+      assert.deepEqual([G.state().good, G.state().bad], outcome);
+    }
+    assert(wins.informed.actions.some((id) => id.startsWith('take-')));
+    assert(!wins.drawOnly.actions.some((id) => id.startsWith('take-')));
+  });
+}

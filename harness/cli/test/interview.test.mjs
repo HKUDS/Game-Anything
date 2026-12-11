@@ -85,7 +85,7 @@ test('all reply clauses have a frozen, checkable requirement with verbatim evide
   assert.match(scoreRequirements(omission, fishing.answers).issues[0], /不要卡牌/);
   const badQuote = readContract();
   badQuote.requirements[0].quote = '只做咸水鱼';
-  assert.ok(scoreRequirements(badQuote, fishing.answers).issues.some((issue) => /quote the request verbatim/.test(issue)));
+  assert.ok(scoreRequirements(badQuote, fishing.answers).issues.some((issue) => /needs "quote" with the person's exact words/.test(issue)));
 });
 
 test('the recorded contract traces one reply clause across several requirements', () => {
@@ -210,7 +210,7 @@ test('the fishing example builds and sends the Clarify prompt', (t) => {
   const prompt = read('prompt.md');
   assert.equal(read('stdout.log'), prompt);
   assert.equal(JSON.parse(read('result.json')).exitCode, 42);
-  assert.match(prompt, /^## Clarify\r?\n\r?\nUse the \[kickoff interview\]/m);
+  assert.match(prompt, /^## Ask once, at the start\r?\n\r?\nUse the \[kickoff interview\]/m);
   assert.doesNotMatch(prompt, /^## Show the look and play$/m);
   assert.match(prompt, /## Owner's request\n鱼，做个能反复玩的小游戏。$/);
 });

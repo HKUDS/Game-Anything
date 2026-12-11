@@ -30,5 +30,17 @@
   "keeper.next": "去下一区。",
   "life.skip": "跳过对话",
   "life.reply": "通道已清空，站长。",
-  "life.acknowledge": "我来。"
+  "life.acknowledge": "我来。",
+  "subtitle": "接通二十二个区段",
+  "goal.start": "让二十二个区段全部通电。",
+  "goal.next": "扣合接口对齐的继电器。",
+  "action.badge.talk": "问站务员",
+  "action.badge.upper": "上方",
+  "action.badge.lower": "下方",
+  "hud.chargeLabel": "电量",
+  "hud.tripLabel": "跳闸",
+  "hud.chargeWarning": "电量将尽",
+  "hud.tripWarning": "最后一次跳闸！",
+  "ending.tripCause": "线路中断，跳闸次数耗尽。",
+  "ending.chargeCause": "线路中断，电量耗尽。"
 }

@@ -41,6 +41,8 @@ nav button[aria-current=true] { color: var(--green); background: var(--sheet); b
 .stage { min-width: 0; }
 .section-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 7px 13px; border-bottom: 1px solid var(--line); }
 .tools { justify-content: end; }
+#world-title { flex-shrink: 0; }
+#runtime-note { overflow-wrap: anywhere; white-space: pre-line; }
 iframe { display: block; border: 0; width: 100%; height: clamp(320px, 55vh, 730px); background: #29352e; }
 .hint { color: var(--quiet); font-size: .82rem; padding: 8px 13px; }
 aside { min-width: 0; border-left: 1px solid var(--line); }
@@ -110,6 +112,7 @@ pre .removed { color: #8b3021; background: #f3ded2; }
 
 @media (max-width: 760px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
+  .workspace[data-scope="runtime"] aside { grid-row: 1; border-top: 0; border-bottom: 1px solid var(--line); }
   .workspace:has(#level-map:not([hidden])) .stage { display: contents; }
   .workspace:has(#level-map:not([hidden])) #preview { order: 2; border-top: 1px solid var(--line); }
   aside { border-left: 0; border-top: 1px solid var(--line); }

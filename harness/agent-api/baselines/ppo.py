@@ -156,11 +156,13 @@ def evaluate(model, env, seeds, options, max_steps, text_scale=1.0):
             "meanReturn": sum(episode["return"] for episode in episodes) / n, "episodes": episodes}
 
 
-def train(args, vector, model, optimizer, on_checkpoint):
+def train(args, vector, model, optimizer, on_checkpoint, *, initial_seeds=None):
+    """Fit masked PPO on the vector's configured training distribution."""
     space, workers = vector.single_observation_space, vector.num_envs
-    spec = vector.envs[0].description["tasks"]["splits"]["train"]
-    seeds = random.Random(args.seed).sample(range(spec["from"], spec["to"] + 1), workers)
-    observation, info = vector.reset(seed=seeds)
+    if initial_seeds is None:
+        spec = vector.envs[0].description["tasks"]["splits"]["train"]
+        initial_seeds = random.Random(args.seed).sample(range(spec["from"], spec["to"] + 1), workers)
+    observation, info = vector.reset(seed=initial_seeds)
     elapsed = np.zeros(workers, dtype=np.int64)
     stride = workers * args.rollout
     gamma, gae_lambda = args.discount, 0.95

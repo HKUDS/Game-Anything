@@ -48,6 +48,45 @@ and browser replay. Keep ordinary preferences and local progress outside unrelat
 
 ## 3. Prove resume and updates
 
+### Shared genre kernel
+
+For a game that can be left mid-run, declare `GAME_RULES.save` before constructing its kernel.
+Emit the same stable ID as `ga.json` into the shipped rules at build time so the offline entry
+can find its slot. Raise the positive integer version when old snapshots become incompatible.
+
+```js
+GAME_RULES.save = {
+  id: packageId,
+  version: 1,
+  level: (state) => state.round,
+  validate: validatePlayableSnapshot,
+};
+```
+
+Return a stable level ID or an integer from `level`. The game supplies a pure validator that
+returns `true` only when the snapshot's fields, references and values meet the current rules.
+The shared kernel checks the ID, version, level, seed, RNG and turn before applying a playable
+snapshot. Its slot is `ga-continue:<package-id>:<save-version>`, with one record per game and
+version on the current browser origin.
+
+The kernel saves after an accepted action while the run is active, and removes the checkpoint
+on explicit reset or completion. The ready screen offers Continue and Restart for a valid
+checkpoint. A managed ready screen and the shared authored ready screen handle these controls.
+For custom flow, set `data-ga-flow="off"` on the root and mark the ready panel with
+`data-ga-run-ready` and its button with `data-ga-ui="start"`. The kernel restores before
+the button's Start handler. Its restore listener should drop stale
+effects, selections and onboarding hints and render the legal actions for the restored state.
+Use the game's normal initial seed when restarting.
+
+Seeded QA launches (`?seed=`) and fast launches (`?fast=`) skip the slot. Structured training
+resets leave the player slot alone. Quiet probes through `withoutNotifications` leave it alone
+too. Last-five history stays separate from the in-progress slot. The ready screen explains
+unavailable storage and unreadable saves. Separate version keys stay available for recovery.
+The local slot checks the last observed value before writing. Games that require simultaneous
+writers or transactional recovery should use a store that can enforce those guarantees.
+
+### Browser witness
+
 Use a real browser profile. Record seed, checkpoint, save version, action suffix, before/after state,
 and terminal verifier result. Save just before a consequential choice and replay the next five actions
 or to the next result, whichever comes first. After a page reload, use the visible Continue control

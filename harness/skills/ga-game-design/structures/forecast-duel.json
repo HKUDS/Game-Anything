@@ -1,0 +1,579 @@
+{
+  "version": 2,
+  "template": "forecast-duel",
+  "genre": {
+    "doc": "turn-strategy.md",
+    "match": "nearest",
+    "rationale": "Both seats forecast a reply and commit before a shared resolution; the most relevant ceremonies show chained effects and final release."
+  },
+  "targetMinutes": 17.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Read a short signal trace"
+    },
+    {
+      "id": "act-2",
+      "focus": "Adjust when the feeds or costs change"
+    },
+    {
+      "id": "act-3",
+      "focus": "Commit on a new forecast problem"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.12,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show two conflicting readings with visible K1 reliability"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Commit the better supported call with equal stakes"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.29,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Add two readings with genuinely different K2 origins"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use the combined evidence before committing"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.2,
+      "rest": {
+        "active": true,
+        "activity": "Review the evidence panel with no standings change"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Display one feed as unavailable under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use the remaining evidence without treating absence as a class vote"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.4,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Show a loss table in which errors have unequal impact under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Commit the action with the smaller foreseeable cost"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.64,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Reveal a duplicate feed after a round of clean K1 and K2 observations"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Choose using the remaining distinct evidence despite the apparent majority"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.25,
+      "tension": 0.31,
+      "rest": {
+        "active": true,
+        "activity": "Replay the read-only evidence panel and compare past calls"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Make a feed unavailable while the cost table also changes under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Compute the best available commitment on the revised stakes"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.73,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Swap the reliability of the feeds for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Use the new record rather than trusting the earlier winner"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.43,
+      "rest": {
+        "active": true,
+        "activity": "Inspect the lineage view before a no-cost practice call"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Provide new relay labels that share a K2 origin"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Count independent roots and commit once"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.82,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Remove both expected observations for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Use the prior and remaining scenario information before the deadline"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.93,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Expand the K4 cost table to a new class"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Commit the least costly action under the final distribution"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "evidence-update",
+      "parameters": {
+        "prior": "number",
+        "signalAccuracies": "array",
+        "errorCosts": "array"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "evidence-update",
+      "parameters": {
+        "likelihoodRatios": "array",
+        "lineages": "array",
+        "combiner": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "evidence-update",
+      "parameters": {
+        "absenceGivenClasses": "array",
+        "absenceEffect": "string",
+        "startingWeights": "number"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "probabilities": "array",
+        "lossMatrix": "array",
+        "optimization": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Reveal a duplicate feed after a round of clean K1 and K2 observations"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Reveal the shared origin of the two apparent signals beside the already committed forecast"
+    },
+    {
+      "level": "l10",
+      "description": "Settle the final ranked forecast with actual class and realized loss"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Mathematics",
+      "topic": "Probabilistic forecasting",
+      "slots": {
+        "K1": {
+          "claim": "For two disagreeing conditionally independent, symmetric binary classifiers with equal priors and costs, choose the more accurate single vote.",
+          "terms": [
+            "binary classifier",
+            "equal error costs"
+          ],
+          "parameters": {
+            "prior": 0.5,
+            "signalAccuracies": [
+              0.8,
+              0.6
+            ],
+            "errorCosts": [
+              1,
+              1
+            ]
+          }
+        },
+        "K2": {
+          "claim": "Conditionally independent likelihood ratios multiply; repeating the same observation does not add a second independent factor.",
+          "terms": [
+            "conditional independence",
+            "likelihood ratio"
+          ],
+          "parameters": {
+            "likelihoodRatios": [
+              3,
+              2,
+              2
+            ],
+            "lineages": [
+              "sensor A",
+              "sensor B",
+              "sensor B"
+            ],
+            "combiner": "multiply distinct"
+          }
+        },
+        "K3": {
+          "claim": "When absence has equal probability under either outcome, the absence likelihood ratio is one and leaves prior odds unchanged.",
+          "terms": [
+            "absence likelihood ratio",
+            "prior odds"
+          ],
+          "parameters": {
+            "absenceGivenClasses": [
+              0.1,
+              0.1
+            ],
+            "absenceEffect": "multiply by 1",
+            "startingWeights": 1
+          }
+        },
+        "K4": {
+          "claim": "Choose the action with lowest expected loss by probability-weighting each class-specific consequence; it can differ from the modal forecast.",
+          "terms": [
+            "expected loss",
+            "modal forecast"
+          ],
+          "parameters": {
+            "probabilities": [
+              0.7,
+              0.3
+            ],
+            "lossMatrix": [
+              [
+                0,
+                9
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "optimization": "min weighted loss"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Earth Science",
+      "topic": "Local rain forecasts",
+      "slots": {
+        "K1": {
+          "claim": "In an equal-prior rain/no-rain exercise with conditionally independent symmetric predictors and equal costs, the more reliable conflicting rain predictor is the better single vote.",
+          "terms": [
+            "rain predictor",
+            "calibrated reliability"
+          ],
+          "parameters": {
+            "prior": 0.5,
+            "signalAccuracies": [
+              0.85,
+              0.65
+            ],
+            "errorCosts": [
+              1,
+              1
+            ]
+          }
+        },
+        "K2": {
+          "claim": "For the stated independent-gauge model, reports from separate gauges can combine; two relays of one gauge report supply only one observation.",
+          "terms": [
+            "gauge report",
+            "duplicate relay"
+          ],
+          "parameters": {
+            "likelihoodRatios": [
+              2,
+              4,
+              4
+            ],
+            "lineages": [
+              "west gauge",
+              "east gauge",
+              "east gauge"
+            ],
+            "combiner": "multiply distinct"
+          }
+        },
+        "K3": {
+          "claim": "A rain sensor disconnected by a scheduled independent maintenance test provides no evidence for rain or no rain while offline.",
+          "terms": [
+            "independent maintenance test",
+            "rain sensor outage"
+          ],
+          "parameters": {
+            "absenceGivenClasses": [
+              0.2,
+              0.2
+            ],
+            "absenceEffect": "multiply by 1",
+            "startingWeights": 2
+          }
+        },
+        "K4": {
+          "claim": "For equal delivery choices, protecting an outdoor event can minimize expected loss even when rain is less likely if a missed storm costs more than preparing unnecessarily.",
+          "terms": [
+            "outdoor event protection",
+            "missed storm cost"
+          ],
+          "parameters": {
+            "probabilities": [
+              0.75,
+              0.25
+            ],
+            "lossMatrix": [
+              [
+                0,
+                12
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "optimization": "min weighted loss"
+          }
+        }
+      }
+    }
+  ]
+}

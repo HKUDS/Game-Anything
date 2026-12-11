@@ -4,10 +4,13 @@ import { lstat } from 'node:fs/promises';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { contributorProblems, readCatalogConfig } from '../harness/cli/lib/registry.mjs';
-import { openPackageFile } from '../harness/cli/lib/runtime.mjs';
+import { playableIdentity } from '../harness/cli/lib/blind.mjs';
+import { localeConfig as packageLocales, shippedLocale } from '../harness/cli/lib/presentation.mjs';
+import { gameReady, openPackageFile } from '../harness/cli/lib/runtime.mjs';
 import { ruleSourceProblems } from '../harness/skills/ga-domain/rule-sources.mjs';
 import { entryPattern, gameHeaders, listing, localeConfig, statsOrigin } from './policy.mjs';
 import copy from './launch-copy.mjs';
+import { buildDigestPattern, matchesDownloadReceipt } from './strings.mjs';
 
 const locales = ['en', 'zh-CN'];
 const firstText = (...values) => values.find((value) => typeof value === 'string' && value.trim())?.trim();
@@ -15,6 +18,7 @@ const digest = (value) => `'sha256-${createHash('sha256').update(value).digest('
 const date = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 const newest = (...dates) => dates.filter(Boolean).sort().at(-1) ?? null;
 const defaultCatalogFallback = './catalog-fallback.json';
+const placeholder = (value) => typeof value === 'string' && /^xxx$/i.test(value.normalize('NFKC').trim());
 
 function httpsUrl(value, variable) {
   try {
@@ -147,6 +151,37 @@ async function present(directory, file) {
   }
 }
 
+async function verifyOfflineClaims(directory, manifest) {
+  if (manifest.offline === undefined) return;
+  const claims = manifest.offline;
+  if (!claims || typeof claims !== 'object' || Array.isArray(claims) || !Object.keys(claims).length) {
+    throw new Error('offline claims need an artifact and receipt per format');
+  }
+  const game = { ...manifest, buildDigest: playableIdentity(directory, manifest).digest };
+  const { locales } = packageLocales(directory, manifest);
+  for (const [format, claim] of Object.entries(claims)) {
+    if (!['zip', 'html'].includes(format) || typeof claim?.artifact !== 'string' || typeof claim?.receipt !== 'string') {
+      throw new Error(`invalid offline claim: ${format}`);
+    }
+    const receipt = await read(directory, claim.receipt).then(JSON.parse).catch((error) => {
+      throw new Error(`offline ${format} cannot read receipt ${claim.receipt}: ${error.message}`);
+    });
+    if (!matchesDownloadReceipt(receipt, format, game)) throw new Error(`offline ${format} receipt must match the current build`);
+    const tested = { locales: receipt.tested.map(({ locale }) => locale) };
+    const missing = locales.filter((locale) => !shippedLocale(tested, locale));
+    if (missing.length) throw new Error(`offline ${format} receipt is missing tested languages: ${missing.join(', ')}`);
+    const { handle, size } = await openPackageFile(directory, claim.artifact.split('/'));
+    try {
+      if (size !== receipt.bytes) throw new Error(`offline ${format} byte count differs from receipt`);
+      const hash = createHash('sha256');
+      for await (const chunk of handle.createReadStream({ autoClose: false })) hash.update(chunk);
+      if (hash.digest('hex') !== receipt.sha256) throw new Error(`offline ${format} hash differs from receipt`);
+    } finally {
+      await handle.close();
+    }
+  }
+}
+
 async function media(directory, id, discovered) {
   async function pick(names) {
     for (const name of names) {
@@ -217,6 +252,14 @@ async function launchPackage(directory, id, { publicRelease, warn, repo, history
     table['zh-CN'] = { ...table['zh-CN'], title: manifest.titleZh };
   }
 
+  if (publicRelease) {
+    const titles = listing(manifest, table, null, languages).titles;
+    if (Object.hasOwn(manifest, 'material') || [manifest.title, manifest.titleZh, ...Object.values(titles)].some(placeholder)) {
+      throw new Error('template materials and placeholder titles cannot be publicly listed');
+    }
+    await verifyOfflineClaims(directory, manifest);
+  }
+
   const publicFiles = new Set();
   const artwork = await media(directory, id, publicFiles);
   const documents = [];
@@ -273,4 +316,29 @@ export function launchGameHeaders(hubOrigin, html) {
   headers['Content-Security-Policy'] = csp.replace("script-src 'self';", `script-src 'self'${maps.length ? ' ' + maps.join(' ') : ''};`) +
     (styles.length ? `; style-src-attr 'unsafe-hashes' ${styles.join(' ')}` : '');
   return headers;
+}
+
+// The builder and local server inject this into the game entry they serve.
+// Its identity is computed from the original package before the injection.
+export function bindLaunchReadiness(html, headers, { id, buildDigest, hubOrigin }) {
+  if (!buildDigestPattern.test(buildDigest)) throw new Error(`${id}: invalid launcher build digest`);
+  const payload = JSON.stringify({ type: 'gamehub:ready', id, buildDigest }).replaceAll('<', '\\u003c');
+  const target = JSON.stringify(new URL(hubOrigin).origin);
+  const script = `(() => {
+  if (window.parent === window) return;
+  const ready = ${gameReady.toString()};
+  const deadline = performance.now() + 15000;
+  function poll() {
+    if (ready()) window.parent.postMessage(${payload}, ${target});
+    else if (performance.now() < deadline) setTimeout(poll, 50);
+  }
+  poll();
+})();`;
+  const tag = `<script>${script}</script>`;
+  const csp = headers['Content-Security-Policy'].replace(/(script-src [^;]+)/, `$1 ${digest(script)}`);
+  const bodyEnd = html.lastIndexOf('</body>');
+  return {
+    html: bodyEnd === -1 ? html + tag : html.slice(0, bodyEnd) + tag + html.slice(bodyEnd),
+    headers: { ...headers, 'Content-Security-Policy': csp },
+  };
 }

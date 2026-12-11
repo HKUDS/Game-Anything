@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Game-Anything mod host check",
+  "description": "A single reviewer records six cases for one exact player ZIP. The CLI checks target compatibility, the ZIP specification, case evidence bytes and any required measurements.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sha256", "runs"],
+  "dependentRequired": {"compiledDll": ["sourceBuild"], "sourceBuild": ["compiledDll"]},
+  "properties": {
+    "schemaVersion": {"const": 2},
+    "sha256": {"$ref": "#/$defs/hash"},
+    "compiledDll": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {"path": {"$ref": "#/$defs/text"}, "sha256": {"$ref": "#/$defs/hash"}}
+    },
+    "sourceBuild": {
+      "type": "object",
+      "required": ["sha256", "inputSha256"],
+      "properties": {"sha256": {"$ref": "#/$defs/hash"}, "inputSha256": {"$ref": "#/$defs/hash"}}
+    },
+    "runs": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/$defs/run"}}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "text": {"type": "string", "pattern": "\\S"},
+    "optionalText": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^evidence/(?:[\\w-][\\w.-]*/)*[\\w-][\\w.-]*$"},
+        "sha256": {"$ref": "#/$defs/hash"}
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["target", "testedAt", "tester", "steps"],
+      "properties": {
+        "target": {
+          "type": "object",
+          "required": ["gameId", "edition", "platform", "gameVersion", "loader", "loaderVersion"],
+          "properties": {
+            "gameId": {"$ref": "#/$defs/text"},
+            "edition": {"$ref": "#/$defs/text"},
+            "platform": {"$ref": "#/$defs/text"},
+            "gameVersion": {"$ref": "#/$defs/text"},
+            "gameBuild": {"$ref": "#/$defs/optionalText"},
+            "loader": {"$ref": "#/$defs/optionalText"},
+            "loaderVersion": {"$ref": "#/$defs/optionalText"}
+          }
+        },
+        "testedAt": {"type": ["string", "null"], "format": "date-time"},
+        "tester": {"$ref": "#/$defs/optionalText"},
+        "steps": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/case"}}
+      },
+      "if": {
+        "properties": {"steps": {"contains": {"properties": {"status": {"const": "pass"}}, "required": ["status"]}}}
+      },
+      "then": {
+        "properties": {"testedAt": {"type": "string"}, "tester": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "case": {
+      "type": "object",
+      "required": ["id", "status"],
+      "properties": {
+        "id": {"enum": ["install", "start", "decision", "counterexample", "replay", "transfer"]},
+        "status": {"enum": ["not_run", "pass", "fail"]},
+        "comparison": {"enum": [null, "as-expected", "opposite", "no-change"]},
+        "expected": {"$ref": "#/$defs/text"},
+        "scenario": {"$ref": "#/$defs/optionalText"},
+        "action": {"$ref": "#/$defs/optionalText"},
+        "before": {"$ref": "#/$defs/optionalText"},
+        "after": {"$ref": "#/$defs/optionalText"},
+        "control": {"$ref": "#/$defs/optionalText"},
+        "observed": {"$ref": "#/$defs/optionalText"},
+        "evidence": {"anyOf": [{"$ref": "#/$defs/evidence"}, {"type": "null"}]},
+        "measurements": {
+          "type": "object",
+          "required": ["map", "treated"],
+          "properties": {
+            "map": {"$ref": "#/$defs/text"},
+            "treated": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+            "control": {"type": "array", "minItems": 1, "items": {"type": "object"}}
+          }
+        }
+      },
+      "if": {"properties": {"status": {"const": "pass"}}},
+      "then": {
+        "required": ["comparison", "expected", "scenario", "action", "before", "after", "control", "observed", "evidence"],
+        "properties": {
+          "comparison": {"const": "as-expected"},
+          "scenario": {"$ref": "#/$defs/text"},
+          "action": {"$ref": "#/$defs/text"},
+          "before": {"$ref": "#/$defs/text"},
+          "after": {"$ref": "#/$defs/text"},
+          "control": {"$ref": "#/$defs/text"},
+          "observed": {"$ref": "#/$defs/text"},
+          "evidence": {"$ref": "#/$defs/evidence"}
+        }
+      }
+    }
+  }
+}

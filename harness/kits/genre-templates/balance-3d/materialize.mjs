@@ -1,3 +1,4 @@
+import { stageThreeLook } from '../../style-packs/_shared/look/three/stage.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -120,6 +121,7 @@ export function actionFiles(family, root, config, theme, options, style, depende
   const knowledge = Object.entries(theme.knowledge ?? {}).filter(([key]) => themeKnowledge.includes(key));
   const def = { ...statics[family], ...Object.fromEntries(knowledge) };
   const threeDimensional = family === 'balance-3d';
+  if (threeDimensional && options.pack !== undefined) theme = { ...theme, pack: options.pack };
   const { pack, look } = style(theme, { ...def, title: def.genre });
   validate(config, theme, def, pack, threeDimensional);
   const { compile, readShared, repo } = dependencies;
@@ -127,13 +129,14 @@ export function actionFiles(family, root, config, theme, options, style, depende
   const locales = Object.fromEntries(languages.map((lang) => [lang, { ...theme.locales[lang] }]));
   const generated = themeArt(root, theme.id);
   const stylePack = pinnedStyleFiles(repo, pack);
-  if (options.title) locales.en.title = options.title;
-  if (options.titleZh) locales['zh-CN'].title = options.titleZh;
+  if (threeDimensional || options.title) locales.en.title = options.title ?? 'XXX';
+  if (threeDimensional || options.titleZh) locales['zh-CN'].title = options.titleZh ?? 'XXX';
   const target = config.targets[config.browserTier];
   const expand = (s) => s.replaceAll('{target}', target).replaceAll('{rounds}', config.rounds);
   for (const table of Object.values(locales)) {
     table.goal = expand(table.goal);
     if (threeDimensional) {
+      table.subtitle = 'XXX';
       table.controls = { ...table.controls };
       for (const [i, distance] of config.arms.entries()) {
         const id = 'socket-' + (i + 1);
@@ -156,6 +159,8 @@ export function actionFiles(family, root, config, theme, options, style, depende
     return [lang, output];
   }));
   const manifest = {
+    ...(options.pack && { templateStyle: { pack: pack.id, version: pack.version, status: 'preview' } }),
+    ...(threeDimensional && { material: { version: 1, kind: 'template' } }),
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0', pipeline: 2,
     genre: def.genre, engine: threeDimensional ? '3d' : 'realtime', entry: 'game/index.html', workflow: def.workflow,
     domain: theme.domain, knowledgeGoal: def.goal, minutes: 1,
@@ -216,19 +221,19 @@ export function actionFiles(family, root, config, theme, options, style, depende
   const assetLedger = { assets: [...stylePack.assets, ...generated.map(({ file, entry }) => entry)] };
   for (const { file, bytes } of generated) assets['game/assets/art/' + file] = bytes;
   if (threeDimensional) {
-    const engineDir = path.join(repo, 'harness/kits/engine-templates/3d/game/assets/three');
-    for (const name of ['three.module.js', 'three.core.js']) {
-      assets['game/assets/three/' + name] = read(path.join(engineDir, name));
+    const engineDir = path.join(repo, 'harness/kits/engine-templates/3d');
+    for (const name of ['three.module.js', 'three.core.js', 'LICENSE']) {
+      assets['game/assets/three/' + name] = read(path.join(engineDir, 'renderer-min', name));
     }
-    assets['game/THIRD-PARTY-NOTICES.md'] = read(path.join(engineDir, '../../THIRD-PARTY-NOTICES.md'));
+    assets['game/THIRD-PARTY-NOTICES.md'] = read(path.join(engineDir, 'game/THIRD-PARTY-NOTICES.md'));
     const version = 'r187';
     const source = { kind: 'reuse', author: 'three.js authors', license: 'MIT',
-      url: 'https://github.com/mrdoob/three.js/releases/tag/' + version };
-    assetLedger.assets.push(...['three.module.js', 'three.core.js'].map((name) => ({
+      url: 'https://github.com/mrdoob/three.js/releases/tag/' + version, processing: 'esbuild minify from the bundled r187 modules' };
+    assetLedger.assets.push(...['three.module.js', 'three.core.js', 'LICENSE'].map((name) => ({
       path: 'three/' + name, kind: 'reference', source,
     })));
     assetLedger.reuse = ['three.module.js', 'three.core.js'].map((name) => ({
-      path: 'assets/three/' + name, licenseFile: 'THIRD-PARTY-NOTICES.md', version, source,
+      path: 'assets/three/' + name, licenseFile: 'assets/three/LICENSE', version, source,
     }));
   }
   const html = readShared('index.html')
@@ -237,9 +242,9 @@ export function actionFiles(family, root, config, theme, options, style, depende
     .replace('tutorial.css', 'fixture.css')
     .replace('<p class="goal"', '<p class="subtitle" data-ga-copy="subtitle"></p>\n      <p class="goal"')
     .replace('shell.js', 'runtime.js');
-  return {
+  const files = {
     ...assets, ...stylePack.files,
-    'ga.json': json(manifest), 'requirements.json': json(requirements), 'theme.json': json(theme),
+    'ga.json': json(manifest), 'requirements.json': json(requirements), 'theme.json': json(threeDimensional ? { ...theme, locales } : theme),
     'design/levels.json': json(levels), 'design/knowledge.json': json({ version: 1, rules: [skill] }),
     'design/references.md': readSource('references.md'),
     'env-card.md': '# ' + manifest.title + '\n\n' + def.goal + '\n\nThe table in game/data/rules.json controls quotas and pressure. ' +
@@ -253,11 +258,15 @@ export function actionFiles(family, root, config, theme, options, style, depende
     'game/scene.js': readSource('game/scene.js'),
     'game/presentation.js': 'export default ' + json({ opening: def.actions.slice(0, 2), keys: { ...def.keys, ' ': 'wait' } }),
     'game/art-settings.js': 'export default ' + json({ art: theme.art }),
-    'game/ga-kernel.js': readShared('ga-kernel.js'), 'game/sound.js': readShared('sound.js'),
+    'game/ga-kernel.js': readShared('ga-kernel.js'),
+    'game/sound.js': readShared('sound.js'),
     ...(!threeDimensional && { 'game/draw.js': readShared('draw.js') }),
     'game/rules.js': compile(config, environment, domain),
     'game/data/rules.json': json(config), 'game/data/environment.source.txt': environment, 'game/data/domain.source.txt': domain,
     'agents/informed.mjs': readSource('informed.mjs'),
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
   };
+  return threeDimensional ? stageThreeLook(files, pack.id, 'low-poly-diorama', [
+    ['link', 'beam', 'Beam', '横梁'], ['entity', 'cargo', 'Load', '载荷'], ['hint', 'anchor', 'Socket', '槽位'],
+  ]) : files;
 }

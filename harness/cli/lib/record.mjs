@@ -1,13 +1,14 @@
 import { execFile } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import os from 'node:os';
+import { mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { packageBytes, packageJSON } from './blind.mjs';
+import { packageBytes, packageJSON, playableIdentity } from './blind.mjs';
+import { sha256 } from './encoding.mjs';
 import { AGENT_SCRIPT, BROWSER_READY_MS, gameReady, openBrowser, openGame, pressStart, UsageError } from './runtime.mjs';
-import { gamePlatforms, platformSkipped, platformViewport } from './presentation.mjs';
+import { driveWitness, validIdleInput } from './live-input.mjs';
+import { gamePlatforms, platformSkipped, platformViewport, shippedLocale } from './presentation.mjs';
 
 const exec = promisify(execFile);
 const fps = 25;
@@ -22,14 +23,14 @@ function integer(value, name, max = 0xffffffff, min = 1) {
   return n;
 }
 
-async function episodeTraces(ctx, seed, losing) {
-  const game = await openGame(ctx.browser, ctx.pkg, ctx.base, { seed });
+async function episodeTraces(ctx, seed, outcome, lang) {
+  const game = await openGame(ctx.browser, ctx.pkg, ctx.base, { seed, lang });
   try {
     if (!game.agentReady) {
       throw new Error(`Cannot plan recording: HTTP ${game.httpStatus}, ${[game.readinessError, ...game.errors].filter(Boolean).join('; ')}`);
     }
     const opts = { ...ctx.pkg.playtest, keepTrace: true };
-    return await game.page.evaluate(({ seed, losing, opts }) => {
+    return await game.page.evaluate(({ seed, outcome, opts }) => {
       const run = (agent, s) => window.__GA_AGENTS__.episode(agent, s, opts);
       const seeds = seed ? [seed] : Array.from({ length: opts.episodes }, (_, i) => 1000 + i);
       const find = (agents, seeds, outcome) => {
@@ -42,8 +43,9 @@ async function episodeTraces(ctx, seed, losing) {
         }
         throw new Error(`No ${outcome} trace from ${agents.join('/')} on seed(s) ${seeds.join(', ')}`);
       };
-      const win = find(['informed'], seeds, 'won');
-      const runs = losing ? [win, find(['idle', 'random'], [win.seed, ...seeds.filter((s) => s !== win.seed)], 'lost')] : [win];
+      const loss = (candidates) => find(['idle', 'random'], candidates, 'lost');
+      const runs = outcome === 'loss' ? [loss(seeds)] : [find(['informed'], seeds, 'won')];
+      if (outcome === 'both') runs.push(loss([runs[0].seed, ...seeds.filter((s) => s !== runs[0].seed)]));
       const api = window.__GA__, hash = window.__GA_AGENTS__.hash;
       for (const run of runs) {
         api.reset(run.seed);
@@ -54,7 +56,7 @@ async function episodeTraces(ctx, seed, losing) {
         }
       }
       return runs;
-    }, { seed, losing, opts });
+    }, { seed, outcome, opts });
   } finally {
     await game.context.close();
   }
@@ -70,10 +72,14 @@ export async function trustedStep(page, id, isPhone, expected) {
   if (expected.hash === initial) throw new Error(`Action ${id} has no observable state transition`);
   const selector = await page.evaluate((id) => `[data-ga-action="${CSS.escape(id)}"]:visible`, id);
   const target = page.locator(selector).first();
-  if (isPhone) await target.tap({ timeout: 2500 });
+  // An idle action may be driven by its declared time, key or drag input instead of a control.
+  const declared = await page.evaluate((id) => window.__GA__.legalActions().find((action) => action.id === id && action.idle)?.input, id);
+  if (validIdleInput(declared) && !await target.count()) {
+    if (declared.kind !== 'time') await driveWitness(page, [declared]);
+  } else if (isPhone) await target.tap({ timeout: 2500 });
   else await target.click({ timeout: 2500 });
   await page.waitForFunction(({ hash }) => window.__GA_AGENTS__.hash(window.__GA__.state()) === hash, expected,
-    { polling: 50, timeout: 2500 });
+    { polling: 50, timeout: declared?.kind === 'time' ? Math.max(2500, declared.everyMs + 1500) : 2500 });
   return page.evaluate(() => {
     const api = window.__GA__, events = api.state().events;
     return { status: api.status(), phase: api.phase?.() ?? null,
@@ -81,11 +87,11 @@ export async function trustedStep(page, id, isPhone, expected) {
   });
 }
 
-async function capture(ctx, run, viewport, isPhone, videoSize, raw, { tickMs, input }) {
+async function capture(ctx, run, viewport, device, videoSize, raw, { tickMs, input, lang, compact, ceremonyStep }) {
+  const isPhone = device !== 'desktop';
   const context = await ctx.browser.newContext({ viewport, deviceScaleFactor: isPhone ? 2 : 1,
     isMobile: isPhone, hasTouch: isPhone, reducedMotion: 'no-preference' });
   const errors = [];
-  const device = isPhone ? 'phone' : 'desktop';
   let page, httpStatus = 0, stage = 'startup';
   try {
     page = await context.newPage();
@@ -94,12 +100,20 @@ async function capture(ctx, run, viewport, isPhone, videoSize, raw, { tickMs, in
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     const { seed, trace } = run;
-    const response = await page.goto(`${ctx.base}/${ctx.pkg.manifest.entry}?seed=${seed}`, { waitUntil: 'domcontentloaded', timeout: 8000 });
+    const query = new URLSearchParams({ seed: String(seed), ...(lang && { lang }) });
+    const entry = ctx.pkg.manifest.entry.split('/').map(encodeURIComponent).join('/');
+    const response = await page.goto(`${ctx.base}/${entry}?${query}`, { waitUntil: 'domcontentloaded', timeout: 8000 });
     httpStatus = response?.status() ?? 0;
     if (httpStatus !== 200) throw new Error('entry did not return HTTP 200');
     await page.waitForFunction(gameReady, null, { polling: 50, timeout: BROWSER_READY_MS });
     await page.evaluate((seed) => window.__GA__.reset(seed), seed);
-    await pressStart(page);
+    if (input === 'trusted') {
+      const startControl = page.locator('[data-ga-ui="start"]:visible').first();
+      if (await startControl.count()) {
+        if (isPhone) await startControl.tap({ timeout: 2500 });
+        else await startControl.click({ timeout: 2500 });
+      }
+    } else await pressStart(page);
     const start = await page.evaluate(async () => {
       const game = window.__GA__;
       let deadline;
@@ -109,7 +123,7 @@ async function capture(ctx, run, viewport, isPhone, videoSize, raw, { tickMs, in
           new Promise((_, reject) => { deadline = setTimeout(() => reject(new Error('first rendered frame timed out')), 8000); }),
         ]);
       } finally { clearTimeout(deadline); }
-      return { status: game.status(), phase: game.phase?.() ?? null };
+      return { status: game.status(), phase: game.phase?.() ?? null, locale: document.documentElement.lang || null };
     });
     if (start.status !== 'playing') throw new Error(`Recording started with status ${start.status}`);
 
@@ -121,16 +135,25 @@ async function capture(ctx, run, viewport, isPhone, videoSize, raw, { tickMs, in
     await page.screencast.start({ path: raw, size: videoSize, fps });
     const elapsed = () => seconds(performance.now() - startedAt);
     const moments = [];
+    const windows = [];
+    let windowStart = 0;
     let phase = start.phase;
     let status = start.status;
     let ending = null;
     const interval = tickMs ?? Math.max(1000, Math.ceil(26000 / trace.length));
+    // Keep the opening, selected beat and approach to the loss at the ordinary review pace.
+    // Between those windows the browser still applies every action, without artificial pauses.
+    const beat = ceremonyStep ?? Math.ceil(trace.length / 2);
     await wait(2200);
     let due = performance.now();
     for (const [index, id] of trace.entries()) {
       if (status !== 'playing') throw new Error(`Replay ended early before step ${index + 1}`);
       const time = elapsed();
+      const skipHold = compact && index >= 15 && index < trace.length - 6 && Math.abs(index + 1 - beat) > 3;
+      if (skipHold && windowStart !== null) { windows.push([windowStart, time]); windowStart = null; }
+      if (!skipHold && windowStart === null) windowStart = time;
       const state = input === 'trusted' ? await trustedStep(page, id, isPhone, { initial: run.hashes[index], hash: run.hashes[index + 1] })
+        .catch((error) => { throw new Error(`Action ${id} at step ${index + 1}: ${error.message}`); })
         : await page.evaluate((id) => {
           const game = window.__GA__;
           const action = game.legalActions().find((a) => a.id === id);
@@ -140,25 +163,29 @@ async function capture(ctx, run, viewport, isPhone, videoSize, raw, { tickMs, in
             events: Array.isArray(events) ? events.map((e) => e?.kind ?? e?.type ?? e).filter((e) => typeof e === 'string') : [] };
         }, id);
       const phaseChanged = phase !== state.phase;
-      moments.push({ step: index + 1, time, events: state.events, phase: state.phase, phaseChanged });
+      moments.push({ step: index + 1, action: id, time, events: state.events, phase: state.phase, phaseChanged });
       ({ phase, status } = state);
       if (status === 'playing') {
+        if (skipHold) continue;
         if (tickMs === undefined) await wait(Math.max(interval, state.events.length || phaseChanged ? 1400 : 0));
         else {
           due = state.events.length || phaseChanged ? performance.now() + Math.max(interval, 1400) : due + interval;
           await wait(Math.max(0, due - performance.now()));
         }
       }
-      else ending = time;
+      else ending = elapsed();
     }
     if (status !== run.status) throw new Error(`Replay ended ${status}; ${run.agent} trace ended ${run.status}`);
+    const terminalHash = await page.evaluate(() => window.__GA_AGENTS__.hash(window.__GA__.state()));
+    if (input === 'trusted' && terminalHash !== run.hashes.at(-1)) throw new Error('Terminal state changed after the last input');
     await wait(Math.max(5400, 33800 - (performance.now() - startedAt)));
     const end = elapsed();
+    windows.push([windowStart, end]);
     // Stop the game's render loop while browser automation drains the encoder. The cut ends before
     // this navigation.
     await page.goto('about:blank', { waitUntil: 'commit' });
     await page.screencast.stop();
-    return { moments, ending, end, errors: [...new Set(errors)] };
+    return { moments, ending, end, windows, terminalHash, locale: start.locale ?? lang ?? null, errors: [...new Set(errors)] };
   } catch (error) {
     let renderer;
     if (stage === 'startup') renderer = await page?.evaluate(() => ({
@@ -172,7 +199,7 @@ async function capture(ctx, run, viewport, isPhone, videoSize, raw, { tickMs, in
   }
 }
 
-function highlight(timeline, ceremonyStep, duration) {
+function highlight(timeline, ceremonyStep, duration, compact) {
   // Discard the encoder's trailing hold. Assign longer runs a cold open and two later windows.
   const end = Math.min(timeline.end - 0.2, duration - 0.2);
   const candidates = timeline.moments.filter(({ time }) => time < timeline.ending);
@@ -201,10 +228,13 @@ function highlight(timeline, ceremonyStep, duration) {
     opening = Math.min(opening + 1, end);
     cuts = sections(opening);
   }
+  if (compact && timeline.windows.length > 1) {
+    cuts = timeline.windows.map(([start, stop]) => [start, Math.min(stop, end)]);
+  }
   return {
     cuts,
     samples: [
-      { label: 'Opening', sourceTime: Math.min(3, timeline.ending) },
+      { label: 'Opening', sourceTime: compact ? 1.8 : Math.min(3, timeline.ending) },
       ...(pick ? [{ label: 'Ceremony candidate', sourceTime: pick.time + 0.3, step: pick.step,
         phase: pick.phase, events: pick.events, selected: ceremonyStep ? 'step' : events.length ? 'event' : 'phase' }] : []),
       { label: 'Ending', sourceTime: timeline.ending + 1.8 },
@@ -282,8 +312,8 @@ async function ffmpegCut(ffmpeg, raw, output, cuts) {
 }
 
 async function makeClip(ctx, run, device, scratch, player, ffmpeg, ceremonyStep, options) {
-  const isPhone = device === 'phone';
-  const size = isPhone ? platformViewport(ctx.pkg.manifest, 'phone') : ctx.pkg.viewport;
+  const isPhone = device !== 'desktop';
+  const size = isPhone ? platformViewport(ctx.pkg.manifest, device) : ctx.pkg.viewport;
   const viewport = { width: size.width, height: size.height };
   // Bound encoding work without changing the game's actual layout viewport.
   const scale = Math.min(1, 960 / Math.max(viewport.width, viewport.height));
@@ -293,13 +323,14 @@ async function makeClip(ctx, run, device, scratch, player, ffmpeg, ceremonyStep,
   const raw = path.join(scratch, `${name}-raw.webm`);
   const file = `${name}.webm`;
   const output = path.join(scratch, file);
-  const timeline = await capture(ctx, run, viewport, isPhone, videoSize, raw, options);
+  const timeline = await capture(ctx, run, viewport, device, videoSize, raw, { ...options, ceremonyStep });
   ctx.progress?.(`record: ${name} preparing highlight`);
   const page = await ctx.browser.newPage({ viewport: videoSize });
   try {
     const duration = await loadVideo(page, raw, player);
     if (!Number.isFinite(duration) || duration < 30) throw new Error(`Incomplete recording from the browser for ${name} (${duration}s)`);
-    const { cuts, samples } = highlight(timeline, ceremonyStep, duration);
+    const reviewStep = ceremonyStep ?? (options.compact && timeline.windows.length > 1 ? Math.ceil(run.trace.length / 2) : undefined);
+    const { cuts, samples } = highlight(timeline, reviewStep, duration, options.compact);
     const warnings = timeline.errors.map((error) => `${name} browser: ${error}`);
     let playedTimes;
     if (ffmpeg) {
@@ -336,9 +367,11 @@ async function makeClip(ctx, run, device, scratch, player, ffmpeg, ceremonyStep,
     if (!samples.some((sample) => sample.step) && kind === 'win') {
       warnings.push(`${name}: no ceremony step, rules event or phase change was found`);
     }
+    const terminal = { hash: timeline.terminalHash, sourceTime: timeline.ending, at: samples.at(-1).at };
     return { file, mp4, device, viewport, videoSize, agent: run.agent, seed: run.seed, outcome: run.status,
+      locale: timeline.locale, input: options.input, terminal,
       steps: run.trace.length, sourceDuration: duration, duration: actual, cuts, samples, warnings,
-      timeline: timeline.moments, pacing: options.tickMs === undefined ? { mode: 'turn' }
+      timeline: timeline.moments, pacing: options.tickMs === undefined ? { mode: options.compact ? 'highlight' : 'turn' }
         : { mode: 'fixed', tickMs: options.tickMs, tickToSourceSeconds: timeline.moments.map(({ time }) => time) } };
   } finally {
     await page.close();
@@ -396,7 +429,7 @@ async function writeReviewFiles(ctx, clips, refs, scratch, out) {
     `<div class="columns"><section><h2>Owner reference frames</h2>${owner}</section><section><h2>Recorded gameplay</h2>${gameplay}</section></div>`));
 }
 
-export async function checkAudioCompanion(root, relative, clips) {
+export async function checkAudioCompanion(root, relative, clips, stage) {
   const evidence = await packageJSON(root, relative);
   const { id: game } = await packageJSON(root, 'ga.json');
   const result = {};
@@ -406,7 +439,8 @@ export async function checkAudioCompanion(root, relative, clips) {
     const provided = evidence.clips?.[id];
     if (!provided || !Array.isArray(provided.events) || !provided.events.length) throw new Error(`audio companion needs event timestamps for ${id}`);
     if (!/\.(wav|ogg|mp3|m4a|webm)$/i.test(provided.file ?? '')) throw new Error(`audio companion for ${id} needs an audio file`);
-    if (!(await packageBytes(root, provided.file)).length) throw new Error(`audio companion for ${id} is empty`);
+    const bytes = await packageBytes(root, provided.file);
+    if (!bytes.length) throw new Error(`audio companion for ${id} is empty`);
     const probe = await packageJSON(root, provided.probe);
     if (probe?.game !== game || !probe.checks || !Object.keys(probe.checks).length) {
       throw new Error(`audio companion for ${id} needs probe results for ${game}`);
@@ -421,14 +455,16 @@ export async function checkAudioCompanion(root, relative, clips) {
       if (skewSeconds > toleranceSeconds) throw new Error(`audio companion ${id}: event at step ${step} is out of sync by ${skewSeconds.toFixed(3)}s`);
       return { step, audioSeconds, videoSourceSeconds: moment.time, skewSeconds };
     });
-    result[id] = { file: provided.file, probe: provided.probe, sourceOffsetSeconds: offset, events };
+    const media = stage && `audio/${id}${path.extname(provided.file).toLowerCase()}`;
+    if (media) await writeFile(path.join(stage, media), bytes);
+    result[id] = { file: provided.file, probe: provided.probe, ...(media && { media }), sourceOffsetSeconds: offset, events };
   }
   return { manifest: relative, toleranceSeconds, clips: result };
 }
 
 /**
  * Record using {pkg, base} and an optional caller-owned browser. File names are relative to the result dir.
- * Options: `seed`, `round`, `losing`, `refs` (owner image folder), `ceremonyStep` (1-based), and `opts.ffmpeg` (path or false).
+ * `outcome: 'loss'` records loss only, `losing` records both, and the default records a win.
  * channel selects the browser automation channel when record owns the browser.
  */
 export async function record(ctx, opts = {}) {
@@ -446,18 +482,27 @@ async function recordWithBrowser(ctx, opts) {
   const out = ctx.pkg.path('qa', 'video', ...(round != null ? [`r${String(round).padStart(2, '0')}`] : []));
   const refs = await references(ctx.pkg.root, opts.refs);
   const tickMs = opts.tickMs == null ? undefined : integer(opts.tickMs, 'tick-ms', 60000);
+  if (opts.outcome !== undefined && !['win', 'loss'].includes(opts.outcome)) throw new UsageError('--outcome must be win or loss');
+  const both = opts.losing === true || opts.losing === 'yes';
+  if (both && opts.outcome) throw new UsageError('Choose either --losing or --outcome');
+  const outcome = both ? 'both' : (opts.outcome ?? 'win');
+  const lang = opts.lang === undefined ? ctx.pkg.languages?.default : shippedLocale(ctx.pkg.languages, opts.lang);
+  if (opts.lang !== undefined && !lang) throw new UsageError(`The game does not ship locale ${opts.lang}`);
   const platforms = gamePlatforms(ctx.pkg.manifest);
   const input = opts.trustedInput ? 'trusted' : 'api';
+  const compact = outcome === 'loss' && tickMs === undefined;
+  const { game, digest: buildDigest } = playableIdentity(ctx.pkg.root, ctx.pkg.manifest);
   ctx.progress?.('record: planning gameplay');
-  const runs = await episodeTraces(ctx, seed, opts.losing === true || opts.losing === 'yes');
+  const runs = await episodeTraces(ctx, seed, outcome, lang);
   ctx.progress?.(`record: planned ${runs.map(({ seed, status, trace }) => `${status} seed ${seed} (${trace.length} steps)`).join(', ')}`);
-  if (ceremonyStep > runs[0].trace.length) throw new UsageError('ceremony-step is past the informed ending');
+  if (ceremonyStep > runs[0].trace.length) throw new UsageError('ceremony-step is past the selected ending');
   let ffmpeg = opts.ffmpeg === false ? null : opts.ffmpeg || 'ffmpeg';
   if (ffmpeg) {
     try { await exec(ffmpeg, ['-version']); }
     catch (error) { if (error.code !== 'ENOENT') throw error; ffmpeg = null; }
   }
-  const scratch = await mkdtemp(path.join(os.tmpdir(), 'ga-record-'));
+  await mkdir(path.dirname(out), { recursive: true });
+  const scratch = await mkdtemp(path.join(path.dirname(out), '.ga-record-'));
   try {
     await mkdir(path.join(scratch, 'frames'));
     const player = path.join(scratch, 'player.html');
@@ -465,7 +510,7 @@ async function recordWithBrowser(ctx, opts) {
     const clips = [];
     for (const [i, run] of runs.entries()) {
       const runDevice = (device) => makeClip(ctx, run, device, scratch, player, ffmpeg,
-        i === 0 ? ceremonyStep : undefined, { input, tickMs });
+        i === 0 ? ceremonyStep : undefined, { input, tickMs, lang, compact });
       if (opts.serial) {
         for (const device of platforms) clips.push(await runDevice(device));
       } else {
@@ -475,17 +520,26 @@ async function recordWithBrowser(ctx, opts) {
       }
     }
     await writeReviewFiles(ctx, clips, refs, scratch, out);
-    const dir = path.relative(ctx.pkg.root, out);
-    const audioCompanion = opts.audioEvidence ? await checkAudioCompanion(ctx.pkg.root, opts.audioEvidence, clips) : null;
+    const dir = path.relative(ctx.pkg.evidenceRoot ?? ctx.pkg.root, out);
+    if (opts.audioEvidence) await mkdir(path.join(scratch, 'audio'));
+    const audioCompanion = opts.audioEvidence ? await checkAudioCompanion(ctx.pkg.root, opts.audioEvidence, clips, scratch) : null;
     const skipped = ['desktop', 'phone'].filter((device) => !platforms.includes(device)).map(platformSkipped);
-    const result = { ...(skipped.length && { skipped }), dir, manifest: path.join(dir, 'recording.json'), clips, input, audio: false, audioCompanion,
+    const result = { game, buildDigest, ...(skipped.length && { skipped }), dir, manifest: path.join(dir, 'recording.json'), clips, input, audio: false, audioCompanion,
       contactSheet: 'contact-sheet.png', contactSheetHtml: 'contact-sheet.html', board: refs.length ? 'board.html' : null,
       warnings: [...(!ffmpeg ? ['Media encoder unavailable. MP4 was not generated.'] : []), ...clips.flatMap((clip) => clip.warnings)] };
+    const media = [result.contactSheet, ...clips.flatMap((clip) => [clip.file, clip.mp4, ...clip.samples.map((sample) => sample.file)]),
+      ...Object.values(audioCompanion?.clips ?? {}).map(({ media }) => media)].filter(Boolean);
+    result.media = {};
+    for (const file of media) result.media[file] = sha256(await readFile(path.join(scratch, file)));
+    const index = 'recording.json';
+    await writeFile(path.join(scratch, index), `${JSON.stringify(result, null, 2)}\n`);
     await mkdir(path.join(out, 'frames'), { recursive: true });
-    const files = [result.contactSheet, result.contactSheetHtml, result.board,
-      ...clips.flatMap((clip) => [clip.file, clip.mp4, ...clip.samples.map((sample) => sample.file)])].filter(Boolean);
-    await Promise.all(files.map((file) => copyFile(path.join(scratch, file), path.join(out, file))));
-    await writeFile(path.join(out, 'recording.json'), `${JSON.stringify(result, null, 2)}\n`);
+    if (audioCompanion) await mkdir(path.join(out, 'audio'), { recursive: true });
+    const current = await packageJSON(ctx.pkg.root, 'ga.json');
+    if (playableIdentity(ctx.pkg.root, current).digest !== buildDigest) throw new Error('Playable build changed during recording');
+    for (const file of [...media, result.contactSheetHtml, result.board, index].filter(Boolean)) {
+      await rename(path.join(scratch, file), path.join(out, file));
+    }
     return result;
   } finally { await rm(scratch, { recursive: true, force: true }); }
 }

@@ -35,7 +35,6 @@
   font-size: var(--ga-type-readable);
 }
 .ga-tutorial__controls { display: none; }
-[data-pack="cozy-pixel"] #mast :is(h1, .subtitle, .goal, .measure.weather) { color: var(--ga-surface); }
 [data-pack="cozy-pixel"] #stage > canvas { image-rendering: pixelated; }
 @media (max-width: 679px) {
   #mast { inset-inline: max(var(--ga-space-sm), 14px); top: 68px; }
@@ -54,3 +53,92 @@
   #mast h1 { font-size: var(--ga-type-title); }
   .annotation.site-name { font-size: var(--ga-type-body); }
 }
+
+/* Use compact opaque backing for copy on the moving water and sky. */
+#mast [data-look-role="fishing-mast"],
+#mast .measure.weather {
+  color: var(--ga-ink);
+  background: var(--ga-surface);
+  border-radius: var(--ga-radius-edge);
+  padding-inline: 6px;
+  width: fit-content;
+}
+#mast h1[data-look-role="fishing-mast"] {
+  font-size: var(--ga-type-title);
+  padding-block: 3px;
+}
+#mast .measure.weather {
+  flex-basis: auto;
+  width: fit-content;
+}
+[data-look-role="fishing-tension"] { font-variant-numeric: tabular-nums; }
+[data-look-role="fishing-action"]:focus-visible { outline-offset: 2px; }
+[data-look-role="fishing-dialog"] { max-width: min(300px, calc(100% - 32px)); }
+[data-look-role="fishing-dialog"]::before { display: none; }
+html[data-ga-state="ready"] :is(#objects, #scenery, #mast [data-look-role="fishing-mast"], #stats) { visibility: hidden; }
+#ready [data-ga-goal] { margin-inline: auto; }
+#end[data-look-role="fishing-dialog"] {
+  top: auto;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+}
+@media (min-width: 680px) {
+  #end[data-look-role="fishing-dialog"] {
+    left: var(--safe);
+    translate: 0 0;
+  }
+}
+@media (max-width: 679px) {
+  #end[data-look-role="fishing-dialog"] {
+    min-inline-size: 0;
+    width: min(238px, calc(100% - 32px));
+  }
+}
+
+.ga-tutorial__prompt, .ga-tutorial__confirmed { padding: 3px 6px; }
+@media (max-width: 679px) {
+  #mast { top: 58px; }
+  #settings { top: -48px; }
+  #mast h1[data-look-role="fishing-mast"] {
+    position: absolute;
+    top: -42px;
+    font-size: var(--ga-type-readable);
+  }
+  #mast .goal { line-height: 1.16; margin: 0; padding-block: 2px; }
+  #mast #stats { gap: 3px 4px; }
+  #mast .measure { padding: 2px 5px; line-height: 1.16; }
+  #mast .measure.weather { padding: 2px 5px; }
+  .annotation.site-name, .annotation.tug { font-size: var(--ga-type-readable); }
+  .annotation { padding: 3px 6px; }
+  #end[data-look-role="fishing-dialog"] {
+    max-height: 68dvh;
+  }
+  #end h2 { font-size: var(--ga-type-readable); letter-spacing: -.03em; margin-block: 0 4px; }
+  #end #specimen { height: 63px; margin-block: 3px; }
+  #end [data-ga-cause], #catch-log { margin-block: 3px; }
+  #catch-log { gap: 0; }
+  #end-records { line-height: 1.14; }
+  #end-history summary { margin-block: 1px; }
+  #end-actions {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  #end-actions #end-reset { margin: 0; min-width: 0; }
+  #end-actions button {
+    white-space: normal;
+    padding: 3px 4px;
+    font: 600 15px/1.15 system-ui, sans-serif;
+  }
+}
+
+@media (max-width: 679px) {
+  [data-pack="cozy-pixel"] :is(#mast .goal, #mast .measure, #end-records, #news, .ga-tutorial__prompt, .ga-tutorial__confirmed) {
+    font-family: system-ui, sans-serif;
+  }
+}
+
+#end-history:not(:has(li)) { display: none; }
+#end-history summary { cursor: pointer; }

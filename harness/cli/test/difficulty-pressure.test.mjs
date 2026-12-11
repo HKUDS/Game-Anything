@@ -66,4 +66,8 @@ test('difficulty measures campaign upkeep on a matched cohort', async (t) => {
   invalid.turnPressure.checkpoints[2].turn = 2;
   await writeFile(levelsPath, JSON.stringify(invalid));
   assert.match((await run()).summary, /invalid turnPressure plan/);
+  invalid.turnPressure.turnPath = 'turn';
+  invalid.turnPressure.pressurePath = 'pressure';
+  await writeFile(levelsPath, JSON.stringify(invalid));
+  assert.match((await run()).summary, /turnPath and pressurePath must be nonempty arrays/);
 });

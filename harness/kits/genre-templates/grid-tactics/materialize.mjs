@@ -6,10 +6,13 @@ import { createContext, runInContext } from 'node:vm';
 import { compileRules } from './build-rules.mjs';
 import { arrangements, width, height, vectors, column, row, parseBoard } from './rules/geometry.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import template from './template.json' with { type: 'json' };
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const read = (name) => readFileSync(path.join(here, name), 'utf8');
 const shared = (name) => read('../_shared/' + name);
+const packFile = (name) => read('../../style-packs/' + name);
 const parse = (name) => JSON.parse(read(name));
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -53,7 +56,7 @@ const knowledge = { version: 1, rules: [
 function validateTheme(theme, config, pack) {
   if (typeof theme.id !== 'string' || !slug.test(theme.id) || typeof theme.world !== 'string' || !theme.world.trim() ||
       !['quarry', 'glasshouse', 'archive'].includes(theme.art?.site) ||
-      !pack.engines.includes('plain') || pack.dimension !== '2d') throw new Error('Grid tactics needs a 2D plain-engine style and a known site art slot');
+      !pack.engines.includes('plain') || !['2d', '2.5d'].includes(pack.dimension)) throw new Error('Grid tactics needs a 2D plain-engine style and a known site art slot');
   const required = ['title','site','marker','record','goal','first','confirm','next','openingDone','win','loss','surveyWon','surveyMiss'];
   if (!languages.every((lang) => required.every((key) => typeof theme.locales?.[lang]?.[key] === 'string' && theme.locales[lang][key].trim()))) {
     throw new Error('Grid tactics needs complete en and zh-CN theme copy');
@@ -100,13 +103,13 @@ function styleCss(pack) {
     'ga-type-readable': 'max(18px, var(--ga-type-body))', 'ga-border': border + 'px', 'ga-shadow': shadow,
     'ga-radius-action': radii[0] + 'px', 'ga-radius-edge': radii[1] + 'px',
     'ga-fast': (pack.motion?.fastMs ?? 125) + 'ms', 'ga-idle': '1800ms',
-    'ga-ease': pack.motion?.ease ?? 'ease-out', 'cue-wave': pack.id === 'cozy-pixel' ? 'square' : 'triangle',
+    'ga-ease': pack.motion?.ease ?? 'ease-out',
   };
   const css = Object.entries(tokens).map(([key, value]) => '  --' + key + ': ' + value + ';').join('\n');
   // The nursery's page is dark. Panels and controls use their own kit colors.
   const roomText = pack.id === 'cozy-pixel' ? '\n:root { color: var(--ga-surface); }\n' : '';
   return ':root {\n' + css + '\n}\n' + read('../../style-packs/_shared/kit.css') + '\n' +
-    read('../../style-packs/' + pack.id + '/theme.css') + roomText;
+    packFile(pack.id + '/theme.css') + roomText;
 }
 
 function animationCases(rules, kernel) {
@@ -141,18 +144,51 @@ function animationCases(rules, kernel) {
   return [...cases.values()];
 }
 
+function gridShell(source) {
+  return source.replace("import { playCue } from './sound.js';", `import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
+const audio = createPackAudio(cues);
+let audioEpisode = 0;`)
+    .replace("  if (sound) playCue(kernel.S.ok ? (G.status() === 'won' ? 'won' : 'good') : 'miss', palette.wave);", `  const S = kernel.S, status = G.status(), occurrence = audioEpisode + '/survey-' + S.turn;
+  const impact = status !== 'playing' ? ui.end : effect.newRound ? ui.news : ui.objects;
+  impact.dataset.gaAudioOccurrence = occurrence;
+  audio.emit({ role: 'ack', occurrence });
+  if (status !== 'playing') audio.emit({ role: status === 'won' ? 'win' : 'loss', occurrence });
+  else if (effect.newRound) {
+    if (S.ok) audio.emit({ role: 'contact', occurrence });
+    audio.emit({ role: S.ok ? 'success' : 'mistake', occurrence });
+    if (S.round === config.rounds - 1 && S.good < S.target) audio.emit({ role: 'pressure', occurrence });
+  }`)
+    .replace("  if (sound) playCue('good', palette.wave);", '  void audio.setEnabled(sound);')
+    .replace("        if (sound) playCue('miss', palette.wave);", '')
+    .replace('function draw(now) {', `let audioQuiet;
+function draw(now) {
+  const quiet = document.hidden || flow === 'paused';
+  if (quiet !== audioQuiet) { audioQuiet = quiet; quiet ? audio.pause() : void audio.resume(); }
+  audio.setBed(!quiet && flow === 'playing' && G.status() === 'playing');`)
+    .replace("  if (event === 'reset' || event === 'restore') {", "  if (event === 'reset' || event === 'restore') {\n    audioEpisode++;\n    audio.reset();\n    if (audioQuiet) audio.pause();")
+    .replace('let prevRound = 0;', 'let prevRound = 0, prevMarker;')
+    .replace('    actionTime = performance.now();\n  }\n});', '    actionTime = performance.now();\n  }\n  prevMarker = kernel.S.board.marker;\n});')
+    .replace('newRound: S.round !== prevRound };', 'newRound: S.round !== prevRound, marker: S.round !== prevRound ? prevMarker : undefined };')
+    .replace('age: reducedMotion.matches ? 1200 : clockNow - actionTime,', 'age: reducedMotion.matches ? 1200 : clockNow - actionTime, effectAge: clockNow - actionTime,');
+}
+
 export function gridTacticsFiles(name, options = {}) {
   if (typeof name !== 'string' || !slug.test(name) || (options.id !== undefined && (typeof options.id !== 'string' || !slug.test(options.id)))) throw new Error('Theme and package IDs must be lowercase slugs');
   if ([options.title, options.titleZh].some((value) => value !== undefined &&
     (typeof value !== 'string' || !value.trim()))) throw new Error('Title must be nonempty');
   const theme = parse(name === 'default' ? 'theme.json' : 'themes/' + name + '/theme.json');
+  if (options.pack !== undefined && !template.looks.includes(options.pack)) throw new Error('Unknown grid-tactics look: ' + options.pack);
+  if (options.pack) theme.pack = options.pack;
   if (options.style !== undefined) theme.pack = options.style || theme.pack;
   if (!slug.test(theme.pack)) throw new Error('Use a 2D style pack slug');
   const pack = parse('../../style-packs/' + theme.pack + '/pack.json');
+  const lookId = template.looks.includes(pack.id) ? pack.id : pack.id === 'monochrome-dither' ? 'ink-and-paper' : 'bold-comic';
+  const audioPack = pack.audio?.semantic ? pack : parse('../../style-packs/' + lookId + '/pack.json');
   const config = { ...parse('rules/' + name + '.json'), family: 'grid-tactics' };
   validateTheme(theme, config, pack);
   const commonCopy = parse('game/copy-source.json');
-  const locales = Object.fromEntries(languages.map((lang) => [lang, { names: ['A', 'B'], ...commonCopy[lang], ...theme.locales[lang], subtitle: theme.locales[lang].site }]));
+  const locales = Object.fromEntries(languages.map((lang) => [lang, { names: ['A', 'B'], ...commonCopy[lang], ...theme.locales[lang] }]));
   if (options.title) locales.en.title = options.title;
   if (options.titleZh) locales['zh-CN'].title = options.titleZh;
   const firstlook = Object.fromEntries(languages.map((lang) => {
@@ -170,6 +206,7 @@ export function gridTacticsFiles(name, options = {}) {
   const rules = compileRules(config, common, domain);
   const manifest = {
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0', pipeline: 2,
+    ...(languages.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     template: 'grid-tactics', genre: 'Turn-based grid tactics', engine: 'plain', entry: 'game/index.html',
     workflow: 'turn-strategy', domain: theme.world, knowledgeGoal: goal, minutes: 3,
     viewport: { width: 1280, height: 800 },
@@ -184,8 +221,6 @@ export function gridTacticsFiles(name, options = {}) {
       layout: 'overhead-tactical-survey', paletteFamily: pack.id },
     onboarding: { firstAction: openingMoves[0] }, firstlook,
     anim: { cases: animationCases(rules, kernel) },
-    // The cast is the player's own survey crew: two rovers that drive, hold, cheer and slump on the
-    // board. There are no other characters and no dialogue, and the board is a flat top-down map.
     life: { cast: 'solo' },
     i18n: { default: 'zh-CN', locales: languages, dir: 'game/i18n', switchKeys: ['language'], viewports: { phone: { width: 390, height: 844, dpr: 3 } } },
     baselines: { informed: 'agents/informed.mjs' },
@@ -226,7 +261,11 @@ export function gridTacticsFiles(name, options = {}) {
     { action: 'east', prompt: 'first', confirm: 'confirm' },
     { action: 'south', prompt: 'next', confirm: 'openingDone' },
   ] };
-  return {
+  const topic = { roles: Object.fromEntries(Object.entries({ 'site-rover': [['Survey rover', '测量车'], 'rover'],
+    'site-marker': [[locales.en.marker, locales['zh-CN'].marker], name === 'night-archive' ? 'fiducial' : 'prism'],
+    'site-screen': [[locales.en.terrainSweep, locales['zh-CN'].terrainSweep], 'screen'],
+  }).map(([id, [[en, zh], symbol]]) => [id, { noun: { en, 'zh-CN': zh }, visual: { symbol } }])) };
+  return stagePackAudio(audioPack, {
     'ga.json': json(manifest), 'requirements.json': json(requirements), 'theme.json': json(theme),
     'design/knowledge.json': json(knowledge),
     'design/levels.json': json({ version: 1, sessionMinutes: 3, beats, turnPressure: {
@@ -239,11 +278,33 @@ export function gridTacticsFiles(name, options = {}) {
     'agents/geometry.mjs': geometry, 'game/ga-kernel.js': kernel,
     'game/index.html': shared('index.html')
       .replace('<html lang="zh-CN">', '<html lang="zh-CN" data-pack="' + pack.id + '">')
+      .replace('id="sound"', 'id="sound" data-ga-audio="mute"')
+      .replace('<link rel="stylesheet" href="scene.css">', '<link rel="stylesheet" href="look.css">\n  <link rel="stylesheet" href="scene.css">')
       // The result card draws its own stamp and site log in #site-results.
       .replaceAll('<div class="seal" aria-hidden="true"></div>', '')
       .replace('<div id="tally"></div>', '<div id="tally"></div>\n      <canvas id="site-results" role="img"></canvas>'),
-    ...Object.fromEntries(['shell.css', 'sound.js', 'draw.js', 'tutorial.css'].map((file) => ['game/' + file, shared(file)])),
-    'game/shell.js': shared('shell.js')
+    ...Object.fromEntries(['shell.css', 'tutorial.css'].map((file) => ['game/' + file, shared(file)])),
+    'game/look.css': packFile('_shared/look/overlay.css') + '\n' + packFile(lookId + '/look.css'),
+    ...Object.fromEntries(['_shared/draw.mjs', '_shared/recipes.mjs', ...['index', 'content', 'presentation', 'geometry']
+      .map((file) => '_shared/look/' + file + '.mjs'), lookId + '/look.mjs', lookId + '/look/grid-tactics.mjs']
+      .map((file) => ['game/look-packs/' + file, packFile(file)])),
+    'game/look-roles.mjs': read('game/look-roles.mjs'), 'game/data/content.json': json(topic),
+    'game/art-look.js': `import { pack as base } from './look-packs/${lookId}/look.mjs';
+import { painters } from './look-packs/${lookId}/look/grid-tactics.mjs';
+import { createLook } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { adaptLook } from './look-roles.mjs';
+import topic from './data/content.json' with { type: 'json' };
+const pack = adaptLook(base, painters);
+export const content = createContentBindings(topic, { required: ['site-rover', 'site-marker', 'site-screen'] });
+export const newLook = () => createLook(pack, { content });
+export const look = newLook();
+export const presentation = createPresentation(content, { motion: ${JSON.stringify(pack.motion)} }, {
+  ...pack.presentation, default: { ...pack.presentation.default, durationMs: 1150 },
+});
+`,
+    'game/shell.js': gridShell(shared('shell.js'))
       .replace('Math.min(2, devicePixelRatio || 1)', 'devicePixelRatio || 1')
       .replace("if (guidePending === 'reset') guidance?.start();", `if (guidePending === 'reset') guidance?.start();
     else if (guidePending === 'skip') {
@@ -262,20 +323,21 @@ export function gridTacticsFiles(name, options = {}) {
       header.push({ left: x - 4, top: y - 4, right: x + width + 4, bottom: y + height + 4 });
     }
     // Also keep the screen, its landing square, the move squares and the scene labels readable.
+    // A move square's step and bearing tags count again on top of the square, so the cue would
+    // rather cover a blank square than another choice's numbers.
     header.push(...(window.__GA_KEEP_CLEAR__?.() ?? []),
-      ...[...doc.querySelectorAll('#scenery .annotation')].map((node) => node.getBoundingClientRect()));
+      ...[...doc.querySelectorAll('#scenery .annotation, #objects .tile :is(.steps, .bearing)')]
+        .map((node) => node.getBoundingClientRect()));
     let promptRect;`),
     'game/graybox.css': styleCss(pack),
     'game/presentation.js': 'export default ' + JSON.stringify({ tutorial, cues: null }) + ';\n',
     'game/art-settings.js': 'export default ' + JSON.stringify({ site: theme.art.site, pack: pack.id }) + ';\n',
     'game/rules.js': rules,
     'game/data/rules.json': json(config), 'game/data/environment.source.txt': common, 'game/data/domain.source.txt': domain,
-    'game/assets/manifest.json': json({ assets: [] }),
-    'design/provenance.json': json({ version: 1, art: 'Original canvas geometry', audio: 'Shared synthesized oscillator cues',
-      components: ['Game-Anything kernel, shell, tutorial and drawing helpers', 'Game-Anything style tokens and component CSS'],
-      importedMedia: [] }),
+    'game/assets/manifest.json': json({ version: 1, assets: [] }),
+    'design/provenance.json': json({ version: 1, art: 'Original Canvas look painters', audio: audioPack.id + ' semantic cues and bed' }),
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
-  };
+  });
 }
 
 function write(root, files) {

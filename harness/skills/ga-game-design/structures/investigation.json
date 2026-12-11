@@ -1,0 +1,549 @@
+{
+  "version": 2,
+  "template": "investigation",
+  "genre": {
+    "doc": "investigation.md",
+    "match": "exact"
+  },
+  "targetMinutes": 18,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Trace an initial event"
+    },
+    {
+      "id": "act-2",
+      "focus": "Rebuild the sequence from conflicting records"
+    },
+    {
+      "id": "act-3",
+      "focus": "Verify a second set of records"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.13,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Present multiple traces with a shared K1 origin"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Pin the independently useful source before filing the initial claim"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.31,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Show a reference cue from which to derive K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Align the record and correct the proposed sequence"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.21,
+      "rest": {
+        "active": true,
+        "activity": "Pin and unpin candidate evidence without spending a turn"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Give competing candidates a bounded delay under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Reject a candidate that cannot precede the event by a legal interval"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.45,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Add separate early and late anchors under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Align both ends using the consistent calibration"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.67,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Make the apparent corroboration duplicate an earlier source under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Reconstruct the sequence from a distinct, aligned trace"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.34,
+      "rest": {
+        "active": true,
+        "activity": "Review both aligned traces without consuming the decision window"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Make the viable K3 interval depend on both K4 anchors"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Eliminate the candidate that only fits with the wrong calibration"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.74,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Give the new file unfamiliar K1 source paths"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Trace derivation and select independent evidence"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.49,
+      "rest": {
+        "active": true,
+        "activity": "Toggle the aligned and raw copies for a free review"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Reverse the sign of the K2 correction"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Align the new record and rule out the tempting raw match"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.81,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Use a different positive interval for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Pick the candidate that fits the new timing bounds"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.95,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Require K4 alignment across records farther apart"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Close the case using a sequence that satisfies both ends"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "evidence-update",
+      "parameters": {
+        "lineages": "array",
+        "selection": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "transformation",
+      "parameters": {
+        "recorded": "number",
+        "offset": "number",
+        "calibration": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "ordering-constraint",
+      "parameters": {
+        "candidate": "number",
+        "event": "number",
+        "allowedDelay": "array"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "transformation",
+      "parameters": {
+        "referencePairs": "array",
+        "recorded": "number",
+        "model": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Make the apparent corroboration duplicate an earlier source under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Lay out the two apparent witnesses beside their common origin when the first theory fails"
+    },
+    {
+      "level": "l10",
+      "description": "Close the final timeline with the accepted sequence and surviving evidence links"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Reconstructing instrument timelines",
+      "slots": {
+        "K1": {
+          "claim": "Two instrument plots exported from the same measurement do not independently corroborate a reading.",
+          "terms": [
+            "instrument plot",
+            "measurement lineage"
+          ],
+          "parameters": {
+            "lineages": [
+              "logger A",
+              "logger A",
+              "logger B"
+            ],
+            "selection": "count unique lineage"
+          }
+        },
+        "K2": {
+          "claim": "Subtract a stable positive clock offset from a recorded timestamp to put it on reference time.",
+          "terms": [
+            "clock offset",
+            "reference time"
+          ],
+          "parameters": {
+            "recorded": 32,
+            "offset": 5,
+            "calibration": "subtract offset"
+          }
+        },
+        "K3": {
+          "claim": "If a mechanism has a bounded positive trigger latency, a proposed trigger is viable only if the event follows it within that interval.",
+          "terms": [
+            "trigger latency",
+            "trigger event"
+          ],
+          "parameters": {
+            "candidate": 21,
+            "event": 28,
+            "allowedDelay": [
+              5,
+              9
+            ]
+          }
+        },
+        "K4": {
+          "claim": "When a clock runs at constant incorrect rate, two reference pairs identify a linear rate and offset for aligning timestamps.",
+          "terms": [
+            "linear clock drift",
+            "reference pair"
+          ],
+          "parameters": {
+            "referencePairs": [
+              [
+                0,
+                2
+              ],
+              [
+                20,
+                24
+              ]
+            ],
+            "recorded": 13,
+            "model": "invert affine mapping"
+          }
+        }
+      }
+    },
+    {
+      "subject": "History",
+      "topic": "Reconstructing a documented sequence",
+      "slots": {
+        "K1": {
+          "claim": "Two accounts copied from a single witness do not create a second independent source even if worded differently.",
+          "terms": [
+            "independent historical source",
+            "copied witness account"
+          ],
+          "parameters": {
+            "lineages": [
+              "witness A",
+              "witness A",
+              "witness B"
+            ],
+            "selection": "count unique lineage"
+          }
+        },
+        "K2": {
+          "claim": "When an archival calendar's day count runs a known fixed number ahead of the reference convention for this date range, subtract the shift before aligning dated entries.",
+          "terms": [
+            "archival calendar",
+            "calendar shift"
+          ],
+          "parameters": {
+            "recorded": 22,
+            "offset": 4,
+            "calibration": "subtract offset"
+          }
+        },
+        "K3": {
+          "claim": "Under a documented postal schedule with minimum and maximum transit days, a recorded receipt is compatible with a candidate dispatch only if receipt follows it within the bounds.",
+          "terms": [
+            "postal schedule",
+            "dispatch date"
+          ],
+          "parameters": {
+            "candidate": 4,
+            "event": 9,
+            "allowedDelay": [
+              3,
+              6
+            ]
+          }
+        },
+        "K4": {
+          "claim": "A uniformly stretched scan of a historical timeline maps ruler position to date by an affine rule determined by two dated anchor marks.",
+          "terms": [
+            "stretched timeline scan",
+            "dated anchor mark"
+          ],
+          "parameters": {
+            "referencePairs": [
+              [
+                10,
+                3
+              ],
+              [
+                30,
+                13
+              ]
+            ],
+            "recorded": 8,
+            "model": "invert affine mapping"
+          }
+        }
+      }
+    }
+  ]
+}

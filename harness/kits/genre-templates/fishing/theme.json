@@ -1,6 +1,6 @@
 {
   "id": "redwillow-water",
-  "world": "Redwillow reservoir",
+  "world": "Reservoir",
   "pack": "textured-wash",
   "art": {
     "site": "willow",
@@ -21,18 +21,20 @@
   },
   "locales": {
     "en": {
-      "title": "Redwillow Water",
+      "title": "XXX",
       "site0": "Reed bank",
       "site1": "Old channel",
       "cue0": "Insect rings",
-      "cue1": "Deep timber"
+      "cue1": "Deep timber",
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "红柳水记",
+      "title": "XXX",
       "site0": "芦苇浅滩",
       "site1": "旧河槽",
       "cue0": "虫落起纹",
-      "cue1": "深槽沉木"
+      "cue1": "深槽沉木",
+      "subtitle": "XXX"
     }
   }
 }

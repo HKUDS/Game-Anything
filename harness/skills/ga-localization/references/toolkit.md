@@ -9,7 +9,7 @@ and rule stable. Play the same trace and compare the localized decision cues at 
 
 ## A glossary the game can check
 
-Set `"glossary": "design/glossary.json"` inside `ga.json.i18n`. Store the glossary
+Set `"glossary": "game/glossary.json"` inside `ga.json.i18n`. Store the glossary
 with the game. For each concept include the context and the string keys where
 its form must appear. Use JSON Pointers, such as `/dialogue/0/line` for an array
 item. Escape a literal slash as `~1` and a tilde as `~0`.
@@ -43,6 +43,63 @@ focused on direct references where a word must appear. `shared` applies at one
 key across its listed locales. Use it for things like a named brand or model.
 If the strings diverge, update the entry.
 
+### Register the terms that decide play
+
+Add the concept IDs to `ga.json.i18n.decidingTerms`. A package with one shipped
+locale supplies one set of forms. For example, this package introduces carbon
+dioxide on the scrubber and later abbreviates it on the meter.
+
+```json
+{
+  "i18n": {
+    "locales": ["zh-CN"],
+    "default": "zh-CN",
+    "glossary": "game/glossary.json",
+    "decidingTerms": ["co2"]
+  }
+}
+```
+
+```json
+{
+  "terms": {
+    "co2": {
+      "keys": ["/scrubberGas"],
+      "replay": { "object": "scrubber", "variable": "level" },
+      "locales": {
+        "zh-CN": {
+          "preferred": "二氧化碳",
+          "short": ["气"],
+          "avoid": ["氧气"],
+          "units": ["ppm"]
+        }
+      }
+    }
+  }
+}
+```
+
+- Put `data-ga-world-object="scrubber"` and `data-ga-term="co2"` on the affected
+  object’s introduction. Use the registered dictionary key to give the full
+  name there. Use `data-ga-term="co2"` on each later reading of the same concept.
+- Introduce the term before the first frame that uses a short form. Give a
+  shortened meter an accessible role and a full name through `aria-label` or
+  `aria-labelledby`. The optional `accessible` list adds approved full forms
+  for that name. A named accessible object can introduce a term itself.
+- When the concept uses a deciding quantity, wrap just the rendered number
+  and its unit in `data-ga-term-value="level"` inside the term. Format the
+  actual number for the locale. List the unit spellings each locale uses,
+  including any singular and plural forms. Unit symbols are case-sensitive.
+  Omit `variable` and `units` for a concept without a quantity.
+- List a shared symbol such as `½` as the preferred form in each shipped locale
+  when it means the same thing in play.
+
+Every informed replay should reach the introduction and any registered
+quantity. Both `i18n` and `copy` fail on a missing binding, a blocked or
+forbidden marked term, an early or unnamed short form, or a marked quantity
+that drops its unit. Read each seed, route, viewport, locale and step under
+`details.decidingTerms`. Unselected glossary entries remain advisory.
+
 Read these fields under `suites.i18n.details.diagnostics`.
 
 - `untranslated` marks same-key copy identical across different languages,
@@ -50,8 +107,8 @@ Read these fields under `suites.i18n.details.diagnostics`.
   replays a base locale's sampled visible text. Review names and borrowed words
   in context. Numeric text and standalone named variables need no copy report.
 - `glossary` gives the locale, string pointer and concept for each terminology
-  finding. The `copy.terms` list has its own purpose. It tracks the few unfamiliar
-  terms used in the opening and checks when the world introduces them.
+  finding. The existing `copy.terms` list continues to track unfamiliar
+  opening words. Use the shared glossary for deciding terms.
 - `reading` gives the longest sentence and lines to reread per locale. English
   has an estimated grade and Simplified Chinese has a density hint based on
   segmented words with four or more Han characters. A short phrase has too

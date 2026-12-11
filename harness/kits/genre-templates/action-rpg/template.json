@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Glasshouse Shift",
-        "zh-CN": "温室夜班"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     },
     {
       "id": "clocktower",
       "title": {
-        "en": "Bell Loft",
-        "zh-CN": "钟楼守夜"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     },
     {
       "id": "kiln",
       "title": {
-        "en": "Kiln Floor",
-        "zh-CN": "窑厂夜班"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     }
   ],
   "readme": [
     "Action RPG (`action-rpg`)",
-    "**Glasshouse Shift**, Cozy Pixel. Move around the drive, dodge the sweep, and strike the open latch.",
-    "**Kiln Floor**, Bold Comic. **Bell Loft**, Ink & Paper."
+    "Move around mechanical fixtures, dodge guarded lanes and fit tools between encounters.",
+    "Cozy Pixel, Ink & Paper and Bold Comic."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,20 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "actionRpgFiles"
-  }
+  },
+  "contentBinding": {
+    "version": 1,
+    "roles": ["drive","mechanic"],
+    "slots": {
+      "K1": {"operators":["multiply","half-product"],"units":["N·m","square grid units"]},
+      "K2": {"operators":["cross-product","half-cross-product"],"units":["N·m","square grid units"]},
+      "K3": {"operators":["signed-sum"],"units":["N·m","square grid units"]},
+      "K4": {"operators":["greater-than"],"units":["N·m","square grid units"]}
+    }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

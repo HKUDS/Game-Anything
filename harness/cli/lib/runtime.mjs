@@ -115,11 +115,11 @@ export function loadPackage(dir, { evidenceDir } = {}) {
   };
 }
 
-const TYPES = new Map(Object.entries({ '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
+const TYPES = new Map(Object.entries({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.avif': 'image/avif',
   '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf',
-  '.otf': 'font/otf', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
+  '.otf': 'font/otf', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.flac': 'audio/flac',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.wasm': 'application/wasm' }));
 
 // Shared by package readers. Refuse links and special files below the selected root.
@@ -164,8 +164,9 @@ function webExportEncodings(accept = '') {
     .sort(([a], [b]) => qualityOf(b) - qualityOf(a));
 }
 
-export async function serve(root, { scope, responseHeaders = {}, port: requestedPort = 0 } = {}) {
+export async function serve(root, { scope, publicFiles = [], responseHeaders = {}, review, port: requestedPort = 0 } = {}) {
   root = await realpath(root);
+  const reviewRoot = review && await realpath(review.root);
   const server = createServer(async (req, res) => {
     if (req.headers.host !== `127.0.0.1:${req.socket.localPort}`) {
       res.writeHead(400).end();
@@ -181,8 +182,13 @@ export async function serve(root, { scope, responseHeaders = {}, port: requested
       const parts = target.split('/').slice(1);
       if (parts.at(-1) === '') parts.pop();
       const decoded = parts.map(decodeURIComponent);
-      if (scope && decoded[0] !== scope) throw new Error('Outside preview scope');
-      const raw = await openPackageFile(root, decoded, { index: true });
+      const reviewRequest = review && decoded[0] === review.segment;
+      const fileRoot = reviewRequest ? reviewRoot : root;
+      const fileParts = reviewRequest ? decoded.slice(1) : decoded;
+      if (!reviewRequest && scope && decoded[0] !== scope && !(decoded.length === 1 && publicFiles.includes(decoded[0]))) {
+        throw new Error('Outside preview scope');
+      }
+      const raw = await openPackageFile(fileRoot, fileParts, { index: true });
       const ext = path.extname(raw.file).toLowerCase();
       const webExport = ext === '.wasm' || ext === '.pck';
       let selected = raw;
@@ -190,8 +196,8 @@ export async function serve(root, { scope, responseHeaders = {}, port: requested
       try {
         if (webExport) {
           for (const [name, extension] of webExportEncodings(req.headers['accept-encoding'])) {
-            const parts = [...decoded.slice(0, -1), `${decoded.at(-1)}.${extension}`];
-            const compressed = await openPackageFile(root, parts).catch(() => null);
+            const parts = [...fileParts.slice(0, -1), `${fileParts.at(-1)}.${extension}`];
+            const compressed = await openPackageFile(fileRoot, parts).catch(() => null);
             if (!compressed) continue;
             if (compressed.mtimeMs >= raw.mtimeMs && compressed.size < raw.size) {
               selected = compressed;
@@ -203,7 +209,7 @@ export async function serve(root, { scope, responseHeaders = {}, port: requested
         }
         const body = req.method === 'HEAD' ? undefined : await selected.handle.readFile();
         res.writeHead(200, {
-          ...responseHeaders,
+          ...(reviewRequest ? review.headers : responseHeaders),
           'content-type': TYPES.get(ext) || 'application/octet-stream',
           'content-length': selected.size,
           'x-content-type-options': 'nosniff',
@@ -274,21 +280,40 @@ export async function openBrowser(engine, options) {
   throw Object.assign(new Error(launch.message), launch);
 }
 
+export function gameEntryURL(base, entry, { seed, lang, fast } = {}) {
+  const query = new URLSearchParams();
+  if (seed !== undefined) query.set('seed', String(seed));
+  if (fast) query.set('fast', '1');
+  if (lang) query.set('lang', lang);
+  const pathname = entry.split('/').map(encodeURIComponent).join('/');
+  return `${base}/${pathname}${query.size ? `?${query}` : ''}`;
+}
+
 // Open the game, wait for the Game API, inject the agents. Collects page errors.
 export async function openGame(browser, pkg, base, {
   seed = 1, fast = true, viewport, lang, deviceScaleFactor = 1, hasTouch = false, timeout = BROWSER_READY_MS, injectAgent = true,
-  start = true,
+  start = true, retryTimeout = true, configureContext, configurePage, reducedMotion, entryURL, priorAttempts = [], requireGameAPI = true,
+  browserLocale,
 } = {}) {
-  const context = await browser.newContext({ viewport: viewport || pkg.viewport, deviceScaleFactor, hasTouch });
+  const context = await browser.newContext({ viewport: viewport || pkg.viewport, deviceScaleFactor, hasTouch, reducedMotion,
+    ...(entryURL && { isMobile: hasTouch, serviceWorkers: 'block', ...(viewport && { screen: viewport }) }),
+    ...(browserLocale && { locale: browserLocale }),
+    ...(configureContext && { serviceWorkers: 'block' }) });
   const errors = [];
-  const q = new URLSearchParams({ seed: String(seed) });
-  if (fast) q.set('fast', '1');
-  if (lang) q.set('lang', lang);
-  const url = `${base}/${pkg.manifest.entry.split('/').map(encodeURIComponent).join('/')}?${q}`;
+  const url = entryURL ?? gameEntryURL(base, pkg.manifest.entry, { seed, fast, lang });
+  const attempts = [...priorAttempts];
   try {
+    await configureContext?.(context);
     const page = await context.newPage();
+    await configurePage?.(page);
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+    if (entryURL) {
+      page.on('requestfailed', (request) => errors.push(`${request.url()}: ${request.failure()?.errorText}`));
+      page.on('response', (response) => {
+        if (response.status() >= 400) errors.push(`${response.url()}: HTTP ${response.status()}`);
+      });
+    }
     let httpStatus = 0, apiReady = false, agentReady = false, readinessError = null;
     let phase = 'loading the entry';
     try {
@@ -296,23 +321,42 @@ export async function openGame(browser, pkg, base, {
       httpStatus = response?.status() ?? 0;
       if (!response?.ok()) throw new Error(`entry returned HTTP ${httpStatus}`);
       phase = 'waiting for window.__GA__ and first paint';
-      await page.waitForFunction(gameReady, null, { polling: 50, timeout });
+      if (requireGameAPI) await page.waitForFunction(gameReady, null, { polling: 50, timeout });
+      else {
+        await page.locator('body').waitFor({ state: 'attached', timeout });
+        await page.waitForFunction(() => window.__GA_READY__ !== false, null, { polling: 50, timeout });
+      }
       apiReady = true;
       // Verification suites measure play, so a game that opens on a ready screen (ux-contract.md,
       // "Start, pause and reset") is started here. The controls suite opts out with start: false.
       if (start) {
+        phase = 'activating the Start control';
         const control = page.locator('[data-ga-ui="start"]').filter({ visible: true });
-        if (await control.count()) await control.first().click({ timeout });
+        if (await control.count()) {
+          if (hasTouch) await control.first().tap({ timeout });
+          else await control.first().click({ timeout });
+        }
       }
-      if (!injectAgent) return { page, context, errors, apiReady, agentReady, httpStatus, url };
-      phase = 'injecting the browser agent';
-      await page.addScriptTag({ content: AGENT_SCRIPT });
-      agentReady = await page.evaluate(() => typeof window.__GA_AGENTS__?.episode === 'function');
-      if (!agentReady) throw new Error('injected agent API is missing');
+      if (injectAgent) {
+        phase = 'injecting the browser agent';
+        await page.addScriptTag({ content: AGENT_SCRIPT });
+        agentReady = await page.evaluate(() => typeof window.__GA_AGENTS__?.episode === 'function');
+        if (!agentReady) throw new Error('injected agent API is missing');
+      }
     } catch (error) {
-      readinessError = error.name === 'TimeoutError' ? `Game response timed out after ${timeout} ms while ${phase}` : error.message.split('\n')[0];
+      const size = viewport || pkg.viewport;
+      const label = `${apiReady ? 'after startup' : 'startup'}, ${phase}, ${size ? `${size.width}×${size.height}` : 'default viewport'}, seed ${new URL(url).searchParams.get('seed') ?? 'default'}`;
+      const message = error.message.split('\n')[0];
+      attempts.push(`attempt ${attempts.length + 1}: ${error.name === 'TimeoutError' ? `Game response timed out after ${timeout} ms ` : ''}(${label}) · ${message}${errors[0] ? ` · ${errors[0]}` : ''}`);
+      readinessError = attempts.join('; ');
+      if (error.name === 'TimeoutError' && !apiReady && retryTimeout) {
+        await context.close();
+        return await openGame(browser, pkg, base, { seed, fast, viewport, lang, deviceScaleFactor, hasTouch, timeout, injectAgent,
+          start, retryTimeout: false, configureContext, configurePage, reducedMotion, entryURL, priorAttempts: attempts, requireGameAPI, browserLocale });
+      }
     }
-    return { page, context, errors, apiReady, agentReady, readinessError, httpStatus, url };
+    if (!readinessError) attempts.push(`attempt ${attempts.length + 1}: ready`);
+    return { page, context, errors, apiReady, agentReady, readinessError, httpStatus, url, attempts };
   } catch (error) {
     await context.close().catch(() => {});
     throw error;

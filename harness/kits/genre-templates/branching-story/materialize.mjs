@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { pinnedStyleFiles } from '../balance-3d/pinned-style.mjs';
 import { compileRules } from './build-rules.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../../..', import.meta.url));
@@ -17,6 +18,9 @@ const observationSpace = {
     ...Object.fromEntries('index time reach target trust rush'.split(' ').map((id) => [id, stat('integer')])),
     ...Object.fromEntries('edited credit open commercial permission proofed volunteer reserved delivered standby'.split(' ')
       .map((id) => [id, stat('boolean')])),
+    // The scene on the desk; the follow-up after the proof is the room the promise opened.
+    beat: enumOf('packet', 'license', 'promise', 'call', 'copy', 'file', 'carry', 'shape', 'credit', 'terms',
+      'audience', 'proof', 'side-room', 'front-desk', 'repair', 'mount', 'crew', 'check', 'size', 'sign', 'delivery', 'release'),
     material: enumOf('none', 'feature', 'alternate', 'house'),
     promise: enumOf('none', 'creator', 'editor'),
     room: enumOf('none', 'side-room', 'front-desk'),
@@ -32,6 +36,7 @@ const capabilities = [{
 }];
 const read = (file) => readFileSync(path.join(here, file), 'utf8');
 const readJSON = (file) => JSON.parse(read(file));
+const looks = readJSON('template.json').looks;
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
 const localSpec = 'design/domain-protocol.md';
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -77,8 +82,12 @@ function packageMetadata(config, theme, options, locales, pack) {
   const toSwitch = ['open', 'read', 'right', 'right', 'left', 'left', 'right',
     'left', 'left', 'left', 'left', 'right', 'right', 'right',
     'left', 'right', 'right', 'right', 'left', 'right'];
+  const target = { selector: '#workpiece' };
+  const turnCue = (id, prefix, action, nextAction = 'left') => ({ ...animCase(id, prefix, action), target, nextAction });
   const manifest = {
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0', pipeline: 2,
+    ...(langs.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
+    ...(options.pack && { templateStyle: { pack: pack.id, version: pack.version, status: 'preview' } }),
     genre: 'Branching story', engine: 'plain', entry: 'game/index.html', workflow: 'branching-story',
     template: 'branching-story', domain: theme.world, knowledgeGoal: goal, minutes: 3,
     viewport: { width: 1280, height: 800 },
@@ -102,10 +111,12 @@ function packageMetadata(config, theme, options, locales, pack) {
     i18n: { default: 'zh-CN', locales: langs, dir: 'game/i18n', switchKeys: ['language'],
       viewports: { phone: { width: 390, height: 844, dpr: 3 } } },
     anim: { cases: [
-      animCase('intake-open', [], 'open'), animCase('intake-read', ['open'], 'read'),
-      animCase('intake-promise-creator', ['open', 'read'], 'left'), animCase('intake-promise-editor', ['open', 'read'], 'right'),
-      animCase('proof-original', prefix, 'left'), animCase('proof-adapt', prefix, 'right'),
-      animCase('release-current', toRelease, 'left'), animCase('release-house', toRelease.map((id, i) => i === 2 ? 'right' : id), 'right'),
+      turnCue('intake-open', [], 'open', 'read'), turnCue('intake-read', ['open'], 'read'),
+      turnCue('intake-promise-creator', ['open', 'read'], 'left'), turnCue('intake-promise-editor', ['open', 'read'], 'right'),
+      turnCue('proof-original', prefix, 'left'), turnCue('proof-adapt', prefix, 'right'),
+      turnCue('release-current', toRelease, 'left'), turnCue('release-house', toRelease.map((id, i) => i === 2 ? 'right' : id), 'right'),
+      { ...animCase('credit-published', toSwitch, 'left'), target, terminal: 'won' },
+      { ...animCase('credit-missing', toSwitch, 'right'), target, terminal: 'lost' },
     ] },
     baselines: { informed: 'agents/informed.mjs' },
     env: { version: 1, observationSpace, actionSpace: { open: {}, read: {}, left: {}, right: {}, wait: {} },
@@ -140,6 +151,9 @@ function packageMetadata(config, theme, options, locales, pack) {
 }
 
 export function branchingStoryFiles(config, theme, options = {}) {
+  const packId = options.pack ?? theme.pack;
+  if (!looks.includes(packId)) throw new Error('Choose a branching-story look: ' + looks.join(', '));
+  theme = { ...theme, pack: packId };
   if (!slug.test(theme.id) || !slug.test(theme.pack) || !nonempty(theme.world)) {
     throw new Error('Choose a theme ID, style pack slug and domain');
   }
@@ -172,22 +186,49 @@ export function branchingStoryFiles(config, theme, options = {}) {
     { action: 'open', prompt: 'first', confirm: 'confirm' },
     { action: 'read', prompt: 'next', confirm: 'openingDone' },
   ] };
-  return {
+  const bindings = { creator: ['person', (C) => C.names[0]], editor: ['person', (C) => C.names[1]],
+    'story-work': [theme.art.room, (C) => C.beats.release.left], 'story-target': ['docket', (C) => C.beats.packet.left] };
+  const content = options.content ?? { roles: Object.fromEntries(Object.entries(bindings).map(([id, [symbol, name]]) =>
+    [id, { visual: { symbol }, noun: Object.fromEntries(langs.map((lang) => [lang, name(locales[lang])])) }])) };
+  const assets = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs', '_shared/look/geometry.mjs',
+    '_shared/look/overlay.css', '_shared/look/content.mjs', '_shared/look/presentation.mjs',
+    ...['look.mjs', 'look.css', 'look/branching-story.mjs'].map((file) => pack.id + '/' + file)];
+  return stagePackAudio(pack, {
     ...pinned.files,
+    ...Object.fromEntries(assets.map((file) => ['game/look-packs/' + file,
+      readFileSync(path.join(repo, 'harness/kits/style-packs', file), 'utf8')])),
     'game/ga-kernel.js': read('../_shared/ga-kernel.js'),
     'ga.json': json(manifest), 'requirements.json': json(requirements), 'theme.json': json(theme),
     'design/levels.json': json(levels), 'design/knowledge.json': json(knowledge),
     'game/data/rules.json': configSource, 'game/data/domain.source.txt': domain, 'game/rules.js': compileRules(config, domain),
+    'game/data/content.json': json(content),
+    'game/art-look.js': `import { pack as base } from './look-packs/${pack.id}/look.mjs';
+import { painters } from './look-packs/${pack.id}/look/branching-story.mjs';
+import { createLook } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { withStoryRoles } from './look-roles.mjs';
+import topic from './data/content.json' with { type: 'json' };
+const pack = withStoryRoles(base, painters);
+const content = createContentBindings(topic, { required: ${JSON.stringify(Object.keys(bindings))} });
+export const presentation = createPresentation(content, { motion: ${JSON.stringify(pack.motion)} }, pack.presentation);
+export const newLook = () => createLook(pack, { content });
+export const look = newLook();
+`,
     'game/presentation.js': 'export default ' + json({ tutorial, art: theme.art }),
+    'game/index.html': read('game/index.html').replace('  <link rel="stylesheet" href="scene.css">',
+      `  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">
+  <link rel="stylesheet" href="look-packs/${pack.id}/look.css">
+  <link rel="stylesheet" href="scene.css">`),
     'game/assets/manifest.json': json({ assets: pinned.assets }),
     ...Object.fromEntries(langs.map((lang) => [`game/i18n/${lang}.json`, json(locales[lang])])),
     ...Object.fromEntries([
       'build-rules.mjs', 'env-card.md', localSpec, 'design/branches.md', 'design/branch-graph.json', 'design/art.md',
       'agents/informed.mjs', 'agents/policy.mjs',
-      ...['index.html', 'shell.js', 'scene.js', 'draw.js', 'sound.js', 'shell.css', 'scene.css',
+      ...['shell.js', 'scene.js', 'look-roles.mjs', 'shell.css', 'scene.css',
         'tutorial.css', 'tutorial.mjs'].map((file) => 'game/' + file),
     ].map((file) => [file, read(file)])),
-  };
+  });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {

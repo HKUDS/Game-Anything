@@ -24,7 +24,11 @@ node gamehub/build.mjs .ga-tmp/hub-release
 
 Serve `site/` from the Hub origin and open `/hub/`. Serve each `game-origins/<id>/` at its own HTTPS origin, `https://<id>.games.example.net`, on a different site from the Hub. Apply `response-headers/hub.json` and each `response-headers/<id>.json` on the corresponding origin, with exact routes taking precedence over wildcards. Serve `.mjs` as JavaScript and resolve directory URLs to `index.html`. A build without the origin settings can serve the launch gallery and AI play guides, with Play marked unavailable.
 
-Playable games get an offline ZIP under `site/hub/downloads/` when the extracted `index.html` starts the game in a headless browser with networking disabled and no browser errors. Extract the full ZIP and double-click `index.html`. The bilingual README includes licence details and a link back to GameHub. When the site is hosted under a path, set `GA_HUB_SITE_URL` to its HTTPS base URL on `GA_HUB_ORIGIN` so the README links there. The Pages workflow supplies its base URL automatically. The catalog reports `download: null` for omitted archives and for cards served by the local preview command. The build log names games whose offline checks failed.
+When a card offers **Desktop ZIP**, extract the full archive and open `index.html` in a desktop browser. The bilingual README includes licence details and a link back to GameHub. When the site is hosted under a path, set `GA_HUB_SITE_URL` to its HTTPS base URL on `GA_HUB_ORIGIN` so the README links there. The Pages workflow supplies its base URL automatically.
+
+The card shows **Single HTML file** only for a verified export of the listed build. Open the file directly in a browser on one of the tested device types listed on the card. Play remains available on playable cards when no download is listed.
+
+The catalogue contract for a checked release is `download` for ZIP and `downloadHtml` for single HTML. Each available entry carries a URL relative to the lobby or an absolute HTTPS URL, plus a verification receipt for its bytes. Omit unused entries or set them to null. The receipt identifies the game, its version and build digest, the format, byte count, SHA-256 and tested device and locale combinations. Public first-party discovery skips marked materials and reserved `XXX` titles, including translated placeholders. The local gallery can still open materials.
 
 Both the local server and static build also serve `/hub/mods.json`, the mods for games players already own. It lists only mods with something to download from `mod-releases/`: a release whose in-game run passed, or a preview marked untested. The static build copies each package to `site/hub/mod-downloads/<id>/player.zip`. See [ga-mod](../harness/skills/ga-mod/SKILL.md) for building and releasing a mod.
 
@@ -57,9 +61,7 @@ catalogue last. Map each game hostname to its own prefix and apply the headers a
 the gateway. In Pages mode, configuring a bucket syncs the game and header prefixes
 while Pages serves the lobby.
 
-After deployment, run the live check from a source checkout for each new game
-origin. It checks the catalogue, launcher, game entry and frame policies.
-Use the lobby and launcher in both languages before announcing the listing.
+After deployment, run the live check from a source checkout with Playwright Chromium installed. It fetches advertised downloads and checks their HTTP status, file type, size and SHA-256 against the current receipt. It also checks the isolated frame policies and matching build identity, enters the launcher in a browser, and sends a real first input. The game must show a change in state. Use the lobby and launcher in both languages before announcing the listing.
 
 ```sh
 node gamehub/check-live.mjs https://hub.example.com/hub/ <game-id>
@@ -92,4 +94,4 @@ with `allow-scripts allow-same-origin` and a no-referrer policy.
 
 ## Counts
 
-Set `GA_HUB_STATS` to the exact HTTPS origin of a service implementing `POST /event` and `GET /stats`. An unset value writes `meta.stats: null` and disables posting. The download event measures button clicks. The launcher reports a play when the game iframe emits its load event. Browsers may emit that event even when an iframe navigation fails. The CLI and Python client read the same setting from their process environment and report AI plays on environment creation. Set `GA_NO_ANALYTICS=1` or `DO_NOT_TRACK=1` to opt out. The first enabled use prints a notice to stderr. An empty marker under `$XDG_STATE_HOME/game-anything/` or `~/.local/state/game-anything/` records that the notice appeared. [Stats endpoint reference](stats-worker/README.md)
+Set `GA_HUB_STATS` to the exact HTTPS origin of a service implementing `POST /event` and `GET /stats`. An unset value writes `meta.stats: null` and disables posting. The download event measures button clicks. The launcher reports a play once its game frame confirms readiness from the expected origin for the configured build. If readiness times out, the launcher offers Retry and a link back to the gallery. The CLI and Python client read the same setting from their process environment and report AI plays on environment creation. Set `GA_NO_ANALYTICS=1` or `DO_NOT_TRACK=1` to opt out. The first enabled use prints a notice to stderr. An empty marker under `$XDG_STATE_HOME/game-anything/` or `~/.local/state/game-anything/` records that the notice appeared. [Stats endpoint reference](stats-worker/README.md)

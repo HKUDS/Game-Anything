@@ -2,9 +2,9 @@ import { language, t } from './copy.js';
 
 export function worldPreview({ frame, play, place, reload, status, selection, apply, cancel, onChange }) {
   let url, origin, supported = [], mode = null, request = 0, probe;
-  let connected = false, supportsDraft = false, draftState, draftTimer;
+  let connected = false, supportsDraft = false, draftState, draftTimer, compiled;
   function send(message) {
-    if (url) frame.contentWindow.postMessage({ version: 1, ...message }, origin);
+    if (url && !compiled) frame.contentWindow.postMessage({ version: 1, ...message }, origin);
   }
   function update() {
     const target = selection();
@@ -15,7 +15,7 @@ export function worldPreview({ frame, play, place, reload, status, selection, ap
     place.disabled = !supported.includes(target?.kind);
     play.setAttribute('aria-pressed', String(!mode));
     place.setAttribute('aria-pressed', String(Boolean(mode)));
-    status.textContent = t(mode ? 'pickGame' : draftState?.status ?? (!connected ? 'connecting'
+    status.textContent = t(mode ? 'pickGame' : compiled?.status ?? draftState?.status ?? (!connected ? 'connecting'
       : !supported.length ? 'noPick' : place.disabled ? 'selectPlaceable' : 'choosePlace'));
     send({ type: 'ga-editor:mode', pick: mode, request, record: mode ? target.preview : null });
     onChange();
@@ -28,6 +28,7 @@ export function worldPreview({ frame, play, place, reload, status, selection, ap
   function startGame() {
     clearInterval(probe);
     disconnect();
+    compiled = undefined;
     mode = null;
     supported = [];
     request++;
@@ -39,6 +40,11 @@ export function worldPreview({ frame, play, place, reload, status, selection, ap
   }
   frame.addEventListener('load', () => {
     if (!url) return;
+    if (compiled) {
+      if (compiled.status === 'draftWait') compiled.status = 'draftReady';
+      update();
+      return;
+    }
     clearInterval(probe);
     disconnect();
     supported = [];
@@ -70,7 +76,7 @@ export function worldPreview({ frame, play, place, reload, status, selection, ap
     update();
   });
   window.addEventListener('message', (event) => {
-    if (event.source !== frame.contentWindow || event.origin !== origin || event.data?.version !== 1) return;
+    if (compiled || event.source !== frame.contentWindow || event.origin !== origin || event.data?.version !== 1) return;
     const { type, picks, drafts, point, request: reply } = event.data;
     if (type === 'ga-editor:ready') {
       clearInterval(probe);
@@ -111,7 +117,17 @@ export function worldPreview({ frame, play, place, reload, status, selection, ap
       send({ type: 'ga-editor:test', request, catalog, level, path: id });
       update();
     },
+    showCompiled({ previewUrl, id, text }) {
+      clearInterval(probe);
+      disconnect();
+      mode = null;
+      supported = [];
+      compiled = { id, text, status: 'draftWait' };
+      frame.src = previewUrl;
+      update();
+    },
     noteEdit(id, text) {
+      if (compiled?.id === id && compiled.text !== text) compiled.status = 'staleDraft';
       if (draftState?.id === id && draftState.text !== text) {
         clearTimeout(draftTimer);
         draftState.status = 'staleDraft';

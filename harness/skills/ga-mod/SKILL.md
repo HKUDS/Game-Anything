@@ -10,7 +10,7 @@ rule that changes an existing system. The effect should appear in the player's o
 world during regular play. For example, planting the same crop repeatedly can deplete the
 nutrients it needs, so rotating crops changes the harvest. Use the game's controls and feedback.
 
-Run the CLI from the workspace with `npx ga` or from source with `node harness/cli/ga.mjs`.
+Run the CLI from the workspace with `npx --no-install ga` or from source with `node harness/cli/ga.mjs`.
 
 | Game | Enhancement | Installation |
 | --- | --- | --- |
@@ -29,17 +29,17 @@ Write `request.json` using the player's words.
 { "schemaVersion": 1, "entry": "topic", "locale": "en", "topic": "crop rotation", "ownedGames": ["stardew-valley"] }
 ```
 
-A game request uses `"entry": "game"` and adds `gameId` and, when supplied, `edition`.
-Run `npx ga mod match request.json`. A result marked `agent-can-generate` has a template.
-For `planned`, keep the request for later. For `no-match` or `topic-not-covered`, explain which
-mechanic would need a template and which existing templates cover related topics.
-Keep the player's choice of game.
+A game request uses `"entry": "game"` and adds `gameId`. Record any known edition, platform,
+game version, ownership, loader and owned content. Run `npx --no-install ga mod match request.json`
+and show the preflight with one compatible target, the person who installs it, the copied save and
+any need for new terrain. Keep an unsupported topic for design. Offer a kit listed under
+`optInTemplate` as a separate choice.
 
 ## Create or remix
 
 ```sh
-npx ga mod init request.json my-mod
-npx ga mod remix request.json ./Existing-Mod my-mod
+npx --no-install ga mod init request.json my-mod
+npx --no-install ga mod remix request.json ./Existing-Mod my-mod
 ```
 
 Choose one command. `init` accepts `--template <id>`. `remix` accepts a folder or ZIP and
@@ -50,31 +50,29 @@ existing mod. Read the generated installation steps for that game. If `base/` ch
 
 Use `parameters.json` for the supported tuning options. Keep the deciding rules, sources,
 simplifications and counterexamples in `design/knowledge.json`. Keep the link between the
-player's action and its visible effect in `plan.json`. Run `npx ga mod plan my-mod` to check
+player's action and its visible effect in `plan.json`. Run `npx --no-install ga mod plan my-mod` to check
 the workspace.
 
 ## Build and verify
 
 ```sh
-npx ga mod build my-mod
-npx ga mod verify my-mod
+npx --no-install ga mod build my-mod
+npx --no-install ga mod verify my-mod
 ```
 
-`build` writes `builds/<sha256>/player.zip` with `INSTALL.md`. Identical inputs produce the same
-ZIP. The first Stardew Valley build supplies source for the tester to compile. The player ZIP
-includes the tester's DLL. Use the player ZIP to collect Stardew Valley host evidence.
+`build` writes `builds/<sha256>/player.zip` with `INSTALL.md` and `host-check-spec.json`.
+Rebuild whenever `verify` reports input drift. If the build reports tester source, send that ZIP
+and its `tester-source.json`. The tester returns the DLL and the corresponding receipt. Save it as
+`<dll>.source.json` beside the DLL before running `ga mod build my-mod --compiled-dll <dll>`. Install
+and review the resulting exact player ZIP.
 
-`verify` checks the workspace and package, then reads `qa/<sha256>/host-check.json`. Each
-template supplies six observations for the tester to make in a normal save or world. Record
-installation, first visible effect, the outcome of a good decision, its counterexample,
-behavior after reload, and behavior under different conditions. Record what happened and link
-the evidence for each step. The host status stays `not_run` while evidence is pending. A
-changed ZIP needs its own host check.
+Use the six cases from the ZIP to fill `qa/<sha256>/host-check.json`. Record the actual host target,
+reviewer and UTC timestamp. For each passing case, describe the save, action, before, after, control
+and observation. Mark the direction of the comparison and add its relative evidence path and
+SHA-256. Supply measured controls where specified. Use a copy of the save. A positive legacy
+record needs a fresh v2 review. The ZIP stays untested while any case is still pending.
 
-`ga mod release my-mod` copies the latest package into `mod-releases/<id>/` with its
-`release.json`, `INSTALL.md` and `host-check.json`, and lists it in `mod-releases/index.json`.
-It refuses a package whose in-game run has not passed. `ga mod release my-mod --preview`
-lists such a package as untested instead: GameHub offers it under an untested label, and a
-recorded failure takes it down. Stardew Valley tester source is never released. Release the
-same workspace again after its run passes to mark it tested. GameHub lists only mods that have a
-release or a preview; `ga mod match` still offers every mod.
+Use `ga mod release my-mod --preview` for an untested player ZIP and omit `--preview` after the host
+checks pass. Run `ga mod release my-mod` after recording a negative result to withdraw its exact
+listing. Static deployments must rebuild and deploy a fresh output tree to remove a withdrawn
+download. The build environment needs the private case evidence to retain a tested badge.

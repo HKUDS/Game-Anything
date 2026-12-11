@@ -2,8 +2,11 @@ import { runTemplateBuildCommand } from '../registry.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createContext, runInContext } from 'node:vm';
 import { compileRules } from '../_shared/build-rules.mjs';
 import { pinnedStyleFiles } from '../balance-3d/pinned-style.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { timingWitness } from './witness.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../../..', import.meta.url));
@@ -18,9 +21,35 @@ const tutorials = { version: 1, goal: 'goal', steps: [
   { action: 'act', prompt: 'first', confirm: 'confirm' },
   { action: 'act-return', prompt: 'next', confirm: 'secondConfirm' },
 ] };
-const packs = ['flat-vector', 'monochrome-dither', 'bold-comic'];
+const looks = parse('template.json').looks;
+const legacyLooks = { 'flat-vector': 'cozy-pixel', 'monochrome-dither': 'ink-and-paper' };
+const packs = [...looks, ...Object.keys(legacyLooks)];
 const devices = ['lantern', 'camera', 'relay'];
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function lookFiles(pack) {
+  const adapter = legacyLooks[pack.id] ?? pack.id;
+  const sources = ['_shared/draw.mjs', '_shared/recipes.mjs', ...['index.mjs', 'geometry.mjs', 'overlay.css',
+    'content.mjs', 'presentation.mjs'].map((file) => '_shared/look/' + file),
+  ...['look.mjs', 'look.css', 'look/timing-arcade.mjs'].map((file) => adapter + '/' + file)];
+  return {
+    ...Object.fromEntries(sources.map((file) => ['game/look-packs/' + file, read('../../style-packs/' + file)])),
+    'game/look-roles.mjs': read('game/look-roles.mjs'),
+    'game/art-look.js': `import { createLook, role } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { pack as base } from './look-packs/${adapter}/look.mjs';
+import { painters } from './look-packs/${adapter}/look/timing-arcade.mjs';
+import { withTimingRoles } from './look-roles.mjs';
+import topic from './data/content.json' with { type: 'json' };
+const pack = withTimingRoles(base, painters, role);
+const content = createContentBindings(topic, { required: ['timing-instrument'] });
+export const instrument = content.require('timing-instrument').visual.symbol;
+export const presentation = createPresentation(content, { motion: ${JSON.stringify(pack.motion)} }, pack.presentation);
+export const newLook = () => createLook(pack, { content });
+`,
+  };
+}
 
 function validate(config, theme) {
   const integer = (n, low, high) => Number.isSafeInteger(n) && n >= low && n <= high;
@@ -54,7 +83,10 @@ function validate(config, theme) {
 
 export function timingArcadeFiles(sourceConfig, sourceTheme, options = {}) {
   const config = { ...sourceConfig, family: 'timing-arcade' };
-  const theme = { ...sourceTheme, pack: options.style || sourceTheme.pack };
+  if (options.pack !== undefined && !looks.includes(options.pack)) {
+    throw new Error('Choose a timing arcade look: ' + looks.join(', '));
+  }
+  const theme = { ...sourceTheme, pack: options.pack ?? (options.style || sourceTheme.pack) };
   validate(config, theme);
   const pack = parse('../../style-packs/' + theme.pack + '/pack.json');
   const pinned = pinnedStyleFiles(repo, pack);
@@ -89,11 +121,11 @@ export function timingArcadeFiles(sourceConfig, sourceTheme, options = {}) {
     art: { line: 'open', staging: { cases: [
       { id: 'first-contact', actor: 'instrument', action: 'act', seed: 1, prefix: [] },
       { id: 'next-contact', actor: 'instrument', action: 'act-return', seed: 1, prefix: ['act'] },
-    ] } }, style: { pack: pack.id },
+    ] } }, style: { pack: pack.id }, templateStyle: { pack: pack.id, version: pack.version, status: 'preview' },
     catalogue: { setting: theme.world.replaceAll(' ', '-'), era: 'contemporary', coreVerb: theme.art.device === 'camera' ? 'photograph'
       : theme.art.device === 'relay' ? 'switch' : 'nudge', layout: 'front-facing-timing-station', paletteFamily: pack.id },
-    // The orchard keeper is the one acting character in lantern themes, and nobody speaks.
-    ...(theme.art.device === 'lantern' && { life: { cast: 'solo' } }),
+    // The station operator (orchard keeper, photographer or duty operator) is the one acting character, and nobody speaks.
+    life: { cast: 'solo' },
     // Every push and wait spends the current swing; no action has a per-turn use limit to disclose.
     ux: { turnLimits: false },
     onboarding: { firstAction: 'act' }, firstlook,
@@ -134,17 +166,19 @@ export function timingArcadeFiles(sourceConfig, sourceTheme, options = {}) {
   ] };
   const environment = read('../_shared/environment.js');
   const domain = read('rules/domain.js');
-  const presentation = { tutorial: tutorials, device: theme.art.device, pack: pack.id };
-  const packLayout = {
-    'monochrome-dither': [
-      '.ga-tutorial__live { color: var(--ga-surface); }',
-      '#end canvas { height: 132px; }',
-      '@media (max-width: 679px) { #stage:is([data-status="won"], [data-status="lost"]) #stats { visibility: hidden; } }',
-    ].join('\n') + '\n',
-    'bold-comic': '\n#news { padding-block: var(--ga-space-xs); }\n',
-  }[pack.id] ?? '';
-  return {
+  const rules = compileRules(config, environment, domain);
+  const kernel = read('../_shared/ga-kernel.js');
+  const context = createContext({ window: {} });
+  runInContext(kernel + '\n' + rules, context);
+  const witness = timingWitness(context.window.GAKernel(context.window.GAME_RULES), theme.id);
+  const device = theme.art.device;
+  const nouns = { lantern: { en: 'Lantern', 'zh-CN': '灯摆' }, camera: { en: 'Lens', 'zh-CN': '镜头' },
+    relay: { en: 'Relay', 'zh-CN': '继电器' } };
+  const content = { roles: { 'timing-instrument': { noun: nouns[device], visual: { symbol: device } } } };
+  const adapter = legacyLooks[pack.id] ?? pack.id;
+  return stagePackAudio(pack, {
     ...pinned.files,
+    ...lookFiles(pack),
     'ga.json': json(manifest), 'requirements.json': json(requirements), 'theme.json': json(theme),
     'env-card.md': read('env-template.md').replaceAll('{title}', manifest.title).replaceAll('{capability}', statement)
       .replaceAll('{targets}', config.targets.join(', ')).replaceAll('{tickMs}', config.tickMs),
@@ -154,19 +188,27 @@ export function timingArcadeFiles(sourceConfig, sourceTheme, options = {}) {
     'game/index.html': read('../_shared/index.html')
       .replace('<html lang="zh-CN">', '<html lang="zh-CN" data-pack="' + pack.id + '">')
       .replace('href="graybox.css" data-ga-graybox', 'href="style-pack/entry.css" data-ga-style')
+      .replace('</head>', '  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">\n' +
+        '  <link rel="stylesheet" href="look-packs/' + adapter + '/look.css">\n</head>')
+      .replace('<p class="history-label" data-ga-history-label></p>\n      <ol id="run-history" data-ga-history></ol>',
+        '<details class="run-history"><summary class="history-label" data-ga-history-label></summary>\n' +
+        '        <ol id="run-history" data-ga-history></ol></details>')
       .replace('<p class="goal"', '<p class="subtitle" data-ga-copy="subtitle"></p>\n      <p class="goal"'),
     'game/assets/manifest.json': json({ assets: pinned.assets }),
-    'game/ga-kernel.js': read('../_shared/ga-kernel.js'), 'game/draw.js': read('../_shared/draw.js'), 'game/sound.js': read('../_shared/sound.js'),
+    'game/ga-kernel.js': kernel,
     'game/shell.css': read('../_shared/shell.css'), 'game/tutorial.css': read('../_shared/tutorial.css'),
     'game/tutorial.mjs': read('../../../skills/ga-ux-flow/kit/tutorial.mjs'),
     ...Object.fromEntries(['shell.js', 'scene.js'].map((file) => ['game/' + file, read('game/' + file)])),
-    'game/scene.css': read('game/scene.css') + packLayout,
-    'game/presentation.js': 'export default ' + json(presentation),
-    'game/rules.js': compileRules(config, environment, domain),
-    'game/data/rules.json': json(config), 'game/data/environment.source.txt': environment, 'game/data/domain.source.txt': domain,
+    'game/scene.css': read('game/scene.css') + (pack.id === 'bold-comic' ?
+      '\n.target.contact { line-height: 1.2; }\n.target.contact .action-sub { margin-top: 7px; }\n' : ''),
+    'game/presentation.js': 'export default ' + json({ tutorial: tutorials }),
+    'game/rules.js': rules,
+    'game/structure-witness.json': json(witness),
+    'game/data/rules.json': json(config), 'game/data/content.json': json(content),
+    'game/data/environment.source.txt': environment, 'game/data/domain.source.txt': domain,
     ...Object.fromEntries(langs.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
     'agents/informed.mjs': read('agents/informed.mjs'), 'agents/policy.mjs': read('agents/policy.mjs'),
-  };
+  });
 }
 
 export function namedTimingArcadeFiles(name = 'default', options = {}) {

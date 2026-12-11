@@ -3,9 +3,9 @@
 From a workspace where `game-anything` is installed:
 
 ```sh
-root=$(npx ga where)
+root=$(npx --no-install ga where)
 market="$root/harness/agent-api/examples/market"
-npx ga serve "$market"
+npx --no-install ga serve "$market"
 ```
 
 Take a delivery from the cart, adjust the price on the shelves, then open the till.
@@ -21,12 +21,15 @@ verifier scores final cash against the solo target or the rival's cash. This mod
 simplifies assortment, delivery scheduling and price elasticity to focus on
 purchasing and pricing over repeated trading days.
 
+Start with the [one-page task replay](../../docs/RL_QUICK_PATH.md) for a public
+descriptor, legal moves, browser parity and a terminal verifier result.
+
 Run the [environment commands](../../../kits/schemas/game-api.md#policy-evaluation)
 for the baselines, rival league and curriculum. The public browser ladder uses the
 `showcase` seeds. To regenerate it into a fresh file, run:
 
 ```sh
-npx ga arena "$market" \
+npx --no-install ga arena "$market" \
   --split showcase --n 3 --ladder .ga-tmp/market-ladder.json
 ```
 

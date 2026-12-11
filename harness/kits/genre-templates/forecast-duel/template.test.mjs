@@ -136,7 +136,11 @@ test('all three materializations share the runtime and ship distinct data and lo
     const en = JSON.parse(files['game/i18n/en.json']);
     const zh = JSON.parse(files['game/i18n/zh-CN.json']);
     assert.deepEqual(Object.keys(en), Object.keys(zh));
-    assert.match(zh.title, /\p{Script=Han}/u);
+    for (const copy of [en, zh]) {
+      assert.equal(copy.title, 'XXX');
+      assert.equal(copy.subtitle, 'XXX');
+    }
+    assert.match(zh.measure, /\p{Script=Han}/u);
     assert.equal(en.outcomes.length, 5);
   }
   const customized = forecastFiles('tram-yard', { id: 'test-junction', title: 'Test Junction', titleZh: '车场试玩' });

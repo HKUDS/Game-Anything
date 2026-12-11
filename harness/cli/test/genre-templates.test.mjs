@@ -27,6 +27,14 @@ test('all themes build from their editable sources', () => {
   assert.equal(output.trim(), `${themes} themes from ${manifests.length} genre templates built successfully`);
 });
 
+test('init help lists every compatible look from the material registry', () => {
+  const help = execFileSync(process.execPath, ['harness/cli/ga.mjs', 'init', '--help'], { encoding: 'utf8' });
+  const declared = discoverTemplates().filter(({ looks }) => looks?.length);
+  assert.ok(declared.length);
+  for (const { id, looks } of declared) assert.ok(help.includes(`  ${id}: ${looks.join(', ')}`), id);
+  assert.match(help, /Existing --theme and --style none commands still work/);
+});
+
 test('template contracts carry executable requirements without inherited quotes', async (t) => {
   const workspace = await mkdtemp(path.join(tmpdir(), 'ga-template-contracts-'));
   t.after(() => rm(workspace, { recursive: true, force: true }));

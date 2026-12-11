@@ -118,7 +118,7 @@
     {
       "id": "relay-spine",
       "bays": 6,
-      "h": 3.8,
+      "h": 3.3,
       "truck": "relay",
       "tools": [
         "timber",
@@ -145,12 +145,11 @@
     {
       "sites": [
         0,
-        1,
-        2
+        3
       ],
-      "prebuilt": 0.35,
-      "budget": 1.2,
-      "load": 1,
+      "prebuilt": 0.7,
+      "budget": 1.4,
+      "load": 0.9,
       "trucks": 3
     },
     {

@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { pinnedStyleFiles } from '../balance-3d/pinned-style.mjs';
 import { compileRules, validateRules } from './build-rules.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { sportsLookRoles } from './game/look-roles.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = path.resolve(root, '../../../..');
@@ -19,18 +21,54 @@ const goal = 'Place counting rocks and displace opposition while conserving swee
 const integer = { type: 'integer' };
 const object = (properties) => ({ type: 'object', properties });
 const ints = (...names) => Object.fromEntries(names.map((key) => [key, integer]));
-const gameSources = ['index.html', 'shell.css', 'shell.js', 'scene.css', 'scene.js', 'draw.js',
-  'sound.js', 'tutorial.mjs', 'presentation.js'];
+const gameSources = ['index.html', 'shell.css', 'shell.js', 'scene.css', 'scene.js',
+  'look-roles.mjs', 'sound.js', 'tutorial.mjs', 'presentation.js'];
 const designSources = ['knowledge.json', 'levels.json', 'references.md', 'art.md', 'club-rules.md', 'concept.md'];
+const looks = parse('template.json').looks;
+const fromPack = (file) => readFileSync(path.join(repo, 'harness/kits/style-packs', file));
+
+function lookFiles(pack, settings) {
+  const renderer = looks.includes(pack.id) ? pack.id : 'ink-and-paper';
+  const files = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs',
+    '_shared/look/geometry.mjs', '_shared/look/content.mjs', '_shared/look/presentation.mjs',
+    '_shared/look/overlay.css', renderer + '/look.mjs', renderer + '/look/sports.mjs'];
+  if (renderer === pack.id) files.push(renderer + '/look.css');
+  return {
+    ...Object.fromEntries(files.map((file) => ['game/look-packs/' + file, fromPack(file)])),
+    'game/art-look.js': `import { coverage, createLook, role } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { sportsLookRoles } from './look-roles.mjs';
+import { pack as base } from './look-packs/${renderer}/look.mjs';
+import { painters } from './look-packs/${renderer}/look/sports.mjs';
+import topic from './data/content.json' with { type: 'json' };
+
+const pack = { ...base };
+for (const { method, role: name, states } of sportsLookRoles) {
+  if (method === 'surface' || method === 'meter' || (method === 'hint' && name !== 'sports-stop')) continue;
+  pack[method] = { ...pack[method], roles: { ...pack[method].roles, [name]: role(painters[name], states) } };
+}
+const audit = coverage(pack, sportsLookRoles);
+if (audit.missing.length) throw new Error('Missing sports look roles: ' + JSON.stringify(audit.missing));
+export const content = createContentBindings(topic, { required: ['sports-athlete', 'sports-stone'] });
+export const look = createLook(pack, { content });
+export const presentation = createPresentation(content, { motion: ${JSON.stringify(pack.motion)} }, pack.presentation);
+export const settings = ${json({ ...settings, pack: pack.id })}
+`,
+  };
+}
 
 export function sportsFiles(name = 'default', options = {}) {
   if (!slug.test(name)) throw new Error('Theme must be a lowercase slug');
   const theme = parse(name === 'default' ? 'theme.json' : 'themes/' + name + '/theme.json');
   const config = validateRules(parse('rules/' + name + '.json'));
-  const packId = options.style || theme.pack;
+  if (options.pack !== undefined && !looks.includes(options.pack)) throw new Error('Unsupported sports look: ' + options.pack);
+  const packId = options.pack ?? (options.style || theme.pack);
   if (!slug.test(packId) || !slug.test(options.id ?? theme.id)) throw new Error('Style and game ID must be lower-case slugs');
   const pack = JSON.parse(readFileSync(path.join(repo, 'harness/kits/style-packs', packId, 'pack.json')));
-  if (pack.dimension !== '2d' || !pack.engines.includes('plain')) throw new Error('Sports needs a plain Canvas 2D style');
+  if (!['2d', '2.5d'].includes(pack.dimension) || !pack.engines.includes('plain')) {
+    throw new Error('Sports needs a look compatible with the plain engine');
+  }
   const optionsTitles = { en: options.title, 'zh-CN': options.titleZh };
   for (const title of Object.values(optionsTitles)) {
     if (title !== undefined && (typeof title !== 'string' || !title.trim())) throw new Error('Title must be nonempty');
@@ -42,7 +80,7 @@ export function sportsFiles(name = 'default', options = {}) {
     if (![copy.title, copy.venue, copy.teamYou, copy.teamRival].every((value) => typeof value === 'string' && value.trim())) {
       throw new Error('Sports needs a title, venue and both team names in ' + lang);
     }
-    copy.subtitle = copy.venue;
+    copy.subtitle ??= copy.venue;
     return [lang, copy];
   }));
   const builtTheme = { ...theme, pack: pack.id, locales: Object.fromEntries(languages.map((lang) =>
@@ -54,6 +92,7 @@ export function sportsFiles(name = 'default', options = {}) {
   }));
   const manifest = {
     id: options.id ?? theme.id, title: locales.en.title, subtitle: locales.en.subtitle, version: '0.1.0',
+    ...(languages.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     template: 'sports', pipeline: 2, engine: 'plain', genre: { en: 'Sports', 'zh-CN': '体育' },
     workflow: 'sports-match', entry: 'game/index.html', domain: 'curling',
     knowledgeGoal: goal, minutes: 2, viewport: { width: 1280, height: 800 },
@@ -104,22 +143,31 @@ export function sportsFiles(name = 'default', options = {}) {
   const environment = '  // Curling stages and two-sided scoring are defined by this family.\n';
   const gameFiles = Object.fromEntries(gameSources.map((file) => ['game/' + file, read('game/' + file)]));
   const designFiles = Object.fromEntries(designSources.map((file) => ['design/' + file, read('design/' + file)]));
-  return {
-    ...gameFiles, ...designFiles, ...styleFiles,
+  if (looks.includes(pack.id)) gameFiles['game/index.html'] = gameFiles['game/index.html'].toString().replace(
+    '</head>', `  <link rel="stylesheet" href="look-packs/${pack.id}/look.css">\n</head>`);
+  return stagePackAudio(pack, {
+    ...gameFiles, ...designFiles, ...styleFiles, ...lookFiles(pack, theme.art),
     'game/ga-kernel.js': read('../_shared/ga-kernel.js'), 'game/tutorial.css': read('../_shared/tutorial.css'),
     'game/rules.js': compileRules(config, environment, domain),
     'game/data/rules.json': json(config),
     'game/data/environment.source.txt': environment,
     'game/data/domain.source.txt': domain,
-    'game/art-settings.js': 'export default ' + json({ ...theme.art, pack: pack.id }),
+    'game/data/content.json': json({ roles: {
+      'sports-athlete': { noun: { en: 'Thrower', 'zh-CN': '投壶手' }, visual: { symbol: 'thrower' } },
+      'sports-stone': { noun: { en: locales.en.rocks, 'zh-CN': locales['zh-CN'].rocks },
+        visual: { symbol: name === 'cedar' ? 'club-stone' : 'curling-stone' },
+        cues: Object.fromEntries([['won', 'winReason'], ['lost', 'lossReason'], ['draw', 'drawReason']].map(
+          ([status, key]) => [status, { text: Object.fromEntries(languages.map((lang) => [lang, locales[lang][key]])) }])) },
+    } }),
+    'game/data/phase-witness.json': json(parse('design/phase-witnesses.json')[name]),
     'game/assets/manifest.json': json({ assets }),
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
     'agents/informed.mjs': read('agents/informed.mjs'), 'agents/policy.mjs': read('agents/policy.mjs'),
     'theme.json': json(builtTheme),
     'ga.json': json(manifest), 'requirements.json': read('requirements.json'),
     'build-rules.mjs': read('build-rules.mjs'),
-    'env-card.md': read('env-card.md').toString().replace('# Last Rock Social', '# ' + manifest.title),
-  };
+    'env-card.md': read('env-card.md').toString().replace('# XXX', '# ' + manifest.title),
+  });
 }
 
 function writeFiles(dest, files) {

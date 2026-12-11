@@ -11,7 +11,7 @@
   },
   "locales": {
     "en": {
-      "title": "Kiln Relay",
+      "title": "XXX",
       "site": "North firing hall",
       "about": "Running a kiln's cooling jacket to keep lining heat on target while orders take shifts to arrive.",
       "goal": "Bring firing heat into its target band by handover. Keep the shelves working and the crew on side.",
@@ -34,7 +34,7 @@
       }
     },
     "zh-CN": {
-      "title": "窑火接力",
+      "title": "XXX",
       "site": "北侧烧窑房",
       "about": "操作窑炉的冷却套，指令要隔几班才生效，把内壁温度稳在目标区间。",
       "goal": "交班时把炉温稳在目标区间内，同时控制窑架负荷，守住班组信任。",

@@ -1,10 +1,13 @@
 import { execFile } from 'node:child_process';
 import { lstat, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { isIP } from 'node:net';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { readCommand } from './command-meta.mjs';
 import sharp from 'sharp';
+import { playableIdentity } from './blind.mjs';
+import { sha256 } from './encoding.mjs';
 import { openBrowser, openPackageFile, UsageError } from './runtime.mjs';
 import { canonicalLocale, declaredLocaleProblems, localeConfig, shippedLocale } from './presentation.mjs';
 
@@ -53,7 +56,7 @@ function cutLength(cuts, label, min, max) {
   return duration;
 }
 
-export function validateShowcasePlan(plan, languages) {
+export function validateShowcasePlan(plan, languages, publicRelease = false) {
   const locales = Object.keys(plan?.copy ?? {});
   const normalized = locales.map(canonicalLocale);
   requireValue(locales.length && normalized.every((locale) => locale && locale !== 'en-XA') &&
@@ -67,7 +70,7 @@ export function validateShowcasePlan(plan, languages) {
     const copy = plan.copy?.[locale];
     line(copy?.title, `${locale} title`);
     line(copy.pitch, `${locale} pitch`);
-    playLink(copy.play);
+    if (!publicRelease || copy.play !== undefined) playLink(copy.play);
     for (const shot of plan.shots) {
       localFile(shot?.files?.[locale], `${locale} screenshot`);
       line(shot.captions?.[locale], `${locale} screenshot caption`);
@@ -100,25 +103,124 @@ async function readLocal(root, file) {
   finally { await handle.close(); }
 }
 
-async function resolveCuts(root, cuts, reports, sources) {
-  return Promise.all(cuts.map(async ({ recording, clip, from, to }) => {
-    if (!reports.has(recording)) reports.set(recording, readLocal(root, recording).then(JSON.parse));
-    const report = await reports.get(recording);
+async function resolveCuts(root, cuts, reports, sources, build, videoLocale) {
+  const resolved = [];
+  for (const { recording, clip, from, to } of cuts) {
+    if (!reports.has(recording)) reports.set(recording, await readLocal(root, recording).then(JSON.parse));
+    const report = reports.get(recording);
+    if (build) {
+      requireValue(report?.game === build.game && report.buildDigest === build.digest,
+        `${recording} must match the current game and buildDigest`);
+    }
     const match = Array.isArray(report?.clips) && report.clips.find((item) => item?.file === clip || item?.mp4 === clip);
     requireValue(match && Number.isFinite(match.duration), `${clip} is missing from ga record manifest ${recording}`);
     requireValue(to <= match.duration, `${clip} ends at ${match.duration}s in ${recording}, before the ${to}s cut`);
     const file = path.posix.join(path.posix.dirname(recording), clip);
-    if (!sources.has(file)) sources.set(file, '/clip-' + sources.size);
-    return { file, url: sources.get(file), from, to };
-  }));
+    if (!sources.has(file)) sources.set(file, { url: '/clip-' + sources.size, fingerprints: new Set() });
+    const source = sources.get(file);
+    if (build) {
+      requireValue(canonicalLocale(match.locale) === canonicalLocale(videoLocale), `${clip} is not recorded in ${videoLocale}`);
+      source.fingerprints.add(report.media?.[clip]);
+    }
+    resolved.push({ file, url: source.url, from, to });
+  }
+  return resolved;
 }
 
-async function composeStills(root, stage, plan) {
+async function verifyCompanionAudio(root, recordings) {
+  for (const [recording, report] of recordings) {
+    for (const companion of Object.values(report.audioCompanion?.clips ?? {})) {
+      const media = localFile(companion?.media, `${recording} companion audio`);
+      const file = path.posix.join(path.posix.dirname(recording), media);
+      requireValue(sha256(await readLocal(root, file)) === report.media?.[media],
+        `${file} SHA-256 differs from the recording manifest`);
+    }
+  }
+}
+
+async function readStills(root, plan, build, recordings) {
+  const files = new Set(plan.shots.flatMap(({ files }) => Object.keys(plan.copy).map((locale) => files[locale])));
+  const fingerprints = new Map();
+  if (build) {
+    requireValue(Array.isArray(plan.shotIndexes) && plan.shotIndexes.length, 'Public showcase needs shotIndexes with current-build screenshot fingerprints');
+    for (const index of new Set(plan.shotIndexes)) {
+      localFile(index, 'Screenshot index');
+      const report = recordings.get(index) ?? await readLocal(root, index).then(JSON.parse);
+      const recorded = Array.isArray(report?.clips);
+      requireValue(report?.buildDigest === build.digest && (report.game === build.game || !recorded && report.game === undefined),
+        `${index} must match the current game and buildDigest`);
+      const frames = recorded ? report.clips.flatMap(({ samples }) => samples?.map(({ file }) => file) ?? []) : Object.keys(report.frames ?? {});
+      for (const frame of frames) {
+        localFile(frame, 'Indexed screenshot');
+        const source = recorded ? path.posix.join(path.posix.dirname(index), frame) : frame;
+        if (!files.has(source)) continue;
+        const expected = recorded ? report.media?.[frame] : report.frames[frame];
+        requireValue(/^[0-9a-f]{64}$/.test(expected ?? '') && (!fingerprints.has(source) || fingerprints.get(source) === expected),
+          `${source} has missing or conflicting screenshot fingerprints`);
+        fingerprints.set(source, expected);
+      }
+    }
+  }
+  const stills = new Map();
+  for (const file of files) {
+    const bytes = await readLocal(root, file);
+    if (build) requireValue(sha256(bytes) === fingerprints.get(file), `${file} SHA-256 differs from its screenshot index or is missing from it`);
+    stills.set(file, bytes);
+  }
+  return stills;
+}
+
+function publicLink(value, label) {
+  const url = typeof value === 'string' && URL.canParse(value) ? new URL(value) : null;
+  const host = url?.hostname.toLowerCase().replace(/\.$/, '').replace(/^\[|\]$/g, '') ?? '';
+  requireValue(url?.protocol === 'https:' && !url.username && !url.password && !/[\\\s]/.test(value) &&
+    host.includes('.') && !isIP(host) && !/(?:^|\.)(?:localhost|local|internal|home\.arpa)$/.test(host), `${label} needs a public HTTPS URL`);
+  return url;
+}
+
+async function verifiedRelease(plan, build, fetcher) {
+  const lobby = publicLink(plan.release, 'Release lobby');
+  requireValue(lobby.pathname.endsWith('/hub/') && !lobby.search && !lobby.hash, 'Release lobby URL must end in /hub/');
+  const launcher = new URL(`play/${build.game}/`, lobby);
+  const provided = new Map(Object.entries(plan.copy).filter(([, copy]) => copy.play !== undefined)
+    .map(([locale, copy]) => [locale, publicLink(copy.play, `${locale} Play URL`)]));
+  const get = async (url) => {
+    const response = await fetcher(url, { redirect: 'error', signal: AbortSignal.timeout(15_000), cache: 'no-store' });
+    requireValue(response.ok, `${url.href} returned HTTP ${response.status}`);
+    return response;
+  };
+  const config = await (await get(new URL('launch.json', launcher))).json();
+  requireValue(config.id === build.game && config.buildDigest === build.digest, 'Published launch.json must match the current game and buildDigest');
+  const entry = publicLink(config.entry, 'Published game entry');
+  requireValue(entry.origin !== lobby.origin && entry.pathname === '/' + build.entry.split('/').map(encodeURIComponent).join('/') &&
+    !entry.search && !entry.hash, 'Published game entry differs from the current isolated entry');
+  const catalog = await (await get(new URL('catalog.json', lobby))).json();
+  const listing = Array.isArray(catalog?.games) && catalog.games.find((game) => game?.id === build.game);
+  requireValue(listing?.playable === true && listing.buildDigest === build.digest, 'Published catalogue must list the current playable buildDigest');
+  const play = {};
+  for (const locale of Object.keys(plan.copy)) {
+    const shipped = Array.isArray(config.locales) && shippedLocale({ locales: config.locales }, locale);
+    requireValue(shipped, `Published launcher does not offer ${locale}`);
+    const target = new URL(launcher);
+    target.searchParams.set('lang', shipped);
+    requireValue(!provided.has(locale) || provided.get(locale).href === target.href, `${locale} Play URL differs from the release launcher`);
+    const response = await get(target);
+    await response.body?.cancel();
+    requireValue(response.headers.get('content-type')?.startsWith('text/html'), `${locale} release launcher must serve HTML`);
+    play[locale] = target.href;
+  }
+  const response = await get(entry);
+  await response.body?.cancel();
+  requireValue(response.headers.get('content-type')?.startsWith('text/html'), 'Published game entry must serve HTML');
+  return { lobby: lobby.href, entry: entry.href, play };
+}
+
+async function composeStills(stills, stage, plan) {
   const captions = plan.shots[plan.cover.shot - 1].captions;
   const [fx, fy] = plan.cover.focus ?? [0.5, 0.5];
   for (const locale of Object.keys(plan.copy)) {
     for (const [index, shot] of plan.shots.entries()) {
-      const bytes = await readLocal(root, shot.files[locale]);
+      const bytes = stills.get(shot.files[locale]);
       const source = sharp(bytes);
       const { format, width, height, pages, orientation } = await source.metadata();
       requireValue(['png', 'jpeg', 'webp'].includes(format) && (pages ?? 1) === 1 && (orientation ?? 1) === 1,
@@ -214,7 +316,7 @@ async function ffmpegCapability(option) {
 }
 
 async function ffmpegCut(command, root, output, cuts, { width, height, bitrate, matte }) {
-  const inputs = cuts.flatMap(({ file, from, to }) => ['-ss', String(from), '-t', String(to - from), '-i', path.join(root, file)]);
+  const inputs = cuts.flatMap(({ url, from, to }) => ['-ss', String(from), '-t', String(to - from), '-i', path.join(root, url.slice(1))]);
   const filters = cuts.map((_, i) => `[${i}:v]setpts=PTS-STARTPTS,fps=${fps},scale=${width}:${height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=0x${matte.slice(1)},setsar=1,format=yuv420p[v${i}]`);
   const sequence = cuts.map((_, i) => `[v${i}]`).join('');
   await run(command, ['-hide_banner', '-v', 'error', '-nostdin', '-y', '-filter_complex_threads', '1', ...inputs,
@@ -404,17 +506,22 @@ async function encode({ editor, root, output, cuts, ffmpeg, settings, min, max, 
   throw new UsageError(`${path.basename(output)} could not fit its ${budget}-byte budget. Shorten the cut.`);
 }
 
-/** Build a self-contained local store kit from a capture plan. No game or hub files are modified. */
+/** Build a store kit, optionally bound to a public release of the supplied game. */
 export async function buildShowcase(planFile, opts = {}) {
   requireValue(typeof planFile === 'string' && typeof opts.out === 'string' && opts.out.length, 'Provide a capture plan and --out <new directory>');
   const root = await realpath(path.dirname(path.resolve(planFile)));
   const sourcePlan = JSON.parse(await readFile(planFile, 'utf8'));
-  let languages;
+  let languages, build, gameRoot;
   for (let candidate = opts.game ? await realpath(opts.game) : root; ; candidate = path.dirname(candidate)) {
     const manifest = await readLocal(candidate, 'ga.json').then(JSON.parse).catch((error) => {
       if (opts.game || error.code !== 'ENOENT') throw error;
     });
     if (manifest && (opts.game || manifest.id === sourcePlan.id)) {
+      if (opts.game) {
+        requireValue(manifest.id === sourcePlan.id, 'Showcase ID must match the game ID in ga.json');
+        gameRoot = candidate;
+        build = playableIdentity(candidate, manifest);
+      }
       const problems = declaredLocaleProblems(manifest.i18n);
       requireValue(!problems.length, problems[0]);
       languages = localeConfig(candidate, manifest);
@@ -422,7 +529,7 @@ export async function buildShowcase(planFile, opts = {}) {
     }
     if (opts.game || path.dirname(candidate) === candidate) break;
   }
-  const plan = validateShowcasePlan(sourcePlan, languages);
+  const plan = validateShowcasePlan(sourcePlan, languages, Boolean(build));
   const locales = Object.keys(plan.copy);
   const defaultLocale = locales.includes('en') ? 'en' : locales.find((locale) =>
     canonicalLocale(locale) === canonicalLocale(languages?.default)) ?? locales[0];
@@ -432,10 +539,19 @@ export async function buildShowcase(planFile, opts = {}) {
   requireValue(!existing, 'Showcase output already exists. Choose a new directory.');
 
   const sources = new Map(), recordings = new Map();
-  const trailerCuts = await resolveCuts(root, plan.trailer, recordings, sources);
-  const previewCuts = await resolveCuts(root, plan.preview, recordings, sources);
+  const trailerCuts = await resolveCuts(root, plan.trailer, recordings, sources, build, plan.videoLocale);
+  const previewCuts = await resolveCuts(root, plan.preview, recordings, sources, build, plan.videoLocale);
   // Resolve inputs before launching the browser or creating output.
-  const payloads = new Map(await Promise.all([...sources].map(async ([file, url]) => [url, await readLocal(root, file)])));
+  const payloads = new Map();
+  for (const [file, { url, fingerprints }] of sources) {
+    const bytes = await readLocal(root, file);
+    if (build) requireValue(fingerprints.size === 1 && fingerprints.has(sha256(bytes)), `${file} SHA-256 differs from the recording manifest`);
+    payloads.set(url, bytes);
+  }
+  if (build) await verifyCompanionAudio(root, recordings);
+  const stills = await readStills(root, plan, build, recordings);
+  const release = build ? await verifiedRelease(plan, build, opts.fetcher ?? fetch) : null;
+  if (release) for (const locale of locales) plan.copy[locale].play = release.play[locale];
   await mkdir(path.dirname(out), { recursive: true });
   const stage = await mkdtemp(path.join(path.dirname(out), '.ga-showcase-'));
   const hub = path.join(stage, 'hub', 'assets', plan.id);
@@ -444,17 +560,23 @@ export async function buildShowcase(planFile, opts = {}) {
   try {
     await mkdir(hub, { recursive: true });
     await mkdir(media);
-    const captions = await composeStills(root, stage, plan);
+    const captions = await composeStills(stills, stage, plan);
     const coverBytes = (await stat(path.join(hub, 'cover.webp'))).size;
     const ffmpeg = await ffmpegCapability(opts.ffmpeg);
     browser = opts.browser ?? await openBrowser();
     editor = await browserEditor(browser, payloads);
     const lengths = new Map();
-    for (const url of sources.values()) lengths.set(url, (await inspectVideo(editor.page, url)).duration);
+    for (const url of payloads.keys()) lengths.set(url, (await inspectVideo(editor.page, url)).duration);
     for (const cut of [...trailerCuts, ...previewCuts]) {
       requireValue(cut.to <= lengths.get(cut.url), `${cut.file} media ends before the ${cut.to}s cut`);
     }
-    const shared = { editor, root, ffmpeg, progress: opts.progress };
+    // FFmpeg and the browser consume the same bytes that passed the fingerprint check.
+    const inputs = path.join(stage, '.inputs');
+    if (ffmpeg) {
+      await mkdir(inputs);
+      for (const [url, bytes] of payloads) await writeFile(path.join(inputs, url.slice(1)), bytes);
+    }
+    const shared = { editor, root: inputs, ffmpeg, progress: opts.progress };
     const trailer = await encode({ ...shared, output: path.join(media, 'trailer.mp4'), cuts: trailerCuts,
       settings: { width: 1280, height: 720, bitrate: 3_200_000, matte: plan.palette.ink },
       min: 15, max: 30, budget: Infinity });
@@ -466,11 +588,16 @@ export async function buildShowcase(planFile, opts = {}) {
     for (const locale of locales) {
       await writeFile(path.join(stage, pageNames[locale]), storePage(plan, locale, captions[locale], trailer.duration, pageNames));
     }
-    const report = { id: plan.id, pages: pageNames,
+    const report = { id: plan.id, pages: pageNames, ...(release && { buildDigest: build.digest, release }),
       trailer: { file: 'media/trailer.mp4', locale: plan.videoLocale, ...trailer, cuts: plan.trailer },
       hub: { cover: `hub/assets/${plan.id}/cover.webp`, preview: `hub/assets/${plan.id}/preview.mp4`,
         coverBytes, totalBytes: coverBytes + preview.bytes, maxBytes: hubBudget, ...preview, cuts: plan.preview } };
+    if (ffmpeg) await rm(inputs, { recursive: true });
     await writeFile(path.join(stage, 'showcase.json'), JSON.stringify(report, null, 2) + '\n');
+    if (build) {
+      const current = await readLocal(gameRoot, 'ga.json').then(JSON.parse);
+      requireValue(playableIdentity(gameRoot, current).digest === build.digest, 'Playable build changed during showcase encoding');
+    }
     await rename(stage, out);
     return report;
   } finally {
@@ -491,6 +618,7 @@ export async function showcaseCommand(plan, values) {
   requireValue(!values.ffmpeg || !values['browser-only'], 'Choose --browser-only or --ffmpeg');
   const result = await buildShowcase(plan, { out: values.out, game: values.game,
     ffmpeg: values['browser-only'] ? false : values.ffmpeg, progress: (message) => console.error('[ga]', message) });
+  console.error('[ga]', values.game ? 'Play links point to the verified public launcher.' : 'Local showcase: Play links come from the plan and are for preview.');
   console.log(JSON.stringify(result, null, 2));
 }
 

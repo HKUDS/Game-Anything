@@ -1,30 +1,193 @@
 {
   "version": 1,
-  "sessionMinutes": 3,
+  "sessionMinutes": 18.5,
+  "structure": {
+    "id": "city-builder",
+    "version": 2,
+    "sha256": "81abda7af5237b64ef034942ce2df52b7f7c60510aa9bb9ddcaa8e30af04c2ba"
+  },
   "beats": [
     {
-      "id": "opening",
+      "id": "l01",
       "kind": "teach",
       "intendedDifficulty": 1,
-      "newConcepts": ["Get a shipment to new homes through the road you build."],
-      "rules": ["K2", "K3"],
-      "goal": "Connect the marked lot, zone homes and run deliveries."
+      "newConcepts": ["Connect one district and show different source coefficients for K1"],
+      "rules": ["K1"],
+      "goal": "Provide service without exceeding the first load limit",
+      "act": "act-1",
+      "plannedMinutes": 1.25,
+      "tension": 0.16,
+      "rest": { "active": false, "activity": null },
+      "progression": [
+        { "id": "K1", "stage": "meet" }
+      ],
+      "title": { "en": "Surface load", "zh-CN": "地表负荷" }
     },
     {
-      "id": "growth",
+      "id": "l02",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "newConcepts": ["Offer a store with a visible K2 capacity"],
+      "rules": ["K1", "K2"],
+      "goal": "Keep the connection open through the next burst",
+      "act": "act-1",
+      "plannedMinutes": 1.75,
+      "tension": 0.34,
+      "rest": { "active": false, "activity": null },
+      "progression": [
+        { "id": "K1", "stage": "practise" },
+        { "id": "K2", "stage": "meet" }
+      ],
+      "title": { "en": "Storage capacity", "zh-CN": "蓄存容量" }
+    },
+    {
+      "id": "l03",
       "kind": "practise",
       "intendedDifficulty": 1,
-      "newConcepts": ["Reserve a basin site to keep the low crossing open at peak rainfall."],
-      "rules": ["K1", "K2", "K3"],
-      "goal": "Add families and hold enough water to keep the depot's routes open."
+      "newConcepts": ["Give two directions different connectivity to the store for K3"],
+      "rules": ["K2", "K3"],
+      "goal": "Place the intervention on the effective upstream path",
+      "act": "act-1",
+      "plannedMinutes": 1.5,
+      "tension": 0.23,
+      "rest": { "active": true, "activity": "Preview routing and undo placement at no cost" },
+      "progression": [
+        { "id": "K2", "stage": "practise" },
+        { "id": "K3", "stage": "meet" }
+      ],
+      "title": { "en": "Upstream placement", "zh-CN": "上游位置" }
     },
     {
-      "id": "peak",
-      "kind": "climax",
+      "id": "l04",
+      "kind": "practise",
       "intendedDifficulty": 3,
-      "newConcepts": [],
-      "rules": ["K1", "K2", "K3"],
-      "goal": "Finish with enough supplied families and cash for upkeep."
+      "newConcepts": ["Introduce a short pulse with the same total demand under K4"],
+      "rules": ["K3", "K4"],
+      "goal": "Place storage on a second branch and protect the critical connection through the high-rate interval",
+      "act": "act-2",
+      "plannedMinutes": 1.75,
+      "tension": 0.47,
+      "rest": { "active": false, "activity": null },
+      "progression": [
+        { "id": "K3", "stage": "practise" },
+        { "id": "K4", "stage": "meet" }
+      ],
+      "title": { "en": "Equal load, shorter window", "zh-CN": "总量相同，时间更短" }
+    },
+    {
+      "id": "l05",
+      "kind": "twist",
+      "intendedDifficulty": 4,
+      "newConcepts": ["Require new construction that raises the K1 input against finite K2 capacity"],
+      "rules": ["K4", "K1", "K2"],
+      "goal": "Serve the added residents while a former connection closes",
+      "act": "act-2",
+      "plannedMinutes": 2.25,
+      "tension": 0.69,
+      "rest": { "active": false, "activity": null },
+      "progression": [
+        { "id": "K4", "stage": "practise" },
+        { "id": "K1", "stage": "combine" },
+        { "id": "K2", "stage": "combine" }
+      ],
+      "title": { "en": "Expansion and detour", "zh-CN": "扩建与改道" }
+    },
+    {
+      "id": "l06",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "newConcepts": ["Provide an overflow junction linking K3 and K4 choices"],
+      "rules": ["K3", "K4"],
+      "goal": "Route the excess while keeping the busiest connection open",
+      "act": "act-2",
+      "plannedMinutes": 1.5,
+      "tension": 0.36,
+      "rest": { "active": true, "activity": "Inspect the pulse replay and revise one plan without cost" },
+      "progression": [
+        { "id": "K3", "stage": "combine" },
+        { "id": "K4", "stage": "combine" }
+      ],
+      "title": { "en": "Overflow junction", "zh-CN": "溢流分岔" }
+    },
+    {
+      "id": "l07",
+      "kind": "practise",
+      "intendedDifficulty": 4,
+      "newConcepts": ["Offer a new mix of site coefficients for K1"],
+      "rules": ["K1"],
+      "goal": "Serve the new district with the smallest added peak input",
+      "act": "act-2",
+      "plannedMinutes": 2,
+      "tension": 0.77,
+      "rest": { "active": false, "activity": null },
+      "progression": [
+        { "id": "K1", "stage": "transfer" }
+      ],
+      "title": { "en": "New site survey", "zh-CN": "新地块勘测" }
+    },
+    {
+      "id": "l08",
+      "kind": "practise",
+      "intendedDifficulty": 3,
+      "newConcepts": ["Allow advance release from the K2 store before the window"],
+      "rules": ["K2"],
+      "goal": "Make enough room while retaining service",
+      "act": "act-3",
+      "plannedMinutes": 1.75,
+      "tension": 0.47,
+      "rest": { "active": true, "activity": "Run one reversible forecast of the release" },
+      "progression": [
+        { "id": "K2", "stage": "transfer" }
+      ],
+      "title": { "en": "Advance release", "zh-CN": "提前腾容" }
+    },
+    {
+      "id": "l09",
+      "kind": "practise",
+      "intendedDifficulty": 5,
+      "newConcepts": ["Change the direction of one branch under K3"],
+      "rules": ["K3"],
+      "goal": "Reposition the intervention to reach the newly connected area",
+      "act": "act-3",
+      "plannedMinutes": 2,
+      "tension": 0.83,
+      "rest": { "active": false, "activity": null },
+      "progression": [
+        { "id": "K3", "stage": "transfer" }
+      ],
+      "title": { "en": "Reversed branch", "zh-CN": "支路改向" }
+    },
+    {
+      "id": "l10",
+      "kind": "climax",
+      "intendedDifficulty": 5,
+      "newConcepts": ["Send two high-rate bursts within the service window under K4"],
+      "rules": ["K4"],
+      "goal": "Finish both releases on time while keeping both connections open",
+      "act": "act-3",
+      "plannedMinutes": 2.75,
+      "tension": 0.96,
+      "rest": { "active": false, "activity": null },
+      "progression": [
+        { "id": "K4", "stage": "transfer" }
+      ],
+      "title": { "en": "Two peak pulses", "zh-CN": "双次峰值" }
     }
-  ]
+  ],
+  "turnPressure": {
+    "turnPath": ["round"],
+    "pressurePath": ["campaignPressure"],
+    "checkpoints": [
+      { "turn": 0, "intendedDifficulty": 1 },
+      { "turn": 1, "intendedDifficulty": 2 },
+      { "turn": 2, "intendedDifficulty": 1 },
+      { "turn": 3, "intendedDifficulty": 3 },
+      { "turn": 4, "intendedDifficulty": 4 },
+      { "turn": 5, "intendedDifficulty": 2 },
+      { "turn": 6, "intendedDifficulty": 4 },
+      { "turn": 7, "intendedDifficulty": 3 },
+      { "turn": 8, "intendedDifficulty": 5 },
+      { "turn": 9, "intendedDifficulty": 5 }
+    ]
+  }
 }

@@ -1,15 +1,12 @@
 # Timing arcade art direction
 
-The instrument fills the playable scene. In the orchard, straps and brass hang in front of a terraced
-valley. The impulse travels through the stand to a row of lit lanterns that flicker at dusk while
-fireflies drift over the rows. The keeper beside the stand follows the swing, pushes, and cheers a
-lit lantern or drops his arms at a miss. In the photo studio, the
-swing becomes a silhouette against a pale backdrop. The dark housing carries ordered grain and the
-bottom filmstrip gains a sharp or missed frame. In the switching bay, thick ink outlines and halftone
-plates frame the waveform. A relay strike sends a visible pulse to the load bank.
+Center the acted-on instrument against a quiet station face. Keep the contact band under the
+pendulum or within the waveform and put the phase rail above the action buttons. A standing
+operator cues contact, success and failure. The receipt rail records each attempt and the result
+shows its position within the phase window.
 
-Preserve the same scan path in every profile. The moving subject and the marked contact zone sit
-above the action. The gauge repeats the same timing as a position and a readiness word. The display
-and reach geometry stay front-on at phone size. Save the largest value contrast for the moving subject
-and its window. Retain the contact pose and the earned indicator with reduced motion. The relay art
-uses its zero line as the horizon. The two pendulum treatments keep the full swing in view.
+Cozy Pixel uses stepped orchard terraces, a square flame and a sprite-built keeper. Ink and
+Paper uses etched contours, visible grain, a ribbed paper lantern and ink marks around contact.
+Bold Comic uses a halftone foreground, heavy offset outlines, faceted props and burst marks.
+Keep the instrument and actor visible at phone size and retain the outcome even with effects
+and sound off.

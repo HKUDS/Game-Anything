@@ -83,9 +83,9 @@
       "tutorial.replay": "Replay tips",
       "tutorial.faster": "Speed up to cross the sinking air.",
       "tutorial.fasterOk": "Target speed up. Watch for lift.",
-      "tutorial.steeper": "Circle when lift reaches +1.2 m/s.",
+      "tutorial.steeper": "Circle at +1.2 m/s or more.",
       "tutorial.steeperOk": "Bank set. Level out when the climb fades.",
-      "title": "Kilnwind Cup",
+      "title": "XXX",
       "groundNames": [
         "Furnace stack",
         "Drying shed",
@@ -96,7 +96,7 @@
       "finishRecorded": "The Bell Gantry recorded your crossing.",
       "goalShort": "Reach Bell Gantry before time runs out.",
       "cruise": "Hold your course",
-      "subtitle": "Catch a kiln plume and race to the Bell Gantry.",
+      "subtitle": "XXX",
       "lowClearance": "Low"
     },
     "zh-CN": {
@@ -169,7 +169,7 @@
       "tutorial.fasterOk": "目标速度已提高。留意升力。",
       "tutorial.steeper": "升力达到 +1.2 米/秒时盘旋。",
       "tutorial.steeperOk": "已进入转弯。升力减弱时改平。",
-      "title": "窑风杯",
+      "title": "XXX",
       "groundNames": [
         "窑炉烟囱",
         "晾坯棚",
@@ -180,7 +180,7 @@
       "finishRecorded": "铜铃门记录了你的冲线。",
       "goalShort": "在计时结束前飞过铜铃门。",
       "cruise": "保持航向",
-      "subtitle": "借窑炉热流爬升，抢先飞过铜铃门。",
+      "subtitle": "XXX",
       "lowClearance": "过低"
     }
   },

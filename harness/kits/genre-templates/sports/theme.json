@@ -7,16 +7,18 @@
   },
   "locales": {
     "zh-CN": {
-      "title": "末壶俱乐部",
-      "venue": "山街社区馆",
+      "title": "XXX",
+      "venue": "XXX",
       "teamYou": "我方",
-      "teamRival": "对手"
+      "teamRival": "对手",
+      "subtitle": "XXX"
     },
     "en": {
-      "title": "Last Rock Social",
-      "venue": "Hill Street Rec Hall",
+      "title": "XXX",
+      "venue": "XXX",
       "teamYou": "You",
-      "teamRival": "Rivals"
+      "teamRival": "Rival",
+      "subtitle": "XXX"
     }
   }
 }

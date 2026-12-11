@@ -1,12 +1,12 @@
 ---
 name: ga-localization
-description: Write native Simplified Chinese and English game copy, set tone and glossary, check real layouts and run an independent bilingual play review. Use when building a Game-Anything slice, revising game text or adding a locale. Not for translating project documentation.
+description: Write native game copy in the shipped languages, set tone and glossary, check real layouts and run an independent language review. Use when building a Game-Anything slice, revising game text or adding a locale. Not for translating project documentation.
 ---
 
 # Game localization
 
-At the style review, write the title, goal and first action in both
-languages. At greybox, play both openings through a result and retry. At the
+Use the locale and device promises declared in `ga.json`. Catalogue releases require `zh-CN` and `en`. At the style review, write the title, goal and first action in every shipped
+language. At greybox, play each opening through a result and retry. At the
 slice and after material copy changes, hand the current build to an independent
 reviewer using [Native-reader review](references/native-reader-review.md).
 
@@ -14,7 +14,7 @@ reviewer using [Native-reader review](references/native-reader-review.md).
 
 Give each line a stable key and a short note covering who says it, when it
 appears, what the player can see, what they need to do, and which variables it
-uses. Write each locale from that note. Check that both promise the same timing,
+uses. Write each locale from that note. Check that the versions promise the same timing,
 cost, choice and consequence. Put the prompt on the object or at the moment
 where it helps. Show the rest through the world and its reactions.
 
@@ -67,10 +67,14 @@ Assign one concept ID to each name or term that needs to stay consistent. Keep
 its meaning, context, approved forms, permitted variants and the keys where it
 must appear in the game glossary. When a name is inserted with a variable,
 check the name's own table key and read the assembled line in play.
+Register the words a player must understand to decide. Bind each deciding
+concept to its dictionary key and the first affected object. Keep the full
+accessible name when a later label uses a short form, and show the localized
+unit beside each deciding quantity.
 See [Glossary, pseudo-locale and extra locales](references/toolkit.md) for a
 working example, exact command and integration steps.
 
-Run `npx ga verify <dir> --only i18n --json` for table coverage and
+Run `npx --no-install ga verify <dir> --only i18n --json` for table coverage and
 matched browser replays. Use `--only copy` for the plain-language opening and
 live term introductions. Follow candidate findings into the scene and decide
 which need a copy, layout or rendering fix.

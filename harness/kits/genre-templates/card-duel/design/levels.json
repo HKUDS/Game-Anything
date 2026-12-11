@@ -1,63 +1,199 @@
 {
   "version": 1,
+  "structure": {"id":"card-duel","version":2,"sha256":"aee44746a2a1df49f56d617cb574038d1a1ab9bb368e979886c9de07998455a0"},
+  "sessionMinutes": 17.5,
+  "acts": [
+    {"id":"act-1","focus":"Build a reliable first hand"},
+    {"id":"act-2","focus":"Change targets after the first heats"},
+    {"id":"act-3","focus":"Win a final on unfamiliar inputs"}
+  ],
   "beats": [
     {
-      "id": "opening",
+      "id": "l01",
+      "act": "act-1",
       "kind": "teach",
       "intendedDifficulty": 1,
-      "newConcepts": [
-        "Series raises the reading. Parallel lowers it. The order determines the final reading."
-      ],
-      "rules": [
-        "K1",
-        "K2"
-      ],
-      "goal": "Bring the overshoot back to the target."
+      "tension": 0.12,
+      "minutes": 1.25,
+      "pressure": 0.05,
+      "firstHeat": 0,
+      "heats": ["add","add","add","add"],
+      "rest": {"active":false,"activity":null},
+      "newElement": {"kind":"knowledge-rule","id":"K1","slots":["K1"],"description":"Add one selectable contribution to a known reading for K1"},
+      "newConcepts": ["Add one selectable contribution to a known reading for K1"],
+      "rules": ["K1"],
+      "ruleStages": [{"id":"K1","stage":"meet"}],
+      "goal": "Play the contribution that closes the gap to the target",
+      "required": 0
     },
     {
-      "id": "heats",
-      "kind": "practise",
+      "id": "l02",
+      "act": "act-1",
+      "kind": "teach",
       "intendedDifficulty": 2,
-      "newConcepts": [],
-      "rules": [
-        "K1",
-        "K2"
-      ],
-      "goal": "Carry spare parts into tighter heats."
+      "tension": 0.29,
+      "minutes": 1.5,
+      "pressure": 0.15,
+      "firstHeat": 4,
+      "heats": ["lower","upper","lower","upper"],
+      "rest": {"active":false,"activity":null},
+      "newElement": {"kind":"knowledge-rule","id":"K2","slots":["K2"],"description":"Open a second combination socket that uses K2"},
+      "newConcepts": ["Open a second combination socket that uses K2"],
+      "rules": ["K1","K2"],
+      "ruleStages": [{"id":"K1","stage":"practise"},{"id":"K2","stage":"meet"}],
+      "goal": "Choose the operation that reaches the lower target",
+      "required": 2
     },
     {
-      "id": "final",
-      "kind": "climax",
+      "id": "l03",
+      "act": "act-1",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "tension": 0.2,
+      "minutes": 1.25,
+      "pressure": 0.1,
+      "firstHeat": 8,
+      "heats": ["sample","repeat","lower"],
+      "rest": {"active":true,"activity":"Test both legal placements with instant undo"},
+      "newElement": {"kind":"knowledge-rule","id":"K3","slots":["K3"],"description":"Offer one card with several equal inputs for the first K3 choice"},
+      "newConcepts": ["Offer one card with several equal inputs for the first K3 choice"],
+      "rules": ["K2","K3"],
+      "ruleStages": [{"id":"K2","stage":"practise"},{"id":"K3","stage":"meet"}],
+      "goal": "Use the matching group to approach the target",
+      "required": 0
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "tension": 0.4,
+      "minutes": 2,
+      "pressure": 0.25,
+      "firstHeat": 11,
+      "heats": ["repeat","scope","scope","scope","scope"],
+      "rest": {"active":false,"activity":null},
+      "newElement": {"kind":"knowledge-rule","id":"K4","slots":["K4"],"description":"Give one card a scoped override under K4"},
+      "newConcepts": ["Give one card a scoped override under K4"],
+      "rules": ["K3","K4"],
+      "ruleStages": [{"id":"K3","stage":"practise"},{"id":"K4","stage":"meet"}],
+      "goal": "Apply it to just one group while preserving the other reading",
+      "required": 0
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "kind": "twist",
       "intendedDifficulty": 3,
-      "newConcepts": [],
-      "rules": [
-        "K1",
-        "K2"
-      ],
-      "goal": "Qualify and finish ahead with the tightest tolerance."
+      "tension": 0.64,
+      "minutes": 2,
+      "pressure": 0.4,
+      "firstHeat": 16,
+      "heats": ["scope","up-down","down-up","up-down"],
+      "rest": {"active":false,"activity":null},
+      "newElement": {"kind":"combination","id":"n05","slots":["K1","K2"],"description":"Change the target for K1 and K2 between heats and show it before the next commitment"},
+      "newConcepts": ["Change the target for K1 and K2 between heats and show it before the next commitment"],
+      "rules": ["K4","K1","K2"],
+      "ruleStages": [{"id":"K4","stage":"practise"},{"id":"K1","stage":"combine"},{"id":"K2","stage":"combine"}],
+      "goal": "Win the hand by selecting a different operation within the work limit",
+      "required": 0
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "kind": "rest",
+      "intendedDifficulty": 2,
+      "tension": 0.31,
+      "minutes": 1.25,
+      "pressure": 0.16,
+      "firstHeat": 20,
+      "heats": ["groups","groups","groups"],
+      "rest": {"active":true,"activity":"Review each group's contribution in an unscored hand"},
+      "newElement": {"kind":"combination","id":"n06","slots":["K3","K4"],"description":"Show grouped cards that allow K3 and K4 in either order"},
+      "newConcepts": ["Show grouped cards that allow K3 and K4 in either order"],
+      "rules": ["K3","K4"],
+      "ruleStages": [{"id":"K3","stage":"combine"},{"id":"K4","stage":"combine"}],
+      "goal": "Build the readout for the newly presented target",
+      "required": 0
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "tension": 0.73,
+      "minutes": 2,
+      "pressure": 0.57,
+      "firstHeat": 23,
+      "heats": ["hand","hand","hand","hand","hand"],
+      "rest": {"active":false,"activity":null},
+      "newElement": {"kind":"pressure","id":"n07","slots":["K1"],"description":"Change the opening readouts and hand sizes for K1"},
+      "newConcepts": ["Change the opening readouts and hand sizes for K1"],
+      "rules": ["K1"],
+      "ruleStages": [{"id":"K1","stage":"transfer"}],
+      "goal": "Reach the high target without the original opening card",
+      "required": 2
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "kind": "rest",
+      "intendedDifficulty": 3,
+      "tension": 0.43,
+      "minutes": 1.5,
+      "pressure": 0.33,
+      "firstHeat": 28,
+      "heats": ["pair","pair","pair","pair"],
+      "rest": {"active":true,"activity":"Rearrange groups and preview the reading without locking"},
+      "newElement": {"kind":"mechanic","id":"n08","slots":["K2"],"description":"Allow full groups to become inputs to K2"},
+      "newConcepts": ["Allow full groups to become inputs to K2"],
+      "rules": ["K2"],
+      "ruleStages": [{"id":"K2","stage":"transfer"}],
+      "goal": "Pair two already built groups rather than single cards",
+      "required": 0
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "kind": "test",
+      "intendedDifficulty": 5,
+      "tension": 0.82,
+      "minutes": 2.5,
+      "pressure": 0.72,
+      "firstHeat": 32,
+      "heats": ["mixed","mixed","mixed","mixed","mixed"],
+      "rest": {"active":false,"activity":null},
+      "newElement": {"kind":"mechanic","id":"n09","slots":["K3"],"description":"Offer a mixed hand with one valid repeated group for K3"},
+      "newConcepts": ["Offer a mixed hand with one valid repeated group for K3"],
+      "rules": ["K3"],
+      "ruleStages": [{"id":"K3","stage":"transfer"}],
+      "goal": "Find the useful group and meet the work limit",
+      "required": 2
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "kind": "climax",
+      "intendedDifficulty": 5,
+      "tension": 0.93,
+      "minutes": 2.25,
+      "pressure": 0.86,
+      "firstHeat": 37,
+      "heats": ["final","final","final","final","final"],
+      "rest": {"active":false,"activity":null},
+      "newElement": {"kind":"pressure","id":"n10","slots":["K4"],"description":"Make two override placements legal but only one competitive under K4"},
+      "newConcepts": ["Make two override placements legal but only one competitive under K4"],
+      "rules": ["K4"],
+      "ruleStages": [{"id":"K4","stage":"transfer"}],
+      "goal": "Lock the placement with the smaller target error than the rival",
+      "required": 2
     }
   ],
-  "sessionMinutes": 3,
-  "turnPressure": {
-    "turnPath": [
-      "round"
-    ],
-    "pressurePath": [
-      "pressure"
-    ],
-    "checkpoints": [
-      {
-        "turn": 0,
-        "intendedDifficulty": 1
-      },
-      {
-        "turn": 1,
-        "intendedDifficulty": 2
-      },
-      {
-        "turn": 7,
-        "intendedDifficulty": 3
-      }
-    ]
-  }
+  "midgameTurn": {"level":"l05","description":"Change the target for K1 and K2 between heats and show it before the next commitment"},
+  "climax": "l10",
+  "ceremonies": [
+    {"level":"l05","description":"Show the value after the rival target changes and both hands are committed"},
+    {"level":"l10","description":"Reveal the final choices together and settle score and margin"}
+  ],
+  "turnPressure": {"turnPath":["round"],"pressurePath":["pressure"],"checkpoints":[{"turn":0,"intendedDifficulty":1},{"turn":4,"intendedDifficulty":2},{"turn":8,"intendedDifficulty":1},{"turn":11,"intendedDifficulty":2},{"turn":16,"intendedDifficulty":3},{"turn":20,"intendedDifficulty":2},{"turn":23,"intendedDifficulty":4},{"turn":28,"intendedDifficulty":3},{"turn":32,"intendedDifficulty":5},{"turn":37,"intendedDifficulty":5}]}
 }

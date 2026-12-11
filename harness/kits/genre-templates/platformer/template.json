@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Glasshouse Relay",
-        "zh-CN": "温室接力"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "printworks",
       "title": {
-        "en": "Pressroom Courier",
-        "zh-CN": "印房飞递"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     },
     {
       "id": "quarry",
       "title": {
-        "en": "Chalkline Run",
-        "zh-CN": "石场越线"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     }
   ],
   "readme": [
     "2D platformer (`platformer`)",
-    "**Glasshouse Relay**, Flat Vector. Build takeoff speed and carry seed capsules across five catwalk rooms.",
-    "**Chalkline Run**, Cozy Pixel. **Pressroom Courier**, Bold Comic."
+    "Build takeoff speed and cross five platform rooms.",
+    "Greenhouse, quarry and printworks content examples."
   ],
   "perf": {
     "laptop": [
@@ -62,5 +62,10 @@
       "options",
       "repo"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

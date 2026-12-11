@@ -1,13 +1,13 @@
 name: Templates
 
-# Every genre template, created untouched with `ga init`, must pass `ga verify`.
+# Report a full verify of each default composition (advisory) and gate the looks that templates declare.
 on:
   push:
     branches: [main]
-    paths: ['harness/**', 'scripts/check-template-verify.mjs', '.github/workflows/templates.yml']
+    paths: ['harness/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
   pull_request:
     branches: [main]
-    paths: ['harness/**', 'scripts/check-template-verify.mjs', '.github/workflows/templates.yml']
+    paths: ['harness/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
 
 permissions:
   contents: read
@@ -16,14 +16,16 @@ jobs:
   list:
     runs-on: ubuntu-24.04
     outputs:
-      templates: ${{ steps.list.outputs.templates }}
+      checks: ${{ steps.list.outputs.checks }}
+      packs: ${{ steps.list.outputs.packs }}
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - id: list
         run: |
-          printf 'templates=%s\n' "$(ls harness/kits/genre-templates | grep -v -E '^_|\.mjs$|README' | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          matrix="$(node scripts/check-pack-materials.mjs --matrix)"
+          jq -r '"checks=\(.checks | tojson)", "packs=\(.packs | tojson)"' <<< "$matrix" >> "$GITHUB_OUTPUT"
   verify:
     needs: list
     runs-on: ubuntu-24.04
@@ -31,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: ${{ fromJSON(needs.list.outputs.templates) }}
+        include: ${{ fromJSON(needs.list.outputs.checks) }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -42,5 +44,63 @@ jobs:
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
       - run: npm ci
-      - run: npx --no-install playwright install --with-deps chromium
-      - run: node scripts/check-template-verify.mjs "${{ matrix.template }}" --all-themes
+      # The runner's apt mirror fails now and then; try the browser install three times.
+      - run: for try in 1 2 3; do npx --no-install playwright install --with-deps chromium && exit 0; sleep 20; done; exit 1
+      # Templates are starting materials: a full verify here is a report, not a gate.
+      # The finished game a user makes still has to pass ga verify in its own flow.
+      - continue-on-error: true
+        timeout-minutes: 40
+        env:
+          TEMPLATE: ${{ matrix.template }}
+          PACK: ${{ matrix.pack }}
+        run: |
+          args=("$TEMPLATE")
+          if [[ -n "$PACK" ]]; then args+=(--pack "$PACK"); fi
+          set -o pipefail
+          node scripts/check-template-verify.mjs "${args[@]}" 2>&1 | tee verify-report.txt
+      - if: always()
+        run: |
+          { echo '### Full verify report (advisory)'; echo '```'; cat verify-report.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+  pack-smoke:
+    needs: list
+    if: needs.list.outputs.packs != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: ${{ fromJSON(needs.list.outputs.packs) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: npm-shrinkwrap.json
+      - run: npm ci
+      # The runner's apt mirror fails now and then; try the browser install three times.
+      - run: for try in 1 2 3; do npx --no-install playwright install --with-deps chromium && exit 0; sleep 20; done; exit 1
+      - env:
+          PACK: ${{ matrix.pack }}
+        run: node scripts/check-pack-materials.mjs --pack "$PACK" --smoke
+  pack-composition:
+    needs: list
+    if: needs.list.outputs.packs != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: npm-shrinkwrap.json
+      - run: npm ci
+      # The runner's apt mirror fails now and then; try the browser install three times.
+      - run: for try in 1 2 3; do npx --no-install playwright install --with-deps chromium && exit 0; sleep 20; done; exit 1
+      - run: node --test harness/cli/test/pack-materials.test.mjs scripts/check-template-verify.test.mjs
+      - run: node scripts/check-pack-materials.mjs

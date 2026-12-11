@@ -45,18 +45,22 @@ test('The verification browser → Node traces match every hash on starter and m
     await t.test(path.basename(dir), async (inner) => {
       const page = await inBrowser(inner, dir);
       const env = await loadEnv(dir);
-      const trace = await page.evaluate(() => {
+      const trace = await page.evaluate((farmCampaign) => {
         const api = window.__GA__, hash = window.__GA_AGENTS__.hash;
         api.reset(17);
         const initial = hash(api.state()), frames = [];
         for (let i = 0; i < 60 && api.status() === 'playing'; i++) {
           const actions = api.legalActions();
-          const action = actions[i % 3 === 2 ? actions.length - 1 : i % actions.length];
+          const plots = farmCampaign && api.state().plots;
+          const ripe = plots && [...plots].sort((a, b) => b.growth - a.growth)[0];
+          const action = farmCampaign
+            ? actions.find(({ at }) => at === ripe.id) ?? actions.find(({ idle }) => idle)
+            : actions[i % 3 === 2 ? actions.length - 1 : i % actions.length];
           api.step(action.id);
           frames.push({ id: action.id, hash: hash(api.state()) });
         }
         return { initial, frames, status: api.status() };
-      });
+      }, dir === STARTER);
       env.reset(17);
       assert.equal(env.hash(), trace.initial);
       assert.ok(trace.frames.length >= 14);

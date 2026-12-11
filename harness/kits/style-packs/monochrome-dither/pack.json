@@ -10,8 +10,8 @@
     "zh-CN": "硬边剪影与规则抖动。"
   },
   "sampleTitle": {
-    "en": "Mirror Array",
-    "zh-CN": "镜面阵列"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2d",
   "style": "1-bit-dither",
@@ -23,7 +23,6 @@
   "references": [
     {
       "title": "Two-tone silhouettes and dither",
-      "page": "https://store.steampowered.com/app/916730/Gato_Roboto/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/916730/ss_1cb897609ae5e00229c40ba8aeadbe62ed5ac400.1920x1080.jpg",
       "observation": "Uses only two values while negative space protects the actor and hazards."
     }
@@ -85,7 +84,23 @@
     "alternateMoodIds": [
       "tense",
       "retro-arcade"
-    ]
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

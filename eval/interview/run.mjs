@@ -13,8 +13,8 @@ const writeJson = (file, value) => writeFileSync(file, `${JSON.stringify(value, 
 
 function promptFor(testCase) {
   const skill = readRepo('harness/skills/game-anything/SKILL.md')
-    .split(/^## /m).find((section) => /^Clarify\r?\n/.test(section));
-  if (!skill) throw new Error('Cannot find the Clarify section of the game-anything skill');
+    .split(/^## /m).find((section) => /^Ask once, at the start\r?\n/.test(section));
+  if (!skill) throw new Error('Cannot find the "Ask once, at the start" section of the game-anything skill');
   const interview = readRepo('harness/skills/game-anything/references/interview.md');
   const activity = readRepo('harness/skills/ga-game-design/references/activity-first.md');
   return `Run only Game-Anything's kickoff Clarify step using the provided instructions. Use the owner's language. This is a text-only turn. Do not call tools, read files, implement anything, or send progress updates. Stop at the single user-facing message and wait for the owner's answers. Put each question on a numbered Markdown line ending in one question mark, followed by its choices on bullet lines or after the question mark. Prefix a separate assumption with "Default:" or "默认：". Existing prompt facts can be acknowledged in plain prose.\n\n## ${skill}\n${interview}\n${activity}\n\n## Owner's request\n${testCase.prompt}`;

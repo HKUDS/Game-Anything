@@ -1,0 +1,9 @@
+:root {
+  --look-display-shadow: 0 3px var(--ga-night), 0 0 16px var(--ga-night);
+  --look-lift: 3px 3px 0 var(--ga-night);
+  --look-inset: inset 0 2px #fff3cc, inset 0 -2px #bd775e;
+}
+#mast h1[data-look-role="mast"] { letter-spacing: -.055em; }
+[data-look-role="panel"], [data-look-role="plate"], [data-look-role="label"], [data-look-role="control"] { border-radius: 0; }
+[data-look-role="label"] { box-shadow: var(--look-inset); }
+.annotation[data-look-state="warning"], .annotation[data-look-variant="beat-cost"] { box-shadow: none; }

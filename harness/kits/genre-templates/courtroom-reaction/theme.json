@@ -1,7 +1,7 @@
 {
   "id": "hold-the-run",
   "pack": "ink-and-paper",
-  "world": "Alder Street Press",
+  "world": "XXX",
   "domain": "Dispatch checks for a fictional letterpress shop",
   "art": {
     "machine": "press",
@@ -17,8 +17,8 @@
   },
   "locales": {
     "en": {
-      "title": "Hold the Run",
-      "room": "Alder Street Press",
+      "title": "XXX",
+      "room": "XXX",
       "speaker": "Dispatch runner",
       "sheet": "Signed job ticket",
       "wire": "Press intercom",
@@ -65,15 +65,15 @@
         "East": "East",
         "Clear": "Clear",
         "Hold": "Hold",
-        "Liu": "Liu",
-        "Ren": "Ren",
-        "Qiao": "Qiao"
+        "Liu": "Operator",
+        "Ren": "Supervisor",
+        "Qiao": "Inspector"
       },
-      "subtitle": "The night dispatch desk at Alder Street Press."
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "暂停出印",
-      "room": "赤杨街印坊",
+      "title": "XXX",
+      "room": "XXX",
       "speaker": "交接员",
       "sheet": "签字工单",
       "wire": "印坊对讲机",
@@ -120,11 +120,11 @@
         "East": "东门",
         "Clear": "放行",
         "Hold": "扣留",
-        "Liu": "刘",
-        "Ren": "任",
-        "Qiao": "乔"
+        "Liu": "操作员",
+        "Ren": "主管",
+        "Qiao": "质检员"
       },
-      "subtitle": "赤杨街印坊的夜班调度台。"
+      "subtitle": "XXX"
     }
   },
   "firstlook": {

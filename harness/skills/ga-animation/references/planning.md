@@ -6,6 +6,43 @@ made the result happen. Name the relevant visual constraint from `design/art.md`
 game event. Specify the event, the actor, the prop, the visual/material treatment and the
 contact sound in one row.
 
+## Feedback for the first playable
+
+Put these three rows in `design/animation.md`. Keep the row IDs and use the project's language
+for the scenes. Start with the target in view, show the state change there, and leave the outcome
+readable in reduced motion. Describe both branches in the ending row.
+
+| Scene | Target | Visible before | Visible after | Reduced equivalent |
+| --- | --- | --- | --- | --- |
+| decision | Sluice latch | Latch raised, water held | Latch seats and water crosses the threshold | Seated latch with a continuous waterline |
+| mistake | Same latch and its obstruction | Latch raised, debris in the track | Latch stops against the debris and water stays above the sill | Braced latch with a fixed obstruction mark |
+| ending | Channel and stop gate | Water one step from the marked line, exit closed | Water at the line opens the exit on a win. Overflow jams it on a loss | Hold the resulting gate and water positions through the result |
+
+In `design/art-play.json`, keep the seed, first moves and both ending routes from the same
+starting state. Use `outcomes.platform` and `outcomes.locale` for the representative
+preview. Add `motion.reject` as a live-input witness with an explicit `expect.equals` state,
+such as the rejection reason or a value that stays unchanged when a placement is blocked.
+The accepted route uses `firstMove[platform]` by default. Set `motion.accept` in the same
+format if the representative decision needs different input. For example:
+
+```json
+{
+  "motion": {
+    "reject": {
+      "id": "blocked-latch",
+      "events": [{ "kind": "click", "target": "[data-ga-action='close']" }],
+      "expect": { "source": "state", "path": ["notice"], "equals": "blocked" }
+    }
+  }
+}
+```
+
+`ga checkpoint <dir> greybox` prints the motion evidence index after replaying the actual
+inputs on the frozen play URL. Check the no-input view against the accepted and rejected
+frames, then compare acceptance at the same target with reduced motion enabled. The two
+sampled ending clips start just before the deciding input and hold the result. Keep the
+existing independent art review in `design/slice-scores.json` and use the same owner verdict.
+
 ## State and transition chart
 
 This lockkeeper example uses the H2 state names. Elsewhere, name states for the local craft.

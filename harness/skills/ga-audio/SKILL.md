@@ -5,9 +5,9 @@ description: Choose audio with the style pack, then design interaction sounds, c
 
 # Audio direction
 
-Read the chosen style pack, the action list and pacing, and the scene’s voice needs. Deliver
-`design/audio.md`, audio wired to the game’s real input and result frames, and provenance in
-`game/assets/manifest.json`.
+Read the chosen style pack, the action list and pacing, and the scene’s voice needs. Keep the
+audio brief in local evidence and wire shipped audio to the game’s real input and result
+frames. Record provenance in `game/assets/manifest.json`.
 
 Sound lets the player feel the action and read its consequence while looking at the world.
 A reel clutch giving under load and a fish breaking the surface should sound as different
@@ -18,8 +18,10 @@ agent play, and audio neither advances the simulation RNG nor leaks hidden infor
 
 ## 0. Choose the mood with the style pack
 
-Start with [the audio packs](packs/README.md). Audition the style’s recommended
-`audio.moodId` and record the auditioned choice in the audio brief before the slice.
+At concept choice, write down the hook's signature sound event, the main physical action,
+the visible pressure signal, the payoff and what the player sees with sound off.
+At style, start with [the audio packs](packs/README.md). Audition the style’s recommended
+`audio.moodId` against that event and record the chosen palette in the local brief.
 Use the pack's music and single licensed effects family. Give the main physical
 action a distinctly audible contact that fits the scene. The game director can choose
 another pack where pace or the owner’s taste calls for it.
@@ -27,7 +29,7 @@ another pack where pace or the owner’s taste calls for it.
 The sound designer maps cues and speech to impact frames, owns the bus and volume
 logic, and checks every important cue against its on-screen equivalent. The composer
 owns the motif, pressure layers, intro, loop, outro and stingers. One builder can do both
-with the staged pack. Hand the gameplay programmer event names, a public pressure input,
+with the staged pack. Once the first playable has rule changes and motion, record their public action events in `design/audio-events.json`. Hand the gameplay programmer event names, a public pressure input,
 caption keys and how the episode resets. Hand QA a representative route and the settings
 states to exercise.
 
@@ -35,7 +37,7 @@ states to exercise.
 | --- | --- | --- |
 | `pack-audio` | Checked-in files or pinned assets with verified licence and checksum | `web-audio` effects when fetch or decode fails |
 | `web-audio` | Browser Web Audio and local `Tone.js` 15.1.22 | Existing Web Audio recipes for short cues and adaptive music if `Tone.js` is unavailable |
-| `ffmpeg-audio` | `npx ga doctor` detects `ffmpeg` on this host | Browser offline render and the JS BS.1770 meter |
+| `ffmpeg-audio` | `npx --no-install ga doctor` detects `ffmpeg` on this host | Browser offline render and the JS BS.1770 meter |
 | Generated or recorded material | An available, verified tool and approved rights and budget | The staged set and original score |
 | Review | Fresh reviewer with an audible recording or playable build | Spectrogram and descriptions for structural review, owner listening for hearing-dependent judgments |
 
@@ -73,12 +75,21 @@ breaks determinism.
 
 ## 3. Music direction and ambience
 
-Write the [music brief and cue sheet](references/music-direction.md) in stage 6, before
+Write the [music brief and cue sheet](references/music-direction.md) for the style review, before
 choosing tracks or composing. Audition real reference tracks and name the specific pacing,
 timbre or orchestration to learn from each. Pick one score family, write an original motif
 and plan how it changes from exploration through crisis and resolution. Give title, menu,
 explore, tension, crisis, win, loss, every public phase and each staged ceremony a cue.
 Keep the score below the sound of the player's actions and the world answering them.
+
+Read the chosen [campaign structure](../ga-game-design/structures/README.md) and make a
+row per played level ID. Use `tension` as that beat's starting intensity and
+`rest.active` and `rest.activity` to decide when to thin the bed and how long to leave
+space for the recovery action. Trigger escalation from visible pressure, such as a
+worsening gauge. Return to the sparse arrangement on the actual recovery or rest phase.
+Give the opening one recognizable phrase and write distinct win and loss treatments.
+Estimate dwell from the structure's `minutes`, then check the arrangement against
+the player's actual pace and repeat actions in the slice.
 
 Use a verified open score family, compose with the bundled synthesis kit, or generate
 variations of one approved motif with a host audio tool. For distinct cues, crossfade on
@@ -139,11 +150,21 @@ device behaviour, formats, decoding and provenance.
 equivalents, separate volume sliders, a mute that silences completely (web accessibility criterion 1.4.2 needs a
 pause/stop or an independent volume for audio that plays more than 3 s), a mono option for
 panned cues, no loud surprise sounds, and settings available before the first sound.
+Show subtitles by default when there is dialogue. Offer voice as an opt-in using approved
+files for each voiced locale. On retry, locale change or skip, cancel pending lines and
+clear their captions. Keep important cues readable with voice off.
 
 ## 8. Diagnose audio on the playable build
 
-`ga_harness.audio.audio_check` runs internal audio diagnostics in a headless browser. Use measurements relevant to
-the change, then play the scene and listen. A8 uses a seeded action route and observes the kit’s actual cue signal.
+Before the playable checkpoint, run `ga verify <dir> --only audio` with the [live audio route](references/live-route.md).
+Walk from Start and sound enable through a successful action, a costly move, both endings and Retry. Use the
+same seeded actions with mute on and read the outcomes from the scene. Ask the owner to hear the signature cue
+and the win and loss treatments in the existing playable checkpoint. Check repeated actions and loop joins on
+the declared target devices.
+
+`ga_harness.audio.audio_check` also runs the standalone diagnostics below in a headless
+browser. Use its score sheet and A8/A9 routes for scored builds. Run the live route with a
+representative 60 s mix across pressure and recovery for A7.
 
 | Check | Passes when |
 |---|---|
@@ -161,16 +182,26 @@ Run from the repo root after installing the [Python tools](../../py/README.md#se
 
 ```sh
 python -m ga_harness.audio.audio_check games/<id> --steps 30 --loudness 60 \
-  --ceremonies games/<id>/qa/audio-ceremonies.json \
-  --music games/<id>/design/music-cues.json --json games/<id>/qa/audio.json
+  --ceremonies games/<id>/qa/audio/ceremonies.json \
+  --music games/<id>/qa/audio/music-cues.json --json games/<id>/qa/audio/probe.json
 ```
 
 Use the [probe route format and fixture instructions](references/automated-checks.md).
 
+## 9. Package the playable audio
+
+Keep executable mixer code, cue maps, score data and decoded inputs the page actually
+loads under `game/`. Keep the brief, rehearsal recordings, authored verification routes,
+and probe reports under local `qa/` or the supplied `--evidence-dir`. If the production
+workflow asks for `design/audio.md`, keep that deliverable in the making workspace.
+For a standalone release, supply the finished playable package and a separate evidence
+directory. The [audio sources and packaging guide](references/audio-lines.md#package-the-audio)
+describes the ledger, decode and loop checks.
+
 ## Review checklist
 
 `references/checklist.md` has the full list. Use these questions during the audio review.
-1. `design/audio.md` has a row for every action kind and every consequence event.
+1. The local audio brief has a row for every action kind and every consequence event.
 2. A player with eyes closed can tell a good outcome from a costly outcome.
 3. Every informative sound has a caption or visual equivalent; the game is playable muted.
 4. No sound before the first gesture; mute is one click and silences completely; volume persists.

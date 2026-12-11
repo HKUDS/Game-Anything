@@ -99,9 +99,10 @@ test('a missing explicit registry root fails and an empty workspace reports zero
 test('live preflight names an absent frame policy on the isolated game response', async () => {
   const lobby = 'https://lobby.example.org/hub/';
   const game = 'https://pond.games.example.net/game/index.html';
+  const buildDigest = 'sha256:' + '1'.repeat(64);
   const fetcher = (valid) => (url) => {
-    if (url.pathname.endsWith('catalog.json')) return Response.json({ games: [{ id: 'pond', playable: true }] });
-    if (url.pathname.endsWith('launch.json')) return Response.json({ id: 'pond', entry: game });
+    if (url.pathname.endsWith('catalog.json')) return Response.json({ games: [{ id: 'pond', playable: true, buildDigest }] });
+    if (url.pathname.endsWith('launch.json')) return Response.json({ id: 'pond', entry: game, buildDigest });
     const headers = { 'content-type': 'text/html', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
     if (url.href === game) {
       if (valid) headers['content-security-policy'] = 'frame-ancestors https://lobby.example.org';
@@ -110,7 +111,8 @@ test('live preflight names an absent frame policy on the isolated game response'
     }
     return new Response('<!doctype html>', { headers });
   };
-  assert.deepEqual(await checkLiveHub(lobby, { fetcher: fetcher(true), gameId: 'pond' }), ['pond']);
+  const browserCheck = async (launches) => assert.deepEqual(launches.map(({ entry }) => entry.href), [game]);
+  assert.deepEqual(await checkLiveHub(lobby, { fetcher: fetcher(true), gameId: 'pond', browserCheck }), ['pond']);
   await assert.rejects(checkLiveHub(lobby, { fetcher: fetcher(false) }), /pond.*frame-ancestors/);
 });
 
@@ -231,7 +233,7 @@ finally:
   // The scratch greybox has no independent review. It remains valid as a local preview.
   assert.equal(verify.status, 1, verify.stdout + verify.stderr);
   assert.match(verify.stderr, /Report: .*verification.json/);
-  assert.match(verify.stderr, /Verification command: npx ga verify/);
+  assert.match(verify.stderr, /Verification command: npx --no-install ga verify/);
   const report = json(path.join(dir, 'qa/verification.json'));
   assert.equal(report.scope, 'full');
   assert.equal(report.checks.length, 6);
@@ -270,10 +272,22 @@ finally:
         if (evidence) await page.screenshot({ path: path.join(evidence, `opening-${width}x${height}-${locale}.png`) });
         if (width === 1280 && locale === 'en') {
           await frame.locator('[data-ga-ui="start"]').click();
+          const readPlay = () => frame.locator('html').evaluate(() => ({
+            status: window.__GA__.status(), turn: window.__GA__.state().turn,
+          }));
+          const opening = await readPlay();
           await firstAction.click();
+          const firstMove = await readPlay();
+          assert.equal(firstMove.turn, opening.turn + 1);
           if (evidence) await page.screenshot({ path: path.join(evidence, 'mid-play.png') });
-          for (let i = 0; i < 10; i++) await frame.locator('[data-ga-action="wait"]').click();
-          assert.equal(await frame.locator('html').evaluate(() => window.__GA__.status()), 'lost');
+          let play = firstMove;
+          for (let i = 0; i < 10 && play.status === 'playing'; i++) {
+            await frame.locator('[data-ga-action="wait"]').click();
+            const next = await readPlay();
+            assert.equal(next.turn, play.turn + 1);
+            play = next;
+          }
+          assert.equal(play.status, 'lost');
           if (evidence) await page.screenshot({ path: path.join(evidence, 'result.png') });
           await frame.locator('[data-ga-restart]').click();
           assert.equal(await frame.locator('html').evaluate(() => window.__GA__.status()), 'playing');
@@ -351,7 +365,7 @@ test('ready `Chromium` proves starter parity and replays a browser-only state mi
   const broken = verify();
   assert.equal(broken.status, 1, broken.stderr + broken.stdout);
   const suite = JSON.parse(broken.stdout).suites.env;
-  assert.match(suite.summary, /diverge at step 0.*browserOnlyKey/);
+  assert.match(suite.summary, /parity failed at step 0 \(reset, \$\["browserOnlyKey"\]\)/);
   const file = path.join(game, suite.details.replayFile);
   const reproduced = run(root, 'replay', game, file);
   assert.equal(reproduced.status, 1, reproduced.stdout + reproduced.stderr);

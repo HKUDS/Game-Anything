@@ -11,14 +11,26 @@ the consequences. Show them in the room as orders move, time runs down and custo
 leave. Name the matching agent capability in `ga.json.env.capabilities`. In this case,
 it is sequencing work under a deadline. See [Activity first](../ga-game-design/references/activity-first.md).
 
+While scoring concept options, reuse the owner's kickoff object, judgement and constraints.
+In each `design/concept-scores.json` card, pair the player decision with an `agent`
+object. Name the `capability` ID, `task`, `publicInputs`, `legalActions`, `shortcut`,
+two materially different `caseFamilies` (each with `id` and `case`), and the
+`terminalWitness` that tells success from failure. Show each task alongside its
+player decision in the existing concept message. Run the
+[one-page task replay](../../agent-api/docs/RL_QUICK_PATH.md) before training.
+
+After adoption, use `ga next <dir>` to review the template slot bindings, sample
+cases and tools. Keep the material that fits the chosen task and replace the
+rest with cases for the new subject.
+
 ## Ship one set of rules
 
-Every game runs in the browser and headlessly. Both use the same deterministic
+With agent support enabled, the game runs in the browser and headlessly. Both use the same deterministic
 `game/ga-kernel.js` and `game/rules.js`. Keep rules separate from rendering, wall time
 and input bindings. When rules come from data, use the package build to embed the
 validated data in `rules.js` and provide a read-only `--check`.
 
-Use the [Game API](../../kits/schemas/game-api.md#headless-environment-required-for-verified-packages-version-1)
+Use the [Game API](../../kits/schemas/game-api.md#headless-environment-for-agent-support-version-1)
 for the exact version 1 fields and signatures.
 
 - Declare the observation space, action IDs and parameters, seat mode and IDs,
@@ -54,7 +66,7 @@ Start with legal random and a reference policy that uses visible domain signals.
 rival game, swap seats on the same seed and keep the opponent fixed when comparing
 revisions. In solo play, compare policies on the same tasks. Measure the difficulty
 curve and serve fresh cases where the tested policy succeeds around 20–80% of the time.
-If no tested level fits, record that. `npx ga window` probes the window. `npx ga evolve`
+If no tested level fits, record that. `npx --no-install ga window` probes the window. `npx --no-install ga evolve`
 compares revisions on a separate selection fold before promotion.
 
 For a rival or teammate driven by an agent, pass only `{observation, legal}` and its
@@ -66,18 +78,30 @@ extra turn. See the [seat driver](kit/README.md).
 ## Show the evidence
 
 Run the package's data build check when it has one, then run
-`npx ga validate <package> --only env`. Inspect terminal verifier results,
+`npx --no-install ga verify <package> --only env --details`. Inspect terminal verifier results,
 headless/browser parity, leaks and `details.window`. Check rule changes with the
 existing ablation diagnostic and investigate any shortcut that can beat the intended
 job. See [Capability examples](references/capabilities.md).
 
-Record the capability, difficulty, splits, verifier and simulation limits in the
-[environment card](templates/env-card.md). To show a reader a reproducible result, run
-`node harness/cli/lib/runcard.mjs` from the source checkout. It runs two policies on public
+Before opening guided greybox approval, record the chosen task in
+`qa/environment.json` and run `npx --no-install ga verify <dir> --only env --details`.
+The [environment card guide](templates/env-card.md) shows how to pick terminal samples
+from the verifier and generate `env-card.md`. Run the subset again after changing the
+build, runtime declaration or measured policy. Handover names the measured scope and
+links the Python reset example.
+
+To show a reader a reproducible policy comparison, run
+`node harness/cli/ga.mjs runcard` from the source checkout. It runs two policies on public
 seeds and writes a comparison in JSON and a bilingual page. [Run card guide](../../agent-api/docs/RUN_CARD.md).
-Show a browser replay alongside the card. Record legal actions, reward, verifier, and the
+Show a browser replay alongside the card. A paired policy result measures those frozen
+policies on those tasks. Evidence that people learned a decision uses the separate
+[learning record](../../README.md#learning-and-agent-evidence). An
+[imported browser adapter](../../agent-api/docs/WRAP.md) needs its own evidence and
+starts with a browser-only evaluation. Record legal actions, reward, verifier, and the
 commands and seeds for the random and informed baselines. Sandbox acceptance uses reproducible
-tasks and outcomes. Policy improvement over successive checkpoints is an optional diagnostic.
+tasks and outcomes. A research comparison needs a replayed run card on a held-out
+family. A training improvement claim needs measured frozen checkpoints and uncertainty.
+Record sample efficiency and transfer only for the specific budgets and families evaluated.
 
 For an authorized handoff to a competition runner, package the frozen build and policy adapter, measured
 budgets, and public replay. Keep raw traces on the evaluator and follow the

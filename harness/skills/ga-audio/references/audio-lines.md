@@ -67,6 +67,19 @@ curl --fail-with-body --silent --show-error https://api.elevenlabs.io/v1/music \
 
 ## Package the audio
 
+Keep the runtime and delivery files under `game/`. Put source masters, editing
+sessions, audio briefs, seeded routes, score sheets used only by the probe, and
+measurement reports in local evidence. Include licence and attribution files next to
+staged dependencies. If an editable source or PCM render is needed for production,
+encode a separate delivery copy and record the shipped file in the ledger.
+
+For compressed effects and score files, test the exact packaged bytes with the
+browser's `decodeAudioData` on each declared platform. For loops, verify the decoded
+frame count, channel count and loop points, and listen through consecutive wraps.
+For synchronized stems, check that all decoded downbeats and loop lengths align
+before measuring loudness and true peak in the live mix. Route decoded files through
+the Web Audio master so the same measurement covers music, effects and voice.
+
 Use `kind: "audio"` in `game/assets/manifest.json`. For open files use
 `source: { kind: "pack", url, author, license }`. For generated files use
 `source: { kind: "generated", provider, prompt, license }`, plus `anchor: true` on the signature

@@ -1,0 +1,57 @@
+{
+  "default": {
+    "cases": [
+      {"phase":"opening","rule":"K1","seed":1,"prefix":[],"metric":"projected","correct":{"actions":["hike-25","no-comment"],"value":21.76},"misconception":{"actions":["cut-25","no-comment"],"value":21.84}},
+      {"phase":"opening","rule":"K2","seed":1,"prefix":["hike-25","say-tighten"],"metric":"credibility","correct":{"actions":["hike-25"],"value":74},"misconception":{"actions":["cut-25"],"value":55}},
+      {"phase":"sunbreak","rule":"K1","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten"],"metric":"projected","correct":{"actions":["hike-25","no-comment"],"value":20.1},"misconception":{"actions":["cut-50","no-comment"],"value":20.39}},
+      {"phase":"sunbreak","rule":"K2","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten"],"metric":"credibility","correct":{"actions":["hike-25"],"value":78},"misconception":{"actions":["cut-50"],"value":59}},
+      {"phase":"sunbreak","rule":"K3","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":20.01},"misconception":{"actions":["hike-25","no-comment"],"value":19.9}},
+      {"phase":"rush","rule":"K1","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady"],"metric":"projected","correct":{"actions":["hike-25","no-comment"],"value":20.24},"misconception":{"actions":["cut-50","no-comment"],"value":20.34}},
+      {"phase":"rush","rule":"K2","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady"],"metric":"credibility","correct":{"actions":["hold"],"value":74},"misconception":{"actions":["cut-50"],"value":64}},
+      {"phase":"handover","rule":"K2","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-tighten","hike-50","say-ease","cut-25","say-steady"],"metric":"credibility","correct":{"actions":["hold"],"value":92},"misconception":{"actions":["cut-50"],"value":82}},
+      {"phase":"handover","rule":"K1","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-tighten","hike-50","say-ease","cut-25","say-steady","hold","say-ease"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":19.28},"misconception":{"actions":["hold","no-comment"],"value":19.22}},
+      {"phase":"rush","rule":"K3","seed":10,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hike-50","say-steady","cut-50","say-ease","cut-50","say-ease"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":19.67},"misconception":{"actions":["hike-25","no-comment"],"value":19.62}}
+    ],
+    "wins": [
+      {"seed":1,"actions":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-tighten","hike-50","say-ease","cut-25","say-steady","hold","say-ease","cut-50","say-ease","cut-50","say-tighten"]},
+      {"seed":1,"actions":["hold","no-comment","hike-25","say-tighten","hike-50","say-tighten","hike-50","say-steady","cut-50","say-steady","cut-50","say-tighten","hike-25","say-steady","hike-25","say-steady","hold","say-ease","cut-25","say-steady","cut-50","say-ease","cut-50","say-ease"]}
+    ]
+  },
+  "kiln": {
+    "cases": [
+      {"phase":"opening","rule":"K1","seed":1,"prefix":[],"metric":"projected","correct":{"actions":["hike-25","no-comment"],"value":73.7},"misconception":{"actions":["cut-25","no-comment"],"value":73.82}},
+      {"phase":"opening","rule":"K2","seed":1,"prefix":["hike-25","say-tighten"],"metric":"credibility","correct":{"actions":["hike-25"],"value":74},"misconception":{"actions":["cut-25"],"value":55}},
+      {"phase":"flash","rule":"K2","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten"],"metric":"credibility","correct":{"actions":["hike-25"],"value":78},"misconception":{"actions":["cut-50"],"value":59}},
+      {"phase":"flash","rule":"K3","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":72.15},"misconception":{"actions":["hike-25","no-comment"],"value":71.83}},
+      {"phase":"flash","rule":"K1","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":71.69},"misconception":{"actions":["hike-25","no-comment"],"value":71.65}},
+      {"phase":"stack","rule":"K2","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady"],"metric":"credibility","correct":{"actions":["hold"],"value":74},"misconception":{"actions":["cut-50"],"value":64}},
+      {"phase":"stack","rule":"K1","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-tighten","hike-25","say-steady"],"metric":"projected","correct":{"actions":["cut-25","no-comment"],"value":71.67},"misconception":{"actions":["hike-25","no-comment"],"value":71.59}},
+      {"phase":"handover","rule":"K1","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-tighten","hike-25","say-steady","cut-25","say-steady"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":71.57},"misconception":{"actions":["hike-25","no-comment"],"value":71.44}},
+      {"phase":"handover","rule":"K2","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-tighten","hike-25","say-steady","cut-25","say-steady"],"metric":"credibility","correct":{"actions":["hold"],"value":86},"misconception":{"actions":["cut-50"],"value":76}},
+      {"phase":"handover","rule":"K3","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-tighten","hike-25","say-steady","cut-25","say-steady"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":71.57},"misconception":{"actions":["hike-25","no-comment"],"value":71.44}}
+    ],
+    "wins": [
+      {"seed":1,"actions":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-tighten","hike-25","say-steady","cut-25","say-steady","cut-50","say-steady","cut-50","say-tighten","hold","say-steady"]},
+      {"seed":1,"actions":["hold","no-comment","hike-25","say-tighten","hike-50","say-tighten","hike-50","say-ease","cut-50","say-steady","cut-50","say-tighten","hike-50","say-steady","hike-25","say-steady","cut-25","say-steady","cut-50","say-ease","cut-50","say-tighten","hold","say-ease"]}
+    ]
+  },
+  "observatory": {
+    "cases": [
+      {"phase":"opening","rule":"K1","seed":1,"prefix":[],"metric":"projected","correct":{"actions":["hike-25","no-comment"],"value":37.64},"misconception":{"actions":["cut-25","no-comment"],"value":37.91}},
+      {"phase":"opening","rule":"K2","seed":1,"prefix":["hike-25","say-tighten"],"metric":"credibility","correct":{"actions":["hike-25"],"value":74},"misconception":{"actions":["cut-25"],"value":55}},
+      {"phase":"ring","rule":"K1","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten"],"metric":"projected","correct":{"actions":["hike-25","no-comment"],"value":35.47},"misconception":{"actions":["hike-50","no-comment"],"value":35.35}},
+      {"phase":"ring","rule":"K2","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten"],"metric":"credibility","correct":{"actions":["hike-25"],"value":78},"misconception":{"actions":["cut-50"],"value":59}},
+      {"phase":"ring","rule":"K3","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":36.07},"misconception":{"actions":["hike-50","no-comment"],"value":35.35}},
+      {"phase":"cross-talk","rule":"K2","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady"],"metric":"credibility","correct":{"actions":["hold"],"value":72},"misconception":{"actions":["cut-50"],"value":62}},
+      {"phase":"cross-talk","rule":"K1","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-steady"],"metric":"projected","correct":{"actions":["hike-25","no-comment"],"value":35.94},"misconception":{"actions":["cut-50","no-comment"],"value":36.31}},
+      {"phase":"handover","rule":"K1","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-steady","hike-50","say-steady","hold","say-steady"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":35.48},"misconception":{"actions":["hike-25","no-comment"],"value":35.13}},
+      {"phase":"handover","rule":"K2","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-steady","hike-50","say-steady","hold","say-steady"],"metric":"credibility","correct":{"actions":["hold"],"value":78},"misconception":{"actions":["cut-50"],"value":68}},
+      {"phase":"handover","rule":"K3","seed":1,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-steady","hike-50","say-steady","hold","say-steady"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":35.48},"misconception":{"actions":["hike-25","no-comment"],"value":35.13}},
+      {"phase":"cross-talk","rule":"K3","seed":3,"prefix":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-ease","cut-50","say-steady"],"metric":"projected","correct":{"actions":["cut-50","no-comment"],"value":36.07},"misconception":{"actions":["hike-25","no-comment"],"value":35.72}}
+    ],
+    "wins": [
+      {"seed":1,"actions":["hike-25","say-tighten","hike-25","say-tighten","hike-50","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady","hold","say-steady","hike-50","say-steady","hold","say-steady","cut-50","say-steady","cut-50","say-steady","cut-50","say-tighten"]},
+      {"seed":1,"actions":["hold","no-comment","hike-25","say-tighten","hike-50","say-tighten","hike-50","say-steady","cut-50","say-steady","cut-50","say-steady","hike-25","say-steady","hike-25","say-steady","cut-25","say-tighten","hold","say-ease","cut-50","say-steady","cut-50","say-steady"]}
+    ]
+  }
+}

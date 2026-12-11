@@ -1,17 +1,14 @@
 /* The site fills the screen. Readouts float over the sky, orders sit on the fan dial, signals on the mast. */
 :root {
-  --halo: 0 0 2px var(--ga-sky), 0 0 5px var(--ga-sky), 0 0 9px var(--ga-sky);
+  --halo: 0 1px var(--ga-sky);
   --tutorial-top: auto;
 }
 body { color: var(--ga-ink); background: var(--ga-sky); font-size: 18px; }
-#stage { position: fixed; inset: 0; overflow: clip; }
+#stage { position: fixed; inset: 0; overflow: clip; background: var(--ga-sky); }
 #scape { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #mast { position: absolute; inset: 20px auto auto 28px; width: min(420px, 34vw); z-index: 4; }
 #mast h1 { font-size: 50px; line-height: 1; letter-spacing: -.045em; color: var(--ga-ink); text-shadow: var(--halo); }
 #mast .goal { margin-top: 10px; font-size: 18px; line-height: 1.3; text-shadow: var(--halo); }
-/* A night sky takes light lettering. */
-[data-scene="observatory"] #mast { --halo: 0 0 2px var(--ga-night), 0 0 5px var(--ga-night), 0 0 9px var(--ga-night); }
-[data-scene="observatory"] #mast :is(h1, .goal) { color: var(--ga-surface); }
 .past-opening #mast .goal, :root[data-ga-state="ready"] #mast .goal { display: none; }
 #settings { position: absolute; inset: 92px 24px auto auto; display: flex; gap: 6px; z-index: 5; }
 #settings .setting { font-size: 18px; padding: 6px 14px; }
@@ -22,7 +19,7 @@ body { color: var(--ga-ink); background: var(--ga-sky); font-size: 18px; }
   border-radius: var(--ga-radius-edge); box-shadow: var(--ga-shadow); font-variant-numeric: tabular-nums; }
 .meter[data-ga-level="danger"] { border-color: var(--ga-danger); box-shadow: inset 4px 0 0 var(--ga-danger); }
 .meter-name { grid-column: 1; display: flex; align-items: center; gap: 5px; font-size: 18px; font-weight: 700; line-height: 1.15; }
-.meter-name svg, .claim svg, .knob-trust svg { flex: 0 0 auto; inline-size: 18px; block-size: 18px; fill: currentColor; }
+.meter-name .policy-glyph, .claim .policy-glyph, .knob-trust .policy-glyph { flex: 0 0 auto; inline-size: 18px; block-size: 18px; }
 .meter-value { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 30px; line-height: 1; letter-spacing: -.04em; }
 .meter[data-ga-level="danger"] .meter-value { color: var(--ga-danger); }
 .meter-note { grid-column: 1; font-size: 18px; line-height: 1.15; white-space: nowrap; }
@@ -30,7 +27,7 @@ body { color: var(--ga-ink); background: var(--ga-sky); font-size: 18px; }
 .pip { inline-size: 12px; block-size: 12px; border-radius: 50%; border: 2px solid var(--ga-ink); background: var(--ga-danger); }
 .pip[data-ok="true"] { background: var(--ga-success); }
 .meter-warn { position: absolute; inset: -9px -9px auto auto; inline-size: 22px; block-size: 22px; }
-.meter-warn svg { display: block; inline-size: 100%; block-size: 100%; fill: var(--ga-danger); stroke: var(--ga-surface); stroke-width: 1.2; paint-order: stroke; }
+.meter-warn .policy-glyph { display: block; inline-size: 100%; block-size: 100%; }
 
 #objects { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 #objects .target { position: absolute; translate: none; pointer-events: auto; display: flex; align-items: center; justify-content: center;
@@ -43,12 +40,9 @@ body { color: var(--ga-ink); background: var(--ga-sky); font-size: 18px; }
   padding: 2px 7px; white-space: nowrap; font-size: 18px; color: var(--ga-on-accent); background: var(--ga-success);
   border: 2px solid var(--ga-ink); border-radius: 99px; }
 .knob-trust[data-tone="bad"] { background: var(--ga-danger); }
+#objects .flag { padding-inline: 10px 16px; }
 .flag { gap: 8px; justify-content: flex-start; padding-inline: 10px; border-radius: 10px 99px 99px 10px; font-size: 18px; white-space: nowrap; }
-.flag svg { flex: 0 0 22px; inline-size: 22px; block-size: 22px; fill: currentColor; }
-.flag svg[data-signal="tighten"] path { fill: var(--ga-danger); }
-.flag svg[data-signal="ease"] path { fill: var(--ga-mid); }
-.flag svg[data-signal="steady"] path { fill: var(--ga-success); }
-.flag[data-primary] svg path, .flag:hover svg path { fill: var(--ga-on-accent); }
+.flag .policy-glyph { flex: 0 0 22px; inline-size: 22px; block-size: 22px; }
 
 #forecast { position: absolute; z-index: 3; display: flex; flex-wrap: wrap; gap: 0 10px; inline-size: max-content; max-inline-size: 330px; padding: 3px 9px;
   background: var(--ga-surface); border: var(--ga-border) solid var(--ga-ink); border-radius: var(--ga-radius-edge);
@@ -74,11 +68,11 @@ body { color: var(--ga-ink); background: var(--ga-sky); font-size: 18px; }
 #seal { grid-column: 1; grid-row: 1 / span 3; align-self: center; inline-size: 96px; block-size: 96px; }
 #end > #restart { grid-column: 1 / 3; justify-self: stretch; }
 #end > #end-reset { grid-column: 3; }
-#seal svg { display: block; inline-size: 100%; block-size: 100%; fill: var(--ga-success); }
-[data-status="lost"] #seal svg { fill: var(--ga-danger); }
+#seal .policy-glyph { display: block; inline-size: 100%; block-size: 100%; }
 #end [data-ga-history] { margin: 0; padding: 0; list-style: none; font-size: 18px; }
 #trace { justify-self: stretch; inline-size: 100%; block-size: 64px; border: 2px solid var(--ga-ink); border-radius: 8px; }
 #end [data-ga-history-label] { font-weight: 700; }
+#end :is([data-ga-history-label], [data-ga-history]) { order: 1; }
 #ready .ga-button, #menu .ga-button { inline-size: auto; text-align: center; }
 [data-status="won"] #end { border-color: var(--ga-success); }
 [data-status="lost"] #end { border-color: var(--ga-danger); }
@@ -93,17 +87,21 @@ body { color: var(--ga-ink); background: var(--ga-sky); font-size: 18px; }
   #mast .goal { margin-top: 4px; font-size: 15px; line-height: 1.25; }
   #settings { inset: 8px 8px auto auto; gap: 4px; }
   #settings .setting { font-size: 14px; padding: 4px 10px; }
-  #meters { inset: 136px 12px auto 12px; display: flex; flex-wrap: wrap; gap: 8px 6px; }
+  #meters { inset: var(--policy-opening-meters, 136px) 12px auto 12px; display: flex; flex-wrap: wrap; gap: 8px 6px; }
   .past-opening #meters, :root[data-ga-state="ready"] #meters { top: 92px; }
-  .meter { padding: 3px 7px 4px; gap: 0 5px; }
-  .meter-name, .meter-note { font-size: 13px; }
-  .meter-name svg, .claim svg, .knob-trust svg { inline-size: 14px; block-size: 14px; }
-  .meter-value { font-size: 24px; }
+  /* Phone readouts are tight cards: two lines of label beside a reading as tall as both. */
+  .meter { padding: 2px 6px; gap: 0 5px; }
+  .meter-name, .meter-note { font-size: 13px; line-height: 1; }
+  .meter-name .policy-glyph, .claim .policy-glyph, .knob-trust .policy-glyph { inline-size: 14px; block-size: 14px; }
+  .meter-value { font-size: 26px; }
   .knob, .knob-word, .knob-trust { font-size: 14px; }
   .knob { gap: 1px; }
-  .flag { font-size: 14px; gap: 5px; padding-inline: 6px; }
-  .flag svg { flex-basis: 16px; inline-size: 16px; block-size: 16px; }
+  .flag { font-size: 14px; gap: 5px; white-space: normal; line-height: 1.05; text-wrap: balance; }
+  #objects .flag { padding-inline: 6px 12px; }
+  .flag .policy-glyph { flex-basis: 16px; inline-size: 16px; block-size: 16px; }
   #forecast, #bubble { font-size: 14px; padding: 4px 9px; }
+  /* One-line notices and tips keep a slim rim, so the card is mostly words. */
+  #bubble, .ga-tutorial__prompt, .ga-tutorial__confirmed { padding: 2px 8px; line-height: 1.15; }
   #ready h2, #end h2, #menu h2 { font-size: 26px; }
   #ready p, #end p { font-size: 15px; }
   #seal { inline-size: 80px; block-size: 80px; }
@@ -113,6 +111,16 @@ body { color: var(--ga-ink); background: var(--ga-sky); font-size: 18px; }
   .ga-tutorial__controls button { font-size: 14px; padding: 4px 10px; }
   .ga-tutorial__prompt, .ga-tutorial__confirmed { font-size: 14px; }
 }
+/* Narrow phones: the four readouts stay a two-by-two block, names wrapping under their icon,
+   so the block ends above the signal flags. */
+@media (max-width: 359px) {
+  #meters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .meter { gap: 0 4px; padding: 2px 5px; }
+  .meter-name { align-items: flex-start; }
+  .meter-value { font-size: 22px; }
+  /* The hint toggle and the settings share the top row. */
+  #settings .setting, .ga-tutorial__controls button { font-size: 12px; padding: 3px 7px; }
+}
 /* Short landscape screens (a phone on its side): a compact header so the site keeps the middle. */
 @media (min-width: 700px) and (max-height: 520px) {
   #mast { inset: 8px auto auto 12px; width: min(300px, 30vw); }
@@ -121,19 +129,60 @@ body { color: var(--ga-ink); background: var(--ga-sky); font-size: 18px; }
   #meters { inset: 8px 8px auto auto; gap: 4px; }
   .meter { padding: 3px 7px 4px; gap: 0 6px; }
   .meter-name, .meter-note { font-size: 12px; }
-  .meter-name svg { inline-size: 12px; block-size: 12px; }
+  .meter-name .policy-glyph { inline-size: 12px; block-size: 12px; }
   .meter-value { font-size: 20px; }
   #settings { inset: 60px 8px auto auto; gap: 4px; }
   #settings .setting { font-size: 13px; padding: 3px 9px; }
   .knob, .knob-word, .knob-trust, .flag, #forecast, #bubble { font-size: 13px; }
   .knob { gap: 0; }
-  .flag svg { flex-basis: 14px; inline-size: 14px; block-size: 14px; }
+  .flag .policy-glyph { flex-basis: 14px; inline-size: 14px; block-size: 14px; }
   #forecast, #bubble { padding: 3px 8px; }
-  .claim svg, .knob-trust svg { inline-size: 13px; block-size: 13px; }
+  .claim .policy-glyph, .knob-trust .policy-glyph { inline-size: 13px; block-size: 13px; }
   .ga-tutorial__controls button, .ga-tutorial__prompt, .ga-tutorial__confirmed { font-size: 13px; }
   .ga-tutorial__controls { inset: auto auto 6px 50%; }
   .ga-tutorial__controls button { padding: 3px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ga-button { transition: none; }
+}
+/* The screen-reader copy of the current tip keeps the tip's own ink-on-paper pairing, even over a dark sky. */
+.ga-tutorial__live { color: var(--ga-ink); background: var(--ga-surface); }
+/* Wrapped notices and tips break into even lines; shell.js then fits the card to the longest one. */
+#bubble, .ga-tutorial__prompt { text-wrap: balance; }
+
+/* Keep the entrance and receipt above the working equipment. */
+#ready { top: 28%; left: 30%; }
+#end { top: 112px; left: 29%; translate: -50% 0; max-block-size: min(325px, calc(100dvh - 128px));
+  overflow-y: auto; padding-block: 8px; }
+#end h2 { font-size: 28px; }
+#end p, #end [data-ga-history] { font-size: 16px; }
+#seal { inline-size: 64px; block-size: 64px; }
+#trace { block-size: 48px; }
+#end [data-ga-history] { line-height: 1.1; max-block-size: 2.2em; overflow-y: auto; }
+#mast h1 { display: inline-block; }
+#stage[data-look-pack="cozy-pixel"] #mast :is(h1, .goal) { color: var(--ga-surface); --halo: 0 2px var(--ga-night); }
+.meter[data-ga-level="danger"] { color: var(--ga-ink); background-color: var(--ga-surface); }
+#objects .target[data-look-state="ready"] { color: var(--ga-ink); }
+#objects .target[data-look-state="ready"]:hover { color: var(--ga-on-accent); }
+@media (min-width: 700px) and (max-height: 650px) {
+  #ready, #end { top: 36%; left: 50%; }
+  #end { translate: -50% 0; max-block-size: 60dvh; }
+}
+@media (max-width: 699px) {
+  #ready, #end { top: 27%; left: 50%; translate: -50% -50%; }
+  #mast { inset: 56px 12px auto; width: auto; }
+  #mast h1 { font-size: 25px; }
+}
+
+:root[data-ga-state="ready"] :is(#objects, #meters, #bubble, #mast),
+[data-status="won"] :is(#bubble, #mast), [data-status="lost"] :is(#bubble, #mast) { visibility: hidden; }
+@media (max-width: 699px) {
+  #end { inline-size: min(326px, calc(100% - 24px)); max-block-size: 225px; overflow-y: auto;
+    align-content: start; padding: 7px 10px; column-gap: 8px; }
+  #end h2 { font-size: 23px; }
+  #end p, #end [data-ga-history] { font-size: 15px; }
+  #end p { line-height: 1.12; }
+  #seal { inline-size: 48px; block-size: 48px; }
+  #trace { block-size: 37px; }
+  [data-status="won"] #meters, [data-status="lost"] #meters { visibility: hidden; }
 }

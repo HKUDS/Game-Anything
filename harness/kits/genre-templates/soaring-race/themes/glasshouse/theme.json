@@ -56,7 +56,7 @@
       "home": "Course cleared",
       "landout": "Landed short",
       "sunset": "Clock expired",
-      "landoutCause": "You reached the ground before the finish.",
+      "landoutCause": "Clearance hit 0 m before the finish.",
       "sunsetCause": "Time ran out before you reached the finish.",
       "homeAhead": "You cleared the gate ahead of your rival.",
       "homeBehind": "You cleared the gate after your rival.",
@@ -83,9 +83,9 @@
       "tutorial.replay": "Replay tips",
       "tutorial.faster": "Speed up to cross the sinking air.",
       "tutorial.fasterOk": "Target speed up. Watch for lift.",
-      "tutorial.steeper": "Circle when lift reaches +1.2 m/s.",
+      "tutorial.steeper": "Circle at +1.2 m/s or more.",
       "tutorial.steeperOk": "Bank set. Level out when the climb fades.",
-      "title": "Glasshouse Relay",
+      "title": "XXX",
       "groundNames": [
         "Vent house",
         "Growing terrace",
@@ -96,7 +96,7 @@
       "finishRecorded": "Your wing made it to the Seed Exchange.",
       "goalShort": "Reach Seed Exchange before time runs out.",
       "cruise": "Hold your course",
-      "subtitle": "Ride greenhouse lift to the Seed Exchange.",
+      "subtitle": "XXX",
       "lowClearance": "Low"
     },
     "zh-CN": {
@@ -140,7 +140,7 @@
       "home": "飞过终点",
       "landout": "途中降落",
       "sunset": "比赛超时",
-      "landoutCause": "你在到达终点之前接触了地面。",
+      "landoutCause": "离地高度降到 0 米，你在终点前落地。",
       "sunsetCause": "计时结束时，你还没有到达终点。",
       "homeAhead": "你抢在对手之前飞过了终点门。",
       "homeBehind": "你在对手之后飞过了终点门。",
@@ -169,7 +169,7 @@
       "tutorial.fasterOk": "目标速度已提高。留意升力。",
       "tutorial.steeper": "升力达到 +1.2 米/秒时盘旋。",
       "tutorial.steeperOk": "已进入转弯。升力减弱时改平。",
-      "title": "暖棚接力",
+      "title": "XXX",
       "groundNames": [
         "通风棚",
         "种植梯田",
@@ -180,7 +180,7 @@
       "finishRecorded": "你的滑翔翼飞过了种站门。",
       "goalShort": "在计时结束前飞过种站门。",
       "cruise": "保持航向",
-      "subtitle": "借暖棚热流飞到种站门。",
+      "subtitle": "XXX",
       "lowClearance": "过低"
     }
   },

@@ -175,6 +175,9 @@
       } else if (lastAction && elapsed < 360) say(player, lastResult, 'bark');
       else speech.hidden = true;
       if (!window.__GA_READY__) {
+        // The native player sets the browser title from the project during startup.
+        const title = document.querySelector('title[data-i18n]');
+        if (title) title.textContent = translate(title.dataset.i18n);
         window.__GA_READY__ = true;
         performance.mark('ga:first-paint');
         loading.hidden = true;

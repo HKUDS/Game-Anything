@@ -1,9 +1,25 @@
 # Export an editor project to the browser
 
-Initialize with `ga init <package> --id <id> --title "<title>" --engine unity|godot`.
+Choose an editor export when the game needs an editor-authored scene and the build host
+has the editor and its web export support. Run one of these commands:
+
+```sh
+ga init <package> --id <id> --title "XXX" --engine godot
+ga init <package> --id <id> --title "XXX" --engine unity
+```
+
+For an existing `ga start` project, add `--adopt` and use the ID and title from its
+`ga.json`. Omit `--title-zh` and set `title` in the locale tables under `game/i18n/`.
 The sample sorts loads. Replace its rules, scene and locale copy with your own design.
-Run `ga doctor` to check availability, follow the generated `RUN.md` to build, then
-open the URL printed by `ga serve <package>`.
+
+1. **Source scaffold.** `ga init` prints the editor source path, the expected browser
+   entry and the detected editor and web export support. The shared rules can run headlessly.
+2. **Build.** Follow the generated `RUN.md` to import the editor project and export into
+   `game/web/`. Use `ga doctor` for missing prerequisites. Record the build as unverified
+   on hosts without the required editor, export support or activation.
+3. **Playability.** Serve the package and check a current, localized native frame and a
+   live input that changes the rule state. Record the export and verification together.
+
 [Unity workflow](../../skills/ga-engine-unity/SKILL.md) · [Godot workflow](../../skills/ga-engine-godot/SKILL.md)
 
 ## Package and build
@@ -84,8 +100,9 @@ game and keep first-look and play evidence for the current build.
 
 ## Verify the export
 
-Run `ga verify <package> --only launch,render,input,determinism,restart,i18n,env,world,life,anim,notext`
-during development, then run full verification on the release candidate.
+Start with `ga verify <package> --only launch,render,input,determinism,i18n,env` on
+the exported package. Add `restart,world,life,anim,notext` during development, then run full
+verification on the release candidate.
 From the source checkout, use
 `GA_TEST_GODOT=/path/to/Godot node --test harness/cli/test/engine-godot.test.mjs`
 to test a real Godot export. The Unity regression test uses a mock export.

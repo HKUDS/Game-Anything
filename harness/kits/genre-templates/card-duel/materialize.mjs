@@ -1,9 +1,13 @@
 import { runTemplateBuildCommand } from '../registry.mjs';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileRules } from './build-rules.mjs';
+import { compileFill, compileRules, publicRuleDescription } from './build-rules.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { campaignWitness } from './witness.mjs';
+import { cardRole } from './game/look-roles.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = path.resolve(root, '../../../..');
@@ -11,12 +15,12 @@ const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const langs = ['en', 'zh-CN'];
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const fromRepo = (file) => readFileSync(path.join(repo, file), 'utf8');
+const art = (file) => fromRepo('harness/kits/style-packs/' + file);
+const lookPacks = JSON.parse(read('template.json')).looks;
 const json = (data) => JSON.stringify(data, null, 2) + '\n';
 const types = (keys, type) => Object.fromEntries(keys.split(' ').map((key) => [key, { type }]));
 const array = (items) => ({ type: 'array', items });
-const int = { type: 'integer' };
-const format = (value) => String(Number(value.toFixed(2)));
-const knowledgeGoal = 'Sequence card effects to bring each bench reading within the target tolerance.';
+const knowledgeGoal = 'Lay and sequence cards to bring your reading closer to the target than the rival.';
 
 function themeStyles(packId) {
   if (!slug.test(packId)) throw new Error('Style must be a 2D pack slug');
@@ -44,175 +48,204 @@ function themeStyles(packId) {
   };
 }
 
-function manifestFor(theme, locales, config, pack, options) {
-  const quota = config.tiers[config.browserTier];
-  const source = theme.source;
-  const copy = (local, key) => local[key]
-    .replaceAll('{quota}', quota).replaceAll('{rival}', local.rival);
+function manifestFor(theme, locales, knowledge, levels, config, pack, options) {
   return {
-    id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0',
-    engine: 'plain', genre: 'Card Duel', template: 'card-duel', domain: theme.world, knowledgeGoal,
-    entry: 'game/index.html', minutes: 3, platforms: ['desktop', 'phone'], viewport: { width: 1280, height: 800 },
-    look: {
-      style: pack.style, dimension: pack.dimension,
-      stylisation: pack.name.en, camera: theme.art.camera, palette: Object.values(pack.tokens.palette), conceit: theme.world,
-    },
-    art: { line: 'code', staging: { cases: [
-      { id: 'raise-the-reading', actor: 'bench-meter', seed: 1, prefix: [], action: 'card-0' },
-      { id: 'wrap-the-bypass', actor: 'bench-meter', seed: 1, prefix: ['card-0'], action: 'card-1' },
-    ] } }, templateStyle: { pack: pack.id, version: pack.version, status: 'preview' },
+    id: options.id ?? theme.id, title: locales.en.title, version: '0.2.0',
+    ...(langs.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
+    engine: 'plain', genre: 'Card Duel', template: 'card-duel', domain: knowledge.topic, knowledgeGoal,
+    entry: 'game/index.html', minutes: levels.sessionMinutes, platforms: ['desktop', 'phone'],
+    viewport: { width: 1280, height: 800 },
+    look: { style: pack.style, dimension: pack.dimension, stylisation: pack.name.en,
+      camera: 'Face-on across a card table', palette: Object.values(pack.tokens.palette), conceit: 'Two places at one table' },
+    art: { line: 'code', staging: { cases: [{ id: 'first-placement', actor: 'bench-meter', seed: 1, prefix: [], action: 'card-0' }] } },
+    templateStyle: { pack: pack.id, version: pack.version, status: 'preview' },
     onboarding: { firstAction: 'card-0' },
     firstlook: Object.fromEntries(Object.entries(locales).map(([lang, local]) => [lang, {
-      about: local.about, goal: [copy(local, 'goal')], firstAction: [local.first, local.series],
-      confirmed: [local.confirm], nextAction: [local.next, local.parallel],
+      about: [local.rules], goal: [local.goal], firstAction: [local.first], confirmed: [local.confirm], nextAction: [local.next],
     }])),
-    anim: { cases: [
-      { id: 'fit-series', seed: 1, prefix: [], action: 'card-0' },
-      { id: 'fit-parallel', seed: 1, prefix: ['card-0'], action: 'card-1' },
-      { id: 'fit-alternate-series', seed: 1, prefix: [], action: 'card-2' },
-    ] },
+    anim: { cases: ['card-0', 'card-1', 'card-2'].map((action) => ({ id: action, seed: 1, prefix: [], action })) },
     life: { cast: 'ensemble', dialogue: 'none', depth: 'flat' },
     i18n: { default: 'zh-CN', locales: ['zh-CN', 'en'], dir: 'game/i18n',
-      switchKeys: ['language'],
-      viewports: { phone: { width: 390, height: 844, dpr: 3 } } },
+      switchKeys: ['language'], viewports: { phone: { width: 390, height: 844, dpr: 3 } } },
     baselines: { informed: 'agents/informed.mjs' },
     env: {
       version: 2,
       observationSpace: { type: 'object', properties: {
-        ...types('heat work quota draw', 'integer'),
-        ...types('base target nextTarget reading', 'number'),
-        hand: array(int), discard: array(int), scores: array(int),
-        readings: array({ type: 'number' }), errors: array({ type: 'number' }), bands: array({ type: 'number' }),
-        installed: array(array(int)), locked: array({ type: 'boolean' }),
+        ...types('heat inLevel quota work tried', 'integer'),
+        level: { type: 'integer', minimum: 1, maximum: config.beats.length },
+        ...types('target reading', 'number'), ...types('rest preview match', 'boolean'),
+        bands: array({ type: 'number' }), scores: array({ type: 'integer' }), errors: array({ type: 'number' }),
+        groups: array(array({ type: 'number' })), reveal: { type: 'string' },
+        hand: array({ type: 'object', properties: { ...types('rule scope', 'string'), ...types('socket cost copies', 'integer'),
+          inputs: array(array({ type: 'number' })) } }),
       } },
-      actionSpace: Object.fromEntries(['card-0', 'card-1', 'card-2', 'card-3', 'lock'].map((id) => [id, {}])),
+      actionSpace: Object.fromEntries(['card-0', 'card-1', 'card-2', 'card-3', 'undo', 'lock', 'continue'].map((id) => [id, {}])),
       seats: { mode: 'turn', ids: ['player', 'rival'] },
       tasks: { difficulties: [0, 1, 2], defaultDifficulty: config.browserTier, scenarios: ['trials'],
-        splits: {
-          train: { from: 100000, to: 199999 }, heldout: { from: 400000, to: 499999 }, showcase: { from: 700000, to: 709999 },
-        } },
-      capabilities: [{ id: 'series-parallel-sequencing',
-        description: knowledgeGoal,
+        splits: { train: { from: 100000, to: 199999 }, heldout: { from: 400000, to: 499999 }, showcase: { from: 700000, to: 709999 },
+          'family-add': { from: 810000, to: 819999 }, 'family-lower': { from: 820000, to: 829999 },
+          'family-repeat': { from: 830000, to: 839999 }, 'family-shunt': { from: 840000, to: 849999 } } },
+      benchmark: { familyFolds: { train: ['family-add'], validation: ['family-shunt'], heldout: ['family-lower', 'family-repeat'],
+        mechanics: [['mixedPlan']] }, hiddenState: [{ path: ['course'], traceActions: ['card-0'] }] },
+      capabilities: [{ id: 'scoped-card-sequencing', description: knowledgeGoal,
         eval: { split: 'heldout', scenario: 'trials', metrics: ['duel wins', 'precision points'] },
-        leakCheck: 'Change deck order, hidden hand and later targets while preserving the seat view.',
-        source: source.id,
+        leakCheck: 'Reorder hidden cards and change later deals while preserving the observed seat.', source: knowledge.source.id,
       }],
     },
   };
 }
 
-function designFiles(theme, manifest, config, pack) {
-  const { id: sourceId, section, boundary, ...source } = theme.source;
-  const first = config.heats[0];
-  const correct = `Math.abs(s.benches[0].reading - ${first.target}) < 1e-9`;
-  const statement = 'Series raises the reading. Parallel lowers it. The order determines the final reading.';
+function designFiles(knowledge, levels, config) {
+  const opening = knowledge.slots.K1.parameters.inputs.reduce((sum, value) => sum + value, 0);
   const requirements = {
-    version: 1, frozen: true,
-    ruleSources: [{ id: sourceId, ...source, scope: 'public' }, {
-      id: 'trials-v1', publisher: 'Game-Anything Card Duel', version: '1.0', file: 'design/trials-v1.md',
-      summary: 'Deck, work, scoring, qualification and retry rules for the fictional tournament.', scope: 'public',
-    }],
+    version: 1, frozen: true, ruleSources: [knowledge.source],
     requirements: [
-      { id: 'R1', source: 'template', text: 'A card spends work and the two opening cards land the target.',
-        check: { kind: 'state', seed: 1, script: ['card-0', 'card-1'], expect: `st === "playing" && s.turn === 2 && ${correct} && s.benches[0].work === 0` } },
-      { id: 'R2', source: 'domain', text: 'The same cards in the opposite order miss the target.',
-        check: { kind: 'state', seed: 1, script: ['card-1', 'card-0'], expect: `st === "playing" && !(${correct})` } },
-      { id: 'R3', source: 'template',
-        text: 'The opening points to the playable card in both shipped languages.', check: { kind: 'visual' } },
-      { id: 'R4', source: 'template',
-        text: 'Play through a result and retry using the on-screen controls.', check: { kind: 'play' } },
+      { id: 'R1', source: 'domain', text: 'Place the opening contribution and hit the initial target.',
+        check: { kind: 'state', seed: 1, script: ['card-0'], expect: 's.benches[0].reading === ' + opening + ' && s.benches[0].work === 0' } },
+      { id: 'R2', source: 'domain', text: 'Lock a different opening contribution and miss the target.',
+        check: { kind: 'state', seed: 1, script: ['card-1', 'lock'], expect: 's.record[0].errors[0] > 0' } },
+      { id: 'R3', source: 'template', text: 'The opening points to the playable card in both languages.', check: { kind: 'visual' } },
+      { id: 'R4', source: 'template', text: 'Complete the campaign and retry with the on-screen controls.', check: { kind: 'play' } },
     ],
   };
-  const beats = [
-    { id: 'opening', kind: 'teach', intendedDifficulty: 1, newConcepts: [statement], rules: ['K1', 'K2'], goal: 'Bring the overshoot back to the target.' },
-    { id: 'heats', kind: 'practise', intendedDifficulty: 2, newConcepts: [], rules: ['K1', 'K2'], goal: 'Carry spare parts into tighter heats.' },
-    { id: 'final', kind: 'climax', intendedDifficulty: 3, newConcepts: [], rules: ['K1', 'K2'], goal: 'Qualify and finish ahead with the tightest tolerance.' },
-  ];
-  const references = pack.references.map(({ title, page, screenshot, observation }) =>
-    `- [${title}](${page}). ${observation} [Reference frame](${screenshot}).`).join('\n');
-  const knowledge = {
-    version: 1,
-    rules: [{
-      id: 'K1', kind: 'skill', statement,
-      misconception: 'Spend parts in any order, or stop when the first card overshoots.',
-      sourceId, section, accuracy: 'simplified', boundary: 'simplified', boundaryNote: boundary,
-      verification: 'Same seed and opening cards in opposite orders produce different readings and heat scores.',
-      dependsOn: [],
-    }, {
-      id: 'K2', kind: 'fact',
-      statement: 'Work limits each heat. Precision points and the qualifying score decide the final result.',
-      sourceId: 'trials-v1', section: 'Bench, scoring and result', accuracy: 'exact', boundary: 'exact',
-      verification: 'Check locked readings against the tolerance bands and apply qualification to both benches.',
-      dependsOn: [],
-    }],
-  };
-  const fence = String.fromCharCode(96).repeat(3);
-  const envCard = `# ${manifest.title} environment
-Pair cards in order to match a moving target while preserving useful cards for later heats.
-
-- Two turn-based seats. Card moves use \`card-0\` through \`card-3\`, one per hand slot. \`lock\` commits the current reading and ends the turn.
-- The public view includes both benches' readings, installed parts and scores, the current and next target, tolerance, own hand, work and discard, and own draw count. Each seat's future deck order and the other seat's hand stay private.
-- Each lock gives its seat 0–3 points divided by 3 as immediate reward. At the result the winner adds 1 and the loser subtracts 1. A draw adds zero terminal bonus.
-- The verifier compares total precision points after ${config.rounds} heats. A winner must clear the visible qualification floor and lead on points or, in a tie, total error. Otherwise the benches draw.
-- Tiers 0, 1 and 2 need ${config.tiers.join(', ')} points respectively. Every tier has the same tightening per-heat precision. Seed pairs isolate the qualifying score.
-- Train 100000–199999, held out 400000–499999, showcase 700000–709999. Same descriptor replays both private streams and the public board. Split names do not change play.
-- Arena's informed policy searches all affordable sequences of the current hand and uses no future or other seat's cards. The browser rival uses the same scoring policy with a search depth of ${config.rivalLookahead}. The arena random baseline samples legal actions.
-
-${fence}sh
-node harness/cli/ga.mjs env <package>
-node harness/cli/ga.mjs arena <package> --n 8
-${fence}
-`;
   return {
-    'requirements.json': json(requirements),
-    'design/knowledge.json': json(knowledge),
-    'design/levels.json': json({ version: 1, beats, sessionMinutes: 3,
-      turnPressure: { turnPath: ['round'], pressurePath: ['pressure'], checkpoints: [
-        { turn: 0, intendedDifficulty: 1 }, { turn: 1, intendedDifficulty: 2 }, { turn: config.rounds - 2, intendedDifficulty: 3 },
-      ] } }),
-    'design/references.md': `# ${manifest.title} reference board\n\n${references}\n\nThe game borrows the stated visual trait. All diagrams and bench compositions are original.\n`,
-    'env-card.md': envCard,
+    'requirements.json': json(requirements), 'design/levels.json': json(levels),
+    'design/references.md': '# Visual direction\n\nTwo seats share one table. Card marks show their operation. One scoreplate connects the target to the lock reward.\n',
+    'env-card.md': `# XXX environment
+
+Match the called value while leaving the rival behind. The browser campaign runs ten levels and ${config.rounds} heats.
+
+- Commit a card by hand slot, lock the reading, undo at the practice table, and continue after a shared reveal. An agent sees its own cards and both public scores, with future deals and the rival hand private.
+- Precision awards zero to three points. The terminal bonus is +1 for a win and −1 for a loss. Scored heats accumulate absolute error for ties. The player also needs the precision seals on the marked qualifiers.
+- Seeded matches use two opening heats at entry and four heats on both higher tiers. Both seats must qualify on points; at the highest tier they also need a precision seal on an equal-input transfer heat. Ties on points go to the lower total error. Identical results or a match with no qualifiers draw. The entry tier uses smaller hands and requires a placement before locking. Campaign practice gives the player ${config.practiceUndos} undos per heat.
+- The informed policy searches affordable lines using the same reducers as play. For frozen transfer use the source policy and source rules unchanged. In the separate rule-conditioned route, pass the target package's [public rule description](game/data/rule-description.json) to conditionPolicy in game/policy.mjs before starting an episode.
+- Splits use seed ranges 100000–199999 (train), 400000–499999 (held out), and 700000–709999 (showcase).
+- Named families share an opening and change the later repeated-reading deal. Train on family-add, validate on family-shunt, and hold out family-lower and family-repeat. The later deal changes the follow-up card, its socket, or the number of placements needed to match the call.
+`,
   };
+}
+
+function topicContent(knowledge, locales) {
+  const pooling = knowledge.source.id === 'weighted-means';
+  const roles = Object.fromEntries(Object.keys(knowledge.slots).map((id) => [cardRole(id), {
+    noun: Object.fromEntries(langs.map((lang) => [lang, locales[lang][id]])),
+    visual: { symbol: (pooling ? 'estimate-' : 'circuit-') + id.toLowerCase() },
+  }]));
+  roles['duel-terminal'] = {
+    noun: Object.fromEntries(langs.map((lang) => [lang, locales[lang].scopeLabel])),
+    visual: { symbol: pooling ? 'estimate-group' : 'circuit-terminal' },
+    cues: {
+      transfer: { text: { en: 'Reading changed', 'zh-CN': '读数变化' },
+        ...(locales.en.unit && locales['zh-CN'].unit && { unit: { en: locales.en.unit, 'zh-CN': locales['zh-CN'].unit } }) },
+      verdict: { text: { en: 'Final reading locked', 'zh-CN': '最终读数已锁定' } },
+    },
+  };
+  return { roles };
 }
 
 export function cardDuelFiles(name = 'default', options = {}) {
   if (!slug.test(name) || (options.id !== undefined && !slug.test(options.id))) throw new Error('Theme and game ID must be lowercase slugs');
   const theme = JSON.parse(read(name === 'default' ? 'theme.json' : `themes/${name}/theme.json`));
-  const config = JSON.parse(read(`rules/${name}.json`));
-  const { pack, css } = themeStyles(options.style || theme.pack);
+  const levels = JSON.parse(read('design/levels.json'));
+  const structureBytes = fromRepo('harness/skills/ga-game-design/structures/card-duel.json');
+  const structure = JSON.parse(structureBytes);
+  levels.structure = { id: structure.template, version: structure.version,
+    sha256: createHash('sha256').update(structureBytes).digest('hex') };
+  const typed = options.content?.structure?.id === 'card-duel' ? options.content : undefined;
+  const models = JSON.parse(read('design/operators.json'));
+  let authored = options.content?.knowledge ?? options.knowledge ?? JSON.parse(read('design/knowledge.json'));
+  if (typed) {
+    if (!Object.hasOwn(models, typed.model)) throw new Error('Choose Card Duel content model resistance or variance');
+    const model = models[typed.model];
+    const basis = JSON.parse(read(typed.model === 'variance' ? 'design/pooling.json' : 'design/knowledge.json'));
+    const slots = Object.fromEntries(Object.entries(model.operators).map(([operator, { slot }]) => {
+      const { unit, parameters } = typed.slots[slot];
+      return [slot, { operator, unit, parameters }];
+    }));
+    authored = { ...basis, topic: typed.domain, slots };
+  }
+  const { config, knowledge, documentation } = compileFill(authored, levels, models);
+  if (options.pack !== undefined && !lookPacks.includes(options.pack)) {
+    throw new Error(`Choose a Card Duel look pack: ${lookPacks.join(', ')}`);
+  }
+  const { pack, css } = themeStyles(options.pack ?? (options.style || theme.pack));
+  const specialized = lookPacks.includes(pack.id);
   theme.pack = pack.id;
   theme.id = options.id ?? theme.id;
   const common = JSON.parse(read('locales.json'));
-  const opening = config.heats[0];
-  const raised = opening.base + config.parts[config.opening[0][0]].value;
   const locales = Object.fromEntries(langs.map((lang) => {
-    const local = theme.locales[lang];
-    const title = (lang === 'en' ? options.title : options.titleZh) ?? local.title;
+    const title = (lang === 'en' ? options.title : options.titleZh) ?? 'XXX';
     if (typeof title !== 'string' || !title.trim()) throw new Error('Title must be nonempty');
-    local.title = title;
-    return [lang, { ...common[lang], ...local, subtitle: local.setting,
-      confirm: local.confirm.replace('{raised}', format(raised)),
-      next: local.next.replace('{target}', format(opening.target)) }];
+    const nouns = typed && Object.fromEntries(Object.keys(knowledge.slots).map((id) => [id, typed.roles[cardRole(id)].noun[lang]]));
+    return [lang, { ...common[lang], ...knowledge.copy[lang], ...nouns,
+      ...(typed && { scopeLabel: typed.roles['duel-terminal'].noun[lang] }), title, subtitle: 'XXX' }];
   }));
-  const manifest = manifestFor(theme, locales, config, pack, options);
+  const manifest = manifestFor(theme, locales, knowledge, levels, config, pack, options);
   const calibration = read('rules/calibration.mjs');
   const domain = read('rules/domain.js');
   const shared = (file) => fromRepo('harness/kits/genre-templates/_shared/' + file);
-  return {
+  const rules = compileRules(config, calibration, domain);
+  const witness = campaignWitness(manifest, knowledge, levels, shared('ga-kernel.js'), rules);
+  const [{ seed, actions, cases }] = witness.routes;
+  const practiceUndo = actions.indexOf('undo');
+  const finalDeal = cases.find(({ phase, id }) => phase === config.climax && id === 'K4');
+  const settledTable = { selector: '#hall-canvas', region: [.29, .60, .42, .30] };
+  manifest.anim.cases.push(
+    { id: 'practice-placement', seed, prefix: actions.slice(0, practiceUndo - 1), action: actions[practiceUndo - 1],
+      target: { selector: '#own-groups' }, nextAction: 'undo' },
+    { id: 'winning-table', seed, prefix: actions.slice(0, -1), action: 'continue', terminal: 'won', target: settledTable },
+    { id: 'losing-table', seed, prefix: [...actions.slice(0, finalDeal.at), ...finalDeal.control], action: 'continue',
+      terminal: 'lost', target: settledTable },
+  );
+  const shell = read('game/shell.js');
+  return stagePackAudio(pack, {
     'ga.json': json(manifest),
     'theme.json': json(theme),
-    ...designFiles(theme, manifest, config, pack),
+    ...designFiles(knowledge, levels, config),
+    ...documentation,
+    'game/data/knowledge-input.json': json(authored),
+    'game/data/rule-description.json': json(publicRuleDescription(config)),
+    'game/data/operators.json': json({ [authored.model]: models[authored.model] }),
     ...Object.fromEntries(['design/design.md', 'design/art.md', 'design/trials-v1.md',
-      'build-rules.mjs', 'agents/informed.mjs', 'game/index.html', 'game/shell.js',
-      'game/scene.js', 'game/scene.css', 'game/duel.mjs', 'game/policy.mjs', 'game/assets/manifest.json'].map((file) => [file, read(file)])),
-    ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'sound.js'].map((file) => ['game/' + file, shared(file)])),
+      'build-rules.mjs', 'agents/informed.mjs', 'game/scene.js', 'game/scene.css',
+      'game/look-roles.mjs', 'game/assets/manifest.json'].map((file) => [file, read(file)])),
+    'game/shell.js': typed ? shell.replace("query.get('lang') === 'en'", "(query.get('lang') ?? root.lang) === 'en'") : shell,
+    'game/duel.mjs': read('game/duel.mjs').replace('../../../../agent-api/js/env-runtime.mjs', './env-runtime.mjs'),
+    'game/policy.mjs': read('game/policy.mjs').replace('../rules/calibration.mjs', './calibration.mjs'),
+    'game/structure-witness.json': json(witness),
+    'game/data/content.json': json(typed ? { roles: typed.roles } : topicContent(knowledge, locales)),
+    'game/index.html': read('game/index.html').replace('<html lang="zh-CN"',
+      `<html lang="${typed?.locale ?? 'zh-CN'}" data-pack="${pack.id}"`).replace('  <link rel="stylesheet" href="scene.css">',
+      (specialized ? `  <link rel="stylesheet" href="look-packs/${pack.id}/look.css">\n` : '') +
+      '  <link rel="stylesheet" href="scene.css">'),
+    'game/art-look.js': `import { createLook, role${specialized ? '' : ', methods'} } from './look-packs/_shared/look/index.mjs';\n` +
+      "import topic from './data/content.json' with { type: 'json' };\n" +
+      "import { createContentBindings } from './look-packs/_shared/look/content.mjs';\n" +
+      "import { createPresentation } from './look-packs/_shared/look/presentation.mjs';\n" +
+      `import { withCardDuelRoles } from './look-roles.mjs';\n` +
+      (specialized ? `import { pack as base } from './look-packs/${pack.id}/look.mjs';\n` +
+        `import { painters } from './look-packs/${pack.id}/look/card-duel.mjs';\n` :
+        `import { legacyPainters } from './default-look.mjs';\n` +
+        'const base = Object.fromEntries(methods.map((method) => [method, { fallback: () => {}, roles: {} }]));\n' +
+        `const painters = legacyPainters(${JSON.stringify(pack.tokens.palette)});\n`) +
+      'const pack = withCardDuelRoles(base, painters, role);\n' +
+      (specialized ? '' : 'pack.effect.roles.presentation = role(painters.presentation);\n') +
+      "export const content = createContentBindings(topic, { required: ['duel-card', 'duel-card-k2', 'duel-card-k3', 'duel-card-k4', 'duel-terminal'] });\n" +
+      `export const presentation = createPresentation(content, { motion: ${JSON.stringify(pack.motion)} }, pack.presentation);\n` +
+      'export const newLook = () => createLook(pack, { content });\n',
+    ...Object.fromEntries(['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs', '_shared/look/geometry.mjs',
+      '_shared/look/content.mjs', '_shared/look/presentation.mjs',
+      ...(specialized ? ['look.mjs', 'look.css', 'look/card-duel.mjs'].map((file) => pack.id + '/' + file) : [])]
+      .map((file) => ['game/look-packs/' + file, art(file)])),
+    ...(!specialized && { 'game/default-look.mjs': read('game/default-look.mjs') }),
+    ...Object.fromEntries(['ga-kernel.js', 'shell.css'].map((file) => ['game/' + file, shared(file)])),
     'game/env-runtime.mjs': fromRepo('harness/agent-api/js/env-runtime.mjs'),
-    'game/rules.js': compileRules(config, calibration, domain),
+    'game/rules.js': rules,
     'game/calibration.mjs': calibration, 'game/data/domain.source.txt': domain, 'game/data/rules.json': json(config),
     'game/graybox.css': css,
-    'game/presentation.js': 'export default ' + json({ manifest, instrument: theme.art.instrument }).trimEnd() + ';\n',
+    'game/presentation.js': 'export default ' + json({ manifest, instrument: 'cards' }).trimEnd() + ';\n',
     ...Object.fromEntries(langs.map((lang) => [`game/i18n/${lang}.json`, json(locales[lang])])),
-  };
+  }, { materials: ['card-seat', 'card-miss', 'card-score'] });
 }
 
 function writeFiles(dest, files) {
@@ -231,7 +264,9 @@ if (process.argv[1] && existsSync(process.argv[1]) && fileURLToPath(import.meta.
   } else if (name && dest) {
     const target = path.resolve(dest);
     if (existsSync(target)) throw new Error(`${target} already exists`);
-    const files = cardDuelFiles(name);
+    const flag = process.argv.indexOf('--knowledge');
+    const knowledge = flag < 0 ? undefined : JSON.parse(readFileSync(process.argv[flag + 1], 'utf8'));
+    const files = cardDuelFiles(name, { knowledge });
     mkdirSync(path.dirname(target), { recursive: true });
     const staging = mkdtempSync(path.join(path.dirname(target), '.ga-duel-'));
     try {
@@ -240,7 +275,7 @@ if (process.argv[1] && existsSync(process.argv[1]) && fileURLToPath(import.meta.
     } finally { rmSync(staging, { recursive: true, force: true }); }
     console.log(target);
   } else {
-    console.error('Usage: node materialize.mjs <theme> <new-directory> | --sync-default | --check');
+    console.error('Usage: node materialize.mjs <theme> <new-directory> [--knowledge <file>] | --sync-default | --check');
     process.exitCode = 2;
   }
 }

@@ -4,11 +4,11 @@
   "pack": "textured-wash",
   "locales": {
     "en": {
-      "title": "Bike Workshop",
+      "title": "XXX",
       "names": [
-        "Sam",
-        "Rui",
-        "Nora"
+        "First customer",
+        "Second customer",
+        "Third customer"
       ],
       "objects": [
         "Patch tire",
@@ -19,7 +19,7 @@
       "first": "Patch the flat tire.",
       "confirm": "The tire holds air.",
       "next": "Now tune the brakes.",
-      "subtitle": "Run a bike repair shop.",
+      "subtitle": "XXX",
       "rules": "Follow each ticket. Each ⏳ is 7 seconds. The clock refills at the next rush.",
       "roomTime": "Time",
       "roomTurn": "One move per turn",
@@ -31,11 +31,11 @@
       "deadline": " {good}/{target} · {round}"
     },
     "zh-CN": {
-      "title": "自行车修理铺",
+      "title": "XXX",
       "names": [
-        "小山",
-        "小芮",
-        "诺拉"
+        "第一位顾客",
+        "第二位顾客",
+        "第三位顾客"
       ],
       "objects": [
         "补胎",
@@ -46,7 +46,7 @@
       "first": "先补漏气的轮胎。",
       "confirm": "轮胎不漏气了。",
       "next": "接着调刹车。",
-      "subtitle": "按工单经营一家自行车修理铺。",
+      "subtitle": "XXX",
       "rules": "按订单做工。每格沙漏代表 7 秒。下一轮会补满时间。",
       "roomTime": "时间",
       "roomTurn": "每回合可做一步",

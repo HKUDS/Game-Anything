@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Lantern Lift",
-        "zh-CN": "照峡灯运"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "glasshouse",
       "title": {
-        "en": "Glasshouse Relay",
-        "zh-CN": "温室送种"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     },
     {
       "id": "midnight",
       "title": {
-        "en": "Midnight Reels",
-        "zh-CN": "午夜胶卷"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     }
   ],
   "readme": [
     "Orbital delivery puzzle (`orbital-puzzle`)",
-    "**Lantern Lift**, Flat Vector. Shape the flight path and time delivery above a lodestone basin.",
-    "**Glasshouse Relay**, Cozy Pixel. **Midnight Reels**, Monochrome Dither."
+    "Shape a flight path and time deliveries above a lodestone basin.",
+    "Inland basin, greenhouse and archive rule examples."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,10 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "orbitalFiles"
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

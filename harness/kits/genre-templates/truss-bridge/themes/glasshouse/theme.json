@@ -1,7 +1,7 @@
 {
   "id": "glasshouse-relay",
   "world": "A greenhouse interrupted by deep sunken work aisles",
-  "setting": "canopy-greenhouse",
+  "setting": "XXX",
   "pack": "bold-comic",
   "art": {
     "backdrop": "canopy",
@@ -15,7 +15,7 @@
   },
   "locales": {
     "en": {
-      "title": "Glasshouse Relay",
+      "title": "XXX",
       "goal": "Brace the spans. Get the seedlings across.",
       "about": "Build truss bridges over greenhouse aisles: pick members for pull and push, then roll the seedling cart across.",
       "first": "Tap to fit an end brace.",
@@ -41,10 +41,11 @@
         "irrigation": "Water cart",
         "fruit": "Harvest cart"
       },
-      "crewReply": "Trays up. I’m at the crossing."
+      "crewReply": "Trays up. I’m at the crossing.",
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "温室接力",
+      "title": "XXX",
       "goal": "搭稳桁架，把苗盘送过沟。",
       "about": "在温室沟渠上搭桁架桥：按受拉、受压选构件，再把苗盘车推过去。",
       "first": "点这里装上端撑。",
@@ -70,7 +71,8 @@
         "irrigation": "水箱车",
         "fruit": "收成车"
       },
-      "crewReply": "苗盘装好了。我在桥头。"
+      "crewReply": "苗盘装好了。我在桥头。",
+      "subtitle": "XXX"
     }
   }
 }

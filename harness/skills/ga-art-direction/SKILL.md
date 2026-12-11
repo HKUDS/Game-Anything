@@ -1,22 +1,40 @@
 ---
 name: ga-art-direction
-description: Set the look of a Game-Anything game before polishing. Show the owner four mock-ups to approve the style. Develop the reference board, style studies and art bible during the greybox and slice, before ga-art-polish. Not for polishing an established look.
+description: Set the look of a Game-Anything game before polishing. Write the art bible and choose the art route before the template, then have the owner approve the style from key art and a live first move. Develop the reference board and style studies before ga-art-polish. Not for polishing an established look.
 ---
 
 # Art direction
 
 ## Approve the style
 
-Make a mock-up of an original game screen in its art style for each supported platform and locale before building the playable scene.
-Take its subjects from the concept's look in [experience first](../ga-game-design/references/mda.md):
-the place, the cast who react, the first screenshot and the payoff shot. Tokens on a plain panel
-with counters along the top is not a style.
-Use a compatible built-in pack or the project's own art direction. Show the camera,
-scale, title, first actionable object and interface at desktop 1280×800 and phone
-390×844 in the required release locales. List the stills in
-`production/evidence/target-set.json` and share `npx ga checkpoint <dir> style`.
-Record the selected pack's status and the owner's verdict. Preview packs can guide the
-greybox and provisional slice. Check built-in pack approval at release.
+Write the art bible with `npx --no-install ga art bible <dir>` (`design/art-bible.json`) and
+choose the art route at step 4 of `ga next`, before the template. Take the place, responsive cast and
+payoff from the chosen [experience target](../ga-game-design/references/mda.md). At step 6, make a styled, playable first move before asking for the style decision. Show where the player acts and where its consequence lands
+on the desktop and target touch layouts. Keep the key art separate from the board. Render the title
+and interface in the game. In the first contact frame the target and its changed state should be
+readable together. Declare the assets carrying the scene in the [asset ledger](../ga-assets/SKILL.md).
+
+Write `design/art-play.json` and run `npx --no-install ga shots <dir> --art`. Use one `firstMove`
+entry per platform, including `desktop`. Each entry uses a [live input witness](../../kits/schemas/game-api.md)
+and observes a state value that changes because of the input. Use selectors for taps and touch
+drag coordinates for a canvas where needed. A real placement, redirection or timing decision makes
+a suitable first move. Keep the capture seed fixed.
+
+```json
+{
+  "version": 1,
+  "seed": 7,
+  "firstMove": {
+    "desktop": {"id":"plant","events":[{"kind":"click","target":"#sunny-bed"}],"expect":{"source":"state","path":["bed","planted"],"equals":true}},
+    "phone": {"id":"plant","events":[{"kind":"click","target":"#sunny-bed"}],"expect":{"source":"state","path":["bed","planted"],"equals":true}}
+  }
+}
+```
+
+Open `npx --no-install ga checkpoint <dir> style --still <key-art>` and inspect the comparison
+in the owner’s language. The page offers one style decision and a link to the frozen preview. Use
+the host's private preview for another device. Record the same key art, `--art-capture` ID and
+revision with the owner’s verdict. The desktop and touch views are captured in each shipped locale.
 
 For an original project style, set `ga.json.style` to
 `{ "source": "project", "artBible": "design/art.md", "palette": "design/palette.json", "fonts": [] }`.
@@ -30,7 +48,7 @@ styles for positioning. List shipped fonts by their package-relative paths under
 load them locally. Style packs can also carry checksum-pinned fonts and their upstream licence
 texts under `game/style-pack/`.
 
-Run `npx ga verify <dir> --only style --json` to get the
+Run `npx --no-install ga verify <dir> --only style --json` to get the
 `projectStyleDigest` for the independent art review. Include it with the current build digest
 and the reviewer's screenshot verdict. For built-in styles, set `source` to `builtin` with the
 pack ID. Existing `style.pack` declarations retain their meaning.
@@ -38,12 +56,20 @@ pack ID. Existing `style.pack` declarations retain their meaning.
 
 ## Greybox and playable slice
 
-After the owner approves the style, develop the full board, alternate style studies, crowded decision,
-motion and failure strip, and engine proof in §§0–4. Compare the current opening, mid-play
-and result against the chosen target and matched references.
+After the owner approves the style, develop the full board, crowded decision,
+motion and failure strip, and engine proof in §§0–4 within the approved look. Compare the current
+opening, mid-play and result against the chosen target and matched references.
+Add an `outcomes` object to `design/art-play.json` with its `platform`, shipped `locale`, and
+`success` and `failure` input witnesses. Run the two paths from the same seed and observe the same
+state field. The success must end `won` and the failure `lost`. Capture again with `ga shots --art`.
+Give a separate reviewer the live build and captured frames. Ask them to identify the actionable
+object at contact and explain what they saw change in each outcome. In `design/slice-scores.json`,
+put the printed capture ID in `artReview.capture`, the contact path and description in
+`artReview.object` (`shot`, `what`), and each outcome path and explanation in
+`artReview.success` and `artReview.failure` (`shot`, `because`).
 
-Outputs include `design/references.md`, `design/refs/` (saved reference images), `design/art.md`
-(the art bible), three style frames and the chosen visual target in `design/targets/`, `look` in `ga.json`, and
+Outputs include `design/art-bible.json` (from step 4), `design/references.md`, `design/refs/`
+(saved reference images), `design/art.md` (the longer art notes), three style frames and the chosen visual target in `design/targets/`, `look` in `ga.json`, and
 `game/assets/manifest.json` if any file assets ship.
 
 ## 0. The playable scene
@@ -65,7 +91,7 @@ Keep actionable objects and their consequences visible in the same space.
 6. **A bold identity.** The chosen treatment guides framing, materials, UI and characters.
    Give important state changes a recognisable cue through colour, motion, shape or light.
 
-`npx ga validate` measures 1, 3 and the word count (`world` suite: world ≥ 60% of the desktop screen,
+`npx --no-install ga validate` measures 1, 3 and the word count (`world` suite: world ≥ 60% of the desktop screen,
 ≥ 60% of actions on world objects, median ≤ 80 words). Points 2, 4, 5 and 6 are judged by the
 independent art review. **The reference is the bar for game-ness and finish, never the style to
 copy.** Each game finds its own style from its setting.
@@ -111,9 +137,10 @@ moment and camera scale.
 If a moment has no comparable frame, record the gap and find a closer match. Learn principles
 from these sources and use original assets, characters and layouts.
 
-## 2. The art bible (`design/art.md`)
+## 2. The art bible (`design/art-bible.json`, with notes in `design/art.md`)
 
-One line each:
+`ga art bible <dir>` checks the core fields in `design/art-bible.json` at step 4. Keep the longer
+notes below in `design/art.md`, one line each:
 - **Mood** and what the player should feel at first sight.
 - **Style and dimension**: one controlled style from the manifest schema and one of
   `2d`, `2.5d` or `3d`. Specify how the material shapes the cast, terrain and HUD.
@@ -146,17 +173,18 @@ One line each:
 
 ## 3. Choose the art line and the source of every visual element
 
-Pick a look code can reach from [the nine code-art recipes](references/code-art-recipes.md) and
-check the screenshot against its list.
-Read [`references/art-lines.md`](references/art-lines.md) and start with its renderer recipe for
-the chosen style. Use **code** for art that gains precision or expressiveness from geometry,
-shaders, pixel grids or live simulation. Choose **open** when a verified, compatible asset
-family fits the target. Run `npx ga assets lines` to check tools when a specific layer calls
-for **gen**. Every generated asset follows the frozen style, camera and motion requirements.
+Follow the route in `design/art-route.json`, chosen in this order: **gen** (the host's image
+tool or the owner's key, see [generated art](../game-anything/references/generated-art.md)), a
+local image model (also **gen**), **open** (one coherent asset family from `ga art family`, then
+`ga art search`), and **code** last. Read [`references/art-lines.md`](references/art-lines.md) for
+the chosen line. On the code route, pick a look code can reach from
+[the nine code-art recipes](references/code-art-recipes.md) and check the screenshot against its
+list. Within any route, code still draws what gains precision from geometry, shaders, pixel grids
+or live simulation. Every generated asset follows the frozen style, camera and motion requirements.
 Record the reason and the source of each layer in `design/art.md`. Declare
 `"art": { "line": ... }` in `ga.json` according to the assets that ship. State-driven world
 composition, UI, motion and effects live in the renderer on every line. Record shipped file
-provenance in `game/assets/manifest.json` and run `npx ga assets check`.
+provenance in `game/assets/manifest.json` and run `npx --no-install ga assets check`.
 
 Generate parametrically from the game's own data (the map, the queue, the level size) so
 positions and scale always match the rules and one generator yields many variants.
@@ -164,7 +192,7 @@ positions and scale always match the rules and one generator yields many variant
 Read `references/ai-3d-techniques.md`: what the best AI-made browser games do (visual target
 first, hero assets as scripts, light first, visual QA, a designed shell, a performance budget).
 
-## 4. Develop the approved direction in the greybox and slice
+## 4. Explore at Style Review, Then Develop the Approved Look
 
 There is **no house style**: no default palette, font, material or stylisation. A default is how
 three different textbooks came out as the same warm-paper card app.
@@ -173,8 +201,7 @@ three different textbooks came out as the same warm-paper card app.
    Who works there, what do they hold, what goes wrong there? (Mechanics live in a workshop, a
    launch pad, a rollercoaster yard; a dynasty lives in a court, a frontier, a market.) The world
    decides the camera and the characters before any colour is chosen.
-2. **Make three visible style frames of the key moment of play.** Within any fixed catalogue
-   assignment, vary at least two of the four axes:
+2. **Explore before approval.** For a catalogue assignment make three visible studies of the key moment and vary at least two of the following axes. Private projects can use the same exercise when a real style choice is unresolved. Keep exploratory studies local. The owner sees one key-art still beside live opening and contact frames:
    **stylisation** (surface or edge treatment, handbook §7), **palette family** (hue range and value key: night/neon,
    high-key pastel, earth, ink-and-one-colour, saturated pop), **camera** (side view, top-down,
    isometric cutaway, first-person instrument, map), **material conceit** (what everything is
@@ -187,7 +214,8 @@ three different textbooks came out as the same warm-paper card app.
 3. **Score them** in `design/art.md` `## Style choice` for fit to the playable world and fit to the
    audience, how close the chosen line can get to the bar in §0, and distance
    from every other game already in this workspace (`ls games/*/ga.json`, read their `look`).
-   Pick one and say why; keep the losing frames in `qa/art/style-frames/`.
+   Pick one and say why. Put its treatment into the playable preview. Keep the alternate frames in
+   `qa/art/style-frames/`.
 4. **Freeze the chosen target.** Save the selected full-screen play frame and its deliberately
    recomposed portrait counterpart in `design/targets/`. Add a short anticipation → impact →
    settle strip for the signature action and a distinct failure frame. Mark the actor and
@@ -198,7 +226,7 @@ three different textbooks came out as the same warm-paper card app.
    target and explain the change in the art bible before comparing another round.
 5. **Prove it in the engine.** Make one playable beat with the actual camera, actor or creature,
    prop, light, HUD and physical response, including a readable consequence when it goes wrong.
-   Show the target, `npx ga art-shots <dir> --round 0 --all` and the closest board frame side by
+   Show the target, `npx --no-install ga art-shots <dir> --round 0 --all` and the closest board frame side by
    side. Check desktop, portrait and each release locale at play size. Rework camera, asset family,
    rig or light here if the screen misses the target. Use the proved slice to scale production.
 6. Declare `look.dimension` and `look.style` in `ga.json` using the

@@ -5,12 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { compileRules } from '../_shared/build-rules.mjs';
 import { pinnedStyleFiles } from '../balance-3d/pinned-style.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../../..', import.meta.url));
 const shared = new URL('../_shared/', import.meta.url);
 const local = (file) => readFileSync(path.join(root, file), 'utf8');
 const readShared = (file) => readFileSync(new URL(file, shared), 'utf8');
+const art = (file) => readFileSync(path.join(repo, 'harness/kits/style-packs', file), 'utf8');
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const languages = ['zh-CN', 'en'];
@@ -18,6 +20,7 @@ const choices = ['sun', 'cloud', 'rain', 'storm', 'fog'];
 const difficulties = [1, 2, 3, 4];
 const actions = ['temp-warmer', 'temp-cooler', ...choices.map((id) => 'fly-' + id), 'wait'];
 const version = '0.1.0';
+const looks = JSON.parse(local('template.json')).looks;
 const goal = 'Forecast the next trend and outcome from visible instrument signals, and finish with enough trust to keep the commission.';
 const splits = { train: { from: 100000, to: 199999 }, heldout: { from: 400000, to: 499999 },
   showcase: { from: 700000, to: 709999 } };
@@ -82,13 +85,51 @@ function validateTheme(theme, pack) {
   }
 }
 
+function lookFiles(pack, theme, locales) {
+  const adapter = looks.includes(pack.id) ? pack.id : 'ink-and-paper';
+  const byLocale = (value) => Object.fromEntries(languages.map((lang) => [lang, value(locales[lang])]));
+  const binding = (noun, symbol, cues) => ({ noun: byLocale(noun), visual: { symbol }, cues });
+  const roles = {
+    'forecast-flag': binding((copy) => copy.up, 'pennant'),
+    'forecast-sample': binding((copy) => copy.outcomes[0], 'sample'),
+    'forecast-instrument': binding((copy) => copy.channels[1], theme.art.scene,
+      { trust: { text: byLocale((copy) => copy.trust) } }),
+  };
+  const copied = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/geometry.mjs', '_shared/look/index.mjs',
+    '_shared/look/content.mjs', '_shared/look/presentation.mjs', adapter + '/look.mjs', adapter + '/look/forecast-duel.mjs'];
+  return {
+    ...Object.fromEntries(copied.map((file) => ['game/look-packs/' + file, art(file)])),
+    'game/look-roles.mjs': local('game/look-roles.mjs'),
+    'game/forecast-look.css': art('_shared/look/overlay.css') + '\n' + art(adapter + '/look.css'),
+    'game/data/content.json': json({ roles }),
+    'game/art-look.js': `import { createLook, role } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { pack as base } from './look-packs/${adapter}/look.mjs';
+import { painters } from './look-packs/${adapter}/look/forecast-duel.mjs';
+import { withForecastRoles } from './look-roles.mjs';
+import topic from './data/content.json' with { type: 'json' };
+const pack = withForecastRoles(base, painters, role);
+export const content = createContentBindings(topic, { required: ['forecast-flag', 'forecast-sample', 'forecast-instrument'] });
+export const presentation = createPresentation(content, { motion: ${JSON.stringify(pack.motion)} }, {
+  ...pack.presentation,
+  contact: { durationMs: 550 },
+  transfer: { durationMs: 730 },
+  'terminal-payoff': { durationMs: 730 },
+});
+export const newLook = () => createLook(pack, { content });
+`,
+  };
+}
+
 export function forecastFiles(name = 'default', options = {}) {
   if (!slug.test(name)) throw new Error('Theme must be a lowercase slug');
   if (options.id !== undefined && !slug.test(options.id)) throw new Error('Game id must be a lowercase slug');
   if ([options.title, options.titleZh].some((title) => title !== undefined && !text(title))) throw new Error('Title must be nonempty');
   const config = { ...JSON.parse(local('rules/' + name + '.json')), family: 'forecast-duel' };
   const theme = JSON.parse(local(name === 'default' ? 'theme.json' : 'themes/' + name + '/theme.json'));
-  const packId = options.style ?? theme.pack;
+  if (options.pack !== undefined && !looks.includes(options.pack)) throw new Error('Choose a forecast duel look: ' + looks.join(', '));
+  const packId = options.pack ?? options.style ?? theme.pack;
   if (!slug.test(packId)) throw new Error('Style must be a 2D pack slug');
   const pack = JSON.parse(readFileSync(path.join(repo, 'harness/kits/style-packs', packId, 'pack.json'), 'utf8'));
   validateRules(config);
@@ -103,10 +144,10 @@ export function forecastFiles(name = 'default', options = {}) {
   for (const lang of languages) {
     const copy = { ...common[lang], ...theme.locales[lang] };
     copy.title = (lang === 'en' ? options.title : options.titleZh) ?? copy.title;
-    const next = copy.next.replace('{outcome}', copy.outcomes[firstOutcome]);
+    const next = copy.next.replace('{channel}', copy.channels[0]).replace('{outcome}', copy.outcomes[firstOutcome]);
     locales[lang] = { ...copy, next };
     firstlook[lang] = {
-      about: copy.about, goal: [copy.goal.replace('{target}', browser.target)],
+      about: [copy.about], goal: [copy.goal.replace('{target}', browser.target)],
       firstAction: [copy.first, copy.up], confirmed: [copy.confirm], nextAction: [next, copy.outcomes[firstOutcome]],
     };
   }
@@ -114,19 +155,21 @@ export function forecastFiles(name = 'default', options = {}) {
   const manifest = {
     id: options.id ?? theme.id, title: locales.en.title, titleZh: locales['zh-CN'].title, version, pipeline: 2,
     template: 'forecast-duel', genre: 'Daily forecasting duel (deduction under uncertainty)', engine: 'plain',
+    ...(languages.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     entry: 'game/index.html', domain: config.domain, knowledgeGoal: goal, minutes: 5,
     platforms: ['desktop', 'phone'], viewport: { width: 1280, height: 800 },
     look: { style: pack.style, dimension: pack.dimension, stylisation: pack.description.en,
       camera: 'Wide framed view across the worksite with a forecast desk along the lower edge.',
       palette: Object.values(pack.tokens.palette), conceit: theme.world },
-    catalogue: { setting: theme.id, era: 'industrial-present', coreVerb: 'publish-forecast',
+    catalogue: { setting: 'XXX', era: 'industrial-present', coreVerb: 'publish-forecast',
       layout: 'worksite-observation-deck', paletteFamily: pack.id },
     art: { line: 'code', staging: { cases: [
       { id: 'raise-the-pennant', actor: 'keeper', seed: 1, prefix: [], action: 'temp-warmer' },
       { id: 'publish-the-bowl', actor: 'keeper', seed: 1, prefix: ['temp-warmer'], action: nextAction },
     ] } },
     style: { source: 'builtin', pack: pack.id },
-    // The player's keeper acts on every call; Ren stands across the yard and only reacts when a day settles.
+    templateStyle: { pack: pack.id, version: pack.version, status: 'preview' },
+    // The rival stands across the yard and only reacts when a day settles.
     life: { cast: 'solo' },
     // Each call is its own turn: the trend flag and the bowl are filed once each and nothing is rationed.
     ux: { turnLimits: false },
@@ -205,15 +248,16 @@ export function forecastFiles(name = 'default', options = {}) {
     { action: nextAction, prompt: 'next', confirm: 'openingDone' },
   ] };
 
-  return {
+  return stagePackAudio(pack, {
     ...style.files,
+    ...lookFiles(pack, theme, locales),
     'ga.json': json(manifest), 'requirements.json': json(requirements),
     'design/knowledge.json': json(knowledge), 'design/levels.json': json(levels),
     'design/references.md': local('design/references.md'),
     'env-card.md': '# ' + locales.en.title + ' / ' + locales['zh-CN'].title + '\n\n' +
       config.domain + '\n\n' + local('rules/environment.md'),
     'build-rules.mjs': readShared('build-rules.mjs'),
-    'game/ga-kernel.js': readShared('ga-kernel.js'), 'game/sound.js': readShared('sound.js'),
+    'game/ga-kernel.js': readShared('ga-kernel.js'),
     'game/shell.css': readShared('shell.css'), 'game/tutorial.css': readShared('tutorial.css'),
     'game/tutorial.mjs': readFileSync(path.join(repo, 'harness/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
     'game/index.html': local('game/index.html'),
@@ -227,7 +271,7 @@ export function forecastFiles(name = 'default', options = {}) {
     'theme.json': json({ ...theme, id: manifest.id, pack: pack.id,
       locales: Object.fromEntries(Object.entries(theme.locales).map(([lang, copy]) => [lang, { ...copy, title: locales[lang].title }])),
     }),
-  };
+  });
 }
 
 function write(dir, files, check = false) {

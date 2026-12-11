@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { clarifyTeamSummary, createTeamPlan, readTeamPlan, saveTeamPlan, STUDIO_ROSTER, studioRoleReview } from '../lib/team.mjs';
+import { clarifyTeamSummary, createTeamPlan, formatTeam, readTeamPlan, saveTeamPlan, STUDIO_ROSTER, studioRoleReview } from '../lib/team.mjs';
 
 const browser = { available: true, webgl2: true };
 const notInstalled = { available: false };
@@ -15,6 +15,75 @@ const capabilities = { host, tools, assets: { kenney: true, 'poly-haven': false,
 const management = { genre: 'management sim', template: 'retail-sim', style: 'low-poly', dimension: '3d', engine: '3d' };
 const card = { genre: 'card battler', template: 'card-battler', style: 'pixel-art', dimension: '2d', engine: 'plain' };
 const role = (plan, id) => plan.roles.find((entry) => entry.id === id);
+const coOpCraft = {
+  input: { device: 'tablet', gesture: 'drag the loaded cart', firstSeat: 'loader', ownerReachable: true },
+  seats: {
+    ids: ['loader', 'dispatcher'], mode: 'turn', witness: {
+      active: 'Loader commits a cart move', inactive: 'Dispatcher cannot move before handoff',
+      round: 'Crossing resolves once after dispatch', view: 'Only the acting seat sees its order',
+    },
+  },
+  physics: 'Brake the loaded cart within 1.5 metres of the marker',
+  performance: 'Cold open and drag a cart through the crowded crossing',
+};
+
+test('a short solo intake calls for a playable build, separate review and owner verdict', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'ga-solo-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const plan = createTeamPlan(card, capabilities);
+  const summary = clarifyTeamSummary(plan);
+  assert.match(summary, /builder delivers the playable build.*separate reviewer plays it.*owner plays and gives the approval verdict/i);
+  assert.doesNotMatch(summary, /production\/team\.json|multi-seat|physics tuning|performance measurement|staffs \d+/i);
+  await assert.rejects(readTeamPlan(root), /file not found/);
+  assert.deepEqual(plan.blockers, []);
+  const normal3D = createTeamPlan(management, capabilities);
+  assert.equal(role(normal3D, 'technical-artist').status, 'out-of-scope');
+  assert.equal(role(normal3D, 'engine-tools-programmer').status, 'out-of-scope');
+});
+
+test('a requested co-op and physical move name the input, four witness cases and measured work', () => {
+  const plan = createTeamPlan({ ...card, craft: coOpCraft }, capabilities);
+  assert.deepEqual(plan.profile.craft, coOpCraft);
+  assert.equal(role(plan, 'technical-artist').toolPath, 'browser-profile');
+  assert.deepEqual(plan.blockers, []);
+  for (const summary of [clarifyTeamSummary(plan), formatTeam(plan)]) {
+    assert.match(summary, /tablet · drag the loaded cart · loader · Owner preview access confirmed/);
+    assert.match(summary, /turn-based · loader, dispatcher/);
+    assert.match(summary, /active-seat pass · Loader commits/);
+    assert.match(summary, /inactive-seat rejection · Dispatcher cannot move/);
+    assert.match(summary, /round resolution · Crossing resolves once/);
+    assert.match(summary, /seat-appropriate view · Only the acting seat/);
+    assert.match(summary, /Physics tuning.*1\.5 metres/);
+    assert.match(summary, /Performance measurement.*crowded crossing/);
+  }
+  const seatsOnly = createTeamPlan({ ...card, craft: { input: coOpCraft.input, seats: coOpCraft.seats } }, capabilities);
+  assert.equal(role(seatsOnly, 'technical-artist').status, 'out-of-scope');
+  assert.doesNotMatch(clarifyTeamSummary(seatsOnly), /Physics tuning|Performance measurement/);
+});
+
+test('missing or conflicting seat coverage, first input and preview access list their blockers', () => {
+  const empty = createTeamPlan({ ...card, craft: { seats: {} } }, capabilities);
+  assert.match(empty.blockers.join('\n'), /target device.*gesture/);
+  assert.match(empty.blockers.join('\n'), /Multi-seat witness needs active-seat pass, inactive-seat rejection, round resolution, seat-appropriate view/);
+  const craft = { input: { ...coOpCraft.input, firstSeat: 'spectator', ownerReachable: false },
+    seats: { mode: 'turn', ids: ['loader', ' loader '], witness: { active: coOpCraft.seats.witness.active } } };
+  const plan = createTeamPlan({ ...card, craft }, capabilities);
+  assert.deepEqual(plan.blockers, [
+    'Confirm the owner can open the preview on the target device.',
+    'Multi-seat play needs distinct seat IDs and a turn or simultaneous mode.',
+    'Name which declared seat can make the first real input.',
+    'Multi-seat witness needs inactive-seat rejection, round resolution, seat-appropriate view.',
+  ]);
+  assert.match(clarifyTeamSummary(plan), /Owner preview access pending/);
+  assert.throws(() => createTeamPlan({ ...card, craft: { seats: { witness: { inactive: true } } } }, capabilities), /invalid team seat witness/);
+});
+
+test('a requested measurement with no working browser reports a blocker', () => {
+  const plan = createTeamPlan({ ...card, craft: { performance: coOpCraft.performance } },
+    { ...capabilities, tools: { ...tools, browser: notInstalled } });
+  assert.equal(role(plan, 'technical-artist').toolPath, 'offline-evidence');
+  assert.match(clarifyTeamSummary(plan), /Performance needs a working browser to measure the play route/);
+});
 
 test('team feature names in an array enable the same roles as a boolean map', () => {
   const withFeatures = (features) => createTeamPlan({ ...card, features }, capabilities);
@@ -58,7 +127,6 @@ test('hand-authored 3D honors the request, reports when budget requires a fallba
   assert.equal(role(ideal, '3d-modeler').fallback, 'three-parametric');
   const limited = createTeamPlan(profile, { ...capabilities, host: { ...host, ramGiB: 4 } });
   assert.equal(role(limited, '3d-modeler').toolPath, 'three-parametric');
-  assert.equal(role(limited, 'technical-artist').toolPath, 'browser-profile');
   assert.match(limited.blockers.join('\n'), /owner approval/);
   assert.match(clarifyTeamSummary(ideal, 'zh-CN'), /用建模编辑器建模并导出 glTF/);
 });
@@ -112,7 +180,7 @@ test('clarify plan persists atomically and review ticket requires a staffed role
   const root = await mkdtemp(path.join(process.env.GA_TEST_TMP ?? os.tmpdir(), 'ga-team-'));
   try {
     await mkdir(path.join(root, 'production'), { recursive: true });
-    const plan = await saveTeamPlan(root, { profile: card, capabilities });
+    const plan = await saveTeamPlan(root, { profile: { ...card, craft: coOpCraft }, capabilities });
     assert.deepEqual(await readTeamPlan(root), plan);
     assert.match(studioRoleReview(plan, 'art-director', { phase: 'target', revision: 'opening-a' }).prompt, /opening-a/);
     assert.throws(() => studioRoleReview(plan, '3d-modeler', { revision: 'test' }), /not staffed/);

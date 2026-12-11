@@ -1,11 +1,7 @@
-# Bench trials art direction
+# Card Duel art direction
 
-The face-on board shows two bench machines under one shared target. At a glance, a viewer can see both scores, the current reading, and the different paths through each assembly. The hands are trays of physical fitting tags. The title sits outside the machines, while a single target ticket bridges both benches. Players act on the fitting tags, and each tag changes the machine that matches it.
+A seated rival faces the player across a shallow trapezoid table. The far edge cuts across the rival's waist and their hands rest on the rail. Held cards fill the near edge and travel to their sockets. The shared rail sits between the played cards. A fixed target tick, the player's moving marker and the rival's marker on reveals show who landed closest.
 
-- **Flat Vector** uses a cream workshop, teal linework, big square terminals and one moving vermilion trace. Sections have no texture beneath their lines.
-- **Ink & Paper** makes the bench a printed wall specimen plate. Fine hatching, a warm ruled backing, serif labels and cross sections give it a physical printed surface.
-- **Bold Comic** uses heavy continuous outlines on coil rigs, purple and yellow blocks, sparse halftone and a big contact burst.
+The three acts move from warm side windows to a colder room and then a raised seat. Cozy Pixel uses stepped masonry and lamp blocks, Ink & Paper uses washed windows and a circular backdrop, and Bold Comic moves from angular glazing to halftone curtains. The l04 arrival and l05 target swap have distinct lighting. At l10 each pack tightens the light around the rival and keeps both sets of played cards visible before the result card.
 
-On phones the two benches stay side-by-side. The four fitting slots stay on one row down to 320 CSS pixels. Keep a series card's fitting tag and the actual path change in the same glance. Each bench displays its earned points after the heat is judged, including a zero-point miss.
-
-The halls have exposed runner belts and rotating fans. The two meters answer their bench's fixtures with a needle sweep and react when the readings lock. All world art uses original canvas geometry. The pack supplies palette and component CSS. Typography uses system fonts. The optional audio uses shared synthesized cues.
+Card glyphs represent operations from the active knowledge fill. The three packs and legacy look supply original, code-drawn table, rival, card and meter treatments. Reduced motion keeps the same placements, target cues and final comparison with static markers.

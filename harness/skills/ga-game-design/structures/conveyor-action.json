@@ -1,0 +1,548 @@
+{
+  "version": 2,
+  "template": "conveyor-action",
+  "genre": {
+    "doc": "timing-arcade.md",
+    "match": "nearest",
+    "rationale": "The repeated action is to anticipate passage and actuate a diverter on time, with a short feedback phrase per batch."
+  },
+  "targetMinutes": 17,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Read one classification cue"
+    },
+    {
+      "id": "act-2",
+      "focus": "Sort through contract changes"
+    },
+    {
+      "id": "act-3",
+      "focus": "Clear the mixed delivery"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1,
+      "tension": 0.18,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Present one item exactly at the K1 boundary"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Send it through the matching gate before it reaches the split"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.36,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Enable a third exit under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Send each passing item into one legal band"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.24,
+      "rest": {
+        "active": true,
+        "activity": "Drop the score while the player can replay the ambiguous item"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Offer a second display resolution near a cut under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Resolve an ambiguous read before committing the gate"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.48,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Allow orientation to change the visible reading for K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use the required measurement orientation before switching the gate"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.7,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Change the active contract's thresholds and boundary policy under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Update the destination without stopping the stream"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.39,
+      "rest": {
+        "active": true,
+        "activity": "Pause scoring for a short recheck window"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Mix orientation and near-boundary uncertainty under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Inspect the right reading while leaving time for the gate to settle"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.78,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Use a new measurement scale for the K1 transfer"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Sort an exact boundary item correctly in the new scale"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.25,
+      "tension": 0.51,
+      "rest": {
+        "active": true,
+        "activity": "Preview a batch change without counting errors"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Interleave two batches with independently declared K2 bands"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Apply the active batch's bands and keep all three exits clear"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.85,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Shorten the observation window for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Take the finer reading only when it can change the decision"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.97,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Rotate items while changing the contract for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Grade the final mixed delivery against each active profile"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "threshold",
+      "parameters": {
+        "reading": "number",
+        "cutoff": "number",
+        "comparison": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "classification",
+      "parameters": {
+        "cuts": "array",
+        "boundaryPolicy": "string",
+        "labels": "array"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "classification",
+      "parameters": {
+        "preciseReadings": "array",
+        "displayStep": "number",
+        "cutoff": "number"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "spatial-constraint",
+      "parameters": {
+        "axes": "object",
+        "selectedAxis": "string",
+        "cutoff": "number"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Change the active contract's thresholds and boundary policy under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l02",
+      "description": "Display the first accepted exact-boundary item with the selected output"
+    },
+    {
+      "level": "l10",
+      "description": "Show mixed-delivery destinations and the measured points that decided borderline items"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Mathematics",
+      "topic": "Interval boundaries and rounding",
+      "slots": {
+        "K1": {
+          "claim": "If a bin starts at an inclusive lower boundary, a reading equal to that boundary goes into the bin.",
+          "terms": [
+            "inclusive lower boundary",
+            "interval endpoint"
+          ],
+          "parameters": {
+            "reading": 10,
+            "cutoff": 10,
+            "comparison": ">="
+          }
+        },
+        "K2": {
+          "claim": "Two ordered cuts split the number line into three disjoint bands when each shared boundary is assigned to just one band.",
+          "terms": [
+            "disjoint intervals",
+            "ordered cutpoints"
+          ],
+          "parameters": {
+            "cuts": [
+              4,
+              8
+            ],
+            "boundaryPolicy": "lower inclusive",
+            "labels": [
+              "small",
+              "middle",
+              "large"
+            ]
+          }
+        },
+        "K3": {
+          "claim": "Two real values can round to the same displayed integer and still lie on opposite sides of a cutoff.",
+          "terms": [
+            "rounded integer",
+            "rounding interval"
+          ],
+          "parameters": {
+            "preciseReadings": [
+              9.7,
+              10.3
+            ],
+            "displayStep": 1,
+            "cutoff": 10
+          }
+        },
+        "K4": {
+          "claim": "An ellipse has different widths along its major and minor axes; if the classification defines an axis, use that axis consistently.",
+          "terms": [
+            "ellipse major axis",
+            "ellipse minor axis"
+          ],
+          "parameters": {
+            "axes": {
+              "long": 12,
+              "short": 8
+            },
+            "selectedAxis": "short",
+            "cutoff": 10
+          }
+        }
+      }
+    },
+    {
+      "subject": "Earth Science",
+      "topic": "Measuring and sorting sediment",
+      "slots": {
+        "K1": {
+          "claim": "If the grading convention starts coarse sand at 0.5 mm, a grain measuring exactly 0.5 mm belongs to the coarse class.",
+          "terms": [
+            "coarse sand",
+            "grain diameter"
+          ],
+          "parameters": {
+            "reading": 0.5,
+            "cutoff": 0.5,
+            "comparison": ">="
+          }
+        },
+        "K2": {
+          "claim": "For the stated sediment scheme, 0.25 and 0.5 mm split fine, medium and coarse sand when thresholds are assigned upward; the input is restricted to these classes.",
+          "terms": [
+            "fine sand",
+            "medium sand"
+          ],
+          "parameters": {
+            "cuts": [
+              0.25,
+              0.5
+            ],
+            "boundaryPolicy": "lower inclusive",
+            "labels": [
+              "fine",
+              "medium",
+              "coarse"
+            ]
+          }
+        },
+        "K3": {
+          "claim": "Reporting caliper readings to one decimal place can hide whether a grain is above or below 0.5 mm; finer readings can resolve its class.",
+          "terms": [
+            "caliper readings",
+            "reported precision"
+          ],
+          "parameters": {
+            "preciseReadings": [
+              0.48,
+              0.52
+            ],
+            "displayStep": 0.1,
+            "cutoff": 0.5
+          }
+        },
+        "K4": {
+          "claim": "For grain size defined by the intermediate caliper axis, the long axis cannot substitute on an elongated particle.",
+          "terms": [
+            "intermediate caliper axis",
+            "elongated particle"
+          ],
+          "parameters": {
+            "axes": {
+              "long": 0.62,
+              "middle": 0.46,
+              "short": 0.27
+            },
+            "selectedAxis": "middle",
+            "cutoff": 0.5
+          }
+        }
+      }
+    }
+  ]
+}

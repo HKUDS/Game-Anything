@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "subject": "Mathematics",
+  "topic": "Pooling independent estimates",
+  "model": "variance",
+  "boundaryVersion": 1,
+  "slots": {
+    "K1": {
+      "operator": "sum-variance",
+      "unit": "u²",
+      "parameters": {
+        "inputs": [
+          6,
+          3
+        ],
+        "reducer": "sum"
+      }
+    },
+    "K2": {
+      "operator": "pool-variance",
+      "unit": "u²",
+      "parameters": {
+        "inputs": [
+          7,
+          3
+        ],
+        "reducer": "reciprocal sum",
+        "domain": "positive variance"
+      }
+    },
+    "K3": {
+      "operator": "equal-variance",
+      "unit": "u²",
+      "parameters": {
+        "repeatedValue": 8,
+        "count": 4,
+        "reducer": "divide by count"
+      }
+    },
+    "K4": {
+      "operator": "known-value",
+      "unit": "u²",
+      "parameters": {
+        "specialInput": 0,
+        "scope": "selected estimate pool",
+        "output": 0
+      }
+    }
+  }
+}

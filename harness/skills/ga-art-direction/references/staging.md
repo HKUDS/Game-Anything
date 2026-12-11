@@ -67,7 +67,7 @@ pose or object state to preserve the same cause and result.
 
 ## Live art gate
 
-Run `npx ga art-check <dir> --only art --json`. Under `suites.art.details.live.details.staging`,
+Run `npx --no-install ga art-check <dir> --only art --json`. Under `suites.art.details.live.details.staging`,
 each case names the locale, viewport, seed, action path and worst measured frame. Run it
 before requesting independent review.
 

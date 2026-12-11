@@ -1,9 +1,8 @@
 # Asset provenance
 
-All scene geometry, figures and effects are original Canvas drawings in `scene.js` and
-`chamber.js`. There are no imported images, models, recordings or fonts. The three settings
-use Game-Anything style-pack tokens and component CSS. The system plays synthesized audio
-from the shared shell. The comparison frames stay in the local QA directory.
+Each supported look supplies original Canvas chambers, figures, props and effects through the
+shared look contract. The scene describes coordinates, poses and committed actions. Artwork
+comes from code, and comparison frames stay in local review.
 
-The narrative tracks the cause of each scene and carries the effects of earlier choices forward.
-The dialogue, code and scene media are original.
+The selected pack supplies Web Audio recipes for cues and ambience. Any staged recording and its
+licence are recorded in `assets/manifest.json`. The dialogue and scene designs are original.

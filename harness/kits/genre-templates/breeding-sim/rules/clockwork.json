@@ -11,7 +11,8 @@
   "orders": [
     {
       "id": "blend",
-      "weeks": 13,
+      "weeks": 60,
+      "resupply": true,
       "strikes": false,
       "line": false,
       "shuffle": true,

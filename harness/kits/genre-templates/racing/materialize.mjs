@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileRules } from '../_shared/build-rules.mjs';
 import { pinnedStyleFiles } from '../balance-3d/pinned-style.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
 import { DRIVE, predict } from './rules/model.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -15,6 +16,7 @@ const json = (value) => JSON.stringify(value, null, 2) + '\n';
 const js = (value) => 'export default ' + json(value).trimEnd() + ';\n';
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const languages = ['zh-CN', 'en'];
+const looks = parse('template.json').looks;
 const ids = Object.keys(DRIVE);
 const keys = Object.fromEntries(ids.map((id, i) => [String(i + 1), id]));
 const goal = 'Choose a racing line and entry speed for the visible corner, then redeploy recovered energy on straights.';
@@ -39,7 +41,7 @@ function validate(theme, cfg, pack, locales) {
   const int = (value, lo, hi) => Number.isInteger(value) && value >= lo && value <= hi;
   const nonempty = (str) => typeof str === 'string' && Boolean(str.trim());
   const hex = (str) => /^#[0-9a-f]{6}$/i.test(str);
-  if (!slug.test(theme.id) || !nonempty(theme.world) || pack.dimension !== '2d' ||
+  if (!slug.test(theme.id) || !nonempty(theme.world) || !['2d', '2.5d'].includes(pack.dimension) ||
       !['orchard', 'kiln', 'night'].includes(theme.art?.setting) ||
       !int(theme.art.course, 0, 2) || !hex(theme.art.car) || !hex(theme.art.mark) ||
       !languages.every((lang) => ['title', 'subtitle', 'surfaceDry', 'surfaceWet'].every((key) => nonempty(locales[lang][key])))) {
@@ -68,7 +70,7 @@ function validate(theme, cfg, pack, locales) {
 export function racingFiles(name, options = {}) {
   if (!slug.test(name)) throw new Error('Theme must be a lowercase slug');
   const theme = parse(name === 'default' ? 'theme.json' : 'themes/' + name + '/theme.json');
-  const packId = options.style ?? theme.pack;
+  const packId = options.pack ?? options.style ?? theme.pack;
   if (!slug.test(packId) || !slug.test(options.id ?? theme.id)) throw new Error('ID and pack must be lowercase slugs');
   const cfg = { ...parse('rules/' + name + '.json'), family: 'racing' };
   const pack = parse('../../style-packs/' + packId + '/pack.json');
@@ -90,6 +92,7 @@ export function racingFiles(name, options = {}) {
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0', pipeline: 2,
     engine: 'plain', genre: 'Racing', workflow: 'timing-arcade', template: 'racing',
     entry: 'game/index.html', domain: theme.world, knowledgeGoal: goal, minutes: 2,
+    ...(!options.title && { material: { version: 1, kind: 'template' } }),
     viewport: { width: 1280, height: 800 },
     look: { style: pack.style, dimension: '2d', stylisation: pack.description.en,
       camera: 'Elevated plan of the club circuit above an inset steering console.',
@@ -143,26 +146,24 @@ export function racingFiles(name, options = {}) {
         version: '1', scope: 'public', summary: 'Two laps, boost tank, time penalties and finish adjudication.' },
     ],
   };
-  const beats = [
-    { id: 'opening', kind: 'teach', intendedDifficulty: 1, rules: ['K1', 'K2'], goal: 'Brake for the dry entry, use the recovered charge on the straight and take the next sweeper.' },
-    { id: 'first-lap', kind: 'practise', intendedDifficulty: 2, rules: ['K1', 'K2', 'K3'], goal: 'Switch lines and pace as turn radius changes.' },
-    { id: 'final-lap', kind: 'climax', intendedDifficulty: 4, rules: ['K1', 'K2', 'K3'], goal: 'Carry speed to the line through lower-grip late bends.' },
-  ];
-  const levels = { version: 1, beats, sessionMinutes: 2,
-    turnPressure: { turnPath: ['round'], pressurePath: ['pressure'],
-      checkpoints: [0, 6, 16].map((turn, i) => ({ turn, intendedDifficulty: beats[i].intendedDifficulty })) } };
   const environment = shared('environment.js');
   const model = read('rules/model.mjs');
   const domain = model.replace(/^export \{.*\};\n/m, '') + read('rules/domain.js');
   const { files, assets } = pinnedStyleFiles(repo, pack);
+  const look = looks.includes(packId) ? packId : 'ink-and-paper';
+  const lookFiles = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs', '_shared/look/geometry.mjs',
+    '_shared/look/content.mjs', '_shared/look/presentation.mjs', look + '/look.mjs', look + '/look/racing.mjs'];
+  const lookStyles = looks.includes(packId) ? ['_shared/look/overlay.css', look + '/look.css'] : [];
   const html = shared('index.html')
     .replace('href="graybox.css" data-ga-graybox', 'href="style-pack/entry.css" data-ga-style')
     .replace('<html lang="zh-CN">', '<html lang="zh-CN" data-pack="' + pack.id + '">')
-    .replace('<h1 data-ga-copy="title"></h1>', '<p class="site" data-ga-copy="subtitle"></p>\n      <h1 data-ga-copy="title"></h1>');
-  return {
+    .replace('<h1 data-ga-copy="title"></h1>', '<p class="site" data-ga-copy="subtitle"></p>\n      <h1 data-ga-copy="title"></h1>')
+    .replace('  <link rel="stylesheet" href="scene.css">', lookStyles.map((file) =>
+      '  <link rel="stylesheet" href="look-packs/' + file + '">\n').join('') + '  <link rel="stylesheet" href="scene.css">');
+  return stagePackAudio(pack, {
     ...files, 'ga.json': json(manifest), 'requirements.json': json(requirements), 'theme.json': json(theme),
     'build-rules.mjs': shared('build-rules.mjs'), 'env-card.md': read('env-card.md'),
-    'design/levels.json': json(levels),
+    'design/levels.json': read('design/levels.json'),
     ...Object.fromEntries(['knowledge.json', 'race-spec.md', 'references.md', 'art.md'].map((file) => [
       'design/' + file, read('design/' + file),
     ])),
@@ -170,15 +171,23 @@ export function racingFiles(name, options = {}) {
     'game/rules.js': compileRules(cfg, environment, domain),
     'game/data/rules.json': json(cfg), 'game/data/environment.source.txt': environment, 'game/data/domain.source.txt': domain,
     'game/art-settings.js': js(theme.art), 'game/presentation.js': js({ tutorial, keys }),
+    'game/art-look.mjs': `import { pack } from './look-packs/${look}/look.mjs';
+import { painters } from './look-packs/${look}/look/racing.mjs';
+import { createRacingLook } from './racing-look.mjs';
+export const { look, presentation } = createRacingLook(pack, painters, ${JSON.stringify(locales)},
+  ${JSON.stringify(pack.motion)});
+`,
+    ...Object.fromEntries([...lookFiles, ...lookStyles].map((file) =>
+      ['game/look-packs/' + file, read('../../style-packs/' + file)])),
     'game/tutorial.mjs': read('../../../skills/ga-ux-flow/kit/tutorial.mjs'),
     'agents/model.mjs': model,
     ...Object.fromEntries(['policy.mjs', 'informed.mjs'].map((file) => ['agents/' + file, read('agents/' + file)])),
-    ...Object.fromEntries(['ga-kernel.js', 'draw.js', 'sound.js', 'shell.css', 'tutorial.css'].map((file) => [
+    ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'tutorial.css'].map((file) => [
       'game/' + file, shared(file),
     ])),
-    ...Object.fromEntries(['scene.js', 'scene.css', 'world.js', 'shell.js'].map((file) => ['game/' + file, read('game/' + file)])),
+    ...Object.fromEntries(['scene.js', 'scene.css', 'world.js', 'shell.js', 'racing-look.mjs'].map((file) => ['game/' + file, read('game/' + file)])),
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
-  };
+  });
 }
 
 // Keep the checked-in default directly playable. The repository builder owns

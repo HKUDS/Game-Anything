@@ -8,6 +8,7 @@ import vm from 'node:vm';
 
 import { loadEnv } from '../../../cli/lib/env.mjs';
 import { materializeOrbital, orbitalFiles } from './materialize.mjs';
+import { requirements } from './game/look-roles.mjs';
 
 const dir = fileURLToPath(new URL('.', import.meta.url));
 const themes = ['default', 'glasshouse', 'midnight'];
@@ -70,6 +71,35 @@ test('identical seed and actions replay, and authored mass and field alter outco
     return api.state().fuel0 - api.state().fuel;
   };
   assert(burnCost(highCargo) > burnCost(original));
+});
+
+test('all three look adapters stage every chart role and preserve the compiled gameplay', async (t) => {
+  const scratch = path.join(dir, '.ga-tmp');
+  mkdirSync(scratch, { recursive: true });
+  const target = mkdtempSync(path.join(scratch, 'look-test-'));
+  t.after(() => rmSync(target, { recursive: true, force: true }));
+  const stock = orbitalFiles();
+
+  for (const pack of ['cozy-pixel', 'ink-and-paper', 'bold-comic']) {
+    const root = materializeOrbital(path.join(target, pack), { pack });
+    const files = orbitalFiles('default', { pack });
+    const { look, feedback } = await import(pathToFileURL(path.join(root, 'game/art-look.js')));
+    const { coverage, packForLook } = await import(pathToFileURL(path.join(root, 'game/look-packs/_shared/look/index.mjs')));
+    assert.deepEqual(coverage(packForLook(look), requirements), {
+      covered: requirements.length, total: requirements.length, missing: [],
+    });
+    for (const name of [
+      'game/data/rules.json', 'game/rules.js', 'game/ga-kernel.js', 'agents/informed.mjs',
+      'design/levels.json', 'design/knowledge.json', 'game/i18n/en.json', 'game/i18n/zh-CN.json',
+    ]) assert.equal(files[name], stock[name], name);
+
+    const handoff = feedback.event({ id: 'dock', kind: 'contact', objectRole: 'orbit-receiver',
+      cueId: 'docked', at: { x: 12, y: 17 } });
+    const steady = feedback.sample(handoff, 10, true);
+    assert.equal(steady.particleCount, 0);
+    assert.equal(steady.easedPhase, 1);
+    assert.equal(feedback.sample(handoff, steady.durationMs, true), null);
+  }
 });
 
 test('an identical departure burn is tagged according to the live transfer window', () => {
@@ -191,19 +221,46 @@ test('all shipped campaigns complete through the real env, with deterministic re
       let view = once;
       let turns = 1;
       const dockingRewards = [];
+      const witnessedLegs = [];
       while (view.status === 'playing' && turns++ < 600) {
         const id = act(view);
+        if (id === 'dock') {
+          const fork = env.snapshot();
+          assert(view.legal.some(({ id }) => id === 'coast'));
+          env.step({ action: 'coast' });
+          assert.equal(env.snapshot().state.done, fork.state.done);
+          env.restore(fork);
+          assert.deepEqual(env.snapshot(), fork);
+          witnessedLegs.push(fork.state.legs[fork.state.leg].id);
+        }
         view = env.step({ action: id });
-        if (id === 'dock') dockingRewards.push(view.rewards.player);
+        if (id === 'dock') {
+          dockingRewards.push(view.rewards.player);
+          assert.equal(env.snapshot().state.done, witnessedLegs.length);
+        }
       }
       const outcome = env.verify();
       assert.deepEqual(dockingRewards, [.25, .25, .25, 1]);
+      assert.deepEqual(witnessedLegs, ['haul', 'catchup', 'descent', 'heavy']);
       assert.equal(view.status, 'won');
       assert(outcome.success);
       assert.equal(outcome.metrics.delivered, 4);
       assert.equal(outcome.score, 4000 + outcome.metrics.fuelSaved);
       assert.equal(env.snapshot().state.mode, 'campaign');
       t.diagnostic(`${theme}: ${turns} turns, verified score ${outcome.score}`);
+
+      if (theme === 'default') {
+        let shortDeparture = env.reset({ seed: 1 });
+        for (let i = 0; i < 600 && shortDeparture.status === 'playing'; i++) {
+          // Take the smaller departure impulse and give the receiver another pass.
+          shortDeparture = env.step({ action: i === 1 ? 'coast' : act(shortDeparture) });
+        }
+        const alternate = env.verify();
+        assert.equal(shortDeparture.status, 'won');
+        assert.equal(alternate.metrics.delivered, 4);
+        assert.notEqual(alternate.score, outcome.score);
+        t.diagnostic(`default short departure: ${env.snapshot().state.turn} turns, verified score ${alternate.score}`);
+      }
     } finally { env.close(); }
   }
 });

@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
 import { DEFAULTS, openGame } from './runtime.mjs';
-import { canvasTextSkipped, gamePlatforms, isCanvasOnly, orient, platformSkipped, VIEWPORTS } from './presentation.mjs';
+import { gamePlatforms, isCanvasOnly, orient, platformSkipped, tabletViewports, VIEWPORTS } from './presentation.mjs';
 
 // Machado, Oliveira and Fernandes (2009), severity 1.0, linear sRGB.
 // https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html
@@ -54,6 +55,242 @@ export const A11Y_VIEWPORTS = {
 };
 const A11Y_MIN_TEXT = 16;
 const A11Y_TOUCH_TARGET = 44;
+const MAX_TAB_STOPS = 48;
+const MAX_CHOICES = 12;
+
+function manualReview({ canvasEquivalent, keyboardRoute, resultRetry } = {}) {
+  return { status: 'PENDING', checks: [
+    { id: 'assistive-technology', instruction: 'Play with actual assistive technology and check names, order, state and announcements.' },
+    { id: '200-percent-enlargement', instruction: 'Replay at 200% browser zoom and with enlarged text. Check routes, controls and results.' },
+    { id: 'composited-contrast', instruction: 'Measure essential text, controls and focus against their rendered backgrounds, including artwork and effects.' },
+    { id: 'captions', instruction: 'Play with sound off and check equivalents for consequential sounds and dialogue.' },
+    { id: 'canvas-equivalents', status: canvasEquivalent ? 'PENDING' : 'NOT_APPLICABLE',
+      instruction: canvasEquivalent ? 'Check equivalent names, actions, cues and feedback for player-facing Canvas content.' :
+        'No Canvas surface was observed in the sampled play.' },
+    ...(keyboardRoute ? [{ id: 'keyboard-route', instruction: 'Verify the pending keyboard route by hand using the reported profile and phase.' }] : []),
+    ...(resultRetry ? [{ id: 'result-keyboard-retry', instruction: 'Reach the result by keyboard and verify Replay returns useful focus to the next run.' }] : []),
+  ].map((check) => ({ status: 'PENDING', ...check })) };
+}
+
+export const canvasA11yResult = () => ({
+  status: 'NOT_APPLICABLE',
+  summary: 'Canvas-only presentation: DOM measurements and the DOM keyboard route do not apply; manual accessibility review is pending',
+  details: { rows: [], findings: [], unavailable: [], keyboard: [],
+    manual: manualReview({ canvasEquivalent: true, keyboardRoute: true, resultRetry: true }) },
+});
+
+const settle = (page) => page.evaluate(async () => {
+  await document.fonts.ready;
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+});
+
+// Install before page scripts so a game's own key handlers cannot hide the trusted input.
+function installKeyboardProbe() {
+  const ids = new WeakMap();
+  const styles = new WeakMap();
+  let nextId = 1;
+  let trustedKey;
+  window.addEventListener('keydown', (event) => {
+    if (event.isTrusted) trustedKey = event.shiftKey ? `Shift+${event.key}` : event.key;
+  }, true);
+  const id = (el) => {
+    if (!ids.has(el)) ids.set(el, nextId++);
+    return ids.get(el);
+  };
+  const visible = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const available = (el) => visible(el) && !el.matches(':disabled, [aria-disabled="true"]') && !el.closest('[inert]');
+  const ui = (el) => el.dataset.gaUi || (['start', 'pause', 'resume', 'reset', 'restart', 'retry'].includes(el.id) ? el.id : null);
+  function styleMark(css) {
+    const outline = !['none', 'hidden'].includes(css.outlineStyle) && parseFloat(css.outlineWidth) > 0 &&
+      !/^(transparent|rgba\([^)]*,\s*0\))$/.test(css.outlineColor) ? css.outline : '';
+    return { outline, other: [css.backgroundColor, css.borderColor, css.textDecorationLine, css.boxShadow].join('|') };
+  }
+  window.__GA_A11Y_READ__ = () => {
+    const api = window.__GA__;
+    const active = document.activeElement;
+    const controls = [...document.querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex], [data-ga-action], [data-ga-ui]')];
+    for (const el of controls) {
+      if (el !== active && available(el)) styles.set(el, styleMark(getComputedStyle(el)));
+    }
+    const find = (name) => controls.find((el) => ui(el) === name && available(el));
+    const modal = find('resume')?.closest('dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]');
+    const status = api.status();
+    const state = api.state();
+    const legal = new Set(status === 'playing' ? api.legalActions().filter((a) => !a.idle).map((a) => a.id) : []);
+    const phase = document.documentElement.dataset.gaState ||
+      (find('resume') ? 'paused' : find('start') ? 'ready' : status === 'playing' ? 'playing' : 'ended');
+    let focus = null;
+    if (active && active !== document.body && active !== document.documentElement) {
+      const rect = active.getBoundingClientRect();
+      const hits = [0.2, 0.5, 0.8].some((fraction) => active.contains(document.elementFromPoint(
+        rect.left + rect.width * fraction, rect.top + rect.height * fraction)));
+      const { outline, other } = styleMark(getComputedStyle(active));
+      const previous = styles.get(active);
+      const indicator = (outline && outline !== previous?.outline) || (previous && other !== previous.other);
+      focus = { target: id(active), id: active.id || null, action: active.dataset.gaAction || null, ui: ui(active),
+        label: (active.getAttribute('aria-label') || active.innerText || active.id || active.tagName).trim().slice(0, 80),
+        visible: available(active) && rect.width > 0 && rect.height > 0 && hits &&
+          active.matches(':focus-visible') && Boolean(indicator),
+        legalChoice: legal.has(active.dataset.gaAction), inPause: Boolean(modal?.contains(active)) };
+    }
+    const observation = {
+      status, phase, state: JSON.stringify(state), focus, trustedKey,
+      controls: [...new Set(controls.filter(available).map(ui).filter(Boolean))],
+      legalChoices: [...legal],
+      hasMarkedActions: controls.some((el) => el.hasAttribute('data-ga-action')),
+      pauseDialog: Boolean(modal), canvas: [...document.querySelectorAll('canvas')].some(visible),
+    };
+    trustedKey = undefined;
+    return observation;
+  };
+}
+
+function stateEvidence({ status, phase, state }) {
+  return { status, phase, stateHash: createHash('sha256').update(state).digest('hex') };
+}
+
+async function keyboardWitness(page, scope) {
+  const events = [];
+  const steps = {};
+  let phase = 'entry';
+  await settle(page);
+  const read = () => page.evaluate(() => window.__GA_A11Y_READ__());
+  let current = await read();
+  let canvas = current.canvas;
+  const entry = { focus: current.focus, state: stateEvidence(current) };
+  const result = (status, summary) => ({ ...scope, seed: 1, fast: false, status, phase, summary,
+    entry, events, steps, canvas });
+  const require = (condition, reason) => { if (!condition) throw new Error(reason); };
+  async function key(keyName) {
+    const before = current;
+    await page.keyboard.press(keyName);
+    await settle(page);
+    current = await read();
+    canvas ||= current.canvas;
+    const observedKey = keyName === 'Space' ? ' ' : keyName;
+    events.push({ phase, key: keyName, trusted: current.trustedKey === observedKey,
+      from: before.focus, to: current.focus, before: stateEvidence(before), after: stateEvidence(current),
+      stateChanged: current.state !== before.state });
+    require(current.trustedKey === observedKey, `No trusted ${keyName} event reached the page`);
+    if (current.focus) require(current.focus.visible, `Focus on "${current.focus.label}" has no visible keyboard indicator`);
+  }
+
+  async function seek(matches, label) {
+    const seen = new Set();
+    while (!matches(current.focus) && seen.size < MAX_TAB_STOPS) {
+      const target = current.focus?.target ?? null;
+      if (seen.has(target)) break;
+      seen.add(target);
+      await key('Tab');
+    }
+    require(matches(current.focus), `Tab could not reach ${label}`);
+    require(current.focus?.visible, `Focus on ${label} has no visible keyboard indicator`);
+  }
+
+  async function activate(matches, label, changed) {
+    await seek(matches, label);
+    const before = current;
+    await key('Enter');
+    if (!changed(before) && current.focus?.target === before.focus.target) await key('Space');
+    require(changed(before), `${label} did not produce the expected change from the keyboard`);
+    return before;
+  }
+
+  const at = (name) => (focus) => focus?.ui === name;
+  const choice = (focus) => focus?.legalChoice;
+  const play = () => activate(at('start'), 'Start', () => current.phase === 'playing');
+  async function makeChoice(matches = choice, label = 'a legal non-idle game action') {
+    await seek(matches, label);
+    await settle(page);
+    const idle = await read();
+    if (idle.state !== current.state) return false;
+    current = idle;
+    const before = current;
+    const target = before.focus.action;
+    await key('Enter');
+    if (current.state === before.state && current.controls.includes('confirm')) {
+      await activate(at('confirm'), 'Confirm', () => current.state !== before.state);
+    } else if (current.state === before.state && current.focus?.target === before.focus.target) {
+      await key('Space');
+    }
+    require(current.state !== before.state, `"${target}" did not change game state from the keyboard`);
+    require(current.focus?.visible, `"${target}" left the player without visible keyboard focus`);
+    return { action: target, before: stateEvidence(before), after: stateEvidence(current) };
+  }
+
+  async function pauseAndResume() {
+    phase = 'pause';
+    const before = await activate(at('pause'), 'Pause', () => current.phase === 'paused');
+    require(current.pauseDialog && current.focus?.inPause, 'Pause did not place focus inside its modal');
+    const paused = current;
+    for (const tab of ['Tab', 'Shift+Tab']) {
+      const first = current.focus.target;
+      for (let i = 0; i < MAX_TAB_STOPS; i++) {
+        await key(tab);
+        require(current.focus?.inPause, `${tab} moved focus outside the Pause modal`);
+        if (current.focus.target === first) break;
+        require(i < MAX_TAB_STOPS - 1, `${tab} did not cycle through the Pause modal`);
+      }
+    }
+    require(current.state === paused.state, 'Game state advanced while the Pause modal was open');
+    phase = 'resume';
+    await activate(at('resume'), 'Resume', () => current.phase === 'playing' && !current.pauseDialog);
+    require(current.focus?.target === before.focus.target, 'Resume did not return focus to the Pause opener');
+    steps.pause = { opener: before.focus, modalFocus: paused.focus, returnedTo: current.focus,
+      before: stateEvidence(before), paused: stateEvidence(paused), resumed: stateEvidence(current) };
+  }
+
+  async function retry(route) {
+    phase = 'retry';
+    const before = await activate((focus) => route.includes(focus?.ui), 'Retry or Reset',
+      (old) => ['ready', 'playing'].includes(current.phase) && current.state !== old.state);
+    if (current.phase === 'ready') await play();
+    await seek(choice, 'a playable action in the new run');
+    steps.retry = { route: before.phase === 'ended' ? 'result' : 'pause-menu',
+      control: before.focus, before: stateEvidence(before), after: stateEvidence(current) };
+  }
+
+  try {
+    if (current.phase === 'ready') {
+      phase = 'start';
+      const before = await play();
+      steps.start = { before: stateEvidence(before), after: stateEvidence(current) };
+    }
+    phase = 'choice';
+    if (!current.hasMarkedActions) return result('PENDING', 'No DOM actions marked for this keyboard route');
+    const initialLegal = new Set(current.legalChoices);
+    const first = await makeChoice();
+    if (!first) return result('PENDING', 'Game state advances without input; the generic DOM route cannot isolate a choice');
+    steps.choice = first;
+    let choices = 1;
+    const isNewChoice = (id) => !initialLegal.has(id);
+    if (current.phase === 'playing' && current.legalChoices.some(isNewChoice)) {
+      phase = 'follow-up';
+      const next = await makeChoice((focus) => focus?.legalChoice && isNewChoice(focus.action), 'a newly available game action');
+      if (!next) return result('PENDING', 'Game state advances without input after the first choice');
+      steps.followUp = next;
+      choices++;
+    }
+    if (current.phase === 'playing') await pauseAndResume();
+    phase = 'result';
+    for (let n = choices; n < MAX_CHOICES && current.phase === 'playing'; n++) {
+      if (!await makeChoice()) break;
+    }
+    if (current.phase === 'ended') {
+      await retry(['restart', 'retry', 'reset']);
+      if (!steps.pause) await pauseAndResume();
+      return result('PASS', 'Trusted keys changed play state, contained Pause focus, resumed and retried from the result');
+    }
+    phase = 'retry';
+    await activate(at('pause'), 'Pause', () => current.phase === 'paused');
+    if (!current.controls.includes('reset')) return result('PENDING',
+      `No result reached within the ${MAX_CHOICES}-choice probe and Pause has no Reset control`);
+    await retry(['reset']);
+    return result('PASS', 'Trusted keys changed play state, contained Pause focus, resumed and restarted from Pause; result-screen retry is pending');
+  } catch (error) {
+    return result('FAIL', error.message.split('\n')[0]);
+  }
+}
 
 async function inspectScreen(page, {
   minTextPx = A11Y_MIN_TEXT, minContrast = DEFAULTS.thresholds.minContrast, touch = false,
@@ -117,7 +354,7 @@ async function inspectScreen(page, {
       const { width, height } = el.getBoundingClientRect();
       return { label: (el.getAttribute('aria-label') || el.textContent.trim() || el.id || el.tagName).slice(0, 80), width, height };
     });
-    return { text, controls };
+    return { text, controls, canvas: [...document.querySelectorAll('canvas')].some(visible) };
   });
   const findings = [];
   const manualContrast = [];
@@ -138,11 +375,11 @@ async function inspectScreen(page, {
       }
     }
   }
-  return { findings, manualContrast, textRuns: screen.text.length, controls: screen.controls.length };
+  return { findings, manualContrast, textRuns: screen.text.length, controls: screen.controls.length, canvas: screen.canvas };
 }
 
 export async function a11ySuite({ browser, pkg, base }) {
-  if (isCanvasOnly(pkg.manifest)) return canvasTextSkipped();
+  if (isCanvasOnly(pkg.manifest)) return canvasA11yResult();
   const { phone, landscape } = pkg.languages.viewports ?? {};
   const { orientation } = pkg.manifest;
   const platforms = gamePlatforms(pkg.manifest);
@@ -156,33 +393,30 @@ export async function a11ySuite({ browser, pkg, base }) {
     if (landscape && orientation !== 'portrait') views.landscape = landscape === true ? A11Y_VIEWPORTS.landscape : landscape;
   }
   const locales = pkg.languages.locales.length ? pkg.languages.locales : [undefined];
-  const rows = [], unavailable = [];
-  for (const [view, { width, height, dpr = 1 }] of Object.entries(views)) {
-    const touch = view === 'phone' || view === 'landscape';
+  const rows = [], unavailable = [], keyboard = [];
+  const profiles = Object.entries({ ...views, ...tabletViewports(pkg.manifest) });
+  for (const [view, { width, height, dpr = 1 }] of profiles) {
+    const touch = view === 'phone' || view === 'landscape' || view.startsWith('tablet');
     const device = { newContext: (options) => browser.newContext({ ...options, isMobile: touch, hasTouch: touch }) };
+    const viewport = { width, height, dpr };
     for (const lang of locales) {
-      const game = await openGame(device, pkg, base, {
-        viewport: { width, height }, deviceScaleFactor: dpr, lang, fast: false,
-      });
-      const scope = `${view} ${lang}`;
+      const options = { viewport: { width, height }, deviceScaleFactor: dpr, lang, fast: false, injectAgent: false };
+      const game = await openGame(device, pkg, base, options);
+      const scope = `${view} ${lang ?? 'default'}`;
       try {
         if (!game.apiReady) {
           unavailable.push(`${scope}: ${game.readinessError || 'Game API unavailable'}`);
           continue;
         }
-        const options = {
+        const measurement = {
           touch,
           minTextPx: view === 'fullHD' ? pkg.thresholds.minFontPx1080 : A11Y_MIN_TEXT,
           minContrast: pkg.thresholds.minContrast,
         };
-        const settle = () => game.page.evaluate(async () => {
-          await document.fonts.ready;
-          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        });
         const scan = async (phase) => {
-          await settle();
-          const screen = await inspectScreen(game.page, options);
-          rows.push({ view, lang, phase, viewport: { width, height, dpr }, ...screen });
+          await settle(game.page);
+          const screen = await inspectScreen(game.page, measurement);
+          rows.push({ view, lang, phase, viewport, ...screen });
           if (screen.textRuns <= screen.manualContrast.length) {
             unavailable.push(`${scope} ${phase}: no text contrast measured in DOM; review the rendered frame`);
           }
@@ -192,7 +426,7 @@ export async function a11ySuite({ browser, pkg, base }) {
         };
         await scan('opening');
 
-        // Use the rules API to expose one more UI state. Physical input is reviewed separately.
+        // Preserve the separate layout sample after a rules action.
         const acted = await game.page.evaluate(() => {
           const api = window.__GA__;
           const action = api.status() === 'playing' && api.legalActions().find(({ idle }) => !idle);
@@ -205,15 +439,36 @@ export async function a11ySuite({ browser, pkg, base }) {
       } finally {
         await game.context.close();
       }
+      if (view !== profiles[0][0]) continue;
+      const fresh = await openGame(device, pkg, base, { ...options, start: false,
+        configureContext: (context) => context.addInitScript(installKeyboardProbe) });
+      try {
+        if (fresh.apiReady) keyboard.push(await keyboardWitness(fresh.page, { view, lang, viewport }));
+        else unavailable.push(`${scope} keyboard entry: ${fresh.readinessError || 'Game API unavailable'}`);
+        if (fresh.errors.length) unavailable.push(`${scope} keyboard: ${fresh.errors[0]}`);
+      } finally {
+        await fresh.context.close();
+      }
     }
   }
 
   const findings = rows.flatMap(({ view, lang, phase, findings }) =>
     findings.map((finding) => ({ view, lang, phase, ...finding })));
+  for (const { status, view, lang, phase, summary } of keyboard) {
+    if (status === 'FAIL') findings.push({ view, lang, phase, kind: 'keyboard', label: summary });
+  }
+  const measured = keyboard.filter((record) => record.status === 'PASS').length;
+  const pending = keyboard.filter((record) => record.status === 'PENDING').length;
+  const manual = manualReview({
+    canvasEquivalent: [...rows, ...keyboard].some(({ canvas }) => canvas),
+    keyboardRoute: keyboard.length < locales.length || pending > 0,
+    resultRetry: keyboard.length < locales.length || keyboard.some((record) => record.steps.retry?.route !== 'result'),
+  });
   const status = findings.length ? 'FAIL' : unavailable.length ? 'NOT_RUN' : 'PASS';
-  const summary = findings.length
-    ? `${findings.length} accessibility findings · ${findings[0].view} ${findings[0].lang}: ${findings[0].kind} on "${findings[0].label}"`
-    : unavailable[0] || `text and touch measurements passed on ${rows.length} sampled screens`;
-  return { status, summary, details: { rows, findings, unavailable,
+  const first = findings[0];
+  const summary = first
+    ? `${findings.length} accessibility findings · ${first.view} ${first.lang ?? 'default'} ${first.phase}: ${first.kind} on "${first.label}"`
+    : unavailable[0] || `text and touch measurements passed on ${rows.length} screens · keyboard ${measured} passed, ${pending} pending · manual review pending`;
+  return { status, summary, details: { rows, findings, unavailable, keyboard, manual,
     skipped: ['desktop', 'phone'].filter((platform) => !platforms.includes(platform)).map(platformSkipped) } };
 }

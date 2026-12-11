@@ -13,7 +13,8 @@ body { margin: 0; height: 100dvh; overflow: hidden; background: #f6e7cc; color: 
 .hotspot[aria-pressed="true"] .mark { transform: translateX(-50%) scale(.8); }
 @keyframes bob { 50% { translate: 0 -6px; } }
 .bubble { position: absolute; transform: translate(-50%, -100%); width: max-content; max-width: min(80vw, 32ch);
-  background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; padding: 6px 14px; box-shadow: 0 4px 0 var(--ink); }
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; padding: 2px 6px;
+  box-shadow: 0 3px 0 var(--ink); font-size: 18px; line-height: 1.2; }
 .band { position: fixed; inset-inline: 0; display: flex; align-items: center; padding: 12px 24px; pointer-events: none; }
 .band.top { top: 0; }
 .band.top:not(:empty)::before { content: ''; }
@@ -22,7 +23,8 @@ body { margin: 0; height: 100dvh; overflow: hidden; background: #f6e7cc; color: 
 .band.bottom { bottom: 0; justify-content: flex-end; gap: 12px; }
 .band.bottom:has([data-ga-history-container]:not([hidden])) { justify-content: space-between; }
 .band button { pointer-events: auto; }
-[data-ga-history-container] { width: max-content; max-width: 60vw; pointer-events: auto; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; padding: 4px 12px; }
+.band.bottom [data-ga-history-container] { width: max-content; max-width: min(280px, calc(100vw - 140px)); pointer-events: auto;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; padding: 2px 6px; font-size: 18px; }
 [data-ga-history] time { margin-inline-start: 0; }
 .ga-button { font: inherit; min-height: 52px; min-width: 52px; background: var(--sun); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 8px 18px; box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
 .ga-button[aria-pressed="true"], .ga-button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
@@ -31,3 +33,15 @@ body { margin: 0; height: 100dvh; overflow: hidden; background: #f6e7cc; color: 
 #ceremony.go { animation: stamp 1.1s cubic-bezier(.2,.9,.3,1.3) both; }
 @keyframes stamp { 0% { transform: translate(-50%,-50%) scale(1.6) rotate(-8deg); opacity: 0; } 25% { transform: translate(-50%,-50%) scale(1) rotate(-3deg); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1) rotate(-3deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #ceremony.go { animation: none; opacity: 0; } .hotspot .mark { animation: none; } }
+
+.band.top { display: grid; justify-items: start; justify-content: start; gap: 3px; padding: 10px 14px; }
+#hud:not(:empty) { font-size: 18px; }
+#hud :is(p, h1) { margin: 0; }
+#hud h1 { font-size: clamp(21px, 4vw, 30px); overflow-wrap: anywhere; }
+.band.top:not(:empty)::before { content: none; }
+.hotspot .tag { bottom: 10px; font-size: 18px; padding: 0 5px; }
+.hotspot :is([data-ga-preview], [data-ga-limit]) { position: absolute; left: 50%; translate: -50%;
+  white-space: nowrap; color: var(--ink); background: var(--paper); border-radius: 4px;
+  padding-inline: 3px; font-size: 18px; line-height: 1.2; }
+.hotspot [data-ga-preview] { top: calc(100% - 2px); }
+.hotspot [data-ga-limit] { top: calc(100% + 18px); }

@@ -54,7 +54,7 @@ minute, and the next goal on screen after each beat.
 
 Aesthetics includes what the screen looks like. Write: the place (a location and era, never a
 blank panel), who is in it and how they react, the first screenshot, and the payoff shot (the
-best ten seconds). These four become the subjects of the style mock-ups in
+best ten seconds). These four become the subjects of the art bible and the style still in
 [art direction](../../ga-art-direction/SKILL.md). Tokens on a plain background with counters
 across the top is a template look, not an art direction.
 
@@ -65,6 +65,9 @@ Any one of these sends the design back:
 - Each turn has one obviously right move, and a careful player never hesitates.
 - The screen marks the next move (a "click here next" marker, a highlighted pair, a hint that is
   always on). Hints are earned or cost something, and the player can turn them off.
+  A skippable first-move prompt and showing an action's consequence in the same turn are
+  expected by the `ux` and `onboarding` checks and are not this red flag; the red flag is telling
+  the player which action is right.
 - The player executes the domain's procedure step by step (sorting algorithm, recipe, form) and
   the game checks each step. Put the procedure's *laws* in the world and let the player face a
   problem the procedure does not solve for them.
@@ -88,19 +91,21 @@ Any one of these sends the design back:
 
 ## The early loop (concept, before any template)
 
-1. Write the experience targets, dynamics and mechanics for two or three concepts.
+1. Write the experience targets, dynamics and mechanics for at least three concepts.
 2. **Calibrate the scorer.** Write the obvious design for the topic in three lines (for example,
    "click adjacent pairs to bubble-sort a row; a hint shows the next pair"). Score it. It must fail,
    with dimension 3 at 0. If it passes, the scoring is too generous: rescore everything more
    strictly before going on.
 3. **Score with fresh eyes.** Use a separate reviewer (another session, a fresh agent or a person)
    given only the design text and this file. The reviewer's job is to find the lowest defensible
-   score per dimension and quote the line that justifies it. Without a separate reviewer, score in
-   a separate pass whose only instruction is to find the weakest dimension.
+   score per dimension and quote the line that justifies it. The reviewer must be separate: the
+   author's own pass does not count, and `ga next` refuses a reviewer named "self".
 4. Revise the weakest dimension and rescore, up to three rounds. A concept that still fails is
-   dropped, not padded. Record the final scores and the quoted evidence in `design/concept.md`.
-5. Show the owner the best one or two concepts with their scores and the one-line experience
-   target before choosing a template.
+   dropped, not padded. At least two concepts must pass. Record the final scores and the quoted
+   evidence in `design/concept.md` and `design/concept-scores.json`.
+5. Show the owner two or three passing concepts as cards (who you play, the decision, the first
+   screen, the best ten seconds) with the one you recommend marked. The owner picks one before
+   any template is chosen.
 
 ## The late loop (playable slice)
 
@@ -108,6 +113,14 @@ Score the same rubric again against the build, not the document: play it, and re
 mid-play and result shots and a recorded run. For each dimension quote what is on screen. Every
 dimension that drops from the concept score is a defect with a fix and a retest. A slice that
 scores below the pass line is not ready for the owner's play session.
+
+Before the owner's session, ask a fresh player to use the
+[blind playtest protocol](../../ga-blind-playtest/PLAYTEST-V2.md) on the frozen build.
+Keep the Opening, Middle and Ending judgments independent. Use the
+[shared play capture](../../game-anything/references/acceptance.md#shared-play-capture)
+to record what they can act on, what they predict before the fork and which visible
+consequences explain each result. A high rubric total does not settle an unobserved
+first action, an unclear consequence or a missing retry opportunity.
 
 ## Worked example: bubble sort
 

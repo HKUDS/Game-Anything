@@ -1,5 +1,8 @@
 import * as scene from './scene.js';
-import { playCue } from './sound.js';
+import { look } from './art-look.js';
+import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
+import audioCurve from './audio-curve.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
@@ -25,7 +28,6 @@ let actionTime = -10000;
 let effect = null;
 let acted = false;
 let layout;
-let palette;
 let lastFocus;
 let wallClock = 0;
 let guidance;
@@ -33,7 +35,70 @@ let guideStep = 0;
 let guidePending = null;
 let prevGuest;
 let announcementGuest;
-let prevRound = 0;
+const audio = createPackAudio(cues);
+let soundSequence = 0;
+let waveSound;
+const audioBeat = (round) => audioCurve[Math.min(audioCurve.length - 1,
+  Math.round(round * (audioCurve.length - 1) / Math.max(1, config.rounds - 1)))];
+function syncBed() {
+  const state = document.documentElement.dataset.gaState;
+  const beat = audioBeat(kernel.S?.round ?? 0);
+  const playing = state === 'playing' && !document.hidden;
+  if (!playing && state !== 'ended') audio.pause();
+  else if (playing) void audio.resume();
+  audio.setBed(playing && G.status() === 'playing' && !beat.rest);
+  audio.setVolume(.58 + beat.tension * .23);
+}
+window.addEventListener('ga:run-state', syncBed);
+document.addEventListener('visibilitychange', syncBed);
+window.addEventListener('pagehide', ({ persisted }) => {
+  if (persisted) audio.pause();
+  else void audio.dispose();
+});
+window.addEventListener('pageshow', ({ persisted }) => { if (persisted) syncBed(); });
+
+function dispatch(id, input = true) {
+  const before = kernel.S.round;
+  const beforePressure = kernel.S.pressure;
+  const occurrence = 'shift-' + ++soundSequence;
+  if (!G.step(id)) {
+    if (input) audio.emit({ role: 'mistake', occurrence });
+    return false;
+  }
+  if (input) audio.emit({ role: 'ack', occurrence });
+  const { round, playback, pressure } = kernel.S;
+  const terminal = { won: 'win', lost: 'loss', draw: 'draw' }[G.status()];
+  if (terminal) {
+    waveSound = undefined;
+    audio.emit({ role: terminal, occurrence });
+  } else if (id.startsWith('place-') || id.startsWith('upgrade-')) audio.emit({ role: 'contact', occurrence });
+  else if (id === 'launch' || id === 'wait') waveSound = { occurrence, playback, next: 0, caught: 0, missed: 0 };
+  else if (round !== before) {
+    waveSound = undefined;
+    syncBed();
+    const lastChance = round === config.rounds - 1 && kernel.S.good < kernel.S.target;
+    if (lastChance || (beforePressure < .70 && pressure >= .70)) {
+      audio.emit({ role: 'pressure', occurrence, intensity: Math.max(.60, pressure) });
+    }
+  }
+  return true;
+}
+
+function revealSound(tick) {
+  if (!waveSound) return;
+  const { occurrence, playback } = waveSound;
+  while (waveSound.next < playback.events.length && playback.events[waveSound.next][0] <= tick) {
+    const [, cargo, site] = playback.events[waveSound.next++];
+    if (site >= 0 && waveSound.caught++ === 0) {
+      audio.emit({ role: 'contact', occurrence: occurrence + '-load-' + cargo });
+    }
+    if (site < 0 && waveSound.missed++ === 0) audio.emit({ role: 'mistake', occurrence });
+  }
+  if (tick >= playback.end) {
+    if (playback.caught > 0) audio.emit({ role: 'success', occurrence, intensity: .55 + .45 * playback.caught / kernel.S.wave.length });
+    waveSound = undefined;
+  }
+}
 
 window.__GA__ = G;
 window.__GA_READY__ = false;
@@ -62,9 +127,8 @@ function act(id) {
   acted = true;
   const focus = document.activeElement;
   lastFocus = focus?.matches(':focus-visible') && focus.dataset.gaAction === id;
-  if (!G.step(id)) return;
+  if (!dispatch(id)) return;
   wallClock = 0;
-  if (sound) playCue(id === 'launch' ? 'good' : kernel.S.ok ? (G.status() === 'won' ? 'won' : 'good') : 'miss', palette.wave);
   draw(lastTime);
 }
 function button(id, label, where, opts = {}) {
@@ -77,10 +141,11 @@ function button(id, label, where, opts = {}) {
   item(el, 'span', label, {});
   if (opts.sub) item(el, 'span', opts.sub, { class: 'action-sub' });
   el.onclick = () => act(id);
-  return el;
+  return look.hint({ element: el, role: 'control', state: opts.hot ? 'primary' : 'ready' });
 }
 function label(value, where, opts = {}) {
-  return item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where);
+  const element = item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where);
+  return look.hint({ element, role: 'label', variant: opts.style?.split(' ')[0] });
 }
 function stat(value, opts = {}) {
   const el = item(ui.stats, 'span', value, { class: 'measure ' + (opts.style || '') });
@@ -98,16 +163,11 @@ function stat(value, opts = {}) {
     }
     if (warn) item(el, 'b', warn, { 'data-ga-warning': '' });
   }
-  return el;
+  return look.meter({ element: el, role: 'readout', variant: opts.style, state: opts.meter?.warn ? 'warning' : 'normal' });
 }
-const roles = ['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground'];
 function size() {
   const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1;
   if (layout?.w === w && layout?.h === h && layout?.dpr === dpr) return;
-  const style = getComputedStyle(document.documentElement);
-  palette = Object.fromEntries(roles.map((key) => [key, style.getPropertyValue('--ga-' + key).trim()]));
-  palette.pack = style.getPropertyValue('--ga-pack').trim();
-  palette.wave = style.getPropertyValue('--cue-wave').trim() || 'triangle';
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   layout = { w, h, dpr, phone: w < 680 };
@@ -146,11 +206,11 @@ function draw(now) {
         key: 'good', title: meterName, warn: danger && t('dueSoon'), deadline: { due: config.rounds, target: S.target } },
     });
     const tutorial = S.turn < 2 && guideStep < 2;
-    scene.view({ S, config, layout, status, t, locale, tutorial, button, label, stat, cues: presentation.cues, palette,
+    scene.view({ S, config, layout, status, t, locale, tutorial, button, label, stat,
       legal: new Set(G.legalActions().map(({ id }) => id)) });
     ui.objects.inert = status !== 'playing';
     ui.end.hidden = status === 'playing';
-      ui.stage.dataset.status = status;
+    ui.stage.dataset.status = status;
     const cue = presentation.cues?.hud[S.notice || 'opening'];
     const name = locale.names[announcementGuest ?? S.guest] ?? '';
     const notice = cue ? t(cue, { name, budget: S.budget, cost: S.lastGrade?.cost }) :
@@ -169,8 +229,8 @@ function draw(now) {
     if (status !== 'playing') {
       const tally = $('#tally');
       tally.replaceChildren();
-      item(tally, 'span', t('finishedCount', S), { class: 'measure' });
-      item(tally, 'span', t('failedCount', S), { class: 'measure' });
+      look.meter({ element: item(tally, 'span', t('finishedCount', S), { class: 'measure' }), role: 'readout' });
+      look.meter({ element: item(tally, 'span', t('failedCount', S), { class: 'measure' }), role: 'readout' });
     }
     if (guidePending === 'reset') guidance?.start();
     else if (guidePending) {
@@ -188,12 +248,13 @@ function draw(now) {
   }
   const { w, h, dpr } = layout;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  scene.paint(ctx, {
-    S: kernel.S, config, p: palette, layout, locale: dictionary[lang], t,
+  const tick = scene.paint(ctx, {
+    S: kernel.S, config, layout, lang, t,
     time: reducedMotion.matches ? 0 : Math.max(0, now - sceneStartedAt) / 1000,
     motion: !reducedMotion.matches, status: G.status(), effect,
     age: now - actionTime, fast,
   });
+  revealSound(tick);
   if (w <= 0 || h <= 0) return;
   const clock = $('#clock');
   if (clock && !fast && acted) {
@@ -206,7 +267,9 @@ kernel.on((event, action) => {
   dirty = true;
   if (event === 'reset' || event === 'restore') {
     announcementGuest = prevGuest = kernel.S.guest;
-    prevRound = kernel.S.round;
+    waveSound = undefined;
+    audio.reset();
+    syncBed();
     if (event === 'reset') {
       acted = false;
       guideStep = 0;
@@ -221,8 +284,7 @@ kernel.on((event, action) => {
     announcementGuest = prevGuest;
     prevGuest = S.guest;
     if (S.ok && presentation.tutorial.steps[guideStep]?.action === action.id) guidePending = action.id;
-    effect = { id: action.id, good: S.ok, newRound: S.round !== prevRound };
-    prevRound = S.round;
+    effect = { id: action.id };
     actionTime = window.GAPlayTime();
   }
 });
@@ -235,9 +297,15 @@ ui.locale.onclick = () => {
   dirty = true;
   draw(lastTime);
 };
-ui.sound.onclick = () => {
+ui.sound.onclick = async () => {
   sound = !sound;
-  if (sound) playCue('good', palette.wave);
+  const enabled = sound;
+  const ready = await audio.setEnabled(enabled);
+  if (enabled && sound) {
+    sound = ready;
+    syncBed();
+    audio.emit({ role: 'ack', occurrence: 'sound-' + ++soundSequence });
+  }
   dirty = true;
 };
 function restart() {
@@ -257,9 +325,8 @@ function frame(now) {
       if (wallClock >= cost) {
         // Idle play consumes the same budget as the Wait control. Timers run only in live play.
         const round = kernel.S.round;
-        G.step('wait');
+        dispatch('wait', false);
         wallClock = kernel.S.round === round ? wallClock - cost : 0;
-        if (sound) playCue('miss', palette.wave);
       }
     }
   }
@@ -269,6 +336,13 @@ function frame(now) {
 
 function tutorialStrings() {
   return { ...dictionary[lang], goal: t('goal', kernel.S) };
+}
+
+for (const element of [$('#mast h1'), $('#ready'), ui.menu, ui.end, ui.news]) {
+  look.surface({ element, role: element.tagName === 'H1' ? 'mast' : 'panel' });
+}
+for (const element of [ui.locale, ui.sound, ui.pause, ui.resume, ui.reset, ui.restart, $('#start'), $('#end-reset')]) {
+  look.hint({ element, role: 'control' });
 }
 
 try {
@@ -281,7 +355,8 @@ try {
   // Buttons are laid out around each pad by measured size; lay them out again once the display font is in.
   document.fonts?.addEventListener('loadingdone', () => { dirty = true; });
   document.fonts?.ready.then(() => { dirty = true; });
-  guidance = createTutorial({ script: presentation.tutorial, strings: tutorialStrings(), onReplay: restart });
+  guidance = createTutorial({ script: presentation.tutorial, strings: tutorialStrings(), onReplay: restart,
+    keepClear: () => scene.tutorialClear(kernel.S, config, layout) });
   draw(0);
   window.__GA_READY__ = true;
   requestAnimationFrame(frame);

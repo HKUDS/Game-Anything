@@ -3,6 +3,14 @@
   const move = (id, type = id) => ({ id, type });
   const wait = { ...move('wait'), idle: true };
   const rule = (S) => config.ballots[S.round];
+  const parameters = {
+    K1: { quorumOffset: 0 },
+    K2: Object.fromEntries(config.ballots.map(({ numerator }, round) => ['numerator' + round, numerator])),
+    K3: { witnessEndorsement: 1 },
+    K4: { matchedVote: 1 },
+  };
+  const liveBallot = (S) => ({ ...rule(S), numerator: parameters.K2['numerator' + S.round] });
+  const hasQuorum = (S) => S.present >= S.quorum + parameters.K1.quorumOffset;
 
   function wins(ballot, yes, no, present) {
     const total = ballot.basis === 'present' ? present : yes + no;
@@ -11,7 +19,8 @@
   }
 
   function support(S) {
-    if (S.pledge === 'witness') return S.round === 1 || (S.round === 2 && S.record[1].passed) ? 1 : 0;
+    if (S.pledge === 'witness') return S.round === 1 || (S.round === 2 && S.record[1].passed)
+      ? parameters.K3.witnessEndorsement : 0;
     return S.pledge === 'escort' && S.round === 2 ? 2 : 0;
   }
 
@@ -29,7 +38,7 @@
     const finalAttendance = S.seatCount - Number(round === 2 && S.pledge !== 'escort');
     // At the start of this hearing, what share of its objections must we answer?
     const needed = Array.from({ length: config.beats + 1 }, (_, i) => i).find((i) =>
-      wins(rule(S), S.yes + i, S.no + (opposition ? config.beats - i : 0), finalAttendance));
+      wins(liveBallot(S), S.yes + i * parameters.K4.matchedVote, S.no + (opposition ? config.beats - i : 0), finalAttendance));
     S.pressure = (needed ?? config.beats) / config.beats;
     S.mode = round === 0 ? 'read' : 'debate';
   }
@@ -55,7 +64,7 @@
       case 'read': return [move('read'), wait];
       case 'pledge': return [move('witness', 'pledge'), move('escort', 'pledge'), wait];
       case 'debate': return [...replies.map((id) => move(id)), wait];
-      case 'vote': return [move('vote'), ...(S.present < S.quorum ? [move('recall')] : []), wait];
+      case 'vote': return [move('vote'), ...(hasQuorum(S) ? [] : [move('recall')]), wait];
       default: return [];
     }
   }
@@ -73,8 +82,8 @@
   }
 
   function recordVote(S) {
-    const quorum = S.present >= S.quorum;
-    const passed = quorum && wins(rule(S), S.yes, S.no, S.present);
+    const quorum = hasQuorum(S);
+    const passed = quorum && wins(liveBallot(S), S.yes, S.no, S.present);
     let notice = !quorum ? 'noQuorum' : passed ? 'votePassed' : 'voteFailed';
     S.record.push({ round: S.round, present: S.present, quorum: S.quorum,
       yes: S.yes, no: S.no, passed, notice });
@@ -111,7 +120,7 @@
         break;
       case 'debate': {
         ok = action.id === replies[S.intent];
-        if (ok) S.yes++;
+        if (ok) S.yes += parameters.K4.matchedVote;
         else if (config.tiers[S.tier].wrongVotesNo) S.no++;
         S.rebuttal++;
         finishDebate(S);
@@ -148,26 +157,26 @@
     if (action.id === 'recall') return S.round === 2 ? ['K1:follow'] : [];
     if (action.id !== 'vote' && action.id !== 'wait') return [];
     const tags = [];
-    if (S.round === 2) tags.push(S.present < S.quorum ? 'K1:violate' : 'K1:follow');
+    if (S.round === 2) tags.push(hasQuorum(S) ? 'K1:follow' : 'K1:violate');
     // K2: the ballot fraction, not the raw headcount, decides whether this call carries.
-    const carries = S.present >= S.quorum && wins(rule(S), S.yes, S.no, S.present);
+    const carries = hasQuorum(S) && wins(liveBallot(S), S.yes, S.no, S.present);
     tags.push(carries ? 'K2:follow' : 'K2:violate');
-    // K3: the hearing vote decides whether Ila's endorsement reaches the final sitting.
+    // K3: the hearing vote decides whether the witness's endorsement reaches the final sitting.
     if (S.round === 1 && S.pledge === 'witness') tags.push(carries ? 'K3:follow' : 'K3:violate');
     return tags;
   }
 
   register({
     start(S, random) { return start({ ...S, target: 3 }, random); },
-    actions, apply, observe, tags: tagsFor,
+    actions, apply, observe, tags: tagsFor, parameters,
     phase: (S) => phases[S.round],
     status: (S) => S.outcome,
     progress: (S) => cap((S.round + (S.mode === 'vote' ? (S.present < S.quorum ? .75 : .95) :
       S.mode === 'debate' ? .1 + .6 * S.rebuttal / config.beats : .02) + .035 * S.yes - .012 * S.no) / 3.5, 1),
     verify(S) {
       const final = S.record.at(-1);
-      const success = S.record.length === phases.length && final.present >= final.quorum &&
-        wins(config.ballots[2], final.yes, final.no, final.present);
+      const success = S.record.length === phases.length && hasQuorum(final) &&
+        wins(liveBallot({ round: 2 }), final.yes, final.no, final.present);
       return { success, outcome: success ? 'won' : 'lost', score: S.good,
         metrics: { passed: S.good, failed: S.bad, finalYes: final?.yes ?? 0, finalPresent: final?.present ?? 0 } };
     },

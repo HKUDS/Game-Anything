@@ -174,8 +174,11 @@ export function checkManifest(pkg) {
     if (src.kind === 'generated' && !(src.provider && src.prompt)) problems.push(`${f}: generated assets need source.provider and source.prompt`);
     if (['reuse', 'pack'].includes(src.kind) && src.license && !OPEN_LICENSES.test(src.license)) problems.push(`${f}: licence "${src.license}" does not allow shipping (use CC0, CC-BY, MIT, Apache-2.0, BSD or OFL; never NC/ND)`);
     if (src.kind === 'generated' && !a.anchor && !a.derivedFrom) problems.push(`${f}: generated assets derive from the hero anchor (derivedFrom) or are the anchor (anchor: true), so the set keeps one style`);
-    const line = pkg.manifest.art?.line;
-    if (line && ART_LINES[line] && !ART_LINES[line].includes(src.kind)) problems.push(`${f}: ${src.kind} asset on the ${line} art line (ga.json art.line); change the line or the asset`);
+    const lineField = a.kind === 'audio' ? 'audio' : 'art';
+    const line = pkg.manifest[lineField]?.line;
+    if (line && ART_LINES[line] && !ART_LINES[line].includes(src.kind)) {
+      problems.push(`${f}: ${src.kind} asset on the ${line} ${lineField} line (ga.json ${lineField}.line); change the line or the asset`);
+    }
     const credit = attribution(src);
     if (credit) problems.push(`${f}: ${credit}`);
     if (/\.png$/i.test(f)) {
@@ -189,6 +192,68 @@ export function checkManifest(pkg) {
   for (const a of listed.values()) bySource[a.source?.kind || '?'] = (bySource[a.source?.kind || '?'] || 0) + 1;
   notes.push(`${listed.size} asset files (${Object.entries(bySource).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'})`);
   return { ok: !problems.length, problems, notes, stats: { files: listed.size, pixelFiles: [...listed.values()].filter(pixelAsset).length, bySource } };
+}
+
+// Only art used to judge the first decision belongs here. The rest of the inventory keeps its
+// normal provenance entries. Code-drawn state cues are inspected in the captured frames.
+export function artReviewAssets(pkg, route) {
+  const ledger = loadManifest(pkg);
+  const review = ledger?.artReview ?? {};
+  const assets = ledger?.assets ?? [];
+  const rows = review.bindings ?? [];
+  const fail = (message) => { throw new Error(`asset ledger artReview: ${message}`); };
+  const safeFile = (name) => {
+    if (typeof name !== 'string' || name.split('/').some((part) => !part || part === '.' || part === '..' || /[\\:\0]/u.test(part))) {
+      fail('use paths relative to game/assets/');
+    }
+    const folder = pkg.path('game', 'assets');
+    const file = path.join(folder, name);
+    if (!lstatSync(file, { throwIfNoEntry: false })?.isFile() || realpathSync(file) !== path.join(realpathSync(folder), name)) {
+      fail(`${name} must be a regular file within game/assets/`);
+    }
+    const asset = assets.find((row) => row.path === name);
+    if (!asset) fail(`${name} is missing from assets`);
+    return { file, asset };
+  };
+  if (!Array.isArray(assets) || !Array.isArray(rows) || rows.some((row) => !row || typeof row !== 'object')) {
+    fail('assets and bindings must be arrays of records');
+  }
+  if (route && !['gen', 'local', 'open', 'code'].includes(route.route)) fail('design/art-route.json needs a valid route');
+  const generated = ['gen', 'local'].includes(route?.route);
+  if (generated && !review.anchor) fail('name the generated key-art anchor');
+  if (review.anchor !== undefined) {
+    const { asset } = safeFile(review.anchor);
+    if (generated && (asset.anchor !== true || asset.source?.kind !== 'generated')) fail('the key art must be the generated anchor');
+  }
+  let familyUrl;
+  if (route?.route === 'open') {
+    const search = pkg.path('design', 'art-search.json');
+    if (existsSync(search)) familyUrl = JSON.parse(readFileSync(search, 'utf8')).results?.find((row) => row.id === route.family)?.pageUrl;
+  }
+  const phases = ['opening', 'contact'];
+  const routePhases = new Set();
+  const seen = new Set();
+  for (const { role, path: name, at } of rows) {
+    if (!['backdrop', 'cast', 'prop', 'ui'].includes(role) || !Array.isArray(at) || !at.length ||
+        new Set(at).size !== at.length || !at.every((phase) => phases.includes(phase))) {
+      fail('each binding needs a backdrop, cast, prop or ui role and opening/contact phases in at');
+    }
+    if (seen.has(name) || review.anchor === name) fail(`${name} is duplicated or is the key art; bind actual scene layers`);
+    seen.add(name);
+    const { asset } = safeFile(name);
+    const source = asset.source;
+    if (generated && source?.kind === 'generated' && asset.derivedFrom !== review.anchor) fail(`${name} must derive from ${review.anchor}`);
+    if (generated && source?.kind === 'generated' || route?.route === 'open' && source?.kind === 'reuse' &&
+        (name.startsWith(`family/${route.family}/`) || familyUrl && familyUrl === source.url)) {
+      for (const phase of at) routePhases.add(phase);
+    }
+  }
+  if ((generated || route?.route === 'open') && phases.some((phase) => !routePhases.has(phase))) {
+    fail('bind visible assets from the selected route in the opening and at contact');
+  }
+  const { problems } = checkManifest(pkg);
+  if (problems.length) fail(problems.join('; '));
+  return { anchor: review.anchor, bindings: rows };
 }
 
 // Pixel checks need a decoder: use the browser. Flags fake transparency and near-empty images.
@@ -306,7 +371,11 @@ export async function generateAsset(pkg, { provider = 'openai', prompt, out, kin
 export async function artLines() {
   const lines = { code: { ok: true, why: 'always available' } };
   let net = false;
-  try { const r = await fetch('https://opengameart.org/', { method: 'HEAD', signal: AbortSignal.timeout(5000) }); net = r.status < 500; } catch { net = false; }
+  // The same hosts ga art tier and ga art search use, so ga doctor and ga art tier agree.
+  for (const url of ['https://api.openverse.org/', 'https://opengameart.org/']) {
+    try { const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(5000) }); net = r.status < 500; } catch { net = false; }
+    if (net) break;
+  }
   lines.open = { ok: net, why: net ? 'network reachable: open-licence asset sets can be downloaded' : 'no network: open line unavailable' };
   lines.gen = await generationReadiness(process.env);
   return lines;

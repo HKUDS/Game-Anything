@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Hold the Run",
-        "zh-CN": "暂停出印"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     },
     {
       "id": "funicular",
       "title": {
-        "en": "Last Car Down",
-        "zh-CN": "末班下山"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     },
     {
       "id": "seed-bank",
       "title": {
-        "en": "Cold Intake",
-        "zh-CN": "冷库验收"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     }
   ],
   "readme": [
     "Courtroom reaction (`courtroom-reaction`)",
-    "**Hold the Run**. Compare the radio call to the signed print ticket and hold the press on a contradiction.",
-    "**Last Car Down**, Bold Comic. **Cold Intake**, Monochrome Dither."
+    "Compare the radio call to the signed print ticket and hold the press on a contradiction.",
+    "Alternate examples use funicular dispatch and seed-bank intake."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,10 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "courtroomFiles"
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

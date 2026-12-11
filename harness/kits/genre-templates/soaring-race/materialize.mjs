@@ -1,3 +1,4 @@
+import { stageThreeLook } from '../../style-packs/_shared/look/three/stage.mjs';
 import { runTemplateBuildCommand } from '../registry.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -102,6 +103,8 @@ function manifestFor(theme, config, pack, options) {
   const firstlook = Object.fromEntries(locales.map((lang) => [lang, { ...theme.firstlook[lang],
     about: [...new Set([theme.locales[lang].title, ...theme.firstlook[lang].about])] }]));
   return {
+    ...(options.pack && { templateStyle: { pack: pack.id, version: pack.version, status: 'preview' } }),
+    material: { version: 1, kind: 'template' },
     id: options.id ?? theme.id, title: en.title, version: '0.1.0', pipeline: 2, template: 'soaring-race',
     genre: '3D cross-country soaring race', engine: '3d', entry: 'game/index.html', workflow: 'action-realtime',
     domain: config.domain, knowledgeGoal: trainingGoal, minutes: 3, platforms: ['desktop', 'phone'], orientation: 'any',
@@ -220,9 +223,10 @@ export function soaringFiles(name, options = {}) {
   const config = JSON.parse(read(`rules/${name}.json`));
   validateConfig(config);
   validateTheme(theme, config);
-  if (options.title) theme.locales.en.title = options.title;
-  if (options.titleZh) theme.locales['zh-CN'].title = options.titleZh;
-  if (options.style !== undefined) theme.pack = options.style || null;
+  theme.locales.en.title = options.title ?? 'XXX';
+  theme.locales['zh-CN'].title = options.titleZh ?? 'XXX';
+  for (const copy of Object.values(theme.locales)) copy.subtitle = 'XXX';
+  if (options.pack !== undefined || options.style !== undefined) theme.pack = (options.pack ?? options.style) || null;
   if (theme.pack && !slug.test(theme.pack)) throw new Error('Style must be a pack slug');
   const pack = theme.pack ? style(theme.pack) : null;
   if (pack && pack.dimension !== '3d') throw new Error('Soaring race needs a 3D style pack');
@@ -246,21 +250,21 @@ export function soaringFiles(name, options = {}) {
   };
   const html = readShared('index.html')
     .replace('<canvas aria-hidden="true"></canvas>', '<canvas id="flight" aria-hidden="true"></canvas>')
+    .replace('      <p class="goal" data-ga-goal></p>', '      <p class="subtitle" data-ga-copy="subtitle"></p>\n      <p class="goal" data-ga-goal></p>')
     .replace('      <div id="stats" data-ga-hud="critical"></div>',
       '      <div id="track" data-ga-hud="critical"></div>\n      <div id="stats" data-ga-hud="critical"></div>')
-    .replace('      <h2></h2>\n      <button type="button" class="ga-button" data-ga-ui="resume"',
-      '      <h2></h2>\n      <div id="course-picker"></div>\n      <button type="button" class="ga-button" data-ga-ui="resume"');
+    .replace('      <h2 id="paused-title"></h2>', '      <h2 id="paused-title"></h2>\n      <div id="course-picker"></div>');
   const domain = read('rules/domain.js');
   const themeView = { ...theme.art, render: options.style && pack ? (pack.id === 'toon-3d' ? 'cel' : 'faceted') : theme.art.render };
   const levels = { version: 1, sessionMinutes: 3, beats: phases.map((id, i) => ({
     id, kind: ['teach', 'practise', 'challenge', 'challenge', 'climax'][i], intendedDifficulty: [1, 2, 3, 4, 4][i],
     goal: trainingGoal, rules: ['K1', 'K2', 'K3', 'K4', 'K5'], newConcepts: i ? [] : [rules[0][2], rules[2][2]],
   })) };
-  return {
+  return stageThreeLook({
     ...kit.files,
     ...Object.fromEntries(engineFiles.map((name) => ['game/assets/three/' + name, engineFile(name)])),
     ...Object.fromEntries(['shell.js', 'scene.js', 'scene.css'].map((name) => ['game/' + name, read('game/' + name)])),
-    ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'tutorial.css', 'sound.js'].map((file) => ['game/' + file, readShared(file)])),
+    ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'tutorial.css'].map((file) => ['game/' + file, readShared(file)])),
     'ga.json': json(manifest), 'requirements.json': json(requirementsFor(config)), 'theme.json': json(theme),
     'design/art.md': read('design/art.md'), 'design/domain.md': read('design/domain.md'),
     'design/knowledge.json': json(knowledge), 'design/levels.json': json(levels),
@@ -274,7 +278,9 @@ export function soaringFiles(name, options = {}) {
     'game/data/environment.source.txt': '', 'game/data/domain.source.txt': domain,
     'agents/informed.mjs': read('agents/informed.mjs'),
     ...Object.fromEntries(locales.map((lang) => ['game/i18n/' + lang + '.json', json(theme.locales[lang])])),
-  };
+  }, pack?.id, 'clay-stopmotion', [
+    ['entity', 'wing', 'Glider', '滑翔机'], ['effect', 'plume', 'Lift column', '上升气流'], ['hint', 'signal', 'Finish gate', '终点门'],
+  ]);
 }
 
 function write(root, files) {

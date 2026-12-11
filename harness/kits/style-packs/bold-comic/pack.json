@@ -10,8 +10,8 @@
     "zh-CN": "专色网点与漫画构图。"
   },
   "sampleTitle": {
-    "en": "Cargo Rescue",
-    "zh-CN": "太空救援"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2d",
   "style": "pop-comic",
@@ -23,7 +23,6 @@
   "references": [
     {
       "title": "Heavy comic outlines and bold colour blocks",
-      "page": "https://store.steampowered.com/app/857980/Void_Bastards/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/857980/ss_0b7e57e1a6c195d0c921a88d73e312222eeca24d.1920x1080.jpg",
       "observation": "Graphic black contours and exclamatory event lettering carve readable points out of a dense scene."
     }
@@ -82,7 +81,36 @@
     "mood": "Short drum stabs and mechanical shutter sound.",
     "cue": "contact.ogg",
     "moodId": "tense",
-    "alternateMoodIds": ["heroic", "noir"]
+    "alternateMoodIds": [
+      "heroic",
+      "noir"
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "shutter-brass",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {
+        "card-seat": { "role": "contact", "recipe": "card-seat" },
+        "card-miss": { "role": "mistake", "recipe": "card-miss" },
+        "card-score": { "role": "success", "recipe": "card-score" },
+        "action-warning": { "role": "pressure", "recipe": "action-warning" },
+        "action-contact": { "role": "contact", "recipe": "action-contact" },
+        "action-avoidance": { "role": "success", "recipe": "action-avoidance" },
+        "builder-placement": { "role": "contact", "recipe": "builder-placement" },
+        "builder-arrival": { "role": "success", "recipe": "builder-arrival" },
+        "builder-flood": { "role": "pressure", "recipe": "builder-flood" }
+      }
+    }
   },
   "rules": {
     "do": [

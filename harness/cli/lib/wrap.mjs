@@ -1,6 +1,8 @@
 import { cp, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { playableIdentity } from './blind.mjs';
+import { sha256 } from './encoding.mjs';
 import { seededRandom } from './env.mjs';
 import { openBrowser, openPackageFile, serve, UsageError } from './runtime.mjs';
 import { VIEWPORTS } from './presentation.mjs';
@@ -23,7 +25,7 @@ const prepInput = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
 function normalizeAdapter(input) {
   assert(record(input), 'Adapter must be a JSON object');
   const { entry = 'index.html', frameSkip = 1, frameMs = 1000 / 60, warmupFrames = 2,
-    maxSteps = 600, audio = 'reject', actions, canvas, title, score, state, done, win } = input;
+    maxSteps = 600, audio = 'reject', actions, canvas, title, score, state, done, win, witness } = input;
   assert(parts(entry) && /\.html?$/i.test(entry), 'Adapter entry must be a relative HTML path');
   assert(integer(frameSkip, 1, 120), 'frameSkip must be an integer from 1 to 120');
   assert(finite(frameMs, 1, 100), 'frameMs must be from 1 to 100 ms');
@@ -77,8 +79,16 @@ function normalizeAdapter(input) {
   });
   assert(normalized.filter(({ idle }) => idle).length === 1, 'Declare exactly one idle action');
   assert(new Set(normalized.map(({ id }) => id)).size === normalized.length, 'Action ids must be unique');
+  if (witness !== undefined) {
+    assert(score && done && win && Number.isSafeInteger(witness?.seed)
+      && typeof witness.win === 'boolean' && Number.isFinite(witness.score)
+      && Array.isArray(witness.actions) && witness.actions.length > 0 && witness.actions.length <= maxSteps
+      && witness.actions.every((id) => normalized.some((action) => action.id === id)),
+    'Adapter witness needs score, done, win, an integer seed, bounded action IDs and an expected score and win flag');
+  }
   return { entry, title, frameSkip, frameMs, warmupFrames, maxSteps, audio, actions: normalized,
-    canvas: pixels, score, state, done, win };
+    canvas: pixels, score, state, done, win,
+    ...(witness && { witness: { seed: witness.seed, actions: witness.actions, score: witness.score, win: witness.win } }) };
 }
 
 function localAsset(reference, base, { suffix = false } = {}) {
@@ -191,7 +201,9 @@ async function emit(root, compiled, adapter, id) {
     env: { version: 1, actionSpace: Object.fromEntries(adapter.actions.map(({ id }) => [id, {}])),
       capabilities: [CAPABILITY] },
   };
-  const bootstrap = '(' + installWrap.toString() + ')(' + prepInput({ html, adapter, randomForSeed: seededRandom.toString() }) + ');\n';
+  const { witness, ...browserAdapter } = adapter;
+  const bootstrap = '(' + installWrap.toString() + ')('
+    + prepInput({ html, adapter: browserAdapter, randomForSeed: seededRandom.toString() }) + ');\n';
   const page = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
     + '<meta http-equiv="Content-Security-Policy" content="' + POLICY + '">\n'
     + '<style>html,body,iframe{width:100%;height:100%;margin:0;border:0}iframe{display:block}</style>\n'
@@ -301,24 +313,29 @@ async function onPage(browser, root, manifest, operation) {
   } finally { await server.close(); }
 }
 
-async function trace(browser, root, manifest) {
+async function trace(browser, root, manifest, witness) {
   return onPage(browser, root, manifest, async (page) => {
-    const result = await page.evaluate((rngSource) => {
+    const result = await page.evaluate(({ rngSource, witness }) => {
       const random = (0, eval)('(' + rngSource + ')')(1701);
       const api = window.__GA__;
-      const { turn, ...initial } = api.reset(17);
-      const changes = new Set(), states = [JSON.stringify(initial)];
-      for (let i = 0; i < 32 && api.status() === 'playing'; i++) {
+      const seed = witness?.seed ?? 17;
+      const { turn, ...initial } = api.reset(seed);
+      const changes = new Set(), states = [JSON.stringify(initial)], actions = [];
+      let last = initial;
+      for (let i = 0; i < (witness?.actions.length ?? 32) && api.status() === 'playing'; i++) {
         const legal = api.legalActions();
-        const action = legal[Math.floor(random() * legal.length)];
+        const action = witness ? legal.find(({ id }) => id === witness.actions[i]) : legal[Math.floor(random() * legal.length)];
+        if (!action) throw new Error('Illegal wrap witness action at step ' + (i + 1));
         api.step(action);
         const { turn, ...state } = api.state();
         const value = JSON.stringify(state);
         if (value !== states.at(-1)) changes.add(action.id);
         states.push(value);
+        actions.push(action.id);
+        last = state;
       }
-      return { changes: [...changes], states };
-    }, seededRandom.toString());
+      return { seed, changes: [...changes], actions, states, score: last.score, outcome: last.outcome };
+    }, { rngSource: seededRandom.toString(), witness });
     await page.waitForTimeout(120);
     const after = await page.evaluate(() => {
       const { turn, ...state } = window.__GA__.state();
@@ -358,7 +375,20 @@ async function infer(browser, root, compiled, entry, id) {
   };
 }
 
-function envCard(manifest, adapter, smoke) {
+export function browserAdapterCard(game, adapter, adapterSha256, replay) {
+  const terminal = replay.ending.done && adapter.done && adapter.win && adapter.score;
+  return {
+    format: 'ga.browser-adapter-card.v1', game,
+    capability: { ...CAPABILITY, evidenceLevel: terminal ? 'browser-terminal-replay' : 'browser-observation-replay' },
+    observations: { state: adapter.state ?? null, canvas: adapter.canvas ?? null },
+    adapter: { path: 'adapter.json', sha256: adapterSha256, done: adapter.done ?? null,
+      win: adapter.win ?? null, score: adapter.score ?? null, maxSteps: adapter.maxSteps },
+    replay: { ...replay, kind: adapter.witness ? 'authored-witness' : 'smoke' },
+    benchmark: { status: 'unavailable', reason: 'No authored task distribution' },
+  };
+}
+
+function envCard(manifest, adapter, card) {
   return `# ${manifest.title} environment card
 
 This adapter adds an agent interface to an imported browser game. It adds no domain ground truth.
@@ -373,8 +403,10 @@ Reset creates a fresh browser realm with seeded Math.random and empty per-run st
 Each step applies the declared event sequence and advances ${adapter.frameSkip} frames
 of ${adapter.frameMs} ms. CSS motion is disabled in the wrapped view.
 A snapshot stores the seed and action history for replay.
-The build compared ${smoke} sampled transitions on separate pages in the verification browser.
+The build compared ${card.replay.actions.length} transitions on separate pages in the verification browser.
 Replay claims apply to tested actions and the same browser and host configuration.
+See env-card.json for the replay, observation digest sequence and observed ending and score.
+Capability evidence level is ${card.capability.evidenceLevel}.
 
 ${LIMITS}
 Audio policy for this package is ${adapter.audio}.
@@ -417,14 +449,28 @@ export async function wrapCommand(dir, args) {
     }
     const confirmed = adapter ?? normalizeAdapter(guessed.adapter);
     const manifest = await emit(out, compiled, confirmed, id);
-    const first = await trace(browser, out, manifest);
-    const second = await trace(browser, out, manifest);
+    const first = await trace(browser, out, manifest, confirmed.witness);
+    const second = await trace(browser, out, manifest, confirmed.witness);
     assert(first.states.length === second.states.length && first.states.every((state, i) => state === second.states[i]),
     'Wrapped game diverged on the same seed and random trace');
     assert(first.states.length > 1, 'Game must be playing after reset');
-    await writeFile(path.join(out, 'env-card.md'), envCard(manifest, confirmed, first.states.length - 1));
+    if (confirmed.witness) {
+      const { actions, score, win } = confirmed.witness;
+      assert(first.actions.length === actions.length && first.score === score && first.outcome === (win ? 'won' : 'lost'),
+        'Wrapped adapter witness did not reproduce the expected done, win and score at the end of the action list');
+    }
+    const terminal = ['won', 'lost'].includes(first.outcome);
+    const adapterSha256 = sha256(await readFile(path.join(out, 'adapter.json')));
+    const { game: gameId, version, digest } = playableIdentity(out, manifest);
+    const card = browserAdapterCard({ id: gameId, version, digest }, confirmed, adapterSha256, {
+      seed: first.seed, actions: first.actions, observationSha256: first.states.map(sha256),
+      ending: { done: terminal, outcome: first.outcome, score: confirmed.score ? first.score : null },
+    });
+    await writeFile(path.join(out, 'env-card.json'), JSON.stringify(card, null, 2) + '\n');
+    await writeFile(path.join(out, 'env-card.md'), envCard(manifest, confirmed, card));
     keep = true;
-    console.log(JSON.stringify({ out, id, testedSteps: first.states.length - 1, adapter: adapter ? 'provided' : 'inferred; review adapter.json' }));
+    console.log(JSON.stringify({ out, id, testedSteps: first.actions.length, adapter: adapter ? 'provided' : 'inferred; review adapter.json',
+      evidenceLevel: card.capability.evidenceLevel }));
     return 0;
   } finally {
     try { await browser.close(); }

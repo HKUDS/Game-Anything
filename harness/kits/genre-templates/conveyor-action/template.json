@@ -9,45 +9,45 @@
     {
       "id": "default",
       "title": {
-        "en": "Orchard Apple Sort",
-        "zh-CN": "果园苹果分拣"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "airport",
       "title": {
-        "en": "Bag Drop Rush",
-        "zh-CN": "行李分拣站"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     },
     {
       "id": "cider",
       "title": {
-        "en": "Cider Apple Sort",
-        "zh-CN": "果酒苹果分拣"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     },
     {
       "id": "mail",
       "title": {
-        "en": "Night Mail",
-        "zh-CN": "夜班邮车"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     }
   ],
   "readme": [
     "Conveyor sorting, realtime threshold sort (`conveyor-action`)",
-    "Sample theme **Orchard Apple Sort**, Flat Vector. Set the gate by apple diameter before the stripe.",
-    "**Cider Apple Sort**, Cozy Pixel. **Night Mail**, Monochrome Dither (letters by weight band). **Bag Drop Rush**, Bold Comic (bags by weight limit)."
+    "Sort measured objects into three bins before they cross the cutoff stripe.",
+    "Cider, mail and baggage data. Three selectable looks."
   ],
   "perf": null,
   "materializer": {
-    "module": "../balance-3d/materialize.mjs",
-    "export": "actionFiles",
+    "module": "./materialize.mjs",
+    "export": "conveyorFiles",
     "args": [
       "family",
       "root",
@@ -57,5 +57,10 @@
       "styleFiles",
       "dependencies"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

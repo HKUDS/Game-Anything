@@ -10,8 +10,8 @@
     "zh-CN": "铜色炉火照亮硬边像素。"
   },
   "sampleTitle": {
-    "en": "Bakery Batch",
-    "zh-CN": "糕点出炉"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2d",
   "style": "pixel",
@@ -23,7 +23,6 @@
   "references": [
     {
       "title": "Compact pixel silhouettes",
-      "page": "https://store.steampowered.com/app/977880/Eastward/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/977880/ss_5d50545b49db3a8502666b4195d2fabd0e31a29d.1920x1080.jpg",
       "observation": "Warm fixtures and cool occlusion keep clustered props and tiny actors distinct."
     }

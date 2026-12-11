@@ -13,7 +13,8 @@
       "misconceptionSource": "Design hypothesis for this arena.",
       "source": "Shield state machine and pulse resolution in game/rules.js.",
       "dependsOn": [],
-      "mechanic": "The same pulse choice, at the same distance, either disables the keeper during five open ticks or spends the only charge with the keeper intact during seven closed ticks."
+      "mechanic": "The same pulse choice, at the same distance, either disables the keeper during five open ticks or spends the only charge with the keeper intact during seven closed ticks.",
+      "verification": "Reach pulse range with the capacitor intact. On an open tick, check that Pulse removes the keeper. Replay the same approach and Pulse on a closed tick: the capacitor should be spent and the keeper should remain."
     }
   ]
 }

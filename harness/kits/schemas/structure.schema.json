@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Game-Anything template campaign structure",
+  "description": "A topic-free campaign contract. Level order is campaign order. Level IDs are intended to become playable phase IDs. Domain-specific claims and values belong in examples.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "template", "genre", "targetMinutes", "acts", "levels", "slots", "midgameTurn", "climax", "ceremonies", "examples"],
+  "properties": {
+    "version": { "const": 2 },
+    "template": { "$ref": "#/$defs/id" },
+    "genre": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["doc", "match"],
+      "properties": {
+        "doc": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\.md$" },
+        "match": { "enum": ["exact", "nearest"] },
+        "rationale": { "$ref": "#/$defs/line" }
+      },
+      "if": { "properties": { "match": { "const": "nearest" } } },
+      "then": { "required": ["rationale"] }
+    },
+    "targetMinutes": { "type": "number", "minimum": 15, "maximum": 20, "description": "Target median active completion time of a qualified player." },
+    "acts": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "focus"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "focus": { "$ref": "#/$defs/line", "description": "Internal gameplay direction for the act." }
+        }
+      }
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/level" }
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/slot" }
+    },
+    "midgameTurn": { "$ref": "#/$defs/stagedEvent" },
+    "climax": { "$ref": "#/$defs/levelId" },
+    "ceremonies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stagedEvent" },
+      "description": "Genre ceremonies attached to playable events."
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/example" },
+      "description": "Interchangeable fills from at least two school subjects. Each binds every slot."
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "levelId": { "type": "string", "pattern": "^l(?:0[1-9]|1[0-2])$" },
+    "slotId": { "type": "string", "pattern": "^K[1-9][0-9]*$" },
+    "parameterId": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+    "parameterType": { "enum": ["string", "number", "boolean", "array", "object"] },
+    "shape": {
+      "description": "Simulation relationship. See ga-game-design/structures/README.md for semantics and code examples.",
+      "enum": ["additive-combination", "bottleneck", "classification", "conservation", "delayed-cause", "evidence-update", "ordering-constraint", "periodic-alignment", "ratio-trade-off", "spatial-constraint", "threshold", "transformation"]
+    },
+    "line": { "type": "string", "pattern": "^(?=[^\\r\\n]*\\S)[^\\r\\n]+$" },
+    "stage": { "enum": ["meet", "practise", "combine", "transfer"] },
+    "levelIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/levelId" }
+    },
+    "stagedEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "description"],
+      "properties": {
+        "level": { "$ref": "#/$defs/levelId" },
+        "description": { "$ref": "#/$defs/line" }
+      }
+    },
+    "rest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active", "activity"],
+      "properties": {
+        "active": { "type": "boolean" },
+        "activity": {}
+      },
+      "if": { "properties": { "active": { "const": true } } },
+      "then": { "properties": { "activity": { "$ref": "#/$defs/line" } } },
+      "else": { "properties": { "activity": { "const": null } } }
+    },
+    "newElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "slots", "description"],
+      "properties": {
+        "kind": { "enum": ["mechanic", "knowledge-rule", "combination", "pressure"] },
+        "id": { "type": "string", "pattern": "^(?:K[1-9][0-9]*|n(?:0[1-9]|1[0-2]))$" },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slotId" }
+        },
+        "description": { "$ref": "#/$defs/line" }
+      }
+    },
+    "level": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "act", "minutes", "tension", "rest", "newElement", "rules", "objective"],
+      "properties": {
+        "id": { "$ref": "#/$defs/levelId" },
+        "act": { "$ref": "#/$defs/id" },
+        "minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "tension": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rest": { "$ref": "#/$defs/rest" },
+        "newElement": { "$ref": "#/$defs/newElement" },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "stage"],
+            "properties": {
+              "id": { "$ref": "#/$defs/slotId" },
+              "stage": { "$ref": "#/$defs/stage" }
+            }
+          }
+        },
+        "objective": { "$ref": "#/$defs/line", "description": "Player action and mechanical acceptance condition." }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "shape", "parameters", "progression"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slotId" },
+        "shape": { "$ref": "#/$defs/shape" },
+        "parameters": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/parameterId" },
+          "additionalProperties": { "$ref": "#/$defs/parameterType" },
+          "description": "Required, neutral parameter names mapped to their JSON types."
+        },
+        "progression": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["meet", "practise", "combine", "transfer"],
+          "properties": {
+            "meet": { "$ref": "#/$defs/levelIds", "maxItems": 1 },
+            "practise": { "$ref": "#/$defs/levelIds" },
+            "combine": { "$ref": "#/$defs/levelIds" },
+            "transfer": { "$ref": "#/$defs/levelIds" }
+          }
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "topic", "slots"],
+      "properties": {
+        "subject": { "$ref": "#/$defs/line" },
+        "topic": { "$ref": "#/$defs/line" },
+        "slots": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/slotId" },
+          "additionalProperties": { "$ref": "#/$defs/fill" }
+        }
+      }
+    },
+    "fill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim", "terms", "parameters"],
+      "properties": {
+        "claim": { "$ref": "#/$defs/line", "description": "Checkable domain claim within its stated conditions. A reviewed pilot example matches the corresponding compiled knowledge statement." },
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/line" },
+          "description": "Topic-specific terminology used by this fill."
+        },
+        "parameters": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/parameterId" },
+          "additionalProperties": { "type": ["string", "number", "boolean", "array", "object"] }
+        }
+      }
+    }
+  }
+}

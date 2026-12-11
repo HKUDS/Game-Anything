@@ -8,13 +8,15 @@ description: Choose a genre and design a Game-Anything loop whose outcomes follo
 Inputs: `brief.md`, `requirements.json`, `design/knowledge.json`.
 Outputs: `design/concept.md`, `design/design.md`.
 
-## Concept (stage 4)
+## Concept (Step 2)
 
 Start from the activity. In a fishing game, anglers pick water, depth and tackle, read the
 bite and land the catch. Species, habitat, season and behaviour change what lands. The
 collection gives players a reason to fish new waters. For a larger release, use
 [ga-domain](../ga-domain/SKILL.md) to choose situations and rule families that add decisions.
 Use the setting agreed in the brief. For a house release follow the [catalogue profile](../../README.md#catalogue-profile).
+Open the governing constraints with [domain sourcing](../ga-domain/SKILL.md) and choose a genre for the activity before writing concept cards.
+
 Run the seven-step [activity-first derivation](references/activity-first.md) and write
 the practitioner, verb, stakes, rules, genre, collection and scale in `concept.md`.
 Then run the [hook method](references/hooks.md): friction list, ban the five obvious concepts,
@@ -26,7 +28,7 @@ loop: calibrate on the obvious design, have a separate reviewer score the rubric
 three rounds, and drop concepts that still fail. No template is chosen before this loop passes.
 
 Read the genre cards in `genres/` whose "Knowledge fits" match the rule shapes in the knowledge
-map. Write two or three concepts, one paragraph each: the player's role, the core verb, what is
+map. Write at least three concepts, one paragraph each: the player's role, the core verb, what is
 at stake, and how the main skill rule decides wins and losses. Then veto any concept that fails:
 
 1. **Ablation** – swap the domain rules for arbitrary ones: if play would feel the same, veto.
@@ -38,7 +40,7 @@ at stake, and how the main skill rule decides wins and losses. Then veto any con
    The built game is checked too: `ga verify` fails a game whose turns are mostly a worded choice
    menu (U28).
 6. **Stepper** – the player carries out the domain's procedure step by step, each turn has one
-   obviously right move, or the screen marks the next move: veto. Put the procedure's laws in the
+   obviously right move, or the screen tells the player which move is right: veto. Put the procedure's laws in the
    world and give the player a problem they do not solve for them (see the plays-itself red flags
    in [experience first](references/mda.md)).
 
@@ -49,7 +51,9 @@ above, while a close inspection view can place the evidence and the disputed eve
 Choose controls and a HUD that leave the action readable at the target play size. The card
 examples show possible premises. Derive a fresh premise and give it a plain working title. Record the five catalogue IDs when preparing a portfolio submission.
 
-Pick one and say why in `concept.md`. If the requested genre fails the veto, describe the
+At least two concepts must pass the separate reviewer's rubric. Mark the one you recommend and
+say why in `concept.md`; the owner picks among the passing concepts, shown as cards (step 3 of
+`ga next`). If the requested genre fails the veto, describe the
 specific loop failure and offer the closest passing concept. From the matching [genre teardown](teardowns/),
 pick one playable reference with a comparable core decision and payoff. In published `concept.md`
 and `brief.md`, record its genre, mechanism, teardown path and comparison segment. Keep the
@@ -58,7 +62,7 @@ Match the chosen genre card to
 the [workflow ID](../ga-production/workflows/README.md#genre-card-routing), then pass the
 concept and workflow to [production](../ga-production/SKILL.md).
 
-## Design (stage 5)
+## Develop the Chosen Design
 
 `design.md` holds, in this order:
 
@@ -112,7 +116,7 @@ IDs stable per target. For example, two circuits can use `probe-input` and
 (the player can say why), and cheap enough to retry. Winning should take many decisions.
 
 **Progress heuristic.** Define `progress(S)` in 0..1 as how close a careful player is to winning
-(not just score). The search agent in `npx ga verify` uses it; a poor heuristic makes a winnable game
+(not just score). The search agent in `npx --no-install ga verify` uses it; a poor heuristic makes a winnable game
 look unwinnable.
 
 **Knowledge tags.** For each action, when it is `K:follow` and when `K:violate`. Tag the action

@@ -32,6 +32,7 @@ test('mastery rejects a flat policy despite perfect success in both checkpoints 
     assert.equal(stage.successRate, 1);
     for (const run of stage.runs) {
       assert.deepEqual(run.outcomes.map(({ seat }) => seat), ['north', 'south']);
+      assert.equal(run.opponentPolicy, 'random');
       assert.equal(run.difficulty, 3);
       assert.equal(run.scenario, 'paired');
     }
@@ -51,6 +52,9 @@ test('mastery rejects a missing informed checkpoint and reports a truncated epis
   const truncated = await mastery({ pkg: tooShort, trustedPackage: true });
   assert.equal(truncated.status, 'FAIL');
   assert.match(truncated.summary, /Episode truncated at seed 20\d\d, difficulty 2, scenario solo/);
+  assert.deepEqual(truncated.details.attempts, [{
+    policy: 'random', source: { kind: 'built-in', id: 'random' }, completedTrials: 0, error: truncated.summary,
+  }]);
 });
 
 test('mastery can measure a built-in trained checkpoint without executing a package baseline', async (t) => {
@@ -61,6 +65,10 @@ test('mastery can measure a built-in trained checkpoint without executing a pack
   const result = await mastery({ pkg });
   assert.equal(result.status, 'PASS', result.summary);
   assert.equal(result.details.stages.at(-1).policy, 'trained');
+  assert.deepEqual(result.details.stages.at(-1).source, { kind: 'built-in', id: 'trained' });
+  assert.deepEqual(result.details.checkpoints, ['random', 'informed']);
+  assert.deepEqual(result.details.trustedPolicies, []);
+  assert.doesNotMatch(result.summary, /ga trust/);
   assert.equal(result.details.stages.at(-1).successRate, 1);
 
   const declared = await makeProbePackage(t, { manifest: { mastery: { checkpoints: ['random', 'informed'] } } });

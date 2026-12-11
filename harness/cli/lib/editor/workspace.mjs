@@ -5,10 +5,12 @@ import { genres, LEVEL_CATALOG, lintLevelCatalog, validateContent } from '../con
 import { loadPackage, openPackageFile } from '../runtime.mjs';
 import { unifiedDiff } from './diff.mjs';
 import { validateLevels } from './levels.mjs';
+import { runCompiler, runtimeContent, runtimeRevision, withRuntimeCopy } from './runtime-content.mjs';
 
 export const LEVELS = 'design/levels.json';
 const CONTENT = 'game/data/content.json';
 const CATALOG = 'game/data/levels.json';
+const RULES = 'game/data/rules.json';
 export const MAX_TEXT = 4 * 1024 * 1024;
 
 export class EditorError extends Error {
@@ -69,11 +71,22 @@ async function listPacks(root, manifest) {
 export async function openWorkspace(dir) {
   const root = await realpath(dir);
   const pkg = loadPackage(root);
-  const paths = [LEVELS, ...await listPacks(root, pkg.manifest)];
+  const runtime = runtimeContent(pkg.manifest);
+  const packs = await listPacks(root, pkg.manifest);
+  const paths = [...new Set([LEVELS, ...packs, ...(runtime?.inputs ?? [])])];
+  const generated = new Set(runtime?.artifacts.filter((id) => id.endsWith('.json')).map((id) => id.toLowerCase()));
+  const undeclaredRules = !paths.includes(RULES) && !generated.has(RULES) && (await read(root, RULES)).text !== null;
+  if (undeclaredRules) paths.push(RULES);
   let saving = false;
+
+  function unsupportedReason(id) {
+    if (generated.has(id.toLowerCase())) return 'Edit the authored input to change this generated file.';
+    if (id === RULES && undeclaredRules) return 'Declare this file as a runtime input to edit it.';
+  }
 
   function validate(id, text, currentPkg, lang) {
     const zh = lang === 'zh-CN';
+    if (unsupportedReason(id)) return [];
     if (text === null) return [zh ? '找不到此文件。' : 'File is missing'];
     let data;
     try {
@@ -83,7 +96,10 @@ export async function openWorkspace(dir) {
     }
     if (id === LEVELS) return validateLevels(data, currentPkg);
     if (id === CATALOG || data?.kind === LEVEL_CATALOG) return lintLevelCatalog(data, { lang }).problems;
-    const genre = genres.includes(data?.genre) ? data.genre : currentPkg.manifest.workflow;
+    const declaredRuntime = runtime?.inputs.includes(id);
+    if (declaredRuntime && (!data || typeof data !== 'object')) return ['Runtime input must be a JSON object or array.'];
+    const genre = genres.includes(data?.genre) ? data.genre : declaredRuntime ? null : currentPkg.manifest.workflow;
+    if (declaredRuntime && !genre) return [];
     if (!genres.includes(genre)) return ['Unknown content genre. Supported genres are ' + genres.join(', ')];
     return validateContent(genre, data, { knowledge: currentPkg.knowledge ?? undefined }).problems;
   }
@@ -98,6 +114,8 @@ export async function openWorkspace(dir) {
     if (typeof text !== 'string') throw new EditorError('Expected JSON document text', 400);
     if (Buffer.byteLength(text) > MAX_TEXT) throw new EditorError('JSON document exceeds 4 MiB', 413);
     const file = await current(id);
+    const unsupported = unsupportedReason(id);
+    if (unsupported) throw new EditorError(unsupported, 422);
     if (file.revision !== revision) throw new EditorError('File changed on disk. Reload before editing or saving.', 409);
     const currentPkg = loadPackage(root);
     const problems = validate(id, text, currentPkg, lang);
@@ -106,12 +124,22 @@ export async function openWorkspace(dir) {
 
   return {
     pkg,
+    runtime,
     async load(lang) {
       const currentPkg = loadPackage(root);
       const documents = [];
       for (const id of paths) {
         const { text, revision } = await current(id);
-        documents.push({ id, text, revision, problems: validate(id, text, currentPkg, lang) });
+        const runtimeInput = runtime?.inputs.includes(id);
+        const unsupported = unsupportedReason(id);
+        const scope = id === LEVELS ? 'design-only' : runtimeInput ? 'runtime' :
+          unsupported ? 'unsupported' : 'document-validation';
+        const reason = {
+          'design-only': 'This plan describes pacing and rules for design review.',
+          unsupported,
+          'document-validation': 'The editor checks this document’s shape and references.',
+        }[scope];
+        documents.push({ id, text, revision, scope, ...(reason && { reason }), problems: validate(id, text, currentPkg, lang) });
       }
       return documents;
     },
@@ -119,8 +147,12 @@ export async function openWorkspace(dir) {
       return (await proposal(draft, lang)).result;
     },
     async testDraft(draft, lang) {
-      const { result } = await proposal(draft, lang);
+      const { result, currentPkg } = await proposal(draft, lang);
       if (!result.ok) return result;
+      if (runtime?.inputs.includes(draft.id)) {
+        if (!result.diff) throw new EditorError('Change the runtime input before testing it.', 422);
+        return { ok: true, pkg: currentPkg };
+      }
       const catalog = JSON.parse(draft.text);
       if (catalog.kind !== LEVEL_CATALOG || !catalog.levels.some((level) => level.id === draft.level)) {
         throw new EditorError('Choose a level from the playable level file.', 400);
@@ -133,22 +165,31 @@ export async function openWorkspace(dir) {
       if (!result.ok) throw new EditorError('Fix level validation errors before measuring difficulty', 422);
       return { pkg: currentPkg, text: draft.text };
     },
-    async save(draft, lang) {
+    async save(draft, lang, tested) {
       if (saving) throw new EditorError('Another save is in progress. Try again.', 409);
       saving = true;
       let staged;
       try {
         const { file, result } = await proposal(draft, lang);
         if (!result.ok || !result.diff) return { ...result, revision: file.revision };
+        const runtimeInput = runtime?.inputs.includes(draft.id);
+        if (runtimeInput && (tested?.id !== draft.id || tested.revision !== draft.revision || tested.text !== draft.text)) {
+          throw new EditorError('Test this exact runtime draft before saving.', 422);
+        }
         const target = path.join(root, draft.id);
         const parent = path.dirname(target);
         if (file.text === null && draft.id === LEVELS) await mkdir(parent, { recursive: true });
         if (await realpath(parent) !== parent) throw new EditorError('Expected a real document directory', 400);
         staged = path.join(parent, '.ga-editor-' + randomUUID() + '.tmp');
+        // The playable-tree digest excludes no files. Stage runtime writes beside that tree.
+        if (runtimeInput) staged = path.join(root, '.ga-editor-' + randomUUID() + '.tmp');
         await writeFile(staged, draft.text, { flag: 'wx', mode: file.mode ?? 0o644 });
         if ((await current(draft.id)).revision !== file.revision) throw new EditorError('File changed during save. Reload before retrying.', 409);
+        if (runtimeInput && await runtimeRevision(loadPackage(root), runtime) !== tested.build) {
+          throw new EditorError('The playable build changed after testing. Test the draft again.', 409);
+        }
         await rename(staged, target);
-        return { ...result, revision: digest(draft.text) };
+        return { ...result, revision: digest(draft.text), ...(runtimeInput && { rebuild: runtime.compiler }) };
       } finally {
         try {
           if (staged) await rm(staged, { force: true });
@@ -160,8 +201,28 @@ export async function openWorkspace(dir) {
   };
 }
 
+export async function checkRuntimeContent({ pkg, runtime }) {
+  if (!runtime) return null;
+  const problems = [];
+  try {
+    const revision = await runtimeRevision(pkg, runtime);
+    await withRuntimeCopy(pkg, runtime, async (copy) => {
+      if (await runtimeRevision({ ...pkg, root: copy }, runtime) !== revision) throw new Error('Playable build changed while copying.');
+      await runCompiler(copy, runtime, true);
+    });
+    if (await runtimeRevision(loadPackage(pkg.root), runtime) !== revision) throw new Error('Playable build changed during the check.');
+  } catch (error) {
+    problems.push(error.message);
+  }
+  return { id: runtime.compiler + ' --check', scope: 'runtime-check', problems };
+}
+
 export async function checkContent(dir) {
   const workspace = await openWorkspace(dir);
-  const files = (await workspace.load()).map(({ id, problems }) => ({ id, problems }));
-  return { ok: files.every(({ problems }) => !problems.length), files };
+  const files = (await workspace.load()).map(({ id, problems, scope, reason }) =>
+    ({ id, problems, scope, ...(reason && { reason }) }));
+  const runtimeCheck = await checkRuntimeContent(workspace);
+  if (runtimeCheck) files.push(runtimeCheck);
+  const scope = runtimeCheck ? 'runtime' : files.some((file) => file.scope === 'document-validation') ? 'document-validation' : 'design-only';
+  return { ok: files.every(({ problems }) => !problems.length), scope, files };
 }

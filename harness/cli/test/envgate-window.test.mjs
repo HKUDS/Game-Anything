@@ -44,8 +44,10 @@ for (const rate of [0, 1]) {
   test(`rejects a flat ${rate * 100}% window even with effective task input changes`, async (t) => {
     const { status, details } = await measure(t, [rate, rate, rate]);
     assert.equal(status, 'FAIL');
-    assert.equal(details.problems.length, 1);
-    assert.match(details.problems[0], /20–80% win tier/);
+    const windowProblems = details.problems.filter((problem) => problem.startsWith('window:'));
+    assert.equal(windowProblems.length, 1);
+    assert.match(windowProblems[0], /20–80% win tier/);
+    assert.equal(details.window.pass, false);
     assert.equal(details.tasks.length, 12);
     assert.deepEqual(details.window.witnesses, []);
     for (const curve of Object.values(details.window.curves)) {
@@ -73,7 +75,10 @@ test('accepts overlapping noise and simultaneous structured moves without loadin
     multiplayer: true,
     baselines: { informed: 'absent.mjs' },
   });
-  assert.equal(status, 'PASS', summary);
+  // The one-action fixture isolates the window. It cannot pass the separate opening replay check.
+  assert.equal(details.window.pass, true, summary);
+  assert.equal(status, 'FAIL');
+  assert.match(summary, /opening-only replay/);
   assert.deepEqual(details.window.seats, ['left', 'right']);
   assert.deepEqual(details.window.curves.random[0].bySeat.left.n, 8);
   assert.deepEqual(details.window.curves.random[0].bySeat.right.n, 8);
@@ -88,7 +93,9 @@ test('accepts overlapping noise and simultaneous structured moves without loadin
 
 test('samples each declared scenario and rejects a flat second curve', async (t) => {
   const good = await measure(t, [0.65, 0.35, 0], { secondScenario: [0.6, 0.7, 0], multiplayer: true });
-  assert.equal(good.status, 'PASS', good.summary);
+  assert.equal(good.status, 'FAIL');
+  assert.match(good.summary, /opening-only replay/);
+  assert.ok(good.details.windows.every(({ pass }) => pass), good.summary);
   assert.deepEqual(good.details.windows.map(({ scenario }) => scenario), ['normal', 'variant']);
   for (const { curves } of good.details.windows) {
     assert.deepEqual(curves.random[0].bySeat.left.n, 8);

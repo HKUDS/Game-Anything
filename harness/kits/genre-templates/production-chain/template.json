@@ -9,8 +9,8 @@
     {
       "id": "default",
       "title": {
-        "en": "Switchback Quarry",
-        "zh-CN": "回坡采石场"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
@@ -33,8 +33,8 @@
   ],
   "readme": [
     "Production chain (`production-chain`)",
-    "**Switchback Quarry**, Flat Vector. Link a loader, screen and dock through three pickups.",
-    "**Alder Press**, Cozy Pixel. **Night Edition**, Bold Comic."
+    "Link a loader, screen and dock through three pickups.",
+    "Limestone, orchard and print examples."
   ],
   "perf": {
     "laptop": [
@@ -63,5 +63,10 @@
       "styleFiles",
       "dependencies"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

@@ -1,5 +1,6 @@
 import * as scene from './scene.js';
-import { playCue } from './sound.js';
+import { actionSound, audio, presentationKind } from './sound.js';
+import { look } from './art-look.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
@@ -18,13 +19,14 @@ const dictionary = {};
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
 let sound = false;
+let audioEpisode = 0;
+let audioToggle = 0;
 let dirty = true;
 let lastTime = 0;
 let sceneStartedAt = 0;
 let actionTime = -10000;
 let effect = null;
 let layout;
-let wave;
 let lastFocus;
 let guidance;
 let guideStep = 0;
@@ -72,14 +74,28 @@ function fit(el, where) {
   return position(el, { ...where, x: Math.min(Math.max(where.x, half + margin), innerWidth - half - margin) });
 }
 
+function markAudio(element, occurrence) {
+  if (element) element.dataset.gaAudioOccurrence = occurrence;
+}
+
 function act(id) {
   if (paused() || G.status() !== 'playing') return;
   const focus = document.activeElement;
   lastFocus = focus?.matches(':focus-visible') && focus.dataset.gaAction === id;
+  const before = kernel.def.observe(kernel.S);
   if (!G.step(id)) return;
-  const cue = { castIn: 'cast', firmBite: 'bite', hooked: 'good', landed: 'won', snapped: 'miss' }[kernel.S.notice];
-  if (sound && cue) playCue(cue, wave);
   draw(lastTime);
+  const status = G.status();
+  const occurrence = audioEpisode + '/move-' + kernel.S.turn;
+  markAudio(ui.stage, occurrence);
+  if (status !== 'playing') markAudio($('#end h2'), occurrence);
+  else {
+    if (!ui.news.hidden) markAudio(ui.news, occurrence);
+    const confirmation = $('.ga-tutorial__confirmed[data-ga-confirmed="' + id + '"]');
+    if (!confirmation?.hidden) markAudio(confirmation, occurrence);
+    markAudio($('[data-look-role="fishing-tension"]'), occurrence);
+  }
+  actionSound(occurrence, before, kernel.def.observe(kernel.S), status);
 }
 // What a move costs and earns, read from the rules on a copy of the visible state.
 function consequence(id) {
@@ -90,7 +106,8 @@ function consequence(id) {
   return { round: after.round - kernel.S.round, good: after.good - kernel.S.good };
 }
 function delta(parent, key, value, copy) {
-  return item(parent, 'span', copy, { 'data-ga-delta': key, 'data-ga-value': value });
+  const element = item(parent, 'span', copy, { 'data-ga-delta': key, 'data-ga-value': value });
+  return look.hint({ role: 'fishing-delta', element });
 }
 function button(id, label, where, opts = {}) {
   const mark = { 'data-ga-action': id, class: 'ga-button target ' + (opts.style || ''), type: 'button' };
@@ -113,10 +130,13 @@ function button(id, label, where, opts = {}) {
     }
   }
   el.onclick = () => act(id);
+  look.hint({ role: 'fishing-action', element: el, state: opts.hot ? 'primary' : 'normal' });
   return fit(el, where);
 }
 function label(value, where, opts = {}) {
-  return fit(item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where), where);
+  const el = item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where);
+  if (!opts.attrs?.['data-ga-hud']) look.hint({ role: 'fishing-label', element: el });
+  return fit(el, where);
 }
 function stat(value, opts = {}) {
   const el = item(ui.stats, 'span', value, { class: 'measure ' + (opts.style || '') });
@@ -134,12 +154,11 @@ function stat(value, opts = {}) {
     }
     if (warn) item(el, 'b', warn, { 'data-ga-warning': '' });
   }
-  return el;
+  return look.meter({ role: 'fishing-stat', element: el, state: el.dataset.gaLevel });
 }
 function size() {
   const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1;
   if (layout?.w === w && layout?.h === h && layout?.dpr === dpr) return;
-  wave = document.documentElement.dataset.pack === 'cozy-pixel' ? 'square' : 'triangle';
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   layout = { w, h, dpr, phone: w < 680 };
@@ -223,7 +242,7 @@ function draw(now) {
     if (status !== 'playing') {
       const log = $('#catch-log');
       log.replaceChildren();
-      for (const row of scene.record(S.catchLog, t)) item(log, 'li', row, {});
+      for (const row of scene.record(S.catchLog, t, lang)) item(log, 'li', row, {});
       scene.resultArt($('#specimen'), S.catchLog);
     }
     if (lastFocus) {
@@ -238,7 +257,7 @@ function draw(now) {
     S: kernel.S, config, layout,
     time: reducedMotion.matches ? 0 : Math.max(0, now - sceneStartedAt) / 1000,
     motion: !reducedMotion.matches, status: G.status(), effect,
-    age: reducedMotion.matches ? 1200 : now - actionTime,
+    age: reducedMotion.matches ? 1200 : now - actionTime, elapsed: now - actionTime,
   });
 }
 
@@ -249,13 +268,20 @@ kernel.on((event, action) => {
       guideStep = 0;
       guidePending = 'reset';
     }
+    audioEpisode++;
+    audio.reset();
+    if (G.status() === 'playing' && document.documentElement.dataset.gaState === 'playing') audio.setBed(true);
+    if (event === 'restore' && kernel.S.turn > 0) {
+      guideStep = presentation.tutorial.steps.length;
+      guidance?.skip();
+    }
     sceneStartedAt = playTime();
     effect = null;
     actionTime = -10000;
   } else {
     const S = kernel.S;
     if (S.ok && presentation.tutorial.steps[guideStep]?.action === action.id) guidePending = action.id;
-    effect = { id: action.id };
+    effect = { id: action.id, kind: presentationKind(action.id, S.notice, G.status()) };
     actionTime = playTime();
   }
 });
@@ -268,18 +294,43 @@ ui.locale.onclick = () => {
   dirty = true;
   draw(lastTime);
 };
-ui.sound.onclick = () => {
+ui.sound.onclick = async () => {
   sound = !sound;
-  if (sound) playCue('good', wave);
+  const occurrence = audioEpisode + '/sound-' + ++audioToggle;
+  markAudio(ui.sound, occurrence);
+  const running = audio.setEnabled(sound);
   dirty = true;
+  draw(lastTime);
+  if (await running) audio.emit({ role: 'ack', occurrence });
 };
+$('#start').addEventListener('click', () => markAudio(ui.stage, audioEpisode + '/start'));
 function restart() {
   G.reset(seed);
   draw(lastTime);
   ui.objects.querySelector('[data-primary]')?.focus();
 }
-ui.restart.onclick = restart;
-addEventListener('ga:run-state', () => { dirty = true; });
+ui.restart.onclick = () => {
+  restart();
+  const occurrence = audioEpisode + '/retry';
+  markAudio(ui.stage, occurrence);
+  audio.emit({ role: 'ack', occurrence });
+};
+function syncAudio() {
+  const live = document.documentElement.dataset.gaState === 'playing' && !document.hidden;
+  audio.setBed(live && G.status() === 'playing');
+  if (live) void audio.resume();
+  else if (document.hidden || document.documentElement.dataset.gaState !== 'ended') audio.pause();
+}
+addEventListener('ga:run-state', () => { dirty = true; syncAudio(); });
+document.addEventListener('visibilitychange', syncAudio);
+addEventListener('pagehide', (event) => {
+  if (!event.persisted) audio.dispose();
+});
+for (const dialog of document.querySelectorAll('.ga-menu')) look.surface({ role: 'fishing-dialog', element: dialog });
+for (const el of document.querySelectorAll('#mast :is(h1, .subtitle, .goal)')) look.surface({ role: 'fishing-mast', element: el });
+look.surface({ role: 'fishing-controls', element: ui.settings });
+look.surface({ role: 'fishing-note', element: ui.news });
+
 
 function frame(now) {
   lastTime = now;
@@ -298,7 +349,12 @@ try {
     dictionary[locale] = await response.json();
   }
   G.reset(seed);
-  guidance = createTutorial({ script: presentation.tutorial, strings: tutorialStrings(), onReplay: restart });
+  guidance = createTutorial({ script: presentation.tutorial, strings: tutorialStrings(), onReplay: restart,
+    keepClear: () => scene.guideClear(layout, kernel.S) });
+  const help = document.querySelector('.ga-tutorial');
+  // The on-screen coach copy also serves as the status announcement.
+  help.querySelector('.ga-tutorial__live').remove();
+  for (const message of help.querySelectorAll('.ga-tutorial__prompt, .ga-tutorial__confirmed')) message.setAttribute('role', 'status');
   draw(0);
   await document.fonts.ready;
   window.__GA_READY__ = true;

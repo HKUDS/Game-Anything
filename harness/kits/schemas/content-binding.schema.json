@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Game-Anything authored content binding",
+  "description": "One topic for ga init --adopt --template <id> --pack <id> --content <package-relative JSON>. The chosen concept, locale and pack come from the flow and CLI. The installed structure defines each slot's parameter names and types. The template's contentBinding v1 declaration lists the permitted operator IDs and units per slot and the required content roles.",
+  "type": "object",
+  "required": ["version", "structure", "domain", "knowledgeGoal", "slots", "roles"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "structure": {
+      "description": "Identity of the installed structure, including the SHA-256 of its JSON bytes.",
+      "type": "object",
+      "required": ["id", "version", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "version": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "domain": { "$ref": "#/$defs/text" },
+    "knowledgeGoal": { "$ref": "#/$defs/text" },
+    "model": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "description": "Optional identifier of the source model recognized by the template materializer. The adapter must reject models it cannot ground in rule evidence." },
+    "slots": {
+      "type": "object",
+      "propertyNames": { "pattern": "^K[1-9][0-9]*$" },
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/slot" }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/role" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "localized": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/text" }
+    },
+    "slot": {
+      "type": "object",
+      "required": ["operator", "unit", "parameters"],
+      "additionalProperties": false,
+      "properties": {
+        "operator": {
+          "enum": ["sum", "signed-sum", "reciprocal-sum", "divide-by-count", "scoped-zero", "multiply", "half-product", "cross-product", "half-cross-product", "greater-than", "scaled-amount", "overflow", "upstream-path", "rate-exceeds"]
+        },
+        "unit": { "$ref": "#/$defs/text" },
+        "parameters": { "type": "object" }
+      }
+    },
+    "role": {
+      "type": "object",
+      "required": ["noun", "visual"],
+      "additionalProperties": false,
+      "properties": {
+        "noun": { "$ref": "#/$defs/localized" },
+        "visual": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "asset": { "$ref": "#/$defs/text" },
+            "symbol": { "$ref": "#/$defs/text" }
+          }
+        },
+        "cues": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["text"],
+            "additionalProperties": false,
+            "properties": {
+              "text": { "$ref": "#/$defs/localized" },
+              "unit": { "$ref": "#/$defs/localized" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -203,3 +203,30 @@ test('headless replay is exact across resets, restore and hidden-state mutations
     } finally { env.close(); }
   }
 });
+
+test('each existing flight phase forks a real speed decision from a matched winning route', async () => {
+  const dir = copies[0];
+  const policy = await import(pathToFileURL(path.join(dir, 'agents/informed.mjs')));
+  const { R, api } = setup();
+  const witnessed = new Set();
+  for (let turn = 0; api.status() === 'playing' && turn < 500; turn++) {
+    const S = api.state();
+    const phase = api.phase();
+    const legal = api.legalActions();
+    if (!witnessed.has(phase) && ['faster', 'slower'].every((id) => legal.some((move) => move.id === id))) {
+      const start = api.snapshot();
+      assert.equal(api.step('faster'), true);
+      const fast = api.snapshot();
+      api.restore(start);
+      assert.equal(api.step('slower'), true);
+      const slow = api.snapshot();
+      assert(fast.vt > slow.vt, phase);
+      assert(fast.x !== slow.x || fast.h !== slow.h, phase);
+      api.restore(start);
+      witnessed.add(phase);
+    }
+    assert.equal(api.step(policy.act({ observation: R.env.observe(S), legal })), true);
+  }
+  assert.deepEqual([...witnessed], ['release', 'street', 'blue', 'evening', 'final']);
+  assert.equal(api.status(), 'won');
+});

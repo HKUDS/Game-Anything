@@ -1,6 +1,6 @@
 # Genre templates
 
-Each default is a small, self-contained browser game. Play the default first, then choose an activity and change its data.
+Each default is a small, self-contained browser game. A template is chosen after the person picks a passing concept (`ga next` step 5), for the dynamics the concept needs; then every sample rule, word, domain field and picture is replaced, not just the data.
 
 <!-- BEGIN GENRE TEMPLATES -->
 
@@ -45,7 +45,7 @@ Each default is a small, self-contained browser game. Play the default first, th
 From an installed workspace:
 
 ```sh
-npx ga serve node_modules/game-anything/harness/kits/genre-templates/room-management
+npx --no-install ga serve node_modules/game-anything/harness/kits/genre-templates/room-management
 ```
 
 The same path works with `card-roguelite` and `builder-sandbox`.

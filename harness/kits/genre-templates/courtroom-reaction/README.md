@@ -4,12 +4,13 @@ Listen to an incoming call, compare it with the signed sheet, and clear it or in
 
 | Theme | Shifts | Operating rule | Style pack |
 | --- | --- | --- | --- |
-| `default` · **Hold the Run / 暂停出印** | Market edition, festival edition | Counts lie within the edition's signed tolerance. | Ink & Paper |
-| `funicular` · **Last Car Down / 末班下山** | Ridge service, summit service | Passenger counts stay at or below the signed cap. | Bold Comic |
-| `seed-bank` · **Cold Intake / 冷库验收** | Upland lots, valley lots | Packet counts meet the signed minimum. | Monochrome Dither |
+| `default` | Market edition, festival edition | Counts lie within the edition's signed tolerance. | Ink & Paper |
+| `funicular` | Ridge service, summit service | Passenger counts stay at or below the signed cap. | Bold Comic |
+| `seed-bank` | Upland lots, valley lots | Packet counts meet the signed minimum. | Monochrome Dither |
 
 ```sh
 node harness/cli/ga.mjs serve harness/kits/genre-templates/courtroom-reaction
+node harness/cli/ga.mjs init .ga-tmp/dispatch --template courtroom-reaction --pack cozy-pixel --id dispatch --title XXX
 node harness/kits/genre-templates/courtroom-reaction/materialize.mjs funicular .ga-tmp/last-car-down
 node harness/cli/ga.mjs serve .ga-tmp/last-car-down
 node harness/cli/ga.mjs arena .ga-tmp/last-car-down --n 8

@@ -6,10 +6,11 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { bindPreviewOrigin } from '../harness/cli/lib/preview-origin.mjs';
 import { openPackageFile } from '../harness/cli/lib/runtime.mjs';
+import { playableIdentity } from '../harness/cli/lib/blind.mjs';
 import { readCatalogConfig, registryAdmission } from '../harness/cli/lib/registry.mjs';
 import { catalogModule, gameHeaders, hubHeaders, launch, localeConfig } from './policy.mjs';
 import { buildCatalog as buildModCatalog, hubCatalog } from '../harness/cli/lib/mod/catalog.mjs';
-import { catalogCard, catalogData, catalogHistory, catalogSettings, discoverLaunch, launchGameHeaders,
+import { bindLaunchReadiness, catalogCard, catalogData, catalogHistory, catalogSettings, discoverLaunch, launchGameHeaders,
   lobbyCatalogFallback } from './launch-catalog.mjs';
 
 const harnessRoot = await realpath(fileURLToPath(new URL('../', import.meta.url)));
@@ -157,10 +158,13 @@ export async function serveHub(port = 0, { root: workspace = process.cwd(), stan
     }
     const play = /^\/hub\/play\/([a-z0-9-]+)\/(launch\.json)?$/.exec(route);
     if (play && catalog.has(play[1])) {
-      const { config, origin } = catalog.get(play[1]);
+      const { config, origin, directory, game } = catalog.get(play[1]);
       if (!config) return res.writeHead(404).end();
       const headers = hubHeaders(origin, null, meta.stats);
-      if (play[2]) return json(req, res, config, headers);
+      if (play[2]) {
+        const buildDigest = playableIdentity(directory, game).digest;
+        return json(req, res, { ...config, buildDigest }, headers);
+      }
       return staticFile(req, res, harnessRoot, ['gamehub', 'play.html'], headers);
     }
     const entry = /^\/hub\/catalog\/([a-z0-9-]+)\/(.+)$/.exec(route);
@@ -198,7 +202,7 @@ export async function serveHub(port = 0, { root: workspace = process.cwd(), stan
           catalog.set(game.id, { game, card, directory, publicFiles });
           continue;
         }
-        const origin = await serveGame(directory, game.id, launchGameHeaders(hubOrigin, html));
+        const origin = await serveGame(directory, game, launchGameHeaders(hubOrigin, html));
         catalog.set(game.id, { game, origin, config: launch(game, table, origin, languages, meta.stats), card, directory, publicFiles });
         continue;
       }
@@ -215,7 +219,7 @@ export async function serveHub(port = 0, { root: workspace = process.cwd(), stan
         table[locale] = data;
         publicFiles.add(file);
       }
-      const origin = await serveGame(directory, game.id, gameHeaders(hubOrigin));
+      const origin = await serveGame(directory, manifest, gameHeaders(hubOrigin));
       const coverUrl = publicFiles.has(cover) ? `./catalog/${game.id}/${cover}` : null;
       catalog.set(game.id, {
         game, origin, config: launch(game, table, origin, languages, meta.stats),
@@ -237,10 +241,24 @@ export async function serveHub(port = 0, { root: workspace = process.cwd(), stan
     throw error;
   }
 
-  async function serveGame(directory, id, headers) {
+  async function serveGame(directory, manifest, headers) {
+    const { id, entry } = manifest;
     const server = createServer(handler('127.0.0.1', async (req, res, route) => {
       if (!route.startsWith('/game/')) return res.writeHead(404).end();
-      return staticFile(req, res, directory, splitPath(route.slice(1)).map(decodeURIComponent), headers);
+      const parts = splitPath(route.slice(1)).map(decodeURIComponent);
+      if (parts.join('/') !== entry) return staticFile(req, res, directory, parts, headers);
+      const { handle } = await openPackageFile(directory, parts);
+      let html;
+      try {
+        html = await handle.readFile('utf8');
+      } finally {
+        await handle.close();
+      }
+      const buildDigest = playableIdentity(directory, manifest).digest;
+      const bound = bindLaunchReadiness(html, headers, { id, buildDigest, hubOrigin });
+      res.writeHead(200, { ...bound.headers, 'Content-Type': 'text/html', 'Cache-Control': 'no-store',
+        'Content-Length': Buffer.byteLength(bound.html) });
+      return res.end(req.method === 'HEAD' ? undefined : bound.html);
     }));
     const origin = `http://127.0.0.1:${await start(server, directory, `gamehub-game:${root}:${id}`)}`;
     sources.push(server);

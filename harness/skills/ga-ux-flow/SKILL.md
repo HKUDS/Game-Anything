@@ -18,10 +18,10 @@ After the build: the UX review (`references/review-and-testing.md`) and the meas
 
 | Stage | Do |
 |-------|----|
-| 6 Art, audio and UX | write `design/flow.md` from the approved game and level designs. Specify every screen, action, meter and feedback state. |
-| 7 Build | build to the DOM contract in `flow.md` §11; self-run the checks in `references/automated-checks.md` |
-| after 7b, before 8 | UX pass: walk the review checklist at 1920×1080, 1280×720, 390×844 and 844×390; fix every P0–P2 |
-| 9 Blind play / 10 Repair | read `playtest.json` with the severity rules here; route each issue to the flow.md section that owns it |
+| Style review | write `design/flow.md` from the approved game and level designs. Specify every screen, action, meter and feedback state. |
+| First playable | build to the DOM contract in `flow.md` §11; self-run the checks in `references/automated-checks.md` |
+| Before owner play | UX pass: walk the review checklist at 1920×1080, 1280×720, 390×844 and 844×390; fix every P0–P2 |
+| Independent play and revision | read `playtest.json` with the severity rules here; route each issue to the flow.md section that owns it |
 
 ## Procedure
 
@@ -40,8 +40,10 @@ After the build: the UX review (`references/review-and-testing.md`) and the meas
    Information arrives at least one decision before the decision that needs it. → §4
 5. **Onboarding script.** Second-by-second first minute, then the first five minutes beat by
    beat. State the goal, prompt the first action on the world object, confirm what changed
-   after the click, then prompt the next action. Keep a readable label at the point of action
-   in normal play. Run the five-second screenshot test and watch a newcomer attempt the first
+   after the click, then cue the next goal: name what to achieve next or point at the choice,
+   never the one correct click. After the teach beat, no next-move marker or always-on solver
+   hint; a hint costs something visible and can be turned off. Keep a readable label at the
+   point of action in normal play. Run the five-second screenshot test and watch a newcomer attempt the first
    action. Use the [first-minute kit](kit/README.md) to attach the script to real actions.
    → `references/onboarding.md`
 6. **HUD and action spec.** Tier every element; every action button shows its consequence
@@ -50,7 +52,7 @@ After the build: the UX review (`references/review-and-testing.md`) and the meas
    → `references/hud-ui.md`
 7. **Layouts.** The world fills the screen and actions are hotspots on world objects; the HUD is
    two thin bands; no side panels or card columns (`world` suite). One layout per aspect class
-   (21:9, 16:9, 4:3, phone portrait, phone landscape); the world stays ≥ 50% of a phone screen; touch targets ≥ 44×44 CSS px. Use either required locale without shrinking type below the readability budget or covering
+   (21:9, 16:9, 4:3, phone portrait, phone landscape); the world stays ≥ 50% of a phone screen; touch targets ≥ 44×44 CSS px. Use each shipped locale without shrinking type below the readability budget or covering
    the scene. → `references/hud-ui.md` §8–10
 8. **Feel spec.** For every event: visual answer, sound, motion, its duration and its
    reduced-motion variant; latency and flash limits. → `references/game-feel.md`
@@ -60,17 +62,22 @@ After the build: the UX review (`references/review-and-testing.md`) and the meas
     think-aloud test or read the blind playtest with the severity scale.
     → `references/automated-checks.md`, `references/review-and-testing.md`
 
+Use the [shared play capture](../game-anything/references/acceptance.md#shared-play-capture) for the timed first purposeful action, the
+meaningful alternative, the felt stake and the player’s explanation at the result.
+Trace a weak opening, unreadable cost or cause-blind ending to its flow step and
+retest it on the same layout after repair.
+
 ## Localized interaction
 
-Declare `zh-CN` and `en` in `ga.json.i18n` and keep matching keys in `game/i18n/`.
+Declare the shipped locales in `ga.json.i18n` and keep matching keys in `game/i18n/`. Catalogue releases ship `zh-CN` and `en`.
 Localize controls, goals, action previews, meter labels, prompts, captions, aria labels and result
 screens together. Keep action IDs and meter paths stable across locales. Each `?lang=` value
-selects the entire game and updates the document language. Walk both layouts on the supported
+selects the entire game and updates the document language. Walk every shipped locale on the supported
 viewports through opening, pressure, loss, win and retry, testing wrapping, focus and touch
 targets. Test the smallest supported phone width, including clipping and whether localized
 labels obscure a target. When the player can switch languages from within play, verify that the
 same run, decision and legal actions survive the switch. Exercise that control during text-hidden
-play by its visible symbol. Run `npx ga validate <dir> --only i18n,ux,readability` for focused checks.
+play by its visible symbol. Run `npx --no-install ga validate <dir> --only i18n,ux,readability` for focused checks.
 
 For a conditional deadline loss, show the remaining time and unmet requirement before the final
 decision, then name the actual bottleneck in the ending. In the flow spec, record the exact

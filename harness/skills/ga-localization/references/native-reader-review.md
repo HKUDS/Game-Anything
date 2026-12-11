@@ -25,9 +25,11 @@ meaning notes and glossary to locate defects.
   like this speaker in this situation? Flag translated syntax, vague verbs,
   invented jargon and jokes that change the stakes.
 - **Same promise.** Check action, quantity, unit, timing and consequence against
-  the replay. Names refer to the same people and objects. A different local
-  phrase can do the same work. Check longest real variable values and reserved
-  terms at their actual cues.
+  the replay. For each deciding term, compare two runs at the same seed and
+  decision. Point to the first object it affects and record the cost, when it
+  applies and what changes after the action. Read the full accessible name in
+  the same frame as any shortened label. Check the longest real variable value
+  and its unit at the cue where a player uses it.
 - **Fit and switching.** Inspect opening desktop 1280×800 and phone 390×844 in
   both locales, plus any smaller supported view, a mid-play frame and a result
   frame. Read the end of the longest line. Look at glyphs, punctuation, button

@@ -12,7 +12,7 @@ import { loadPackage, openBrowser, pressStart, serve } from '../lib/runtime.mjs'
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const examples = {
   plain: {
-    opening: ['#hud', 'Day 1/10 · Harvest 0/2', '第 1/10 天 · 收成 0/2'],
+    opening: ['#goal', 'Harvest 9 crops before frost.', '霜冻前收获 9 株。'],
     control: ['[data-ga-action="tend-plot-0"] .tag', 'Tend', '照料'],
     win: ['#hud', 'Harvest saved', '收成保住了'],
     loss: ['#hud', 'Frost took the crop', '庄稼冻坏了'],
@@ -113,7 +113,7 @@ test('fresh starters localize phone layouts, controls and both endings without c
 
             if (engine === 'plain') {
               await page.evaluate(() => {
-                for (let i = 0; i < 6; i++) window.__GA__.step('tend-plot-0');
+                window.__GA__.step('tend-plot-0');
               });
               await expectCopy(page, ['#ceremony', 'Harvest!', '丰收！'], lang);
             }
@@ -138,7 +138,10 @@ test('fresh starters localize phone layouts, controls and both endings without c
               const G = window.__GA__;
               for (let i = 0; i < 150 && G.status() === 'playing'; i++) {
                 const s = G.state();
-                if (engine === 'plain') G.step('wait');
+                if (engine === 'plain') {
+                  const plot = s.plots.reduce((ripe, candidate) => candidate.growth > ripe.growth ? candidate : ripe);
+                  G.step(s.waterLeft ? `tend-${plot.id}` : 'wait');
+                }
                 if (engine === 'scene') G.step(G.legalActions().find((action) => G.actionTags(action).includes('K1:follow')));
                 if (engine === 'realtime') {
                   const { spark } = s.waves[s.nextWave];

@@ -35,7 +35,7 @@
       "tutorial.replay": "Replay hints",
       "keys": "→ Run · Space Jump · ↓ Coast",
       "stageLabel": "Inspection route",
-      "title": "Chalkline Run",
+      "title": "XXX",
       "goal": "Deliver 5 rock cores to the survey hut.",
       "wonReason": "The survey crew has all five cores.",
       "rooms": [
@@ -45,7 +45,7 @@
         "Survey Shelf",
         "Signal Hut"
       ],
-      "subtitle": "Run faster, jump farther.",
+      "subtitle": "XXX",
       "start": "Start",
       "back": "Start screen",
       "rules": "Run to build speed. Your jump carries it. Reach each dock before your moves run out.",
@@ -81,7 +81,7 @@
       "tutorial.replay": "重看提示",
       "keys": "→ 跑 · 空格跳 · ↓ 滑行",
       "stageLabel": "巡检路线",
-      "title": "石场越线",
+      "title": "XXX",
       "goal": "送 5 段岩芯回测量站。",
       "wonReason": "测量组收到了五段岩芯。",
       "rooms": [
@@ -91,7 +91,7 @@
         "测量台",
         "信号站"
       ],
-      "subtitle": "跑得快，跳得远。",
+      "subtitle": "XXX",
       "start": "开始",
       "back": "返回开场",
       "rules": "助跑提速，起跳后保持速度。步数用完前抵达取货点。",

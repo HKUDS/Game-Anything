@@ -6,11 +6,11 @@ runs, and take it back when the pull drops. All fish are logged and released.
 
 | Theme | Water | Style pack |
 | --- | --- | --- |
-| `default` · Redwillow Water | Reed bank and drowned channel | Textured Wash |
-| `spillway` · Below Coppergate | Spillway tailrace and quiet steps | Flat Vector |
-| `lantern` · Lantern Oxbow | Lily cove and bridge pool | Cozy Pixel |
+| `default` | Reed bank and drowned channel | Textured Wash |
+| `spillway` | Spillway tailrace and quiet steps | Flat Vector |
+| `lantern` | Lily cove and bridge pool | Cozy Pixel |
 
-Run the default from the repository root with `node harness/cli/ga.mjs serve harness/kits/genre-templates/fishing`.
+Materialize from the repository root with `node harness/cli/ga.mjs init <dir> --template fishing --pack cozy-pixel --id fishing --title XXX`. The other contract looks are `ink-and-paper` and `bold-comic`. Open the result with `node harness/cli/ga.mjs serve <dir>`.
 Append `?lang=en` or `?lang=zh-CN` for either locale, or `?seed=17` to replay a trip.
 Play with the on-bank controls or Tab and Enter. Decisions advance the remaining
 survey time. Pause and language changes preserve the run.

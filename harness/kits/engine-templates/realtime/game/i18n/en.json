@@ -1,6 +1,5 @@
 {
   "title": "Switchyard",
-  "hud.score": "Sparks {count} / {target}",
   "a11y.yard": "Three lanes with sparks and striped barriers approaching a crossing.",
   "a11y.controls": "Driving controls",
   "control.restart": "Restart",
@@ -8,13 +7,23 @@
   "control.wait": "Wait",
   "control.right": "Right →",
   "control.keys": "Arrow keys or A / D to steer. Space to wait.",
-  "goal.training": "Collect sparks. Striped training barriers are harmless.",
+  "goal.training": "Collect four sparks. Striped training barriers are safe.",
   "goal.traffic": "Dodge the live barriers and collect sparks.",
   "goal.narrow": "Find the one open lane at each crossing.",
-  "message.collision": "You hit a barrier.",
+  "message.collision": "You hit a barrier. Hull lost.",
   "message.trainingBarrier": "A training barrier blocked your lane.",
   "message.collected": "Spark collected.",
   "message.missed": "Clear lane. The spark passed by.",
   "message.won": "You cleared the yard.",
-  "message.lost": "You needed more sparks."
+  "message.lost": "You needed more sparks.",
+  "subtitle": "Three lanes, one crossing",
+  "goal.next": "Line up with the next spark.",
+  "hud.sparks": "Sparks",
+  "hud.track": "Track {turn}/{due}",
+  "hud.last": "End at {due}",
+  "hud.hull": "Hull",
+  "hud.barrier": "Live barrier near",
+  "hud.sparkWarning": "Need sparks",
+  "hud.lane": "Lane {lane}",
+  "message.steer": "Lane changed."
 }

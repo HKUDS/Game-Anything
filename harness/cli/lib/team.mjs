@@ -33,7 +33,7 @@ const omitted = {
   pixel: 'The selected style does not use a pixel grid.',
   geometry: 'This presentation has no playable 3D geometry.',
   materials: 'The agreed art scope uses existing surface definitions.',
-  techArt: 'The build uses the template’s graphics pipeline within its current scope.',
+  techArt: 'The request and chosen mechanic have no dedicated graphics or performance work.',
   vfx: 'Ordinary action and animation feedback cover the current scope.',
   audio: 'The owner selected a silent build.',
   music: 'A separate score is outside the agreed scope.',
@@ -49,6 +49,40 @@ function validMap(value, name, keys, test) {
     throw new UsageError(`invalid team ${name}: use ${keys.join(', ')}`);
   }
   return value;
+}
+
+const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+const witnessLabels = {
+  active: ['active-seat pass', '当前席位操作生效'], inactive: ['inactive-seat rejection', '非当前席位操作被拒绝'],
+  round: ['round resolution', '回合结算'], view: ['seat-appropriate view', '各席位可见信息'],
+};
+
+function normalizeCraft(raw) {
+  const craft = validMap(raw, 'craft', ['input', 'seats', 'physics', 'performance'],
+    (value) => value !== null && value !== undefined);
+  const { input, seats, physics, performance } = craft;
+  if (input !== undefined) {
+    validMap(input, 'craft input', ['device', 'gesture', 'firstSeat', 'ownerReachable'], () => true);
+    for (const [key, value] of Object.entries(input)) {
+      if (key === 'ownerReachable' ? typeof value !== 'boolean' : !hasText(value)) {
+        throw new UsageError(`invalid team craft input ${key}`);
+      }
+    }
+  }
+  if (seats !== undefined) {
+    validMap(seats, 'craft seats', ['ids', 'mode', 'witness'], () => true);
+    if (seats.mode !== undefined && !['turn', 'simultaneous'].includes(seats.mode)) {
+      throw new UsageError('team craft seats mode must be turn or simultaneous');
+    }
+    if (seats.ids !== undefined && (!Array.isArray(seats.ids) || !seats.ids.every(hasText))) {
+      throw new UsageError('team craft seat IDs must be an array of names');
+    }
+    if (seats.witness !== undefined) validMap(seats.witness, 'seat witness', Object.keys(witnessLabels), hasText);
+  }
+  for (const [key, value] of Object.entries({ physics, performance })) {
+    if (value !== undefined && !hasText(value)) throw new UsageError(`team craft ${key} needs a concrete play route`);
+  }
+  return seats?.ids ? { ...craft, seats: { ...seats, ids: seats.ids.map((id) => id.trim()) } } : craft;
 }
 
 function normalizeProfile(raw) {
@@ -97,17 +131,20 @@ function normalizeProfile(raw) {
     throw new UsageError('the requested modeling workflow needs playable 3D geometry');
   }
   const packFamilies = validMap(raw.packFamilies ?? {}, 'pack families', familyNames, (value) => sourceNames.includes(value));
+  const craft = raw.craft === undefined ? null : normalizeCraft(raw.craft);
   const pixel = /(^|[- ])pixel([- ]|$)/i.test(style);
   const authored = genreDefaults.filter(([match]) => match.test(`${genre} ${template}`)).map(([, flags]) => flags);
   const features = Object.assign({}, defaults, ...authored, {
     geometry, pixel,
     illustration: dimension !== '3d' && !pixel,
-    materials: geometry, techArt: geometry,
-    engineTools: ['3d', 'godot', 'unity'].includes(raw.engine),
+    materials: geometry, techArt: false,
+    engineTools: ['godot', 'unity'].includes(raw.engine),
   }, extra);
+  if (craft?.performance) features.techArt = true;
   if (features.voice || features.music) features.audio = true;
   return { genre, template, dimension, style, stylePack, engine: raw.engine, features, packFamilies,
-    wishes: { allowGenerated: false, fast: false, modeling: 'auto', blender2d: false, ...wishes } };
+    wishes: { allowGenerated: false, fast: false, modeling: 'auto', blender2d: false, ...wishes },
+    ...(craft && { craft }) };
 }
 
 const toolPaths = {
@@ -279,6 +316,21 @@ function planForProfile(profile, capabilities) {
   const checks = checksFor(profile, capabilities, engine.selected);
   const roles = STUDIO_ROSTER.map((role) => makeRole(role, profile, checks));
   const blockers = [];
+  const { input, seats, physics, performance } = profile.craft ?? {};
+  if (input || seats || physics) {
+    if (!input?.device || !input.gesture) blockers.push('Name the target device and first real input gesture.');
+    if (input?.ownerReachable !== true) blockers.push('Confirm the owner can open the preview on the target device.');
+  }
+  if (seats) {
+    const ids = new Set(seats.ids);
+    if (ids.size < 2 || ids.size !== seats.ids?.length || !seats.mode) {
+      blockers.push('Multi-seat play needs distinct seat IDs and a turn or simultaneous mode.');
+    }
+    if (!ids.has(input?.firstSeat?.trim())) blockers.push('Name which declared seat can make the first real input.');
+    const missing = Object.keys(witnessLabels).filter((key) => !seats.witness?.[key]);
+    if (missing.length) blockers.push(`Multi-seat witness needs ${missing.map((key) => witnessLabels[key][0]).join(', ')}.`);
+  }
+  if (performance && checks['browser-profile']) blockers.push('Performance needs a working browser to measure the play route.');
   if (checks['browser-runtime']) blockers.push(`Browser play must be verified: ${checks['browser-runtime']}.`);
   if (engine.selected !== profile.engine) blockers.push(engine.reason);
   if (profile.wishes.modeling !== 'auto' && profile.features.geometry) {
@@ -329,7 +381,7 @@ export async function saveTeamPlan(dir, { profile: input, profilePath, capabilit
 
 export function formatTeam(plan) {
   const preface = [`${plan.profile.genre} · ${plan.profile.dimension} · ${plan.engine.selected} · ${plan.profile.style}`,
-    plan.engine.reason, ...plan.blockers.map((note) => `Needs a decision — ${note}`)];
+    plan.engine.reason, ...craftSummary(plan.profile.craft), ...plan.blockers.map((note) => `Needs a decision — ${note}`)];
   return [...preface, ...plan.roles.map((role) => {
     const { title } = STUDIO_ROSTER.find(({ id }) => id === role.id) ?? { title: role.id };
     const state = role.status === 'staffed' ? 'Staffed' : role.status === 'blocked' ? 'Blocked' : 'Out of scope';
@@ -337,18 +389,41 @@ export function formatTeam(plan) {
   })].join('\n');
 }
 
+function craftSummary({ input, seats, physics, performance } = {}, zh = false) {
+  const lines = [];
+  if (input) {
+    const target = [input.device, input.gesture, input.firstSeat].filter(Boolean).join(' · ');
+    const access = input.ownerReachable === true ? (zh ? '已确认委托人可打开预览' : 'Owner preview access confirmed')
+      : (zh ? '待确认委托人可打开预览' : 'Owner preview access pending');
+    lines.push([zh ? '首次实际操作' : 'First real input', target, access].filter(Boolean).join(' · '));
+  }
+  if (seats) {
+    const modes = zh ? { turn: '轮流', simultaneous: '同时' } : { turn: 'turn-based', simultaneous: 'simultaneous' };
+    const mode = modes[seats.mode];
+    lines.push([zh ? '多席位 · 玩法与环境验证' : 'Multi-seat · Gameplay and environment review', mode, seats.ids?.join(', ')].filter(Boolean).join(' · '));
+    for (const [key, [english, chinese]] of Object.entries(witnessLabels)) {
+      if (seats.witness?.[key]) lines.push(`${zh ? chinese : english} · ${seats.witness[key]}`);
+    }
+  }
+  if (physics) lines.push(`${zh ? '物理调校 · 玩法与环境验证' : 'Physics tuning · Gameplay and environment review'} · ${physics}`);
+  if (performance) lines.push(`${zh ? '性能实测 · 技术美术' : 'Performance measurement · Technical Artist'} · ${performance}`);
+  return lines;
+}
+
 export function clarifyTeamSummary(plan, lang = 'en') {
   const staffed = plan.roles.filter(({ staffed, toolPath }) => staffed && toolPath);
   const zh = lang === 'zh-CN';
   const getRole = (id) => STUDIO_ROSTER.find((role) => role.id === id);
-  const named = staffed.map(({ id }) => getRole(id)[zh ? 'zh' : 'title']).join(zh ? '、' : ', ');
-  const notable = staffed.filter(({ id }) => ['3d-modeler', '2d-artist', 'pixel-artist', 'engine-tools-programmer'].includes(id))
+  const { engine, wishes } = plan.profile;
+  const notable = staffed.filter(({ id }) => (wishes.modeling !== 'auto' && id === '3d-modeler') ||
+      (wishes.blender2d && ['2d-artist', 'pixel-artist'].includes(id)) ||
+      (['godot', 'unity'].includes(engine) && id === 'engine-tools-programmer'))
     .map(({ id, toolPath, fallback }) => zh
       ? `${getRole(id).zh}的方案是${artAndEnginePathsZh[toolPath]}${fallback ? `，备选为${artAndEnginePathsZh[fallback]}` : ''}。`
       : `${getRole(id).title} uses ${toolPaths[toolPath]}${fallback ? `, with ${toolPaths[fallback]} as fallback` : ''}`);
-  return [zh ? `本轮启用 ${staffed.length} 个岗位：${named}。` : `The plan staffs ${staffed.length} roles — ${named}.`,
-    ...notable, ...plan.blockers,
-    zh ? '每个岗位的取舍和工具依据见 production/team.json。' : 'See production/team.json for each staffing and tool decision.'].join('\n');
+  const outputs = zh ? '制作者交付可玩版本，独立评审试玩，委托人试玩并给出审批意见。'
+    : 'The builder delivers the playable build. A separate reviewer plays it. The owner plays and gives the approval verdict.';
+  return [outputs, ...craftSummary(plan.profile.craft, zh), ...notable, ...plan.blockers].join('\n');
 }
 
 /** Builds a review prompt for an enabled role and a named checkpoint, bound to a current revision. */

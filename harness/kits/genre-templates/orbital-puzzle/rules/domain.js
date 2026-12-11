@@ -260,8 +260,11 @@
   function derive(S) {
     // A carrier still flying is above the interface; one that hit it sits exactly on it.
     S.alt = S.cause === 'reentry' ? R_HAZARD - R_CORE : Math.ceil(Math.hypot(S.tug.x, S.tug.y) - R_CORE);
-    S.min = Math.round(S.t / 60);
-    S.due = S.dl ? Math.round(S.dl / 60) : 0;
+    // Minutes to the nearest, as the coast and skip buttons count them, with the deadline rounded up: a
+    // flight inside its window always reads before the deadline, and one that ran out reads at it,
+    // whatever the coast tick.
+    S.due = S.dl ? Math.ceil(S.dl / 60) : 0;
+    S.min = !S.dl ? Math.round(S.t / 60) : S.t >= S.dl ? S.due : Math.min(Math.round(S.t / 60), S.due - 1);
     // Moves left in the shift once this move is counted (the kernel advances S.turn after apply).
     S.left = S.cap ? Math.max(0, S.cap - S.turn - 1) : 0;
   }

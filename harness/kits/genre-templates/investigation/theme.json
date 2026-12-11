@@ -7,8 +7,8 @@
   },
   "locales": {
     "en": {
-      "title": "Last Bell at Alder",
-      "subtitle": "The tower rang after curfew.",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "Check the clock logs to find why the bell rang.",
       "goal": "Solve {target} cases.",
       "objects": [
@@ -35,8 +35,8 @@
       "next": "Open Log A."
     },
     "zh-CN": {
-      "title": "奥尔德的末班钟",
-      "subtitle": "宵禁后，钟楼又响了。",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "核对证物上的时间，查明钟楼为何在宵禁后响起。",
       "goal": "查明 {target} 案起因。",
       "objects": [

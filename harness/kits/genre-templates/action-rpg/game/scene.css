@@ -1,63 +1,42 @@
 :root {
   --tutorial-top: 80px;
   --safe: clamp(14px, 4vw, 60px);
-  --panel-light: color-mix(in srgb, var(--ga-surface) 83%, var(--ga-sky));
 }
-#stage { isolation: isolate; background: var(--ga-night); }
+#stage { isolation: isolate; }
 #mast { top: clamp(17px, 4vh, 44px); }
 #mast h1 {
-  color: var(--ga-surface);
   max-width: calc(100% - 260px);
-  letter-spacing: -.065em;
-  text-shadow: 0 3px var(--ga-night), 0 0 20px var(--ga-night);
 }
 #mast .subtitle {
   width: fit-content;
   margin-top: 9px;
-  color: var(--ga-surface);
   font-size: 15px;
   line-height: 1.25;
-  letter-spacing: .065em;
   font-weight: 650;
-  text-shadow: 0 2px var(--ga-night), 0 0 10px var(--ga-night);
 }
 #mast .goal {
   width: fit-content;
   max-width: 100%;
-  color: var(--ga-ink);
-  background: var(--ga-surface);
   padding: 4px 8px;
   margin-top: 7px;
   font-size: 16px;
-  box-shadow: 2px 2px 0 var(--ga-ink);
 }
 #stats { margin-top: 8px; gap: 5px; }
-#stats .measure { font-size: 14px; border: 1px solid var(--ga-ink); padding: 4px 7px; }
-#stats .measure.round { background: var(--ga-ground); }
-#stats .measure[data-ga-level="danger"] { color: var(--ga-on-accent); }
+#stats .measure { font-size: 14px; padding: 4px 7px; }
 #settings .setting { font-size: 14px; padding-inline: 9px; }
 
 .annotation.bay-name {
   padding: 7px 15px;
-  border: 1px solid var(--ga-ink);
-  color: var(--ga-surface);
-  background: var(--ga-ink);
   font-size: 15px;
   white-space: nowrap;
-  letter-spacing: .09em;
 }
 .annotation.drive-label, .annotation.torque {
-  color: var(--ga-ink);
-  background: var(--ga-surface);
-  border: 1px solid var(--ga-ink);
   white-space: nowrap;
   font-size: 14px;
   min-width: 85px;
 }
-.annotation.drive-label { border-bottom-width: 2px; }
-.annotation.drive-label.warning { color: var(--ga-on-accent); background: var(--ga-danger); }
 .annotation.torque { font-variant-numeric: tabular-nums; }
-.target.strike { white-space: nowrap; padding: 7px 9px; }
+.target.strike { box-sizing: border-box; inline-size: 96px; white-space: nowrap; padding: 7px 9px; }
 .target.footstep {
   padding: 2px 3px;
   display: grid;
@@ -66,10 +45,6 @@
   gap: 1px;
   min-inline-size: 60px;
   block-size: 52px;
-  color: var(--ga-surface);
-  background: var(--ga-ink);
-  border: 1px solid var(--ga-surface);
-  box-shadow: 0 3px 0 var(--ga-night);
   font-size: 18px;
   line-height: 1;
   white-space: nowrap;
@@ -78,45 +53,34 @@
 .target.footstep .symbol { grid-area: sym; }
 .target.footstep > span:not(.symbol, .preview) { grid-area: word; }
 .target.footstep .preview { grid-area: tag; }
-.target.footstep:is(:hover, :focus-visible) { color: var(--ga-ink); background: var(--ga-surface); }
 :is(.target, .annotation) .preview { display: inline-flex; gap: 3px; margin-inline-start: 4px; font-variant-numeric: tabular-nums; }
-:is(.target, .annotation) .preview > span { padding: 0 3px; line-height: 1.15; color: var(--ga-ink); background: var(--ga-surface); }
-:is(.target, .annotation) .preview.cost > span[data-ga-value^="-"] { color: var(--ga-on-accent); background: var(--ga-danger); }
+:is(.target, .annotation) .preview > span { padding: 0 3px; line-height: 1.15; }
 .target.footstep .preview { margin: 0; }
 .target.command .preview { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; }
 .target.fitting .preview { display: flex; justify-content: center; margin: 4px 0 0; }
-.annotation.beat-cost { white-space: nowrap; color: var(--ga-surface); background: var(--ga-ink); border: 1px solid var(--ga-surface); font-size: 14px; }
+.annotation.beat-cost { white-space: nowrap; font-size: 14px; }
 .annotation.beat-cost [data-ga-delta] { font-weight: 750; }
 .target.footstep .symbol { margin: 0; font-size: 20px; }
 .target.footstep.behind { animation: arrive 340ms ease-out both; }
 @keyframes arrive { from { opacity: .1; } 70% { opacity: .3; } }
-/* The drive is the strike target: a ring on the floor and a small tag, not a plate over the art. */
+/* Leave space above the label for the drive artwork. */
 .target.footstep.pivot {
   align-content: end;
-  color: var(--ga-surface);
-  background: transparent;
-  border: 2px dashed color-mix(in srgb, var(--ga-surface) 70%, transparent);
-  box-shadow: none;
 }
-.target.footstep.pivot .symbol { color: var(--ga-surface); text-shadow: 0 1px 2px var(--ga-night); }
-.target.footstep.pivot > span:last-child { padding: 1px 4px; color: var(--ga-on-accent); background: var(--ga-accent); }
-.target.footstep.pivot:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--ga-accent) 30%, transparent); }
+.target.footstep.pivot > span:last-child { padding: 1px 4px; }
 .target.command { padding: 5px 9px; white-space: nowrap; }
 .target.fitting { border-width: 2px; min-height: 67px; }
 .target.fitting .action-sub { font-size: 14px; }
-.target.fitting.weak .action-sub { text-decoration: underline; text-decoration-color: var(--ga-danger); }
+.target.fitting.weak .action-sub { text-decoration: underline; }
 .annotation.equipped, .annotation.controls-hint, .annotation.bench-hint {
-  color: var(--ga-surface);
-  background: var(--ga-ink);
-  border: 1px solid var(--ga-surface);
   font-size: 14px;
   white-space: nowrap;
 }
-.annotation.plate-label { border: 2px solid var(--ga-ink); font-weight: 750; }
+.annotation.plate-label { font-weight: 750; }
 #news { max-width: min(350px, calc(100% - 28px)); padding: 4px 9px; line-height: 1.2; font-size: 15px; }
 .ga-tutorial { display: contents; }
 .ga-tutorial > * { position: fixed; z-index: 9; }
-.ga-tutorial__live { inset: 0 auto auto 0; color: var(--ga-ink); background: var(--ga-surface); }
+.ga-tutorial__live { inset: 0 auto auto 0; }
 .ga-tutorial__prompt, .ga-tutorial__confirmed {
   padding: 8px 11px;
   font-size: 15px;
@@ -132,9 +96,6 @@
 #end .history-label { margin-block: 6px 2px; }
 #end #run-history { margin-bottom: 4px; }
 #end :is(#restart, #end-reset) { display: block; width: 100%; margin: 6px 0 0; }
-html[data-pack="bold-comic"] #mast h1 { letter-spacing: -.04em; text-transform: uppercase; }
-html[data-pack="ink-and-paper"] #mast h1 { letter-spacing: -.05em; }
-html[data-pack="ink-and-paper"] .annotation.bay-name { letter-spacing: .04em; }
 @media (max-width: 679px) {
   :root { --tutorial-top: 166px; --safe: 14px; }
   #mast { top: 57px; }
@@ -146,7 +107,7 @@ html[data-pack="ink-and-paper"] .annotation.bay-name { letter-spacing: .04em; }
   #stats { margin-top: 6px; }
   #stats .measure { padding: 4px 5px; font-size: 13px; }
   .annotation.bay-name { font-size: 14px; letter-spacing: .05em; }
-  .target.strike { font-size: 15px; }
+  .target.strike { inline-size: 72px; font-size: 15px; }
   .target.strike .symbol, .target.dodge .symbol { margin-inline-end: 4px; }
   .target.command { font-size: 14px; padding-inline: 7px; }
   .annotation.equipped { padding-inline: 5px; }
@@ -177,6 +138,7 @@ html[data-pack="ink-and-paper"] .annotation.bay-name { letter-spacing: .04em; }
 
 @media (min-width: 680px) and (max-height: 599px) {
   :root { --floor: calc(7 * min(64px, (100vh - 14px) / 7) + 36px); }
+  .target.strike { inline-size: 72px; font-size: 15px; }
   #mast { top: 10px; left: 14px; right: auto; width: calc(100vw - var(--floor) - 28px); }
   #settings { position: static; margin-bottom: 6px; }
   #mast h1, #mast .subtitle { display: none; }
@@ -190,4 +152,218 @@ html[data-pack="ink-and-paper"] .annotation.bay-name { letter-spacing: .04em; }
   .target.footstep { box-sizing: border-box; min-inline-size: 0; inline-size: 44px; block-size: 44px; padding: 1px 0; font-size: 12px; }
   .target.footstep .symbol { font-size: 17px; }
   .target.footstep.pivot > span:last-child { padding: 0 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .target.footstep.behind { animation: none; }
+}
+
+/* Keep screen chrome at the perimeter once the bay is interactive. */
+[data-ga-state="playing"] #mast .subtitle { display: none; }
+#stage #stats {
+  width: fit-content;
+  gap: 0;
+  overflow: hidden;
+  color: var(--ga-ink);
+  background: var(--ga-surface);
+  border: 1px solid var(--ga-ink);
+  border-radius: var(--ga-radius-edge);
+}
+#stage #stats .measure {
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset -1px 0 color-mix(in srgb, var(--ga-ink) 43%, transparent);
+  background-image: none;
+}
+#stage #stats .measure:not([data-ga-level="danger"]) { background: transparent; }
+#stage .target.footstep:not(.pivot) {
+  background: color-mix(in srgb, var(--ga-ink) 76%, transparent);
+  box-shadow: none;
+}
+#stage .target.footstep:not(.pivot):is(:hover, :focus-visible) {
+  background: var(--ga-surface);
+}
+#stage .target.footstep.pivot {
+  border-color: color-mix(in srgb, var(--ga-surface) 67%, transparent);
+  grid-template-areas: "sym" "word";
+  grid-template-columns: 1fr;
+}
+#stage .target.footstep.pivot .symbol { opacity: .86; }
+#stage .annotation.bay-name { letter-spacing: .025em; }
+#stage .annotation.controls-hint {
+  border: 0;
+  box-shadow: none;
+}
+@media (min-width: 680px) and (min-height: 600px) {
+  #mast { top: 24px; }
+  [data-ga-state="playing"] #mast {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    align-items: start;
+    column-gap: 21px;
+  }
+  [data-ga-state="playing"] #mast h1 {
+    grid-area: 1 / 1;
+    align-self: center;
+    font-size: clamp(23px, 2.65vw, 40px);
+    max-width: none;
+  }
+  [data-ga-state="playing"] #mast .goal {
+    grid-area: 2 / 1 / 2 / 3;
+    margin-top: 9px;
+    font-size: 18px;
+  }
+  [data-ga-state="playing"] #mast #stats { grid-area: 1 / 2; margin: 0; }
+  #stage .target.footstep:not(.pivot) {
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: 39px;
+    padding: 1px 6px;
+    font-size: 18px;
+  }
+  #stage .target.footstep:not(.pivot) .symbol { font-size: 17px; }
+  #stage .target.footstep.pivot { block-size: 46px; min-block-size: 0; font-size: 18px; }
+}
+@media (min-width: 680px) and (max-width: 1080px) {
+  [data-ga-state="playing"] #mast #stats { grid-area: 3 / 1 / 3 / 3; margin-top: 5px; }
+}
+@media (max-width: 679px) {
+  [data-ga-state="playing"] #mast h1 { display: none; }
+  [data-ga-state="playing"] #mast .goal { margin-top: 0; }
+  #stage .target.footstep:not(.pivot) { background: color-mix(in srgb, var(--ga-ink) 78%, transparent); }
+}
+
+/* The north landing marker sits on the far edge of its hit area, clear of the hat below it. */
+#stage .target.footstep[data-ga-action="move-n"] {
+  align-content: start;
+  grid-template-rows: 15px 14px;
+  padding-top: 1px;
+  border-color: transparent;
+  background: none;
+}
+#stage .target.footstep[data-ga-action="move-n"]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 5px auto;
+  height: 29px;
+  border: 1px solid var(--ga-surface);
+  background: color-mix(in srgb, var(--ga-ink) 86%, transparent);
+  content: "";
+}
+#stage .target.footstep[data-ga-action="move-n"]:is(:hover, :focus-visible) {
+  color: var(--ga-ink);
+  background: none;
+}
+#stage .target.footstep[data-ga-action="move-n"]:is(:hover, :focus-visible)::before {
+  background: var(--ga-surface);
+}
+
+@media (min-width: 680px) and (min-height: 600px) {
+  #stage .target.footstep[data-ga-action="move-n"] { grid-template-rows: 16px 18px; }
+  #stage .target.footstep[data-ga-action="move-n"]::before { height: 34px; }
+}
+
+/* The movement and action decks occupy the apron below the arena. */
+#stage .target.direction {
+  box-sizing: border-box;
+  width: 48px;
+  height: 46px;
+  padding: 0;
+  font-size: 23px;
+  font-weight: 700;
+}
+#stage .target.direction .preview, #stage .target.accessory .preview {
+  position: absolute;
+  top: auto;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  translate: -50% 0;
+  transform: none;
+  white-space: nowrap;
+}
+#stage .target.strike, #stage .target.command { min-height: 44px; }
+.target.strike.drive-contact {
+  width: 76px;
+  padding: 0 5px;
+  border: 2px solid var(--ga-ink);
+  border-radius: 50%;
+  background: var(--ga-surface);
+  color: var(--ga-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ga-accent) 70%, transparent);
+}
+#stage .target.accessory { font-size: 15px; }
+#stage #news { top: 111px; bottom: auto; }
+#stage .annotation.torque, #stage .annotation.drive-label {
+  min-width: 0;
+  max-width: min(350px, 47vw);
+  font-variant-numeric: tabular-nums;
+}
+#stage .annotation.torque .preview { position: absolute; left: 0; top: 100%; }
+#stage .annotation.plate-label { font-size: 18px; }
+#stage .annotation.warning { border: 2px solid var(--ga-danger); }
+@media (max-width: 679px) {
+  #stage #news { top: 128px; left: 14px; }
+  #stage .target.direction { width: 44px; }
+  #stage .target.accessory { font-size: 13px; }
+  #stage .annotation.beat-cost { font-size: 14px; }
+}
+@media (max-width: 359px) {
+  #stage .target.direction { width: 42px; margin-left: -4px; }
+  #stage .target.accessory { font-size: 12px; margin-left: 10px; }
+  #stage .annotation.bench-hint { white-space: normal; width: calc(100% - 33px); }
+}
+@media (min-width: 680px) and (max-height: 599px) {
+  #stage #news { top: auto; bottom: 235px; }
+}
+
+/* A compact ledger sits on the apron after the room's payoff. */
+#stage #end {
+  top: auto;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 6px;
+  width: min(340px, calc(100% - 32px));
+  max-height: min(152px, 37vh);
+  overflow: auto;
+}
+#stage #end[hidden] { display: none; }
+#stage #end::before { content: none; }
+#stage #end :is(h2, p, details) { grid-column: 1 / -1; margin: 0; }
+#stage #end :is(.recap:empty, .result-history:not(:has(li))) { display: none; }
+#stage #end h2 { font-size: clamp(18px, 3.4vw, 24px); }
+#stage #end p, #stage .result-history { font-size: 14px; }
+#stage #end :is(#restart, #end-reset) { margin: 0; min-height: 44px; }
+#stage .result-history summary { cursor: pointer; }
+#stage .result-history #run-history { margin: 4px 0 0; }
+#stage .result-history #run-history li { font-size: 13px; }
+[data-ga-state="ended"] #mast .subtitle { display: none; }
+#stage .beat-cost { font-size: 15px; }
+#stage .annotation.torque, #stage .annotation.drive-label { min-height: 20px; }
+
+@media (min-width: 680px) and (max-height: 599px) {
+  #stage #end { left: 14px; translate: none; width: min(340px, calc(100vw - var(--floor) - 42px)); }
+}
+
+[data-ga-state="ready"] :is(#objects, #scenery, #mast > :not(#settings)) { visibility: hidden; }
+#stage #ready { box-sizing: border-box; width: min(365px, calc(100% - 56px)); padding: 15px 16px; }
+#stage #ready .seal { display: none; }
+#stage #ready :is(.subtitle, .goal, #rules) { margin: 0 auto 5px; line-height: 1.14; }
+#stage #ready .subtitle { font-size: 14px; }
+#stage #ready #rules { font-size: clamp(14px, 2.6vw, 17px); }
+#stage #ready #start { min-height: 44px; }
+
+@media (min-width: 680px) {
+  #stage .beat-cost { font-size: 18px; }
+}
+
+
+.position-report {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -7,6 +7,9 @@ and the terminal verifier in the shared rules. The verifier records whether the
 episode succeeded, its outcome and a score. Return is the sum of the rewards the
 rules emit on the way to that verdict. [Game API](../../kits/schemas/game-api.md#headless-environment-for-agent-support-version-1)
 
+Run the [one-page task quick path](RL_QUICK_PATH.md) for a public task,
+its observation and legal moves, browser parity, and a scored terminal replay.
+
 ## Run a game
 
 Run the examples from the checkout with Python 3.12 and Node.js 20.10 or later.
@@ -147,12 +150,15 @@ and policy seeds. Keep held-out or unseen raw results and seeds with the evaluat
 ```sh
 market=harness/agent-api/examples/market
 node harness/cli/ga.mjs window "$market" --split train --policy informed --scenario solo --n 64
-node harness/cli/lib/runcard.mjs "$market" --private --split heldout --scenario solo \
+node harness/cli/ga.mjs runcard "$market" --private --split heldout --scenario solo \
   --difficulty 3 --n 128 --window-policy informed --window-n 64 \
-  --out .ga-tmp/rl1/market-benchmark
+  --out .ga-tmp/rl1/market-evaluation
 ```
 
-To attach external measurements, pass `--evidence <json>` to the private card.
+This example compares frozen policies on held-out seeds from the declared scenario.
+For an independent family benchmark, follow the [private run-card procedure](RUN_CARD.md#private-benchmark-evidence).
+
+To attach supplemental measurements, pass `--evidence <json>` to the private card.
 Set `gameDigest`, `baseline`, `candidate`, and `tasks` to the card's build, policy IDs
 and ordered arena task descriptors. Optional `knowledgeAblation` fields are `metric`,
 `normalGap`, `randomizedGap` and `evidence`. Optional `humanLadder` fields are `metric`,
@@ -334,3 +340,25 @@ It invokes the selected host once per game decision. Replace `codex` with `claud
 node harness/cli/ga.mjs arena harness/agent-api/examples/market --split heldout --scenario solo \
   --difficulty 3 --seeds 400001 --policies codex --model-timeout 30000
 ```
+
+## Report a benchmark study
+
+A study seal binds the exact exported build, rule bindings and task catalogue. Declare named family
+folds through `env.benchmark.familyFolds`. Use seed-disjoint ranges with
+different initialized mechanics and enough distinct tasks. Run
+`ga verify <export> --only env --details` on that export with browser parity
+available. Keep the build-bound evidence, including the opening-only replay test.
+
+Freeze the task catalogue, learner seeds and checkpoint steps before fitting.
+The runner records fitting resets and evaluation episodes in separate ledgers.
+The primary outcome is verified success. Report return, terminal score,
+decision count and timeout or invalid-action counts alongside it. The cluster
+interval resamples families and training seeds with matched tasks kept
+together. A one-family study cannot estimate across-family uncertainty.
+
+The runner keeps diagnostics over ordinary seed splits outside
+`leaderboard.json`. A transfer result belongs to the named source and target
+exports and the specified input condition. The Card Duel scripted policy can
+use its own frozen rule description or receive the target's public rule
+description. Its measurements are separate from the PPO sample-efficiency
+curves and frozen zero-shot PPO transfer curves. [Study invocation and artifacts](../../../eval/README.md#frozen-benchmark-suite)

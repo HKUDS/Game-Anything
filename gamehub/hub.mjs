@@ -1,4 +1,4 @@
-import { element, lang, localized, setLanguage, t } from './strings.mjs';
+import { element, lang, localized, matchesDownloadReceipt, setLanguage, t } from './strings.mjs';
 
 setLanguage();
 document.title = t.docTitle;
@@ -279,16 +279,25 @@ function actions(game, title, featured) {
   }
   row.append(play);
 
-  const download = game.download && safeUrl(game.download.url);
-  if (download) {
+  const downloadNotes = [];
+  for (const [format, download, label] of [
+    ['zip', game.download, t.downloadZip],
+    ['html', game.downloadHtml, t.downloadHtml],
+  ]) {
+    const url = safeUrl(download?.url);
+    if (!url) continue;
+    const receipt = download.receipt;
+    const verified = matchesDownloadReceipt(receipt, format, game);
+    // Older catalogues shipped a desktop ZIP with just a URL and size.
+    if ((format === 'html' || receipt != null) && !verified) continue;
     const link = element('a', null, 'button quiet download');
-    const bytes = Number(game.download.bytes);
+    const bytes = Number(receipt?.bytes ?? download.bytes);
     const size = Number.isFinite(bytes) && bytes > 0 ? megabytes(bytes) : null;
-    link.append(icon('download'), element('span', t.download, 'download-word'));
+    link.append(icon('download'), element('span', label));
     if (size) link.append(element('span', size, 'size'));
-    link.href = download;
+    link.href = url;
     link.setAttribute('download', '');
-    link.setAttribute('aria-label', size ? t.downloadLabel(title, size) : `${t.download} · ${title}`);
+    link.setAttribute('aria-label', t.downloadLabel(label, title));
     link.addEventListener('click', () => {
       const base = data?.meta?.stats;
       if (typeof base !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(game.id)) return;
@@ -303,6 +312,12 @@ function actions(game, title, featured) {
       } catch {}
     });
     row.append(link);
+    if (format === 'zip') downloadNotes.push(t.unzip);
+    else {
+      const devices = [...new Set(receipt.tested.map(({ device }) =>
+        Object.hasOwn(t.downloadDevices, device) ? t.downloadDevices[device] : device))];
+      downloadNotes.push(t.openHtml(new Intl.ListFormat(lang).format(devices)));
+    }
   }
 
   if (featured) {
@@ -315,7 +330,10 @@ function actions(game, title, featured) {
       row.append(link);
     }
   }
-  return row;
+  if (!downloadNotes.length) downloadNotes.push(playable ? t.browserOnly : t.noDownload);
+  const group = element('div', null, 'game-actions');
+  group.append(row, ...downloadNotes.map((note) => element('p', note, 'download-note')));
+  return group;
 }
 
 function card(game, featured = false) {

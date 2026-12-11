@@ -52,8 +52,8 @@
       "gateMoving": "Gate moving",
       "lateSwitch": "Too late. The gate stayed in place.",
       "missed": "The gate stayed shut.",
-      "title": "Bag Drop Rush",
-      "subtitle": "Pick a cart before the bag crosses the stripe.",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "Load {target} bags onto the right carts.",
       "score": "{good}/{target} · Bag {shown}/{total}",
       "size": "{size} kg",
@@ -95,8 +95,8 @@
       "gateMoving": "正在切换闸门",
       "lateSwitch": "拨晚了，闸门没换。",
       "missed": "闸门没打开。",
-      "title": "行李分拣站",
-      "subtitle": "行李滚过横线前，选好拖车。",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "把 {target} 件行李装上正确的拖车。",
       "score": "{good}/{target} · 第 {shown}/{total} 件",
       "size": "{size} 千克",
@@ -131,7 +131,7 @@
   "firstlook": {
     "en": {
       "about": [
-        "Bag Drop Rush",
+        "XXX",
         "Baggage sorting",
         "Sorting luggage",
         "Sorting bags by weight",
@@ -167,7 +167,7 @@
     },
     "zh-CN": {
       "about": [
-        "行李分拣站",
+        "XXX",
         "行李分拣",
         "分拣行李",
         "按重量分拣行李",

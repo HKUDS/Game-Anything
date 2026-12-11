@@ -1,6 +1,6 @@
 # Diorama engine
 
-`npx ga init <dir> --id <id> --title "<title>" --engine diorama` copies the diorama kit into
+`npx --no-install ga init <dir> --id <id> --title "<title>" --engine diorama` copies the diorama kit into
 `game/diorama/` and a playable farm-yard sample into `game/main.js`. The kit holds the look: a
 three-band toon ramp with ink outlines, warm sun and sky light, soft shadows, a fixed camera per
 orientation, a curated palette and a chibi cast with faces, poses and emotes. A game only says

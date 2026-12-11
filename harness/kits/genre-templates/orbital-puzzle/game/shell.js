@@ -1,5 +1,7 @@
 import { createTutorial } from './tutorial.mjs';
-import { playCue } from './sound.js';
+import { createPackAudio } from './audio/mixer.mjs';
+import cues from './audio/cues.mjs';
+import { look, feedback } from './art-look.js';
 import presentation from './presentation.js';
 import { createChart, flightView } from './scene.js';
 
@@ -19,11 +21,10 @@ const seed = seedParam === null || !/^\d+$/.test(seedParam) ? 1 : Number(seedPar
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const fast = query.has('fast');
 const strings = {};
-const paletteNames = ['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground'];
-const style = getComputedStyle(document.documentElement);
-const palette = Object.fromEntries(paletteNames.map((name) => [name, style.getPropertyValue('--ga-' + name).trim()]));
-const chart = createChart(ui.chart, palette, presentation.art, rules);
-const tone = { basin: 'triangle', greenhouse: 'square', archive: 'sine' }[presentation.art.terrain];
+const chart = createChart(ui.chart, presentation.art, look, feedback, rules);
+const audio = createPackAudio(cues);
+let audioPaused = false;
+let audioEpoch = 0;
 // Meter scales: altitude above the field's surface and the shift's moves.
 const ALT_MAX = c.R_MAX - c.R_CORE;
 const ALT_FLOOR = c.R_HAZARD - c.R_CORE;
@@ -64,11 +65,17 @@ const set = (el, name, value) => { if (el.getAttribute(name) !== String(value)) 
 const goal = () => t('goal', { total: kernel.S.legs.length });
 const guideStrings = () => ({ ...strings[lang], goal: goal() });
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+const dress = (method, role, element, variant, state) => look[method]({ role, element, variant, state });
+for (const item of ui.mast.querySelectorAll('h1, .goal')) dress('surface', 'mast', item);
+for (const item of document.querySelectorAll('.ga-menu')) dress('surface', 'panel', item);
+for (const item of document.querySelectorAll('#settings button, .ga-menu button')) dress('surface', 'control', item);
 
 function element(tag, className, parent, attrs = {}) {
   const el = document.createElement(tag);
   if (className) el.className = className;
   for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+  if (className.startsWith('ga-button')) dress('surface', 'control', el, attrs['data-ga-action']);
+  else if (className) dress('surface', 'label', el, className);
   parent?.append(el);
   return el;
 }
@@ -80,7 +87,7 @@ for (const dir of ['pro', 'retro']) {
   for (const [size, offset] of [[200, 0], [50, 52], [10, -52]]) {
     const id = `burn-${dir}-${size}`;
     const el = element('button', 'ga-button chip burn', ui.objects, {
-      type: 'button', 'data-ga-action': id, 'data-ga-world-object': id, 'data-dir': dir,
+      type: 'button', 'data-ga-action': id, 'data-ga-world-object': id, 'data-dir': dir, 'data-size': size,
     });
     element('i', 'chip-arrow', el, { 'aria-hidden': 'true' });
     const label = element('span', 'chip-label', el);
@@ -118,10 +125,38 @@ for (const [id, { el }] of actions) {
 function apply(id) {
   if (!playing()) return;
   focusAction = document.activeElement?.matches(':focus-visible') ? id : null;
-  if (!G.step(id)) return;
+  const occurrence = `${audioEpoch}/${kernel.S.turn + 1}`;
+  const legal = G.legalActions().some((action) => action.id === id);
+  if (legal) audio.emit({ role: 'ack', occurrence });
+  if (!G.step(id)) {
+    audio.emit({ role: 'mistake', occurrence: occurrence + '/rejected/' + id });
+    return;
+  }
   hovered = null;
-  if (!muted) playCue(G.status() === 'won' ? 'won' : G.status() === 'lost' ? 'miss' : 'good', tone);
   render();
+}
+
+function scoreState(S) {
+  const quiet = paused() || document.hidden;
+  if (quiet !== audioPaused) {
+    audioPaused = quiet;
+    if (quiet) audio.pause();
+    else void audio.resume();
+  }
+  const beat = presentation.score[S.leg];
+  if (beat) audio.setVolume(.56 + .22 * beat.tension);
+  audio.setBed(!quiet && document.documentElement.dataset.gaState !== 'ready' &&
+    G.status() === 'playing' && !(beat?.rest && S.ev.some(({ kind }) => kind === 'dock')));
+}
+
+function cueFor(next, before, action) {
+  if (next.out) return { kind: 'terminal-payoff', state: next.out, cueId: next.out === 'won' ? 'win' : 'loss' };
+  const landed = next.ev.find(({ kind }) => kind === 'dock');
+  if (landed) return { kind: 'contact', state: 'docked', cueId: 'docked', station: landed.at, objectRole: 'orbit-receiver' };
+  if (next.ev.some(({ kind }) => kind === 'tow')) return { kind: 'rejected-action', state: 'towed', cueId: 'unsafe' };
+  if (!before?.unsafe && mech.elements(next.tug).rp < c.R_HAZARD) return { kind: 'state-change', state: 'unsafe', cueId: 'unsafe' };
+  if (action.startsWith('burn-')) return { kind: 'state-change', state: 'burn' };
+  if (action === 'coast' || action === 'warp') return { kind: 'transfer', state: action };
 }
 
 const minutes = (seconds) => t('minutes', { n: Math.round(seconds / 60) });
@@ -193,6 +228,7 @@ function updateActions(S, legal) {
 }
 
 function gauge(el, { label, value, sub, level, warning }) {
+  dress('meter', 'plate', el, el.id, level === 'danger' ? 'warning' : 'normal');
   show(el.querySelector('[data-ga-meter-label]'), label);
   show(el.querySelector('output'), value);
   const extra = el.querySelector('.gauge-sub');
@@ -252,11 +288,13 @@ function render() {
   previews = status === 'playing' ? measure(legal) : new Map();
   const hasGuide = S.mode === 'campaign' && !guideHidden && S.turn < 3;
   const note = notice(S, currentView);
+  dress('hint', 'label', ui.news, 'flight', note.tone);
   show(ui.news, note.text);
   lastNotice = note.text;
   ui.news.hidden = hasGuide && (legal.has(presentation.tutorial.steps[guideStep]?.action) ||
     (S.turn === 2 && guideStep === 2));
   set(ui.news, 'data-tone', note.tone);
+  scoreState(S);
   ui.stage.dataset.status = status;
   document.documentElement.lang = lang;
   document.title = t('title');
@@ -276,6 +314,7 @@ function render() {
     // A missed deadline names the delivery meter it was measured against.
     cause.dataset.gaCause = S.cause === 'late' ? 'done' : S.cause || '';
     show(ui['result-title'], t(status === 'won' ? 'win' : 'loss'));
+    dress('surface', 'panel', ui.end, 'result', status);
     const delivered = t('delivered', { done: S.done, total: S.legs.length });
     show(cause, status === 'won' ? delivered : t(S.cause));
     show(ui.tally, status === 'won' ? t('fuelSaved', { fuel: Math.round(S.saved) }) : delivered);
@@ -300,23 +339,15 @@ function render() {
   focusAction = null;
 }
 
-// The chart fills the screen. The chart itself is framed between the header and the deck; the move
-// handles may use any open sky that no header, deck or other handle already occupies.
+// Keep the orbital coordinates independent of the labels painted over the chart.
 function openFrame() {
   const w = innerWidth, h = innerHeight;
-  const parts = [...document.querySelectorAll('#titling, #stats')].filter(shown).map(boxOf);
-  const settings = boxOf(ui.settings);
-  const deck = [...ui.deck.children].filter(shown).map(boxOf);
-  const mastBottom = Math.max(settings.bottom, ...parts.map((r) => r.bottom), 0);
-  const deckTop = Math.min(h, ...deck.map((r) => r.top));
-  // Either a band between the header and the deck, or (on short wide screens, where the header and
-  // deck sit in side columns) the full-height gap between them; the chart takes the roomier one.
-  const band = { left: 6, top: mastBottom + 6, right: w - 6, bottom: deckTop - 6 };
-  const column = { left: Math.max(0, ...parts.map((r) => r.right)) + 6, top: 6,
-    right: Math.min(w, settings.left, ...deck.map((r) => r.left)) - 6, bottom: h - 6 };
-  const room = (f) => Math.min(f.right - f.left, f.bottom - f.top);
-  const frame = room(column) > room(band) ? column : band;
-  return { ...frame, bottom: Math.max(frame.top + 120, frame.bottom) };
+  if (w >= 680 && h <= 500) {
+    const column = Math.min(.30 * w, 280) + 24;
+    return { left: column, top: 6, right: w - column, bottom: h - 6 };
+  }
+  const top = w < 680 ? 172 : 134;
+  return { left: 6, top, right: w - 6, bottom: Math.max(top + 120, h - 110) };
 }
 
 const rectOf = (x, y, w, h) => ({ left: x - w / 2, top: y - h / 2, right: x + w / 2, bottom: y + h / 2 });
@@ -337,14 +368,19 @@ function labelBlocks() {
   return [...chipRects(), ...panels];
 }
 
-function obstacles() {
-  return [...document.querySelectorAll('#mast h1, #mast .goal, #stats .gauge, #settings button, #coach > *, #helm > button')]
-    .filter(shown).map(boxOf);
+function controlObstacles(frame, { w, h }) {
+  return frame.left > 6 ? [
+    { left: 0, top: 0, right: frame.left, bottom: h },
+    { left: frame.right, top: 0, right: w, bottom: h },
+  ] : [
+    { left: 0, top: 0, right: w, bottom: frame.top },
+    { left: 0, top: frame.bottom, right: w, bottom: h },
+  ];
 }
 
 // Scores a layout: overlapping or crowded handles cost most, then hiding the skiff, the header or the
 // deck, then covering the receiver, then distance from the natural ring.
-function crowding(rects, { skiffBox, receiverBox, blocks, view }) {
+function crowding(rects, { skiffBox, receiverBox, field, blocks, view }) {
   let cost = 0;
   rects.forEach((a, i) => {
     if (a.left < 4 || a.top < 4 || a.right > view.w - 4 || a.bottom > view.h - 4) cost += 1000;
@@ -352,7 +388,11 @@ function crowding(rects, { skiffBox, receiverBox, blocks, view }) {
     // A handle must never hide the skiff it steers.
     if (gap(a, skiffBox) < 6) cost += 3000;
     for (const b of blocks) if (gap(a, b) < 8) cost += 300;
-    if (gap(a, receiverBox) < 4) cost += 40;
+    if (gap(a, receiverBox) < 4) cost += 120;
+    const dx = Math.max(a.left - field.x, field.x - a.right, 0);
+    const dy = Math.max(a.top - field.y, field.y - a.bottom, 0);
+    const depth = field.radius + 2 - Math.hypot(dx, dy);
+    if (depth > 0) cost += 95 + 2 * depth;
   });
   return cost;
 }
@@ -384,28 +424,26 @@ function placeChips() {
   if (!geometry) return false;
   const { skiff, receiver, center } = geometry;
   const view = { w: innerWidth, h: innerHeight };
-  const blocks = obstacles();
+  const blocks = controlObstacles(openFrame(), view);
   const prompt = hint?.firstElementChild;
   const promptFor = prompt && !prompt.hidden && prompt.textContent ? prompt.dataset.gaPrompt : null;
   const sizesNow = [...actions.values()].flatMap(({ el }) => el.hidden ? [] : [el.offsetWidth, el.offsetHeight]);
-  const key = [skiff.x, skiff.y, skiff.heading * 100, receiver.x, receiver.y, view.w, view.h, ...sizesNow,
+  const key = [skiff.x, skiff.y, skiff.heading * 100, receiver.x, receiver.y, center.radius, view.w, view.h, ...sizesNow,
     hint?.offsetWidth ?? 0, hint?.offsetHeight ?? 0,
     ...blocks.flatMap((b) => [b.left, b.top, b.right, b.bottom])].map(Math.round).join() + promptFor + (prompt?.textContent ?? '');
   if (key === placedFor) return false;
   placedFor = key;
   const visible = dial.filter(({ id }) => !actions.get(id).el.hidden);
   const sizes = new Map(visible.map(({ id }) => [id, [actions.get(id).el.offsetWidth, actions.get(id).el.offsetHeight]]));
-  const context = { skiffBox: rectOf(skiff.x, skiff.y, 34, 34), receiverBox: rectOf(receiver.x, receiver.y, 40, 40), blocks, view };
+  const context = { skiffBox: rectOf(skiff.x, skiff.y, skiff.width, skiff.width),
+    receiverBox: rectOf(receiver.x, receiver.y, receiver.radius * 2, receiver.radius * 2), field: center, blocks, view };
   let best = null;
   if (visible.length) {
     const base = Math.max(...[...sizes.values()].map(([w, h]) => Math.hypot(w, h) / 2)) + 30;
-    // Try the natural ring first, then wider or turned rings, until every handle (and the opening
-    // prompt) sits clear of the skiff, of each other and of the header and deck.
+    // Try the natural ring first, then wider or turned rings with space for each handle.
     const consider = (rects, bias) => {
-      const target = rects.find(({ id }) => id === promptFor);
-      const spot = target ? hintSpot(target, rects, context) : { cost: 0 };
-      const cost = crowding(rects, context) + spot.cost + bias;
-      if (!best || cost < best.cost) best = { rects, spot, cost };
+      const cost = crowding(rects, context) + bias;
+      if (!best || cost < best.cost) best = { rects, cost };
     };
     for (const extra of [0, 8, 16, 26, 38, 52, 70]) {
       for (const turn of [0, 14, -14, 28, -28, 45, -45, 70, -70, 90, -90, 135, -135, 180]) {
@@ -448,7 +486,7 @@ function placeChips() {
     const [cw, ch] = [Math.max(...[...sizes.values()].map(([w]) => w)), Math.max(...[...sizes.values()].map(([, h]) => h))];
     for (const across of [true, false]) {
       for (const side of [1, -1]) {
-        for (const reach of [28, 48, 72]) {
+        for (const reach of [28, 48, 72, 110, 150]) {
           for (const slide of [0, 40, -40, 80, -80, 120, -120]) {
             const rects = lines.flatMap((line, row) => line.map(({ id }, i) => {
               const [w, h] = sizes.get(id);
@@ -473,8 +511,9 @@ function placeChips() {
     el.querySelector('.chip-arrow').style.transform =
       `rotate(${(skiff.heading * 180 / Math.PI + (dir === 'retro' ? 180 : 0)).toFixed(1)}deg)`;
   }
+  const prompted = best?.rects.find(({ id }) => id === promptFor);
   if (hint) {
-    const box = best?.spot?.box;
+    const box = prompted && hintSpot(prompted, best.rects, context)?.box;
     hint.toggleAttribute('data-off', !box);
     if (box) {
       hint.style.left = Math.round(box.left) + 'px';
@@ -486,12 +525,15 @@ function placeChips() {
     // Dock sits on the receiver's far side from the field's centre, clear of the burn handles.
     const w = dock.offsetWidth, h = dock.offsetHeight;
     const out = Math.atan2(receiver.y - center.y, receiver.x - center.x);
-    const taken = [...(best?.rects ?? []), ...(best?.spot?.box ? [best.spot.box] : [])];
+    const taken = best?.rects ?? [];
     let pick = null;
     for (const turn of [0, 35, -35, 70, -70, 110, -110, 180]) {
       for (const reach of [34, 58, 86, 120, 160]) {
         const a = out + turn * Math.PI / 180;
-        const rect = rectOf(receiver.x + Math.cos(a) * (reach + w / 2), receiver.y + Math.sin(a) * (reach + h / 2), w, h);
+        // A spot past the screen edge slides back inside it, so Dock stays in reach on a narrow phone.
+        const raw = rectOf(receiver.x + Math.cos(a) * (reach + w / 2), receiver.y + Math.sin(a) * (reach + h / 2), w, h);
+        const rect = shift(raw, Math.max(0, 6 - raw.left) - Math.max(0, raw.right - (view.w - 6)),
+          Math.max(0, 6 - raw.top) - Math.max(0, raw.bottom - (view.h - 6)));
         const cost = crowding([rect, ...taken], { ...context, receiverBox: rectOf(-99, -99, 0, 0) }) -
           crowding(taken, { ...context, receiverBox: rectOf(-99, -99, 0, 0) }) + reach / 10;
         if (!pick || cost < pick.cost) pick = { rect, cost };
@@ -507,6 +549,11 @@ kernel.on((event, action) => {
   dirty = true;
   changedAt = playTime();
   const next = kernel.S;
+  if (event === 'reset' || event === 'restore') {
+    audio.reset();
+    audioEpoch++;
+    audioPaused = false;
+  }
   if (event === 'reset') {
     guideStep = 0;
     guideHidden = false;
@@ -528,8 +575,18 @@ kernel.on((event, action) => {
   } else {
     Object.assign(pose, { state: next.out === 'lost' ? 'fail' : 'idle', action: null, until: next.out === 'lost' ? Infinity : 0 });
   }
-  effect = event === 'step' ? { action: action.id, from: previous, stamp: changedAt } : null;
-  previous = { tug: next.tug, t: next.t, leg: next.leg, tows: next.tows, status: G.status() };
+  effect = null;
+  if (event === 'step') {
+    const occurrence = `${audioEpoch}/${next.turn}`;
+    const cue = cueFor(next, previous, action.id);
+    const role = ({ won: 'win', lost: 'loss', docked: 'contact', towed: 'mistake', unsafe: 'pressure' })[cue?.state];
+    if (role) audio.emit({ role, occurrence });
+    if (cue?.state === 'docked') audio.emit({ role: 'success', occurrence });
+    effect = { action: action.id, from: previous, stamp: changedAt,
+      cue: cue && { id: occurrence, objectRole: 'orbit-skiff', ...cue } };
+  }
+  previous = { tug: next.tug, t: next.t, leg: next.leg, tows: next.tows, status: G.status(),
+    unsafe: mech.elements(next.tug).rp < c.R_HAZARD };
   if (event === 'step' && previous.status !== 'playing') needsFocus = true;
 });
 
@@ -557,14 +614,15 @@ ui.locale.onclick = () => {
   dirty = true;
   render();
 };
-ui.sound.onclick = () => {
-  muted = !muted;
-  if (!muted) playCue('good', tone);
+ui.sound.onclick = async () => {
+  muted = !(await audio.setEnabled(muted));
   dirty = true;
   render();
 };
 ui.restart.onclick = restart;
 addEventListener('ga:run-state', () => { dirty = true; });
+document.addEventListener('visibilitychange', () => { dirty = true; });
+addEventListener('pagehide', ({ persisted }) => { if (!persisted) void audio.dispose(); });
 addEventListener('resize', () => { dirty = true; paintAt = -Infinity; });
 // Handles are measured for layout, so lay them out again once the pack's typeface arrives.
 document.fonts.addEventListener('loadingdone', () => { placedFor = ''; paintAt = -Infinity; });
@@ -608,6 +666,8 @@ try {
   hint = element('div', '', ui.stage, { id: 'hint' });
   hint.append(guideLayer.querySelector('.ga-tutorial__prompt'));
   ui.coach.prepend(guideLayer.querySelector('.ga-tutorial__confirmed'));
+  dress('hint', 'label', hint.firstElementChild, 'tutorial');
+  dress('hint', 'label', ui.coach.firstElementChild, 'confirmation');
   requestAnimationFrame((time) => {
     frame(time);
     window.__GA_READY__ = true;

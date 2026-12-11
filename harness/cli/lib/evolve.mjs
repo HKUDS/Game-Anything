@@ -2,8 +2,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
-  askModel, DEFAULT_MODEL_TIMEOUT, evaluatePolicy, openPolicy, pairedInterval, pairedMatch,
-  sampleTasks, validateModelTimeout,
+  askModel, DEFAULT_MODEL_TIMEOUT, describeTasks, evaluatePolicy, foldRole, openPolicy, pairedInterval, pairedMatch,
+  policyIdentity, sampleTasks, validateModelTimeout,
 } from './arena.mjs';
 import { isCommandHost, isModelHost } from './review-host.mjs';
 import { loadEnv } from './env.mjs';
@@ -24,19 +24,21 @@ function withoutEpisodes(evaluation) {
 function trainingEvidence(evaluation) {
   return {
     ...withoutEpisodes(evaluation),
-    examples: evaluation.episodes.slice(0, 6).map(({ trace, returns, outcomes }) => ({
+    examples: evaluation.episodes.slice(0, 6).map(({ task, trace, returns, outcomes }) => ({
+      task,
       decisions: trace.frames.map(({ decisions, rewards }) => ({ decisions, rewards })),
       returns, outcomes,
     })),
   };
 }
 
-function summarizeExample({ decisions, returns, outcomes }) {
+function summarizeExample({ task, decisions, returns, outcomes }) {
   const seat = Object.keys(outcomes)[0];
   const { success, outcome, score } = outcomes[seat];
   const frames = decisions.flatMap(({ decisions: bySeat, rewards }, index) => bySeat[seat]
     ? [{ step: index + 1, reward: rewards[seat], ...bySeat[seat] }] : []);
   const example = {
+    ...(task.familyId && { familyId: task.familyId }),
     steps: decisions.length, seatDecisions: frames.length, return: returns[seat], success, outcome, score, decisions: [],
   };
   const count = Math.min(frames.length, MAX_MODEL_FRAMES);
@@ -100,10 +102,16 @@ export async function runEvolution(dir, {
     throw new Error('Specify a new output directory, reviser, generations and valid selection offset');
   }
   const env = await loadEnv(dir);
-  // Promotion is decided on a selection fold that is disjoint from both the training tasks and the
-  // held-out split, so held-out results stay an unbiased final measurement. Use the env's declared
-  // `validation` split when it has one; otherwise a train fold after the training tasks.
-  // Selecting on `heldout` must be asked for explicitly.
+  try {
+    return await evolvePolicies(dir, env, { champion, reviser, out, generations, n, trainN,
+      difficulty, scenario, checkpoints, selectionOffset, selectionSplit, modelTimeout });
+  } finally { env.close(); }
+}
+
+async function evolvePolicies(dir, env, { champion, reviser, out, generations, n, trainN,
+  difficulty, scenario, checkpoints, selectionOffset, selectionSplit, modelTimeout }) {
+  // Use validation by default, or an unused slice of the training seed permutation.
+  // Explicit selection on a test fold spends that fold.
   const declared = env.manifest.env?.tasks?.splits || {};
   const split = selectionSplit || (declared.validation ? 'validation' : 'train');
   if (!declared[split]) throw new Error(`Unknown selection split ${split}`);
@@ -111,10 +119,10 @@ export async function runEvolution(dir, {
   // On `train`, reuse the training sample's shuffle so the selection slice continues after the
   // training slice of the same permutation: disjoint by construction.
   const sampleSeed = split === 'train' ? 349129 : 907133;
-  const folds = Array.from({ length: generations }, (_, index) => sampleTasks(env, {
+  const folds = Array.from({ length: generations }, (_, index) => describeTasks(env, sampleTasks(env, {
     split, difficulty, scenario, n, offset: base + selectionOffset + index * n, sampleSeed,
-  }));
-  const train = sampleTasks(env, { split: 'train', difficulty, scenario, n: trainN });
+  })));
+  const train = describeTasks(env, sampleTasks(env, { split: 'train', difficulty, scenario, n: trainN }));
   const ranges = env.manifest.env.tasks.splits;
   if (ranges.train.to >= ranges.heldout.from && ranges.heldout.to >= ranges.train.from) {
     throw new Error('Training and held-out seed ranges overlap');
@@ -129,29 +137,37 @@ export async function runEvolution(dir, {
       })
       : (await import(pathToFileURL(path.resolve(reviser)))).revise;
   if (typeof revise !== 'function') throw new Error('Reviser module must export revise(context)');
+  const initialPolicy = await policyIdentity(champion, dir, env.manifest);
   const resolvedOut = path.resolve(out);
   await mkdir(resolvedOut);
   const records = [];
   let current = champion;
   const league = [...checkpoints];
+  const heldout = foldRole(env, split).endsWith('holdout');
+  const foldUsage = [{ purpose: 'fit', split: 'train', status: 'used', tasks: train }];
   const log = (record) => writeFile(path.join(resolvedOut, 'selection.jsonl'), JSON.stringify(record) + '\n', { flag: 'a' });
   await log({
     kind: 'start', game: env.identity, champion, generations, n, selectionOffset, selectionSplit: split,
+    championPolicyId: initialPolicy.policyId,
+    foldUsage: [...foldUsage],
     difficulty: folds[0][0].difficulty, scenario, sampleSeed, familywiseConfidence: 0.95, modelTimeout,
   });
   for (let index = 0; index < generations; index++) {
     const generation = index + 1;
+    let use, policies;
     try {
       const training = seats === 1
         ? [trainingEvidence(await evaluatePolicy(dir, env, current, train, { keepTrace: true, modelTimeout }))]
         : await Promise.all([...(league.length ? league : [current])].map(async (opponent) => {
           // Each concurrent match owns its kernel state.
           const trainingEnv = await loadEnv(dir);
-          const match = await pairedMatch(dir, trainingEnv, current, opponent, train, { keepTrace: true, modelTimeout });
-          return trainingEvidence({
-            ...withoutEpisodes(match),
-            episodes: match.episodes.map(({ forward }) => forward),
-          });
+          try {
+            const match = await pairedMatch(dir, trainingEnv, current, opponent, train, { keepTrace: true, modelTimeout });
+            return trainingEvidence({
+              ...withoutEpisodes(match),
+              episodes: match.episodes.map(({ forward }) => forward),
+            });
+          } finally { trainingEnv.close(); }
         }));
       const sourcePath = current === 'informed' && env.manifest.baselines?.informed
         ? path.resolve(dir, env.manifest.baselines.informed) : current;
@@ -187,6 +203,16 @@ export async function runEvolution(dir, {
       }
       const alpha = 0.05 / generations;
       const tasks = folds[index];
+      const [baselineId, candidateId] = await Promise.all([current, challenger].map((name) =>
+        policyIdentity(name, dir, env.manifest)));
+      if (training.some((run) => (seats === 1 ? run.policyId : run.policyIds[current]) !== baselineId.policyId)) {
+        throw new Error('Incumbent policy changed between training and selection');
+      }
+      policies = { champion: baselineId, challenger: candidateId };
+      use = { purpose: 'policy-selection', split, status: heldout ? 'spent' : 'used', tasks };
+      // Persist consumption before evaluation, including an interruption after the first episode.
+      if (heldout) await log({ kind: 'fold-use', generation, policies, foldUsage: [use] });
+      foldUsage.push(use);
       let comparison;
       if (seats === 1) {
         const baseline = await evaluatePolicy(dir, env, current, tasks, { modelTimeout });
@@ -199,19 +225,26 @@ export async function runEvolution(dir, {
       } else {
         comparison = withoutEpisodes(await pairedMatch(dir, env, challenger, current, tasks, { alpha, modelTimeout }));
       }
+      const ids = seats === 1 ? [comparison.champion.policyId, comparison.challenger.policyId]
+        : [comparison.policyIds[current], comparison.policyIds[challenger]];
+      if (ids[0] !== baselineId.policyId || ids[1] !== candidateId.policyId) {
+        throw new Error('Policy changed before selection completed');
+      }
       const accepted = comparison.interval[0] > 0;
       const record = {
         generation, status: 'evaluated', previous: current, proposal: challenger, split, accepted, ...comparison,
+        policies, foldUsage: heldout ? [] : [use],
         reason: accepted ? 'Paired interval lies above zero' : 'Paired interval includes zero or favors the champion',
       };
       await log(record);
       records.push(record);
       if (accepted) { league.push(current); current = challenger; }
     } catch (error) {
-      const record = { generation, status: 'error', previous: current, accepted: false, reason: error.message };
+      const record = { generation, status: 'error', previous: current, accepted: false, reason: error.message,
+        ...(use && { policies, foldUsage: heldout ? [] : [use] }) };
       await log(record);
       records.push(record);
     }
   }
-  return { game: env.identity, champion: current, league, records };
+  return { game: env.identity, champion: current, league, foldUsage, records };
 }

@@ -3,19 +3,21 @@ import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 import { actionRpgFiles } from '../materialize.mjs';
 import { loadEnv } from '../../../../cli/lib/env.mjs';
-import { chooseAction } from '../agents/policy.mjs';
 import { templatePackage } from '../../../../cli/test/fixtures/template-package.mjs';
 
-const sampleThemes = ['default', 'kiln', 'clocktower'];
-
-function runtime(theme = 'default') {
-  const files = actionRpgFiles(theme);
-  const ctx = createContext({ window: {} });
-  for (const name of ['game/ga-kernel.js', 'game/rules.js']) runInContext(files[name], ctx);
-  const rules = ctx.window.GAME_RULES;
-  const api = ctx.window.GAKernel(rules).api;
+async function runtime(theme = 'default', fill = 'default') {
+  const files = actionRpgFiles(theme, { fill });
+  const context = createContext({ window: {} });
+  for (const name of ['game/ga-kernel.js', 'game/rules.js']) runInContext(files[name], context);
+  const rules = context.window.GAME_RULES;
+  const api = context.window.GAKernel(rules).api;
+  const moduleUrl = (text) => 'data:text/javascript,' + encodeURIComponent(text).replaceAll("'", '%27');
+  const geometryURL = moduleUrl(files['agents/geometry.mjs']);
+  const { resolve, walkable } = await import(geometryURL);
+  const { chooseAction } = await import(moduleUrl(files['agents/policy.mjs'].replace('./geometry.mjs', geometryURL)));
+  const act = (view) => chooseAction(rules.config, view);
   api.reset(1);
-  return { api, rules };
+  return { api, rules, resolve, walkable, act };
 }
 
 function play(api, ...moves) {
@@ -23,93 +25,125 @@ function play(api, ...moves) {
   return api.state();
 }
 
-test('same fixture and bar distinguish square, glancing and parallel pushes', () => {
-  const { api } = runtime();
-  const start = api.snapshot();
-  const square = play(api, 'strike');
-  assert.equal(square.torque, 18);
-  assert.equal(square.enemy.left, 1);
-  api.restore(start);
-  const diagonal = play(api, 'move-e', 'strike');
-  assert.equal(diagonal.torque, 12);
-  assert.equal(diagonal.enemy.left, 2);
-  assert.equal(diagonal.notice, 'glanced');
-  api.restore({ ...start, guide: 2, bay: 1, x: 1, y: 0 });
-  const parallel = play(api, 'strike');
-  assert.equal(parallel.torque, 0);
-  assert.equal(parallel.enemy.left, 2);
-});
+function informed({ api, rules, act }) {
+  return act({ observation: rules.env.observe(api.state()), legal: api.legalActions() });
+}
 
-test('one unit of latch load changes the identical seeded contact', () => {
-  const { api } = runtime();
-  const orig = api.snapshot();
-  api.restore({ ...orig, enemy: { ...orig.enemy, threshold: 18 } });
-  assert.equal(play(api, 'strike').enemy.left, 1);
-  api.restore({ ...orig, enemy: { ...orig.enemy, threshold: 19 } });
-  assert.equal(play(api, 'strike').enemy.left, 2);
-});
+function reach(game, phase, condition = () => true) {
+  for (let iteration = 0; iteration < 600 && game.api.status() === 'playing'; iteration++) {
+    if (game.api.phase() === phase && condition(game.api.state())) return game.api.state();
+    play(game.api, informed(game));
+  }
+  assert.fail('did not reach ' + phase);
+}
 
-test('guard rejects contact, dodge avoids the same marked attack, wrapping spends one charge', () => {
-  const { api } = runtime();
-  const warning = play(api, 'strike');
-  assert.equal(warning.enemy.clock, 1);
-  const defended = play(api, 'strike');
-  assert.equal(defended.enemy.left, 1);
-  assert.ok(defended.events.includes('shuttered'));
-  assert.equal(defended.hp, warning.hp - warning.enemy.damage);
-  const patched = play(api, 'patch');
-  assert.equal(patched.supplies, defended.supplies - 1);
-  assert.equal(patched.hp, Math.min(defended.hpMax, defended.hp + 4));
-  api.restore(warning);
-  const safe = play(api, 'dodge');
-  assert.equal(safe.hp, warning.hp);
-  assert.ok(safe.x !== warning.x || safe.y !== warning.y);
-  assert.equal(api.legalActions().some(({ id }) => id === 'dodge'), false);
-});
+for (const [fill, far, near] of [['default', 20, 10], ['area', 6, 3]]) {
+  test(fill + ' resolves K1 from live distance and K4 excludes equality', async () => {
+    const { api } = await runtime('default', fill);
+    assert.equal(play(api, 'strike').torque, far);
+    assert.equal(play(api, 'dodge').hp, api.state().hpMax);
+    api.reset(1);
+    const close = play(api, 'move-n', 'strike');
+    assert.equal(close.torque, near);
+    assert.equal(close.relay, 0);
+    assert.equal(close.notice, 'glanced');
 
-test('fittings change leverage and recovery on an unchanged second-bay fixture', () => {
-  const { api } = runtime();
-  const bench = play(api, 'strike', 'dodge', 'move-n', 'strike');
-  assert.equal(bench.mode, 'bench');
-  const contact = (gear) => {
-    api.restore(bench);
-    const fitted = play(api, 'fit-' + gear);
-    api.restore({ ...fitted, x: fitted.enemy.axis === 'x' ? 0 : 1, y: fitted.enemy.axis === 'x' ? 1 : 0 });
-    return play(api, 'strike');
-  };
-  const short = contact('quick');
-  const long = contact('long');
-  assert.equal(short.torque, 18);
-  assert.equal(long.torque, 27);
-  assert.equal(long.enemy.left, short.enemy.left - 1);
-  assert.equal(api.legalActions().some(({ id }) => id === 'strike'), false);
-  assert.ok(short.enemy.threshold > short.torque);
-});
+    const knowledge = JSON.parse(actionRpgFiles('default', { fill })['design/knowledge.json']);
+    knowledge.calibration = { ...knowledge.calibration, l01: 1 };
+    const K4 = knowledge.rules.find(({ id }) => id === 'K4').parameters;
+    K4.limit = far;
+    const exact = await runtime('default', knowledge);
+    assert.equal(play(exact.api, 'strike').relay, 0);
+    K4.comparison = '>=';
+    const inclusive = await runtime('default', knowledge);
+    assert.equal(play(inclusive.api, 'strike').relay, 1);
+  });
 
-test('cross-cut angle works from the perpendicular approach to a straight strike', () => {
-  const { api } = runtime();
-  const start = api.snapshot();
-  const square = { ...start, guide: 2, bay: 1, x: 1, y: 0 };
-  api.restore(square);
-  assert.equal(play(api, 'cross-strike').torque, 16);
-  api.restore(square);
-  assert.equal(play(api, 'strike').torque, 0);
-});
+  test(fill + ' resolves competing K2 aim lines and reverses a K3 input', async () => {
+    const game = await runtime('default', fill);
+    const { api, rules, resolve } = game;
+    reach(game, 'l02', () => api.legalActions().some((action) => api.actionTags(action).includes('K2:violate')));
+    const snapshot = api.snapshot();
+    const left = play(api, 'strike').enemy.left;
+    api.restore(snapshot);
+    assert.notEqual(play(api, 'cross-strike').enemy.left, left);
 
-for (const theme of sampleThemes) {
-  test(theme + ' runs a win, a loss, and an exact retry', () => {
-    const { api, rules } = runtime(theme);
+    const room = reach(game, 'l03').enemy;
+    const s = api.snapshot();
+    const [x, y] = room.pad;
+    const near = [x / 2, y / 2];
+    const result = resolve(rules.config.slots, rules.config.gear.quick, room, ...near, 0);
+    assert.equal(result.net, 0);
+    assert.equal(result.release, false);
+    api.restore({ ...s, x: -x, y: -y });
+    const bad = play(api, 'strike');
+    assert.ok(bad.reading.net < 0);
+    assert.equal(bad.relay, 0);
+    const rewound = play(api, 'rewind');
+    assert.equal(rewound.x + 0, x + 0);
+    assert.equal(rewound.y + 0, y + 0);
+    assert.equal(play(api, 'strike').relay, 1);
+  });
+
+  test(fill + ' exercises shutter, fitting, bridge, live preview and climax', async () => {
+    const game = await runtime('default', fill);
+    const { api, rules, resolve, walkable } = game;
+    const fifth = reach(game, 'l05');
+    assert.equal(fifth.enemy.blocked, true);
+    assert.equal(walkable(fifth.enemy, ...fifth.enemy.pad), false);
+    const bench = reach(game, 'l05', ({ mode }) => mode === 'bench');
+    assert.ok(bench.events.includes('partRecovered'));
+    const fitted = play(api, 'fit-long');
+    assert.equal(api.phase(), 'l06');
+    assert.equal(fitted.gear, 'long');
+    const { enemy } = fitted;
+    const [x, y] = enemy.pad.map((coordinate) => coordinate / 3);
+    const short = resolve(rules.config.slots, rules.config.gear.quick, enemy, x, y, 0);
+    const long = resolve(rules.config.slots, rules.config.gear.long, enemy, x, y, 0);
+    assert.ok(short.contact && long.contact);
+    assert.equal(short.release, false);
+    assert.equal(long.release, true);
+    const seventh = reach(game, 'l07');
+    assert.equal(seventh.ceremony.release, true);
+    assert.ok(seventh.events.includes('netReleased'));
+    const crossings = [-3, -2, -1, 0, 1, 2, 3].filter((x) => walkable(seventh.enemy, x, 0));
+    assert.deepEqual(crossings, [seventh.enemy.bridge]);
+
+    const eighth = reach(game, 'l08');
+    const simulated = play(api, 'preview-strike');
+    assert.equal(simulated.previewed, true);
+    assert.equal(simulated.relay, eighth.relay);
+    assert.ok(simulated.reading);
+    assert.equal(play(api, 'rewind').reading, null);
+    reach(game, 'l08', ({ relay }) => relay === 1);
+    assert.notEqual(api.state().enemy.rotation, eighth.enemy.rotation);
+
+    assert.equal(reach(game, 'l09').enemy.sign, -1);
+    const final = reach(game, 'l10').enemy;
+    assert.equal(final.attack, 'split');
+    assert.ok(final.threshold > fifth.enemy.threshold);
+    while (api.status() === 'playing') play(api, informed(game));
+    assert.equal(api.status(), 'won');
+    assert.equal(api.phase(), 'l10');
+  });
+}
+
+for (const theme of ['default', 'kiln', 'clocktower']) {
+  test(theme + ' runs a win, a loss, and an exact retry', async () => {
+    const game = await runtime(theme);
+    const { api, rules } = game;
     const initial = api.snapshot();
-    let steps = 0;
-    while (api.status() === 'playing' && steps++ < 180) {
-      const legal = api.legalActions();
-      assert.equal(legal.filter(({ idle }) => idle).length, 1);
-      play(api, chooseAction(rules.config, { observation: rules.env.observe(api.state()), legal }));
+    const phases = [];
+    while (api.status() === 'playing' && api.state().turn < 600) {
+      const phase = api.phase();
+      if (phase !== phases.at(-1)) phases.push(phase);
+      assert.equal(api.legalActions().filter(({ idle }) => idle).length, 1);
+      play(api, informed(game));
     }
     assert.equal(api.status(), 'won');
-    assert.ok(steps >= 20);
+    assert.deepEqual(phases, Array.from({ length: 10 }, (_, i) => 'l' + String(i + 1).padStart(2, '0')));
+    assert.equal(rules.env.verify(api.state()).score, 10);
     assert.equal(api.legalActions().length, 0);
-    assert.equal(rules.env.verify(api.state()).score, 4);
     assert.equal(api.step('wait'), false);
     api.reset(1);
     assert.deepEqual(api.snapshot(), initial);
@@ -119,38 +153,34 @@ for (const theme of sampleThemes) {
   });
 }
 
-test('headless reset and snapshot continuation reproduce hashes and terminal outcomes', async (t) => {
+test('headless split and snapshot continuation reproduce hashes and terminal outcomes', async (t) => {
   const template = templatePackage('action-rpg', (fn) => t.after(fn));
   const a = await loadEnv(template);
   const b = await loadEnv(template);
-  const { rules } = runtime();
+  const { act } = await runtime();
   const descriptor = { seed: 401821, split: 'heldout', difficulty: 2, scenario: 'solo' };
   try {
     let view = a.reset(descriptor);
     assert.deepEqual(b.reset(descriptor), view);
     assert.equal(a.hash(), b.hash());
     assert.equal(a.leakCheck().pass, true);
-    assert.equal(a.snapshot().state.route.at(-1).axis, 'y');
-    b.reset({ ...descriptor, seed: 100001, split: 'train' });
-    assert.equal(b.snapshot().state.route.at(-1).axis, 'x');
-    b.reset(descriptor);
-    const hashes = [a.hash()];
-    while (view.status === 'playing') {
-      const action = chooseAction(rules.config, view);
+    let previous;
+    for (let i = 0; i < 600 && view.status === 'playing'; i++) {
+      const move = act(view);
       const snapshot = b.snapshot();
-      view = a.step({ action });
-      assert.deepEqual(b.step({ action }), view);
+      previous = a.hash();
+      view = a.step({ action: move });
+      assert.deepEqual(b.step({ action: move }), view);
       assert.equal(a.hash(), b.hash());
       b.restore(snapshot);
-      assert.equal(b.hash(), hashes.at(-1));
-      assert.deepEqual(b.step({ action }), view);
+      assert.equal(b.hash(), previous);
+      assert.deepEqual(b.step({ action: move }), view);
       assert.equal(a.hash(), b.hash());
-      hashes.push(a.hash());
     }
-    assert.equal(view.status, 'won');
-    assert.equal(view.outcomes.player.score, 4);
+    assert.equal(view.status, 'won', JSON.stringify(a.snapshot().state));
+    assert.equal(view.outcomes.player.score, 10);
     assert.throws(() => a.reset({ ...descriptor, split: 'train' }), /outside split/);
-    console.log(`Seed ${descriptor.seed}, ${hashes.length - 1} actions, final hash ${hashes.at(-1)}`);
+    console.log(`Seed ${descriptor.seed}, ${a.snapshot().state.turn} actions, final hash ${a.hash()}`);
   } finally {
     a.close();
     b.close();

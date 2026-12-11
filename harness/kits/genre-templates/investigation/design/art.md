@@ -1,7 +1,7 @@
 # The incident bench
 
-The night-window scene belongs to the file currently on the bench. Under it, four pieces of physical evidence rest on a backlit sorting table. A weighted cord runs from the strip to the chosen log. The lower tray holds the three possible triggers until the player commits to a thread. A closeout pulls the matched timestamps together with an interval trace.
+The site sits behind a keeper and a raised workbench. In front, the event strip, two logs and the clock check put the investigation on pieces of evidence. The cord runs from the event strip to the pinned log. The tray holds the three possible triggers. A filed ruling leaves a trace above its docket.
 
-The belfry uses two-color printed architecture, a broad block silhouette, a high-contrast bell and tiny ordered halftones on the glass. The greenhouse uses staggered plant masses, transparent pigment and hazy glazing. The cold shelf uses intersecting refrigeration lines, clean parallel shelf faces and sparse pools of flat contrasting color. Props and typography follow each pack's semantic tokens.
+Cozy Pixel uses stepped forms, timber courses and a small cel figure. Ink and Paper uses receding pigment washes, broken hatch marks, folded sheets and ink loops. Bold Comic uses faceted profiles, heavy contours, halftone and sharp reaction bursts. The packs share exhibit positions and interaction states. The surrounding marks and shadows communicate where each object sits.
 
-The keeper lifts an exhibit, reaches along a thread, and raises or drops the verdict slip. The bench shows the move cost at the evidence rail and the possible verdict cost at the trigger tray. Open logs carry distinct source markings, and the clock exhibit shows the correction to apply to their timestamps.
+The keeper lifts an exhibit, reaches along a thread and reacts to the ruling. Move cost sits by the evidence rail, and the possible verdict cost sits at the trigger tray. Open logs show their source, and the clock exhibit shows the correction to apply to their timestamps.

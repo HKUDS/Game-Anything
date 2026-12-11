@@ -9,7 +9,7 @@
   },
   "locales": {
     "en": {
-      "title": "Lantern Lift",
+      "title": "XXX",
       "goal": "Carry light to all {total} platforms.",
       "core": "Lodestone",
       "skiff": "Lantern skiff",
@@ -21,10 +21,11 @@
         "summit": "Crown Light"
       },
       "win": "The basin is lit.",
-      "reentry": "Altitude fell into the hot field. Keep the whole path outside the hatched ring."
+      "reentry": "Altitude fell into the hot field. Keep the whole path outside the hatched ring.",
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "照峡灯运",
+      "title": "XXX",
       "goal": "为全部 {total} 座灯台送去灯芯。",
       "core": "磁心石",
       "skiff": "运灯舟",
@@ -36,7 +37,8 @@
         "summit": "峰顶灯"
       },
       "win": "峡谷亮起来了。",
-      "reentry": "高度跌进了灼热区。让整条航线留在斜纹圈外。"
+      "reentry": "高度跌进了灼热区。让整条航线留在斜纹圈外。",
+      "subtitle": "XXX"
     }
   }
 }

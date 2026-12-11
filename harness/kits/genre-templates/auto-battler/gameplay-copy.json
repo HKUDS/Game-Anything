@@ -18,7 +18,7 @@
     "dueSoon": "Final heat",
     "quota": "Wins",
     "lossDeadline": "{name} {good}/{target}. {reason}",
-    "failedCount": "{bad} heats conceded",
+    "failedCount": "{bad} conceded",
     "finishedCount": "{delivered} shipped",
     "yourLine": "You",
     "rivalLine": "Rival",

@@ -1,5 +1,66 @@
 # Play-first acceptance
 
+Use the shared capture for the first playable and later reviews. The scored reference
+comparison and publication decision apply when publishing to the catalogue.
+
+## Shared Play Capture
+
+Use a fresh player's normal entry on the frozen build and intended device, with the
+shipped guidance and locale. Time entry to the first purposeful action. Let the player
+decide what to do from what they see. Ask about their reading after the moment so
+the observation does not coach the move. Keep the verdict for each moment independent.
+
+| Moment | What to Record | What Sends It Back |
+| --- | --- | --- |
+| Opening | Time to the first purposeful action, the object, gesture and visible response | The control is below the fold, obscured, or found only after coaching |
+| Middle | The chosen action, its meaningful alternative, what each risks, and the player's account of the consequence | An idle or forced move stands in for a choice, the stake is unreadable, or the world does not show what changed |
+| Ending | First result, its visible cause, and whether the player voluntarily takes the retry opportunity and changes a move | The ending gives a cause unrelated to play, or its next move offers no way to apply what the player saw |
+
+Keep one local capture index per reviewed build. Link the existing
+`qa/shots/path.json`, the printed `ga shots --art` index and the frozen checkpoint
+motion evidence where those exist. The index is a review handoff. The CLI still reads
+each review record through its existing path. Use a row for each moment with a phase,
+action ID, evidence locator and exact observation or pending status. Include both
+played endings from matched starts on the same build, with the first observed result
+marked in the index. Keep the independent review observations separate from scripted
+or policy-driven routes. Never fill in a player's words from a replay.
+
+```json
+{
+  "buildDigest": "sha256:<current build digest>",
+  "device": "phone",
+  "locale": "en",
+  "seed": 7,
+  "source": "human",
+  "moments": {
+    "opening": {"phase": "opening", "action": "open-shade", "seconds": 9, "frame": "qa/opening.png"},
+    "middle": {"phase": "planning", "action": "water", "alternative": "open-shade", "stake": "one action before harvest", "consequence": "soil wet, yield unchanged", "frame": "qa/contact.png"},
+    "ending": {
+      "phase": "result",
+      "firstResult": "loss",
+      "win": {"frame": "qa/win.png", "cause": "light reached the bed before harvest"},
+      "loss": {"frame": "qa/loss.png", "cause": "too little light before harvest"}
+    },
+    "retry": {"phase": "ready", "offered": true, "taken": true, "change": "open-shade before watering", "frame": "qa/retry.png"}
+  }
+}
+```
+
+The example shows the shape of a filled index. For a real session, preserve the gesture
+and the player's exact explanation and retry reason in the linked notes. If time, cause
+or retry intent was unobserved, mark that field pending. A headless witness can anchor
+the action and rule consequence. A player retell establishes whether the cue communicated it.
+
+### Three-Moment Examples
+
+These are diagnoses from browser traces, with newcomer timing and voluntary retry unmeasured.
+
+| Moment | Stronger Evidence | Weak Evidence |
+| --- | --- | --- |
+| Opening | A tap picks up a visible fraction piece and a second tap places it in a plate. The oversized piece bounces and costs a move. | A phone asks the player to choose a cell while the grid sits below the first viewport. Put a real actionable cell in view. |
+| Middle | Water increases supply by two and yields zero. Opening shade yields two. Show moisture on the bed at contact and growth at harvest so the two quantities have distinct consequences. | A generous tray lets the player fill each plate by guesswork. Use a tight tray with a large piece worth reserving, then show what falls short after spending it. |
+| Ending | A failed harvest identifies the beds' shortfall and the time that ran out. A same-start replay can test a light-first decision. | A wait-only loss advises saving large pieces. Name waiting as the cause and make the remaining move budget and retry clear. |
+
 ## Agree on what to compare
 
 At concept time, select a playable game from the [genre teardowns](../../ga-game-design/teardowns/).
@@ -73,7 +134,7 @@ levels require the decision. Local previews can be listed while acceptance is pe
 
 ## Turn a player comment into a retest
 
-Across two or three playable updates, keep the player comments, RA and grades for each build.
+Across playable updates after the hand-over, keep the player comments, RA and grades for each build.
 A comment such as “I reeled in because the float looked like it had sunk” identifies a moment
 worth reproducing. Trace it to the action and requirement, revise the cue, then ask the player
 to revisit the same decision in the new build. Record the reference segment, exact comment,

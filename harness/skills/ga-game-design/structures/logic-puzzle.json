@@ -1,0 +1,584 @@
+{
+  "version": 2,
+  "template": "logic-puzzle",
+  "genre": {
+    "doc": "logic-puzzle.md",
+    "match": "exact"
+  },
+  "targetMinutes": 17.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Route the first items"
+    },
+    {
+      "id": "act-2",
+      "focus": "Rebuild after a forced placement"
+    },
+    {
+      "id": "act-3",
+      "focus": "Pass a final constrained layout"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.12,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Expose a direct connector for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Send all inputs through in their original order"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.29,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Allow one adjacent exchange using K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Put the two addressed inputs at the target outlets"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.2,
+      "rest": {
+        "active": true,
+        "activity": "Step each placement and undo it without penalty"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Allow two exchanges sharing a lane for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Find the order that reaches the target"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.4,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Cap exchange count on a K4 pattern where one extra move has the wrong parity"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Choose a compatible budget and reach the specified order"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.64,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Lock an early placement and force K1 and K2 around it"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Complete the remaining sockets without changing the forced placement"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.25,
+      "tension": 0.31,
+      "rest": {
+        "active": true,
+        "activity": "Run a reversible prefix and inspect its partial order"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Set an exact parity-sensitive number of placements under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Compose the remaining legal operations to pass the endpoint test"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.73,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Place an optional connecting socket in a longer run for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Preserve the right ordering across the extra connector"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.43,
+      "rest": {
+        "active": true,
+        "activity": "Preview both candidate placements and clear the board"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Increase width for K2 with untouched lanes visible"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Swap just the required adjacent inputs"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.82,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Fix the first stage before the K3 transfer"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Find a legal composition given the new order restriction"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.93,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Limit the spare connector types for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Pass the sealed target using the compatible exchange count"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "transformation",
+      "parameters": {
+        "input": "array",
+        "mapping": "array"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "transformation",
+      "parameters": {
+        "input": "array",
+        "mapping": "array"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "ordering-constraint",
+      "parameters": {
+        "input": "array",
+        "operations": "array",
+        "orderEvaluation": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "conservation",
+      "parameters": {
+        "target": "array",
+        "elementaryAction": "string",
+        "actionInvariant": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Lock an early placement and force K1 and K2 around it"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Expose the forced placement and replay its partial result before the next action"
+    },
+    {
+      "level": "l10",
+      "description": "Run the sealed test and show the final outlet positions against the required pattern"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Mathematics",
+      "topic": "Permutations of ordered items",
+      "slots": {
+        "K1": {
+          "claim": "The identity permutation leaves every element in its original position.",
+          "terms": [
+            "identity permutation",
+            "original position"
+          ],
+          "parameters": {
+            "input": [
+              "a",
+              "b",
+              "c"
+            ],
+            "mapping": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "K2": {
+          "claim": "An adjacent transposition exchanges two neighboring positions while fixing all other positions.",
+          "terms": [
+            "adjacent transposition",
+            "neighboring positions"
+          ],
+          "parameters": {
+            "input": [
+              "a",
+              "b",
+              "c"
+            ],
+            "mapping": [
+              1,
+              0,
+              2
+            ]
+          }
+        },
+        "K3": {
+          "claim": "Overlapping adjacent swaps do not commute on three distinct elements; interchanging the order changes the permutation.",
+          "terms": [
+            "overlapping adjacent swaps",
+            "noncommuting permutations"
+          ],
+          "parameters": {
+            "input": [
+              "a",
+              "b",
+              "c"
+            ],
+            "operations": [
+              [
+                1,
+                0,
+                2
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ],
+            "orderEvaluation": "compose in placement order"
+          }
+        },
+        "K4": {
+          "claim": "Any realization of an odd permutation using only adjacent transpositions needs an odd number of swaps.",
+          "terms": [
+            "odd permutation",
+            "swap parity"
+          ],
+          "parameters": {
+            "target": [
+              1,
+              0,
+              2
+            ],
+            "elementaryAction": "adjacent transposition",
+            "actionInvariant": "flips parity"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Computing",
+      "topic": "Switching lanes in a fixed network",
+      "slots": {
+        "K1": {
+          "claim": "A straight-through switch routes every input lane to the corresponding output lane.",
+          "terms": [
+            "straight-through switch",
+            "output lane"
+          ],
+          "parameters": {
+            "input": [
+              "packet A",
+              "packet B",
+              "packet C"
+            ],
+            "mapping": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "K2": {
+          "claim": "A two-lane crossover exchanges the addressed adjacent streams and leaves all other streams unchanged.",
+          "terms": [
+            "two-lane crossover",
+            "adjacent streams"
+          ],
+          "parameters": {
+            "input": [
+              "packet A",
+              "packet B",
+              "packet C"
+            ],
+            "mapping": [
+              1,
+              0,
+              2
+            ]
+          }
+        },
+        "K3": {
+          "claim": "Crossover stages that share lane 2 are order-sensitive for distinguishable messages; swapping the stages changes destinations.",
+          "terms": [
+            "crossover stages",
+            "message destinations"
+          ],
+          "parameters": {
+            "input": [
+              "packet A",
+              "packet B",
+              "packet C"
+            ],
+            "operations": [
+              [
+                1,
+                0,
+                2
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ],
+            "orderEvaluation": "compose in placement order"
+          }
+        },
+        "K4": {
+          "claim": "An odd number of adjacent lane crossings is necessary when the endpoint ordering is odd relative to the input and each switch is a straight-through or one adjacent crossover.",
+          "terms": [
+            "endpoint ordering",
+            "adjacent lane crossings"
+          ],
+          "parameters": {
+            "target": [
+              1,
+              0,
+              2
+            ],
+            "elementaryAction": "adjacent lane crossover",
+            "actionInvariant": "flips parity"
+          }
+        }
+      }
+    }
+  ]
+}

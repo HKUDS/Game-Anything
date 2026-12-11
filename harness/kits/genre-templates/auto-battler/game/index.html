@@ -27,11 +27,14 @@
     </header>
     <div id="news" class="ga-toast" data-ga-feedback aria-live="polite"></div>
     <section id="end" class="ga-menu" hidden>
-      <canvas id="heat-ledger" width="640" height="250" aria-hidden="true"></canvas>
-      <h2></h2>
-      <p data-ga-cause></p>
-      <p class="recap"></p>
-      <div id="tally"></div>
+      <div class="result-details">
+        <canvas id="heat-ledger" width="640" height="112" aria-hidden="true"></canvas>
+        <h2></h2>
+        <p data-ga-cause></p>
+        <p class="recap"></p>
+        <div id="tally"></div>
+        <ol data-ga-history hidden></ol>
+      </div>
       <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
     </section>
     <section id="menu" class="ga-menu" hidden>

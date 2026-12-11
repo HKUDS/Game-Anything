@@ -24,7 +24,7 @@ html[data-pack] #mast :is(h1, .goal) { background: var(--ga-surface); padding-in
   width: min(260px, calc(100% - 34px));
   translate: 0 -50%;
   box-sizing: border-box;
-  padding: var(--ga-space-sm);
+  padding: var(--ga-space-xs) var(--ga-space-sm) var(--ga-space-sm);
   text-align: start;
   color: var(--ga-ink);
   background: var(--ga-surface);
@@ -46,9 +46,12 @@ html[data-pack] #mast :is(h1, .goal) { background: var(--ga-surface); padding-in
   border-top: 2px dashed color-mix(in srgb, var(--ga-ink) 45%, transparent);
 }
 #end #tally { grid-template-columns: auto auto; justify-content: space-between; }
-#end #tally .measure { padding-inline: 0; white-space: nowrap; font-weight: 700; background: none; }
+#end #tally .measure { padding: 0; white-space: nowrap; font-weight: 700; background: none; }
 #end .history-label { margin-top: 0; }
-#end #run-history { margin-bottom: var(--ga-space-xs); }
+/* Past shifts are receipt stubs: result and score, two to a line; the clock time is left off the paper. */
+#end #run-history { margin-bottom: var(--ga-space-xs); grid-template-columns: 1fr 1fr; gap: 2px var(--ga-space-sm); }
+#end #run-history li { grid-template-columns: auto auto; justify-content: start; padding: 1px var(--ga-space-xs); }
+#end #run-history time { display: none; }
 #end button { width: 100%; min-height: 50px; }
 #end-reset { margin-top: var(--ga-space-xs); }
 
@@ -115,4 +118,101 @@ html:not([data-ga-state="playing"]) :is(#scenery, #objects, #stats, #mast h1, #m
 }
 @media (max-height: 560px) {
   #end :is(.history-label, #run-history) { display: none; }
+}
+
+/* Keep the order and controls away from the tool silhouettes. */
+#mast .shop-subtitle, #news {
+  padding: 2px var(--ga-space-xs);
+  color: var(--ga-ink);
+  background: var(--ga-surface);
+}
+#news { max-width: min(calc(100% - 135px), 410px); }
+#ready {
+  top: var(--safe);
+  margin: 0;
+  width: min(410px, calc(100% - 2 * var(--safe)));
+  translate: -50% 0;
+  box-sizing: border-box;
+  padding: var(--ga-space-sm) var(--ga-space-md);
+  color: var(--ga-ink);
+  background: var(--ga-surface);
+  border: var(--ga-border) solid var(--ga-ink);
+  border-radius: var(--ga-radius-edge);
+  box-shadow: var(--ga-shadow);
+}
+#ready::before { --veil: color-mix(in srgb, var(--ga-night) 17%, transparent); }
+#ready button { min-height: 44px; padding-block: 4px; }
+#ready :is(.shop-subtitle, .goal, #rules) { margin-block: 2px 4px; }
+#ready h2 { margin-bottom: 3px; }
+.station[data-look-state="active"] { box-shadow: 0 0 0 2px var(--ga-surface), var(--ga-shadow); }
+.station [data-look-variant="forecast"] { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 679px) {
+  #ready { top: 67px; width: min(302px, calc(100% - 38px)); }
+  #mast h1 { margin-top: -4px; }
+  .station { min-height: 72px; }
+  .station > span:nth-child(2) { font-size: max(var(--ga-type-body), 16px); }
+  .station-info { column-gap: 5px; }
+  .station-info :is(.station-preview, .move-limit) { font-size: max(var(--ga-type-body), 16px); }
+}
+@media (max-height: 500px) and (min-width: 680px) {
+  #ready { top: max(var(--safe), 54px); left: auto; right: var(--safe); translate: 0; }
+}
+
+html:not([data-ga-state="playing"]) #news { visibility: hidden; }
+#ready .seal { display: none; }
+
+@media (max-width: 679px) {
+  #ready, #end { font-size: 18px; line-height: 1.14; }
+  #end > p { line-height: 1.08; }
+  #ready #rules { max-width: none; }
+  #mast :is(h1, .shop-subtitle) { display: none; }
+  #settings .setting { padding-inline: 5px; font-size: 16px; }
+  #stats .measure { padding: 2px 5px; }
+  #mast :is(.goal, .measure, .shop-subtitle), #news, .annotation, .ga-tutorial__confirmed, .ga-tutorial__prompt {
+    font-size: 18px;
+    line-height: 1.13;
+  }
+  .ga-tutorial__confirmed, .ga-tutorial__prompt { padding: 3px 6px; }
+  #news { max-width: calc(100% - 2 * var(--safe)); }
+  .annotation.speech { font-size: 16px; }
+  .annotation.order-ticket { gap: 5px; padding: 3px 6px; width: max-content; max-width: calc(100% - 24px); }
+  .ticket-step { width: 27px; height: 25px; }
+  .order-ticket > span:first-child { white-space: nowrap; }
+  .station { padding-block: 3px; min-height: 62px; }
+  .station-info { margin-top: 3px; }
+  #end button { min-height: 44px; }
+}
+
+@media (max-width: 679px) and (min-height: 680px) {
+  #news { bottom: 78px; }
+  .ga-tutorial__confirmed { max-inline-size: min(350px, calc(100% - 24px)); font-size: 16px; }
+  body:has(.ga-tutorial__confirmed:not([hidden]), .ga-tutorial__prompt:not([hidden])) #news {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .station { min-height: 53px; padding-inline: 2px; }
+  .station .symbol {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    margin: 0 0 4px;
+    translate: -50% 0;
+    padding: 1px 5px;
+    background: var(--ga-surface);
+    color: var(--ga-ink);
+    border: 1px solid currentColor;
+    border-radius: var(--ga-radius-edge);
+  }
+  .station > span:nth-child(2) { font-size: 18px; }
+
+}
+
+
+@media (min-width: 680px) {
+  .ga-tutorial__prompt, .ga-tutorial__confirmed { font-size: max(18px, var(--ga-type-body)); }
 }

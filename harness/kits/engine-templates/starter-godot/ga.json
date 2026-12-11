@@ -1,6 +1,6 @@
 {
   "id": "new-game",
-  "title": "Template Sample",
+  "title": "XXX",
   "knowledgeGoal": "Replace the sample rules before shipping.",
   "genre": "placeholder",
   "engine": "godot",
@@ -142,7 +142,7 @@
         },
         "target": {
           "type": "integer",
-          "minimum": 7,
+          "minimum": 9,
           "maximum": 20
         },
         "delivered": {

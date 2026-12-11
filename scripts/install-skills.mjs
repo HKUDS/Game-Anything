@@ -68,7 +68,7 @@ export function copySkills(pkg, dest, log = console.log) {
     }
     writeFileSync(path.join(to, COPY_MARK), 'Copied by the Game-Anything installer; refreshed on reinstall.\n');
   }
-  log(`copied skills to ${dest}`);
+  log(`skill setup complete in ${dest}`);
 }
 
 function writeInstructions(workspace, name, text, log) {

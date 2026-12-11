@@ -33,6 +33,38 @@ const hostModel = Object.entries(rules).map(([name, definition]) => {
   return `        internal static ${result} ${name}(${args}) { return (${result})(${expression}); }`;
 }).join('\n');
 
+export function hostCheckSpec(params, locale) {
+  const zh = locale === 'zh-CN';
+  const { effects, ...fields } = template.hostCheckSpec;
+  const enabled = Object.entries(effects).flatMap(([key, names]) => params[key] === 'on' ? names : []);
+  const effectNames = enabled.map((field) => zh
+    ? { requested: '申请供电量', newCases: '新增病例' }[field]
+    : { requested: 'requested power', newCases: 'new cases' }[field]).join(zh ? '、' : ' or ');
+  const expect = zh
+    ? `公园有效半径 ${params.parkReachMeters} 米。预热 ${climateWarmup} 个完整模拟日。地表温差和至少一项启用指标应下降${effectNames ? `（${effectNames}）` : '，当前无启用指标'}。`
+    : `Park reach is ${params.parkReachMeters} m. Allow ${climateWarmup} completed simulation dates for warmup. Surface anomaly and at least one enabled effect should fall${effectNames ? ` (${effectNames})` : '. No native effects are enabled'}.`;
+  const steps = { ...template.hostCheck[locale] };
+  for (const id of fields.pairedCases) steps[id] += ' ' + expect;
+  return { steps, measurements: { ...fields, warmup: climateWarmup, window: climateWindow, effects: enabled },
+    testerNote: zh
+      ? '可选诊断：用环境变量 GA_HEAT_DIAGNOSTICS_CELL 指定地块编号（0–18224），从继承该变量的进程启动游戏。地块号为行号 × 135 + 列号，每格 128 米，地图坐标从 x = −8640 米、z = −8640 米起算。日志以 [Heat QA] 开头，按完整模拟日输出。两份城市档使用同一格，跳过载入当天。'
+      : 'Optional diagnostics: launch the game with GA_HEAT_DIAGNOSTICS_CELL set to one cell ID (0–18224). The cell is row × 135 + column on the 128 m grid starting at x = −8640 m and z = −8640 m. Read [Heat QA] lines in the player log. Match the same cell in both save branches and skip the partial date after loading.' };
+}
+
+export function checkPackage(files, root, { ignore = new Set() } = {}) {
+  const entry = [...files].find(([name]) => name.startsWith(`${root}/Source/`) && name.endsWith('/HeatIsland.cs') && !ignore.has(name));
+  if (!entry) return ['Heat Island source is missing'];
+  const source = String(entry[1]).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+  const hooks = [
+    ['loading extension', /class HeatView : LoadingExtensionBase\b[\s\S]*?override void OnLevelLoaded\(LoadMode mode\)[\s\S]*?HeatField\.Live = new HeatField\(HeatSave\.TakeClimate\(\)\);[\s\S]*?overlay\.Attach\(/],
+    ['simulation frame extension', /class HeatSimulation : ThreadingExtensionBase\b[\s\S]*?override void OnBeforeSimulationFrame\(\)[\s\S]*?Temperature\.GetValue\(WeatherManager\.instance\)[\s\S]*?climate\.Observe\(date, air\);[\s\S]*?field\.Refresh\(/],
+    ['power callback', /if \(fetch != null\) DrawPower\(field, surface, buildings, slice,[^;]+;[\s\S]*?int delivered = fetch\(b\.m_position, amount, amount\);/],
+    ['health callback', /if \(HeatField\.Health\) CheckResidents\(field, surface, buildings, slice, date, heatDay, excess\);[\s\S]*?citizens\[i\] = citizen;/],
+    ['save callbacks', /class HeatSave : SerializableDataExtensionBase\b[\s\S]*?OnLoadData\(\)[\s\S]*?ClimateHistory\.Load\(serializableDataManager\.LoadData\(Key\)\)[\s\S]*?OnSaveData\(\)[\s\S]*?serializableDataManager\.SaveData\(Key, data\)/],
+  ];
+  return hooks.filter(([, pattern]) => !pattern.test(source)).map(([name]) => `Heat Island has no connected ${name}`);
+}
+
 export function content(params, locale, { baseName } = {}) {
   const zh = locale === 'zh-CN';
   return { 'Source/HeatIsland.cs': `using System;
@@ -60,6 +92,7 @@ ${baseName ? '' : `    public class HeatIslandMod : IUserMod
         internal int Date = -1;
         internal float Peak;
         internal float Threshold = float.PositiveInfinity;
+        internal int WarmedDays { get { return peaks.Count; } }
         internal bool IsHeatDay { get { return HeatField.HeatDay(Peak, Threshold); } }
         internal bool IsHeatWave { get { return previousHeatDay && IsHeatDay; } }
 
@@ -177,7 +210,6 @@ ${baseName ? '' : `    public class HeatIslandMod : IUserMod
         internal static volatile HeatField Live;
         internal readonly ClimateHistory Climate;
         internal volatile SurfaceFrame Map;
-        internal int Cases, Requested, Delivered;
         private int phase;
         internal sealed class SurfaceFrame
         {
@@ -320,6 +352,58 @@ ${hostModel}
         }
     }
 
+    // The observer samples the published overlay and the native callbacks without changing either.
+    internal sealed class HeatDiagnostics
+    {
+        private readonly int cell;
+        private double surfaceTotal, rainTotal;
+        private int samples;
+        private long requested, delivered, newCases;
+
+        private HeatDiagnostics(int cell) { this.cell = cell; }
+
+        internal static HeatDiagnostics Open()
+        {
+            int cell;
+            string setting = Environment.GetEnvironmentVariable("GA_HEAT_DIAGNOSTICS_CELL");
+            return int.TryParse(setting, out cell) && cell >= 0 && cell < HeatField.CellCount
+                ? new HeatDiagnostics(cell) : null;
+        }
+
+        internal void Surface(float[] anomalies, float rain)
+        {
+            surfaceTotal += anomalies[cell];
+            rainTotal += rain;
+            samples++;
+        }
+
+        internal void Power(Vector3 position, int amount, int served)
+        {
+            if (HeatField.Cell(position) != cell) return;
+            requested += amount;
+            delivered += served;
+        }
+
+        internal void Sickness(Vector3 position)
+        {
+            if (HeatField.Cell(position) == cell) newCases++;
+        }
+
+        internal void EndDate(ClimateHistory climate)
+        {
+            if (samples > 0 && ClimateHistory.ValidTemperature(climate.Threshold))
+            {
+                Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "[Heat QA] date={0} warmedDays={1} cell={2} peak={3:R} threshold={4:R} hot={5} rain={6:F3} surface={7:R} requested={8} delivered={9} newCases={10}",
+                    climate.Date, climate.WarmedDays, cell, climate.Peak, climate.Threshold, climate.IsHeatDay,
+                    rainTotal / samples, surfaceTotal / samples, requested, delivered, newCases));
+            }
+            surfaceTotal = rainTotal = 0;
+            samples = 0;
+            requested = delivered = newCases = 0;
+        }
+    }
+
     public class HeatSimulation : ThreadingExtensionBase
     {
         private static readonly FieldInfo Temperature = typeof(WeatherManager).GetField("m_currentTemperature", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
@@ -327,6 +411,7 @@ ${hostModel}
         private static readonly MethodInfo FetchMethod = typeof(ElectricityManager).GetMethod("TryFetchElectricity", new[] { typeof(Vector3), typeof(int), typeof(int) });
         private HeatField previous;
         private Fetch fetch;
+        private HeatDiagnostics diagnostics;
 
         public override void OnBeforeSimulationFrame()
         {
@@ -336,6 +421,7 @@ ${hostModel}
             if (previous != field)
             {
                 previous = field;
+                diagnostics = HeatDiagnostics.Open();
                 fetch = FetchMethod == null || !HeatField.Power ? null : (Fetch)Delegate.CreateDelegate(typeof(Fetch), ElectricityManager.instance, FetchMethod);
                 if (Temperature == null || (HeatField.Power && fetch == null)) Debug.LogError("[Heat Island] Weather or electricity API unavailable.");
             }
@@ -344,18 +430,16 @@ ${hostModel}
             float air = (float)Temperature.GetValue(WeatherManager.instance);
             if (!ClimateHistory.ValidTemperature(air)) return;
             ClimateHistory climate = field.Climate;
-            if (climate.Date >= 0 && climate.Date != date)
-            {
-                Debug.Log(string.Format("[Heat Island] date {0}, peak {1:F1} C, local threshold {2:F1} C, heat day {3}, AC requested/served {4}/{5}, new sick residents {6}",
-                    climate.Date, climate.Peak, climate.Threshold, climate.IsHeatDay, field.Requested, field.Delivered, field.Cases));
-                field.Requested = field.Delivered = field.Cases = 0;
-            }
+            if (diagnostics != null && climate.Date >= 0 && climate.Date != date) diagnostics.EndDate(climate);
             climate.Observe(date, air);
             bool heatDay = climate.IsHeatDay;
             bool wave = HeatField.Waves && climate.IsHeatWave;
-            field.Refresh(sim.m_currentDayTimeHour, WeatherManager.instance.m_currentRain, heatDay, wave);
-            if (field.Map == null || !heatDay) return;
+            float rain = WeatherManager.instance.m_currentRain;
+            field.Refresh(sim.m_currentDayTimeHour, rain, heatDay, wave);
+            if (field.Map == null) return;
             float[] surface = field.Map.Anomalies;
+            if (diagnostics != null) diagnostics.Surface(surface, rain);
+            if (!heatDay) return;
             float excess = air - climate.Threshold;
             excess += HeatField.HeatWave(wave, excess);
             int slice = (int)(sim.m_currentFrameIndex & 255u);
@@ -375,8 +459,8 @@ ${hostModel}
                 int load = BaseLoad(b, i);
                 int amount = Mathf.FloorToInt(load * share + HeatField.Roll(i, (int)cycle));
                 if (amount == 0) continue;
-                field.Requested += amount;
-                field.Delivered += fetch(b.m_position, amount, amount);
+                int delivered = fetch(b.m_position, amount, amount);
+                if (diagnostics != null) diagnostics.Power(b.m_position, amount, delivered);
             }
         }
 
@@ -398,7 +482,7 @@ ${hostModel}
             return Math.Max(0, power);
         }
 
-        private static void CheckResidents(HeatField field, float[] map, Building[] buildings, int slice, int date, bool heatDay, float excess)
+        private void CheckResidents(HeatField field, float[] map, Building[] buildings, int slice, int date, bool heatDay, float excess)
         {
             Citizen[] citizens = CitizenManager.instance.m_citizens.m_buffer;
             for (int i = Math.Max(1, slice * citizens.Length / 256); i < (slice + 1) * citizens.Length / 256; i++)
@@ -416,7 +500,7 @@ ${hostModel}
                 citizen.Sick = true;
                 citizens[i] = citizen;
                 field.LastSicknessDate[i] = date;
-                field.Cases++;
+                if (diagnostics != null) diagnostics.Sickness(home.m_position);
             }
         }
     }

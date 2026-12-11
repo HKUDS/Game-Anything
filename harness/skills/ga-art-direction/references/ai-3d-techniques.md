@@ -2,7 +2,7 @@
 
 Use the staged production sequence and make the scene and assets original.
 
-1. **A visual target before the scene build.** Follow [art direction §4](../SKILL.md#4-develop-the-approved-direction-in-the-greybox-and-slice)
+1. **A visual target before the scene build.** Follow [art direction §4](../SKILL.md#4-explore-at-style-review-then-develop-the-approved-look)
    for the three style studies, selected desktop and portrait targets, and signature action
    strip. Add turnarounds when the hero props need to read from several angles. Compare live
    frames with both the chosen target and the reference board during polish.

@@ -10,8 +10,8 @@
     "zh-CN": "纸纤维上的枯笔与朱印。"
   },
   "sampleTitle": {
-    "en": "River Seals",
-    "zh-CN": "河岸盖印"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2.5d",
   "style": "ink-wash",
@@ -23,7 +23,6 @@
   "references": [
     {
       "title": "Parchment framing and flat ink",
-      "page": "https://store.steampowered.com/app/1205520/Pentiment/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1205520/ss_845e68ea9b9eec0f09a838bd7fd6cdcc8537407b.1920x1080.jpg",
       "observation": "Flat editorial sidelines and limited warm inks make an illustrated world feel physically bound."
     }
@@ -82,7 +81,36 @@
     "mood": "Air, receding water and one dry woodblock accent.",
     "cue": "contact.ogg",
     "moodId": "noir",
-    "alternateMoodIds": ["calm-focus", "eerie"]
+    "alternateMoodIds": [
+      "calm-focus",
+      "eerie"
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "dry-paper",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {
+        "card-seat": { "role": "contact", "recipe": "card-seat" },
+        "card-miss": { "role": "mistake", "recipe": "card-miss" },
+        "card-score": { "role": "success", "recipe": "card-score" },
+        "action-warning": { "role": "pressure", "recipe": "action-warning" },
+        "action-contact": { "role": "contact", "recipe": "action-contact" },
+        "action-avoidance": { "role": "success", "recipe": "action-avoidance" },
+        "builder-placement": { "role": "contact", "recipe": "builder-placement" },
+        "builder-arrival": { "role": "success", "recipe": "builder-arrival" },
+        "builder-flood": { "role": "pressure", "recipe": "builder-flood" }
+      }
+    }
   },
   "rules": {
     "do": [

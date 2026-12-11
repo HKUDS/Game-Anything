@@ -4,11 +4,11 @@
   "pack": "ink-and-paper",
   "locales": {
     "en": {
-      "title": "Print Shop",
+      "title": "XXX",
       "names": [
-        "Lin",
-        "Ari",
-        "Jo"
+        "First customer",
+        "Second customer",
+        "Third customer"
       ],
       "objects": [
         "Set screen",
@@ -19,7 +19,7 @@
       "first": "Set the first screen.",
       "confirm": "The screen is set.",
       "next": "Pull the ink now.",
-      "subtitle": "Run a screen printing shop.",
+      "subtitle": "XXX",
       "rules": "Follow each ticket. Each ⏳ is 7 seconds. The clock refills at the next rush.",
       "roomTime": "Time",
       "roomTurn": "One move per turn",
@@ -31,11 +31,11 @@
       "deadline": " {good}/{target} · {round}"
     },
     "zh-CN": {
-      "title": "丝网印刷店",
+      "title": "XXX",
       "names": [
-        "小林",
-        "阿梨",
-        "小周"
+        "第一位顾客",
+        "第二位顾客",
+        "第三位顾客"
       ],
       "objects": [
         "装版",
@@ -46,7 +46,7 @@
       "first": "先装第一块网版。",
       "confirm": "网版装好了。",
       "next": "接着刮墨。",
-      "subtitle": "按订单经营一家丝网印刷店。",
+      "subtitle": "XXX",
       "rules": "按订单做工。每格沙漏代表 7 秒。下一轮会补满时间。",
       "roomTime": "时间",
       "roomTurn": "每回合可做一步",

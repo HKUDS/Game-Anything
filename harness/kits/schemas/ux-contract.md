@@ -48,6 +48,13 @@ screen a player can see before making a choice.
 </html>
 ```
 
+## Opening targets, shared budgets and event results
+
+- Keep the opening goal and localized confirmation visible. For a visual opening, put a stable, painted child with `data-ga-first-cue="<action-id-or-type>"` inside the actionable button. Give the button its localized name through `aria-label` or `aria-labelledby`. Retire the mark after the accepted move. The acted timeline uses mouse or touch on the real target, and its inactive control must show neither that confirmation nor the next cue. A visible prompt anchored to a labelled action or family is also valid.
+- A shared budget is one always-visible element with an ID and `data-ga-limit="remaining/max"`. Link each action it governs to the ID in `aria-describedby`. For intra-turn charges, add `data-ga-limit-state` and `data-ga-limit-max` pointing to the numeric remaining and maximum fields in `state()`. Each same-turn use consumes one charge and linked choices become unavailable when it runs out. A one-action turn still advances by exactly one and displays 1/1 before use. Keep the separate consequence preview and numeric delta claims.
+- For `ux.loss: "event"`, place `data-ga-loss-event="<state path>"` on the root element when the rules expose the terminal event. The string at that path must come from a replayed event and remain available at the loss. Render the matching value in `data-ga-cause="<event id>"` on the localized, readable explanation. Replays compare the fast and normal event IDs and inspect a second distinct cause when the sampled seeds expose one.
+- To provide local constraint evidence, render an element with `data-ga-constraint="<current state path>"`, `data-ga-constraint-limit="<limit state path>"`, and `data-ga-constraint-for="<world object id>"`. Put it on or near the visible `data-ga-world-object="<world object id>"`. Show the current value and limit in readable copy and update them after the move. The reviewer trace identifies the seed, prefix and the sampled action.
+
 ## Start, pause and reset（框架默认）
 
 `ga init` includes the shared kernel in `game/ga-kernel.js`. When the game publishes
@@ -128,6 +135,8 @@ and an optional sibling heading with `data-ga-history-label`.
   equal-sized boxes. Cards (`.ga-card` or `[data-ga-card]`) and pictured targets are objects,
   not menu entries. U28 fails when at least four decisions were sampled and three quarters or
   more of them are choice menus: put the moves on things in the play space instead.
+  U28 separately flags repeated banks of panel controls, including short labels and pictures. Review
+  the sampled action outcomes and the affected world objects before crediting an illustrated menu.
 - U9 and U20 replay losing episodes at normal render speed. U9 checks the final pre-loss decision
   for visible warnings on every meter that crosses its threshold. U20 checks that the loss names
   at least one crossed meter. A meter's name comes from its label child when present, or from its

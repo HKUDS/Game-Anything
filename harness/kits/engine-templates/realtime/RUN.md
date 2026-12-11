@@ -1,13 +1,13 @@
 # Switchyard
 
-From the game package directory, run `npx ga serve .` and open the printed URL. A static web server serving `game/index.html` also works.
+From the game package directory, run `npx --no-install ga serve .` and open the printed URL. A static web server serving `game/index.html` also works.
 Add `?lang=en` or `?lang=zh-CN` to choose the language.
 
 Collect four sparks and clear the yard without hitting a live barrier. Use the left and right arrow keys, A and D, or the on-screen buttons to steer. A quick reverse steer cuts recovery short. Space or Wait keeps the current lane once pending steering has cleared. Restart replays the same course.
 
 # 道岔场
 
-在游戏包目录运行 `npx ga serve .`，打开终端显示的链接。也可以用静态服务器打开
+在游戏包目录运行 `npx --no-install ga serve .`，打开终端显示的链接。也可以用静态服务器打开
 `game/index.html`。在网址末尾加上 `?lang=zh-CN` 可切换为简体中文，`?lang=en` 为英文。
 
 收集四枚火花，避开会撞坏车辆的路障，驶过道岔场。用左右方向键、A 和 D 或屏幕按钮换道。
@@ -39,6 +39,9 @@ explicit actor owners from rules to the renderer with the fixed-step timestamp.
 The camera returns to identity at the end of the action, and reset clears
 transient cues. Reduced motion keeps the static hit mark. The gallery shares
 one rules state across both views.
+
+In Switchyard, a browser Game API reset hands the clock to the caller so it can replay
+one action per tick. Press Start or Enter to take back live time.
 
 Run `node --test --test-concurrency=1 harness/cli/test/action-contract*.test.mjs` from
 the repo root for timing boundaries, replay parity and the browser hand-back.

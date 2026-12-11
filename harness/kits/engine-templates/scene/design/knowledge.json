@@ -13,7 +13,8 @@
       "misconception": "A relay on the same tile as the gap conducts even if its terminals face across the line.",
       "misconceptionSource": "Hypothesised for this sample.",
       "dependsOn": [],
-      "mechanic": "Latch the relay with facing terminals to link the section. Selecting the perpendicular relay trips it and engages a bypass."
+      "mechanic": "Latch the relay with facing terminals to link the section. Selecting the perpendicular relay trips it and engages a bypass.",
+      "verification": "Replay a yard bay with one trip left. Latch the matching relay to complete the bay. Reset to the same bay and latch the perpendicular relay: the last trip must end the run."
     }
   ]
 }

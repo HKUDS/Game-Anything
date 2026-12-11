@@ -1,17 +1,24 @@
-# Borough works charter
+# Stormwater catchment model
 
-Version 1.0, 2026-12-03.
+Model: stormwater-catchment-model@3.0
+Amount unit: water-volume unit
 
-## Road and land release
+Each delivery window serves one address if its route and receiving district remain open and the delivery meets the permit deadline. Each district requires at least one successful delivery and allows at most one miss. The campaign also has an overall miss allowance.
 
-The depot joins two public roads. Each district may build a low branch or a ridge branch, then zone the lot for housing or a detention basin when the basin permit is available. A project remains on the map in subsequent seasons. Seasonal grants pay for completed projects. A skipped lot does not reopen during this eight-season term.
+## K1 · Source loading
 
-## Service and upkeep
+Multiply rainfall depth by surveyed area and a dimensionless runoff coefficient to get relative water volume. The model adds permit-level inputs for background rainfall, development and extra pulses where applicable. Scenario multipliers scale exposure and load; the normalized result does not estimate site runoff in physical units.
 
-The ridge route is above the maximum modeled water level. The low route closes when the remaining peak water is greater than the crossing limit. Every low-road home depends on that crossing. A finished block receives its shipment only if its public road is open. Each supplied block can take in a household until full. Each cut-off block loses households down to zero. Route, housing and basin costs are set by the theme's rules table.
+## K2 · Storage ledger
 
-Each season the depot pays the listed road and basin bills. The settlement adds a grant for a completed project and collects one coin per complete set of supplied households, using the theme's tax divisor. The town must finish with the required number of households receiving shipments and the specified cash reserve.
+The basin starts with the permit's specified occupancy. A scheduled release occurs before the incoming pulse. With no concurrent discharge, captured water is the lesser of incoming volume and free volume. At zero free volume the entire inflow spills to the overflow channel. At exact capacity there is no spill; above capacity only the excess leaves. Retained water remains for the next pulse.
 
-## Water
+## K3 · Directed paths
 
-The chosen theme lists a storm range for each season. A seeded forecast selects a value within that range. The upper peak is available throughout the run. Runoff is rainfall multiplied by base, road and roof contributions. Existing detention basins subtract their finite storage up to the runoff amount. The game models the storm peak and assumes basins drain fully between storms.
+The local topology runs from lot to basin to crossing. A basin on an unconnected branch takes up none of the lot's water. A permit can reverse the connected branch. An overflow junction can divert a specified fraction of the excess to a second link when the connected store captures part of the pulse.
+
+## K4 · Peak limits
+
+Divide each excess stream's water volume by its pulse duration to get water-volume units per model time unit. A crossing closes strictly above its permit limit; it is open at equality. The ridge has a separate limit and the two-pulse permit compares both pulses before deciding whether service can proceed. Shorter pulses may trade time against a larger rate.
+
+[USGS, Stormwater Runoff in Urban Watersheds](https://www.usgs.gov/media/images/stormwater-runoff-urban-watersheds) describes the effect of impervious cover. [EPA, Dry Detention Ponds](https://www.epa.gov/system/files/documents/2021-11/bmp-dry-detention-ponds.pdf) describes temporary storage and changes in peak discharge. The routing, thresholds and delivery schedule above are the local game model.

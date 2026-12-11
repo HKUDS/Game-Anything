@@ -1,5 +1,5 @@
 import { sample } from '../_shared/sample.mjs';
-import { layer, rect, oval, rng, lerp, easeOut } from '../_shared/draw.mjs';
+import { layer, rect, oval, rng, lerp, easeOut, pixelRunningStep } from '../_shared/draw.mjs';
 
 import { canvasTheme } from './style-pack/recipes.mjs';
 import tokens from './style-pack/tokens.mjs';
@@ -22,7 +22,7 @@ function baker(g,x,y,t,active) {
   rect(g,x-3,y-16,8,6,'#ecaa79'); rect(g,x+2,y-15,2,2,C.outline);
   rect(g,x-5,y-22,8,5,C.cream); rect(g,x-8,y-24,13,5,C.cream); rect(g,x-7,y-25,8,2,'#fff8db');
   rect(g,x-4,y-6,4,6,'#b45e54');
-  const step=active ? Math.floor(t*12)%2*2 : 0;
+  const step=active ? pixelRunningStep(t) : 0;
   rect(g,x-6,y+1-step,4,3,C.outline); rect(g,x+3,y-1+step,4,3,C.outline);
   rect(g,x+6,y-6,3,4,'#ecaa79');
 }

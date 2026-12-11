@@ -35,7 +35,7 @@
       "tutorial.replay": "Replay hints",
       "keys": "→ Run · Space Jump · ↓ Coast",
       "stageLabel": "Inspection route",
-      "title": "Glasshouse Relay",
+      "title": "XXX",
       "goal": "Deliver 5 seeds to the west house.",
       "wonReason": "The west house has all five capsules.",
       "rooms": [
@@ -45,7 +45,7 @@
         "High Gantry",
         "West House"
       ],
-      "subtitle": "Run faster, jump farther.",
+      "subtitle": "XXX",
       "start": "Start",
       "back": "Start screen",
       "rules": "Run to build speed. Your jump carries it. Reach each dock before your moves run out.",
@@ -81,7 +81,7 @@
       "tutorial.replay": "重看提示",
       "keys": "→ 跑 · 空格跳 · ↓ 滑行",
       "stageLabel": "巡检路线",
-      "title": "温室接力",
+      "title": "XXX",
       "goal": "送 5 枚种子到西温室。",
       "wonReason": "五枚种子样本都送到了西侧温室。",
       "rooms": [
@@ -91,7 +91,7 @@
         "高架栈桥",
         "西侧温室"
       ],
-      "subtitle": "跑得快，跳得远。",
+      "subtitle": "XXX",
       "start": "开始",
       "back": "返回开场",
       "rules": "助跑提速，起跳后保持速度。步数用完前抵达取货点。",

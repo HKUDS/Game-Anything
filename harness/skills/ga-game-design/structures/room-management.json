@@ -1,0 +1,561 @@
+{
+  "version": 2,
+  "template": "room-management",
+  "genre": {
+    "doc": "management-sim.md",
+    "match": "nearest",
+    "rationale": "The loop routes an active service queue through staffed workstations under deadlines."
+  },
+  "targetMinutes": 18.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Read the first work order"
+    },
+    {
+      "id": "act-2",
+      "focus": "Unblock the shared station"
+    },
+    {
+      "id": "act-3",
+      "focus": "Release the final work"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.16,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Offer two stages where the second is blocked under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Complete work at both stages in the permitted order"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.75,
+      "tension": 0.34,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Make multiple ready jobs share the K2 clock"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Finish the required jobs without exceeding the shift"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.23,
+      "rest": {
+        "active": true,
+        "activity": "Reorder a practice queue without charging its clock"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Set a setup cost when alternating job types for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Arrange the ready jobs to avoid an unnecessary change"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Require two independent inputs for the first K4 release"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Finish both and then release the combined work"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.69,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Shorten the shift when several stages are still required under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Find a legal sequence that meets the new deadline"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.36,
+      "rest": {
+        "active": true,
+        "activity": "Review the work order and undo a proposed order change"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Nest an input requiring a setup change before a K4 join"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Use a K3 sequence that leaves enough time for all inputs"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.77,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Reverse the prerequisite in a newly issued ticket for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Read and satisfy its new operation order"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": true,
+        "activity": "Preview the completion ledger before starting the clock"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Create a shorter K2 shift with a carry-over job"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Allocate enough time to the mandatory ready work"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.83,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Have two rush jobs require the same setup under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Batch the ready work without causing a deadline miss"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.75,
+      "tension": 0.96,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Give the last release three required inputs for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Finish all branches and release the combined work on time"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "ordering-constraint",
+      "parameters": {
+        "tasks": "array",
+        "prerequisite": "array",
+        "readyCondition": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "threshold",
+      "parameters": {
+        "durations": "array",
+        "availableTime": "number",
+        "parallelism": "number"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "ordering-constraint",
+      "parameters": {
+        "taskTypes": "array",
+        "setupTable": "object",
+        "startType": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "ordering-constraint",
+      "parameters": {
+        "join": "string",
+        "requiredInputs": "array",
+        "readyCondition": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Shorten the shift when several stages are still required under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Show which ready task fits once the available interval unexpectedly shortens"
+    },
+    {
+      "level": "l10",
+      "description": "Mark all mandatory inputs complete before the final work is released"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Design and Technology",
+      "topic": "Workshop sequencing",
+      "slots": {
+        "K1": {
+          "claim": "A finish coat that needs a dry base coat cannot start until the base coat is dry.",
+          "terms": [
+            "finish coat",
+            "dry base coat"
+          ],
+          "parameters": {
+            "tasks": [
+              "base coat",
+              "finish coat"
+            ],
+            "prerequisite": [
+              "base coat",
+              "finish coat"
+            ],
+            "readyCondition": "required predecessor done"
+          }
+        },
+        "K2": {
+          "claim": "On one nonparallel station, scheduled jobs fit an interval only if their total occupied time is at most the interval length.",
+          "terms": [
+            "nonparallel station",
+            "occupied time"
+          ],
+          "parameters": {
+            "durations": [
+              3,
+              4,
+              2
+            ],
+            "availableTime": 8,
+            "parallelism": 1
+          }
+        },
+        "K3": {
+          "claim": "If a fixture change incurs positive setup time, batching ready jobs of one type can avoid the change between them.",
+          "terms": [
+            "fixture change",
+            "setup time"
+          ],
+          "parameters": {
+            "taskTypes": [
+              "round",
+              "square",
+              "round"
+            ],
+            "setupTable": {
+              "same": 0,
+              "different": 2
+            },
+            "startType": "round"
+          }
+        },
+        "K4": {
+          "claim": "An assembly that requires both inspected pieces cannot be released with only one inspected piece.",
+          "terms": [
+            "inspected pieces",
+            "assembly release"
+          ],
+          "parameters": {
+            "join": "assemble",
+            "requiredInputs": [
+              "inspect left",
+              "inspect right"
+            ],
+            "readyCondition": "all predecessors done"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Computing",
+      "topic": "Dependency scheduling on a compute worker",
+      "slots": {
+        "K1": {
+          "claim": "A job that consumes a generated file cannot run successfully until its producer has finished.",
+          "terms": [
+            "generated file",
+            "producer job"
+          ],
+          "parameters": {
+            "tasks": [
+              "build file",
+              "consume file"
+            ],
+            "prerequisite": [
+              "build file",
+              "consume file"
+            ],
+            "readyCondition": "required predecessor done"
+          }
+        },
+        "K2": {
+          "claim": "A single worker running nonoverlapping jobs cannot provide more CPU time than the available scheduling window.",
+          "terms": [
+            "CPU time",
+            "scheduling window"
+          ],
+          "parameters": {
+            "durations": [
+              5,
+              3,
+              3
+            ],
+            "availableTime": 10,
+            "parallelism": 1
+          }
+        },
+        "K3": {
+          "claim": "On a worker that must reload context when switching job types, grouping eligible jobs with the same context can avoid intervening reload time in the stated model.",
+          "terms": [
+            "context reload",
+            "eligible jobs"
+          ],
+          "parameters": {
+            "taskTypes": [
+              "type A",
+              "type B",
+              "type A"
+            ],
+            "setupTable": {
+              "same": 0,
+              "different": 1
+            },
+            "startType": "type A"
+          }
+        },
+        "K4": {
+          "claim": "A build step that merges two artifacts remains blocked until both producer tasks finish.",
+          "terms": [
+            "producer tasks",
+            "merged artifacts"
+          ],
+          "parameters": {
+            "join": "merge",
+            "requiredInputs": [
+              "build A",
+              "build B"
+            ],
+            "readyCondition": "all predecessors done"
+          }
+        }
+      }
+    }
+  ]
+}

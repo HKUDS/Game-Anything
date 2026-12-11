@@ -6,7 +6,7 @@ const pass = { status: 'PASS' };
 const fail = { status: 'FAIL' };
 const complete = () => ({
   suites: Object.fromEntries([
-    'launch', 'render', 'input', 'restart', 'coreLoop', 'i18n', 'feel',
+    'launch', 'render', 'input', 'controls', 'restart', 'coreLoop', 'i18n', 'feel', 'a11y',
     'onboarding', 'readability', 'copy', 'firstlook', 'blind', 'ux', 'notext',
     'assets', 'anim', 'art', 'world', 'life', 'outcome', 'difficulty', 'dominance', 'coverage',
     'groundTruth', 'determinism', 'env', 'mastery',

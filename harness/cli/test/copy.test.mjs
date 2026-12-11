@@ -39,6 +39,35 @@ test('copy accepts short localized titles, subtitle and goal', async (t) => {
   }
 });
 
+function startScreen(root, subtitleInReady) {
+  const entry = path.join(root, 'game/index.html');
+  const source = readFileSync(entry, 'utf8');
+  writeFileSync(entry, source.replace('  render();\n</script>', `  render();
+      const subtitle = query('[data-ga-copy="subtitle"]');
+      const start = document.createElement('button');
+      start.dataset.gaUi = 'start';
+      start.textContent = lang === 'en' ? 'Start' : '开始';
+      subtitle.hidden = ${!subtitleInReady};
+      start.onclick = () => {
+        subtitle.hidden = ${subtitleInReady};
+        start.remove();
+      };
+      start.style.cssText = 'position:fixed;bottom:20px;right:20px';
+      document.body.append(start);
+    </script>`));
+}
+
+test('copy accepts a visible subtitle that leaves when the player starts', async (t) => {
+  const result = await run('firstlook-clear', t, (root) => startScreen(root, true));
+  assert.equal(result.status, 'PASS', result.summary);
+});
+
+test('copy rejects a subtitle that appears only after the player starts', async (t) => {
+  const result = await run('firstlook-clear', t, (root) => startScreen(root, false));
+  assert.equal(result.status, 'FAIL', result.summary);
+  assert.match(result.details.problems.join('\n'), /show the localized subtitle on the first screen/);
+});
+
 test('copy rejects opaque words in both live openings', async (t) => {
   const result = await run('firstlook-riddle', t);
   assert.equal(result.status, 'FAIL');
@@ -117,4 +146,32 @@ test('copy checks the line shown after the next prompted action', async (t) => {
   assert.equal(result.status, 'FAIL');
   assert.equal(result.details.locales.en.unexplained.moorbit, 250);
   assert.equal(result.details.locales['zh-CN'].unexplained['泊环'], 250);
+});
+
+function registerGate(root, objectId) {
+  const manifest = path.join(root, 'ga.json');
+  const game = JSON.parse(readFileSync(manifest));
+  game.platforms = ['desktop'];
+  game.i18n.locales = ['zh-CN'];
+  game.i18n.glossary = 'game/glossary.json';
+  game.i18n.decidingTerms = ['gate'];
+  writeFileSync(manifest, JSON.stringify(game));
+  writeFileSync(path.join(root, game.i18n.glossary), JSON.stringify({ terms: {
+    gate: { keys: ['/raise'], replay: { object: 'canal-gate' }, locales: { 'zh-CN': { preferred: '水闸' } } },
+  } }));
+  const entry = path.join(root, game.entry);
+  writeFileSync(entry, readFileSync(entry, 'utf8').replace('<p data-ga-prompt="raise-gate"></p>',
+    `<p data-ga-prompt="raise-gate" data-ga-term="gate" data-ga-world-object="${objectId}"></p>`));
+}
+
+test('copy accepts a deciding term from the shared glossary and the opening world object', async (t) => {
+  const result = await run('firstlook-clear', t, (root) => registerGate(root, 'canal-gate'));
+  assert.equal(result.status, 'PASS', result.summary);
+  assert.equal(result.details.decidingTerms.samples['1001/informed/desktop/zh-CN'].gate.introduction.object, 'canal-gate');
+});
+
+test('copy rejects the unchanged words when the declared object binding is missing from the replay', async (t) => {
+  const result = await run('firstlook-clear', t, (root) => registerGate(root, 'boat'));
+  assert.equal(result.status, 'FAIL');
+  assert.match(result.details.problems.join('\n'), /deciding term “gate”: missing full introduction on world object “canal-gate”/u);
 });

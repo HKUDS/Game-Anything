@@ -7,8 +7,8 @@
   },
   "locales": {
     "en": {
-      "title": "Cold Shelf Inquiry",
-      "subtitle": "The cold-room alarm tripped.",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "Check the clock logs to find what tripped the cold-room alarm.",
       "goal": "Solve {target} cases.",
       "objects": [
@@ -35,8 +35,8 @@
       "next": "Open Log A."
     },
     "zh-CN": {
-      "title": "冷库警报",
-      "subtitle": "夜里，冷库的警报响了。",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "核对证物上的时间，查明是什么触发了冷库警报。",
       "goal": "查明 {target} 案起因。",
       "objects": [

@@ -1,0 +1,559 @@
+{
+  "version": 2,
+  "template": "production-chain",
+  "genre": {
+    "doc": "production-chain.md",
+    "match": "exact"
+  },
+  "targetMinutes": 18.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Complete the first order"
+    },
+    {
+      "id": "act-2",
+      "focus": "Reassign capacity when the order mix changes"
+    },
+    {
+      "id": "act-3",
+      "focus": "Close the last contract above reserve"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.16,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Offer a dispatch with three visible constraints for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Ship the largest legal amount for the first order"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.75,
+      "tension": 0.34,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Enable a finished-stock buffer for K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Accumulate enough stock without blocking the next run"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.23,
+      "rest": {
+        "active": true,
+        "activity": "Inspect the ledger and undo one allocation before accounting"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Show charges on a run that produces more than can be sold under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Finish with positive margin after actual sales"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Make two outputs share one processing slot under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Allocate the slot to the best attainable contribution"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.69,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Change the order mix with stock already built under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Rebalance dispatch and stored inventory before the order deadline"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.36,
+      "rest": {
+        "active": true,
+        "activity": "Compare one simulated shift without booking any costs"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Offer a profitable price only after an extra switch under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Choose the allocation whose sales cover the switch and foregone output"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.77,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Reduce one dispatch allowance under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Ship as much as possible without producing surplus"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": true,
+        "activity": "Rehearse one batch and clear the forecast"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Split the store into distinct capacity limits under K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Keep both ledgers legal through production and dispatch"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.83,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Raise the expense of a route for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Complete the contract with the necessary margin after rerouting"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.75,
+      "tension": 0.96,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Give the final scarce slot to one of two competing orders for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Allocate it and reach the final reserve target"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "bottleneck",
+      "parameters": {
+        "available": "number",
+        "remaining": "number",
+        "dispatchLimit": "number"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "conservation",
+      "parameters": {
+        "initial": "number",
+        "inflows": "array",
+        "outflows": "array"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "additive-combination",
+      "parameters": {
+        "revenues": "array",
+        "costs": "array",
+        "netRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "options": "array",
+        "sharedResource": "string",
+        "decisionRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Change the order mix with stock already built under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l03",
+      "description": "Show the first charged run's output and cost entries together"
+    },
+    {
+      "level": "l10",
+      "description": "Settle both lines of the final contract and show retained margin"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Economics",
+      "topic": "Production and inventory accounting",
+      "slots": {
+        "K1": {
+          "claim": "Units shipped cannot exceed finished stock, outstanding demand or available dispatch capacity.",
+          "terms": [
+            "outstanding demand",
+            "dispatch capacity"
+          ],
+          "parameters": {
+            "available": 9,
+            "remaining": 7,
+            "dispatchLimit": 5
+          }
+        },
+        "K2": {
+          "claim": "With no spoilage, ending stock equals opening stock plus finished production minus shipments.",
+          "terms": [
+            "stock balance",
+            "finished production"
+          ],
+          "parameters": {
+            "initial": 4,
+            "inflows": [
+              5
+            ],
+            "outflows": [
+              3
+            ]
+          }
+        },
+        "K3": {
+          "claim": "Operating margin for the modeled contract equals sales revenue less processing, switching, storage and shortage charges.",
+          "terms": [
+            "operating margin",
+            "shortage charge"
+          ],
+          "parameters": {
+            "revenues": [
+              90
+            ],
+            "costs": [
+              20,
+              10,
+              5,
+              4
+            ],
+            "netRule": "sum revenues less sum costs"
+          }
+        },
+        "K4": {
+          "claim": "When two grades need the same machine time, processing one grade can forgo the alternative's marginal contribution.",
+          "terms": [
+            "marginal contribution",
+            "machine time"
+          ],
+          "parameters": {
+            "options": [
+              {
+                "units": 3,
+                "netPerUnit": 4
+              },
+              {
+                "units": 8,
+                "netPerUnit": 2
+              }
+            ],
+            "sharedResource": "one shift",
+            "decisionRule": "compare contribution per shift"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Agriculture",
+      "topic": "Packing and dispatching grades of produce",
+      "slots": {
+        "K1": {
+          "claim": "Cartons of one produce grade loaded on a trip cannot exceed packed stock, retailer order balance or space on the truck.",
+          "terms": [
+            "produce grade",
+            "retailer order balance"
+          ],
+          "parameters": {
+            "available": 30,
+            "remaining": 20,
+            "dispatchLimit": 18
+          }
+        },
+        "K2": {
+          "claim": "Over the packing shift, stored cartons change by newly packed cartons minus dispatched cartons if none spoil.",
+          "terms": [
+            "packed cartons",
+            "packing shift"
+          ],
+          "parameters": {
+            "initial": 12,
+            "inflows": [
+              16
+            ],
+            "outflows": [
+              10
+            ]
+          }
+        },
+        "K3": {
+          "claim": "An enterprise budget subtracts sorting labor, cold storage and rejects from the income attributable to the produce sold.",
+          "terms": [
+            "enterprise budget",
+            "sorting labor"
+          ],
+          "parameters": {
+            "revenues": [
+              120
+            ],
+            "costs": [
+              20,
+              15,
+              8
+            ],
+            "netRule": "sum revenues less sum costs"
+          }
+        },
+        "K4": {
+          "claim": "Using the single packing slot for a crop with a high unit price can earn less than a lower-price crop if fewer marketable units fit in that slot.",
+          "terms": [
+            "marketable units",
+            "packing slot"
+          ],
+          "parameters": {
+            "options": [
+              {
+                "units": 2,
+                "netPerUnit": 8
+              },
+              {
+                "units": 8,
+                "netPerUnit": 3
+              }
+            ],
+            "sharedResource": "one shift",
+            "decisionRule": "compare contribution per shift"
+          }
+        }
+      }
+    }
+  ]
+}

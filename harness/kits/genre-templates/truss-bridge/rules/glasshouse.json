@@ -117,8 +117,8 @@
     },
     {
       "id": "canopy-rail",
-      "bays": 5,
-      "h": 3.2,
+      "bays": 6,
+      "h": 3.5,
       "truck": "fruit",
       "tools": [
         "timber",
@@ -126,7 +126,7 @@
         "cable"
       ],
       "margin": 1.28,
-      "pier": 2,
+      "pier": 3,
       "practiceAttempts": 0,
       "lockedKinds": []
     }
@@ -145,12 +145,11 @@
     {
       "sites": [
         0,
-        1,
-        2
+        3
       ],
-      "prebuilt": 0.35,
-      "budget": 1.2,
-      "load": 1,
+      "prebuilt": 0.7,
+      "budget": 1.4,
+      "load": 0.9,
       "trucks": 3
     },
     {

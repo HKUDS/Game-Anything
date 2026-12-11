@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Trail Rescue",
-        "zh-CN": "山路救援"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": null
     },
     {
       "id": "derby",
       "title": {
-        "en": "Yard Derby",
-        "zh-CN": "车场对决"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     },
     {
       "id": "stage",
       "title": {
-        "en": "Stage Crew",
-        "zh-CN": "后台应急队"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     }
   ],
   "readme": [
     "Card roguelite",
-    "**Trail Rescue**. Counter hazards, pick a route, and upgrade your gear.",
-    "**Yard Derby**, Cozy Pixel. **Stage Crew**, Monochrome Dither."
+    "Counter hazards, pick a route, and upgrade your gear.",
+    "Mountain, racing and backstage material examples."
   ],
   "perf": {
     "laptop": [
@@ -65,5 +65,10 @@
       "dependencies",
       "repo"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

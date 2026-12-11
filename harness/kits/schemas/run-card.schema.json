@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Game-Anything run card",
+  "description": "Format and optional self-reported production usage in run-card.json.",
+  "type": "object",
+  "required": ["format"],
+  "properties": {
+    "format": {"const": "ga.run-card.v1"},
+    "making": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": {"type": "string", "minLength": 1},
+        "model": {"type": "string", "minLength": 1},
+        "turns": {"$ref": "#/$defs/count"},
+        "wallMinutes": {"$ref": "#/$defs/amount"},
+        "inputTokens": {"$ref": "#/$defs/count"},
+        "outputTokens": {"$ref": "#/$defs/count"},
+        "costUsd": {"$ref": "#/$defs/amount"},
+        "costSource": {"type": "string", "enum": ["host report", "estimate", "unknown"]},
+        "generations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "image": {"$ref": "#/$defs/generationsByProvider"},
+            "audio": {"$ref": "#/$defs/generationsByProvider"},
+            "model": {"$ref": "#/$defs/generationsByProvider"}
+          }
+        },
+        "paidCalls": {"$ref": "#/$defs/count"}
+      }
+    }
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "amount": {"type": "number", "minimum": 0},
+    "generationsByProvider": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {"type": "string", "minLength": 1},
+          "count": {"$ref": "#/$defs/count"}
+        }
+      }
+    }
+  }
+}

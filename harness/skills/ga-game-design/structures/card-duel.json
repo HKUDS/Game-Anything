@@ -1,0 +1,529 @@
+{
+  "version": 2,
+  "template": "card-duel",
+  "genre": {
+    "doc": "card-duel.md",
+    "match": "exact"
+  },
+  "targetMinutes": 17.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Build a reliable first hand"
+    },
+    {
+      "id": "act-2",
+      "focus": "Change targets after the first heats"
+    },
+    {
+      "id": "act-3",
+      "focus": "Win a final on unfamiliar inputs"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.12,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Add one selectable contribution to a known reading for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Play the contribution that closes the gap to the target"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.29,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Open a second combination socket that uses K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Choose the operation that reaches the lower target"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.2,
+      "rest": {
+        "active": true,
+        "activity": "Test both legal placements with instant undo"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Offer one card with several equal inputs for the first K3 choice"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use the matching group to approach the target"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.4,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Give one card a scoped override under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Apply it to just one group while preserving the other reading"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.64,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Change the target for K1 and K2 between heats and show it before the next commitment"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Win the hand by selecting a different operation within the work limit"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.25,
+      "tension": 0.31,
+      "rest": {
+        "active": true,
+        "activity": "Review each group's contribution in an unscored hand"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Show grouped cards that allow K3 and K4 in either order"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Build the readout for the newly presented target"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.73,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Change the opening readouts and hand sizes for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Reach the high target without the original opening card"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.43,
+      "rest": {
+        "active": true,
+        "activity": "Rearrange groups and preview the reading without locking"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Allow full groups to become inputs to K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Pair two already built groups rather than single cards"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.82,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Offer a mixed hand with one valid repeated group for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Find the useful group and meet the work limit"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.93,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Make two override placements legal but only one competitive under K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Lock the placement with the smaller target error than the rival"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "additive-combination",
+      "parameters": {
+        "inputs": "array",
+        "reducer": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "inputs": "array",
+        "reducer": "string",
+        "domain": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "repeatedValue": "number",
+        "count": "number",
+        "reducer": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "classification",
+      "parameters": {
+        "specialInput": "number",
+        "scope": "string",
+        "output": "number"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Change the target for K1 and K2 between heats and show it before the next commitment"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Show the value after the rival target changes and both hands are committed"
+    },
+    {
+      "level": "l10",
+      "description": "Reveal the final choices together and settle score and margin"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Equivalent resistance",
+      "slots": {
+        "K1": {
+          "claim": "Ideal series resistors have equivalent resistance equal to the sum of their positive resistances.",
+          "terms": [
+            "series resistors",
+            "equivalent resistance"
+          ],
+          "parameters": {
+            "inputs": [
+              6,
+              3
+            ],
+            "reducer": "sum"
+          }
+        },
+        "K2": {
+          "claim": "Two ideal parallel positive resistors have equivalent resistance equal to the reciprocal of the sum of their reciprocals.",
+          "terms": [
+            "parallel resistors",
+            "branch resistance"
+          ],
+          "parameters": {
+            "inputs": [
+              6,
+              3
+            ],
+            "reducer": "reciprocal sum",
+            "domain": "positive resistance"
+          }
+        },
+        "K3": {
+          "claim": "N equal positive resistors in parallel have equivalent resistance R divided by N.",
+          "terms": [
+            "equal parallel branches",
+            "common resistance"
+          ],
+          "parameters": {
+            "repeatedValue": 8,
+            "count": 4,
+            "reducer": "divide by count"
+          }
+        },
+        "K4": {
+          "claim": "An ideal zero-ohm shunt across two nodes forces the effective resistance between those nodes to zero.",
+          "terms": [
+            "zero-ohm shunt",
+            "shunted network"
+          ],
+          "parameters": {
+            "specialInput": 0,
+            "scope": "selected subnetwork",
+            "output": 0
+          }
+        }
+      }
+    },
+    {
+      "subject": "Mathematics",
+      "topic": "Pooling independent estimates",
+      "slots": {
+        "K1": {
+          "claim": "For independent measurement errors, the variance of a sum is the sum of their variances.",
+          "terms": [
+            "measurement error variance",
+            "independent measurements"
+          ],
+          "parameters": {
+            "inputs": [
+              6,
+              3
+            ],
+            "reducer": "sum"
+          }
+        },
+        "K2": {
+          "claim": "For two independent unbiased estimates with positive known variances, inverse-variance weighting gives a pooled variance equal to the reciprocal of summed precisions.",
+          "terms": [
+            "inverse-variance weighting",
+            "pooled variance"
+          ],
+          "parameters": {
+            "inputs": [
+              7,
+              3
+            ],
+            "reducer": "reciprocal sum",
+            "domain": "positive variance"
+          }
+        },
+        "K3": {
+          "claim": "The mean of N independent estimates with the same variance has variance equal to the common variance divided by N.",
+          "terms": [
+            "common variance",
+            "variance of the mean"
+          ],
+          "parameters": {
+            "repeatedValue": 8,
+            "count": 4,
+            "reducer": "divide by count"
+          }
+        },
+        "K4": {
+          "claim": "If one unbiased input is known without error, its value can be selected alone as a zero-variance pooled estimate for that component.",
+          "terms": [
+            "zero-variance estimate",
+            "known value"
+          ],
+          "parameters": {
+            "specialInput": 0,
+            "scope": "selected estimate pool",
+            "output": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "roles": {
+    "mechanic": {
+      "noun": {
+        "en": "Mechanic",
+        "zh-CN": "检修员"
+      },
+      "visual": {
+        "symbol": "worker"
+      },
+      "cues": {
+        "fitting": {
+          "text": {
+            "en": "Tool fitted",
+            "zh-CN": "工具已装配"
+          }
+        }
+      }
+    },
+    "drive": {
+      "noun": {
+        "en": "Area drive",
+        "zh-CN": "面积装置"
+      },
+      "visual": {
+        "symbol": "triangle"
+      },
+      "cues": {
+        "release": {
+          "text": {
+            "en": "Latch released",
+            "zh-CN": "锁扣已松开"
+          },
+          "unit": {
+            "en": "latches",
+            "zh-CN": "个锁扣"
+          }
+        },
+        "rejected": {
+          "text": {
+            "en": "Latch held",
+            "zh-CN": "锁扣未松开"
+          }
+        },
+        "sweep": {
+          "text": {
+            "en": "Sweep",
+            "zh-CN": "横扫"
+          }
+        },
+        "entry": {
+          "text": {
+            "en": "Next bay",
+            "zh-CN": "下一区"
+          }
+        },
+        "won": {
+          "text": {
+            "en": "Exit powered",
+            "zh-CN": "出口已开启"
+          }
+        },
+        "lost": {
+          "text": {
+            "en": "Drive locked",
+            "zh-CN": "装置仍锁定"
+          }
+        }
+      }
+    }
+  }
+}

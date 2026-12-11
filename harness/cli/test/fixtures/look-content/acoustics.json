@@ -1,0 +1,17 @@
+{
+  "scenario": { "available": 6, "capacity": 4 },
+  "roles": {
+    "destination": {
+      "noun": { "en": "Baffle frame", "zh-CN": "挡板框" },
+      "visual": { "asset": "baffle.svg" },
+      "cues": {
+        "transfer": { "text": { "en": "Panels fitted", "zh-CN": "已装挡板" }, "unit": { "en": "panels", "zh-CN": "块" } },
+        "overflow": { "text": { "en": "Not enough room in the frame", "zh-CN": "框内空间不够" } }
+      }
+    },
+    "payload": {
+      "noun": { "en": "Felt panel", "zh-CN": "毛毡板" },
+      "visual": { "symbol": "panel" }
+    }
+  }
+}

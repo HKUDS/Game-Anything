@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Kiln Crossing",
-        "zh-CN": "窑场过桥"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "glasshouse",
       "title": {
-        "en": "Glasshouse Relay",
-        "zh-CN": "温室接力"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     },
     {
       "id": "relay",
       "title": {
-        "en": "Last Relay",
-        "zh-CN": "末班中继"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     }
   ],
   "readme": [
     "Bridge-building physics puzzle (`truss-bridge`)",
-    "**Kiln Crossing**, Flat Vector. Fit the truss and send a clay cart over a firing trench.",
-    "**Glasshouse Relay**, Bold Comic. **Last Relay**, Monochrome Dither."
+    "Fit members for tension and compression, then test the span with a moving two-axle load.",
+    "Includes ceramics workshop, greenhouse and relay equipment examples."
   ],
   "perf": {
     "laptop": [
@@ -60,5 +60,10 @@
       "theme",
       "options"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

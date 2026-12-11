@@ -10,6 +10,9 @@ const canvas = $('canvas');
 const ctx = canvas.getContext('2d', { alpha: false });
 const kernel = window.GAKernel(window.GAME_RULES);
 const G = kernel.api;
+const focusPause = kernel.pauseFocus(ui.menu, ui.resume, (previous) =>
+  [...ui.objects.querySelectorAll('[data-ga-action]')].find((el) => el.dataset.gaAction === previous?.dataset.gaAction)
+  ?? ui.pause);
 const { config } = kernel.def;
 const query = new URLSearchParams(location.search);
 const seed = (Number(query.get('seed')) >>> 0) || 1;
@@ -148,7 +151,7 @@ function draw(now) {
     text($('#ready h2'), t('title'));
     text($('#ready .goal'), t('goal', S));
     text($('#ready #rules'), t('rules'));
-    text(ui.start, t('start'));
+    if (!ui.start.hasAttribute('data-ga-continue-start')) text(ui.start, t('start'));
     ui.objects.replaceChildren();
     ui.scenery.replaceChildren();
     ui.stats.replaceChildren();
@@ -237,6 +240,10 @@ kernel.on((event, action) => {
     if (event === 'reset') {
       guideStep = 0;
       guidePending = 'reset';
+    } else if (kernel.S.turn > 0) {
+      guideStep = presentation.tutorial.steps.length;
+      guidePending = null;
+      guidance?.skip();
     }
     sceneStartedAt = performance.now();
     pausedFor = 0;
@@ -283,7 +290,10 @@ function pause(next) {
   if (next && flow !== 'playing') return;
   if (!next && flow !== 'paused') return;
   const now = performance.now();
-  if (next) pauseStartedAt = now;
+  if (next) {
+    focusPause.remember();
+    pauseStartedAt = now;
+  }
   else {
     const pausedMs = now - pauseStartedAt;
     pausedFor += pausedMs;
@@ -293,7 +303,7 @@ function pause(next) {
   flow = next ? 'paused' : 'playing';
   dirty = true;
   draw(lastTime);
-  (paused ? ui.resume : ui.pause).focus();
+  focusPause.show(paused, true);
 }
 function restart() {
   paused = false;
@@ -307,6 +317,7 @@ function restart() {
 }
 // Reset abandons the run and returns to the ready screen; the start control begins the next one.
 function reset() {
+  focusPause.show(false);
   paused = false;
   acted = false;
   flow = 'ready';
@@ -325,7 +336,10 @@ ui.reset.onclick = ui['end-reset'].onclick = reset;
 document.addEventListener('keydown', (event) => {
   if (event.repeat || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Escape') { pause(flow === 'playing'); return; }
-  if (flow === 'ready' && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); start(); return; }
+  if (flow === 'ready' && (event.key === 'Enter' || event.key === ' ') &&
+      (!event.target.closest?.('button, a, input, select, textarea, [tabindex]') || event.target === ui.start)) {
+    event.preventDefault(); ui.start.click(); return;
+  }
   if ((flow === 'paused' || flow === 'ended') && event.key.toLowerCase() === 'r') { reset(); return; }
 });
 

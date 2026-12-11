@@ -7,6 +7,17 @@
   "entry": "game/index.html",
   "version": "0.1.0",
   "viewport": { "width": 1280, "height": 800 },
+  "life": {
+    "cast": "scene",
+    "decisions": {
+      "seed": 2,
+      "forks": [
+        { "approach": ["mix", "bake"], "resolve": ["check-nell"] },
+        { "approach": ["try-oven", "mix", "bake"], "resolve": ["wait", "wait", "check-ben"] }
+      ],
+      "privateFact": { "path": ["courtesyHold"], "alternate": false }
+    }
+  },
   "i18n": {
     "locales": ["zh-CN", "en"], "default": "en",
     "viewports": { "phone": { "width": 390, "height": 844, "dpr": 3 } }

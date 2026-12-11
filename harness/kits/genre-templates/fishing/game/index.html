@@ -34,13 +34,19 @@
     </section>
     <section id="end" class="ga-menu" hidden>
       <h2></h2>
-      <canvas id="specimen" aria-hidden="true"></canvas>
-      <p data-ga-cause></p>
-      <ul id="catch-log"></ul>
-      <p class="history-label" data-ga-history-label></p>
-      <ol id="run-history" data-ga-history></ol>
-      <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
-      <button type="button" class="ga-button" data-ga-ui="reset" id="end-reset" hidden></button>
+      <div id="end-records">
+        <canvas id="specimen" aria-hidden="true"></canvas>
+        <p data-ga-cause></p>
+        <ul id="catch-log"></ul>
+        <details id="end-history">
+          <summary class="history-label" data-ga-history-label></summary>
+          <ol id="run-history" data-ga-history></ol>
+        </details>
+      </div>
+      <div id="end-actions">
+        <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
+        <button type="button" class="ga-button" data-ga-ui="reset" id="end-reset" hidden></button>
+      </div>
     </section>
     <section id="menu" class="ga-menu" hidden>
       <h2></h2>

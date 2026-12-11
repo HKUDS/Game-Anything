@@ -1,21 +1,18 @@
 # Truss Bridge art direction
 
-The fixed side section keeps the drive surface, pin joints and axle contacts in one shot.
-The supported deck is a strong horizontal line. Candidate members are dashed and editable
-joints have round targeting rings. Compression arrows point in, tension arrows point out.
-Member shape distinguishes rods, rails and ties even with colour alone removed.
+A side section shows the span, the approach banks and the space underneath. The deck
+sits below the candidate braces. Force arrows point in for compression and out for
+tension. The axle markers stay at the point where the load reaches the deck.
 
-| Setting | Pack | Framing and visual cues |
-| --- | --- | --- |
-| Kiln Crossing | Flat Vector | Pale ash sky, terracotta kiln mouths, olive workbench, clean glazing jars. A cart full of clay catches a warm glint at the crest of the truss. |
-| Glasshouse Relay | Bold Comic | Heavy contours, lemon sky, emerald arches and white burst marks. Leaves and staggered nursery benches fill the banks. |
-| Last Relay | Monochrome Dither | Sharp silver bands on a dark shaft. Crosshatched terrain, blinking square lamps and hard rectangular cell packs. |
+| Pack | Rendering |
+| --- | --- |
+| Cozy Pixel | Stepped ridgelines and block strata lead to the span. Square joints, pixel cels and short rectangular fragments mark fittings and failures. |
+| Ink and Paper | A pale wash separates the silhouettes from the near bank's diagonal hatch. Open pin circles, two-tone members and spoked wheels look drawn on a field sheet. |
+| Bold Comic | Solid outlines cut across halftone slopes. Faceted rails, angular figures and tapered impact shards follow a printed action-panel treatment. |
 
-The scene holds still when comparing members. Steam, leaves or beacons move at rest.
-The cart starts rolling from the approach. Its wheels settle or the load tumbles after
-the deciding contact. Reduced motion uses the settled board and the resulting force marks.
-
-All visible shapes are original procedural Canvas artwork. The shared style kit carries
-the selected pack's existing pinned font, sample props, sound and licence files.
-The scene paints its own props. The switchable confirmation and verdict cues use
-the shared synthesized sound module.
+The template keeps projection, editable hit regions and the test timeline. The pack
+draws the valley, joints, members, crew, load, arrows and effects. Each topic binds
+cart and material labels and supplies procedural symbols for the cargo and backdrop.
+The cart's fall and the retained tested span locate a loss. A reduced-motion frame
+uses static cue samples. The shared audio mixer plays separate input, warning and
+result cues in the selected pack's timbre.

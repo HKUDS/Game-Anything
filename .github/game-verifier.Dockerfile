@@ -12,5 +12,6 @@ COPY harness/skills/ ./harness/skills/
 COPY harness/kits/style-packs/ ./harness/kits/style-packs/
 COPY harness/kits/art-recipes/ ./harness/kits/art-recipes/
 COPY harness/kits/art-kits/ ./harness/kits/art-kits/
+COPY gamehub/ ./gamehub/
 COPY .github/verify-games.mjs ./.github/verify-games.mjs
 RUN node harness/cli/ga.mjs help

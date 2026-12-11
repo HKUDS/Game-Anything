@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Before the Runoff",
-        "zh-CN": "洪峰之前"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "mill",
       "title": {
-        "en": "Millrace Watch",
-        "zh-CN": "守住磨坊水道"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     },
     {
       "id": "orchard",
       "title": {
-        "en": "Orchard Spillway",
-        "zh-CN": "果园泄水道"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "textured-wash"
     }
   ],
   "readme": [
     "Real-time strategy, lite (`rts-lite`)",
-    "**Before the Runoff**, Flat Vector. Gather parts, build culverts and dispatch pumps before three surges.",
-    "**Orchard Spillway**, Textured Wash. **Millrace Watch**, Bold Comic."
+    "Gather parts, build culverts and dispatch pumps before three surges.",
+    "Includes hillside, orchard and mill settings."
   ],
   "perf": {
     "laptop": [
@@ -52,6 +52,7 @@
       500
     ]
   },
+  "looks": ["cozy-pixel", "ink-and-paper", "bold-comic"],
   "materializer": {
     "module": "./materialize.mjs",
     "export": "rtsFiles"

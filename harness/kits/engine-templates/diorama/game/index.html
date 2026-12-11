@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ga-turn="day">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,11 +11,22 @@
 <body>
 <!-- The world is a lit diorama built from the kit in diorama/. Actions are hotspots that follow things
      in the scene; the HUD is two thin bands. No side panels, no cards, no menus of worded buttons. -->
-<div id="world" data-ga-art-stage>
+<div id="world" data-ga-world data-ga-art-stage>
   <div id="hotspots"></div>
   <div id="bubbles" data-ga-feedback></div>
 </div>
-<header id="hud" class="ga-hud band top" data-ga-hud></header>
+<header id="hud" class="ga-hud band top" data-ga-hud>
+  <h1 data-ga-copy="title" data-i18n="title"></h1>
+  <p data-ga-copy="subtitle" data-i18n="subtitle"></p>
+  <p id="goal" data-ga-goal></p>
+  <div id="clock"></div>
+  <div id="harvest" data-ga-meter="score" data-ga-min="0" data-ga-deadline="day"
+    data-ga-deadline-display="last-turn" aria-describedby="clock">
+    <span data-ga-meter-label data-i18n="hud.harvest"></span> <span id="total"></span>
+    <span id="warning" data-ga-warning hidden data-i18n="hud.warning"></span>
+  </div>
+  <p id="result" hidden></p>
+</header>
 <footer class="band bottom">
   <section data-ga-history-container hidden></section>
   <div id="hud-actions"></div>

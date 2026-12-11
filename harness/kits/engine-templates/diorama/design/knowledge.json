@@ -1,1 +1,19 @@
-{"version":1,"goal":"","learner":"","rules":[]}
+{
+  "version": 1,
+  "goal": "Allocate water to maturing crops before frost.",
+  "learner": "A first-time farming game player.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Before a deadline, use the available water to finish the plot closest to harvest.",
+      "source": "Frost garden sample rules v0.1.0 (game/rules.js).",
+      "boundary": "fictionalised",
+      "boundaryNote": "Growth has three discrete stages and a ripe crop is harvested immediately. This is a resource-allocation exercise.",
+      "misconception": "Spend water on shorter plants before finishing the nearly ripe ones.",
+      "misconceptionSource": "Hypothesised for the sample.",
+      "mechanic": "A watering advances one plot by one stage, and the third stage banks one harvest. Unfinished growth does not count toward the quota.",
+      "verification": "At reset, tend plot 0 and check that score rises by one. Replay the same seed with plot 2 and check that score stays at zero. End day six with two versus three harvests to check the quota boundary."
+    }
+  ]
+}

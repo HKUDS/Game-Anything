@@ -5,6 +5,10 @@ description: Tune deterministic movement, forces, contacts and sensors in a Game
 
 # Physics tuning
 
+Use this route when a requested movement behavior or the chosen mechanic's forces, contacts or
+traversal decide play. Define the maneuver, target device and input before tuning. Keep the measured
+trace and the expected range with the slice revision.
+
 Begin with a repeatable maneuver and an observable target. A loaded workshop cart should stop before
 the turn if the player brakes at the first marker. A light cart can brake later but
 can only carry one crate. Show the difference in the world. Pick physical parameters and units that
@@ -60,7 +64,7 @@ rules, including results that change a score, legal move, clock or route.
    Tune the visible cue or the allowed authored controller parameter according to what the replay shows.
 
 ```sh
-ga validate "$game" --only input,determinism,restart,env
+ga verify "$game" --only input,determinism,restart,env
 ga record "$game" --serial --trusted-input
 ```
 

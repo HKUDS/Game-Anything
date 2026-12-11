@@ -9,24 +9,24 @@
   "accuracy": "Free nonprofit screenings and explicitly for-profit screenings are stipulated cases. The model does not classify donations, break-even charges or other ambiguous contexts.",
   "locales": {
     "en": {
-      "title": "Courtyard Reel",
-      "subtitle": "A courtyard film night · clear the reel’s licence",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "Screen the film tonight.",
       "names": [
-        "Jo",
-        "Tess",
+        "Filmmaker",
+        "Programmer",
         "You"
       ],
       "licence": "BY-NC 4.0 · For-profit shows need consent.",
       "first": "Open the film tin.",
-      "next": "Read Jo’s screening slip.",
+      "next": "Read the filmmaker’s screening slip.",
       "feature": "The courtyard lights up",
       "alternate": "The short takes the screen",
       "house": "House film on screen",
-      "reasonRights": "The for-profit screening lacked Jo’s signed permission.",
+      "reasonRights": "The for-profit screening lacked the filmmaker’s signed permission.",
       "beats": {
         "packet": {
-          "cue": "Jo filmed the roof gardens.",
+          "cue": "The filmmaker filmed the roof gardens.",
           "left": "Open film tin",
           "right": "Leave it"
         },
@@ -36,18 +36,18 @@
           "right": "Look away"
         },
         "promise": {
-          "cue": "Tess can sell a full house. Jo asks to see the plan first.",
-          "left": "Promise Jo a proof",
-          "right": "Promise Tess the slot"
+          "cue": "The programmer can sell a full house. The filmmaker asks to see the plan first.",
+          "left": "Promise the filmmaker a proof",
+          "right": "Promise the programmer the slot"
         },
         "call": {
-          "cue": "Jo is on the stairs. The porter can bring a spare spool.",
-          "left": "Call Jo",
+          "cue": "The filmmaker is on the stairs. The porter can bring a spare spool.",
+          "left": "Call the filmmaker",
           "right": "Book the porter"
         },
         "copy": {
           "cue": "The rooftop film or the spare stop-motion short.",
-          "left": "Take Jo’s film",
+          "left": "Take the filmmaker’s film",
           "right": "Take the stop-motion"
         },
         "file": {
@@ -56,8 +56,8 @@
           "right": "Hang a poster"
         },
         "carry": {
-          "cue": "Jo looks through the booth window.",
-          "left": "Wave Jo inside",
+          "cue": "The filmmaker looks through the booth window.",
+          "left": "Wave the filmmaker inside",
           "right": "Invite the queue"
         },
         "shape": {
@@ -76,22 +76,22 @@
           "right": "Keep house programme"
         },
         "audience": {
-          "cue": "The square can host a free show. Tess’s hall runs for profit.",
+          "cue": "The square can host a free show. The programmer’s hall runs for profit.",
           "left": "Open the free court",
           "right": "Sell tickets for profit"
         },
         "proof": {
           "cue": "There’s time to show one person the plan.",
-          "left": "Show Jo the plan",
-          "right": "Show Tess the plan"
+          "left": "Show the filmmaker the plan",
+          "right": "Show the programmer the plan"
         },
         "side-room": {
-          "cue": "Jo stayed to sign for this screening.",
+          "cue": "The filmmaker stayed to sign for this screening.",
           "left": "Take signed permission",
-          "right": "Ask Jo to help run"
+          "right": "Ask the filmmaker to help run"
         },
         "front-desk": {
-          "cue": "Jo has left. The porter can still set aside a slot.",
+          "cue": "The filmmaker has left. The porter can still set aside a slot.",
           "left": "Book side slot",
           "right": "Advertise the show"
         },
@@ -121,7 +121,7 @@
           "right": "Open seats"
         },
         "sign": {
-          "cue": "Tess is locking tonight’s venue on the cue card.",
+          "cue": "The programmer is locking tonight’s venue on the cue card.",
           "left": "Sign free screening",
           "right": "Sign for-profit show"
         },
@@ -131,7 +131,7 @@
           "right": "Use the side door"
         },
         "release": {
-          "cue": "Tess puts a hand on the lamp switch.",
+          "cue": "The programmer puts a hand on the lamp switch.",
           "left": "Show with credits",
           "right": "Drop credits & show"
         }
@@ -143,24 +143,24 @@
       ]
     },
     "zh-CN": {
-      "title": "小院放映",
-      "subtitle": "小院放映 · 影片授权",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "把今晚的电影放上银幕。",
       "names": [
-        "小乔",
-        "苔丝",
+        "电影作者",
+        "放映策划",
         "你"
       ],
       "licence": "BY-NC 4.0 · 营利放映另签许可。",
       "first": "打开胶卷盒。",
-      "next": "读小乔的放映单。",
+      "next": "读电影作者的放映单。",
       "feature": "小院亮起来了",
       "alternate": "替补短片登场",
       "house": "自制片上幕",
-      "reasonRights": "营利放映缺少小乔另签的许可。",
+      "reasonRights": "营利放映缺少电影作者另签的许可。",
       "beats": {
         "packet": {
-          "cue": "小乔拍的屋顶菜园刚送到。",
+          "cue": "电影作者拍的屋顶菜园刚送到。",
           "left": "打开胶卷盒",
           "right": "先放着"
         },
@@ -170,18 +170,18 @@
           "right": "先放着"
         },
         "promise": {
-          "cue": "苔丝说能卖满场，小乔想先看安排。",
-          "left": "答应给小乔看",
-          "right": "答应苔丝留档"
+          "cue": "放映策划说能卖满场，电影作者想先看安排。",
+          "left": "答应给电影作者看",
+          "right": "答应放映策划留档"
         },
         "call": {
-          "cue": "小乔还在楼梯口，门房能帮你拿备用卷轴。",
-          "left": "叫小乔",
+          "cue": "电影作者还在楼梯口，门房能帮你拿备用卷轴。",
+          "left": "叫电影作者",
           "right": "预订门房"
         },
         "copy": {
           "cue": "可以放屋顶影片，也能放替补定格短片。",
-          "left": "取小乔的片",
+          "left": "取电影作者的片",
           "right": "取定格短片"
         },
         "file": {
@@ -190,8 +190,8 @@
           "right": "挂海报"
         },
         "carry": {
-          "cue": "小乔从机房的窗户往里看。",
-          "left": "请小乔进来",
+          "cue": "电影作者从机房的窗户往里看。",
+          "left": "请电影作者进来",
           "right": "招呼排队的人"
         },
         "shape": {
@@ -210,22 +210,22 @@
           "right": "留用自家节目单"
         },
         "audience": {
-          "cue": "小院可以免费放，苔丝的厅靠售票营利。",
+          "cue": "小院可以免费放，放映策划的厅靠售票营利。",
           "left": "在小院免费看",
           "right": "售票营利放映"
         },
         "proof": {
           "cue": "现在只够给一个人看放映计划。",
-          "left": "给小乔看",
-          "right": "给苔丝看"
+          "left": "给电影作者看",
+          "right": "给放映策划看"
         },
         "side-room": {
-          "cue": "小乔留下来，签了这场的许可。",
+          "cue": "电影作者留下来，签了这场的许可。",
           "left": "拿许可",
-          "right": "请小乔当跑腿"
+          "right": "请电影作者当跑腿"
         },
         "front-desk": {
-          "cue": "小乔已经走了，门房还能留一个档。",
+          "cue": "电影作者已经走了，门房还能留一个档。",
           "left": "留侧门档期",
           "right": "打放映广告"
         },
@@ -255,7 +255,7 @@
           "right": "加座"
         },
         "sign": {
-          "cue": "苔丝正要在放映单上定下场地。",
+          "cue": "放映策划正要在放映单上定下场地。",
           "left": "签非营利放映",
           "right": "签营利放映"
         },
@@ -265,7 +265,7 @@
           "right": "从侧门送入"
         },
         "release": {
-          "cue": "苔丝把手放在灯掣上。",
+          "cue": "放映策划把手放在灯掣上。",
           "left": "保留署名开映",
           "right": "去掉署名开映"
         }

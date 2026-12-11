@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ga-state="ready">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
@@ -8,9 +8,16 @@
 <main>
   <h1></h1>
   <p id="goal"></p>
-  <button id="crate" data-ga-action="sort"></button>
+  <button id="start" data-ga-ui="start"></button>
+  <button id="crate" data-ga-action="sort" hidden></button>
+  <button id="pause" data-ga-ui="pause" hidden></button>
+  <button id="sound"></button>
+  <section id="menu" role="dialog" aria-modal="true" aria-labelledby="pause" hidden>
+    <button id="resume" data-ga-ui="resume"></button>
+    <button id="reset" data-ga-ui="reset"></button>
+  </section>
   <output id="status" aria-live="polite"></output>
-  <button id="retry" hidden></button>
+  <button id="retry" data-ga-ui="restart" hidden></button>
   <aside>
     <canvas width="240" height="60" aria-hidden="true"></canvas>
     <p id="painted-label"></p>

@@ -1,5 +1,5 @@
 import { sample,W,H } from '../_shared/sample.mjs';
-import { layer, line, oval, rect, rng, shape, easeOut } from '../_shared/draw.mjs';
+import { layer, line, oval, rect, shape, easeOut, paperGrain } from '../_shared/draw.mjs';
 
 const pads = [[228,295],[457,242],[638,299]];
 const ink='#343c33', red='#9c3c2c';
@@ -61,11 +61,7 @@ sample({
       shape(c,[[0,327],[178,307],[313,331],[483,311],[619,335],[759,304],[960,295],[960,560],[0,560]],'#b8b99c');
       shape(c,[[0,386],[179,360],[285,391],[451,380],[585,422],[741,376],[960,352],[960,560],[0,560]],'#c6b88e');
       shape(c,[[0,407],[146,387],[311,444],[467,424],[588,464],[752,431],[960,397],[960,560],[0,560]],'#866d4f');
-      const r=rng(196);
-      for(let i=0;i<15000;i++){
-        const x=r()*W,y=r()*H;
-        rect(c,x,y,.7+r()*1.8,.35+r()*.8,i%6?'#754c2910':'#fdf1cc36');
-      }
+      const r=paperGrain(c,{width:W,height:H},196,15000);
       for(let i=0;i<210;i++){
         const x=r()*W,y=274+r()*196,w=6+r()*86;
         line(c,[[x,y],[x+w*.65,y-1],[x+w,y]],y>399?'#d0b77d48':'#f7ebbb55',.5+r()*2);

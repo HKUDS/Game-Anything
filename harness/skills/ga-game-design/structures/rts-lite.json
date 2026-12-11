@@ -1,0 +1,538 @@
+{
+  "version": 2,
+  "template": "rts-lite",
+  "genre": {
+    "doc": "rts.md",
+    "match": "exact"
+  },
+  "targetMinutes": 18.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Dispatch resources to one front"
+    },
+    {
+      "id": "act-2",
+      "focus": "Reallocate after the surge divides"
+    },
+    {
+      "id": "act-3",
+      "focus": "Protect both routes through the peak"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.16,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show an unsupplied front with visible excess demand under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Send one resource before the first shortfall"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.75,
+      "tension": 0.34,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Allow two resources to serve one front under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Combine enough capacity without overcommitting the fleet"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.23,
+      "rest": {
+        "active": true,
+        "activity": "Replay resource travel and cancel an uncommitted order"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Require nonzero journey and setup time under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Dispatch early enough that service starts before the deadline"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Show a front that stores a temporary deficit under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Keep accumulated shortfall inside its remaining space"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.69,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Divide a peak between two fronts under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Reassign units so both fronts remain within their limits"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.36,
+      "rest": {
+        "active": true,
+        "activity": "Forecast both allocations with the clock held"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Give one route a delay just short of the K4 capacity window"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Use K3 arrival estimates to deploy in time"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.77,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Remove a previously available service contribution for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Cover the changed deficit on the critical front"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": true,
+        "activity": "Test one dispatch arrangement without consuming supplies"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Make two resources share a supply under K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Allocate them where their capacity actually adds"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.83,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Block the expected route under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Choose a substitute path or resource that arrives on time"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.75,
+      "tension": 0.96,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Continue the high-demand interval longer than before under K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Keep both buffers below exhaustion through the final interval"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "conservation",
+      "parameters": {
+        "incomingRate": "number",
+        "serviceRate": "number",
+        "deficitRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "additive-combination",
+      "parameters": {
+        "rates": "array",
+        "sharedConstraint": "string",
+        "aggregation": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "delayed-cause",
+      "parameters": {
+        "travel": "number",
+        "setup": "number",
+        "availableAt": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "conservation",
+      "parameters": {
+        "deficitRates": "array",
+        "intervalLengths": "array",
+        "freeBuffer": "number"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Divide a peak between two fronts under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Show the first report splitting the surge across two fronts before new deployment"
+    },
+    {
+      "level": "l10",
+      "description": "Report one full service interval for each front, with each remaining shortfall visible"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Geography",
+      "topic": "Flood response capacity",
+      "slots": {
+        "K1": {
+          "claim": "If water enters faster than a site can drain, the difference accumulates or overtops when storage is exhausted.",
+          "terms": [
+            "drainage capacity",
+            "volumetric inflow"
+          ],
+          "parameters": {
+            "incomingRate": 20,
+            "serviceRate": 13,
+            "deficitRule": "positive rate difference"
+          }
+        },
+        "K2": {
+          "claim": "Independent pumps on one basin add discharge rates when intake and outlets do not impose another limit.",
+          "terms": [
+            "pump discharge rate",
+            "unconstrained outlet"
+          ],
+          "parameters": {
+            "rates": [
+              7,
+              5
+            ],
+            "sharedConstraint": "no shared outlet cap",
+            "aggregation": "sum"
+          }
+        },
+        "K3": {
+          "claim": "A portable pump provides no destination capacity until it arrives and is set up.",
+          "terms": [
+            "portable pump",
+            "destination capacity"
+          ],
+          "parameters": {
+            "travel": 3,
+            "setup": 2,
+            "availableAt": "travel plus setup"
+          }
+        },
+        "K4": {
+          "claim": "The integrated net water inflow over a positive-deficit interval must fit remaining storage to avoid spill.",
+          "terms": [
+            "integrated net inflow",
+            "remaining storage"
+          ],
+          "parameters": {
+            "deficitRates": [
+              3,
+              5
+            ],
+            "intervalLengths": [
+              2,
+              1
+            ],
+            "freeBuffer": 10
+          }
+        }
+      }
+    },
+    {
+      "subject": "Computing",
+      "topic": "Queue capacity and worker deployment",
+      "slots": {
+        "K1": {
+          "claim": "If tasks arrive faster than workers complete them, pending tasks accumulate or are rejected once the queue is full.",
+          "terms": [
+            "worker completion rate",
+            "pending tasks"
+          ],
+          "parameters": {
+            "incomingRate": 18,
+            "serviceRate": 11,
+            "deficitRule": "positive rate difference"
+          }
+        },
+        "K2": {
+          "claim": "Independent workers add steady service rates when fed from a nonempty queue and not limited by a shared resource.",
+          "terms": [
+            "steady service rate",
+            "independent workers"
+          ],
+          "parameters": {
+            "rates": [
+              6,
+              7
+            ],
+            "sharedConstraint": "no shared bandwidth cap",
+            "aggregation": "sum"
+          }
+        },
+        "K3": {
+          "claim": "A worker assigned to an overloaded service queue cannot process its tasks until deployment and startup finish.",
+          "terms": [
+            "service deployment",
+            "startup delay"
+          ],
+          "parameters": {
+            "travel": 2,
+            "setup": 3,
+            "availableAt": "deployment plus startup"
+          }
+        },
+        "K4": {
+          "claim": "A finite queue must have room for accumulated unfinished requests during a period with arrivals above service capacity.",
+          "terms": [
+            "unfinished requests",
+            "finite queue"
+          ],
+          "parameters": {
+            "deficitRates": [
+              2,
+              5
+            ],
+            "intervalLengths": [
+              3,
+              1
+            ],
+            "freeBuffer": 10
+          }
+        }
+      }
+    }
+  ]
+}

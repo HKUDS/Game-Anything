@@ -17,13 +17,17 @@ path, locale, viewport and capture moment so the same question can be checked af
 
 ## Each round N
 
+Use the [shared play capture](../game-anything/references/acceptance.md#shared-play-capture) across rounds. Compare the same object,
+decision and result cause with their moving evidence. Prioritize a fix that makes
+the stake, choice or next try clearer in ordinary play.
+
 1. **Capture the same decisions.** Start from the preceding round's frozen evidence or
    capture a new before shot if the playable build changed. Cover
    opening, crowded decision, signature action and both endings on desktop and phone.
-   `npx ga art-shots <dir> --round N --all` covers the fixed shot plan on both viewports
+   `npx --no-install ga art-shots <dir> --round N --all` covers the fixed shot plan on both viewports
    after the fix. Its informed replay uses the default locale and may supply only wins.
-   Capture omitted beats and both locales through live play at the target layout, including
-   a narrow phone with the longest strings. Use targeted recaptures while iterating.
+   Capture omitted beats in each shipped locale on its target layouts, including
+   a narrow supported phone with the longest strings. Use targeted recaptures while iterating.
 2. **Compare three views of the same moment.** Arrange the live shot, its visual target
    and the closest board image at comparable content scale. Use the target to check camera,
    actor-to-object placement, depth, value hierarchy and HUD footprint. Use the board and
@@ -37,11 +41,11 @@ path, locale, viewport and capture moment so the same question can be checked af
    [repair recipes](references/repair-recipes.md). Keep domain rules and world coordinates
    stable when changing presentation.
 4. **Recheck in motion.** Reproduce each defect on the same seed, action and locale and
-   reshoot earlier fixes that share the same layer. Run `npx ga record <dir> --round N --losing`
+   reshoot earlier fixes that share the same layer. Run `npx --no-install ga record <dir> --round N --losing`
    after the fixes. Watch desktop and phone at normal speed, then scrub idle and the
    largest action from anticipation through settle. Use a matching local capture if the
    recorder misses a beat. A still or an older clip cannot close a motion claim.
-   Run `npx ga art-check <dir> --only art` and read A15–A17 under `details.live.details.staging`.
+   Run `npx --no-install ga art-check <dir> --only art` and read A15–A17 under `details.live.details.staging`.
    For an overlap, record the covered face, body or object and the offending plate. For
    floating or popping, inspect the foot and its surface on the same frame and follow the
    root across the transition. For a late response, time the first visible actor cue and then
@@ -69,9 +73,9 @@ path, locale, viewport and capture moment so the same question can be checked af
    and remaining gap. Rate all nine dimensions against the reference board using the weakest
    evidenced shot. List unassessed coverage explicitly and resolve it before claiming a
    clean round. Record the automated checks and the motion ratings from rubric §5.5.
-7. **Share the evidence.** `npx ga art-board <dir>` builds `qa/art/board.html` from references,
+7. **Share the evidence.** `npx --no-install ga art-board <dir>` builds `qa/art/board.html` from references,
    shot metrics and round logs. Share it with the comparison rows and clips. Run the
-   affected `npx ga validate <dir> --only ...` suites to check for play and layout regressions.
+   affected `npx --no-install ga validate <dir> --only ...` suites to check for play and layout regressions.
 
 ## Stop
 

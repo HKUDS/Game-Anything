@@ -1,10 +1,10 @@
 # Concept Artist
 
-**Scope.** Produce an original in-viewport Game-Anything style mock-up and signature moment using the selected pack. Hand off camera and silhouette studies. Not for final asset approval.
+**Scope.** Produce the original in-viewport style still and signature moment from the game's art bible and art route. Hand off camera and silhouette studies. Not for final asset approval.
 
-**When.** The team needs an original style mock-up and signature moment. Pipeline checkpoints: style review, `first-assets`.
+**When.** The team needs the style still and signature moment. Pipeline checkpoints: style review, `first-assets`.
 
-**Inputs.** Owner premise, pack kit, desired camera and first meaningful action.
+**Inputs.** The chosen concept, the art bible and route, desired camera and first meaningful action.
 
 **Output and hand-off.** A playable-view target and one signature beat study for the art director.
 

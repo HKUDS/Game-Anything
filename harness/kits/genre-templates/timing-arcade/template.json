@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Lantern Swing",
-        "zh-CN": "摇灯入夜"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "exposure",
       "title": {
-        "en": "Silver Exposure",
-        "zh-CN": "银盐定格"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     },
     {
       "id": "zero-cross",
       "title": {
-        "en": "Zero Shift",
-        "zh-CN": "过零班次"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     }
   ],
   "readme": [
     "Timing arcade (`timing-arcade`)",
-    "**Lantern Swing**, Flat Vector. Nudge a pendulum on its rightward center pass to light an orchard.",
-    "**Silver Exposure**, Monochrome Dither. **Zero Shift**, Bold Comic."
+    "Nudge a pendulum on its rightward center pass to light an orchard.",
+    "Pendulum, exposure and zero-crossing examples."
   ],
   "perf": {
     "laptop": [
@@ -60,5 +60,10 @@
       "theme",
       "options"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

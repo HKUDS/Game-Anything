@@ -8,106 +8,42 @@ description: Make an original browser game whose outcomes follow the real rules 
 Every game must meet the [product rules](references/product-rules.md); work by the
 [working rules](references/working-rules.md).
 In material published in this repository, describe references by genre and mechanism and put optional credits in the central acknowledgements. The product rules describe the reference-line exception for genre and style guidance. When a user names a reference, use it in the design process and in private notes for that user.
-For a mod, world or scenario inside a game the player already owns (Minecraft, Civilization,
-Cities: Skylines, GTA V, Stardew Valley, Terraria), or a request.json from the GameHub
-learn page, use [ga-mod](../ga-mod/SKILL.md) instead.
-Read [the harness workflow](../../README.md#make-the-first-playable-build). Run
-`npx ga help` to confirm the CLI works. In an existing project, open the current build first
-and read the last owner verdict and any `production/STATE.md`.
+For an enhancement to a game the player already owns, use
+[the mod workflow](../ga-mod/SKILL.md).
 
-## Clarify
+Start, resume or polish with [ga-start](../ga-start/SKILL.md). Follow the current
+stage printed by `ga next` and read its row here as needed.
 
-Use the [kickoff interview](references/interview.md). Ask one short message about choices that
-change the experience, with one recommended default per question and room for an answer in the
-owner's words. Choose a playable reference from the matching [genre teardown](../ga-game-design/teardowns/)
-and record the genre, mechanism, teardown and comparison moment in `brief.md` and `design/concept.md`.
-Use the [acceptance protocol](references/acceptance.md) to choose the reference. Show playable
-style packs. Compatible preview packs can guide the
-style review, greybox and provisional slice. Record the pack status and the owner's decision
-on the style, and check pack approval when applying the release contract. Use the
-[team guide](../ga-roles/README.md) to propose roles and tools that fit the game and the host.
-Filter the gallery with `npx ga styles --question --engine <engine> --lang <locale>`.
-Preview a team with `npx ga team <dir> --profile <draft-profile.json> --lang <locale>`.
-After confirmation, use `npx ga team <dir> --plan --profile <confirmed-profile.json>` to save the plan.
-Use [Craft routing](#craft-routing) to pick the skills for those roles before their first build work.
-Capture the prompt and reply verbatim in `requirements.json.userWords`, including chosen option
-expansions. Map every decision to a checkable requirement. Mark delegated choices `assumed: true`.
-Run `npx ga spec-check <dir> --lint` on the frozen contract before applying the template. Keep
-requirements frozen until the owner approves a change.
-Use the announced defaults for an explicitly authorized provisional build and leave owner verdicts pending.
+## What I Need Now
 
-## Design before any template
+| Step | Current Stage | What to Read or Do |
+| --- | --- | --- |
+| 1 | Ask for every requirement at the start | Check host image tools and `ga art tier <dir>`. Ask once about the object, in-game judgement, need for a measured learning claim, audience, devices, run length, look and limits. In the device question, offer self-play, a class offline file or a student link and record the devices, school network and browser floor. For a separate device, check the private preview route before kickoff. A loopback URL is local. [Kickoff interview](references/interview.md) |
+| 2 | Design the experience | Source deciding constraints and attach an independent review of a located passage, an ordinary and boundary or misconception pair, and a visible consequence to each passing card. Design the player’s memorable moment first. With agent support, sketch the task, public inputs and terminal witness. [Game design](../ga-game-design/SKILL.md) · [Domain sourcing](../ga-domain/SKILL.md) · [Agent environment](../ga-environment/SKILL.md) |
+| 3 | Let the person choose the concept | Show passing cards with one recommendation, both examples and their visible consequence. Record the choice and exact reply. Keep the signature event and its sound-off cue with the chosen hook. [Concept approval](../ga-game-design/SKILL.md) |
+| 4 | Write the art bible and choose the art route | Try the best available route and record what happened. Plan the decision, common mistake and decisive ending in `design/animation.md`. [Generated art](references/generated-art.md) · [Feedback plan](../ga-animation/references/planning.md#feedback-for-the-first-playable) |
+| 5 | Add the template that carries the concept | Use the chosen knowledge shape and examples to identify the template slot or engine rule, then install the compatible look and bind the owner’s content. For a class, use the target devices, browser floor and network to choose the engine and assets. Offline play needs locally shippable runtime assets. [Material discovery and adoption](references/materials.md) |
+| 6 | Make the art and let the person approve the style | Capture opening and contact with `ga shots <dir> --art`. Show one key-art still with the live frames from `ga checkpoint <dir> style --still <image>`. Point out the first term and the scene object it acts on. Check the declared device layouts and shipped languages. [Style approval](../ga-art-direction/SKILL.md#approve-the-style) · [Checkpoint commands](../../README.md#checkpoint-commands) |
+| 7 | Build the first playable and let the person play it | Run the quick check and `ga verify <dir> --only copy`. Replay both rule examples, record their visible results and have an independent reviewer play both endings. For a class, try the first move from the actual student file or reachable link before the existing owner play session. Inspect the motion evidence from `ga checkpoint <dir> greybox`, then ask the owner to play for two minutes or to their first result. [Play capture and review](references/acceptance.md#shared-play-capture) |
+| 8 | Verify the build | Run `ga verify <dir>`, address failures and keep its disclosure. For offline classes, check the current export receipt for the same file, covering first input, result and restart. [Six verification categories](../../README.md#default-verification) |
+| 9 | Hand over the playable build | Give the owner the playable entry, concept, assumptions and art route. Include the source, accuracy boundary, rule checks and the scope of any measured human learning printed by `ga next`. For a class, include the file or verified student link, languages, tested devices, two-step instructions and unknowns printed by `ga next`. Copy **Not verified** or **尚未验证** verbatim. Ask once what should change first. After sending, record with `ga next <dir> --delivered <receipt.json>`. Start a new round with `ga start <dir> "<their reply, word for word>"`. |
 
-A one-line request ("a game about bubble sort") still gets a full concept stage. Never turn the
-topic's procedure into buttons. Follow [game design](../ga-game-design/SKILL.md) stage 4 in order:
-activity first, the hook method, then [experience first](../ga-game-design/references/mda.md)
-(the experience the player should feel, the dynamics that produce it, then the rules) with its
-early scoring loop and a separate reviewer, then the vetoes. Show the owner the best one or two
-concepts with their rubric scores, the experience as a moment, the first screenshot and the
-payoff shot. Record the chosen concept and scores in `design/concept.md` before choosing a
-template. Choose the template afterwards, for the dynamics the concept needs. If no template
-carries them, start from the engine starter and build the loop; never bend the concept to fit
-a template.
+## Ask once, at the start
 
-## Show the look and play
-
-For a new directory, start with the runnable [style review scaffold](../../README.md#style-review-scaffold).
-Use the platforms, locales and evidence requirements agreed in the brief.
-
-**Look at every change.** Before building, run `npx ga doctor`. If it reports no browser, run
-`npx --no-install playwright install chromium` first; without it you cannot see the game. After
-each change a player can see, run `npx ga shots <dir>` and open the opening, mid-play and result
-images before the next change. Fix covered or clipped text, empty backdrops and unclear first moves
-you see there. A change you have not looked at is not done.
-
-1. **Approve the style.** Art is generated for each game by default: write its own art bible and make
-   the key art first, following [generated art](references/generated-art.md). Without an image tool
-   or key, use a local image model if `npx ga art tier <dir>` finds one, else one coherent open asset
-   family that fits the bible (see [no image tool and no key](references/generated-art.md#no-image-tool-and-no-key)).
-   Draw the art in code only when neither exists, and tell the owner each step down.
-   Mock up the title, world, main action and interface in the game's art style
-   at each supported platform and shipped locale. Record the stills
-   in `production/evidence/target-set.json`. Open `npx ga checkpoint <dir> style` and record the
-   owner's actual response. Save the expanded art package for the greybox and slice.
-   [Checkpoint commands](../../README.md#checkpoint-commands)
-2. **Start from a template.** Use the passing concept from [design before any template](#design-before-any-template)
-   and [domain sourcing](../ga-domain/SKILL.md). After the owner approves the style, add
-   the selected template to the game directory with
-   `npx ga init <dir> --adopt --id <id> --title "<title>"` and the agreed `--template <family> --style <pack>` options.
-   Replace the sample rules and theme. Preserve a working action, feedback, result and retry.
-   Record `domain` and the declared claims in `ga.json`. The knowledge claim needs `knowledgeGoal`.
-   Follow the [catalogue profile](../../README.md#catalogue-profile) for house release settings.
-3. **Greybox.** Give a player about two minutes from start to a result and a retry. Use the
-   first minute to observe whether a newcomer understands the goal, acts and reads the reply.
-   Teach controls in the scene. Show the goal, prompt the first move at its object, show what changed
-   and cue the next action. Use everyday words. Open `npx ga checkpoint <dir> greybox` and record the
-   owner's response. Fix the action, prompt or feedback that caused a stall.
-4. **Slice.** Finish a complete replayable loop, with clear results and the approved look.
-   Run the late loop of [experience first](../ga-game-design/references/mda.md): score the rubric
-   again on the build, quoting what is on screen, and fix every dimension that dropped since the
-   concept before the owner plays.
-   Show the visual reviewer openings on each declared platform and locale, plus mid-play and result. Watch a newcomer play with the normal guidance.
-5. **Feedback.** Give the owner a playable link. Have them play the named reference first,
-   then the candidate and record their attainment estimate, four grades and exact comments.
-   Let those comments drive two or three playable rounds with build identities, mapped
-   requirements, fixes and retests. For solo work, ask another player to review, or prepare a
-   fresh review ticket with `npx ga session blind <dir> --host manual` and use a separate session.
-   Keep owner grades and acceptance pending until the owner actually plays. For larger releases follow [production](../ga-production/SKILL.md) to add content through
-   the same data path.
-
-At either checkpoint, append `--revision <revision> --verdict approve|revise --note "<owner's words>"` to record the response.
-If you use `--still <path>`, pass the same path when you open and record the review.
-Open a new revision after making the requested changes. If the installed CLI lacks the checkpoint
-command, leave the decision pending and use the [installation guide](../ga-start/references/first-local-install.md).
-Keep checkpoints, references and reviews in the local workspace. When verifying a package for
-distribution, use `--evidence-dir` for evidence stored outside the game directory.
-[Package layout](../../kits/schemas/package-layout.json)
+Use the [kickoff interview](references/interview.md) to send one message in the owner's
+language with a recommendation for each choice. In the device question, settle whether they
+will play themselves, send an offline file, or share a reachable student link. Include the
+devices, school network and oldest browser version in that reply. Keep the exact answer and
+the announced defaults when you freeze `requirements.json` and write `design/kickoff.json`.
 
 ## Craft routing
 
-At clarify, note which of these problems the game needs to solve. The accountable role loads the
-linked skill before the listed checkpoint and brings its checks or play evidence to the slice.
-One person can cover several rows. For an existing build, follow the row that matches the observed defect.
+Route work from the request at kickoff and revisit the route once the owner picks the concept.
+Record who can make the first real move, the target device and the gesture. Confirm the owner
+can reach the preview from that device, and observe the move at the first playable checkpoint.
+For a separate device, check the private preview route before handing over the link. Load only
+the applicable skills and bring the named play evidence to the slice. One builder can cover several
+routes. For an existing build, use the observed defect to choose the route.
 
 | Trigger | Role and timing | Read |
 | --- | --- | --- |
@@ -115,10 +51,11 @@ One person can cover several rows. For an existing build, follow the row that ma
 | Opponents, allies or autonomous cast with gameplay decisions | Gameplay Programming with Systems Design, before the first encounter | [NPCs and opponents](../ga-npc-behavior/SKILL.md) |
 | Seeded maps, cases or encounters that affect play | Level Design and Engine / Tools Programming, before authoring the generator | [Procedural content](../ga-procedural-content/SKILL.md) |
 | Following camera, contact feedback or a decisive ceremony | Art Direction and Gameplay Programming, at the style review for framing and greybox for motion | [Camera and game feel](../ga-camera-feel/SKILL.md) |
-| Multiple input modes, touch layout or remapping | Gameplay Programming with UX and Accessibility, at the style review for layout and before greybox input | [Controls and mobile play](../ga-input-controls/SKILL.md) |
+| The first move uses touch, multiple input modes or remapping | Gameplay and UX check the target layout at style review and observe the first gesture on the intended device at greybox | [Controls and mobile play](../ga-input-controls/SKILL.md) |
 | Persistent runs, unlocks, Continue or a content migration | Gameplay and Build / Release Programming, before the first save format | [Saves and progression](../ga-save-progression/SKILL.md) |
-| Turn-taking, co-op, rivalry or simultaneous moves across seats | Systems Design, Gameplay Programming and RL Environment Engineering, at clarify and greybox | [Multi-seat play](../ga-multi-seat/SKILL.md) |
-| Traversal, forces or contacts that decide outcomes | Gameplay Programming with RL Environment Engineering, before tuning the first maneuver | [Physics tuning](../ga-physics-tuning/SKILL.md) |
+| Distinct seats take turns or commit moves together | Systems, gameplay and environment check the live active-seat move, inactive-seat rejection, round resolution and seat view at greybox | [Multi-seat play](../ga-multi-seat/SKILL.md) |
+| Traversal, forces or contacts decide outcomes | Gameplay and environment record a repeatable maneuver with measured limits and browser/headless replay before tuning | [Physics tuning](../ga-physics-tuning/SKILL.md) |
+| A slow opening, hitch, expensive asset set or busiest-scene workload | Gameplay and technical art measure a cold opening and a representative play route against the existing budgets before and after changes | [Performance](../ga-performance/SKILL.md) |
 
 ## Verify and deliver
 
@@ -131,8 +68,31 @@ randomized-rule ablation and a short transfer assessment outside the game.
 
 The portfolio requires both claims, `zh-CN` and `en`, and evidence under the
 [catalogue profile](../../README.md#catalogue-profile).
-Run `npx ga verify <dir>` on the candidate. Treat automated results as entry gates and diagnostics.
+Run `npx --no-install ga verify <dir>` on the candidate. The full run puts its **Not verified**
+or **尚未验证** block at the end of the output and `qa/verification.json`. It lists every `NOT_RUN` or `PENDING` suite,
+why it is outstanding and how to rerun it. It also names the standing limits covering real
+players' learning, long sessions and devices outside the platforms declared in `ga.json`.
 Keep independent requirement, art and first-play evidence tied to that build. For delivery,
 provide the browser and headless launch commands, locale links, check results, the play-first
-record and the owner verdict. Any grade below B blocks release. When asked to publish,
-run `npx ga verify <dir> --profile portfolio --level auto` for Auto admission and confirm the [release conditions](references/acceptance.md#four-grades-and-the-release-floor).
+record and the owner verdict. Copy the block as-is into the hand-over message
+with the playable entry. Ask once whether the direction is right and what should change first.
+Any grade below B blocks release. When asked to publish,
+run `npx --no-install ga verify <dir> --profile portfolio --level auto` for Auto admission and confirm the [release conditions](references/acceptance.md#four-grades-and-the-release-floor).
+
+### Classroom delivery
+
+Write a real-input route in `qa/offline-route.json` using `ga export --help`. At the first
+playable, run `ga next <dir> --classroom-export zip` for an offline file, or use `html` when
+students need a single file and the export passes. The command runs the same exporter as
+`ga export`. It opens the student file offline and records first input, result and restart
+for the declared devices and languages. For a link, run `ga next <dir> --classroom-link <student-url>`
+to try the first move at the actual entry. Use a link the school network can open.
+
+After the full verification, use the file or link `ga next` prints for this round and include
+its languages, tested device/browser combinations, two-step guide and unknowns. Check the
+actual file or link from the lowest target device on the intended network when available.
+Describe browser emulation and physical-device results as measured. For a file, copy the
+`artifact` and `artifactSha256` from `deliveryIdentity` in `ga next <dir> --json`. For a link,
+copy `link` from the same object. Keep the other identity fields and add `version: 1`,
+`verifiedAt` and `route: "offline-file"` or `"classroom-link"` as appropriate. Record the
+receipt after sending. Each polish round needs a fresh classroom trial and handover.

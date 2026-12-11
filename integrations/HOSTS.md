@@ -1,20 +1,15 @@
-# Host entries and independent review
+# Host Entries and Independent Review
 
-## Install into a workspace
+## Install into a Workspace
 
-Use Node.js 20.10 or later. For a packaged install, get the release archive and run:
+Open your games folder in a supported host and paste the setup request from [Quick Start](../README.md#quick-start).
+You can also use the shell instructions there. Use Node.js 20.10 or later. If you already have the
+release archive, run these commands in the games folder.
 
 ```sh
-mkdir -p "$HOME/my-games"
-cd "$HOME/my-games"
-npm i --prefix . --ignore-scripts /path/to/game-anything.tgz
-bash node_modules/game-anything/scripts/install.sh .
-npx ga where
-npx ga doctor
+npm install --prefix . --ignore-scripts --no-audit --no-fund /path/to/game-anything.tgz &&
+  bash node_modules/game-anything/scripts/install.sh .
 ```
-
-From a source checkout, run `bash scripts/install.sh "$HOME/my-games"` instead of the first four lines.
-On Windows, run the installer from Git Bash or WSL.
 
 One install works in every supported tool. The installer writes `AGENTS.md`, a one-line `CLAUDE.md`
 and `GEMINI.md` that import it, and copies of the skills in `.agents/skills`, `.claude/skills` and
@@ -22,8 +17,11 @@ and `GEMINI.md` that import it, and copies of the skills in `.agents/skills`, `.
 when you run it again after an upgrade. Your agent can also open
 `node_modules/game-anything/harness/skills/ga-start/SKILL.md` directly.
 
-Open the folder in your tool and describe your game in one sentence. If you set
-`PLAYWRIGHT_BROWSERS_PATH`, use the same setting for installation and checks.
+From the open workspace, run `npx --no-install ga where` and compare the resolved package root
+with this workspace's `node_modules/game-anything`. Then run `npx --no-install ga doctor --host <id>`
+with your host's ID from `hosts.json`. Open a fresh chat in that folder to check skill discovery,
+then describe your game in one sentence. If you set `PLAYWRIGHT_BROWSERS_PATH`, use the same
+setting for installation and checks.
 
 Every tool can build games. **Automated review** means `ga session --run` starts the independent
 reviewer in that tool; the others use the manual review below. **Model host** means first-look,
@@ -44,9 +42,13 @@ visual judge, arena and evolution can call that tool as a model.
 | nanobot | `.agents/skills` | `AGENTS.md` | — | — |
 <!-- /hosts:support -->
 
-`ga doctor` lists every tool with its skills, instructions file, CLI and login. Code-drawn art works
-locally. Open assets need a usable license. Generated media is optional and depends on the tools
-available to your agent.
+`ga doctor` reports the local package, skill files, browser launch, desktop entry files and
+automated CLI reviewer separately. With `--host <id>`, the text report shows that host's
+entry and reviewer. The desktop entry check reads files. Open the host to confirm it discovers
+the skill. For a required browser use `--require-browser`; doctor prints a fix when it cannot
+launch the browser. If automated review is unavailable, the manual review flow still works
+with a fresh session. Code-drawn art works locally. Open assets need a usable license.
+Generated media depends on the tools available to your agent.
 
 The automated `workbuddy` session uses the bundled WorkBuddy CLI. Standalone CodeBuddy reads the
 same `.codebuddy/skills` and `AGENTS.md` and can use the manual review flow.
@@ -66,13 +68,18 @@ both READMEs. `node scripts/sync-hosts.mjs --check` reports drift and runs in th
 
 ## Show and review a Game-Anything build
 
-Use the same [start skill](../harness/skills/ga-start/SKILL.md) on every host. Open `ga checkpoint` in a
-long-running terminal. Share its review URL and revision. For the style review, show the actual
-mock-up in chat if the client supports it and include its path. For the two-minute round, share
-the review page and the two locale links it provides. Keep the server up while the owner
-plays. A loopback URL works on the machine running the server. If the owner is on another
-machine, use an existing workspace preview they can reach or give them a local launch
-command and the still. Local evidence stays in the workspace.
+Use the [start skill](../harness/skills/ga-start/SKILL.md) and follow the current stage
+printed by `ga next`. At kickoff, check the host image tools separately from `ga art tier`.
+Check private preview reachability if the owner will play on another device. Loopback
+works only on the serving machine.
+
+At style review, share the frozen review URL and revision with the single key-art
+still and live opening and contact frames. At greybox, open the printed motion
+evidence and share the frozen play link in the owner's language. Keep the server
+running while the owner plays. Record only the owner's exact verdict. If a separate
+device cannot reach the preview, use a local launch on that device and keep its
+play evidence pending until observed. Local evidence stays in the workspace.
+[What I Need Now](../harness/skills/game-anything/SKILL.md#what-i-need-now)
 
 | Tool | How to start | Show the owner | Tools to check before planning | Fresh session |
 | --- | --- | --- | --- | --- |
@@ -103,15 +110,15 @@ following the generated prompt. If your host supports review execution, replace
 For manual review, prepare one ticket for each review:
 
 ```sh
-npx ga session review <game> --builder <builder-id> --host manual
-npx ga session art-review <game> --builder <builder-id> --host manual
-npx ga session blind <game> --host manual
+npx --no-install ga session review <game> --builder <builder-id> --host manual
+npx --no-install ga session art-review <game> --builder <builder-id> --host manual
+npx --no-install ga session blind <game> --host manual
 ```
 
 Open a fresh session in the working folder printed by the command. Give it the printed
 prompt and let it save the requested report. The blind reviewer uses the isolated game
 copy. Import each finished report with
-`npx ga session <review|art-review|blind> <game> --finish <session.json>`.
+`npx --no-install ga session <review|art-review|blind> <game> --finish <session.json>`.
 When a review cannot open or play the current build, keep the result pending and identify the
 blocker.
 
@@ -124,7 +131,7 @@ argument. The command runs in `GA_REVIEW_CWD` and can write its final message to
 
 ```sh
 export GA_AGENT_COMMAND='my-agent run --yes'
-npx ga session blind my-game --host command --run --trusted-package
+npx --no-install ga session blind my-game --host command --run --trusted-package
 ```
 
 ## Model hosts
@@ -134,8 +141,8 @@ review sessions (`--host`), arena policies (`--policies`) and evolution
 (`--reviser`) accept the model hosts in the table above and `command:<argv>`. For example:
 
 ```sh
-npx ga verify my-game --only firstlook --firstlook-provider 'command:["node","/absolute/path/judge.mjs"]'
-npx ga evolve my-game --reviser 'command:node /absolute/path/reviser.mjs'
+npx --no-install ga verify my-game --only firstlook --firstlook-provider 'command:["node","/absolute/path/judge.mjs"]'
+npx --no-install ga evolve my-game --reviser 'command:node /absolute/path/reviser.mjs'
 ```
 
 The command is an executable and argument vector, with no shell expansion.

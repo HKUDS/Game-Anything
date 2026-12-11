@@ -120,7 +120,10 @@ export function createTutorial({ mount = document.body, script, strings, targetF
     const active = current(), done = previous();
     const activeRect = active ? visibleRect(resolveTarget(targetId(active)), width, height) : null;
     spot.hidden = prompt.hidden = !activeRect;
-    const keepClear = [toggle.getBoundingClientRect()];
+    // The cue and its confirmation keep clear of the tips toggle and of every other control, so a
+    // prompt never sits on the move it is not asking for.
+    const controls = [...doc.querySelectorAll('[data-ga-action]')].filter((node) => node.getClientRects().length);
+    const keepClear = [toggle, ...controls].map((node) => node.getBoundingClientRect());
     let promptRect;
     if (activeRect) {
       lastTarget = activeRect;

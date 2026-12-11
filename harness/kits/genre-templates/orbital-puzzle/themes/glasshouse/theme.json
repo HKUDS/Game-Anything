@@ -9,7 +9,7 @@
   },
   "locales": {
     "en": {
-      "title": "Glasshouse Relay",
+      "title": "XXX",
       "goal": "Carry seed pods to all {total} benches.",
       "core": "Spindle",
       "skiff": "Seed hopper",
@@ -21,10 +21,11 @@
         "summit": "Canopy Rail"
       },
       "win": "Every bench is sown.",
-      "reentry": "The hopper clipped the spindle field. Keep the path outside the hatched ring."
+      "reentry": "Altitude fell into the spindle field. Keep the path outside the hatched ring.",
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "温室送种",
+      "title": "XXX",
       "goal": "为全部 {total} 张苗床送去种荚。",
       "core": "浮力轴",
       "skiff": "种荚车",
@@ -36,7 +37,8 @@
         "summit": "顶层轨"
       },
       "win": "每张苗床都播好了。",
-      "reentry": "种荚车撞进了浮力轴的禁区。让航线留在斜纹圈外。"
+      "reentry": "高度跌进了浮力轴的禁区。让航线留在斜纹圈外。",
+      "subtitle": "XXX"
     }
   }
 }

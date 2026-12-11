@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "nursery",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Read plant hnine",
+        "Spend the daily water"
+      ],
+      "goal": "Try harvesting in the first three days without a quota."
+    },
+    {
+      "id": "field",
+      "kind": "practise",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Harvest deadlines"
+      ],
+      "goal": "Bring in three crops by the end of day six."
+    },
+    {
+      "id": "frost",
+      "kind": "test",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Bring in nine crops total by the end of day ten."
+    }
+  ]
+}

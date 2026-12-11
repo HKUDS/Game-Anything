@@ -15,7 +15,7 @@
 - Run the five-second first-look check and show a result with recovery.
 
 Mark a grid and safe zones for real phone and desktop breakpoints, including any camera action sweep and touch bottom inset. Use the pack’s borders, contrast, type scale and tokens through the kit. Document when each title, number, label and hint appears. Tie speaker bubbles to a visible actor, cap them to the current decision and preserve the main target when wrapping. Specify title, menu, pause/mute, confirm or blocked, pressed, focus, disabled, motion and result/retry views that the chosen game actually uses.
-At the **style review**, approve the mock-up’s visual hierarchy and bilingual layout. At **slice** run the opening and post-input five-second checks on fresh observers with no answer key. Capture actual localized HUD immediately after meaningful input and the final result. Where the sample lacks a production Game API, record this as an observational review of the screenshots. Record viewport, locale, occupied screen area and the exact state in each crop.
+At the **style review**, check the style still’s visual hierarchy and bilingual layout. At **slice** run the opening and post-input five-second checks on fresh observers with no answer key. Capture actual localized HUD immediately after meaningful input and the final result. Where the sample lacks a production Game API, record this as an observational review of the screenshots. Record viewport, locale, occupied screen area and the exact state in each crop.
 
 ## Tool paths
 

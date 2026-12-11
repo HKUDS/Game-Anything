@@ -1,0 +1,161 @@
+{
+  "resistance": {
+    "id": "ideal-resistors",
+    "title": "Ideal resistance model",
+    "version": 1,
+    "unit": "Ω",
+    "scopeLabel": { "en": "Socket", "zh-CN": "接线位" },
+    "boundary": "Positive ideal resistances and a single ideal shunt. Leads, transients and component tolerances are outside the model.",
+    "references": {
+      "OpenStax §10.2": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel"
+    },
+    "operators": {
+      "series": {
+        "slot": "K1",
+        "claim": "Ideal series resistors have equivalent resistance equal to the sum of their positive resistances.",
+        "terms": [
+          "series resistors",
+          "equivalent resistance"
+        ],
+        "labels": {
+          "en": "Series",
+          "zh-CN": "串联"
+        },
+        "misconception": "Choose a contribution by its face value alone.",
+        "section": "§10.2, Resistors in Series",
+        "evidence": "At the same current, the voltage drops add. Dividing the total drop by that current gives the sum of the resistances."
+      },
+      "parallel": {
+        "slot": "K2",
+        "claim": "Two ideal parallel positive resistors have equivalent resistance equal to the reciprocal of the sum of their reciprocals.",
+        "terms": [
+          "parallel resistors",
+          "branch resistance"
+        ],
+        "labels": {
+          "en": "Parallel",
+          "zh-CN": "并联"
+        },
+        "misconception": "Treat pooled inputs as a direct sum.",
+        "section": "§10.2, Resistors in Parallel",
+        "evidence": "At the same voltage, the branch currents add. The summed current per volt is the sum of the conductances. Use only strictly positive inputs in this reducer.",
+        "condition": {
+          "domain": "positive resistance"
+        }
+      },
+      "equal-parallel": {
+        "slot": "K3",
+        "claim": "N equal positive resistors in parallel have equivalent resistance R divided by N.",
+        "terms": [
+          "equal parallel branches",
+          "common resistance"
+        ],
+        "labels": {
+          "en": "Equal branches",
+          "zh-CN": "等阻并联"
+        },
+        "misconception": "Keep the common input reading when pooling equal inputs.",
+        "section": "§10.2, Resistors in Parallel, equal-branch specialization",
+        "evidence": "Substituting N identical conductances of 1/R gives N/R total conductance and R/N resistance."
+      },
+      "ideal-shunt": {
+        "slot": "K4",
+        "claim": "An ideal zero-ohm shunt across two nodes forces the effective resistance between those nodes to zero.",
+        "terms": [
+          "zero-ohm shunt",
+          "shunted network"
+        ],
+        "labels": {
+          "en": "Shunt",
+          "zh-CN": "短接"
+        },
+        "misconception": "Treat a local override as applying to the full board.",
+        "section": "§10.2, parallel topology and Ohm’s law, ideal-wire boundary derived here",
+        "evidence": "An ideal wire has zero voltage drop between its two endpoints, so the parallel network across those endpoints has zero effective resistance. The zero enters as a separate scoped operation; the ordinary reciprocal reducer never divides by zero. Other groups keep their reading.",
+        "condition": {
+          "scope": "selected subnetwork"
+        }
+      }
+    }
+  },
+  "variance": {
+    "id": "weighted-means",
+    "title": "Independent variance model",
+    "version": 1,
+    "unit": "u²",
+    "scopeLabel": { "en": "Estimate group", "zh-CN": "估计组" },
+    "boundary": "Independent errors and known variances. In a combined branch, inputs refer to the same unbiased quantity. No correlation or estimated weights.",
+    "references": {
+      "NIST TN 1297, Appendix A": "https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty",
+      "Weighted means statistics": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=901445"
+    },
+    "operators": {
+      "sum-variance": {
+        "slot": "K1",
+        "claim": "For independent measurement errors, the variance of a sum is the sum of their variances.",
+        "terms": [
+          "measurement error variance",
+          "independent measurements"
+        ],
+        "labels": {
+          "en": "Sum",
+          "zh-CN": "方差相加"
+        },
+        "misconception": "Choose a contribution by its face value alone.",
+        "section": "NIST TN 1297, Appendix A.3, Equation A-3",
+        "evidence": "For a sum the coefficients are both 1. Under independent errors the covariance term vanishes, leaving the sum of the two variances."
+      },
+      "pool-variance": {
+        "slot": "K2",
+        "claim": "For two independent unbiased estimates with positive known variances, inverse-variance weighting gives a pooled variance equal to the reciprocal of summed precisions.",
+        "terms": [
+          "inverse-variance weighting",
+          "pooled variance"
+        ],
+        "labels": {
+          "en": "Pool",
+          "zh-CN": "合并估计"
+        },
+        "misconception": "Treat pooled inputs as a direct sum.",
+        "section": "Weighted means statistics, §1, Equation 2",
+        "evidence": "For unbiased independent estimates of one quantity, weights proportional to inverse known positive variances give a variance equal to the inverse of summed precision.",
+        "condition": {
+          "domain": "positive variance"
+        }
+      },
+      "equal-variance": {
+        "slot": "K3",
+        "claim": "The mean of N independent estimates with the same variance has variance equal to the common variance divided by N.",
+        "terms": [
+          "common variance",
+          "variance of the mean"
+        ],
+        "labels": {
+          "en": "Equal weights",
+          "zh-CN": "等权平均"
+        },
+        "misconception": "Keep the common input reading when pooling equal inputs.",
+        "section": "Weighted means statistics, §1, Equation 2, equal-weight specialization",
+        "evidence": "N estimates with variance V have equal precision 1/V. Their total precision is N/V, so their mean has variance V/N. A duplicate record refers to the same estimate. When each independent estimate is copied the same number of times, the arithmetic mean is unchanged and so is its variance. Count each underlying estimate once. This follows from the covariance terms in NIST TN 1297, Appendix A, Equation A-3."
+      },
+      "known-value": {
+        "slot": "K4",
+        "claim": "If one unbiased input is known without error, its value can be selected alone as a zero-variance pooled estimate for that component.",
+        "terms": [
+          "zero-variance estimate",
+          "known value"
+        ],
+        "labels": {
+          "en": "Known value",
+          "zh-CN": "精确值"
+        },
+        "misconception": "Treat a local override as applying to the full board.",
+        "section": "Weighted means statistics, §1, Equation 2, zero-variance boundary derived here",
+        "evidence": "If an unbiased input has zero variance, selecting that input alone gives the exact quantity for this group. The zero enters as a separate scoped operation; ordinary precision weighting only takes positive variances. Other groups keep their reading.",
+        "condition": {
+          "scope": "selected estimate pool"
+        }
+      }
+    }
+  }
+}

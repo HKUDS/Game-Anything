@@ -19,7 +19,7 @@ Core loop in one line: <observe → decide → act → world answers → read re
 | Action (id prefix) | Trigger (click / key) | Clicks | Keys | Pointer travel px @1080p | Options in view | Words before acting | Ack ≤ 100 ms by |
 |---|---|---|---|---|---|---|---|
 
-Max options in view at any decision: <n ≤ 7>. Actions at t0: <list, ≤ 4>.
+Max options in view at any decision: <n ≤ 7>. Kinds of action at t0 (types, idle excluded): <list, ≤ 4>.
 
 ## 3. Information flow
 | Moment | Must know | Shown where | Form (world / number / words) | Appears | Disappears |

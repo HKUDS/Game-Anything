@@ -6,9 +6,9 @@ and the trust change in one view.
 
 | Treatment | Scene reference and trait |
 | --- | --- |
-| Ink & Paper | `harness/kits/style-packs/ink-and-paper` proof sheet. Use layered wash bands, dry contour lines and a single warm accent at the kiln mouth. |
-| Flat Vector | `harness/kits/style-packs/flat-vector` proof sheet. Use an overhead switch fan, steady line weights and solid, readable route shapes. |
-| Monochrome Dither | `harness/kits/style-packs/monochrome-dither` proof sheet. Use stable dots in the press-room shadows and continuous outlines around the press and the moving sheets. |
+| Cozy Pixel | Stepped masonry and cloth, discrete character cels, and square contact particles. |
+| Ink & Paper | Overlapping wash ridges, grain on dry ground, hand-drawn contour and a soft firing glow. |
+| Bold Comic | Hard shadow blocks, thick angular figures and equipment, halftone shadows and a sharp settlement burst. |
 
 The scene geometry, controls and sound cues are drawn or synthesized locally. The style kit text,
 fonts and licence files are shipped with their repository pins. No external art is used.

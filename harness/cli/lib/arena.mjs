@@ -4,9 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadEnv, seededRandom, stateHash } from './env.mjs';
 import { randomMove } from '../../agent-api/baselines/policy.mjs';
+import { sha256 } from './encoding.mjs';
 import { adapterEnvironment, agyArgs, agyReply, geminiArgs, geminiReply, isCommandHost, isModelHost, modelAttempt, modelHostAdapter } from './review-host.mjs';
 import { UsageError } from './runtime.mjs';
 
@@ -46,6 +47,98 @@ export function sampleTasks(env, {
     });
   }
   return tasks;
+}
+
+export function foldRole(env, split) {
+  const folds = env.manifest.env?.benchmark?.familyFolds;
+  if (folds?.heldout?.includes(split)) return 'family-holdout';
+  if (folds?.train?.includes(split)) return 'family-train';
+  return split === 'heldout' ? 'seed-holdout' : 'ordinary';
+}
+
+// The family is named in the manifest. The signature comes from the actual initialized rules.
+function describeTask(env, task, snapshot) {
+  const mechanics = env.manifest.env?.benchmark?.familyFolds?.mechanics;
+  if (!mechanics || task.split === undefined) return task;
+  const metadata = new Set(['seed', 'split', 'difficulty', 'scenario', '_rng', 'family', 'familyId',
+    'familyLabel', 'taskId', 'taskLabel', 'scenarioId', 'splitId', 'difficultyId', 'label', 'title', 'name', 'description']);
+  requireThat(Array.isArray(mechanics) && mechanics.length && mechanics.every((keys) =>
+    Array.isArray(keys) && keys.length && keys[0] !== 'log' && keys.every((key) =>
+      (typeof key === 'string' && key.length > 0 || Number.isSafeInteger(key) && key >= 0) && !metadata.has(key))),
+  'Task family mechanics need rule-state paths, without task labels or seeds');
+  const canonical = (value) => {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (value === null || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.keys(value).sort().filter((key) => !metadata.has(key))
+      .map((key) => [key, canonical(value[key])]));
+  };
+  const values = mechanics.map((keys) => keys.reduce((value, key) =>
+    value && Object.hasOwn(value, key) ? value[key] : undefined, snapshot.state));
+  requireThat(!values.includes(undefined), 'Task family mechanics absent in ' + task.split);
+  const role = foldRole(env, task.split);
+  return { ...task, familyId: role.startsWith('family-') ? task.split : null,
+    familySignature: 'sha256:' + sha256(JSON.stringify(canonical(values))) };
+}
+
+export function describeTasks(env, tasks) {
+  if (!env.manifest.env?.benchmark?.familyFolds) return tasks;
+  return tasks.map((task) => {
+    env.reset(task);
+    return describeTask(env, task, env.snapshot());
+  });
+}
+
+export async function policyIdentity(name, dir, manifest) {
+  if (name.startsWith('llm:')) {
+    const file = path.resolve(name.slice(4));
+    const config = await readFile(file);
+    const { recordingFile } = JSON.parse(config);
+    requireThat(typeof recordingFile === 'string', 'Offline LLM policy needs recordingFile. Select llm+provider:<config> to opt in to a provider.');
+    const entrySha256 = sha256(config);
+    const recordingSha256 = sha256(await readFile(path.resolve(path.dirname(file), recordingFile)));
+    return { id: name, policyId: 'sha256:' + sha256(JSON.stringify([entrySha256, recordingSha256])),
+      entrySha256, recordingSha256, scope: 'offline-recording' };
+  }
+  const entry = name === 'informed' ? manifest.baselines?.informed && path.resolve(dir, manifest.baselines.informed) : name;
+  const builtin = ['random', 'idle', 'informed'].includes(entry ?? 'informed');
+  const local = !entry?.startsWith('llm:') && !entry?.startsWith('llm+provider:') &&
+    !isModelHost(name) && /\.(?:mjs|js|cjs|py)$/.test(entry ?? '');
+  // Model host invocations can still run in arena. They have no frozen executable identity here.
+  if (!builtin && !local) return { id: name, policyId: null, scope: 'unfrozen' };
+  const file = builtin ? fileURLToPath(import.meta.url) : path.resolve(entry);
+  const hashes = new Map();
+  async function capture(input) {
+    if (hashes.has(input)) return;
+    const bytes = await readFile(input);
+    hashes.set(input, sha256(bytes));
+    if (!/\.(?:mjs|js)$/.test(input)) return;
+    const { init, parse } = await import('es-module-lexer');
+    await init;
+    for (const { specifier } of parse(bytes.toString('utf8'), input)[0]) {
+      if (specifier?.startsWith('./') || specifier?.startsWith('../') || specifier?.startsWith('file:')) {
+        await capture(fileURLToPath(new URL(specifier, pathToFileURL(input))));
+      }
+    }
+  }
+  if (builtin) {
+    hashes.set(file, sha256(await readFile(file)));
+    if (name === 'random') {
+      const random = fileURLToPath(new URL('../../agent-api/baselines/policy.mjs', import.meta.url));
+      hashes.set(random, sha256(await readFile(random)));
+    }
+  } else {
+    await capture(file);
+    const baselines = fileURLToPath(new URL('../../agent-api/baselines/', import.meta.url));
+    if (['greedy.py', 'q-learning.py', 'random-policy.py'].includes(path.relative(baselines, file))) {
+      await capture(path.join(baselines, 'policy.py'));
+    }
+  }
+  const model = file.endsWith('.py') && process.env.GA_BASELINE_MODEL;
+  const modelSha256 = model ? sha256(await readFile(model)) : undefined;
+  const files = [...hashes].map(([input, hash]) => [path.relative(path.dirname(file), input), hash]).sort();
+  return { id: name, policyId: 'sha256:' + sha256(JSON.stringify([builtin ? name : null, files, modelSha256])),
+    entrySha256: hashes.get(file), ...(modelSha256 && { modelSha256 }),
+    scope: builtin ? 'builtin' : /\.(?:mjs|js)$/.test(file) ? 'local-modules' : 'entry' };
 }
 
 export function winInterval(wins, n) {
@@ -242,8 +335,11 @@ export async function playEpisode(env, task, policies, {
   requireThat(policies.length === seats.length, 'Expected one policy per seat');
   requireThat(Number.isInteger(maxSteps) && maxSteps > 0, 'maxSteps must be a positive integer');
   const players = Object.fromEntries(seats.map((seat, index) => [seat, policies[index]]));
-  for (let i = 0; i < seats.length; i++) await players[seats[i]].reset?.((policySeed + i) >>> 0);
-  const initial = keepTrace ? env.snapshot() : null;
+  const policySeeds = Object.fromEntries(seats.map((seat, i) => [seat, (policySeed + i) >>> 0]));
+  for (const seat of seats) await players[seat].reset?.(policySeeds[seat]);
+  const initial = keepTrace || env.manifest.env?.benchmark?.familyFolds ? env.snapshot() : null;
+  const descriptor = describeTask(env, task, initial);
+  const policyIds = Object.fromEntries(seats.map((seat) => [seat, players[seat].identity?.policyId ?? null]));
   const frames = [];
   const returns = Object.fromEntries(seats.map((seat) => [seat, 0]));
   let steps = 0;
@@ -274,8 +370,9 @@ export async function playEpisode(env, task, policies, {
   const truncated = view.truncated || view.active.length > 0;
   const reason = view.reason ?? (truncated ? 'step_limit' : null);
   return {
-    task, steps, returns, outcomes, truncated, reason,
-    ...(keepTrace ? { trace: { format: 'ga.env.trace.v1', initial, frames, outcomes, truncated, reason } } : {}),
+    task: descriptor, steps, returns, outcomes, truncated, reason,
+    ...(keepTrace ? { trace: { format: 'ga.env.trace.v1', task: descriptor, policyIds,
+      policySeeds, initial, frames, outcomes, truncated, reason } } : {}),
   };
 }
 
@@ -286,16 +383,24 @@ function requireComplete(episode) {
 
 async function withPolicies(dir, env, names, modelTimeout, evaluate) {
   const policies = [];
+  const identities = await Promise.all(names.map((name) => policyIdentity(name, dir, env.manifest)));
   try {
-    for (const name of names) policies.push(await openPolicy(name, { dir, env, modelTimeout }));
-    return await evaluate(policies);
+    for (const identity of identities) {
+      policies.push({ ...await openPolicy(identity.id, { dir, env, modelTimeout }), identity });
+    }
+    const result = await evaluate(policies, identities);
+    for (const identity of identities) {
+      requireThat(identity.policyId === (await policyIdentity(identity.id, dir, env.manifest)).policyId,
+        'Policy changed during evaluation: ' + identity.id);
+    }
+    return result;
   } finally {
     await Promise.allSettled(policies.map((policy) => policy.close?.()));
   }
 }
 
 export async function evaluatePolicy(dir, env, name, tasks, { keepTrace = false, modelTimeout } = {}) {
-  return withPolicies(dir, env, [name], modelTimeout, async ([policy]) => {
+  return withPolicies(dir, env, [name], modelTimeout, async ([policy], [identity]) => {
     const episodes = [];
     for (const [index, task] of tasks.entries()) {
       const seed = (0x73291a00 + index * 47) >>> 0;
@@ -303,12 +408,12 @@ export async function evaluatePolicy(dir, env, name, tasks, { keepTrace = false,
     }
     const wins = episodes.filter((episode) => Object.values(episode.outcomes)[0].success).length;
     const n = episodes.length;
-    return { policy: name, wins, n, rate: wins / n, interval: winInterval(wins, n), episodes };
+    return { policy: name, policyId: identity.policyId, wins, n, rate: wins / n, interval: winInterval(wins, n), episodes };
   });
 }
 
 export async function pairedMatch(dir, env, a, b, tasks, { keepTrace = false, alpha = 0.05, modelTimeout } = {}) {
-  return withPolicies(dir, env, [a, b], modelTimeout, async ([policyA, policyB]) => {
+  return withPolicies(dir, env, [a, b], modelTimeout, async ([policyA, policyB], identities) => {
     const episodes = [], differences = [];
     for (const [index, task] of tasks.entries()) {
       env.reset(task);
@@ -323,7 +428,8 @@ export async function pairedMatch(dir, env, a, b, tasks, { keepTrace = false, al
     }
     const comparison = pairedInterval(differences, alpha);
     return {
-      a, b, ...comparison, aRate: (1 + comparison.delta) / 2,
+      a, b, policyIds: Object.fromEntries(identities.map(({ id, policyId }) => [id, policyId])),
+      ...comparison, aRate: (1 + comparison.delta) / 2,
       aRateInterval: comparison.interval.map((value) => (1 + value) / 2), episodes,
     };
   });
@@ -350,7 +456,7 @@ function leagueLineups(names, seats) {
 }
 
 async function leagueMatch(dir, env, lineup, tasks, { keepTrace, modelTimeout }) {
-  return withPolicies(dir, env, lineup, modelTimeout, async (policies) => {
+  return withPolicies(dir, env, lineup, modelTimeout, async (policies, identities) => {
     const episodes = [];
     const copies = new Map();
     for (const name of lineup) copies.set(name, (copies.get(name) ?? 0) + 1);
@@ -379,7 +485,8 @@ async function leagueMatch(dir, env, lineup, tasks, { keepTrace, modelTimeout })
       const rate = values.reduce((sum, value) => sum + value, 0) / n;
       return { policy, rate, interval: [Math.max(0, rate - radius), Math.min(1, rate + radius)] };
     });
-    return { lineup, n, confidence: 0.95, standings, episodes };
+    return { lineup, policyIds: Object.fromEntries(identities.map(({ id, policyId }) => [id, policyId])),
+      n, confidence: 0.95, standings, episodes };
   });
 }
 
@@ -393,14 +500,22 @@ export async function runArena(dir, {
     throw new UsageError('--difficulty and --scenario require --split when using --seeds');
   }
   const env = await loadEnv(dir);
+  try {
+    return await evaluateArena(dir, env, { policies, checkpoints, seeds, keepTrace, modelTimeout, sampling });
+  } finally { env.close(); }
+}
+
+async function evaluateArena(dir, env, { policies, checkpoints, seeds, keepTrace, modelTimeout, sampling }) {
   const names = [...new Set([...policies, ...checkpoints])];
   requireThat(names.length, 'Provide at least one policy');
-  const tasks = seeds?.length
+  const identities = await Promise.all(names.map((name) => policyIdentity(name, dir, env.manifest)));
+  const policyIds = Object.fromEntries(identities.map(({ id, policyId }) => [id, policyId]));
+  const tasks = describeTasks(env, seeds?.length
     ? seeds.map((seed) => ({ seed, ...(sampling.split === undefined ? {} : {
       split: sampling.split, difficulty: sampling.difficulty ?? env.manifest.env?.tasks?.defaultDifficulty,
       ...(sampling.scenario === undefined ? {} : { scenario: sampling.scenario }),
     }) }))
-    : sampleTasks(env, sampling);
+    : sampleTasks(env, sampling));
   requireThat(new Set(tasks.map(({ seed }) => seed)).size === tasks.length, 'Arena seeds must be distinct');
   const groups = new Map();
   for (const task of tasks) {
@@ -429,8 +544,14 @@ export async function runArena(dir, {
       }
     }
   }
+  for (const row of table) {
+    const ids = row.policyIds ?? { [row.policy]: row.policyId };
+    requireThat(Object.entries(ids).every(([name, id]) => policyIds[name] === id),
+      'Policy changed between arena runs');
+  }
   return { game: env.identity, seats, ...(seats === null ? { seatCounts } : {}),
-    tasks, n: tasks.length, ratingAnchors: env.manifest.env?.ladder, table };
+    tasks, n: tasks.length, policies: identities, maxSteps: env.manifest.playtest?.maxSteps ?? 600,
+    ratingAnchors: env.manifest.env?.ladder, table };
 }
 
 export function makeLadder(arena) {

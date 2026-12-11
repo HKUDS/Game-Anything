@@ -90,7 +90,12 @@ def test_llm_replay_uses_seat_inputs_and_requires_provider_opt_in(tmp_path):
     config.write_text(json.dumps({"recordingFile": "recording.json"}), encoding="utf-8")
     replay = tmp_path / "replay.json"
     cli("arena", MARKET, "--seeds", "23", "--policies", f"llm:{config}", "--trace", replay)
-    assert read_json(replay)["table"][0]["episodes"][0] == source
+    replayed = read_json(replay)["table"][0]["episodes"][0]
+    # The trace names each seat's policy, so the recording replay carries its own identity.
+    assert replayed["trace"]["policyIds"]["player"] != source["trace"]["policyIds"]["player"]
+    for episode in (replayed, source):
+        del episode["trace"]["policyIds"]
+    assert replayed == source
 
     (tmp_path / "prompt.txt").write_text("Run the till.", encoding="utf-8")
     (tmp_path / "memory.txt").write_text("Order stock before setting a price.", encoding="utf-8")
@@ -259,4 +264,4 @@ def test_public_run_card_uses_localized_copy_and_rotation_scores(tmp_path):
     for phrase in ("Three-way Market", "Choose a bid &amp; read the outcome.", "Draw a legal move.",
                    "3 seats", "Mean seat score across rotations"):
         assert phrase in html
-    assert card["reproduce"]["command"].startswith("npx ga arena ")
+    assert card["reproduce"]["command"].startswith("npx --no-install ga arena ")

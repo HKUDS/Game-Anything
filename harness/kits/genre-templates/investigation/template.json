@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Last Bell at Alder",
-        "zh-CN": "奥尔德的末班钟"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     },
     {
       "id": "cold-shelf",
       "title": {
-        "en": "Cold Shelf Inquiry",
-        "zh-CN": "冷库警报"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "glasshouse",
       "title": {
-        "en": "Glasshouse Watch",
-        "zh-CN": "温室守夜"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "textured-wash"
     }
   ],
   "readme": [
     "Investigation / deduction (`investigation`)",
-    "**Last Bell at Alder**, Monochrome Dither. Reconcile the clocks, thread the evidence and file a cause.",
-    "**Glasshouse Watch**, Textured Wash. **Cold Shelf Inquiry**, Flat Vector."
+    "Reconcile clocks, connect independent evidence and identify what triggered the incident.",
+    "Includes bell tower, greenhouse and cold-room content."
   ],
   "perf": {
     "laptop": [
@@ -63,5 +63,10 @@
       "styleFiles",
       "dependencies"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

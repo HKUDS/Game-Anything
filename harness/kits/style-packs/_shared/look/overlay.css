@@ -1,0 +1,69 @@
+/* These treatments use pack tokens. Placement, hit-area dimensions and accessible names stay with the host. */
+#stage { background: var(--ga-night); }
+#mast [data-look-role="mast"] {
+  color: var(--look-display, var(--ga-surface));
+  text-shadow: var(--look-display-shadow, 0 2px var(--ga-night));
+}
+[data-look-role="plate"] {
+  color: var(--ga-ink);
+  background: var(--ga-surface);
+  box-shadow: var(--look-lift, var(--ga-shadow));
+}
+#mast [data-look-role="plate"] { color: var(--ga-ink); }
+.annotation[data-look-variant="bay-name"] {
+  color: var(--ga-surface);
+  background: var(--ga-ink);
+  border: 1px solid var(--ga-ink);
+  letter-spacing: var(--look-kicker-spacing, .065em);
+}
+[data-look="meter"] {
+  border: 1px solid var(--ga-ink);
+  box-shadow: var(--look-inset, none);
+}
+[data-look-variant="round"] { background: var(--ga-ground); }
+[data-look="meter"][data-ga-level="danger"] { color: var(--ga-on-accent); background: var(--ga-danger); }
+.annotation[data-look="hint"] { border: 1px solid var(--ga-ink); }
+.annotation[data-look-state="warning"] { background: var(--ga-danger); color: var(--ga-on-accent); }
+.annotation:is([data-look-variant="beat-cost"], [data-look-variant="equipped"], [data-look-variant="controls-hint"], [data-look-variant="bench-hint"]) {
+  background: var(--ga-ink);
+  color: var(--ga-surface);
+  border-color: var(--ga-surface);
+}
+.target[data-look-variant="footstep"] {
+  color: var(--ga-surface);
+  background: var(--ga-ink);
+  border: 1px solid var(--ga-surface);
+  box-shadow: var(--look-lift, var(--ga-shadow));
+}
+.target[data-look-variant="footstep"]:is(:hover, :focus-visible) { color: var(--ga-ink); background: var(--ga-surface); }
+:is(.target, .annotation) [data-look-role="delta"] > span { color: var(--ga-ink); background: var(--ga-surface); }
+:is(.target, .annotation) [data-look-state="cost"] > span[data-ga-value^="-"] { color: var(--ga-on-accent); background: var(--ga-danger); }
+.target[data-look-variant="footstep"].pivot {
+  color: var(--ga-surface);
+  background: transparent;
+  border: 2px dashed color-mix(in srgb, var(--ga-surface) 74%, transparent);
+  box-shadow: none;
+}
+.target[data-look-variant="footstep"].pivot .symbol { text-shadow: 0 1px 2px var(--ga-night); }
+.target[data-look-variant="footstep"].pivot > span:last-child { color: var(--ga-on-accent); background: var(--ga-accent); }
+.target[data-look-variant="footstep"].pivot:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--ga-accent) 30%, transparent); }
+.target[data-look-variant="fitting"].weak .action-sub { text-decoration-color: var(--ga-danger); }
+[data-look-role="control"]:focus-visible {
+  outline: 3px solid var(--ga-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ga-surface);
+}
+.ga-tutorial__live { background: var(--ga-surface); color: var(--ga-ink); }
+
+.annotation[data-look-variant="drive-label"] { border-bottom-width: 2px; }
+.annotation[data-look-variant="plate-label"] { border-width: 2px; }
+
+[data-look-fallback] {
+  color: var(--ga-ink);
+  background: var(--ga-surface);
+  border: var(--ga-border) solid var(--ga-ink);
+  border-radius: var(--ga-radius-edge);
+  box-shadow: var(--look-lift, var(--ga-shadow));
+}
+[data-look-fallback]:focus-visible { outline: 3px solid var(--ga-ink); outline-offset: 2px; }
+[data-look-fallback]:disabled { opacity: .58; }

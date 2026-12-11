@@ -7,24 +7,24 @@
   },
   "locales": {
     "en": {
-      "title": "The Last Lantern",
+      "title": "XXX",
       "goal": "Win the last vote and keep the ward lit.",
       "first": "Open the petition on the lectern.",
       "confirm": "The petition is open.",
-      "next": "Ask Ila to testify, or walk Renn home.",
+      "next": "Ask the shopkeeper to testify, or walk the porter home.",
       "roles": [
         [
-          "Mara",
+          "Keeper",
           "Keeper",
           "Show the ledger"
         ],
         [
-          "Bo",
+          "Lamplighter",
           "Lamplighter",
           "Vouch for us"
         ],
         [
-          "Sol",
+          "Steward",
           "Steward",
           "Offer a deal"
         ]
@@ -35,14 +35,14 @@
         "The Last Vote"
       ],
       "people": [
-        "Ila · Shopkeeper",
-        "Renn · Night porter",
-        "Sera · Chair"
+        "Shopkeeper",
+        "Night porter",
+        "Chair"
       ],
       "choices": [
         "Read petition",
-        "Bring Ila as witness",
-        "Escort Renn home",
+        "Bring the shopkeeper as witness",
+        "Escort the porter home",
         "Call the vote",
         "Recall the delegates",
         "Wait"
@@ -70,17 +70,17 @@
         ]
       ],
       "went": [
-        "Ila will testify: +1 vote at the hearing.",
-        "Renn will bring two delegates back at the bell.",
+        "The shopkeeper will testify: +1 vote at the hearing.",
+        "The porter will bring two delegates back at the bell.",
         "No promise made.",
         "Answered. One delegate signs on.",
         "The objection stands.",
         "The shift bell rang. Two delegates left.",
-        "Ila brought her signed testimony.",
-        "Ila kept her word. Her vote stays.",
-        "Renn waits by the door.",
+        "The shopkeeper brought her signed testimony.",
+        "The shopkeeper kept her word. Her vote stays.",
+        "The porter waits by the door.",
         "The runner brought one delegate back.",
-        "Renn brought both delegates back.",
+        "The porter brought both delegates back.",
         "The motion passed.",
         "The motion failed. The next vote still counts."
       ],
@@ -97,30 +97,31 @@
         "Ballot box"
       ],
       "names": [
-        "Mara",
-        "Bo",
-        "Sol"
-      ]
+        "Keeper",
+        "Lamplighter",
+        "Steward"
+      ],
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "末盏灯",
+      "title": "XXX",
       "goal": "赢下最后一票，留住街灯。",
       "first": "打开讲台上的请愿书。",
       "confirm": "请愿书打开了。",
-      "next": "邀请伊拉作证，或答应送雷恩回家。",
+      "next": "邀请店主作证，或答应送搬运工回家。",
       "roles": [
         [
-          "玛拉",
+          "账房",
           "账房",
           "出示账本"
         ],
         [
-          "阿柏",
+          "点灯人",
           "点灯人",
           "为灯队担保"
         ],
         [
-          "索尔",
+          "管事",
           "管事",
           "答应让步"
         ]
@@ -131,14 +132,14 @@
         "最后表决"
       ],
       "people": [
-        "伊拉 · 店主",
-        "雷恩 · 夜班搬运工",
-        "塞拉 · 主席"
+        "店主",
+        "夜班搬运工",
+        "主席"
       ],
       "choices": [
         "打开请愿书",
-        "请伊拉作证",
-        "护送雷恩回家",
+        "请店主作证",
+        "护送搬运工回家",
         "开始表决",
         "请代表回来",
         "等一等"
@@ -166,17 +167,17 @@
         ]
       ],
       "went": [
-        "伊拉会作证：听证会上 +1 票。",
-        "钟响后，雷恩能请回两位代表。",
+        "店主会作证：听证会上 +1 票。",
+        "钟响后，搬运工能请回两位代表。",
         "没有许诺。",
         "答上了，一位代表投赞成。",
         "异议没解开。",
         "换班钟响，两位代表离场。",
-        "伊拉带来了证词。",
-        "伊拉守约，继续投赞成。",
-        "雷恩在门边等着。",
+        "店主带来了证词。",
+        "店主守约，继续投赞成。",
+        "搬运工在门边等着。",
         "请回了一位代表。",
-        "雷恩请回了两位代表。",
+        "搬运工请回了两位代表。",
         "动议通过。",
         "动议没通过，下一场还能争取。"
       ],
@@ -193,10 +194,11 @@
         "票箱"
       ],
       "names": [
-        "玛拉",
-        "阿柏",
-        "索尔"
-      ]
+        "账房",
+        "点灯人",
+        "管事"
+      ],
+      "subtitle": "XXX"
     }
   }
 }

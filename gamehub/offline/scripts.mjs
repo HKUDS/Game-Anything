@@ -26,7 +26,7 @@ function localFile(root, url) {
     if (file.startsWith(root + path.sep) && lstatSync(file, { throwIfNoEntry: false })?.isFile() &&
         realpathSync(file).startsWith(root + path.sep)) return file;
   }
-  throw new Error('offline scripts must resolve to files inside game/');
+  throw new Error(`offline script dependency must be a local file inside game/: ${url.href}`);
 }
 
 function documentRelative(entry, file) {
@@ -51,7 +51,7 @@ async function bundle(root, entry, script, imports) {
     bundle: true,
     write: false,
     format: 'esm',
-    target: 'esnext',
+    target: 'es2022',
     legalComments: 'eof',
     logLevel: 'silent',
     plugins: [{
@@ -66,7 +66,10 @@ async function bundle(root, entry, script, imports) {
           if (target === null || (target === undefined && !/^(?:\.{1,2}\/|\/|[a-z][a-z0-9+.-]*:)/i.test(specifier))) {
             throw new Error(`unmapped offline module: ${specifier}`);
           }
-          const url = target === undefined ? new URL(specifier, importerUrl) : new URL(target, entryUrl);
+          const reference = target ?? specifier;
+          const url = reference.startsWith('/game/')
+            ? new URL(reference.slice(6), pathToFileURL(root + path.sep))
+            : new URL(reference, target === undefined ? importerUrl : entryUrl);
           return { path: localFile(root, url), namespace: 'ga-offline' };
         });
         bundler.onLoad({ filter: /.*/, namespace: 'ga-offline' }, ({ path: file }) => {
@@ -117,7 +120,8 @@ export async function bundleOfflineScripts(gameDir, entryFile) {
     let source = inline;
     let file;
     if (attrs.src) {
-      url = new URL(attrs.src, url);
+      url = attrs.src.startsWith('/game/')
+        ? new URL(attrs.src.slice(6), pathToFileURL(root + path.sep)) : new URL(attrs.src, url);
       if (type !== 'module' && url.protocol !== 'file:') continue;
       file = localFile(root, url);
       source = readFileSync(file, 'utf8');

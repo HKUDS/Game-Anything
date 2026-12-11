@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { materializeTemplate, templates } from '../build.mjs';
 import { loadEnv } from '../../../cli/lib/env.mjs';
@@ -109,11 +110,56 @@ test('every theme shares one scene and ships its own recorded art', async (t) =>
       const manifest = JSON.parse(await readFile(path.join(dir, 'ga.json'), 'utf8'));
       const ledger = JSON.parse(await readFile(path.join(dir, 'game/assets/manifest.json'), 'utf8'));
       const art = ledger.assets.filter((entry) => entry.path.startsWith('art/'));
-      assert(art.some((entry) => entry.path === 'art/cast.webp' && entry.kind === 'sprite'), dir + ' cast');
+      if (family === 'conveyor-action') {
+        for (const plate of ['art/tall.webp', 'art/wide.webp']) {
+          assert(art.some((entry) => entry.path === plate), dir + ' ' + plate);
+        }
+        const adapter = await readFile(path.join(dir, 'game/art-look.js'), 'utf8');
+        const castModule = adapter.match(/import \{ painters \} from '\.\/(look-packs\/[^']+\/look\/conveyor-action\.mjs)'/);
+        assert(castModule, dir + ' cast adapter');
+        const { painters } = await import(pathToFileURL(path.join(dir, 'game', castModule[1])).href);
+        assert.equal(typeof painters['conveyor-worker'], 'function', dir + ' cast painter');
+        assert.match(scenes[0].toString(), /look\.entity\(\{ role: 'conveyor-worker'/);
+      } else {
+        assert(art.some((entry) => entry.path === 'art/cast.webp' && entry.kind === 'sprite'), dir + ' cast');
+      }
       assert(art.every((entry) => entry.source.kind === 'generated' && entry.source.prompt && (entry.anchor || entry.derivedFrom)));
       assert.equal(manifest.art.line, 'gen');
       domains.add(manifest.domain);
     }
     assert.equal(domains.size, themes.length, family + ' themes cover distinct domains');
+  }
+});
+
+test('each existing balance phase forks a legal weighted-arm choice from the same state', async (t) => {
+  const root = await scratch(t);
+  const dir = materializeTemplate('balance-3d', path.join(root, 'balance-3d'));
+  const data = JSON.parse(await readFile(path.join(dir, 'game/data/rules.json'), 'utf8'));
+  const env = await loadEnv(dir);
+  try {
+    let view = env.reset({ seed: 400111, split: 'heldout', difficulty: 2 });
+    const witnessed = new Set();
+    while (view.status === 'playing') {
+      const { round, load, counter, tolerance, good } = view.observation;
+      const phase = round < data.rounds / 3 ? 'opening' : round < data.rounds * 2 / 3 ? 'shift' : 'handover';
+      const torque = load.reduce((sum, item) => sum + item.arm * item.mass, 0);
+      const sockets = data.arms.map((arm, i) => ({ id: 'socket-' + (i + 1), error: Math.abs(torque - arm * counter) }));
+      const right = sockets.find(({ error }) => error <= tolerance);
+      const wrong = sockets.find(({ error }) => error > tolerance);
+      assert(right);
+      if (!witnessed.has(phase) && wrong) {
+        const start = env.snapshot();
+        assert.equal(env.step({ action: wrong.id }).observation.good, good, phase);
+        view = env.restore(start);
+        assert.equal(view.observation.good, good);
+        witnessed.add(phase);
+      }
+      view = env.step({ action: right.id });
+      assert.equal(view.observation.good, good + 1, phase);
+    }
+    assert.deepEqual([...witnessed], ['opening', 'shift', 'handover']);
+    assert.equal(view.status, 'won');
+  } finally {
+    env.close();
   }
 });

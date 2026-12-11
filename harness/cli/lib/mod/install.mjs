@@ -1,4 +1,4 @@
-export function installGuide({ plan, host, card, steps, base }) {
+export function installGuide({ plan, host, card, steps, base, testerSource, newTerrain, testerNote }) {
   const zh = plan.locale === 'zh-CN';
   const t = plan.target;
   const name = host.editionName[plan.locale];
@@ -15,9 +15,16 @@ export function installGuide({ plan, host, card, steps, base }) {
     ...deps,
     ...(base ? [zh ? `- 这是在「${base}」上改造的版本：先移除原来的「${base}」，再装这一个，两者不要同时启用。` : `- This is a remix of "${base}": remove the original "${base}" first, then install this one; never enable both.`] : []),
     `- ${role}`,
+    zh ? '- 在存档或世界的副本上试用，并保留未改动的备份。' : '- Try this on a copy of your save or world and keep the original backup.',
+    ...(newTerrain ? [zh ? '- 第一个玩法效果需要前往新生成的区域。' : '- The first effect needs newly generated terrain.'] : []),
+    ...(base ? [zh ? '- 保留原模组所需的内容及加载器。' : '- Keep the base mod’s required content and loaders installed.'] : []),
   ];
   return [
-    `# ${plan.title}`, '', card.objective, '',
+    `# ${plan.title}`, '',
+    ...(testerSource
+      ? [zh ? '**仅供测试者的源码包。**' : '**Source package for testers.**', '']
+      : [zh ? '请在下载列表核对这份 ZIP 的实机测试状态。' : 'Check the download listing for the host test status of this exact ZIP.', '']),
+    card.objective, '',
     zh ? `- 适合：${card.role}` : `- For ${card.role}`,
     zh ? `- 约 ${card.minutes} 分钟即可看到变化。` : `- See the effect in about ${card.minutes} ${card.minutes === 1 ? 'minute' : 'minutes'}.`,
     zh ? `- 游戏内反馈：${card.feedback}` : `- In-game feedback: ${card.feedback}`, '',
@@ -26,5 +33,6 @@ export function installGuide({ plan, host, card, steps, base }) {
     `## ${heading[2]}`, '', ...steps.start, '',
     `## ${heading[3]}`, '', card.firstAction, '',
     `## ${heading[4]}`, '', ...steps.reset.map((line) => `- ${line}`), '',
+    ...(testerNote ? [testerNote, ''] : []),
   ].join('\n');
 }

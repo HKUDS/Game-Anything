@@ -1,4 +1,5 @@
 :root { --safe: clamp(15px, 4.1vw, 64px); --tutorial-top: 109px; }
+#stage { background-color: var(--ga-sky); }
 #mast { inset: clamp(20px, 5.2vh, 48px) var(--safe) auto; }
 #mast h1 {
   max-width: min(70vw, 950px);
@@ -19,38 +20,28 @@
 .setting, .ga-tutorial__toggle { padding: 7px 14px; min-height: 44px; font-size: max(18px, var(--ga-type-body)); }
 .ga-tutorial__prompt, .ga-tutorial__confirmed { font-size: max(18px, var(--ga-type-body)); }
 .ga-tutorial__prompt, .ga-tutorial__confirmed { max-inline-size: min(18rem, calc(100vw - 16px)); }
-/* The ready and pause screens hide the tutorial cue and spotlight, not only its (invisible) layer. */
 html:is([data-ga-state="ready"], [data-ga-state="paused"]) .ga-tutorial > * { visibility: hidden; }
-.annotation.site-slip {
-  translate: -100% -50%;
+.annotation:is(.site-slip, .dispatch) {
   width: max-content;
-  padding: 5px 9px;
   color: var(--ga-ink);
   background: var(--ga-surface);
   border: 1px solid var(--ga-ink);
-  font-size: max(18px, var(--ga-type-body));
   font-weight: 750;
 }
-.annotation.dispatch {
-  padding: 4px 12px;
-  width: max-content;
-  max-width: 230px;
-  border: 1px solid var(--ga-ink);
-  background: var(--ga-surface);
-  font-weight: 750;
-}
+.annotation.site-slip { translate: -100% -50%; padding: 5px 9px; font-size: max(18px, var(--ga-type-body)); }
+.annotation.dispatch { padding: 4px 12px; max-width: 230px; }
 .annotation.legend, .annotation.field-note {
   translate: 0 -50%;
   text-align: start;
   padding: 0 2px;
-  background: transparent;
+  /* The key sits on the notebook card, which is painted in the surface colour. */
+  background: var(--ga-surface);
   color: var(--ga-ink);
   font-size: max(18px, var(--ga-type-body));
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
 }
-.annotation.field-note { translate: 0 -50%; }
 .annotation.field-note span { font-style: italic; border-bottom: 2px solid var(--ga-accent); }
 .ga-button.tile, .ga-button.tile:is(:hover, [data-primary]) {
   min-inline-size: 0;
@@ -61,40 +52,23 @@ html:is([data-ga-state="ready"], [data-ga-state="paused"]) .ga-tutorial > * { vi
   border: 0;
   box-shadow: none;
 }
-.ga-button.tile span {
+.ga-button.tile :is(span, .bearing) {
   position: absolute;
   z-index: 1;
   left: 50%;
   bottom: 2px;
   translate: -50% 0;
   padding: 0 4px;
-  border-radius: 999px;
   background: var(--ga-surface);
   color: var(--ga-ink);
   border: 1.5px solid var(--ga-ink);
   font-size: 18px;
-  font-weight: 800;
-  line-height: 1.25;
   white-space: nowrap;
 }
+.ga-button.tile span { border-radius: 999px; font-weight: 800; line-height: 1.25; }
 .ga-button.tile span:empty { display: none; }
 .ga-button.tile .steps { top: 2px; bottom: auto; }
-.ga-button.tile > .bearing {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: 2px;
-  translate: -50% 0;
-  padding: 0 4px;
-  border-radius: 4px;
-  background: var(--ga-surface);
-  color: var(--ga-ink);
-  border: 1.5px solid var(--ga-ink);
-  font-size: 18px;
-  font-weight: 750;
-  line-height: 1.2;
-  white-space: nowrap;
-}
+.ga-button.tile > .bearing { border-radius: 4px; font-weight: 750; line-height: 1.2; }
 .ga-button.tile .bearing.narrow { color: var(--ga-danger); border-color: var(--ga-danger); }
 .ga-button.tile i { font-style: normal; }
 .ga-button.tile.guide-target .steps { background: var(--ga-ink); color: var(--ga-surface); }
@@ -122,6 +96,12 @@ html:is([data-ga-state="ready"], [data-ga-state="paused"]) .ga-tutorial > * { vi
 #end #tally { display: none; }
 #end #site-results { display: block; width: 100%; height: 112px; margin: 0 0 8px; }
 #end :is(#restart, #end-reset) { width: 100%; margin-top: 6px; }
+html:is([data-ga-state="ready"], [data-ga-state="ended"]) #mast :is(h1, .goal, #stats),
+html[data-ga-state="ready"] :is(#objects, #scenery) { visibility: hidden; }
+:is(#ready, #end)::before { box-shadow: none; }
+@media (min-width: 1180px) and (min-height: 560px) {
+  :is(#ready, #end) { left: 24px; width: min(305px, 24vw); translate: 0 -50%; }
+}
 #menu { padding: clamp(16px, 2.5vw, 32px); }
 #menu :is(#resume, #reset) { margin: 3px; }
 [data-pack="cozy-pixel"] #mast { color: var(--ga-surface); }
@@ -140,7 +120,7 @@ html[data-pack="monochrome-dither"] { background-color: var(--ga-surface); }
   #settings { top: -57px; left: 0; right: auto; gap: 6px; }
   #settings .setting { padding: 6px 12px; }
   .goal { margin-top: 6px; font-size: 17px; }
-  #stats { margin-top: 5px; font-size: 16px; }
+  #stats { font-size: 16px; }
   .annotation.site-slip { translate: 0 -50%; font-size: 16px; }
   .annotation.dispatch { translate: 0 -50%; padding: 5px 8px; max-width: 195px; font-size: 16px; }
   .annotation.legend, .annotation.field-note { font-size: 16px; }
@@ -149,6 +129,20 @@ html[data-pack="monochrome-dither"] { background-color: var(--ga-surface); }
   .ga-tutorial__toggle { min-height: 40px; font-size: 16px; }
   .ga-tutorial__prompt, .ga-tutorial__confirmed { font-size: 17px; max-inline-size: 205px; }
   #news { bottom: auto; left: 15px; max-width: calc(100% - 32px); font-size: 16px; }
+  :is(#ready, #end) { top: auto; bottom: 12px; translate: -50% 0; width: min(322px, calc(100% - 28px)); padding: 8px; }
+  :is(#ready, #end) h2 { font-size: 25px; }
+  #ready :is(h2, .goal, #rules) { margin-block: 0 5px; }
+  #end { width: min(312px, calc(100% - 28px)); display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; }
+  #end :is(h2, [data-ga-cause], .recap) { grid-column: 1 / -1; margin: 0; }
+  #end [data-ga-cause] { font-size: 16px; }
+  #end #site-results { grid-area: 4 / 1 / 6 / 2; height: 60px; margin: 0; }
+  #end .history-label { grid-area: 4 / 2; margin: 0; align-self: end; }
+  #end #run-history { grid-area: 5 / 2; margin: 0; max-height: 48px; overflow: auto; }
+  #end #run-history li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 3px; font-size: 15px; padding: 3px; }
+  #end .rh-age { grid-column: 1 / -1; text-align: start; overflow-wrap: anywhere; white-space: normal; }
+  #end :is(#restart, #end-reset) { margin: 0; padding-inline: 4px; }
+  #end #restart { grid-area: 6 / 1; }
+  #end #end-reset { grid-area: 6 / 2; }
 }
 @media (max-height: 780px) and (max-width: 679px) {
   .annotation.field-note { display: none; }
@@ -178,8 +172,7 @@ html[data-pack="monochrome-dither"] { background-color: var(--ga-surface); }
   #end > .recap { grid-area: 3 / 1; }
   #end > #site-results { grid-area: 4 / 1; height: 104px; margin: 0; }
   #end > .history-label { grid-area: 1 / 2; align-self: end; }
-  #end > #run-history { grid-area: 2 / 2 / 4 / 3; margin: 0; }
-  #end > #run-history li:nth-child(n + 4) { display: none; }
+  #end > #run-history { grid-area: 2 / 2 / 4 / 3; margin: 0; max-height: 88px; overflow: auto; }
   #end > #restart { grid-area: 4 / 2; align-self: start; }
   #end > #end-reset { grid-area: 4 / 2; align-self: end; }
 }

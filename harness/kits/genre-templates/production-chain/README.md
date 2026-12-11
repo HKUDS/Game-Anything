@@ -4,14 +4,15 @@ Link a feeder, a processor and a buyer at their ports, then run the line. Shift 
 
 | Theme | Domain | Style pack |
 | --- | --- | --- |
-| default · Switchback Quarry | Limestone aggregate production | Flat Vector |
-| alder-press · Alder Press | Orchard juice production | Cozy Pixel |
-| night-edition · Night Edition | Print finishing | Bold Comic |
+| default · XXX | Limestone aggregate production | Flat Vector |
+| alder-press | Orchard juice production | Cozy Pixel |
+| night-edition | Print finishing | Bold Comic |
 
 ```sh
-node harness/cli/ga.mjs serve harness/kits/genre-templates/production-chain
+node harness/cli/ga.mjs init .ga-tmp/line --template production-chain --pack ink-and-paper
+node harness/cli/ga.mjs serve .ga-tmp/line
 node harness/kits/genre-templates/build.mjs production-chain alder-press .ga-tmp/press
-node harness/cli/ga.mjs env harness/kits/genre-templates/production-chain
+node harness/cli/ga.mjs env .ga-tmp/line
 node --test harness/kits/genre-templates/production-chain/template.test.mjs
 ```
 

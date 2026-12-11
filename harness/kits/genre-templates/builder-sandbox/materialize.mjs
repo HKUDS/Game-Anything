@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { productionFiles } from '../production.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { roles } from './game/look-roles.mjs';
+import { routeWitness } from './route-witness.mjs';
 
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
 const integers = { type: 'integer' };
@@ -10,6 +13,130 @@ const schema = (keys) => Object.fromEntries(keys.split(' ').map((key) => [key, i
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const langs = ['zh-CN', 'en'];
 const text = (value) => typeof value === 'string' && value.trim();
+const looks = ['cozy-pixel', 'ink-and-paper', 'bold-comic'];
+const pieces = ['site-light', 'site-heavy'];
+const ends = ['site-source', 'site-destination'];
+
+function edit(source, from, to) {
+  if (!source.includes(from)) throw new Error('Builder sandbox shared hook changed: ' + from);
+  return source.replace(from, to);
+}
+
+function themeContent(theme, locales) {
+  const local = (read) => Object.fromEntries(langs.map((lang) => [lang, read(locales[lang])]));
+  const bind = (role, key, index, cueKeys) => [role, {
+    noun: local((copy) => copy[key][index]),
+    visual: { symbol: theme.art.pieces + '-' + role.slice(5) },
+    cues: Object.fromEntries(cueKeys.map((cue) => [cue, { text: local((copy) => copy[cue]) }])),
+  }];
+  return { roles: Object.fromEntries([
+    bind(ends[0], 'names', 0, ['newBoard']),
+    bind(ends[1], 'names', 1, ['networkLive', 'tooWeak', 'overBudget', 'notConnected', 'crewMovedOn']),
+    ...pieces.map((role, i) => bind(role, 'objects', i, ['placed', 'weakPlaced', 'removed'])),
+  ]) };
+}
+
+function lookFiles(repo, adapter, motion) {
+  const names = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs', '_shared/look/geometry.mjs',
+    '_shared/look/content.mjs', '_shared/look/presentation.mjs', '_shared/look/overlay.css',
+    adapter + '/look.mjs', adapter + '/look/builder-sandbox.mjs', adapter + '/look.css'];
+  return {
+    ...Object.fromEntries(names.map((file) => ['game/look-packs/' + file,
+      readFileSync(path.join(repo, 'harness/kits/style-packs', file), 'utf8')])),
+    'game/art-look.js': `import topic from './data/content.json' with { type: 'json' };
+import { createLook, role } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { pack as base } from './look-packs/${adapter}/look.mjs';
+import { painters } from './look-packs/${adapter}/look/builder-sandbox.mjs';
+const pack = { ...base };
+for (const [method, entries] of Object.entries(${JSON.stringify(roles)})) {
+  const overlay = ['surface', 'meter', 'hint'].includes(method);
+  const roles = { ...base[method].roles };
+  for (const [name, states] of Object.entries(entries)) {
+    const paint = overlay ? base[method].fallback : painters[name];
+    if (typeof paint !== 'function') throw new Error('Missing builder look role: ' + name);
+    roles[name] = role(paint, states);
+  }
+  pack[method] = { ...base[method], roles };
+}
+export const content = createContentBindings(topic, { required: ${JSON.stringify([...ends, ...pieces])} });
+export const look = createLook(pack, { content });
+export const presentation = createPresentation(content, { motion: ${JSON.stringify(motion)} }, pack.presentation);
+`,
+  };
+}
+
+function builderShell(source) {
+  const apply = (from, to) => { source = edit(source, from, to); };
+  apply("import { playCue } from './sound.js';", `import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
+import { wireBoardAudio } from './audio-events.mjs';
+import witness from './data/route-witness.json' with { type: 'json' };`);
+  apply('const G = kernel.api;', `const G = kernel.api;
+Object.assign(G, {
+  routeWitness: () => structuredClone(witness),
+  structureParameters: kernel.def.structureParameters,
+  setStructureParameter: kernel.def.setStructureParameter,
+});`);
+  apply('const { config } = kernel.def;', `const { config } = kernel.def;
+const audio = createPackAudio(cues);
+const boardAudio = wireBoardAudio(audio, config.cost);
+const syncAudio = () => boardAudio.sync(flow, kernel.S);
+document.addEventListener('visibilitychange', syncAudio);
+window.addEventListener('pagehide', ({ persisted }) => { if (!persisted) void audio.dispose(); });`);
+  apply('let sound = false;', 'let sound = false;\nlet soundChange = 0;');
+  apply("  if (!G.step(id)) return;\n  wallClock = 0;\n  if (sound) playCue(kernel.S.ok ? (G.status() === 'won' ? 'won' : 'good') : 'miss', palette.wave);\n  draw(lastTime);",
+    `  const { round, budget, cost } = kernel.S;
+  if (!G.step(id)) return;
+  wallClock = 0;
+  draw(performance.now());
+  boardAudio.input({ round, budget, cost }, kernel.S, id, G.status());
+  syncAudio();`);
+  apply('  el.onclick = () => act(id);\n  return el;', "  el.onclick = () => act(id);\n  return scene.overlay('action', el, opts.style);");
+  apply("  return item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where);",
+    "  return scene.overlay('label', item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where), opts.style);");
+  apply('  return el;\n}\nconst roles', "  return scene.overlay('stat', el, opts.style);\n}\nconst roles");
+  apply("  palette.wave = style.getPropertyValue('--cue-wave').trim() || 'triangle';\n", '');
+  apply("    age: reducedMotion.matches ? 1200 : clockNow - actionTime,", `    age: reducedMotion.matches ? 1200 : clockNow - actionTime,
+    effectAge: clockNow - actionTime,`);
+  apply('    effect = null;', '    effect = null;\n    boardAudio.reset();\n    syncAudio();');
+  apply("  if (sound) playCue('good', palette.wave);", `  const revision = ++soundChange;
+  void boardAudio.enable(sound).then((enabled) => {
+    if (revision !== soundChange) return;
+    sound = enabled;
+    syncAudio();
+    dirty = true;
+  });`);
+  apply("  flow = 'playing';\n  dirty = true;\n  draw(lastTime);",
+    "  flow = 'playing';\n  syncAudio();\n  dirty = true;\n  draw(lastTime);");
+  apply("  flow = next ? 'paused' : 'playing';", "  flow = next ? 'paused' : 'playing';\n  syncAudio();");
+  apply("        if (sound) playCue('miss', palette.wave);\n", '');
+  apply('  G.reset(seed);\n  guidance =', `  for (const [name, selector] of Object.entries({ title: '#mast h1', ready: '#ready', pause: '#menu', result: '#end', news: '#news' })) {
+    scene.overlay(name, $(selector));
+  }
+  for (const selector of ['#start', '#pause', '#resume', '#restart', '#reset', '#end-reset', '#locale', '#sound']) {
+    scene.overlay('action', $(selector));
+  }
+  G.reset(seed);
+  guidance =`);
+  return source;
+}
+
+function builderCast(source) {
+  const begin = source.indexOf('      const c = portrait.getContext');
+  const end = source.indexOf('\n    }\n    const half', begin);
+  if (begin < 0 || end < 0) throw new Error('Builder sandbox cast portrait hook changed');
+  return `import { look as stageLook } from './art-look.js';
+import { packForLook, createLook } from './look-packs/_shared/look/index.mjs';
+const look = createLook(packForLook(stageLook));
+` + source.slice(source.indexOf('export function createCast'), begin) + `      const ctx = portrait.getContext('2d');
+      const index = ['installer', 'storekeeper', 'groundskeeper'].indexOf(actor.id);
+      look.frame(ctx, { viewport: { w: 25, h: 25 }, time: 0, reducedMotion: true, palette }, 0,
+        () => look.background({ role: 'site-portrait', bounds: { x: 0, y: 0, width: 25, height: 25 } }),
+        () => look.entity({ role: 'site-crew', at: [12, 52], size: 48, facing: 1, phase: 0, rise: 0, pose: 'idle', index }));
+` + source.slice(end);
+}
 
 const def = {
   title: 'Builder Sandbox', workflow: 'builder-route', dimension: '2d', style: 'blueprint',
@@ -46,13 +173,29 @@ export function builderSandboxFiles(family, name, root, config, theme, options, 
   const { readShared, compile, repo } = dependencies;
   const read = (...parts) => readFileSync(path.join(...parts), 'utf8');
   validate(theme, config);
+  if (options.pack !== undefined && !looks.includes(options.pack)) throw new Error('Choose a declared builder-sandbox look');
+  theme = { ...theme, pack: options.pack ?? theme.pack };
   const { css, pack, look } = styleFiles(theme, def);
+  const adapter = looks.includes(pack?.id) ? pack.id : 'ink-and-paper';
+  const adapterPack = pack?.id === adapter ? pack : JSON.parse(read(repo, 'harness/kits/style-packs', adapter, 'pack.json'));
   const authoredTitles = Object.fromEntries(langs.map((lang) => [lang, theme.locales[lang].title]));
   if (options.title) theme.locales.en.title = options.title;
   if (options.titleZh) theme.locales['zh-CN'].title = options.titleZh;
   const lines = name === 'default'
     ? JSON.parse(read(repo, 'harness/skills/ga-narrative/line-sets', family + '.json')) : null;
   const { locales: lineCopy, ...cues } = lines ?? {};
+  if (lineCopy) {
+    Object.assign(lineCopy.en, { castJo: 'Installer', castBea: 'Groundskeeper', castLen: 'Storekeeper',
+      exchangeJoRed: 'Right here, storekeeper. See the red?' });
+    Object.assign(lineCopy['zh-CN'], { castJo: '安装工', castBea: '园丁', castLen: '库管员',
+      exchangeJoRed: '库管员，看这儿。红的。' });
+    const ids = { jo: 'installer', bea: 'groundskeeper', len: 'storekeeper' };
+    for (const entry of [...Object.values(cues.barks), ...cues.exchange.opening, ...Object.values(cues.exchange.replies)]) {
+      entry.speaker = ids[entry.speaker];
+      if (entry.to) entry.to = ids[entry.to];
+    }
+    cues.cast = Object.fromEntries(Object.values(cues.cast).map((actor) => [actor.actor, actor]));
+  }
   const copy = JSON.parse(readShared('copy.json'));
   const locales = Object.fromEntries(langs.map((lang) => [lang, { ...copy[lang], ...theme.locales[lang], ...lineCopy?.[lang] }]));
   const tutorial = { version: 1, goal: 'goal', steps: [
@@ -82,6 +225,7 @@ export function builderSandboxFiles(family, name, root, config, theme, options, 
   }));
   const manifest = {
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0', engine: 'plain', genre: def.title,
+    ...(langs.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     workflow: def.workflow, entry: 'game/index.html', domain: theme.world, knowledgeGoal: def.goal, minutes: 10,
     viewport: { width: 1280, height: 800 },
     look, art: { line: 'code', staging: { cases: [
@@ -126,19 +270,27 @@ export function builderSandboxFiles(family, name, root, config, theme, options, 
   const domain = read(root, 'rules/domain.js');
   const common = readShared('environment.js');
   const rules = compile(config, common, domain);
-  return {
-    ...productionFiles({ config, manifest, theme, levels: levels.beats, knowledge, rules, kernel: readShared('ga-kernel.js') }),
+  const kernel = readShared('ga-kernel.js');
+  return stagePackAudio(pack?.audio?.semantic ? pack : adapterPack, {
+    ...productionFiles({ config, manifest, theme, levels: levels.beats, knowledge, rules, kernel }),
     'ga.json': json(manifest), 'requirements.json': json(requirements), 'env-card.md': env,
     'build-rules.mjs': readShared('build-rules.mjs'),
     'theme.json': json(theme),
     'design/levels.json': json(levels),
     'design/knowledge.json': json(knowledge),
-    'game/index.html': readShared('index.html').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-pack="${pack?.id || 'template-default'}">`),
+    ...lookFiles(repo, adapter, adapterPack.motion),
+    'game/index.html': readShared('index.html')
+      .replace('<html lang="zh-CN">', `<html lang="zh-CN" data-pack="${pack?.id ?? 'template-default'}" data-builder-look="${adapter}">`)
+      .replace('  <link rel="stylesheet" href="scene.css">', `  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">
+  <link rel="stylesheet" href="look-packs/${adapter}/look.css">
+  <link rel="stylesheet" href="scene.css">`),
     'game/assets/manifest.json': json({ version: 1, assets: [] }),
     'game/graybox.css': css,
     'game/tutorial.mjs': read(repo, 'harness/skills/ga-ux-flow/kit/tutorial.mjs'),
     'game/tutorial.css': readShared('tutorial.css'),
-    'game/cast.js': readShared('cast.js'),
+    'game/cast.js': builderCast(readShared('cast.js')),
+    'game/data/content.json': json(themeContent(theme, locales)),
+    'game/data/route-witness.json': json(routeWitness(config, rules, kernel, theme.id)),
     'game/presentation.js': `export default ${JSON.stringify({ tutorial, cues: lines ? cues : null })};\n`,
     'game/art-settings.js': `export default ${JSON.stringify({ slots: theme.art, pack: theme.pack })};\n`,
     'game/rules.js': rules,
@@ -146,7 +298,9 @@ export function builderSandboxFiles(family, name, root, config, theme, options, 
     'agents/informed.mjs': readShared('informed.mjs'),
     'agents/policy.mjs': readShared('policy.mjs'),
     ...Object.fromEntries(langs.map((lang) => [`game/i18n/${lang}.json`, json(locales[lang])])),
-    ...Object.fromEntries(['ga-kernel.js', 'shell.js', 'shell.css', 'sound.js', 'draw.js'].map((file) => [`game/${file}`, readShared(file)])),
-    ...Object.fromEntries(['scene.js', 'scene.css'].map((file) => [`game/${file}`, read(root, 'game', file)])),
-  };
+    'game/shell.js': builderShell(readShared('shell.js')),
+    'game/ga-kernel.js': kernel,
+    'game/shell.css': readShared('shell.css'),
+    ...Object.fromEntries(['scene.js', 'scene.css', 'audio-events.mjs'].map((file) => [`game/${file}`, read(root, 'game', file)])),
+  }, { materials: ['builder-placement', 'builder-arrival', 'builder-flood'] });
 }

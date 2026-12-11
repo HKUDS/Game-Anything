@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ga-turn="turn" data-ga-turn-budget="1">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,10 +16,20 @@
 <body>
   <main>
     <header data-ga-hud>
-      <h1 data-i18n="title"></h1>
-      <p id="score"></p>
+      <div><h1 data-ga-copy="title" data-i18n="title"></h1><p data-ga-copy="subtitle" data-i18n="subtitle"></p></div>
+      <div class="readouts">
+        <p id="score" data-ga-meter="sparks" data-ga-min="0" data-ga-deadline="turn" aria-describedby="track">
+          <span data-ga-meter-label data-i18n="hud.sparks"></span> <span id="spark-total"></span>
+          <span data-ga-warning id="spark-warning" data-i18n="hud.sparkWarning" hidden></span>
+        </p>
+        <p id="track"></p>
+        <p id="hull" data-ga-meter="integrity" data-ga-min="0" data-ga-max="1" data-ga-threshold="0" data-ga-fail="below">
+          <span data-ga-meter-label data-i18n="hud.hull"></span> <span id="integrity"></span>
+          <span data-ga-warning id="barrier-warning" data-i18n="hud.barrier" hidden></span>
+        </p>
+      </div>
     </header>
-    <p id="goal" data-ga-hud></p>
+    <p id="goal" data-ga-hud data-ga-goal></p>
     <canvas id="yard" data-ga-world data-ga-art-stage width="720" height="320" role="img"
       data-i18n-label="a11y.yard"></canvas>
     <div class="status" data-ga-hud>
@@ -29,9 +39,13 @@
     </div>
     <section data-ga-history-container hidden></section>
     <div class="controls" data-ga-hud role="group" data-i18n-label="a11y.controls">
-      <button class="ga-button" type="button" data-ga-action="left" data-ga-feedback aria-keyshortcuts="ArrowLeft A" data-i18n="control.left"></button>
+      <button class="ga-button" type="button" data-ga-action="left" data-ga-feedback aria-keyshortcuts="ArrowLeft A">
+        <span data-i18n="control.left"></span><span data-ga-limit="1/1">1/1</span><span data-ga-preview></span>
+      </button>
       <button class="ga-button" type="button" data-ga-action="wait" data-ga-feedback aria-keyshortcuts="Space" data-i18n="control.wait"></button>
-      <button class="ga-button" type="button" data-ga-action="right" data-ga-feedback aria-keyshortcuts="ArrowRight D" data-i18n="control.right"></button>
+      <button class="ga-button" type="button" data-ga-action="right" data-ga-feedback aria-keyshortcuts="ArrowRight D">
+        <span data-i18n="control.right"></span><span data-ga-limit="1/1">1/1</span><span data-ga-preview></span>
+      </button>
     </div>
     <p class="keys" data-ga-hud data-i18n="control.keys"></p>
   </main>

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { TARGET } from './adapters/minecraft-java.mjs';
 import { parseJsonc } from './adapters/stardew-content-patcher.mjs';
 
 const SKIP = new Set(['.git', '.vs', 'bin', 'obj', '__MACOSX', '.DS_Store', 'Thumbs.db']);
@@ -62,6 +63,33 @@ export function detect(files, folderName) {
     return { adapter: 'tmodloader', baseName: identifier(csproj.slice(0, -'.csproj'.length)), modClass: names.filter((n) => n.endsWith('.cs')).map(text).join('\n').match(/class (\w+)\s*:\s*Mod\b/)?.[1] };
   }
   if (names.some((name) => name.startsWith('Source/') && name.endsWith('.cs') && /:\s*IUserMod\b/.test(text(name)))) return { adapter: 'cities-skylines-i', baseName: identifier(folderName) };
+  return null;
+}
+
+/** Checks advertised base-version requirements that the adapter can establish offline. */
+export function baseTargetProblem(base, host) {
+  if (base.adapter !== host.adapter) return null;
+  if (base.adapter === 'minecraft-java') {
+    let pack;
+    try { pack = JSON.parse(String(base.files.get('pack.mcmeta'))).pack; } catch { /* diagnosed below */ }
+    const supported = pack?.supported_formats;
+    const min = typeof supported === 'number' ? supported : Array.isArray(supported) ? supported[0] : supported?.min_inclusive;
+    const max = typeof supported === 'number' ? supported : Array.isArray(supported) ? supported[1] : supported?.max_inclusive;
+    if (pack?.pack_format !== TARGET.packFormat && !(min <= TARGET.packFormat && TARGET.packFormat <= max)) {
+      return `the base pack does not support data pack format ${TARGET.packFormat}`;
+    }
+  }
+  if (base.adapter === 'stardew-smapi') {
+    const manifest = parseJsonc(base.files.get('manifest.json'));
+    for (const [key, targetVersion] of [['MinimumGameVersion', host.target.gameVersion], ['MinimumApiVersion', host.target.loaderVersion]]) {
+      const required = manifest[key];
+      // A published major/minor line leaves the exact patch open.
+      const minimumLine = required?.match?.(/^\d+\.\d+/)?.[0];
+      if (minimumLine && minimumLine.localeCompare(targetVersion, 'en', { numeric: true }) > 0) {
+        return `the base requires ${key} ${required}`;
+      }
+    }
+  }
   return null;
 }
 

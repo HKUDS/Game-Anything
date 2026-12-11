@@ -1,0 +1,535 @@
+{
+  "version": 2,
+  "template": "survival-crafting",
+  "genre": {
+    "doc": "survival-crafting.md",
+    "match": "exact"
+  },
+  "targetMinutes": 18.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Protect the first occupied station"
+    },
+    {
+      "id": "act-2",
+      "focus": "Recover after an environmental change"
+    },
+    {
+      "id": "act-3",
+      "focus": "Keep both stations viable until handover"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.16,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show an exposed contact surface with one mitigating craft under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Reduce the first loss reading enough to stay above the floor"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.75,
+      "tension": 0.34,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Add a directional exposure that responds to a different craft under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Orient the new craft and preserve enough reserve"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.23,
+      "rest": {
+        "active": true,
+        "activity": "Try a safe arrangement and recover spent test materials"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Expose two distinct simultaneous loss paths under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use separate mitigation where each path is still active"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Give a finite supply that can offset the deficit for K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Budget the available reserve across the first full interval"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.69,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Reverse the directional exposure and invalidate the familiar K1 and K2 placement"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Rebuild the protection before the next interval"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.36,
+      "rest": {
+        "active": true,
+        "activity": "Preview the ledger and undo one uncommitted craft"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Delay one supply while combined losses continue under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Use a smaller initial draw to leave reserve for the gap"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.77,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Move the first loss path to a different contact surface for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Protect the new area without spending the whole stock"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": true,
+        "activity": "Test both orientations during the low-pressure interval"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Expose two directions in successive turns for K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Orient the protection for the direction that is currently costly"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.83,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Add a second occupied station with distinct paths under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Keep both viable using only the shared pool of materials"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.75,
+      "tension": 0.96,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Lengthen the final unsupported interval for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Hold both reserves above the minimum until handover"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "gradient": "number",
+        "resistance": "number",
+        "lossModel": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "gradient": "number",
+        "transferFactor": "number",
+        "lossModel": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "additive-combination",
+      "parameters": {
+        "pathLosses": "array",
+        "aggregation": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "conservation",
+      "parameters": {
+        "reserve": "number",
+        "input": "array",
+        "loss": "array"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Reverse the directional exposure and invalidate the familiar K1 and K2 placement"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Show the two loss paths separately when the previously safe placement stops working"
+    },
+    {
+      "level": "l10",
+      "description": "Show the complete final reserve ledger and the last interval held above the minimum"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Keeping a camp warm",
+      "slots": {
+        "K1": {
+          "claim": "At fixed contact area and temperature difference, higher thermal resistance between body and ground reduces conductive loss.",
+          "terms": [
+            "contact area",
+            "conductive loss"
+          ],
+          "parameters": {
+            "gradient": 20,
+            "resistance": 4,
+            "lossModel": "gradient divided by resistance"
+          }
+        },
+        "K2": {
+          "claim": "At fixed skin-to-air temperature difference, faster airflow generally raises forced convective heat loss for the exposed surface.",
+          "terms": [
+            "forced convection",
+            "skin-to-air temperature difference"
+          ],
+          "parameters": {
+            "gradient": 10,
+            "transferFactor": 2,
+            "lossModel": "gradient times transfer coefficient"
+          }
+        },
+        "K3": {
+          "claim": "Independent ground and air heat-loss paths add; reducing one path does not remove the other.",
+          "terms": [
+            "ground heat-loss path",
+            "air heat-loss path"
+          ],
+          "parameters": {
+            "pathLosses": [
+              4,
+              5
+            ],
+            "aggregation": "sum"
+          }
+        },
+        "K4": {
+          "claim": "Stored thermal energy falls by the time-integrated net deficit while heat loss exceeds supply.",
+          "terms": [
+            "thermal energy reserve",
+            "time-integrated deficit"
+          ],
+          "parameters": {
+            "reserve": 40,
+            "input": [
+              4,
+              3
+            ],
+            "loss": [
+              9,
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "subject": "Earth Science",
+      "topic": "Keeping energy in a greenhouse",
+      "slots": {
+        "K1": {
+          "claim": "At fixed cover area and temperature difference, increasing a greenhouse wall's thermal resistance reduces steady conduction through it.",
+          "terms": [
+            "greenhouse wall",
+            "steady conduction"
+          ],
+          "parameters": {
+            "gradient": 12,
+            "resistance": 3,
+            "lossModel": "gradient divided by resistance"
+          }
+        },
+        "K2": {
+          "claim": "At fixed indoor-to-outdoor difference, increasing the rate at which greenhouse air is replaced increases heat lost to that exchange.",
+          "terms": [
+            "air replacement rate",
+            "indoor-to-outdoor difference"
+          ],
+          "parameters": {
+            "gradient": 8,
+            "transferFactor": 3,
+            "lossModel": "gradient times transfer coefficient"
+          }
+        },
+        "K3": {
+          "claim": "For the stated greenhouse energy balance, conduction through the cover and air exchange are separate losses and both enter the sum.",
+          "terms": [
+            "air-exchange loss",
+            "greenhouse energy balance"
+          ],
+          "parameters": {
+            "pathLosses": [
+              7,
+              4
+            ],
+            "aggregation": "sum"
+          }
+        },
+        "K4": {
+          "claim": "A greenhouse with fixed effective heat capacity cools while heat loss exceeds heater power, and the accumulated net loss determines the change.",
+          "terms": [
+            "heater power",
+            "effective heat capacity"
+          ],
+          "parameters": {
+            "reserve": 90,
+            "input": [
+              15,
+              6
+            ],
+            "loss": [
+              20,
+              17
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

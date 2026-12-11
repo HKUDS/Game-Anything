@@ -37,5 +37,63 @@
       "eval": { "split": "heldout", "difficulties": [1, 2, 3], "metrics": ["success", "score"] },
       "leakCheck": "Vary future water deliveries, reset seed and kernel RNG while keeping the current supply fixed."
     }]
+  },
+  "onboarding": {
+    "firstAction": "tend-plot-0"
+  },
+  "firstlook": {
+    "en": {
+      "about": "Watering three garden plots to save a harvest.",
+      "goal": "Bring in nine crops before frost.",
+      "firstAction": "Tend the left plot with the tallest plant.",
+      "confirmed": "The ripe crop was harvested.",
+      "nextAction": "Use the remaining water on the ripest plot."
+    },
+    "zh-CN": {
+      "about": "给三块苗床浇水，抢收庄稼。",
+      "goal": "在霜冻前收获九株庄稼。",
+      "firstAction": "点击左边长得最高的苗床。",
+      "confirmed": "收下了一株成熟的庄稼。",
+      "nextAction": "把剩下的水浇给长得最高的庄稼。"
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "opening-plot-0",
+        "seed": 1,
+        "prefix": [],
+        "action": "tend-plot-0"
+      },
+      {
+        "id": "opening-plot-1",
+        "seed": 1,
+        "prefix": [],
+        "action": "tend-plot-1"
+      },
+      {
+        "id": "opening-plot-2",
+        "seed": 1,
+        "prefix": [],
+        "action": "tend-plot-2"
+      }
+    ]
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-harvest",
+          "actor": "keeper",
+          "seed": 1,
+          "prefix": [],
+          "action": "tend-plot-0"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
   }
 }

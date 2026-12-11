@@ -9,8 +9,8 @@
     {
       "id": "default",
       "title": {
-        "en": "Last Rock Social",
-        "zh-CN": "末壶俱乐部"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     },
@@ -33,8 +33,8 @@
   ],
   "readme": [
     "Sports (`sports`)",
-    "**Last Rock Social**, Bold Comic. Curl through three short ends, choose a line and save sweeping energy.",
-    "**Glasshouse Curling**, Flat Vector. **Cedar Rink**, Cozy Pixel."
+    "Curl through three short ends, choose a line and save sweeping energy.",
+    "Cozy Pixel, Ink and Paper, and Bold Comic. Includes two alternate ice and fixture samples."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,10 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "sportsFiles"
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

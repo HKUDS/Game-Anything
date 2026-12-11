@@ -2,6 +2,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { chooseAction } from './agents/policy.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { campContent, stageLook } from './look.mjs';
+import { campShell } from './shell.mjs';
+import { nightWitnesses } from './night-witness.mjs';
 
 export const survivalTemplate = 'survival-crafting';
 
@@ -69,7 +73,9 @@ function stageCases(config, kernel, rules) {
 }
 
 export function survivalFiles(root, config, theme, options, styleFiles, { compile, readShared, repo }) {
+  if (options.pack) theme = { ...theme, pack: options.pack };
   validate(config, theme);
+  const specialized = ['cozy-pixel', 'ink-and-paper', 'bold-comic'].includes(theme.pack);
   const read = (file) => readFileSync(path.join(root, file), 'utf8');
   const common = readShared('environment.js');
   const domain = read('rules/domain.js');
@@ -108,6 +114,7 @@ export function survivalFiles(root, config, theme, options, styleFiles, { compil
     version: '0.1.0',
     pipeline: 2,
     template: survivalTemplate,
+    ...(locales.every(lang => tables[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     engine: 'plain',
     genre: { en: 'Survival crafting', 'zh-CN': '生存建造' },
     workflow: 'system-sandbox',
@@ -178,10 +185,14 @@ export function survivalFiles(root, config, theme, options, styleFiles, { compil
         check: { kind: 'play' } },
     ],
   };
-  const sharedGame = ['shell.css', 'sound.js', 'draw.js', 'tutorial.css'];
-  const localFiles = ['game/scene.js', 'game/scene.css', 'game/assets/manifest.json',
+  const sharedGame = ['shell.css', 'tutorial.css', ...(!specialized ? ['draw.js'] : [])];
+  const localFiles = ['game/scene.js', 'game/scene.css', 'game/camp-audio.js', 'game/assets/manifest.json',
+    ...(!specialized ? ['game/legacy-look.js'] : []),
     'agents/policy.mjs', 'design/art.md', 'design/design.md', 'design/provenance.md'];
-  return {
+  return stagePackAudio(pack, {
+    ...stageLook(repo, pack, specialized),
+    'game/data/content.json': json(campContent(theme, tables)),
+    'game/night-witness.js': 'export default ' + json(nightWitnesses(config, kernel, rules)).trimEnd() + ';\n',
     ...Object.fromEntries(sharedGame.map((file) => ['game/' + file, readShared(file)])),
     ...Object.fromEntries(localFiles.map((file) => [file, read(file)])),
     ...Object.fromEntries(locales.map((lang) => ['game/i18n/' + lang + '.json', json(tables[lang])])),
@@ -198,11 +209,24 @@ export function survivalFiles(root, config, theme, options, styleFiles, { compil
     'game/index.html': readShared('index.html')
       .replace('<html lang="zh-CN">', `<html lang="zh-CN" data-pack="${pack.id}">`)
       .replace('<h1 data-ga-copy="title">', '<p data-ga-copy="subtitle" class="subtitle"></p><h1 data-ga-copy="title">')
-      .replace('id="end" class="ga-menu"', 'id="end" class="ga-menu" data-ga-art-panel'),
+      .replace('id="end" class="ga-menu"', 'id="end" class="ga-menu" data-ga-art-panel')
+      .replace('  <link rel="stylesheet" href="scene.css">', specialized
+        ? '  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">\n' +
+          '  <link rel="stylesheet" href="look-packs/' + pack.id + '/look.css">\n' +
+          '  <link rel="stylesheet" href="scene.css">'
+        : '  <link rel="stylesheet" href="scene.css">'),
     'game/ga-kernel.js': kernel,
-    'game/shell.js': readShared('shell.js').replace('Math.min(2, devicePixelRatio || 1)', '(devicePixelRatio || 1)'),
+    'game/shell.js': campShell(readShared('shell.js')),
     'game/graybox.css': css,
-    'game/tutorial.mjs': readFileSync(path.join(repo, 'harness/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
+    'game/tutorial.mjs': readFileSync(path.join(repo, 'harness/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8')
+      .replace('    let promptRect;', `    header.push(...(view.__GA_CAMP_CLEAR__ ?? []),
+      ...[...view.document.querySelectorAll('#objects button')].map(node => node.getBoundingClientRect()));
+    let promptRect;`)
+      .replace('    [anchor.right + gap, y], [anchor.left - w - gap, y],', `    [anchor.right + gap, y], [anchor.left - w - gap, y],
+    [anchor.left, anchor.top - h - gap], [anchor.right - w, anchor.top - h - gap],
+    [anchor.left, anchor.bottom + gap], [anchor.right - w, anchor.bottom + gap],`)
+      .replace('    const score = overlap * 10 + distance + sidePenalty', `    const far = node.hasAttribute('data-ga-prompt') && distance > 90 ? 100000 : 0;
+    const score = far + overlap * 10 + distance + sidePenalty`),
     'game/presentation.js': `export default ${JSON.stringify({ tutorial, cues: null })};\n`,
     'game/art-settings.js': `export default ${JSON.stringify({ slots: theme.art, pack: pack.id })};\n`,
     'game/rules.js': rules,
@@ -210,5 +234,5 @@ export function survivalFiles(root, config, theme, options, styleFiles, { compil
     'game/data/environment.source.txt': common,
     'game/data/domain.source.txt': domain,
     'build-rules.mjs': readShared('build-rules.mjs'),
-  };
+  });
 }

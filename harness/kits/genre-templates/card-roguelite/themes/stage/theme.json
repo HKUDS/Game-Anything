@@ -4,8 +4,8 @@
   "pack": "monochrome-dither",
   "locales": {
     "en": {
-      "title": "Stage Crew",
-      "subtitle": "Card fixes backstage",
+      "title": "XXX",
+      "subtitle": "XXX",
       "names": [
         "Buzzing mic",
         "Dark spot",
@@ -24,21 +24,21 @@
       "next": "Check the next fault."
     },
     "zh-CN": {
-      "title": "后台应急队",
-      "subtitle": "卡牌后台抢修",
+      "title": "XXX",
+      "subtitle": "XXX",
       "names": [
-        "话筒杂音",
-        "灯下死角",
-        "布景松动",
-        "线缆打结"
+        "杂音",
+        "暗角",
+        "布景松",
+        "缠线"
       ],
       "objects": [
-        "换话筒线",
+        "换线",
         "打追光",
-        "夹紧布景",
-        "理开线缆"
+        "夹布景",
+        "理线"
       ],
-      "goal": "谢幕前处理 {target} 次演出故障。",
+      "goal": "谢幕前排除 {target} 次故障。",
       "first": "先换掉有杂音的话筒线。",
       "confirm": "话筒清楚了。",
       "next": "看看下一处故障。"

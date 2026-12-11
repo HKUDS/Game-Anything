@@ -46,6 +46,24 @@ Record the cast's allowed expressions and voice profiles in
 `game/data/dialogue-casting.json`. Link the localized cue sheet and the branch playtest.
 See [dialogue production](dialogue-production.md).
 
+### Consequential characters (when claimed)
+
+| Seed / setup actions | Scene and shared prop | Public actor / intent key | Private facts held back |
+|---|---|---|---|
+| <seed / legal route to fork> | <scene / prop ID> | <actor ID / locale key> | <private variable and when it can be revealed> |
+
+| First choice / approach actions | Promise / due turn | Legal handoff | Block reason key / re-choice turn | Resolution actions / recap key |
+|---|---|---|---|---|
+| <route A> | <actor, subject, due> | <handoff A> | <reason and recovery if present> | <actions and key A> |
+| <route B> | <actor, subject, due> | <handoff B> | <reason and recovery if present> | <actions and key B> |
+
+Play both routes from the same reached state. At their next shared scene, each route's handoff should
+be legal only on that route. Include a blocked promise and play its recovery on the scheduled turn.
+Save while blocked, restore, and finish the handoff. The actual outcome supplies the recap key.
+Follow the [life witness contract](../../ga-npc-behavior/SKILL.md#verify-the-character-fork) to replay
+both routes with `ga verify <dir> --only life`. Keep character IDs and localized lines in content,
+settle their action events in shared rules, and use those events to drive expressions and sound.
+
 ## Failure and endings
 - **Tracked variables:** <list with state paths>
 - **Ending matrix:** won/lost × followed/violated, one line each.

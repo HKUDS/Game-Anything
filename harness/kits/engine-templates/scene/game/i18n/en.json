@@ -30,5 +30,17 @@
   "keeper.next": "Next sector.",
   "life.skip": "Skip dialogue",
   "life.reply": "The lane is clear, Keeper.",
-  "life.acknowledge": "I’m on it."
+  "life.acknowledge": "I’m on it.",
+  "subtitle": "A line through 22 bays",
+  "goal.start": "Bring all 22 bays online.",
+  "goal.next": "Latch the relay whose ports line up.",
+  "action.badge.talk": "Ask keeper",
+  "action.badge.upper": "Upper",
+  "action.badge.lower": "Lower",
+  "hud.chargeLabel": "Charge",
+  "hud.tripLabel": "Trips",
+  "hud.chargeWarning": "Charge low",
+  "hud.tripWarning": "Last trip!",
+  "ending.tripCause": "Line down. Protection trips spent.",
+  "ending.chargeCause": "Line down. Charge spent."
 }

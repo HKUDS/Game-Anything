@@ -4,8 +4,8 @@
   "pack": "bold-comic",
   "locales": {
     "en": {
-      "title": "Ridge Bridges",
-      "subtitle": "Lay spans to the lookouts",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "A building game about laying planks and beams across ridge gaps",
       "names": [
         "Trail",
@@ -24,8 +24,8 @@
       "nextSpot": "wide gap"
     },
     "zh-CN": {
-      "title": "山径搭桥",
-      "subtitle": "铺桥开路，通往观景台",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "在山径上铺木板和横梁搭桥的建造游戏",
       "names": [
         "山径",
@@ -35,11 +35,11 @@
         "木板",
         "横梁"
       ],
-      "goal": "开通 {target} 条去观景台的路。",
-      "first": "先在中间桥跨铺一块木板。",
+      "goal": "开通 {target} 条山路。",
+      "first": "中间桥跨铺木板。",
       "confirm": "第一块木板铺好了。",
-      "next": "宽一些的桥跨要用横梁。",
-      "tip": "跨度大，需要更结实的横梁。",
+      "next": "宽桥跨要用横梁。",
+      "tip": "跨度越大，梁要越结实。",
       "firstSpot": "中间桥跨",
       "nextSpot": "宽桥跨"
     }

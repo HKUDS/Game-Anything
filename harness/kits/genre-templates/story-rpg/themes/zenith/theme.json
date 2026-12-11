@@ -7,24 +7,24 @@
   },
   "locales": {
     "en": {
-      "title": "The Zenith Relay",
+      "title": "XXX",
       "goal": "Win the last vote and share the ridge telescope.",
       "first": "Unfold the star chart on the stand.",
       "confirm": "The chart is unfolded.",
-      "next": "Invite Jun to speak or escort Tess to the dome.",
+      "next": "Invite the ridge guide to speak or escort the night operator to the dome.",
       "roles": [
         [
-          "Min",
+          "Surveyor",
           "Surveyor",
           "Show the site map"
         ],
         [
-          "Ori",
+          "Optician",
           "Optician",
           "Vouch for the lens"
         ],
         [
-          "Pia",
+          "Scheduler",
           "Scheduler",
           "Offer a time slot"
         ]
@@ -35,14 +35,14 @@
         "First Light"
       ],
       "people": [
-        "Jun · Ridge guide",
-        "Tess · Night operator",
-        "Uma · Convenor"
+        "Ridge guide",
+        "Night operator",
+        "Convenor"
       ],
       "choices": [
         "Unfold the chart",
-        "Ask Jun to speak",
-        "Escort Tess to the dome",
+        "Ask the ridge guide to speak",
+        "Escort the night operator to the dome",
         "Open the vote",
         "Recall the observers",
         "Wait"
@@ -70,17 +70,17 @@
         ]
       ],
       "went": [
-        "Jun will speak. If the dome approves, his vote carries to first light.",
-        "Tess needs an escort. She can bring back both observers.",
+        "The ridge guide will speak. If the dome approves, his vote carries to first light.",
+        "The night operator needs an escort. She can bring back both observers.",
         "The crew heads to the dome without a promise.",
         "One observer signs the schedule.",
         "The observer is unconvinced.",
         "The dome bell called two abstaining observers outside.",
-        "Jun has put the ridge survey on record.",
-        "Jun’s survey was accepted. His vote carries.",
-        "Tess has taken her place by the dome door.",
+        "The ridge guide has put the ridge survey on record.",
+        "The ridge guide’s survey was accepted. His vote carries.",
+        "The night operator has taken her place by the dome door.",
         "One observer came back inside.",
-        "Tess returned with both observers.",
+        "The night operator returned with both observers.",
         "The dome accepted your plan.",
         "The dome rejected the plan. First light is still in reach."
       ],
@@ -97,30 +97,31 @@
         "Vote terminal"
       ],
       "names": [
-        "Min",
-        "Ori",
-        "Pia"
-      ]
+        "Surveyor",
+        "Optician",
+        "Scheduler"
+      ],
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "天顶接力",
+      "title": "XXX",
       "goal": "赢得最终表决，让山脊上的望远镜轮流开放。",
       "first": "在观测台上展开星图。",
       "confirm": "星图展开了。",
-      "next": "请阿隽发言，或护送苔丝去穹顶。",
+      "next": "请山脊向导发言，或护送夜班操作员去穹顶。",
       "roles": [
         [
-          "小敏",
+          "测绘员",
           "测绘员",
           "出示测绘图"
         ],
         [
-          "奥里",
+          "光学师",
           "光学师",
           "为镜头担保"
         ],
         [
-          "皮娅",
+          "排班员",
           "排班员",
           "让出观测时段"
         ]
@@ -131,14 +132,14 @@
         "初光"
       ],
       "people": [
-        "阿隽 · 山脊向导",
-        "苔丝 · 夜班操作员",
-        "乌玛 · 召集人"
+        "山脊向导",
+        "夜班操作员",
+        "召集人"
       ],
       "choices": [
         "展开星图",
-        "请阿隽发言",
-        "护送苔丝去穹顶",
+        "请山脊向导发言",
+        "护送夜班操作员去穹顶",
         "开始表决",
         "请观测员回来",
         "等一等"
@@ -166,17 +167,17 @@
         ]
       ],
       "went": [
-        "阿隽愿意发言。穹顶同意方案，他会继续投赞成票。",
-        "苔丝需要人护送。她能请回两位观测员。",
+        "山脊向导愿意发言。穹顶同意方案，他会继续投赞成票。",
+        "夜班操作员需要人护送。她能请回两位观测员。",
         "小队没许下承诺，直接去了穹顶。",
         "一位观测员同意排班。",
         "观测员还没被说服。",
         "穹顶的钟响了。两位弃权的观测员走到外面。",
-        "阿隽交上了山脊测绘图。",
-        "测绘图获准存档。阿隽继续支持你们。",
-        "苔丝已经等在穹顶门边。",
+        "山脊向导交上了山脊测绘图。",
+        "测绘图获准存档。山脊向导继续支持你们。",
+        "夜班操作员已经等在穹顶门边。",
         "一位观测员回到了室内。",
-        "苔丝请回了两位观测员。",
+        "夜班操作员请回了两位观测员。",
         "穹顶同意了你们的计划。",
         "计划没通过。但初光这一票还没投。"
       ],
@@ -193,10 +194,11 @@
         "表决终端"
       ],
       "names": [
-        "小敏",
-        "奥里",
-        "皮娅"
-      ]
+        "测绘员",
+        "光学师",
+        "排班员"
+      ],
+      "subtitle": "XXX"
     }
   }
 }

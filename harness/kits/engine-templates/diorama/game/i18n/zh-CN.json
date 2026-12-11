@@ -3,12 +3,18 @@
   "action.tend": "照料",
   "action.retry": "再来一局",
   "action.wait": "结束一天",
-  "keeper.start": "照料一块苗床吧。",
+  "keeper.start": "先浇左边的苗床。",
   "keeper.growing": "长高了。",
   "keeper.harvest": "丰收！",
   "keeper.newDay": "新的一天。",
-  "hud.season": "第 {day}/{days} 天 · 收成 {score}/{target}",
-  "hud.water": "余水 {count}",
+  "hud.season": "第 {day}/{days} 天",
   "ending.won": "收成保住了",
-  "ending.lost": "庄稼冻坏了"
+  "ending.lost": "庄稼冻坏了，收成未达标。",
+  "subtitle": "霜前的十天",
+  "goal.start": "霜冻前收获 {target} 株。",
+  "goal.next": "先浇长得最高的庄稼。",
+  "hud.harvest": "收成",
+  "hud.warning": "今日必须达标",
+  "hud.harvestGain": "收成 +1",
+  "hud.growthGain": "生长 +1"
 }

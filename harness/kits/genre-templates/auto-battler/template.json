@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Last Dispatch",
-        "zh-CN": "末班发车"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     },
     {
       "id": "mill",
       "title": {
-        "en": "Mill Run",
-        "zh-CN": "谷仓竞速"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "press",
       "title": {
-        "en": "After Hours Press",
-        "zh-CN": "深夜印坊"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     }
   ],
   "readme": [
     "Auto-battler (`auto-battler`)",
-    "**Last Dispatch**, Ink & Paper. Hire and place a depot crew, then race a rival line.",
-    "**Mill Run**, Flat Vector. **After Hours Press**, Bold Comic."
+    "Hire and place a crew, then race a rival line.",
+    "Defaults: depot in Ink & Paper, mill in Flat Vector, print shop in Bold Comic."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,10 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "autoBattlerFiles"
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

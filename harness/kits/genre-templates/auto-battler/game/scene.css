@@ -6,7 +6,7 @@ body { background: var(--ga-sky); }
 #mast { max-width: 1260px; margin-inline: auto; }
 #mast h1 {
   letter-spacing: -.045em;
-  font-size: clamp(38px, 4.4vw, 65px);
+  font-size: clamp(34px, 3.9vw, 55px);
   overflow-wrap: anywhere;
 }
 #mast .goal {
@@ -26,7 +26,8 @@ body { background: var(--ga-sky); }
   font-size: var(--font-readable);
 }
 .rail-side, .rail-clock {
-  background: transparent;
+  background: var(--ga-surface);
+  border: 0;
   padding: 3px 4px;
   font-weight: 700;
   translate: 0 0;
@@ -40,6 +41,7 @@ body { background: var(--ga-sky); }
   padding: 1px 7px;
   line-height: 1.13;
   font-weight: 700;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .post-name {
@@ -50,9 +52,11 @@ body { background: var(--ga-sky); }
   white-space: nowrap;
 }
 .tray-caption {
-  background: transparent;
+  background: var(--ga-surface);
   padding: 3px 11px;
   font-weight: 600;
+  width: max-content;
+  max-width: calc(100vw - 44px);
 }
 .tray-caption.selected-crew { padding-block: 8px; }
 .target {
@@ -70,10 +74,14 @@ body { background: var(--ga-sky); }
 .target.hire[data-primary] .symbol, .target.lever[data-primary] .symbol { color: inherit; }
 .target .action-sub { margin-top: 3px; font-size: var(--font-readable); line-height: 1.02; white-space: nowrap; }
 .target.pass { box-shadow: none; }
-.crew-icon { display: block; width: 76px; height: 27px; margin: 5px auto 0; }
-.crew-icon .bar { fill: color-mix(in srgb, var(--ga-ink) 55%, transparent); }
-.crew-icon .bar.best { fill: var(--ga-ink); }
-.target[data-primary] .crew-icon :is(.bar, .bar.best) { fill: currentColor; }
+.crew-icon { display: flex; align-items: end; justify-content: center; gap: 4px; width: 76px; height: 27px; margin: 5px auto 0; }
+.crew-icon[data-look], .crew-icon [data-look] { border: 0; box-shadow: none; background-image: none; }
+.crew-icon i { width: 10px; height: var(--speed); background: currentColor; opacity: .55; }
+.crew-icon [data-look-variant="speed-best"] { opacity: 1; }
+[data-pack="cozy-pixel"] .crew-icon i { background: repeating-linear-gradient(to top, currentColor 0 4px, transparent 4px 6px); }
+[data-pack="bold-comic"] .crew-icon i { transform: skewX(-12deg); }
+.annotation[data-look-variant="rail-side"] { border: 0; border-block-end: 2px solid currentColor; }
+.annotation[data-look-variant="rail-clock"], .annotation[data-look-variant="tray-caption"] { border: 0; }
 .target .preview.cost {
   position: absolute; top: 5px; right: 6px; margin: 0; width: 30px; height: 30px; border-radius: 50%;
   display: grid; place-items: center; font-variant-numeric: tabular-nums; font-weight: 700;
@@ -125,6 +133,7 @@ body { background: var(--ga-sky); }
   .target .preview.cost { width: 24px; height: 24px; top: 3px; right: 3px; font-size: 14px; }
   .annotation.speech { font-size: 15px; }
   .tray-caption { font-size: 14px; }
+  .tray-caption.selected-crew { padding-block: 2px; }
   #news { bottom: 13px; left: auto; right: 12px; translate: none; max-width: 62vw; font-size: 14px; padding: 5px 10px; line-height: 1.2; }
   .ga-tutorial__prompt, .ga-tutorial__confirmed { font-size: 15px !important; max-inline-size: 210px; }
 }
@@ -133,7 +142,7 @@ body { background: var(--ga-sky); }
   #mast .measure { padding-block: 2px; }
 }
 
-#mast .subtitle { width: fit-content; font-size: var(--font-readable); font-weight: 600; padding-block: 3px; }
+#mast .subtitle { width: fit-content; font-size: var(--font-readable); font-weight: 600; padding: 2px 5px; }
 [data-ga-race-running] .race-reveal { visibility: hidden; }
 @media (min-width: 900px) {
   #mast .goal { position: absolute; right: 0; top: 47px; }
@@ -151,11 +160,65 @@ body { background: var(--ga-sky); }
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 64 / 25;
-  margin: 0 auto 12px;
+  aspect-ratio: 40 / 7;
+  margin: 0 auto 6px;
 }
 #end #restart { width: 100%; }
+@media (max-width: 679px) {
+  /* The result card rests just above "back to start", below the title and heat tally, so the score stays readable. */
+  #end { top: auto; bottom: calc(var(--safe) + 60px); translate: -50% 0; max-height: calc(100% - 290px); overflow: auto; }
+}
 /* The run flow's "back to start" control sits under the result card instead of over it. */
 [data-ga-flow-controls] > button[data-ga-ui="reset"] {
   top: auto; bottom: var(--safe); inset-inline-end: auto; left: 50%; translate: -50% 0;
+}
+
+[data-pack="cozy-pixel"] #stage > canvas { image-rendering: pixelated; }
+[data-pack="cozy-pixel"] .target[data-look-role="control"] { border-radius: 0; }
+[data-pack="ink-and-paper"] .target.hire { border-block-end: 3px double currentColor; }
+[data-pack="bold-comic"] .target.hire { border-width: 2px; box-shadow: 4px 5px var(--ga-ink); }
+
+[data-ga-state="ready"] :is(#objects, .ga-tutorial) > * { visibility: hidden; }
+[data-ga-state="ready"] [data-ga-flow-controls] > dialog {
+  inset: auto auto clamp(24px, 8vh, 76px) 50%;
+  transform: translateX(-50%);
+  width: min(330px, calc(100vw - 32px));
+  padding: 10px 14px;
+}
+[data-ga-state="ready"] [data-ga-flow-controls] > dialog :is(h2, p) { margin-bottom: 5px; }
+.ga-tutorial__prompt[data-ga-prompt="place-1"] {
+  top: var(--dispatch-placement-cue) !important;
+  left: 50% !important;
+  translate: -50% 0;
+}
+.ga-tutorial:has([data-ga-prompt="place-1"]) .ga-tutorial__confirmed {
+  top: calc(var(--dispatch-bench) + 60px) !important;
+  left: 50% !important;
+  translate: -50% 0;
+}
+[data-pack="cozy-pixel"] .tray-caption { color: var(--ga-surface); background: var(--ga-night); }
+@media (max-width: 679px) {
+  :is([data-ga-state="ready"], [data-ga-state="ended"]) #mast :is(h1, .subtitle, .goal, #stats) { visibility: hidden; }
+  #end:not([hidden]) {
+    display: grid;
+    gap: 6px;
+    box-sizing: border-box;
+    width: min(332px, 88vw);
+    padding: 8px 12px;
+  }
+  #end .result-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+  #end #heat-ledger { grid-area: 1 / 2; margin: 0; }
+  #end h2 { grid-area: 1 / 1; font-size: 19px; }
+  #end :is([data-ga-cause], .recap, #tally) { grid-column: 1 / -1; }
+  #end :is(h2, p, #tally, [data-ga-history]) { margin: 0; }
+  #end .measure { font-size: 15px; padding-block: 3px; }
+  #end [data-ga-history-label] { font-size: 14px; }
+  #end [data-ga-history] { padding-inline-start: 0; max-height: 22px; overflow: auto; scrollbar-width: thin; font-size: 14px; }
 }

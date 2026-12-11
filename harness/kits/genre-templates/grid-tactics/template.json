@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Quarry Sightlines",
-        "zh-CN": "采石场视线"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "glasshouse",
       "title": {
-        "en": "Glasshouse Fix",
-        "zh-CN": "温室双测"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     },
     {
       "id": "night-archive",
       "title": {
-        "en": "Archive After Dark",
-        "zh-CN": "深夜档案室"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     }
   ],
   "readme": [
     "Turn-based grid tactics (`grid-tactics`)",
-    "**Quarry Sightlines**, Flat Vector. Position two survey rovers around terrain and a moving screen before taking a fix.",
-    "**Glasshouse Fix**, Cozy Pixel. **Archive After Dark**, Monochrome Dither."
+    "Position two survey rovers around terrain and a moving screen before taking a fix.",
+    "Quarry, glasshouse, and archive terrain examples."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,10 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "gridTacticsFiles"
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

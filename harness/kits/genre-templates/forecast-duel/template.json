@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Kiln Watch",
-        "zh-CN": "守窑人"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     },
     {
       "id": "print-room",
       "title": {
-        "en": "Night Press",
-        "zh-CN": "深夜压印"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     },
     {
       "id": "tram-yard",
       "title": {
-        "en": "Switchyard Signal",
-        "zh-CN": "岔道风向"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     }
   ],
   "readme": [
     "Daily forecasting duel (`forecast-duel`)",
-    "**Kiln Watch**, Ink & Paper. Read the firing signals, call tomorrow’s trend and glaze, and keep the commission.",
-    "**Switchyard Signal**, Flat Vector. **Night Press**, Monochrome Dither."
+    "Read the firing signals, call tomorrow’s trend and glaze, and keep the commission.",
+    "Pottery, tram dispatch and letterpress content presets."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,10 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "forecastFiles"
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

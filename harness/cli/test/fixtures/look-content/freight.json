@@ -1,0 +1,17 @@
+{
+  "scenario": { "available": 7, "capacity": 3 },
+  "roles": {
+    "destination": {
+      "noun": { "en": "Sorting bin", "zh-CN": "分拣箱" },
+      "visual": { "asset": "bin.svg" },
+      "cues": {
+        "transfer": { "text": { "en": "Parcels sorted", "zh-CN": "已分拣包裹" }, "unit": { "en": "parcels", "zh-CN": "件" } },
+        "overflow": { "text": { "en": "Not enough room in the bin", "zh-CN": "箱内空间不够" } }
+      }
+    },
+    "payload": {
+      "noun": { "en": "Parcel", "zh-CN": "包裹" },
+      "visual": { "symbol": "parcel" }
+    }
+  }
+}

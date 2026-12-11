@@ -6,16 +6,17 @@ test reveals the signed forces and stops at the first failed member.
 
 | Theme | Setting | Style pack |
 | --- | --- | --- |
-| `default` · Kiln Crossing / 窑场过桥 | Ceramic rods and clay carts cross firing trenches | Flat Vector |
-| `glasshouse` · Glasshouse Relay / 温室接力 | Trays and water carts traverse greenhouse aisles | Bold Comic |
-| `relay` · Last Relay / 末班中继 | Battery sleds cross shafts at a night relay yard | Monochrome Dither |
+| `default` | Ceramic rods and clay carts cross firing trenches | Flat Vector |
+| `glasshouse` | Trays and water carts traverse greenhouse aisles | Bold Comic |
+| `relay` | Battery sleds cross shafts at a night relay yard | Monochrome Dither |
 
 ## Play and build
 
 Run from the Game-Anything root.
 
 ```sh
-node harness/cli/ga.mjs serve harness/kits/genre-templates/truss-bridge
+node harness/cli/ga.mjs init .ga-tmp/truss-material --template truss-bridge --pack cozy-pixel
+node harness/cli/ga.mjs serve .ga-tmp/truss-material
 node harness/kits/genre-templates/truss-bridge/materialize.mjs glasshouse .ga-tmp/my-glasshouse
 node harness/cli/ga.mjs serve .ga-tmp/my-glasshouse
 ```
@@ -33,8 +34,8 @@ and `rules/default.json` are the shipped default.
 
 | Input | Knobs |
 | --- | --- |
-| Theme JSON | Package ID, setting slug, world description and 2D pack. Pick `kiln`, `canopy` or `relay` for the banks and `pots`, `seedlings` or `cells` for the cart. Set highlight, roof, load and heat swatches. |
-| Theme locale tables | Provide matched English and Simplified Chinese titles, goals, opening prompts, material names, site names and vehicle names. Each site and vehicle ID comes from the paired rule table. |
+| Theme JSON | Package ID, setting placeholder, world description and Canvas pack. Pick `kiln`, `canopy` or `relay` for the banks and `pots`, `seedlings` or `cells` for the cart. Select Cozy Pixel, Ink and Paper, or Bold Comic to author the rendering. |
+| Theme locale tables | Use XXX for both title slots and supply matched English and Simplified Chinese goals, opening prompts, material names, site names and vehicle names. Each site and vehicle ID comes from the paired rule table. |
 | Rules JSON | Bay length, deck weight, test interval and reserve for reference sizing. Preserve the material IDs `timber`, `steel`, `cable` while changing their cost, tension and crush limits, EA and EI. The cable ID always represents tension-only stock. |
 | Rules JSON | Each vehicle has a gross weight, axle spacing and two shares. Each site defines a span of 2–6 bays, height, optional interior pier, unlocked stock, budget margin, practice attempts and locked member kinds. |
 | Rules JSON | Four difficulty tiers select sites, prebuilt share, budget and load multipliers and number of test carts. Set the campaign pressure checkpoints to match the length of a run. The browser opening uses the selected tier, a two-bay practice span with the deck fitted, and prompts its two open end braces. |

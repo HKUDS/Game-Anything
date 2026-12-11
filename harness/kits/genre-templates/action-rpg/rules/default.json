@@ -1,118 +1,197 @@
 {
-  "version": 1,
-  "tickMs": 1180,
+  "version": 2,
   "browserTier": 2,
-  "patchHeal": 4,
-  "benchHeal": 2,
+  "tickMs": 3500,
+  "patchHeal": 5,
+  "benchHeal": 3,
   "gear": {
     "quick": {
-      "force": 9,
-      "arm": 2,
-      "reach": 1.5,
-      "recovery": 0
+      "reach": 2.4,
+      "force": 1,
+      "recovery": 0,
+      "contribution": 0
     },
     "long": {
-      "force": 9,
-      "arm": 3,
-      "reach": 2.25,
-      "recovery": 1
+      "reach": 3.2,
+      "force": 1,
+      "recovery": 1,
+      "contribution": 1
     }
   },
-  "rooms": [
-    {
-      "attack": "jab",
-      "threshold": 15,
-      "bias": 0,
-      "window": 15,
-      "windup": 3,
-      "damage": 1,
-      "afterFirstThreshold": 12
-    },
-    {
-      "attack": "sweep",
-      "threshold": 19,
-      "bias": 1,
-      "window": 4,
-      "windup": 2,
-      "damage": 2
-    },
-    {
-      "attack": "burst",
-      "threshold": 15,
-      "bias": 1,
-      "window": 3,
-      "windup": 2,
-      "damage": 3
-    },
-    {
-      "attack": "split",
-      "threshold": 23,
-      "bias": 2,
-      "window": 3,
-      "windup": 1,
-      "damage": 4
-    }
-  ],
   "tiers": [
     {
-      "hp": 26,
-      "supplies": 1,
-      "limits": [
-        45,
-        80,
-        80,
-        85
-      ],
-      "latches": [
-        2,
-        1,
-        1,
-        2
-      ],
-      "thresholdOffset": -10,
-      "windowBonus": 2,
-      "windupBonus": 1,
-      "damageOffset": -2
+      "hp": 24,
+      "supplies": 3,
+      "windowBonus": 2
     },
     {
-      "hp": 14,
-      "supplies": 1,
-      "limits": [
-        27,
-        30,
-        31,
-        36
-      ],
-      "latches": [
-        2,
-        2,
-        2,
-        3
-      ],
-      "thresholdOffset": -3,
-      "windowBonus": 1,
-      "windupBonus": 0,
-      "damageOffset": 0
+      "hp": 19,
+      "supplies": 2,
+      "windowBonus": 1
     },
     {
-      "hp": 14,
-      "supplies": 1,
-      "limits": [
-        57,
-        33,
-        43,
-        43
-      ],
-      "latches": [
-        2,
-        2,
-        3,
-        3
-      ],
-      "thresholdOffset": 0,
-      "windowBonus": 0,
-      "windupBonus": 0,
-      "damageOffset": 0
+      "hp": 15,
+      "supplies": 2,
+      "windowBonus": 0
+    }
+  ],
+  "rooms": [
+    {
+      "id": "l01",
+      "visual": "test-bay",
+      "attack": "jab",
+      "window": 7,
+      "windup": 3,
+      "damage": 1,
+      "count": 4,
+      "limit": 300,
+      "load": 2.5,
+      "rest": false,
+      "slots": [
+        "K1"
+      ]
+    },
+    {
+      "id": "l02",
+      "visual": "line-bay",
+      "attack": "jab",
+      "window": 8,
+      "windup": 5,
+      "damage": 1,
+      "count": 5,
+      "limit": 88,
+      "load": 1.45,
+      "rest": false,
+      "slots": [
+        "K1",
+        "K2"
+      ]
+    },
+    {
+      "id": "l03",
+      "visual": "mirror-bay",
+      "attack": "none",
+      "window": 8,
+      "windup": 6,
+      "damage": 2,
+      "count": 6,
+      "limit": 76,
+      "load": 0.65,
+      "rest": true,
+      "slots": [
+        "K2",
+        "K3"
+      ]
+    },
+    {
+      "id": "l04",
+      "visual": "load-bay",
+      "attack": "sweep",
+      "window": 7,
+      "windup": 4,
+      "damage": 2,
+      "count": 7,
+      "limit": 82,
+      "load": 1.24,
+      "rest": false,
+      "slots": [
+        "K3",
+        "K4"
+      ]
+    },
+    {
+      "id": "l05",
+      "visual": "shutter-bay",
+      "attack": "sweep",
+      "window": 6,
+      "windup": 3,
+      "damage": 2,
+      "count": 6,
+      "limit": 84,
+      "load": 1.32,
+      "rest": false,
+      "slots": [
+        "K4",
+        "K1",
+        "K2"
+      ]
+    },
+    {
+      "id": "l06",
+      "visual": "fit-bay",
+      "attack": "none",
+      "window": 8,
+      "windup": 7,
+      "damage": 2,
+      "count": 6,
+      "limit": 74,
+      "load": 1.27,
+      "rest": true,
+      "slots": [
+        "K3",
+        "K4"
+      ]
+    },
+    {
+      "id": "l07",
+      "visual": "span-bay",
+      "attack": "burst",
+      "window": 5,
+      "windup": 3,
+      "damage": 2,
+      "count": 5,
+      "limit": 79,
+      "load": 1.28,
+      "rest": false,
+      "slots": [
+        "K1"
+      ]
+    },
+    {
+      "id": "l08",
+      "visual": "rotation-bay",
+      "frameAdvance": 1,
+      "attack": "none",
+      "window": 8,
+      "windup": 7,
+      "damage": 3,
+      "count": 6,
+      "limit": 68,
+      "load": 0.8,
+      "rest": true,
+      "slots": [
+        "K2"
+      ]
+    },
+    {
+      "id": "l09",
+      "visual": "reversal-bay",
+      "attack": "sweep",
+      "window": 5,
+      "windup": 3,
+      "damage": 3,
+      "count": 7,
+      "limit": 95,
+      "load": 1.02,
+      "rest": false,
+      "slots": [
+        "K3"
+      ]
+    },
+    {
+      "id": "l10",
+      "visual": "relay-bay",
+      "attack": "split",
+      "window": 4,
+      "windup": 2,
+      "damage": 3,
+      "count": 7,
+      "limit": 102,
+      "load": 1.48,
+      "rest": false,
+      "slots": [
+        "K4"
+      ]
     }
   ]
 }

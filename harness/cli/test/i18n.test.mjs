@@ -6,7 +6,29 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { i18n } from './i18n-fixture.mjs';
 
-test('i18n: complete zh-CN + en with ?lang switching passes', (t) => assert.equal(i18n(t, 'i18n-good').status, 'PASS'));
+test('i18n: complete zh-CN + en with ?lang switching passes', (t) => {
+  const report = i18n(t, 'i18n-good');
+  assert.equal(report.status, 'PASS', report.summary);
+  assert.deepEqual(report.details.replayProblems, []);
+  assert.deepEqual(report.details.translationProblems, []);
+});
+test('i18n: an unfinished planned seed and a divergent localized replay are gameplay failures', (t) => {
+  const unfinished = i18n(t, 'i18n-good', (root) => {
+    const file = path.join(root, 'game/index.html');
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/if\(S\.grain<0\).*\n  else if\(S\.day>=20\).*;/, 'S.status = "playing";'));
+  });
+  assert.equal(unfinished.status, 'FAIL');
+  assert.deepEqual(unfinished.details.translationProblems, []);
+  assert.match(unfinished.details.replayProblems[0].message, /did not reach an ending/);
+  assert.equal(unfinished.details.profiles.desktop.status, 'NOT_RUN');
+  const divergent = i18n(t, 'i18n-good', (root) => {
+    const file = path.join(root, 'game/index.html');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('S.day++;', "S.day++; if (LANG === 'en') S.r++;"));
+  });
+  assert.equal(divergent.status, 'FAIL');
+  assert.deepEqual(divergent.details.translationProblems, []);
+  assert.ok(divergent.details.replayProblems.some(({ scope, message }) => /\/en$/.test(scope) && message.includes('differ at step')));
+});
 test('i18n: a painted HUD plate hides part of a phone title without blocking an action', (t) => {
   const result = i18n(t, 'i18n-good', (root) => {
     const html = path.join(root, 'game/index.html');
@@ -34,7 +56,8 @@ test('i18n: Chinese left on the English screen fails', (t) => {
     writeFileSync(file, html);
   });
   assert.equal(report.status, 'FAIL');
-  assert.match(report.details.problems.join('\n'), /still shows Chinese text/);
+  assert.match(report.details.translationProblems.join('\n'), /still shows Chinese text/);
+  assert.deepEqual(report.details.replayProblems, []);
 });
 const quote = (span) => (root) => {
   const file = path.join(root, 'game/index.html');
@@ -47,5 +70,10 @@ test('i18n: a long Chinese sentence still fails even when marked lang="zh-CN"', 
   assert.equal(report.status, 'FAIL');
   assert.match(report.details.problems.join('\n'), /still shows Chinese text/);
 });
-test('i18n: a key missing from the English table fails', (t) => assert.equal(i18n(t, 'i18n-missing').status, 'FAIL'));
+test('i18n: a key missing from the English table fails', (t) => {
+  const report = i18n(t, 'i18n-missing');
+  assert.equal(report.status, 'FAIL');
+  assert.match(report.details.translationProblems.join(' '), /missing/i);
+  assert.deepEqual(report.details.replayProblems, []);
+});
 test('i18n: a game without locale tables fails', (t) => assert.equal(i18n(t, 'toy').status, 'FAIL'));

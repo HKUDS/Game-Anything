@@ -7,7 +7,7 @@
   },
   "locales": {
     "en": {
-      "title": "Mill Run",
+      "title": "XXX",
       "posts": [
         "Feed",
         "Mill",
@@ -23,11 +23,11 @@
       "confirm": "Miller is on your crew.",
       "nextPrompt": "Put the Miller at Mill.",
       "goal": "Win {target} of {rounds} heats.",
-      "subtitle": "Grain mill line race",
+      "subtitle": "XXX",
       "about": "Staff a grain mill line and race a rival crew to bag more grain before the bell."
     },
     "zh-CN": {
-      "title": "谷仓竞速",
+      "title": "XXX",
       "posts": [
         "投料",
         "研磨",
@@ -43,7 +43,7 @@
       "confirm": "磨工已入队。",
       "nextPrompt": "派磨工去研磨位。",
       "goal": "{rounds} 场赢 {target} 场",
-      "subtitle": "磨坊流水线对赛",
+      "subtitle": "XXX",
       "about": "给磨坊流水线招工排班，和对手班组比铃响前谁装的粮袋多。"
     }
   }

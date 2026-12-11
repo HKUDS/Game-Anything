@@ -1,6 +1,8 @@
 // Game-Anything kernel: turns a pure rules definition into window.__GA__.
 // The random generator lives inside the state, so reset/snapshot/restore are exact for free.
 (function () {
+  const saveOptions = new WeakMap();
+
   function makeKernel(def, makeReset) {
     let S = null;
     const listeners = [];
@@ -51,10 +53,11 @@
       emit('step', act);
       return true;
     }
-    return {
+    const kernel = {
       def,
       on: (f) => listeners.push(f),
       get S() { return S; },
+      pauseFocus,
       api: {
         version: 1,
         withoutNotifications,
@@ -70,9 +73,184 @@
         phase: () => (def.phase ? String(def.phase(S)) : 'all'),
       },
     };
+    if (def.save) saveOptions.set(kernel.api, { ...def.save, def });
+    return kernel;
   }
 
   const resultOutcomes = new Set(['won', 'lost', 'draw']);
+
+  function checkpointSlot(game) {
+    const options = saveOptions.get(game);
+    const query = new URLSearchParams(location.search);
+    if (!options || ['seed', 'fast'].some((key) => query.has(key))) return;
+    const { id, version, level, validate, def } = options;
+    if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id) ||
+        !Number.isSafeInteger(version) || version < 1 ||
+        typeof level !== 'function' || typeof validate !== 'function') return;
+
+    const prefix = 'ga-continue:' + id + ':';
+    const key = prefix + version;
+    const uint32 = (n) => Number.isInteger(n) && n >= 0 && n <= 0xffffffff;
+    const validLevel = (value) => typeof value === 'string' ? value.length > 0 : Number.isSafeInteger(value);
+    let storage, expected, saved, notice;
+
+    function load() {
+      saved = notice = undefined;
+      try {
+        expected = storage.getItem(key);
+        if (expected === null) {
+          if (Object.keys(storage).some((name) =>
+            name.startsWith(prefix) && name !== key && /^\d+$/.test(name.slice(prefix.length)))) notice = 'version';
+          return;
+        }
+      } catch {
+        notice = 'blocked';
+        return;
+      }
+      try {
+        const entry = JSON.parse(expected);
+        if (Number.isSafeInteger(entry?.version) && entry.version !== version) {
+          notice = 'version';
+          return;
+        }
+        const snapshot = entry?.snapshot;
+        if (entry?.id === id && entry.version === version && snapshot &&
+            uint32(entry.seed) && entry.seed > 0 && snapshot.seed === entry.seed &&
+            uint32(snapshot._rng) && Number.isSafeInteger(snapshot.turn) && snapshot.turn > 0 &&
+            Array.isArray(snapshot.log) && validLevel(entry.level) && level(snapshot) === entry.level &&
+            validate(snapshot) === true && def.status(snapshot) === 'playing' && Array.isArray(def.actions(snapshot))) {
+          saved = entry;
+          return;
+        }
+      } catch { /* The record could not be parsed or validated by the game. */ }
+      notice = 'invalid';
+    }
+
+    try {
+      storage = window.localStorage;
+      const probe = prefix + 'probe:' + crypto.getRandomValues(new Uint32Array(1))[0];
+      storage.setItem(probe, '');
+      storage.removeItem(probe);
+      load();
+    } catch {
+      storage = undefined;
+      notice = 'blocked';
+    }
+
+    function commit(value) {
+      if (!storage) return;
+      try {
+        // A tab that has seen a different revision leaves that revision alone.
+        if (storage.getItem(key) !== expected) {
+          notice = 'changed';
+          return;
+        }
+        if (value === null) storage.removeItem(key);
+        else storage.setItem(key, value);
+        expected = value;
+        notice = undefined;
+      } catch { notice = 'blocked'; }
+    }
+
+    return {
+      get saved() { return saved; },
+      get notice() { return notice; },
+      resume() {
+        if (!saved) return false;
+        try {
+          if (storage.getItem(key) !== expected) {
+            load();
+            notice ??= 'changed';
+            return false;
+          }
+        } catch {
+          saved = undefined;
+          notice = 'blocked';
+          return false;
+        }
+        const { snapshot } = saved;
+        saved = undefined;
+        game.restore(snapshot);
+        return true;
+      },
+      write() {
+        if (!storage || saved) return;
+        try {
+          const snapshot = game.snapshot();
+          const currentLevel = level(snapshot);
+          if (!validLevel(currentLevel)) throw new Error('Missing checkpoint level');
+          commit(JSON.stringify({ id, version, level: currentLevel, seed: snapshot.seed, snapshot }));
+        } catch { notice = 'invalid'; }
+      },
+      discard() {
+        saved = undefined;
+        if (expected !== null && expected !== undefined) commit(null);
+      },
+    };
+  }
+
+  function continueControls(panel, currentSlot, restart, ready, training) {
+    const start = panel?.querySelector('[data-ga-ui="start"]');
+    if (!start) return () => {};
+    start.dataset.gaContinueStart = '';
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'ga-button';
+    reset.dataset.gaUi = 'reset';
+    start.after(reset);
+    const note = document.createElement('p');
+    note.setAttribute('role', 'status');
+    note.dataset.gaSaveNotice = '';
+    start.before(note);
+    const copy = {
+      en: { start: 'Start', resume: 'Continue', reset: 'Restart',
+        invalid: 'The saved game is damaged. You can start a new game.',
+        version: 'This version cannot open the saved game. You can start a new game.',
+        blocked: 'Progress cannot be saved here. You can still play.',
+        changed: 'The save changed in another tab.' },
+      zh: { start: '开始', resume: '继续', reset: '重新开始',
+        invalid: '存档已损坏。你可以开始新的一局。',
+        version: '当前版本无法打开存档。你可以开始新的一局。',
+        blocked: '这里无法保存进度，但仍然可以游玩。',
+        changed: '另一个标签页更改了存档。' },
+    };
+    function render() {
+      const slot = currentSlot();
+      const lang = /^zh/i.test(document.documentElement.lang) ? copy.zh : copy.en;
+      const canContinue = ready() && !training() && Boolean(slot?.saved);
+      const wasDisabled = start.disabled;
+      start.disabled = Boolean(slot) && !ready();
+      start.textContent = canContinue ? lang.resume : lang.start;
+      reset.textContent = lang.reset;
+      reset.hidden = !canContinue;
+      note.textContent = training() ? '' : lang[slot?.notice] ?? '';
+      note.hidden = !note.textContent;
+      const instruction = panel.querySelector('[data-ga-start-instruction], #rules');
+      if (instruction) instruction.hidden = canContinue;
+      if (wasDisabled && !start.disabled && !panel.hidden && document.activeElement === document.body) {
+        start.focus({ preventScroll: true });
+      }
+    }
+    start.addEventListener('click', (event) => {
+      const slot = currentSlot();
+      if (training() || !slot?.saved) return;
+      const restored = slot.resume();
+      render();
+      if (!restored) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    reset.addEventListener('click', (event) => {
+      event.stopPropagation();
+      restart();
+      render();
+      start.click();
+    });
+    new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    render();
+    return render;
+  }
 
   function runHistoryStore() {
     const limit = 5;
@@ -229,13 +407,44 @@
   window.GAKernel = makeKernel;
   if (typeof document !== 'undefined' && document.documentElement) watchForGame();
 
+  function pauseFocus(menu, resume, fallback) {
+    let previous;
+    let open = false;
+    const usable = (el) => el?.getClientRects().length && !el.closest('[inert]') && !el.matches(':disabled');
+    const focus = (el) => el?.focus({ preventScroll: true });
+    window.addEventListener('focusin', (event) => {
+      if (open && !menu.contains(event.target)) focus(resume);
+    }, true);
+    window.addEventListener('keydown', (event) => {
+      if (!open || event.key !== 'Tab') return;
+      const items = [...menu.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')]
+        .filter((el) => el.tabIndex >= 0 && usable(el));
+      const current = items.indexOf(document.activeElement);
+      const next = current === -1 ? (event.shiftKey ? items.length - 1 : 0) :
+        (current + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      focus(items[next] ?? resume);
+    }, true);
+    return {
+      remember() { previous = document.activeElement; },
+      show(next, restore) {
+        if (open === next) return;
+        open = next;
+        if (open) focus(resume);
+        else if (restore) focus(usable(previous) ? previous : fallback(previous));
+      },
+    };
+  }
+
   function watchForGame() {
     const root = document.documentElement;
     const readyPanel = () => document.querySelector('[data-ga-run-ready]');
     const ownsFlow = () => root.dataset.gaFlow === 'off' ||
       [...document.querySelectorAll('[data-ga-ui="start"]')].some((start) => !readyPanel()?.contains(start));
     let api, controls;
-    let state, history;
+    let state, history, slot, renderContinue;
+    let initialized, training;
     let recorded = false;
     let lastFrame, frameTime, frozenAt;
     let frozenDuration = 0;
@@ -292,6 +501,7 @@
       if (resultOutcomes.has(outcome)) {
         history ??= createRunHistory();
         if (complete && !recorded) {
+          if (!training && !slot?.saved) slot?.discard();
           history.record(outcome, api.state());
           recorded = true;
         }
@@ -318,16 +528,21 @@
           if (managed && state === 'ready') setState('playing');
           const outcome = game.status();
           if (outcome !== 'playing') finish(outcome, true);
+          else if (!training) slot?.write();
         }
         return result;
       };
       game.reset = function (...args) {
         const result = reset.apply(this, args);
         if (game === api && !probing) {
+          training = args[0] !== null && typeof args[0] === 'object';
+          if (initialized && !training) slot?.discard();
+          initialized = true;
           resetArgs = args;
           recorded = false;
           history?.hide();
           if (managed) setState(flowReset || state === 'ready' || state === 'paused' ? 'ready' : 'playing');
+          renderContinue?.();
         }
         return result;
       };
@@ -352,12 +567,17 @@
         if (api === game) return;
         api = game;
         if (!game || typeof game.step !== 'function' || typeof game.reset !== 'function') return;
+        slot = checkpointSlot(game);
+        initialized = slot && game.snapshot() !== null;
+        training = false;
         if (!controls) {
           // Markup may have been parsed after the kernel script, before publication.
           if (ownsFlow()) {
             if (window.requestAnimationFrame === runFrame) window.requestAnimationFrame = requestFrame;
             if (window.GAPlayTime === playTime) delete window.GAPlayTime;
             bind(game, false);
+            if (slot) renderContinue = continueControls(readyPanel(), () => slot, restart,
+              () => initialized, () => training);
             Object.defineProperty(window, '__GA__', { value: game, writable: true, configurable: true, enumerable: true });
             return;
           }
@@ -368,6 +588,9 @@
         recorded = false;
         history?.hide();
         bind(game, true);
+        if (slot) renderContinue ??= continueControls(controls.ready, () => slot, restart,
+          () => initialized, () => training);
+        renderContinue?.();
         setState('ready');
       },
     });
@@ -426,12 +649,14 @@
     const title = ready.querySelector('h2') ?? element('h2', ready);
     const goal = ready.querySelector('[data-ga-goal]') ?? element('p', ready);
     const rules = ready.querySelector('#rules') ?? element('p', ready);
+    rules.dataset.gaStartInstruction = '';
     const start = button(ready, 'start', play, ready.querySelector('[data-ga-ui="start"]'));
     const menu = authoredReady ? document.querySelector('#menu') : panel();
     const heading = menu.querySelector('h2') ?? element('h2', menu);
     const resume = button(menu, 'resume', play, menu.querySelector('[data-ga-ui="resume"]'));
     const reset = button(menu, 'reset', restart, menu.querySelector('[data-ga-ui="reset"]'));
     const endReset = button(host, 'reset', restart, authoredReady && document.querySelector('#end-reset'));
+    const focus = pauseFocus(menu, resume, () => pause);
     for (const dialog of [ready, menu]) {
       dialog.setAttribute('role', 'dialog');
       dialog.setAttribute('aria-modal', 'true');
@@ -440,10 +665,10 @@
 
     const strings = {
       en: { title: 'Ready to play', goal: 'Follow the prompts in the game.',
-        first: 'Start with Enter or Space.', second: 'Press Esc to pause or resume.',
+        first: 'Choose Start to begin.',
         start: 'Start', pause: 'Pause', heading: 'Paused', resume: 'Resume', reset: 'Restart', endReset: 'Back to start' },
       zh: { title: '准备开始', goal: '跟随游戏提示完成目标。',
-        first: '按回车键或空格键开始。', second: '按 Esc 暂停或继续。',
+        first: '选择「开始」进入游戏。',
         start: '开始', pause: '暂停', heading: '已暂停', resume: '继续', reset: '重来', endReset: '返回开始' },
     };
     const sourceTitle = [...document.querySelectorAll('[data-ga-copy="title"]')].find((el) => !ready.contains(el));
@@ -452,9 +677,9 @@
       const copy = /^zh/i.test(root.lang) ? strings.zh : strings.en;
       title.textContent = sourceTitle?.textContent.trim() || document.title || copy.title;
       goal.textContent = sourceGoal?.textContent.trim() || copy.goal;
-      rules.textContent = `${copy.first} ${copy.second}`;
+      rules.textContent = copy.first;
       for (const [key, el] of Object.entries({ start, pause, heading, resume, reset })) {
-        if (el.textContent !== copy[key]) el.textContent = copy[key];
+        if (!el.hasAttribute('data-ga-continue-start') && el.textContent !== copy[key]) el.textContent = copy[key];
       }
       endReset.textContent = copy.endReset;
       ready.setAttribute('aria-label', title.textContent);
@@ -477,7 +702,7 @@
         if (event.key === 'Escape' && state === 'paused') action = play;
         if (event.key.toLowerCase() === 'r' && state === 'paused') action = () => reset.click();
         if (event.key.toLowerCase() === 'r' && state === 'ended') action = restart;
-        if ((event.key === 'Enter' || event.key === ' ') && state === 'ready' && (!control || control === start)) action = play;
+        if ((event.key === 'Enter' || event.key === ' ') && state === 'ready' && (!control || control === start)) action = () => start.click();
       }
       if (action) {
         event.preventDefault();
@@ -496,7 +721,9 @@
     for (const type of ['keydown', 'pointerdown', 'click']) window.addEventListener(type, gate, true);
 
     return {
+      ready,
       show(state) {
+        if (state === 'paused') focus.remember();
         if (state === 'playing' && (ready.contains(document.activeElement) || menu.contains(document.activeElement))) {
           document.activeElement.blur();
         }
@@ -504,8 +731,8 @@
         menu.hidden = state !== 'paused';
         pause.hidden = state !== 'playing';
         endReset.hidden = state !== 'ended';
+        focus.show(state === 'paused', state === 'playing');
         if (state === 'ready') start.focus({ preventScroll: true });
-        if (state === 'paused') resume.focus({ preventScroll: true });
       },
     };
   }

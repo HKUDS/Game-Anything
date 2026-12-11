@@ -1,0 +1,16 @@
+:root {
+  --look-display: #343c33;
+  --look-display-shadow: 0 1px #fff0c7;
+  --look-kicker-spacing: .035em;
+  --look-lift: 2px 3px 0 #68573d75;
+}
+#mast h1[data-look-role="mast"] { letter-spacing: -.036em; }
+[data-look-role="panel"], [data-look-role="plate"], [data-look-role="label"], [data-look="meter"] {
+  background-image: repeating-linear-gradient(2deg, transparent 0 5px, #795a3010 6px 7px);
+}
+[data-look-role="panel"], [data-look-role="plate"], [data-look-role="label"] { border-radius: 2px 5px 1px 3px; }
+.target[data-look-variant="footstep"].pivot { border-color: var(--ga-ink); }
+#mast [data-look-role="mast"] {
+  background-color: var(--ga-surface);
+  box-shadow: -4px 0 var(--ga-surface), 4px 0 var(--ga-surface);
+}

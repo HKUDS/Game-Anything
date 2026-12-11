@@ -1,129 +1,35 @@
 {
-  "rounds": 8,
   "browserTier": 1,
-  "rain": [
-    [
-      1,
-      1
-    ],
-    [
-      2,
-      2
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      2,
-      3
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      3,
-      4
-    ],
-    [
-      4,
-      5
-    ],
-    [
-      5,
-      5
-    ]
-  ],
   "tiers": [
-    {
-      "budget": 44,
-      "limit": 103,
-      "target": 5,
-      "reserve": 2
-    },
-    {
-      "budget": 29,
-      "limit": 96,
-      "target": 15,
-      "reserve": 3
-    },
-    {
-      "budget": 26,
-      "limit": 92,
-      "target": 17,
-      "reserve": 4
-    }
+    {"misses": 8, "headroom": 1.03},
+    {"misses": 5, "headroom": 1},
+    {"misses": 4, "headroom": 0.985}
   ],
-  "baseRunoff": 2,
-  "roadRunoff": [
-    2,
-    1
-  ],
-  "roofRunoff": 2,
-  "zoneCost": [
-    3,
-    3
-  ],
-  "upkeep": [
-    1,
-    2,
-    1
-  ],
-  "grant": 10,
-  "taxDivisor": 3,
-  "room": 3,
-  "growth": 1,
-  "departure": 1,
-  "sites": [
-    [
-      0,
-      2,
-      6,
-      30
-    ],
-    [
-      1,
-      2,
-      7,
-      32
-    ],
-    [
-      0,
-      3,
-      5,
-      27
-    ],
-    [
-      2,
-      2,
-      6,
-      34
-    ],
-    [
-      2,
-      3,
-      6,
-      34
-    ],
-    [
-      1,
-      2,
-      7,
-      31
-    ],
-    [
-      1,
-      3,
-      5,
-      28
-    ],
-    [
-      0,
-      2,
-      6,
-      29
-    ]
-  ],
-  "basinFrom": 3
+  "permits": {
+    "surface": {"ambient": 0, "limit": 1, "plan": "density"},
+    "store": {"ambient": 0.80, "limit": 1.08, "ridgeLimit": 1.50, "plan": "store", "protect": "low"},
+    "branch": {"ambient": 0.76, "limit": 1.03, "plan": "site", "protect": "both"},
+    "practice-store": {"ambient": 0.89, "limit": 1.08, "ridgeLimit": 1.50, "plan": "store", "protect": "low"},
+    "practice-path": {"ambient": 0.87, "limit": 1.13, "plan": "site", "protect": "both"},
+    "pulse": {"ambient": 0, "burst": 0.53, "limit": 1.44, "plan": "clock", "protect": "low"},
+    "expansion": {"ambient": 1.16, "exposure": 1, "extra": 0.16, "limit": 0.86, "plan": "store", "protect": "ridge"},
+    "expansion-pulse": {"ambient": 0, "burst": 0.62, "limit": 1.59, "plan": "clock", "protect": "low"},
+    "junction": {"ambient": 0.91, "limit": 0.98, "plan": "site", "diversion": 0.4, "shortLast": true, "protect": "both"},
+    "survey": {"ambient": 0, "limit": 0.87, "plan": "density", "survey": true, "protect": "both"},
+    "release": {"ambient": 0.83, "limit": 1.10, "plan": "release", "protect": "both"},
+    "reversal": {"ambient": 0.82, "limit": 1.02, "plan": "site", "reverse": true, "protect": "both"},
+    "twin": {"ambient": 0, "burst": 0.50, "limit": 1.87, "plan": "clock", "twin": true, "short": 0.82, "deadline": 0.90, "protect": "both"}
+  },
+  "districts": [
+    {"id": "l01", "permits": ["surface", "surface"]},
+    {"id": "l02", "permits": ["store", "store", "store"]},
+    {"id": "l03", "permits": ["branch", "practice-store", "branch"], "rest": "routing"},
+    {"id": "l04", "permits": ["pulse", "practice-path", "pulse"]},
+    {"id": "l05", "permits": ["expansion", "expansion-pulse", "expansion", "expansion"]},
+    {"id": "l06", "permits": ["junction", "junction", "junction"], "rest": "pulse"},
+    {"id": "l07", "permits": ["survey", "survey", "survey"]},
+    {"id": "l08", "permits": ["release", "release", "release"], "rest": "release"},
+    {"id": "l09", "permits": ["reversal", "reversal", "reversal"]},
+    {"id": "l10", "permits": ["twin", "twin", "twin", "twin"]}
+  ]
 }

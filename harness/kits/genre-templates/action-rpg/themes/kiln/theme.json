@@ -1,41 +1,37 @@
 {
-  "id": "kiln-floor",
-  "world": "Ceramic kiln damper service",
+  "id": "action-rpg-bold-comic",
   "pack": "bold-comic",
-  "art": "kiln",
   "locales": {
     "en": {
-      "title": "Kiln Floor",
-      "subtitle": "Night shift at the pottery works",
-      "goal": "Release all four damper drives.",
-      "first": "Tap Strike on the damper.",
-      "confirm": "The first catch broke free.",
-      "next": "Dodge the marked sweep.",
-      "openingDone": "You slid clear of the arm.",
-      "win": "The kiln draws air",
-      "loss": "Kiln shift cut short",
+      "title": "XXX",
+      "subtitle": "XXX",
       "rooms": [
-        "Clay Intake",
-        "Firing Hall",
-        "Cooling Bay",
-        "Stack Gate"
+        "Contact bay",
+        "Aim gallery",
+        "Rehearsal floor",
+        "Load chamber",
+        "Shutter hall",
+        "Fitting station",
+        "Service bridge",
+        "Rotating table",
+        "Return passage",
+        "Final relay"
       ]
     },
     "zh-CN": {
-      "title": "窑厂夜班",
-      "subtitle": "陶窑检修",
-      "goal": "解锁四台窑口风门。",
-      "first": "点击打，松开锁扣。",
-      "confirm": "第一个卡扣弹开了。",
-      "next": "闪开红色横扫区。",
-      "openingDone": "你避开了摆臂。",
-      "win": "窑内风路通了",
-      "loss": "检修提前结束",
+      "title": "XXX",
+      "subtitle": "XXX",
       "rooms": [
-        "泥料间",
-        "烧制厅",
-        "冷却区",
-        "烟道闸"
+        "接触工位",
+        "瞄准走廊",
+        "练习台",
+        "负载舱",
+        "闸门厅",
+        "装配站",
+        "检修桥",
+        "转台",
+        "回流通道",
+        "终点中继"
       ]
     }
   }

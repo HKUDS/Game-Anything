@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { toolCommand } from '../../../scripts/run-tool.mjs';
 import { loadEnv } from '../lib/env.mjs';
+import { adoptTarget, initGame } from '../lib/init.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -47,9 +48,19 @@ test('ga init creates Unity and Godot source packages with a runnable headless e
   ]) {
     const root = path.join(workspace, engine);
     const args = [cli, 'init', root, '--engine', engine, '--id', `sample-${engine}`, '--title', 'Starter smoke test'];
-    const result = spawnSync(process.execPath, args, { encoding: 'utf8' });
+    const missing = path.join(workspace, 'missing-editor');
+    const result = spawnSync(process.execPath, args, {
+      encoding: 'utf8',
+      env: { ...process.env, GA_GODOT: missing, GA_UNITY_EDITOR: missing },
+    });
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /RUN.md/);
+    assert.ok(result.stdout.includes(`created ${root}`));
+    assert.ok(result.stdout.includes(`Follow ${path.join(root, 'RUN.md')}`));
+    assert.match(result.stdout, /Editor executable: not found/);
+    assert.match(result.stdout, engine === 'godot' ? /Web release template: not found/ : /WebGL Build Support: not found; editor activation unverified/);
+    assert.match(result.stdout, /Browser entry: game\/web\/index.html pending import and export\. Playability is unverified\./);
+    assert.match(result.stdout, /After export, run ga verify <dir> --only launch,render,input,determinism,i18n,env/);
+    assert.doesNotMatch(result.stdout, /Play to an ending and retry/);
     const manifest = JSON.parse(readFileSync(path.join(root, 'ga.json')));
     assert.equal(manifest.engine, engine);
     assert.equal(manifest.id, `sample-${engine}`);
@@ -57,6 +68,7 @@ test('ga init creates Unity and Godot source packages with a runnable headless e
     assert.equal(manifest.entry, 'game/web/index.html');
     assert.ok(!existsSync(path.join(root, manifest.entry)), 'entry should be created by the engine');
     const authoring = path.join(workspace, '.ga-tmp', 'engine-source', engine);
+    assert.ok(result.stdout.includes(`engine source: ${authoring}`));
     for (const file of files) {
       assert.ok(existsSync(path.join(authoring, file)), file);
       assert.ok(!existsSync(path.join(root, file)), file);
@@ -83,9 +95,54 @@ test('ga init creates Unity and Godot source packages with a runnable headless e
       env.close();
     }
     assert.equal(spawnSync(process.execPath, args).status, 2, 'refuse an existing path');
+    const verify = spawnSync(process.execPath,
+      [cli, 'verify', root, '--only', 'launch,render,input,determinism,i18n,env'], { encoding: 'utf8' });
+    assert.equal(verify.status, 2);
+    assert.match(verify.stderr, /missing playable entry game\/web\/index.html/);
   }
   assert.deepEqual(readFileSync(path.join(workspace, 'unity/game/ga-kernel.js')),
     readFileSync(path.join(workspace, 'godot/game/ga-kernel.js')));
+});
+
+test('native flow adoption reports detected export prerequisites and the final scaffold paths', {
+  skip: process.platform === 'win32' && 'uses a shell fixture for the version probe',
+}, async (t) => {
+  const workspace = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'ga-engine-adopt-')));
+  t.after(() => rmSync(workspace, { recursive: true, force: true }));
+  const editor = path.join(workspace, 'editor with spaces');
+  const templates = path.join(workspace, 'templates');
+  const release = path.join(templates, '4.3.stable');
+  mkdirSync(release, { recursive: true });
+  writeFileSync(editor, '#!/bin/sh\nprintf "%s\\n" 4.3.stable.official.1234567\n', { mode: 0o755 });
+  writeFileSync(path.join(release, 'web_nothreads_release.zip'), '');
+  const { GA_GODOT, GA_GODOT_TEMPLATES } = process.env;
+  process.env.GA_GODOT = editor;
+  process.env.GA_GODOT_TEMPLATES = templates;
+  t.after(() => {
+    for (const [key, value] of Object.entries({ GA_GODOT, GA_GODOT_TEMPLATES })) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  const root = path.join(workspace, 'adopted game');
+  mkdirSync(path.join(root, 'production'), { recursive: true });
+  writeFileSync(path.join(root, 'production/flow.json'), JSON.stringify({ lang: 'zh-CN' }));
+  const args = { id: 'native-adopted', title: 'XXX', engine: 'godot' };
+  writeFileSync(path.join(root, 'ga.json'), JSON.stringify({ id: args.id, title: args.title, version: '1.0.0' }));
+  const lines = [];
+  await adoptTarget(root, args, (dir, options, log) => initGame(repo, dir, options, log), (line) => lines.push(line));
+  const out = lines.join('\n');
+  const authoring = path.join(workspace, '.ga-tmp', 'engine-source', 'adopted game');
+  assert.ok(out.includes(`Editor executable: ${editor} (4.3.stable.official.1234567)`));
+  assert.ok(out.includes(`Single-thread Web release template: ${release}.`));
+  assert.ok(out.includes(`engine source: ${authoring}`));
+  assert.ok(out.includes(`Follow ${path.join(root, 'RUN.md')}`));
+  assert.match(out, /Playability is unverified/);
+  assert.match(out, /After verification passes, continue with ga next/);
+  assert.doesNotMatch(out, /\.ga-adopt-/);
+  assert.ok(existsSync(path.join(authoring, 'engine/project.godot')));
+  assert.ok(!existsSync(path.join(root, 'game/web/index.html')));
 });
 
 test('ga init retains the existing engines and rejects unsupported names', (t) => {

@@ -1,0 +1,593 @@
+{
+  "version": 2,
+  "template": "grid-tactics",
+  "genre": {
+    "doc": "turn-strategy.md",
+    "match": "nearest",
+    "rationale": "Two movable pieces share a turn budget, forecast an obstruction and choose coordinated positions."
+  },
+  "targetMinutes": 17.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Establish one viable viewing line"
+    },
+    {
+      "id": "act-2",
+      "focus": "Reposition around moving interference"
+    },
+    {
+      "id": "act-3",
+      "focus": "Complete the far-side survey"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.12,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Make one target visible from two positions with one obstructed for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Take the first legal unblocked reading"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.29,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Provide two clear readings with conflicting K2 quality"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Choose the pair with a well-conditioned fix"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.2,
+      "rest": {
+        "active": true,
+        "activity": "Preview two station pairs with undo before locking"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Allow the separation of the occupied stations to vary for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Move to a pair that improves the fix within the move allowance"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.4,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Move a blocker between otherwise identical viewing turns for K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Time the reading to the clear turn"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.64,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Block the widest previously useful pair under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Find a clear pair that still satisfies the quality bound"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.25,
+      "tension": 0.31,
+      "rest": {
+        "active": true,
+        "activity": "Replay the blocker track without using a survey action"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Make the K3 spacing choice constrain both K4 exposure windows"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Plan both station moves and sample on legal turns"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.73,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Offer a new obstacle arrangement with a narrow gap under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Find the usable segment and secure the reading"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.43,
+      "rest": {
+        "active": true,
+        "activity": "Preview both pairs from a safe waiting point"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Change distance to the target for K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Use the altered intersection quality to select two stations"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.82,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Place the new target on a different approach line for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Use an effective separation with the available moves"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.93,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Schedule two independent sweeps under K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Complete both readings in their clear windows before the turn budget ends"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "spatial-constraint",
+      "parameters": {
+        "origin": "array",
+        "target": "array",
+        "obstacles": "array"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "bearingAngle": "number",
+        "error": "number",
+        "qualityRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "spatial-constraint",
+      "parameters": {
+        "stationPair": "array",
+        "target": "array",
+        "variant": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "delayed-cause",
+      "parameters": {
+        "scheduledBlocker": "array",
+        "queryTime": "number",
+        "effect": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Block the widest previously useful pair under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Show why the wide pair fails when one exposure is blocked"
+    },
+    {
+      "level": "l10",
+      "description": "Trace the two final clear lines and show the accepted intersection"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Geography",
+      "topic": "Survey triangulation",
+      "slots": {
+        "K1": {
+          "claim": "An opaque barrier that intersects the open segment from sensor to reflector blocks line of sight.",
+          "terms": [
+            "opaque barrier",
+            "sensor reflector"
+          ],
+          "parameters": {
+            "origin": [
+              0,
+              0
+            ],
+            "target": [
+              5,
+              0
+            ],
+            "obstacles": [
+              [
+                2,
+                0
+              ]
+            ]
+          }
+        },
+        "K2": {
+          "claim": "With equal bearing error, a two-bearing fix gets poorly conditioned as the acute intersection angle tends to zero.",
+          "terms": [
+            "two-bearing fix",
+            "intersection conditioning"
+          ],
+          "parameters": {
+            "bearingAngle": 8,
+            "error": 1,
+            "qualityRule": "error amplification rises as sin(angle) falls"
+          }
+        },
+        "K3": {
+          "claim": "With a symmetric pair and a fixed target, increasing transverse baseline increases the subtended angle over the stated layouts.",
+          "terms": [
+            "transverse baseline",
+            "subtended angle"
+          ],
+          "parameters": {
+            "stationPair": [
+              [
+                -3,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ],
+            "target": [
+              0,
+              8
+            ],
+            "variant": "compare symmetric baseline widths"
+          }
+        },
+        "K4": {
+          "claim": "A moving survey screen blocks a reading only when it crosses the reading path at the sampling instant.",
+          "terms": [
+            "moving survey screen",
+            "sampling instant"
+          ],
+          "parameters": {
+            "scheduledBlocker": [
+              [
+                2,
+                1
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "queryTime": 1,
+            "effect": "block when on beam"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Mathematics",
+      "topic": "Intersecting sight rays on a grid",
+      "slots": {
+        "K1": {
+          "claim": "In the grid model a permitted sight ray cannot cross an occupied blocked square before its endpoint.",
+          "terms": [
+            "blocked square",
+            "sight ray"
+          ],
+          "parameters": {
+            "origin": [
+              0,
+              1
+            ],
+            "target": [
+              4,
+              1
+            ],
+            "obstacles": [
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        },
+        "K2": {
+          "claim": "For the intersection of two lines with similar small offset errors, perturbation amplification grows as the sine of their angle approaches zero.",
+          "terms": [
+            "line offset error",
+            "intersection amplification"
+          ],
+          "parameters": {
+            "bearingAngle": 10,
+            "error": 1,
+            "qualityRule": "offset sensitivity proportional to 1/sin(angle)"
+          }
+        },
+        "K3": {
+          "claim": "For symmetric rays to a point above a line of origins, spreading the origins increases the angle at the point as the base of the triangle grows.",
+          "terms": [
+            "symmetric rays",
+            "triangle base"
+          ],
+          "parameters": {
+            "stationPair": [
+              [
+                -2,
+                0
+              ],
+              [
+                2,
+                0
+              ]
+            ],
+            "target": [
+              0,
+              6
+            ],
+            "variant": "compare triangle apex angles"
+          }
+        },
+        "K4": {
+          "claim": "A scheduled occupied cell invalidates a grid sight action if the cell lies on the segment in the selected turn snapshot.",
+          "terms": [
+            "turn snapshot",
+            "scheduled occupied cell"
+          ],
+          "parameters": {
+            "scheduledBlocker": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "queryTime": 1,
+            "effect": "invalidate when on segment"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -53,3 +53,39 @@ export function pointsOnCurve(from, control, to, n = 32) {
       lerp(lerp(from[1], control[1], t), lerp(control[1], to[1], t), t)];
   });
 }
+
+export function pixelCel(g, rows, colors, x, y, pitch = 1) {
+  rows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      const ink = colors[row[i]];
+      if (ink) rect(g, x + i * pitch, y + j * pitch, pitch, pitch, ink);
+    }
+  });
+}
+
+export function paperGrain(g, { x = 0, y = 0, width, height }, seed, count) {
+  const r = rng(seed);
+  for (let i = 0; i < count; i++) {
+    const px = x + r() * width;
+    const py = y + r() * height;
+    rect(g, px, py, .7 + r() * 1.8, .35 + r() * .8, i % 6 ? '#754c2910' : '#fdf1cc36');
+  }
+  return r;
+}
+
+export function halftone(g, { x = 0, y = 0, width, height }, color, { step = 8, radius = 1.65, mask = () => true } = {}) {
+  g.beginPath();
+  for (let py = y; py < y + height; py += step) {
+    for (let px = x; px < x + width; px += step) {
+      if (!mask(px, py)) continue;
+      g.moveTo(px + radius, py);
+      g.arc(px, py, radius, 0, Math.PI * 2);
+    }
+  }
+  g.fillStyle = color;
+  g.fill();
+}
+
+export function pixelRunningStep(time) {
+  return Math.floor(time * 12) % 2 * 2;
+}

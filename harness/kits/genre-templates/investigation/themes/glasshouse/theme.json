@@ -7,8 +7,8 @@
   },
   "locales": {
     "en": {
-      "title": "Glasshouse Watch",
-      "subtitle": "Misters ran after lockup.",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "Check the clock logs to find why the greenhouse mist came on.",
       "goal": "Solve {target} cases.",
       "objects": [
@@ -35,8 +35,8 @@
       "next": "Open Log A."
     },
     "zh-CN": {
-      "title": "温室守夜",
-      "subtitle": "落锁后，喷雾启动。",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "核对证物上的时间，查明是什么在温室落锁后启动了喷雾。",
       "goal": "查明 {target} 案起因。",
       "objects": [

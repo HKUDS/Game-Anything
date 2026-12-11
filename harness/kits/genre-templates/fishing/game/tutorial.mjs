@@ -77,7 +77,7 @@ function put(node, x, y) {
   if (node.style.top !== top) node.style.top = top;
 }
 
-export function createTutorial({ mount = document.body, script, strings, targetFor, onReplay }) {
+export function createTutorial({ mount = document.body, script, strings, targetFor, keepClear = () => [], onReplay }) {
   validateScript(script, strings);
   if (!script.steps.length) return null;
   const resolveTarget = targetFor ?? domTarget(mount.ownerDocument);
@@ -125,7 +125,8 @@ export function createTutorial({ mount = document.body, script, strings, targetF
     const active = current(), done = previous();
     const activeRect = active ? visibleRect(resolveTarget(targetId(active)), width, height) : null;
     spot.hidden = prompt.hidden = !activeRect;
-    const header = [controls, goal].filter((node) => !node.hidden).map((node) => node.getBoundingClientRect());
+    const chrome = [controls, goal].filter((node) => !node.hidden).map((node) => node.getBoundingClientRect());
+    const reserved = [...chrome, ...keepClear()];
     let promptRect;
     if (activeRect) {
       lastTarget = activeRect;
@@ -135,7 +136,7 @@ export function createTutorial({ mount = document.body, script, strings, targetF
       const spotHeight = `${Math.round(bottom - top)}px`;
       if (spot.style.width !== spotWidth) spot.style.width = spotWidth;
       if (spot.style.height !== spotHeight) spot.style.height = spotHeight;
-      promptRect = place(prompt, activeRect, [activeRect, ...header], width, height);
+      promptRect = place(prompt, activeRect, [activeRect, ...reserved], width, height);
       const useRight = width - right >= 24;
       const cueSide = useRight ? 'right' : 'left';
       if (cue.dataset.side !== cueSide) cue.dataset.side = cueSide;
@@ -144,7 +145,7 @@ export function createTutorial({ mount = document.body, script, strings, targetF
       const liveRect = visibleRect(resolveTarget(targetId(done)), width, height);
       const bounds = liveRect ?? visibleRect(confirmedTarget, width, height);
       const anchor = bounds ?? { left: width / 2, right: width / 2, top: height * .72, bottom: height * .72 };
-      place(confirmation, anchor, [bounds, activeRect, promptRect, ...header].filter(Boolean), width, height, true);
+      place(confirmation, anchor, [bounds, activeRect, promptRect, ...reserved].filter(Boolean), width, height, true);
     }
   }
 

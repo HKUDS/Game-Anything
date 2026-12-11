@@ -1,0 +1,603 @@
+{
+  "version": 1,
+  "checked": "2026-12-10",
+  "about": "Whole open-licence asset packs drawn by one hand, for a game whose host has no image tool and whose owner has no key. Every archive is pinned by SHA-256. Licence evidence is quoted from the OpenGameArt page and the License.txt inside the archive, read on the date in 'checked'. Palette hints are the most frequent opaque colours measured from the files each family imports by default. Archives come from the OpenGameArt.org pages Kenney posted himself (direct, stable file URLs); kenney.nl itself hands out expiring signed links, so originUrl names the author's page for reference only.",
+  "families": [
+    {
+      "id": "kenney-tiny-town",
+      "title": "Tiny Town",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License: (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/tiny-town",
+      "originUrl": "https://kenney.nl/assets/tiny-town",
+      "downloadUrl": "https://opengameart.org/sites/default/files/kenney_tiny-town.zip",
+      "sha256": "9768692dccff1d706408a5aedd6ca4f6cd1409506cbc84cb2f862919764be977",
+      "bytes": 182243,
+      "covers": [
+        "tiles",
+        "props"
+      ],
+      "look": [
+        "pixel art",
+        "16x16",
+        "top-down",
+        "town",
+        "overworld",
+        "dark outlines"
+      ],
+      "palette": [
+        "#3f2631",
+        "#eaa56c",
+        "#c0cbdc",
+        "#8b9bb4",
+        "#84c669",
+        "#bd6c4a"
+      ],
+      "groups": [
+        {
+          "id": "tiles",
+          "kind": "tile",
+          "include": [
+            "Tiles/tile_*.png"
+          ]
+        },
+        {
+          "id": "sheet",
+          "kind": "tile",
+          "include": [
+            "Tilemap/tilemap_packed.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenney-tiny-dungeon",
+      "title": "Tiny Dungeon",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License: (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/tiny-dungeon",
+      "originUrl": "https://kenney.nl/assets/tiny-dungeon",
+      "downloadUrl": "https://opengameart.org/sites/default/files/kenney_tinydungeon.zip",
+      "sha256": "c109438ab06f65fd80f9b2686a4cf9c7c11dc64444b47333ec71d602f8bb5fc7",
+      "bytes": 98530,
+      "covers": [
+        "characters",
+        "props",
+        "tiles"
+      ],
+      "look": [
+        "pixel art",
+        "16x16",
+        "top-down",
+        "dungeon",
+        "roguelike"
+      ],
+      "palette": [
+        "#3f2631",
+        "#8b9bb4",
+        "#eaa56c",
+        "#c0cbdc",
+        "#262b44",
+        "#763b36"
+      ],
+      "groups": [
+        {
+          "id": "tiles",
+          "kind": "tile",
+          "include": [
+            "Tiles/tile_*.png"
+          ]
+        },
+        {
+          "id": "sheet",
+          "kind": "tile",
+          "include": [
+            "Tilemap/tilemap_packed.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenney-pixel-platformer",
+      "title": "Pixel Platformer",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License: (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/pixel-platformer-0",
+      "originUrl": "https://kenney.nl/assets/pixel-platformer",
+      "downloadUrl": "https://opengameart.org/sites/default/files/kenney_pixel-platformer.zip",
+      "sha256": "d01a196dbe3cc964e00d83ba3b987df62f332dc9260c9f941b4fbcc9047130f4",
+      "bytes": 260312,
+      "covers": [
+        "characters",
+        "props",
+        "tiles",
+        "backgrounds"
+      ],
+      "look": [
+        "pixel art",
+        "18x18",
+        "side view",
+        "platformer",
+        "bright"
+      ],
+      "palette": [
+        "#cb815e",
+        "#434a5f",
+        "#6f3e43",
+        "#2eb082",
+        "#ffffff",
+        "#dff6f5"
+      ],
+      "groups": [
+        {
+          "id": "characters",
+          "kind": "sprite",
+          "include": [
+            "Tiles/Characters/tile_*.png"
+          ]
+        },
+        {
+          "id": "tiles",
+          "kind": "tile",
+          "include": [
+            "Tiles/tile_*.png"
+          ]
+        },
+        {
+          "id": "backgrounds",
+          "kind": "tile",
+          "include": [
+            "Tiles/Backgrounds/tile_*.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenney-1-bit-pack",
+      "title": "1-Bit Pack",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License: (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/1-bit-pack",
+      "originUrl": "https://kenney.nl/assets/1-bit-pack",
+      "downloadUrl": "https://opengameart.org/sites/default/files/1bitpack_kenney_1.1.zip",
+      "sha256": "7ca44530b7e04ec06c63fcd90a14fe60ce5a1f998a41f33e7408e57226570d8e",
+      "bytes": 697235,
+      "covers": [
+        "characters",
+        "props",
+        "tiles",
+        "ui"
+      ],
+      "look": [
+        "1-bit",
+        "monochrome",
+        "pixel art",
+        "16x16",
+        "roguelike",
+        "top-down and side view"
+      ],
+      "palette": [
+        "#ffffff",
+        "#cfc6b8",
+        "#bf7958",
+        "#e6482e",
+        "#3cacd7",
+        "#7a444a"
+      ],
+      "groups": [
+        {
+          "id": "colored",
+          "kind": "tile",
+          "include": [
+            "Tilesheet/colored_transparent_packed.png"
+          ]
+        },
+        {
+          "id": "monochrome",
+          "kind": "tile",
+          "include": [
+            "Tilesheet/monochrome_transparent_packed.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenney-new-platformer-pack",
+      "title": "New Platformer Pack",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License: (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/new-platformer-pack",
+      "originUrl": "https://kenney.nl/assets/new-platformer-pack",
+      "downloadUrl": "https://opengameart.org/sites/default/files/kenney_new-platformer-pack-1.0.zip",
+      "sha256": "70593ee0fd676ca6009f5cb5cd0b1e2b9e5b350390323f827c830dbc7a97cfc2",
+      "bytes": 3473224,
+      "covers": [
+        "characters",
+        "props",
+        "tiles",
+        "backgrounds"
+      ],
+      "look": [
+        "flat vector",
+        "side view",
+        "platformer",
+        "soft shading",
+        "bright"
+      ],
+      "palette": [
+        "#ffffff",
+        "#353541",
+        "#c3e3fe",
+        "#de7e4f",
+        "#bbc4cb",
+        "#2ecc71"
+      ],
+      "groups": [
+        {
+          "id": "characters",
+          "kind": "sprite",
+          "include": [
+            "Sprites/Characters/Default/*.png"
+          ]
+        },
+        {
+          "id": "enemies",
+          "kind": "sprite",
+          "include": [
+            "Sprites/Enemies/Default/*.png"
+          ]
+        },
+        {
+          "id": "tiles",
+          "kind": "tile",
+          "include": [
+            "Sprites/Tiles/Default/*.png"
+          ]
+        },
+        {
+          "id": "backgrounds",
+          "kind": "background",
+          "include": [
+            "Sprites/Backgrounds/Default/*.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenney-toon-characters-1",
+      "title": "Toon Characters 1",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License: (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/toon-characters-1",
+      "originUrl": "https://kenney.nl/assets/toon-characters-1",
+      "downloadUrl": "https://opengameart.org/sites/default/files/kenney_toonCharacters1.zip",
+      "sha256": "54e585338e05bb4662da78a1b19283a3dda1f90dbe527353b65a4bb88b5f6297",
+      "bytes": 5474292,
+      "covers": [
+        "characters"
+      ],
+      "look": [
+        "flat vector",
+        "cartoon",
+        "side view",
+        "45 poses per character",
+        "cast"
+      ],
+      "palette": [
+        "#bc7757",
+        "#3c3e41",
+        "#ffd7b1",
+        "#3cbb9b",
+        "#5393c4",
+        "#a6694c"
+      ],
+      "groups": [
+        {
+          "id": "poses",
+          "kind": "sprite",
+          "include": [
+            "*/PNG/Poses/*.png"
+          ],
+          "folder": 0
+        },
+        {
+          "id": "parts",
+          "kind": "sprite",
+          "include": [
+            "*/PNG/Parts/*.png"
+          ],
+          "folder": 0
+        }
+      ]
+    },
+    {
+      "id": "kenney-topdown-shooter",
+      "title": "Topdown Shooter",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/topdown-shooter",
+      "originUrl": "https://kenney.nl/assets/top-down-shooter",
+      "downloadUrl": "https://opengameart.org/sites/default/files/topdown-shooter.zip",
+      "sha256": "433a2aa4fd6b617cd143528bf12622811ebe9c56fe1975bb664461b58cd2f2f5",
+      "bytes": 2626248,
+      "covers": [
+        "characters",
+        "props",
+        "tiles"
+      ],
+      "look": [
+        "flat vector",
+        "top-down",
+        "interiors",
+        "soft outlines"
+      ],
+      "palette": [
+        "#4a4a4a",
+        "#9cc0c2",
+        "#c58747",
+        "#e86a17",
+        "#27ae60",
+        "#a6c9cb"
+      ],
+      "groups": [
+        {
+          "id": "characters",
+          "kind": "sprite",
+          "include": [
+            "PNG/*/*.png"
+          ],
+          "exclude": [
+            "PNG/Tiles/*"
+          ],
+          "folder": 1
+        },
+        {
+          "id": "props",
+          "kind": "sprite",
+          "include": [
+            "PNG/weapon_*.png"
+          ]
+        },
+        {
+          "id": "tiles",
+          "kind": "tile",
+          "include": [
+            "PNG/Tiles/*.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenney-scribble-platformer",
+      "title": "Scribble Platformer",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License: (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/scribble-platformer",
+      "originUrl": "https://kenney.nl/assets/scribble-platformer",
+      "downloadUrl": "https://opengameart.org/sites/default/files/kenney_scribbleplatformer.zip",
+      "sha256": "ca8d9ba8c8a646e3d83b8fa595630f48022e98a328e22d1762a36ffd142df35d",
+      "bytes": 930280,
+      "covers": [
+        "characters",
+        "props",
+        "tiles",
+        "backgrounds",
+        "ui",
+        "effects"
+      ],
+      "look": [
+        "hand-drawn",
+        "scribble",
+        "white line on transparent",
+        "side view",
+        "platformer"
+      ],
+      "palette": [
+        "#ffffff",
+        "#2a2a2a",
+        "#b3b7bb",
+        "#c6c8ca",
+        "#e8eaeb",
+        "#5c5c5c"
+      ],
+      "groups": [
+        {
+          "id": "characters",
+          "kind": "sprite",
+          "include": [
+            "PNG/Default/character_*.png"
+          ]
+        },
+        {
+          "id": "props",
+          "kind": "sprite",
+          "include": [
+            "PNG/Default/item_*.png"
+          ]
+        },
+        {
+          "id": "effects",
+          "kind": "sprite",
+          "include": [
+            "PNG/Default/effect_*.png"
+          ]
+        },
+        {
+          "id": "tiles",
+          "kind": "tile",
+          "include": [
+            "PNG/Default/tile*.png"
+          ]
+        },
+        {
+          "id": "backgrounds",
+          "kind": "sprite",
+          "include": [
+            "PNG/Default/background_*.png"
+          ]
+        },
+        {
+          "id": "ui",
+          "kind": "ui",
+          "include": [
+            "PNG/Default/ui_*.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenney-scribble-dungeons",
+      "title": "Scribble Dungeons",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License: (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/scribble-dungeons",
+      "originUrl": "https://kenney.nl/assets/scribble-dungeons",
+      "downloadUrl": "https://opengameart.org/sites/default/files/kenney_scribbledungeons.zip",
+      "sha256": "d762ce74516d7384051739277a30f63bce26ec2c8aa98106bba6c9aa87258889",
+      "bytes": 1517060,
+      "covers": [
+        "characters",
+        "props",
+        "tiles"
+      ],
+      "look": [
+        "hand-drawn",
+        "scribble",
+        "white line on transparent",
+        "top-down",
+        "dungeon"
+      ],
+      "palette": [
+        "#ffffff",
+        "#d2d8db",
+        "#2a2a2a",
+        "#b3b7bb",
+        "#e7eaeb",
+        "#c6c8ca"
+      ],
+      "groups": [
+        {
+          "id": "characters",
+          "kind": "sprite",
+          "include": [
+            "PNG/Default (64px)/Characters/*.png"
+          ]
+        },
+        {
+          "id": "items",
+          "kind": "sprite",
+          "include": [
+            "PNG/Default (64px)/Items/*.png"
+          ]
+        },
+        {
+          "id": "tiles",
+          "kind": "tile",
+          "include": [
+            "PNG/Default (64px)/*.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenney-ui-pack",
+      "title": "UI Pack",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseEvidence": "OpenGameArt page, posted by user kenney: \"License(s): CC0\"; License.txt in the archive: \"License: (Creative Commons Zero, CC0)\"; kenney.nl page: \"CC0 License\"",
+      "pageUrl": "https://opengameart.org/content/ui-pack",
+      "originUrl": "https://kenney.nl/assets/ui-pack",
+      "downloadUrl": "https://opengameart.org/sites/default/files/kenney_ui-pack.zip",
+      "sha256": "a8a14a234911eb648c062622915c93e79e94e97cb7f9f375a70f6617f1174318",
+      "bytes": 1229750,
+      "covers": [
+        "ui",
+        "fonts"
+      ],
+      "look": [
+        "flat vector",
+        "UI",
+        "buttons, sliders, checkboxes, arrows",
+        "five colourways"
+      ],
+      "palette": [
+        "#dadce7",
+        "#fefefe",
+        "#9798aa",
+        "#ffcc00",
+        "#16bb77",
+        "#ee2747"
+      ],
+      "groups": [
+        {
+          "id": "grey",
+          "kind": "ui",
+          "include": [
+            "PNG/Grey/Default/*.png"
+          ]
+        },
+        {
+          "id": "blue",
+          "kind": "ui",
+          "include": [
+            "PNG/Blue/Default/*.png"
+          ]
+        },
+        {
+          "id": "green",
+          "kind": "ui",
+          "include": [
+            "PNG/Green/Default/*.png"
+          ]
+        },
+        {
+          "id": "red",
+          "kind": "ui",
+          "include": [
+            "PNG/Red/Default/*.png"
+          ]
+        },
+        {
+          "id": "yellow",
+          "kind": "ui",
+          "include": [
+            "PNG/Yellow/Default/*.png"
+          ]
+        },
+        {
+          "id": "extra",
+          "kind": "ui",
+          "include": [
+            "PNG/Extra/Default/*.png"
+          ]
+        },
+        {
+          "id": "font",
+          "kind": "font",
+          "include": [
+            "Font/*.ttf"
+          ]
+        }
+      ]
+    }
+  ]
+}

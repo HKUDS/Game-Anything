@@ -1,7 +1,7 @@
 // Browser locale boot for a standalone package. Rules only emit stable message keys.
 (() => {
   const requested = new URLSearchParams(location.search).get('lang');
-  const lang = requested === 'zh-CN' ? 'zh-CN' : 'en';
+  const lang = (requested ?? document.documentElement.getAttribute('lang')) === 'zh-CN' ? 'zh-CN' : 'en';
   document.documentElement.lang = lang;
 
   const script = document.currentScript;

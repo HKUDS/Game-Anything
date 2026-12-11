@@ -14,7 +14,7 @@ beats and keep a known playable reference case.
 ## 1. Generate and validate plain data
 
 Give the generator an identity and version and record its input descriptor. With
-[`rules.env.task`](../../kits/schemas/game-api.md#headless-environment-required-for-verified-packages-version-1)
+[`rules.env.task`](../../kits/schemas/game-api.md#headless-environment-for-agent-support-version-1)
 use the supplied seeded random source. Run the same generator and authored tables in the shared runtime.
 Keep render calls, ambient effects, locale and wall-clock time outside generation. Give IDs and iteration
 stable order. Keep split membership out of gameplay and protect hidden specs from observation and UI.

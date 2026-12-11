@@ -187,7 +187,11 @@ test('sample-exact audio loop reduces the seam jump and rejects incomplete tails
   const imported = await runImport(pkg, fixture.audio, { loop: { start, end, crossfade },
     budgets: { mobile: { bytes: 90_000, decodedAudioBytes: 160_000 } } }, own);
   const [entry] = imported.entries;
-  const output = readFileSync(pkg.path('game', 'assets', entry.path));
+  assert.match(entry.path, /\.flac$/);
+  const decoded = spawnSync(process.env.GA_ASSET_FFMPEG || 'ffmpeg',
+    ['-v', 'error', '-i', pkg.path('game', 'assets', entry.path), '-f', 'wav', '-c:a', 'pcm_s16le', 'pipe:1']);
+  assert.equal(decoded.status, 0, decoded.stderr.toString());
+  const output = decoded.stdout;
   const frames = Math.round(end * 48000) - Math.round(start * 48000);
   assert.deepEqual(entry.loop, { startSample: 0, endSample: frames, sampleRate: 48000, crossfadeSamples: 3888 });
   assert.equal(entry.size.duration * 48000, frames);
@@ -208,10 +212,38 @@ test('sample-exact audio loop reduces the seam jump and rejects incomplete tails
   const page = await browser.newPage();
   t.after(() => page.close());
   await page.goto(`${server.base}/qa/asset-import/index.html`);
+  const served = await fetch(`${server.base}/game/assets/${entry.path}`);
+  assert.equal(served.headers.get('content-type'), 'audio/flac');
   const audio = page.locator('audio');
   await audio.evaluate((el) => { el.muted = true; el.play(); });
   await page.waitForFunction(() => document.querySelector('audio').currentTime > .60);
   await page.waitForFunction(() => document.querySelector('audio').currentTime < .35);
   assert.equal(await audio.evaluate((el) => el.paused), false);
   t.diagnostic(`PCM seam ${rawJump} → ${loopJump}, ${frames} samples, ${entry.loudness.lufs} LUFS, ${entry.loudness.truePeakDb} dBTP`);
+});
+
+test('audio import rejects a changed decoded sample before publishing', { timeout: 30_000, skip: !ffmpeg }, () => {
+  const root = path.join(workspace, 'damaged-audio');
+  mkdirSync(root);
+  writeJSON(path.join(root, 'ga.json'), { id: 'damaged-audio', title: 'Damaged audio', genre: 'arcade',
+    entry: 'game/index.html', version: '0.0.1', art: { line: 'code' }, knowledgeGoal: 'Hear the beat' });
+  const decoder = path.join(root, 'decoder.mjs');
+  writeFileSync(decoder, `#!${process.execPath}
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+const args = process.argv.slice(2);
+const result = spawnSync(${JSON.stringify(process.env.GA_ASSET_FFMPEG || 'ffmpeg')}, args, {stdio: 'inherit'});
+if (result.status !== 0) process.exit(result.status ?? 1);
+const output = args.at(-1);
+if (output.endsWith('.decoded.wav')) {
+  const bytes = readFileSync(output);
+  bytes[bytes.indexOf('data', 36) + 8] ^= 1;
+  writeFileSync(output, bytes);
+}
+`, { mode: 0o755 });
+  const result = spawnSync(process.execPath, [cli, 'assets', 'import', root, fixture.audio, ...own],
+    { encoding: 'utf8', env: { ...process.env, GA_ASSET_FFMPEG: decoder } });
+  assert.equal(result.status, 2, result.stdout + result.stderr);
+  assert.match(result.stderr, /compressed delivery changed the decoded PCM or loop seam/);
+  assert.throws(() => readFileSync(path.join(root, 'game/assets/manifest.json')), { code: 'ENOENT' });
 });

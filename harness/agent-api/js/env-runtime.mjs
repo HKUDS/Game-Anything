@@ -208,10 +208,10 @@ export function createRuntime(manifest, identity, makeKernel, rules) {
     if (setup) setup(kernel.S);
   });
 
-  function reset(options = {}) {
+  function reset(options = {}, viewSeat) {
     task = episode.reset(options);
     tick = 0;
-    return view();
+    return view(viewSeat);
   }
   function observe(seat, format) {
     ready();
@@ -242,10 +242,13 @@ export function createRuntime(manifest, identity, makeKernel, rules) {
       && ['won', 'lost', 'draw'].includes(result.outcome), 'Invalid verifier result');
     return clone(result);
   }
-  function view() {
+  function view(requestedSeat) {
     const active = activeFor(kernel.S);
-    const seat = active[0] ?? seatsFor(kernel.S)[0];
-    const base = { observation: observe(seat), seat, active, legal: legal(seat), status: api.status() };
+    const seat = requestedSeat ?? active[0] ?? seatsFor(kernel.S)[0];
+    const present = requestedSeat === undefined || seatsFor(kernel.S).includes(seat);
+    const base = { observation: present ? observe(seat) : null, seat, active,
+      legal: present ? legal(seat) : [], status: api.status(),
+      ...(!present && { frameError: { message: 'Pixel seat is not participating in this episode' } }) };
     if (!v2) return base;
     const statuses = Object.fromEntries(seatsFor(kernel.S).map((id) => [id, seatState(kernel.S, id)]));
     const terminated = Object.values(statuses).every((status) => status.terminated);
@@ -254,7 +257,7 @@ export function createRuntime(manifest, identity, makeKernel, rules) {
       ...(clock && { tick }) };
   }
 
-  function step({ action, seat, moves, tick: at = tick, advanceTicks = 1 } = {}) {
+  function step({ action, seat, moves, tick: at = tick, advanceTicks = 1 } = {}, viewSeat) {
     ready();
     const active = activeFor(kernel.S);
     const seats = seatsFor(kernel.S);
@@ -302,7 +305,16 @@ export function createRuntime(manifest, identity, makeKernel, rules) {
       check(Number.isFinite(reward), 'Invalid reward for ' + id);
       return [id, reward];
     }));
-    return { terminated: api.status() !== 'playing', ...view(), rewards, outcomes, tags };
+    return { terminated: api.status() !== 'playing', ...view(viewSeat), rewards, outcomes, tags };
+  }
+
+  function pixelView(op, seat, params) {
+    check(extension && declaredSeats.includes(seat), 'Pixels need an explicit declared observation seat');
+    const result = op === 'observe' ? { seat, observation: observe(seat) }
+      : op === 'reset' ? reset(params, seat) : step(params, seat);
+    const decisionIndex = kernel.S.turn;
+    check(integer(decisionIndex, 0, Number.MAX_SAFE_INTEGER), 'Invalid pixel decision index');
+    return { ...result, decisionIndex, ...(clock && { tick }) };
   }
 
   function snapshot() {
@@ -354,7 +366,7 @@ export function createRuntime(manifest, identity, makeKernel, rules) {
   }
 
   return {
-    api, manifest, identity, mode, reset, observe, legal, step, snapshot, restore, verify, leakCheck,
+    api, manifest, identity, mode, reset, observe, legal, step, snapshot, restore, verify, leakCheck, pixelView,
     tools: (seat, live = true) => actionTools(live ? legal(seat)
       : Object.entries(declaration?.actionSpace ?? {}).map(([id, action]) => ({ ...action, id }))),
     active: () => { ready(); return activeFor(kernel.S); },

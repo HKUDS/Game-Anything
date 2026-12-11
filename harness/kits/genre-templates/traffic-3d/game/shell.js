@@ -1,5 +1,5 @@
 import { createYard } from './scene.js';
-import { playCue } from './sound.js';
+import { makeAudio, overlay } from './art-look.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
@@ -11,6 +11,7 @@ const ui = Object.fromEntries(['stage', 'yard', 'mast', 'stats', 'objects', 'loc
 const rules = window.GAME_RULES;
 const timing = window.YardTiming;
 const kernel = window.GAKernel(rules);
+const pauseFocus = kernel.pauseFocus(ui.menu, ui.resume, () => ui.pause);
 const api = kernel.api;
 window.__GA__ = api;
 window.__GA_READY__ = false;
@@ -27,10 +28,13 @@ const dictionary = Object.fromEntries(await Promise.all(languages.map(async (lan
 let lang = languages.includes(query.get('lang')) ? query.get('lang') : 'en';
 let paused = false;
 let muted = true;
-let started = false;
+const audio = makeAudio(() => api.status() === 'playing', () => paused);
+let dispatching;
+let warned = false;
 let tutorial;
 let tutorialIndex = 0;
 let animation = null;
+let redraw = false;
 let yard;
 
 const t = (key, values = {}) => dictionary[lang][key].replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
@@ -202,15 +206,18 @@ function position() {
     : short ? { top: ui.settings.getBoundingClientRect().bottom, left: ui.mast.getBoundingClientRect().right } : {};
   const layout = yard.resize(innerWidth, innerHeight, devicePixelRatio, inset);
   const phone = layout.phone;
+  const dimensions = gates.map(({ tag, pads }) => ({
+    pw: pads.offsetWidth, ph: pads.offsetHeight, w: tag.offsetWidth, h: tag.offsetHeight,
+  }));
+  const dw = ui.dispatch.offsetWidth, dh = ui.dispatch.offsetHeight;
   gates.forEach(({ tag, pads }, k) => {
     const { x, post, marshal } = yard.gate(k);
     const spot = phone ? yard.project(x + .4, 0, -5.4) : yard.project(x + .7, 0, short ? 5.6 : 6.9);
-    const pw = pads.offsetWidth, ph = pads.offsetHeight;
+    const { pw, ph, w, h } = dimensions[k];
     const padLeft = clampTo(spot.x - pw / 2, margin, innerWidth - pw - margin);
     const padTop = clampTo(spot.y - ph / 2, 0, innerHeight - ph - margin);
     place(pads, padLeft, padTop);
     // The sign stays over its post, sliding left only as far as it must to clear its own pads.
-    const w = tag.offsetWidth, h = tag.offsetHeight;
     const top = Math.min(post.y, marshal.y - 6) - h;
     let left = clampTo(post.x - w / 2, margin, innerWidth - w - margin);
     if (!pads.hidden && top < padTop + ph && top + h > padTop && left + w > padLeft - margin) {
@@ -220,7 +227,6 @@ function position() {
     tag.style.setProperty('--arrow', clampTo(post.x - left, 14, w - 14) + 'px');
   });
   const { base } = yard.dispatch();
-  const dw = ui.dispatch.offsetWidth, dh = ui.dispatch.offsetHeight;
   if (phone) place(ui.dispatch, (innerWidth - dw) / 2, innerHeight - dh - margin);
   else if (short) place(ui.dispatch, header.left, header.bottom + margin);
   else place(ui.dispatch, clampTo(base.x - dw / 2, margin, innerWidth - dw - margin), clampTo(base.y + 6, 0, innerHeight - dh - margin));
@@ -372,7 +378,8 @@ function tutorialStrings() {
 }
 function act(id) {
   if (paused) return;
-  api.step(id);
+  dispatching = audio.occurrence();
+  try { api.step(id); } finally { dispatching = undefined; }
 }
 function restart() {
   paused = false;
@@ -381,9 +388,11 @@ function restart() {
 }
 function pause(on) {
   if (api.status() !== 'playing') return;
+  if (on) pauseFocus.remember();
   paused = on;
+  audio.sync();
   render();
-  (on ? ui.resume : ui.pause).focus({ preventScroll: true });
+  pauseFocus.show(on, !on);
 }
 ui.pause.addEventListener('click', () => pause(true));
 ui.resume.addEventListener('click', () => pause(false));
@@ -398,7 +407,7 @@ ui.locale.addEventListener('click', () => {
 });
 ui.sound.addEventListener('click', () => {
   muted = !muted;
-  if (!muted) playCue('good', 'sine');
+  void audio.enable(!muted);
   render();
 });
 document.addEventListener('keydown', (event) => {
@@ -410,8 +419,9 @@ document.addEventListener('keydown', (event) => {
 });
 window.addEventListener('resize', () => {
   position();
-  yard.frame(playTime(), false);
+  redraw = true;
 });
+reducedMotion.addEventListener('change', () => { redraw = true; });
 
 kernel.on((event, action) => {
   const s = kernel.S;
@@ -420,6 +430,9 @@ kernel.on((event, action) => {
   } else {
     animation = null;
     paused = false;
+    pauseFocus.show(false);
+    warned = Boolean(s.warned);
+    audio.reset();
   }
   render();
   if (event === 'reset') {
@@ -435,10 +448,16 @@ kernel.on((event, action) => {
       tutorial.setStrings(tutorialStrings());
       if (tutorial.actionApplied(action.id)) tutorialIndex++;
     } else if (s.period > 0 && tutorialIndex === 0) tutorial.skip();
-    if (!muted && started) playCue(s.status === 'won' ? 'won' : s.warned || s.status === 'lost' ? 'miss' : 'good',
-      action.id === 'run' ? 'triangle' : 'sine');
+    if (dispatching) {
+      audio.emit('ack', dispatching);
+      const terminal = { won: 'win', lost: 'loss' }[s.status];
+      if (terminal) audio.emit(terminal, dispatching);
+      else if (action.id === 'run') audio.emit(s.warned ? (warned ? 'mistake' : 'pressure') : 'success', dispatching);
+      else audio.emit('contact', dispatching);
+    }
+    warned = Boolean(s.warned);
   }
-  yard.frame(playTime(), !fast && !reducedMotion.matches && !paused);
+  redraw = true;
 });
 setLocale();
 render();
@@ -453,10 +472,14 @@ tutorial = createTutorial({
   },
 });
 function frame(now) {
-  if (!paused && !document.hidden && !fast && !reducedMotion.matches) yard.frame(now, true);
+  const moving = !paused && !document.hidden && !fast && !reducedMotion.matches;
+  if (redraw || moving) {
+    yard.frame(now, moving);
+    redraw = false;
+  }
   requestAnimationFrame(frame);
 }
 yard.frame(playTime(), !fast && !reducedMotion.matches);
-started = true;
+overlay();
 window.__GA_READY__ = true;
 requestAnimationFrame(frame);

@@ -1,6 +1,6 @@
 # Relay Yard
 
-Serve this package with `npx ga serve .` or a static server, then open the printed URL.
+Serve this package with `npx --no-install ga serve .` or a static server, then open the printed URL.
 Add `?lang=en` or `?lang=zh-CN` to choose the language.
 
 - Tap the relay whose bridge lines up with the two fixed sockets. Talk to the keeper by tapping their speech icon.
@@ -34,7 +34,7 @@ episode outcomes from the same rules the browser uses.
 
 # 继电站
 
-在游戏包目录运行 `npx ga serve .`，打开终端显示的链接，也可以使用静态服务器。
+在游戏包目录运行 `npx --no-install ga serve .`，打开终端显示的链接，也可以使用静态服务器。
 在网址末尾加上 `?lang=zh-CN` 可切换为简体中文，`?lang=en` 为英文。
 
 - 点击触点与两个插口对齐的继电器。点击站务员的对话图标即可交谈。

@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Orchard Apex",
-        "zh-CN": "果岭弯心"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "kiln",
       "title": {
-        "en": "Kiln Redline",
-        "zh-CN": "窑场红线"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     },
     {
       "id": "night",
       "title": {
-        "en": "Floodlight Trial",
-        "zh-CN": "夜灯计时赛"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "monochrome-dither"
     }
   ],
   "readme": [
     "Racing",
-    "**Orchard Apex**, Flat Vector. Brake to charge boost and race the clock over two laps.",
-    "**Kiln Redline**, Bold Comic. **Floodlight Trial**, Monochrome Dither."
+    "Brake to charge boost and race the clock over two laps.",
+    "Three circuits with distinct surface conditions."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,10 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "racingFiles"
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

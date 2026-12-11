@@ -1,5 +1,5 @@
-// The renderer uses only authored art slots, current geometry and resolved forces.
-const tau = 2 * Math.PI;
+import { look, presentation } from './art-look.js';
+
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const { BAY, positions, forcesAt } = window.GAME_RULES.lib;
@@ -39,403 +39,40 @@ export function geometry({ w, h, mode }, site) {
   return { w, h, phone, short, compact: phone || short, left, right, deck, rise, at, points, markers, crew };
 }
 
-function line(ctx, a, b, color, width = 1) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.beginPath();
-  ctx.moveTo(a.x, a.y);
-  ctx.lineTo(b.x, b.y);
-  ctx.stroke();
-}
-function stroke(ctx, coords, color, width = 1) {
-  const points = coords.map(([x, y]) => ({ x, y }));
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.beginPath();
-  points.forEach(({ x, y }, i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-  ctx.stroke();
-}
-function polygon(ctx, points, color) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-  ctx.closePath();
-  ctx.fill();
-}
-function ellipse(ctx, x, y, rx, ry, color) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, tau);
-  ctx.fill();
-}
-function rect(ctx, x, y, w, h, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, w, h);
-}
-function arch(ctx, x, y, w, h, color) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x, y - h + w / 2);
-  ctx.arc(x + w / 2, y - h + w / 2, w / 2, Math.PI, 0);
-  ctx.lineTo(x + w, y);
-  ctx.fill();
-}
-function hill(ctx, w, horizon, height, phase, color) {
-  const points = [[0, horizon + 14]];
-  for (let x = 0; x <= w + 18; x += 18) {
-    const y = horizon - height * (.5 + Math.sin(x / w * 13 + phase) * .16 + Math.cos(x / w * 24) * .12);
-    points.push([x, y]);
+function bridge(g, site, mats, marks, testing = false, broken = [], drop = 0) {
+  for (const [i, at] of g.points.entries()) {
+    if (site.nodes[i].fix) look.tile({ role: 'bridge-support', at,
+      state: i > 0 && i < site.bays ? 'pier' : 'bank', height: g.h - g.deck });
   }
-  points.push([w, horizon + 14]);
-  polygon(ctx, points, color);
-}
-
-function kiln(ctx, x, y, s, p, art, vent = false) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  ellipse(ctx, 35, 3, 61, 11, p.mid);
-  polygon(ctx, [[-13, 0], [0, -69], [96, -69], [104, 0]], p.ground);
-  polygon(ctx, [[-10, 0], [5, -69], [65, -69], [75, 0]], art.roof);
-  rect(ctx, 68, -119, 16, 51, art.highlight);
-  rect(ctx, 65, -122, 22, 8, p.ink);
-  arch(ctx, 9, -2, 45, 52, p.ink);
-  arch(ctx, 18, -2, 26, 35, art.heat);
-  rect(ctx, 15, -5, 34, 5, art.highlight);
-  polygon(ctx, [[-4, -69], [19, -87], [84, -87], [99, -69]], p.ink);
-  for (let i = 0; i < 6; i++) {
-    const b = i % 2 ? 75 : 82;
-    rect(ctx, b, -10 - i * 9, 16, 2, p.surface);
-  }
-  if (vent) rect(ctx, 76, -52, 14, 11, p.ink);
-  ctx.restore();
-}
-function nursery(ctx, x, y, s, p, art) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  arch(ctx, 0, 0, 135, 96, p.ink);
-  arch(ctx, 5, -3, 125, 88, art.roof);
-  arch(ctx, 33, -1, 65, 78, p.ink);
-  arch(ctx, 38, -1, 55, 71, p.surface);
-  for (let i = 0; i < 5; i++) {
-    const cx = 13 + 26 * i;
-    rect(ctx, cx, -25, 20, 25, p.ink);
-    rect(ctx, cx + 3, -21, 14, 18, p.ground);
-    ellipse(ctx, cx + 10, -31, 8, 14, art.load);
-    ellipse(ctx, cx + 2, -28, 9, 5, art.load);
-  }
-  rect(ctx, -7, -1, 151, 7, p.ink);
-  ctx.restore();
-}
-function relay(ctx, x, y, s, p, art) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  stroke(ctx, [[-15, 0], [8, -105], [48, -105], [72, 0]], p.ground, 3);
-  stroke(ctx, [[-3, -20], [60, -20], [1, -48], [54, -48], [5, -72], [48, -72]], p.mid, 2);
-  stroke(ctx, [[28, -105], [28, -147], [47, -147]], p.ground, 3);
-  rect(ctx, 43, -149, 7, 5, art.highlight);
-  rect(ctx, 59, -53, 62, 53, p.mid);
-  rect(ctx, 63, -49, 54, 48, art.roof);
-  for (let i = 0; i < 3; i++) rect(ctx, 73 + i * 14, -38, 8, 13, p.surface);
-  ctx.restore();
-}
-
-// Backdrop props sit on the two banks. Kilns keep their chimney and door positions for the smoke and fire.
-function props(g) {
-  const { left, right, deck, phone, short } = g;
-  if (phone) return [{ x: left - 74, y: deck - 20, s: .47 }, { x: right - 13, y: deck - 27, s: .55, vent: true }];
-  if (short) return [{ x: left - 150, y: deck - 20, s: .68 }, { x: right - 40, y: deck - 27, s: .8, vent: true },
-    { x: right + 62, y: deck - 17, s: .58 }];
-  return [{ x: left - 210, y: deck - 20, s: .94 }, { x: right - 55, y: deck - 27, s: 1.11, vent: true },
-    { x: right + 81, y: deck - 17, s: .8 }];
-}
-
-function buildBackground(ctx, g, p, art) {
-  const { w, h, deck, left, right, compact } = g;
-  const mono = art.backdrop === 'relay';
-  rect(ctx, 0, 0, w, h, p.sky);
-  ellipse(ctx, w * .76, deck * .45, compact ? 41 : 74, compact ? 41 : 74, mono ? p.mid : p.surface);
-  ctx.globalAlpha = mono ? .16 : .48;
-  hill(ctx, w, deck - 46, h * .18, 0, p.mid);
-  hill(ctx, w, deck - 15, h * .10, 2, p.mid);
-  ctx.globalAlpha = 1;
-
-  const paintProp = { kiln, canopy: nursery, relay }[art.backdrop];
-  for (const prop of props(g)) paintProp(ctx, prop.x, prop.y, prop.s, p, art.swatches, prop.vent);
-
-  // Revealed earth and two approach decks frame the cut and the load path.
-  rect(ctx, 0, deck + 7, w, h - deck, mono ? p.night : p.mid);
-  polygon(ctx, [[0, deck], [left, deck], [left - 10, deck + 75], [left - 57, h], [0, h]], p.ground);
-  polygon(ctx, [[right, deck], [w, deck], [w, h], [right + 62, h], [right + 15, deck + 74]], p.ground);
-  polygon(ctx, [[left, deck + 9], [left + 18, deck + 33], [left + 12, deck + 94], [left - 30, h], [left - 57, h], [left - 10, deck + 75]], p.ink);
-  polygon(ctx, [[right, deck + 9], [right - 18, deck + 33], [right - 11, deck + 99], [right + 41, h], [right + 64, h], [right + 15, deck + 74]], p.ink);
-  const floor = trenchFloor(g);
-  ctx.globalAlpha = mono ? .35 : .72;
-  polygon(ctx, [[left - 26, floor], [w * .35, floor - 27], [w * .61, floor - 21], [right + 22, floor + 15], [right + 50, h], [left - 42, h]], art.swatches.heat);
-  ctx.globalAlpha = 1;
-  for (let y = deck + 29; y < h; y += mono ? 10 : 27) {
-    const n = (y - deck) / (h - deck);
-    const edge = left - 44 * n;
-    const far = right + 45 * n;
-    ctx.globalAlpha = mono ? .33 : .27;
-    stroke(ctx, [[0, y + 8], [edge - 12, y], [edge, y + 4]], p.night, 2);
-    stroke(ctx, [[far, y + 4], [far + 19, y], [w, y + 9]], p.night, 2);
-    if (mono) for (let x = edge + 15; x < far - 15; x += 12) {
-      rect(ctx, x + (Math.floor(y / 10) % 2) * 4, y, 2, 2, p.ground);
-    }
-    ctx.globalAlpha = 1;
-  }
-  rect(ctx, 0, deck - 3, left + 5, 12, p.ink);
-  rect(ctx, right - 5, deck - 3, w - right + 5, 12, p.ink);
-  rect(ctx, 0, deck - 8, left + 2, 7, mono ? p.ground : p.accent);
-  rect(ctx, right - 2, deck - 8, w - right + 2, 7, mono ? p.ground : p.accent);
-  for (const x of [left - 17, right + 8]) {
-    rect(ctx, x, deck + 8, 9, 23, art.swatches.highlight);
-    stroke(ctx, [[x - 2, deck + 25], [x + 10, deck + 17]], p.ink, 3);
-  }
-}
-const trenchFloor = (g) => g.deck + (g.h - g.deck) * .66;
-
-let background;
-function landscape(ctx, g, p, art, time, dpr) {
-  const { w, h, deck, left, right } = g;
-  const key = [w, h, dpr, left, right, deck, art.backdrop].join('/');
-  if (background?.key !== key) {
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    const bg = canvas.getContext('2d', { alpha: false });
-    bg.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildBackground(bg, g, p, art);
-    background = { key, canvas };
-  }
-  ctx.drawImage(background.canvas, 0, 0, w, h);
-  ctx.save();
-  if (art.backdrop === 'kiln') {
-    // Fire breathes in every kiln mouth, smoke leaves each chimney and heat shimmers over the trench.
-    props(g).forEach(({ x, y, s }, i) => {
-      const glow = .5 + .3 * Math.sin(time * 2.3 + i * 2.1) + .2 * Math.sin(time * 5.1 + i);
-      ctx.globalAlpha = .12 + .5 * glow;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(s, s);
-      arch(ctx, 21, -4, 20, 29, p.surface);
-      ctx.restore();
-      const cx = x + 76 * s, cy = y - 124 * s;
-      for (let j = 0; j < 5; j++) {
-        const slip = (time * 17 + j * 12 + i * 7) % 60;
-        ctx.globalAlpha = .38 * (1 - slip / 65);
-        ellipse(ctx, cx - slip * .58 * s, cy - slip * .72 * s, (4 + slip * .24) * s, (3 + slip * .13) * s, p.mid);
-      }
-    });
-    const floor = trenchFloor(g);
-    for (let j = 0; j < 3; j++) {
-      const span = Math.max(40, floor - deck - 40);
-      const rise = (time * 16 + j * span / 3) % span;
-      const y = floor - 6 - rise;
-      ctx.globalAlpha = .42 * Math.sin(Math.PI * rise / span);
-      const points = [];
-      for (let x = left + 18; x <= right - 18; x += 12) {
-        points.push([x, y + Math.sin(x / 23 + time * 3 + j * 2) * 3]);
-      }
-      stroke(ctx, points, p.surface, 2);
-    }
-    for (let j = 0; j < 12; j++) {
-      const span = Math.max(40, floor - deck - 12);
-      const rise = (time * (18 + j % 4 * 5) + j * 37) % span;
-      const x = left + (right - left) * ((j * .382) % 1) + Math.sin(time * 2 + j) * 6;
-      ctx.globalAlpha = .9 * (1 - rise / span);
-      rect(ctx, x, floor - rise, 3, 3, j % 3 ? art.swatches.load : p.surface);
-    }
-  } else if (art.backdrop === 'canopy') {
-    for (let j = 0; j < 6; j++) {
-      const x = (w * (.67 + j * .07) + Math.sin(time * 1.6 + j) * 16) % w;
-      const y = deck - 38 - (j * 13 + time * 10) % 88;
-      ellipse(ctx, x, y, 4, 2, art.swatches.load);
-    }
-  } else {
-    ctx.globalAlpha = .65 + .35 * Math.cos(time * 3);
-    rect(ctx, right + (g.compact ? 11 : -7), deck - 32 - (g.compact ? 76 : 156), 6, 4, p.surface);
-  }
-  ctx.restore();
-}
-
-function support(ctx, x, y, p, pier) {
-  if (pier) {
-    polygon(ctx, [[x - 9, y], [x + 9, y], [x + 24, y + 280], [x - 24, y + 280]], p.night);
-    rect(ctx, x - 9, y + 20, 6, 210, p.mid);
-  }
-  polygon(ctx, [[x, y], [x + 13, y + 18], [x - 13, y + 18]], p.ink);
-  rect(ctx, x - 13, y + 19, 26, 3, p.surface);
-}
-
-function arrows(ctx, a, b, f, color) {
-  const angle = Math.atan2(b.y - a.y, b.x - a.x);
-  const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.scale(Math.sign(f), 1);
-  polygon(ctx, [[-14, 0], [-8, -4], [-8, 4]], color);
-  polygon(ctx, [[14, 0], [8, -4], [8, 4]], color);
-  ctx.restore();
-}
-
-function truss(ctx, g, site, mats, marks, p, art, testing, broken, drop, edit) {
-  for (let i = 0; i < g.points.length; i++) {
-    const { x, y } = g.points[i];
-    if (site.nodes[i].fix) support(ctx, x, y, p, i > 0 && i < site.bays);
-  }
-  for (const [k, s] of site.slots.entries()) {
-    const mat = mats[k], bad = broken.includes(k), f = marks[k];
-    let a = g.points[s.a], b = g.points[s.b];
+  for (const [k, slot] of site.slots.entries()) {
+    const material = mats[k];
+    if (!material && testing) continue;
+    const bad = broken.includes(k);
+    let points = [g.points[slot.a], g.points[slot.b]];
     if (drop > 0 && (bad || broken.length === 0)) {
-      a = { ...a, y: a.y + drop * (20 + k % 3 * 4) };
-      b = { ...b, y: b.y + drop * (27 + k % 3 * 4) };
+      points = points.map(({ x, y }, end) => ({ x, y: y + drop * (20 + 7 * end + k % 3 * 4) }));
     }
-    if (!mat) {
-      if (testing) continue;
-      ctx.save();
-      ctx.globalAlpha = .7;
-      const ghost = art.backdrop === 'relay' ? p.ground : p.ink;
-      line(ctx, a, b, p.surface, 3);
-      ctx.setLineDash([4, 7]);
-      line(ctx, a, b, ghost, 1.3);
-      ctx.restore();
-      continue;
-    }
-    const flashed = edit?.slot === k && edit.age < .32;
-    const forceColor = f > 0 ? p.success : p.danger;
-    const color = bad ? p.danger : Math.abs(f || 0) >= .5 && testing ? forceColor :
-      mat === 'timber' ? art.swatches.highlight : mat === 'steel' ? p.ink : p.accent;
-    const width = mat === 'steel' ? 8 : mat === 'timber' ? 6 : 3;
-    ctx.save();
-    ctx.lineCap = mat === 'cable' ? 'round' : 'butt';
-    if (flashed) {
-      ctx.globalAlpha = 1 - edit.age / .32;
-      line(ctx, a, b, p.surface, width + 10);
-      ctx.globalAlpha = 1;
-    }
-    if (mat !== 'cable') line(ctx, a, b, art.backdrop === 'relay' ? p.ground : p.ink, width + 3);
-    else {
-      line(ctx, a, b, p.surface, width + 1);
-      ctx.setLineDash([5, 3]);
-    }
-    line(ctx, a, b, color, width);
-    ctx.setLineDash([]);
-    if (Math.abs(f || 0) >= .5) arrows(ctx, a, b, f, testing ? p.surface : forceColor);
-    ctx.restore();
+    look.link({ role: 'bridge-member', id: slot.id, points, variant: material || 'empty',
+      state: bad ? 'broken' : material ? 'fitted' : 'empty', load: testing ? marks[k] : 0 });
+    if (Math.abs(marks[k] || 0) >= .5) look.hint({ role: 'bridge-force', points, state: marks[k] > 0 ? 'pull' : 'push' });
   }
-  for (const { x, y } of g.points) {
-    ellipse(ctx, x, y, 5.8, 5.8, p.ink);
-    ellipse(ctx, x, y, 3, 3, p.surface);
-  }
+  for (const at of g.points) look.tile({ role: 'bridge-joint', at });
 }
 
-function cart(ctx, x, y, scale, tilt, phase, p, art, axleGap = 42 * scale) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(tilt);
-  ctx.scale(scale, scale);
-  const mono = art.backdrop === 'relay';
-  const edge = mono ? p.ground : p.ink;
-  const rear = -axleGap / scale;
-  ellipse(ctx, rear / 2, 6, (16 - rear) / 2, 6, mono ? p.mid : p.night);
-  polygon(ctx, [[rear - 13, -14], [14, -14], [21, -5], [rear - 13, -5]], edge);
-  rect(ctx, rear - 12, -18, 19 - rear, 7, art.swatches.load);
-  rect(ctx, 10, -22, 18, 5, edge);
-  for (const offset of [0, rear]) {
-    ellipse(ctx, offset, 0, 10, 10, edge);
-    ellipse(ctx, offset, 0, 5, 5, p.surface);
-    const angle = phase * .8;
-    line(ctx, { x: offset, y: 0 }, { x: offset + Math.cos(angle) * 4, y: Math.sin(angle) * 4 }, p.ink, 1.5);
-  }
-  for (let i = 0; i < 3; i++) {
-    const cx = rear - 1 + i * (1 - rear) / 2;
-    const height = 23 + (i % 2) * 8;
-    if (art.cargo === 'pots') {
-      polygon(ctx, [[cx - 10, -height], [cx + 10, -height], [cx + 7, -18], [cx - 7, -18]], art.swatches.roof);
-      ellipse(ctx, cx, -height, 10, 3, edge);
-      ellipse(ctx, cx, -height - 1, 7, 1.6, art.swatches.heat);
-      rect(ctx, cx - 6, -height + 5, 5, 5, art.swatches.highlight);
-    } else if (art.cargo === 'seedlings') {
-      rect(ctx, cx - 7, -27, 15, 9, art.swatches.highlight);
-      ellipse(ctx, cx, -34, 4, 12, art.swatches.roof);
-      ellipse(ctx, cx - 5, -30, 7, 3, art.swatches.load);
-      ellipse(ctx, cx + 6, -34, 7, 3, art.swatches.load);
-    } else {
-      rect(ctx, cx - 8, -height - 4, 17, height - 14, p.ground);
-      rect(ctx, cx - 4, -height - 7, 9, 3, p.ground);
-      rect(ctx, cx - 4, -height + 1, 9, 2, p.ink);
-      rect(ctx, cx - 4, -height + 6, 6, 2, p.ink);
-    }
-  }
-  ctx.restore();
+function cart(g, site, x, y, size, phase, drop = 0) {
+  look.entity({ role: 'bridge-cart', contentRole: 'cart-' + site.truck.kind, at: { x, y }, size, phase, tilt: drop * .77,
+    axleGap: g.at(site.truck.spacing) - g.left, state: drop ? 'falling' : 'rolling' });
 }
 
-// The crew lead stands on the approach deck. Every move gets a visible answer: a mallet blow on a
-// fitted or recovered member, a pointed stock choice, a waved flag while the cart runs, both arms up on a win.
-// Returns the painted geometry for the staging witness: feet on the deck plank, face under the cap.
-function worker(ctx, g, time, pose, age, p, art) {
+function worker(g, pose, poseAge) {
   const { x, s } = g.crew;
   const y = g.deck - 8;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  const mono = art.backdrop === 'relay';
-  const edge = mono ? p.ground : p.ink;
-  ellipse(ctx, -1, 2, 16, 4, p.night);
-  stroke(ctx, [[-5, -13], [-8, 0], [-13, 0]], edge, 5);
-  stroke(ctx, [[4, -13], [6, 0], [11, 0]], edge, 5);
-  const lean = pose === 'react' ? Math.sin(Math.min(1, age / .18) * Math.PI) * 2.5 : 0;
-  ctx.translate(lean, 0);
-  polygon(ctx, [[-10, -29], [8, -29], [11, -12], [-9, -12]], art.swatches.roof);
-  rect(ctx, -5, -25, 9, 11, mono ? p.mid : p.surface);
-  ellipse(ctx, 0, -35, 9, 10, p.ink);
-  ellipse(ctx, 2, -35, 7, 8, p.surface);
-  ellipse(ctx, -1, -42, 11, 5, art.swatches.highlight);
-  rect(ctx, -12, -42, 24, 2, edge);
-  if (pose === 'react') {
-    // Mallet raised, then struck down on the member within a quarter second.
-    const swing = age < .12 ? -1.9 + age / .12 * .4 : -1.5 + Math.min(1, (age - .12) / .14) * 1.9;
-    const hand = { x: 7 + Math.cos(swing) * 13, y: -25 + Math.sin(swing) * 13 };
-    stroke(ctx, [[7, -25], [hand.x, hand.y]], edge, 4);
-    ctx.save();
-    ctx.translate(hand.x, hand.y);
-    ctx.rotate(swing + Math.PI / 2);
-    rect(ctx, -1.5, -14, 3, 16, edge);
-    rect(ctx, -6, -19, 12, 7, art.swatches.highlight);
-    ctx.restore();
-  } else if (pose === 'point') {
-    stroke(ctx, [[7, -25], [17, -27], [26, -29]], edge, 4);
-    ellipse(ctx, 26, -29, 2.5, 2.5, p.surface);
-  } else if (pose === 'work') {
-    // Flag waved over the head to send the cart.
-    const wave = Math.sin(time * 9) * .5;
-    const hand = { x: 7 + Math.cos(-1.2 + wave) * 15, y: -25 + Math.sin(-1.2 + wave) * 15 };
-    stroke(ctx, [[7, -25], [hand.x, hand.y]], edge, 4);
-    stroke(ctx, [[hand.x, hand.y + 6], [hand.x, hand.y - 18]], edge, 2);
-    polygon(ctx, [[hand.x, hand.y - 18], [hand.x + 13 + wave * 4, hand.y - 14], [hand.x, hand.y - 9]], p.success);
-  } else if (pose === 'celebrate') {
-    const bob = Math.sin(time * 7) * 2;
-    stroke(ctx, [[7, -25], [14, -38 + bob], [16, -47 + bob]], edge, 4);
-    stroke(ctx, [[-8, -25], [-15, -38 - bob], [-17, -47 - bob]], edge, 4);
-  } else {
-    const sway = Math.sin(time * 2.5) * 2;
-    stroke(ctx, [[7, -25], [13, -19], [19, -22 + sway]], edge, 4);
-    ellipse(ctx, 19, -22 + sway, 2.5, 2.5, p.surface);
-  }
-  ctx.restore();
-  const top = y - 47 * s;
-  return {
-    id: 'crew', kind: 'actor', height: 47 * s,
-    bounds: { x: x - 17 * s, y: top, width: 45 * s, height: 51 * s },
-    face: { x: x + (lean - 9) * s, y: y - 45 * s, width: 19 * s, height: 20 * s },
-    root: { x, y }, contact: { point: { x, y }, surface: { x, y } },
-  };
+  const root = { x, y };
+  look.entity({ role: 'bridge-crew', at: root, size: s, pose, age: poseAge });
+  return { id: 'crew', kind: 'actor', height: 47 * s, root,
+    bounds: { x: x - 17 * s, y: y - 47 * s, width: 45 * s, height: 51 * s },
+    face: { x: x - 9 * s, y: y - 45 * s, width: 19 * s, height: 20 * s },
+    contact: { point: root, surface: root } };
 }
 
 export function beginTest(site, result, started) {
@@ -443,58 +80,62 @@ export function beginTest(site, result, started) {
   return { site, result, stops, started, duration: 1.6 + Math.min(1.3, result.x * .045), samples: new Map() };
 }
 
-function runFrame(ctx, g, effect, p, art, time) {
+function runFrame(g, effect, time) {
   const { site, result, stops, duration, samples } = effect;
   const elapsed = time - effect.started;
-  const crew = worker(ctx, g, time, 'work', elapsed, p, art);
+  const crew = worker(g, 'work', elapsed);
   const phase = clamp(elapsed / duration, 0, 1);
   const arrive = phase >= 1;
   const drop = result.pass ? 0 : clamp((elapsed - duration) * 2, 0, 1);
   const position = clamp((phase - .14) / .86, 0, 1) * (stops.length - 1);
   const sample = Math.floor(position);
   const cartAt = mix(stops[sample], stops[sample + 1] ?? stops[sample], position - sample);
-  const x = phase < .14 ? mix(g.left - 30, g.left, phase / .14) : g.at(cartAt);
+  const x = phase < .14 ? mix(parked(g, site), g.left, phase / .14) : g.at(cartAt);
   if (!samples.has(sample)) samples.set(sample, forcesAt(site, result.mats, stops[sample]).force);
-  const marks = arrive ? result.peak : samples.get(sample);
-  const broken = arrive ? result.broken : [];
-  truss(ctx, g, site, result.mats, marks, p, art, true, broken, drop, null);
+  bridge(g, site, result.mats, arrive ? result.peak : samples.get(sample), true, arrive ? result.broken : [], drop);
   if (!arrive && phase >= .14) {
-    const front = cartAt;
     for (const offset of [0, site.truck.spacing]) {
-      const axle = front - offset;
-      if (axle < 0 || axle > site.bays * BAY) continue;
-      const spot = g.at(axle);
-      polygon(ctx, [[spot - 5, g.deck + 17], [spot + 5, g.deck + 17], [spot, g.deck + 7]], p.danger);
+      const axle = cartAt - offset;
+      if (axle >= 0 && axle <= site.bays * BAY) look.hint({ role: 'bridge-axle', at: { x: g.at(axle), y: g.deck } });
     }
   }
-  const axleGap = g.at(site.truck.spacing) - g.left;
-  cart(ctx, x, g.deck - 11 + 112 * drop * drop, g.compact ? .68 : 1.05, drop * .77, elapsed * 18, p, art, axleGap);
-  if (arrive && !result.pass) {
-    for (let i = 0; i < 11; i++) {
-      ctx.globalAlpha = 1 - drop;
-      rect(ctx, x + Math.cos(i * tau / 11) * (15 + drop * 50),
-        g.deck - 9 + Math.sin(i * tau / 11) * (15 + drop * 50), 4, 4, p.surface);
-    }
-    ctx.globalAlpha = 1;
-  }
+  cart(g, site, x, g.deck - 11 + 112 * drop * drop, g.compact ? .68 : 1.05, elapsed * 18, drop);
+  if (arrive && !result.pass) look.effect({ role: 'bridge-failure', at: { x, y: g.deck - 9 }, phase: drop });
   return crew;
 }
 
-// Paints one frame and returns the crew lead's painted geometry.
-export function paint(ctx, { g, S, p, art, time, effect, edit, pose = 'idle', poseAge = Infinity, dpr = 1 }) {
-  landscape(ctx, g, p, art, time, dpr);
-  if (effect) return runFrame(ctx, g, effect, p, art, time);
-  truss(ctx, g, S.site, S.site.mats, S.marks, p, art, false, [], 0,
-    edit && { slot: edit.slot, age: time - edit.started });
-  const success = S.outcome === 'won';
-  if (success) pose = 'celebrate';
-  const age = poseAge;
-  const x = success ? Math.min(g.w - 24, g.right + 44) : g.left - (g.compact ? 14 : 20);
-  cart(ctx, x, g.deck - 12, g.compact ? .65 : 1.05, 0, time * .2, p, art);
-  const crew = worker(ctx, g, time, pose, age, p, art);
-  const pole = success ? g.right + 12 : g.left - 11;
-  stroke(ctx, [[pole, g.deck - 3], [pole, g.deck - 43]], p.ink, 2);
-  polygon(ctx, [[pole, g.deck - 43], [pole + 19, g.deck - 38 + Math.sin(time * 2)], [pole, g.deck - 32]],
-    success ? p.success : art.swatches.highlight);
+const parked = (g, site) => Math.max(g.left - (g.compact ? 14 : 20), g.at(site.truck.spacing) - g.left + 14);
+
+export function paint(ctx, { g, S, time, effect, response, pose, poseAge, reducedMotion, lang }) {
+  let crew;
+  const frame = { viewport: g, time, reducedMotion, locale: lang };
+  look.frame(ctx, frame, [g.left, g.right, g.deck],
+    () => look.background({ role: 'bridge-valley', bounds: { x: 0, y: 0, width: g.w, height: g.h },
+      banks: [g.left, g.right], horizon: g.deck }),
+    () => {
+      look.background({ role: 'bridge-weather', banks: [g.left, g.right], horizon: g.deck });
+      if (effect) crew = runFrame(g, effect, time);
+      else {
+        const success = S.outcome === 'won';
+        const failed = S.outcome === 'lost' && S.lastTest;
+        const x = success ? Math.min(g.w - 24, g.right + 44) : parked(g, S.site);
+        bridge(g, S.site, failed ? failed.mats : S.site.mats, S.marks, false, failed ? failed.broken : [], failed ? 1 : 0);
+        cart(g, S.site, failed ? g.at(failed.x) : x, g.deck - 12 + (failed ? 68 : 0), g.compact ? .65 : 1.05,
+          time * .2, failed ? .72 : 0);
+        crew = worker(g, success ? 'celebrate' : pose, poseAge);
+        look.hint({ role: 'bridge-flag', at: { x: success ? g.right + 12 : g.left - 11, y: g.deck - 3 },
+          state: success ? 'cleared' : 'ready' });
+      }
+      if (response) {
+        const at = response.slot === undefined
+          ? { x: clamp(g.at(response.x), 25, g.w - 25), y: g.deck - 20 }
+          : g.markers[response.slot];
+        if (!at) return;
+        const cue = presentation.event({ id: response.id, kind: response.kind, objectRole: response.objectRole,
+          state: response.state, at });
+        const sample = presentation.sample(cue, (time - response.started) * 1000, reducedMotion);
+        if (sample) look.effect(sample);
+      }
+    });
   return crew;
 }

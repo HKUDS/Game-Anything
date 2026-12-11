@@ -10,8 +10,8 @@
     "zh-CN": "硬边明暗与夸张动作。"
   },
   "sampleTitle": {
-    "en": "Skate the Line",
-    "zh-CN": "踩线起跳"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "3d",
   "style": "cel-shaded",
@@ -21,7 +21,6 @@
   "references": [
     {
       "title": "Chunky stylized proportions",
-      "page": "https://store.steampowered.com/app/1353230/Bomb_Rush_Cyberfunk/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1353230/ss_df565f3d006ab2b42435b70cc4c4feea0fe00bc4.1920x1080.jpg",
       "observation": "Flat colored planes and sharply timed stroke effects keep high-speed movement readable."
     }
@@ -80,7 +79,25 @@
     "mood": "Syncopated drums, hollow court hits and bright accents.",
     "cue": "contact.ogg",
     "moodId": "heroic",
-    "alternateMoodIds": ["playful"]
+    "alternateMoodIds": [
+      "playful"
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

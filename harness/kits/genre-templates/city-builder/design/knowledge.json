@@ -1,40 +1,146 @@
 {
   "version": 1,
+  "fill": "default",
+  "subject": "Geography",
+  "topic": "Stormwater catchments",
+  "source": {
+    "id": "stormwater-catchment-model",
+    "publisher": "City-builder template maintainers",
+    "version": "3.0",
+    "file": "design/charter.md",
+    "scope": "public",
+    "summary": "Local stormwater routing and detention rules in normalized water-volume units."
+  },
+  "units": {
+    "input": "rainfall-depth unit",
+    "area": "model area unit",
+    "coefficient": "dimensionless runoff coefficient",
+    "amount": "water-volume unit",
+    "time": "model time unit"
+  },
+  "slots": {
+    "K1": {
+      "claim": "For the same rainfall depth and area, a surface with a larger runoff coefficient contributes greater modeled runoff volume.",
+      "terms": [
+        "runoff coefficient",
+        "rainfall depth"
+      ],
+      "parameters": {
+        "input": 12,
+        "area": 30,
+        "coefficient": 0.8
+      }
+    },
+    "K2": {
+      "claim": "A detention basin not discharging during the modeled interval retains incoming water up to its available storage, then spills.",
+      "terms": [
+        "detention basin",
+        "available storage volume"
+      ],
+      "parameters": {
+        "incoming": 50,
+        "freeCapacity": 30,
+        "excessRoute": "overflow channel"
+      }
+    },
+    "K3": {
+      "claim": "A basin can intercept a given source's flow only if the upstream drainage paths connect that source to it before the crossing.",
+      "terms": [
+        "upstream drainage path",
+        "hydraulic catchment"
+      ],
+      "parameters": {
+        "directedLinks": [
+          [
+            "lot",
+            "basin"
+          ],
+          [
+            "basin",
+            "crossing"
+          ]
+        ],
+        "position": "basin",
+        "test": "on path before crossing"
+      }
+    },
+    "K4": {
+      "claim": "For equal event volume, shorter duration gives larger mean inflow; a crossing closes when flow exceeds its declared safe capacity in the model.",
+      "terms": [
+        "mean inflow rate",
+        "crossing capacity"
+      ],
+      "parameters": {
+        "volume": 60,
+        "duration": 5,
+        "rateLimit": 10
+      }
+    }
+  },
+  "exposureScale": 1,
+  "presentation": {
+    "weather": "rain"
+  },
+  "display": {
+    "en": [
+      "Runoff load",
+      "Detention basin",
+      "Upstream basin",
+      "Crossing rate",
+      "Overflow channel"
+    ],
+    "zh-CN": [
+      "径流负荷",
+      "滞蓄池",
+      "上游蓄水池",
+      "路口流量",
+      "溢流渠"
+    ]
+  },
   "rules": [
     {
       "id": "K1",
+      "shape": "ratio-trade-off",
       "kind": "skill",
-      "statement": "Hold peak runoff upstream of a low crossing so deliveries can reach the homes that depend on it.",
-      "misconception": "Build another housing block even when the added runoff will close the low road at the forecast peak.",
-      "sourceId": "epa-dry-detention",
-      "section": "Description and Flood Control",
+      "misconception": "Choose the high-loading surface where the lower-loading option is needed.",
+      "section": "K1 · Source loading",
       "boundary": "simplified",
-      "boundaryNote": "Each season represents one peak. Paving scales runoff, basin storage subtracts from the peak, and storage drains between seasons. Units, closure level, bypass and exact storm timings are fictional.",
-      "dependsOn": ["K2"],
-      "mechanic": "When predicted water exceeds the crossing limit, the low trunk stops delivering and households can move out. Replacing a proposed housing block with a basin adds storage and avoids its roof runoff.",
-      "verification": "The matched basin-versus-homes and storage boundary cases in rules/check.mjs."
+      "boundaryNote": "Rainfall depth, surveyed area and a dimensionless runoff coefficient give relative water volume for each modeled pulse.",
+      "dependsOn": [],
+      "verification": "Matched legal decisions and one-variable counterfactuals in rules/check.mjs."
     },
     {
       "id": "K2",
-      "kind": "fact",
-      "statement": "Roofs and other hard surfaces increase surface runoff relative to permeable ground.",
-      "sourceId": "epa-urban-runoff",
-      "section": "How Urbanized Areas Affect Water Quality, Increased Runoff",
+      "shape": "conservation",
+      "kind": "skill",
+      "misconception": "Treat a full or absent store as enough to absorb the next inflow.",
+      "section": "K2 · Storage ledger",
       "boundary": "simplified",
-      "boundaryNote": "The fictional catchment uses positive integer runoff increments for roads and roofs, with a constant contribution from the remainder of the watershed.",
+      "boundaryNote": "Zero available volume captures zero water. Occupancy carries forward; excess follows the overflow channel. A scheduled release happens before the pulse.",
       "dependsOn": [],
-      "verification": "The matched housing and paving projections in rules/check.mjs."
+      "verification": "Matched legal decisions and one-variable counterfactuals in rules/check.mjs."
     },
     {
       "id": "K3",
-      "kind": "fact",
-      "statement": "Local rules set delivery eligibility, seasonal grants and dues, road and storage upkeep, and housing turnover.",
-      "sourceId": "borough-charter",
-      "section": "Service and upkeep",
-      "boundary": "fictionalised",
-      "boundaryNote": "The grant, household growth and tax schedules are the local game charter. All cash, families and costs are discrete resource counts.",
+      "shape": "spatial-constraint",
+      "kind": "skill",
+      "misconception": "Put storage on a bypass and expect it to intercept the connected source.",
+      "section": "K3 · Directed paths",
+      "boundary": "simplified",
+      "boundaryNote": "Follow the lot → basin → crossing links. The basin intercepts only connected water before the crossing.",
       "dependsOn": [],
-      "verification": "The onboarding and seasonal ledger cases in rules/check.mjs."
+      "verification": "Matched legal decisions and one-variable counterfactuals in rules/check.mjs."
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "kind": "skill",
+      "misconception": "Use a short release because it carries the same total load.",
+      "section": "K4 · Peak limits",
+      "boundary": "simplified",
+      "boundaryNote": "Excess water volume per model time unit is compared with each link’s cutoff. Equality leaves the link open.",
+      "dependsOn": [],
+      "verification": "Matched legal decisions and one-variable counterfactuals in rules/check.mjs."
     }
   ]
 }

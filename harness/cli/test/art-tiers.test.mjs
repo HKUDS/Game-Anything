@@ -36,6 +36,7 @@ test('T0: a laptop with nothing still has a way to make every kind', async () =>
   assert.equal(r.facts.network, false);
   assert.equal(r.facts.gpu, null);
   assert.deepEqual(best(r), { image: 'code', cutout: 'local', texture: 'procedural', model: 'code', sound: 'code', music: 'code', voice: 'captions' });
+  assert.deepEqual(r.ready, best(r), 'ready names the best route of every kind');
   for (const kind of Object.values(r.perMedia)) for (const alt of kind.alternatives) assert.ok(alt.how, 'every alternative says how to enable it');
   const head = m.requests.find((q) => q.url === 'https://api.openverse.org/');
   assert.deepEqual(head, { url: 'https://api.openverse.org/', method: 'HEAD', timed: true });
@@ -51,25 +52,39 @@ test('T0 with offline speech: espeak-ng gives voice lines without a network', as
 test('T1: with the internet, open-licence search comes before code', async () => {
   const r = await detectTier({}, machine({ online: true }).probes);
   assert.equal(r.tier, 'T1');
-  assert.deepEqual(best(r), { image: 'openverse', cutout: 'local', texture: 'polyhaven', model: 'polyhaven', sound: 'openverse', music: 'openverse', voice: 'captions' });
+  assert.deepEqual(best(r), { image: 'family', cutout: 'local', texture: 'polyhaven', model: 'polyhaven', sound: 'openverse', music: 'openverse', voice: 'captions' });
+  assert.equal(r.perMedia.image.alternatives.find((a) => a.option === 'openverse').ready, true, 'single-image search stays available after the family');
   const withFreesound = await detectTier({ FREESOUND_API_KEY: 'k' }, machine({ online: true }).probes);
   assert.equal(withFreesound.perMedia.sound.best.option, 'freesound');
   assert.equal(withFreesound.tier, 'T1', 'a free search key is not a paid tier');
 });
 
-test('T2: a strong GPU counts, a small one does not; the threshold is both-sided', async () => {
+test('a strong GPU alone is not a ready route: the tier and the image route stay where they are', async () => {
+  // Health side: the 16 GB Apple machine with only the internet reports T1 and an open family for images.
+  const mac16 = await detectTier({}, machine({ online: true, platform: 'darwin', arch: 'arm64', memGB: 16 }).probes);
+  assert.equal(mac16.tier, 'T1');
+  assert.deepEqual(mac16.tiers, ['T0', 'T1']);
+  assert.equal(mac16.ready.image, 'family');
+  assert.equal(mac16.facts.gpu.strong, true);
+  assert.equal(mac16.notes.length, 1);
+  assert.match(mac16.notes[0], /could run a local image model, but none is ready: start ComfyUI .* or set GA_LOCAL_IMAGE_CMD/);
   const big = await detectTier({}, machine({ online: true, smi: 'NVIDIA GeForce RTX 3060, 12288 MiB\nNVIDIA T400, 2048 MiB\n' }).probes);
-  assert.equal(big.tier, 'T2');
-  assert.deepEqual(big.facts.gpu, { vendor: 'nvidia', name: 'NVIDIA GeForce RTX 3060', memoryGB: 12, count: 2 });
-  const edge = await detectTier({}, machine({ smi: `NVIDIA X, ${GPU_MIN_GB.nvidia * 1024} MiB` }).probes);
-  assert.equal(edge.tier, 'T2');
+  assert.equal(big.tier, 'T1');
+  assert.deepEqual(big.facts.gpu, { vendor: 'nvidia', name: 'NVIDIA GeForce RTX 3060', memoryGB: 12, count: 2, strong: true });
+  const offline = await detectTier({}, machine({ smi: `NVIDIA X, ${GPU_MIN_GB.nvidia * 1024} MiB` }).probes);
+  assert.equal(offline.tier, 'T0');
+  assert.equal(offline.ready.image, 'code');
+  assert.equal(offline.facts.gpu.strong, true, 'the threshold is inclusive');
+  // The same GPU with a configured local command is T2, and the note goes away.
+  const configured = await detectTier({ GA_LOCAL_IMAGE_CMD: 'sd {prompt} {out}' }, machine({ online: true, platform: 'darwin', arch: 'arm64', memGB: 16 }).probes);
+  assert.equal(configured.tier, 'T2');
+  assert.equal(configured.ready.image, 'local');
+  assert.deepEqual(configured.notes, []);
   const small = await detectTier({}, machine({ online: true, smi: 'NVIDIA GeForce GTX 1660, 6144 MiB' }).probes);
-  assert.equal(small.tier, 'T1');
-  const mac = await detectTier({}, machine({ platform: 'darwin', arch: 'arm64', memGB: 32 }).probes);
-  assert.equal(mac.tier, 'T2');
-  assert.equal(mac.facts.gpu.vendor, 'apple');
+  assert.equal(small.facts.gpu.strong, false);
+  assert.deepEqual(small.notes, [], 'a small GPU gets no local-model note');
   const smallMac = await detectTier({}, machine({ platform: 'darwin', arch: 'arm64', memGB: 8 }).probes);
-  assert.equal(smallMac.tier, 'T0');
+  assert.equal(smallMac.facts.gpu.strong, false);
   const intelMac = await detectTier({}, machine({ platform: 'darwin', arch: 'x64', memGB: 64 }).probes);
   assert.equal(intelMac.facts.gpu, null);
 });
@@ -83,7 +98,7 @@ test('T2: a running ComfyUI with a workflow and configured commands become the b
   assert.equal(r.perMedia.model.best.option, 'local');
   assert.equal(r.perMedia.voice.best.option, 'local');
   const down = await detectTier({ GA_COMFYUI_WORKFLOW: '/w.json' }, machine({ online: true }).probes);
-  assert.equal(down.perMedia.image.best.option, 'openverse', 'a workflow without a running server is not ready');
+  assert.equal(down.perMedia.image.best.option, 'family', 'a workflow without a running server is not ready');
   assert.match(down.perMedia.image.alternatives.find((a) => a.option === 'comfyui').how, /start ComfyUI/);
 });
 

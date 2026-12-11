@@ -1,6 +1,6 @@
 {
   "en": {
-    "subtitle": "Catch and release.",
+    "subtitle": "XXX",
     "goal": "Log {target} fish, including both species.",
     "restart": "Fish again",
     "sound": "Sound", "mute": "Mute", "language": "Chinese",
@@ -30,7 +30,7 @@
     "lossDeadline": "{name} {good}/{target}. {reason}"
   },
   "zh-CN": {
-    "subtitle": "钓起、记录、放归。",
+    "subtitle": "XXX",
     "goal": "记录 {target} 条鱼，两种鱼都要钓到。",
     "restart": "再钓一次",
     "sound": "声音", "mute": "静音", "language": "英语",

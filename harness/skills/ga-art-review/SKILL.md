@@ -5,8 +5,9 @@ description: Independently judge a Game-Anything build against the reference boa
 
 # Independent art review
 
-For v2, compare the playable build to the approved still and style pack. Inspect both
-locale openings at 1280×800 and 390×844, a mid-play decision and a result. Watch the motion
+Compare the playable build to the approved still and style pack. Inspect opening layouts for the shipped
+locales and devices, a mid-play decision and a result. For the v2 catalogue record, include
+English and Simplified Chinese at 1280×800 and 390×844. Watch the motion
 and check that guidance, the world and HUD work together. Record visible problems with
 the locale and moment that shows them. Record the visual reviewer's actual decision on this
 build. Write the distinct `qa/` screenshot paths under `visualEvidence.desktopZh`,
@@ -18,6 +19,13 @@ You did not draw this. You decide whether the polish loop may stop. The full rub
 descriptors, flagship-defect definition, comparison procedure, output fields) is
 `references/rubric.md`. Read it first; this page is the summary.
 
+For guided greybox approval, play both outcomes from the provided capture seed.
+Use the [shared play capture](../game-anything/references/acceptance.md#shared-play-capture) to locate contact, moving evidence
+and both result frames. In `design/slice-scores.json`, set `artReview.capture`
+to the printed `ga shots --art` index. Record `artReview.object` with `shot` and
+`what`, and `artReview.success` and `artReview.failure` with `shot` and `because`.
+Say which cue at the object or in the scene made each result readable.
+
 ## Read and look
 
 - Start with `design/references.md`, the saved board images and `brief.md` (the person's words).
@@ -28,8 +36,8 @@ descriptors, flagship-defect definition, comparison procedure, output fields) is
 - Watch the matching desktop and phone highlights from `qa/video/rNN/recording.json` or
   `qa/video/recording.json`. Watch any loss highlight too. Use the contact sheet to find
   moments and `board.html` to compare their staging with the owner's reference frames.
-- Use the launcher preview, or run `npx ga serve <dir>`, and capture the worst crowded decision, the narrowest supported
-  layout in both languages, and both endings at impact and settle. Verify the actor, target
+- Use the launcher preview, or run `npx --no-install ga serve <dir>`, and capture the worst crowded decision, the narrowest supported
+  layout in each shipped language, and both endings at impact and settle. Verify the actor, target
   and result remain visible through the action. Check apparent overlap with scene elements
   as well as text-on-text overlap. Capture a reciprocal NPC exchange and the frames before
   and after a player action. Check that the characters, portrait anchors and depth remain
@@ -114,5 +122,7 @@ style and the game's own scene identity in the review.
 Pack samples have a separate review record, described in
 [Style packs](../../kits/style-packs/README.md). A fresh independent review must reach 4/5
 and the visual reviewer signs off against the current captures and sample digest.
+Use [live decision evidence](references/visual-judge.md#live-decision-evidence) for the
+matched object crops and the 90% same-scene blind pack gate.
 Give the builder written notes for any repair, including the weakest frame and the
 visible change to check during the next playthrough.

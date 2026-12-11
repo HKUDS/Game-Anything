@@ -2,9 +2,12 @@
 // The kernel owns the ready, pause and result flow; this shell draws the site and its readouts.
 import { createRuntime } from './env-runtime.mjs';
 import * as scene from './scene.js';
-import { playCue } from './sound.js';
+import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
+import { content, newLook } from './art-look.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
+import witnesses from './data/phase-witnesses.json' with { type: 'json' };
 
 const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
@@ -15,6 +18,7 @@ const { manifest, theme } = presentation;
 const identity = { id: manifest.id, version: manifest.version };
 const runtime = createRuntime(manifest, identity, (definition) => (kernel = window.GAKernel(definition)), rules);
 const G = { ...runtime.api, reset: (seed) => { runtime.reset(seed); }, env: runtime };
+G.policyPhaseWitnesses = () => structuredClone(witnesses);
 window.__GA__ = G;
 window.__GA_READY__ = false;
 
@@ -29,8 +33,17 @@ const roles = ['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'succes
 const style = getComputedStyle(document.documentElement);
 const palette = Object.fromEntries(roles.map((key) => [key, style.getPropertyValue('--ga-' + key).trim()]));
 const tables = {};
-let lang = query.get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
+const requestedLanguage = query.get('lang');
+const openingLanguage = document.documentElement.lang === 'en' ? 'en' : 'zh-CN';
+let lang = ['en', 'zh-CN'].includes(requestedLanguage) ? requestedLanguage : openingLanguage;
+const look = newLook();
+const audio = createPackAudio(cues);
+const terminalRoles = { won: 'win', lost: 'loss', draw: 'draw' };
 let sound = false;
+let feedback;
+let previous;
+let dispatching = false;
+let occurrence = 0;
 let dirty = true;
 let actionAt = -1000;
 let epoch = 0;
@@ -53,49 +66,28 @@ const put = (parent, name, value, attributes = {}) => {
   if (value !== undefined) element.textContent = value;
   for (const [key, attribute] of Object.entries(attributes)) element.setAttribute(key, attribute);
   parent.append(element);
-  return element;
+  return look.hint({ role: 'policy-label', variant: attributes.class, element });
 };
 const set = (selector, value) => { const el = $(selector); if (el.textContent !== value) el.textContent = value; };
 const inBand = (reading, S) => Math.abs(reading - target) <= S.tolerance + 1e-9;
 
-// One small picture per readout, reused wherever that readout's change is forecast.
-const SVG = 'http://www.w3.org/2000/svg';
-const ICONS = {
-  warning: 'M10 1.5 19 18H1Z M9 7h2v5H9Z M9 14h2v2H9Z',
-  reading: 'M8 2.5a2 2 0 0 1 4 0V11a4 4 0 1 1-4 0Z M9.3 6h1.4v6.5H9.3Z',
-  strain: 'M6 7a4 4 0 0 1 8 0h-2a2 2 0 0 0-4 0Z M3 8h14l-2 10H5Z',
-  credibility: 'M10 18 2.4 10.2A4.6 4.6 0 0 1 10 5a4.6 4.6 0 0 1 7.6 5.2Z',
-  checks: 'M4 3h12v15H4Z M6.4 10.6 7.8 9.2l2 2 4-4 1.4 1.4L9.8 14Z',
-  flag: 'M3 1h2v18H3Z M5 2h12l-3 4 3 4H5Z',
-  furled: 'M3 1h2v18H3Z M5 12h4v6H5Z',
-  won: 'M10 .5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Z M5.2 10.2 6.8 8.6l2.2 2.2 4.6-4.6 1.6 1.6-6.2 6.2Z',
-  lost: 'M10 .5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Z M6.2 7.6l1.4-1.4L10 8.6l2.4-2.4 1.4 1.4L11.4 10l2.4 2.4-1.4 1.4L10 11.4l-2.4 2.4-1.4-1.4L8.6 10Z',
-};
-function icon(parent, name, label) {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', '0 0 20 20');
+function icon(parent, name, label, signal) {
+  const canvas = put(parent, 'canvas', undefined, { class: 'policy-glyph', 'data-icon': name });
   if (label) {
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', label);
-  } else svg.setAttribute('aria-hidden', 'true');
-  svg.dataset.icon = name;
-  const body = document.createElementNS(SVG, 'path');
-  body.setAttribute('d', ICONS[name]);
-  body.setAttribute('fill-rule', 'evenodd');
-  svg.append(body);
-  parent.append(svg);
-  return svg;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', label);
+  } else canvas.setAttribute('aria-hidden', 'true');
+  scene.paintIcon(canvas, { name, signal, palette, locale: lang });
+  return canvas;
 }
 
 function act(id) {
   if (G.status() !== 'playing') return;
   keyboardFocus = document.activeElement?.matches(':focus-visible') &&
     Boolean(document.activeElement.closest('#objects'));
-  if (!G.step(id)) return;
-  if (sound) {
-    const failed = G.status() === 'lost' || kernel.S.events.some(({ kind }) => kind === 'broken');
-    playCue(G.status() === 'won' ? 'won' : failed ? 'miss' : 'good', theme.texture === 'pixel' ? 'square' : 'triangle');
-  }
+  dispatching = true;
+  try { G.step(id); }
+  finally { dispatching = false; }
 }
 
 // Every signal's public outcome range, merged: whatever the crew is told, the shift lands inside it.
@@ -126,6 +118,7 @@ function claim(parent, key, name, low, high, pad = 0) {
 function meter(el, { key, label, value, note, level, min, max, threshold, deadline, pips }) {
   el.replaceChildren();
   for (const name of ['gaThreshold', 'gaFail', 'gaDeadline', 'gaDue', 'gaTarget']) delete el.dataset[name];
+  look.meter({ role: 'readout', element: el, state: level === 'danger' ? 'warning' : 'normal' });
   el.dataset.gaMeter = key;
   el.dataset.gaLevel = level;
   el.dataset.gaMin = String(min);
@@ -154,6 +147,7 @@ function knob(stop, id, primary, S) {
   const button = put(objects, 'button', undefined, { type: 'button', class: 'ga-button target knob' });
   button.dataset.gaAction = button.dataset.gaWorldObject = id;
   if (primary) button.dataset.primary = '';
+  look.hint({ role: 'control', element: button, state: primary ? 'primary' : 'ready' });
   place(button, stop.x, stop.y, layout.knob.w, layout.knob.h);
   // The preview carries the fan move and, when a crew signal is due, the trust it keeps or breaks.
   const preview = put(button, 'span', undefined, { class: 'knob-preview', 'data-ga-preview': '' });
@@ -172,10 +166,18 @@ function flag(station, id, primary) {
   const button = put(objects, 'button', undefined, { type: 'button', class: 'ga-button target flag' });
   button.dataset.gaAction = button.dataset.gaWorldObject = id;
   if (primary) button.dataset.primary = '';
+  look.hint({ role: 'control', element: button, state: primary ? 'primary' : 'ready' });
   button.setAttribute('aria-describedby', 'forecast');
   place(button, station.x, station.y, station.w, station.h);
-  icon(button, station.signal ? 'flag' : 'furled').dataset.signal = station.signal ?? 'none';
-  put(button, 'span', tables[lang].controls[id]);
+  icon(button, station.signal ? 'flag' : 'furled', undefined, primary ? 'primary' : station.signal);
+  const words = put(button, 'span', tables[lang].controls[id]);
+  // A signal word wider than its flag, even wrapped, widens the flag toward the yard; the mast edge stays put.
+  const box = button.getBoundingClientRect(), css = getComputedStyle(button);
+  const need = Math.ceil(words.getBoundingClientRect().right - box.left + parseFloat(css.paddingRight) + parseFloat(css.borderRightWidth));
+  if (need > box.width + 1) {
+    button.style.width = need + 'px';
+    button.style.left = Math.round(station.x + station.w / 2 - need) + 'px';
+  }
   button.addEventListener('click', () => act(id));
 }
 
@@ -200,7 +202,7 @@ function render() {
   const reach = (key, line, side) => range && (side === 'above' ? range[key][1] >= line : range[key][0] <= line);
   const outlook = rules.forecast(S);
   const last = S.period === S.periods;
-  meter($('#heat'), { key: 'reading', label: t('reading'), value: number(S.reading),
+  meter($('#heat'), { key: 'reading', label: content.require('policy-column').noun[lang], value: number(S.reading),
     note: t('band', { low: number(target - S.tolerance), high: number(target + S.tolerance) }),
     level: !inBand(S.reading, S) || reach('reading', ceiling, 'above') ? 'danger' : 'ok',
     min: target - 8, max: ceiling + 1.5, threshold: { gaThreshold: String(ceiling), gaFail: 'above' } });
@@ -231,6 +233,7 @@ function render() {
     }
   }
   const forecast = $('#forecast');
+  look.hint({ role: 'label', element: forecast });
   forecast.hidden = !range;
   forecast.replaceChildren();
   if (range) {
@@ -244,8 +247,10 @@ function render() {
   const trustEvent = S.events.find(({ kind }) => ['kept', 'broken', 'surprise'].includes(kind));
   set('#bubble', trustEvent ? t(trustEvent.kind, { points: Math.abs(config.guidance.promiseTrust[trustEvent.kind]) })
     : live ? language.news[S.news] : '');
+  look.hint({ role: 'label', element: $('#bubble'), state: trustEvent?.kind === 'broken' ? 'warning' : 'normal' });
   $('#bubble').dataset.tone = trustEvent?.kind === 'broken' || trustEvent?.kind === 'surprise' ? 'danger' : '';
   stage.dataset.scene = theme.scene;
+  stage.dataset.lookPack = presentation.pack;
   stage.dataset.status = status;
   stage.dataset.stage = S.stage;
   $('#end').hidden = live;
@@ -289,25 +294,25 @@ function traceRun(S) {
   el.height = Math.round(h * ratio);
   const c = el.getContext('2d');
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const readings = S.history.map(({ reading }) => reading);
-  const low = Math.min(target - S.tolerance - 1, ...readings), high = Math.max(target + S.tolerance + 1, ...readings);
-  const y = (value) => h - 4 - (value - low) / (high - low) * (h - 8);
-  const x = (i) => 6 + i / Math.max(1, S.periods) * (w - 12);
-  c.fillStyle = palette.sky;
-  c.fillRect(0, 0, w, h);
-  c.fillStyle = palette.ground;
-  c.fillRect(0, y(target + S.tolerance), w, y(target - S.tolerance) - y(target + S.tolerance));
-  c.strokeStyle = palette.ink;
-  c.lineWidth = 2.5;
-  c.beginPath();
-  readings.forEach((value, i) => (i ? c.lineTo(x(i), y(value)) : c.moveTo(x(i), y(value))));
-  c.stroke();
-  readings.forEach((value, i) => {
-    c.fillStyle = inBand(value, S) ? palette.success : palette.danger;
-    c.beginPath();
-    c.arc(x(i), y(value), 4, 0, Math.PI * 2);
-    c.fill();
-  });
+  scene.trace(c, { x: 0, y: 0, width: w, height: h }, S, target, lang, palette);
+}
+
+// A wrapped card keeps the width of its longest line, not of the space it was offered, so a
+// two-line notice or tip reads as one tight card instead of a box with an empty corner.
+const hugged = new WeakMap();
+function hug(el) {
+  const key = `${el.textContent}|${innerWidth}x${innerHeight}|${el.style.maxInlineSize}`;
+  if (!el.isConnected || hugged.get(el) === key) return;
+  hugged.set(el, key);
+  el.style.inlineSize = '';
+  if (!el.textContent.trim() || !el.getClientRects().length) return;
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const widest = Math.max(0, ...[...range.getClientRects()].map(({ width }) => width));
+  const css = getComputedStyle(el);
+  const edges = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth']
+    .reduce((sum, side) => sum + (parseFloat(css[side]) || 0), 0);
+  el.style.inlineSize = Math.ceil(widest + edges + 1) + 'px';
 }
 
 // Recomputed every frame, so the cards also follow the header when the run state reflows it.
@@ -315,20 +320,42 @@ function float() {
   const L = layout;
   const bubble = $('#bubble'), forecast = $('#forecast');
   const top = L.flags[0].y - L.flags[0].h / 2;
+  // On a phone the cards keep to the lane left of the signal flags whenever they reach the flags' height.
+  const flagLeft = Math.min(L.flags[0].x - L.flags[0].w / 2,
+    ...[...objects.querySelectorAll('.flag')].map((el) => el.getBoundingClientRect().left));
+  const lane = Math.max(140, Math.floor(flagLeft - 20)) + 'px';
+  if (L.phone && !document.body.classList.contains('past-opening')) {
+    const offset = Math.max(136, Math.ceil($('#mast').getBoundingClientRect().bottom) + 8) + 'px';
+    if (stage.style.getPropertyValue('--policy-opening-meters') !== offset) {
+      stage.style.setProperty('--policy-opening-meters', offset);
+    }
+  }
+  const meterBottom = L.phone ? $('#meters').getBoundingClientRect().bottom : 0;
+  if (L.phone) {
+    const reaches = meterBottom + 12 + bubble.offsetHeight > top - 8;
+    const width = reaches || bubble.style.maxInlineSize && meterBottom + 12 + bubble.offsetHeight > top - 40 ? lane : '';
+    if (bubble.style.maxInlineSize !== width) bubble.style.maxInlineSize = width;
+    if (forecast.style.maxInlineSize !== lane) forecast.style.maxInlineSize = lane;
+  }
+  for (const card of [bubble, document.querySelector('.ga-tutorial__prompt')]) if (card) hug(card);
   const at = (el, x, y) => {
     const left = Math.round(x) + 'px', down = Math.round(y) + 'px';
     if (el.style.left !== left) el.style.left = left;
     if (el.style.top !== down) el.style.top = down;
   };
-  if (L.phone) {
-    at(bubble, 12, $('#meters').getBoundingClientRect().bottom + 12);
+  if (L.phone && bubble.style.maxInlineSize) {
+    // A short or narrow phone stacks the forecast and then the news in the lane beside the flags.
     at(forecast, 12, top);
+    at(bubble, 12, forecast.hidden ? top : top + forecast.offsetHeight + 8);
+  } else if (L.phone) {
+    at(bubble, 12, meterBottom + 12);
+    at(forecast, 12, Math.max(top, bubble.offsetHeight ? meterBottom + 20 + bubble.offsetHeight : 0));
   } else {
     const left = L.fan.x + L.fan.r + 30 * L.u;
     const right = L.flags[0].x - L.flags[0].w / 2;
     at(bubble, Math.max(left, (left + right) / 2 - bubble.offsetWidth / 2),
       Math.min(L.h - bubble.offsetHeight - 60 * L.u, L.ground + 12 * L.u));
-    at(forecast, right - 16 * L.u - forecast.offsetWidth, top);
+    at(forecast, right - 16 * L.u - forecast.offsetWidth, Math.min(top, L.gauge.y - forecast.offsetHeight - 24 * L.u));
   }
 }
 
@@ -350,16 +377,20 @@ function frame(now) {
   if (dirty) { dirty = false; render(); }
   float();
   ctx.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
-  scene.paint(ctx, { S: kernel.S, config, theme, p: palette, w: size.w, h: size.h, layout, canvas,
+  scene.paint(ctx, { S: kernel.S, config, palette, locale: lang, reducedMotion: motion.matches, feedback, w: size.w, h: size.h, layout, canvas,
     forecast: rules.forecast(kernel.S), pressing: kernel.S.stage === 'press' && G.status() === 'playing',
     stamp: actionAt, time: motion.matches ? 0 : (now - epoch) / 1000,
-    age: motion.matches ? (actionId ? 0 : Infinity) : now - actionAt, actionId });
+    age: now - actionAt, actionId });
   requestAnimationFrame(frame);
 }
 
 kernel.on((event, action) => {
   dirty = true;
   if (event === 'reset' || event === 'restore') {
+    previous = { ...kernel.S };
+    feedback = null;
+    audio.reset();
+    syncAudio();
     pending = event;
     actionId = '';
     actionAt = -1000;
@@ -368,8 +399,44 @@ kernel.on((event, action) => {
     actionId = action.id === '@env-step' ? kernel.S.lastAction : action.id;
     pending = actionId;
     actionAt = playTime();
+    feedback = consequence(previous, kernel.S);
+    previous = { ...kernel.S };
+    if (dispatching) {
+      audio.emit({ role: 'ack', occurrence: feedback.id });
+      if (feedback.audio) audio.emit({ role: feedback.audio, occurrence: feedback.id });
+    }
   }
 });
+
+function consequence(before, S) {
+  const id = String(++occurrence);
+  const isOrder = Object.hasOwn(rules.moves, actionId);
+  const broken = S.events.some(({ kind }) => kind === 'broken' || kind === 'surprise');
+  const kept = S.events.some(({ kind }) => kind === 'kept');
+  const targetKey = { overflow: 'gauge', high: 'gauge', low: 'gauge', shutdown: 'site', strain: 'site', trust: 'crew', doubt: 'crew' }[S.cause] ?? 'instrument';
+  if (S.outcome) return { id, kind: 'terminal-payoff', target: targetKey, state: S.outcome, audio: terminalRoles[S.outcome] };
+  if (broken) return { id, kind: 'rejected-action', target: 'crew', state: 'broken', audio: 'mistake' };
+  if (kept) return { id, kind: 'state-change', target: 'crew', state: 'kept', audio: 'success' };
+  if (isOrder) return { id, kind: 'contact', target: 'instrument', state: 'queued',
+    audio: actionId !== 'hold' ? 'contact' : undefined };
+  const crossed = before && ((before.reading <= ceiling && S.reading > ceiling) ||
+    (before.strain <= S.strainCap && S.strain > S.strainCap) ||
+    (inBand(before.reading, before) && !inBand(S.reading, S)));
+  if (crossed) return { id, kind: 'state-change', target: 'gauge', state: 'warning', audio: 'pressure' };
+  return { id, kind: 'transfer', target: 'gauge', state: 'settled',
+    audio: before && S.checks > before.checks ? 'success' : undefined };
+}
+
+function syncAudio() {
+  const phase = document.documentElement.dataset.gaState;
+  if (phase === 'paused' || document.hidden) { audio.pause(); return; }
+  audio.resume();
+  audio.setBed(phase === 'playing' && G.status() === 'playing');
+}
+new MutationObserver(syncAudio).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ga-state'] });
+document.addEventListener('visibilitychange', syncAudio);
+addEventListener('pagehide', (event) => { if (!event.persisted) audio.dispose(); });
+for (const id of ['ready', 'menu', 'end']) look.surface({ role: 'panel', element: $('#' + id) });
 
 function restart() {
   G.reset(seed);
@@ -386,7 +453,7 @@ $('#locale').onclick = () => {
 };
 $('#sound').onclick = () => {
   sound = !sound;
-  if (sound) playCue('good', theme.texture === 'pixel' ? 'square' : 'triangle');
+  audio.setEnabled(sound).then((running) => { if (running && sound) syncAudio(); });
   render();
 };
 addEventListener('resize', () => { if (fit()) render(); });

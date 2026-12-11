@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import sharp from 'sharp';
+import { playableIdentity } from '../lib/blind.mjs';
+import { sha256 } from '../lib/encoding.mjs';
 import { openBrowser, serve } from '../lib/runtime.mjs';
 import { buildShowcase, validateShowcasePlan } from '../lib/showcase.mjs';
 
@@ -30,6 +32,43 @@ async function workspace(t) {
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, 'record'));
   return root;
+}
+
+async function releaseEvidence(root, plan, file) {
+  const manifest = { id: plan.id, version: '1.0.0', entry: 'game/index.html',
+    i18n: { locales: Object.keys(plan.copy), default: 'en' } };
+  await mkdir(path.join(root, 'game'));
+  await writeFile(path.join(root, manifest.entry), '<!doctype html><html lang="en"><title>Fixture</title>');
+  await writeFile(path.join(root, 'ga.json'), JSON.stringify(manifest));
+  const { digest: buildDigest } = playableIdentity(root, manifest);
+  plan.release = 'https://release.example.test/hub/';
+  plan.shotIndexes = ['path.json'];
+  for (const copy of Object.values(plan.copy)) delete copy.play;
+  const frames = {};
+  const image = await sharp({ create: { width: 320, height: 200, channels: 3, background: '#194347' } }).png().toBuffer();
+  for (const shot of plan.shots) for (const name of Object.values(shot.files)) {
+    await writeFile(path.join(root, name), image);
+    frames[name] = sha256(image);
+  }
+  const index = { buildDigest, frames };
+  await writeFile(path.join(root, 'path.json'), JSON.stringify(index));
+  const audio = Buffer.from('OggS independent timing fixture');
+  await writeFile(path.join(root, 'record', 'companion.ogg'), audio);
+  const recording = { game: plan.id, buildDigest, clips: [{ file, duration: 7.4, locale: plan.videoLocale }],
+    audioCompanion: { clips: { 'win-desktop': { media: 'companion.ogg' } } },
+    media: { [file]: sha256(await readFile(path.join(root, 'record', file))), 'companion.ogg': sha256(audio) } };
+  await writeFile(path.join(root, 'record', 'recording.json'), JSON.stringify(recording));
+  const launch = { id: plan.id, buildDigest, locales: manifest.i18n.locales, entry: 'https://game.example.test/game/index.html' };
+  const fetcher = async (url, options) => {
+    assert.equal(options.redirect, 'error');
+    if (url.pathname === `/hub/play/${plan.id}/launch.json`) return Response.json(launch);
+    if (url.pathname === '/hub/catalog.json') return Response.json({ games: [{ id: plan.id, playable: true, buildDigest }] });
+    if (url.href === launch.entry || url.pathname === `/hub/play/${plan.id}/`) {
+      return new Response('<!doctype html><title>Release fixture</title>', { headers: { 'content-type': 'text/html' } });
+    }
+    throw new Error(`Unexpected release request ${url}`);
+  };
+  return { buildDigest, recording, index, launch, fetcher };
 }
 
 test('showcase validates shipped copy, separate frames, local media and exact planned duration bounds', () => {
@@ -78,6 +117,46 @@ test('showcase rejects a clip missing from the capture manifest or cut past its 
   await writeFile(report, JSON.stringify({ clips: [{ file: 'win-desktop.webm', duration: 3 }] }));
   await assert.rejects(buildShowcase(script, { out, ffmpeg: false }), /ends at 3s/);
   await assert.rejects(access(out), { code: 'ENOENT' });
+});
+
+test('public showcase rejects stale or changed media and unverified Play links before encoding', async (t) => {
+  const root = await workspace(t);
+  const releasePlan = plan(), file = 'win-desktop.webm';
+  await writeFile(path.join(root, 'record', file), 'capture bytes');
+  const { recording, index, launch, fetcher } = await releaseEvidence(root, releasePlan, file);
+  const script = path.join(root, 'plan.json'), out = path.join(root, 'kit');
+  const opts = { out, game: root, fetcher, ffmpeg: false, progress: () => assert.fail('started encoding unverified evidence') };
+  const save = (file, value) => writeFile(path.join(root, file), JSON.stringify(value));
+  const check = async (message) => {
+    await assert.rejects(buildShowcase(script, opts), message);
+    await assert.rejects(access(out), { code: 'ENOENT' });
+  };
+  await save('plan.json', { ...releasePlan, id: 'wrong-game' });
+  await check(/match the game ID/);
+  await save('plan.json', releasePlan);
+  await save('record/recording.json', { ...recording, buildDigest: 'sha256:old' });
+  await check(/recording.json must match the current game and buildDigest/);
+  await save('record/recording.json', recording);
+  await save('path.json', { ...index, buildDigest: 'sha256:old' });
+  await check(/path.json must match the current game and buildDigest/);
+  await save('path.json', index);
+  for (const file of ['en-0.png', 'record/win-desktop.webm', 'record/companion.ogg']) {
+    const original = await readFile(path.join(root, file));
+    await writeFile(path.join(root, file), Buffer.concat([original, Buffer.from('different')]));
+    await check(new RegExp(`${path.basename(file)} SHA-256 differs`));
+    await writeFile(path.join(root, file), original);
+  }
+  for (const link of ['https://localhost./game/', 'https://127.1/game/', 'https://[::1]/game/']) {
+    releasePlan.copy.en.play = link;
+    await save('plan.json', releasePlan);
+    await check(/en Play URL needs a public HTTPS URL/);
+  }
+  delete releasePlan.copy.en.play;
+  await save('plan.json', releasePlan);
+  launch.entry = 'https://localhost/game/index.html';
+  await check(/Published game entry needs a public HTTPS URL/);
+  launch.buildDigest = 'sha256:old';
+  await check(/Published launch.json must match the current game and buildDigest/);
 });
 
 test('showcase records a multi-cut MP4 in the verification browser and serves each localized store page', { timeout: 90_000 }, async (t) => {
@@ -168,4 +247,36 @@ test('showcase records a multi-cut MP4 in the verification browser and serves ea
       assert.equal(await preview.locator('video').getAttribute('lang'), 'ja');
     } finally { await preview.close(); }
   } finally { await server.close(); }
+});
+
+test('public showcase renders localized links from the current published launcher and preserves the real media limits', { timeout: 90_000 }, async (t) => {
+  const root = await workspace(t);
+  const browser = await openBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
+  const file = 'win-desktop.webm';
+  try {
+    await page.setContent('<style>body{background:#194347}</style>');
+    await page.screencast.start({ path: path.join(root, 'record', file), size: { width: 320, height: 180 }, fps: 24 });
+    await page.waitForTimeout(7500);
+    await page.screencast.stop();
+  } finally { await page.close(); }
+  const releasePlan = plan();
+  const { buildDigest, fetcher } = await releaseEvidence(root, releasePlan, file);
+  const script = path.join(root, 'plan.json'), out = path.join(root, 'public-kit');
+  await writeFile(script, JSON.stringify(releasePlan));
+  const result = await buildShowcase(script, { out, game: root, browser, fetcher, ffmpeg: process.env.GA_RECORD_TEST_FFMPEG || false });
+  assert.equal(result.buildDigest, buildDigest);
+  assert.ok(result.trailer.duration >= 15 && result.trailer.duration <= 30);
+  assert.ok(result.hub.duration > 0 && result.hub.duration <= 20);
+  assert.equal(result.hub.totalBytes, (await stat(path.join(out, result.hub.cover))).size + (await stat(path.join(out, result.hub.preview))).size);
+  assert.ok(result.hub.totalBytes <= 3_000_000);
+  for (const [locale, file] of Object.entries(result.pages)) {
+    const html = await readFile(path.join(out, file), 'utf8');
+    const url = `https://release.example.test/hub/play/${releasePlan.id}/?lang=${locale}`;
+    assert.ok(html.includes(`<html lang="${locale}">`) && html.includes(`class="play" href="${url}"`));
+    assert.equal(result.release.play[locale], url);
+  }
+  await assert.rejects(access(path.join(out, '.inputs')), { code: 'ENOENT' });
+  t.diagnostic(`${result.trailer.duration}s trailer, ${result.hub.duration}s preview, ${result.hub.totalBytes} combined bytes, encoder ${result.trailer.encoder}`);
 });

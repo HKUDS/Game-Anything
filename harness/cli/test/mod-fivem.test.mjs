@@ -34,7 +34,9 @@ test('FiveM topic goes through match, init, two independent builds and verificat
   const dirs = [first, second];
   const match = run(first, ['match', 'request.json']);
   assert.equal(match.candidates[0].templateId, 'real-grip');
-  assert.equal(match.nextAction, 'generate');
+  const [candidate] = match.candidates;
+  assert.equal(match.nextAction, candidate.canDownload ? 'download' : candidate.canPreview ? 'download-preview' : 'generate');
+  if (candidate.canPreview && !candidate.canDownload) assert.equal(candidate.delivery, 'available-untested-zip');
   const builds = dirs.map((dir) => {
     assert.equal(run(dir, ['init', 'request.json', 'grip']).templateId, 'real-grip');
     assert.equal(run(dir, ['plan', 'grip']).status, 'pass');

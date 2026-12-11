@@ -1,7 +1,12 @@
 {
-  "title": "Orchard Shift",
+  "title": "XXX",
   "goal": "Put two ripe pears in the crate.",
   "sort": "Sort pear",
+  "start": "Start",
+  "pause": "Pause",
+  "resume": "Resume",
+  "reset": "Reset",
+  "sound": "Sound",
   "retry": "Play again",
   "sign": "Pear stand",
   "progress": ["Empty crate", "One pear packed", "Crate full"]

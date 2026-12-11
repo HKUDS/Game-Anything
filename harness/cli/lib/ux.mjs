@@ -1,10 +1,12 @@
 // UX gates use only the public Game API and the rendered DOM.
 import { isDeepStrictEqual } from 'node:util';
+import sharp from 'sharp';
 import { BROWSER_READY_MS, gameReady, openGame, RESULT_PRESENTATION_MS } from './runtime.mjs';
 import { driveWitness, validWitnessCase } from './live-input.mjs';
 import { scriptMatches } from './i18n.mjs';
+import { animPlanProblem, targetCueEvidence } from './anim.mjs';
 import { canonicalLocale, gamePlatforms, inspectCanvasSurface, isCanvasOnly, orient, platformSkipped,
-  platformViewport, VIEWPORTS as DEFAULT_VIEWS } from './presentation.mjs';
+  platformViewport, tabletViewports, VIEWPORTS as DEFAULT_VIEWS } from './presentation.mjs';
 
 // Shared by first-minute and normal-mode label probes. This function runs in the browser.
 export function playerCopy({ scan = true, ids = [] } = {}) {
@@ -71,7 +73,7 @@ export function playerCopy({ scan = true, ids = [] } = {}) {
     return '';
   }
   function point(el) {
-    if (!visible(el) || el.matches(':disabled, [aria-disabled="true"]')) return null;
+    if (!visible(el) || el.matches(':disabled') || el.closest('[aria-hidden="true"], [aria-disabled="true"], [inert]')) return null;
     const r = el.getBoundingClientRect();
     for (const fy of [0.5, 0.25, 0.75]) {
       for (const fx of [0.5, 0.25, 0.75]) {
@@ -81,14 +83,20 @@ export function playerCopy({ scan = true, ids = [] } = {}) {
     }
     return null;
   }
-  const actionIds = scan ? new Set(window.__GA__.legalActions().filter((a) => !a.idle).map(({ id }) => id)) : new Set(ids);
+  // `type` groups same-verb actions; a prompt may point at one action ID or at an action type.
+  const legal = scan ? window.__GA__.legalActions().filter((a) => !a.idle) : [];
+  const actionIds = scan ? new Set(legal.map(({ id }) => id)) : new Set(ids);
+  const types = new Map(legal.map(({ id, type }) => [id, type || id.replace(/-\d+$/u, '')]));
   const labels = new Map(all('[data-ga-label-for]').map((el) => [el.dataset.gaLabelFor, within(el)]).filter(([, label]) => label));
   const actions = all('[data-ga-action]').flatMap((el) => {
     const id = el.dataset.gaAction;
     const hit = actionIds.has(id) && point(el);
     if (!hit) return [];
     const label = [within(el), pseudoLabel(el), labels.get(id)].find((s) => /\p{L}/u.test(s || '')) || '';
-    return [{ id, label, point: hit }];
+    const type = types.get(id) ?? id;
+    const mark = scan && all('[data-ga-first-cue]', el).find((mark) =>
+      [id, type].includes(mark.dataset.gaFirstCue) && visible(mark) && onScreen(mark, mark.getBoundingClientRect()));
+    return [{ id, type, label, point: hit, visual: Boolean(mark) }];
   });
   if (!scan) return { actions };
   const tagged = (selector, key) => all(selector).flatMap((el) => {
@@ -97,7 +105,7 @@ export function playerCopy({ scan = true, ids = [] } = {}) {
     const target = el.dataset[key];
     if (key !== 'gaPrompt') return [{ key: target, text: value }];
     const bounds = el.getBoundingClientRect();
-    const nearAction = actions.some(({ id, point: { x, y } }) => id === target && Math.hypot(
+    const nearAction = actions.some(({ id, type, point: { x, y } }) => (id === target || type === target) && Math.hypot(
       Math.max(bounds.left - x, x - bounds.right, 0), Math.max(bounds.top - y, y - bounds.bottom, 0)) <= 96);
     return [{ key: target, text: value, nearAction }];
   });
@@ -121,12 +129,15 @@ export function playerCopy({ scan = true, ids = [] } = {}) {
 const MINUTE = 60000;
 const OPENING_CLOCK = Date.UTC(2026, 0, 1);
 
-async function openingPage(ctx, lang, run) {
-  const context = await ctx.browser.newContext({ viewport: ctx.pkg.viewport, deviceScaleFactor: 1 });
+async function openingPage(ctx, lang, { viewport, touch }, run) {
+  const context = await ctx.browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: touch });
   try {
     const page = await context.newPage();
     await page.clock.install({ time: OPENING_CLOCK });
-    await page.clock.pauseAt(OPENING_CLOCK + 1000);
+    // Pause relative to the running clock, then restore the fixed timestamp before loading the game.
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(new Date(now + 60_000));
+    await page.clock.setSystemTime(OPENING_CLOCK);
     const entry = ctx.pkg.manifest.entry.split('/').map(encodeURIComponent).join('/');
     const url = `${ctx.base}/${entry}?${new URLSearchParams({ seed: '1', lang })}`;
     const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: BROWSER_READY_MS });
@@ -146,25 +157,70 @@ async function openingPage(ctx, lang, run) {
   }
 }
 
-async function openingTimeline(page, firstAction, click, images) {
+async function openingMark(page, action, lang) {
+  if (!action?.visual) return null;
+  const target = page.locator(`[data-ga-action=${JSON.stringify(action.id)}]`).filter({ visible: true });
+  if (await target.count() !== 1) return null;
+  const name = await target.evaluate((el) => {
+    const labelledBy = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+    return labelledBy.length ? labelledBy.map((id) => document.getElementById(id)?.textContent || '').join(' ').trim()
+      : (el.getAttribute('aria-label') || '').trim();
+  });
+  if (!scriptMatches(lang, name) || await target.and(page.getByRole('button', { name, exact: true })).count() !== 1) return null;
+  const marks = target.locator([...new Set([action.id, action.type])]
+    .map((key) => `[data-ga-first-cue=${JSON.stringify(key)}]`).join(',')).filter({ visible: true });
+  if (await marks.count() !== 1) return null;
+  const mark = marks.first(), bounds = await mark.boundingBox(), hit = await target.boundingBox();
+  if (!bounds || !hit) return null;
+  const x = Math.ceil(Math.max(bounds.x, hit.x)), y = Math.ceil(Math.max(bounds.y, hit.y));
+  const width = Math.floor(Math.min(bounds.x + bounds.width, hit.x + hit.width)) - x;
+  const height = Math.floor(Math.min(bounds.y + bounds.height, hit.y + hit.height)) - y;
+  if (width < 2 || height < 2) return null;
+  const capture = async () => sharp(await page.screenshot({ clip: { x, y, width, height }, scale: 'css',
+    timeout: BROWSER_READY_MS })).removeAlpha().raw().toBuffer();
+  const shown = await capture();
+  const style = await mark.getAttribute('style');
+  let hidden;
+  try {
+    await mark.evaluate((el) => el.style.setProperty('opacity', '0', 'important'));
+    hidden = await capture();
+  } finally {
+    await mark.evaluate((el, style) => style === null ? el.removeAttribute('style') : el.setAttribute('style', style), style);
+  }
+  const restored = await capture();
+  let pixels = 0;
+  for (let i = 0; i < shown.length; i += 3) {
+    if (shown[i] === restored[i] && shown[i + 1] === restored[i + 1] && shown[i + 2] === restored[i + 2] &&
+        Math.max(...[0, 1, 2].map((channel) => Math.abs(shown[i + channel] - hidden[i + channel]))) >= 18) pixels++;
+  }
+  return pixels >= Math.max(8, Math.ceil(width * height * 0.0025)) ? { name, pixels } : null;
+}
+
+async function openingTimeline(page, firstAction, click, images, { touch }, lang) {
+  const press = (point) => touch ? page.touchscreen.tap(point.x, point.y) : page.mouse.click(point.x, point.y);
+  const { titles: readyTitles } = await page.evaluate(playerCopy);
   // A game that opens on a ready screen is sampled from its first playable screen; the ready
   // screen itself is checked by the controls suite (ux-contract.md, "Start, pause and reset").
   const startControl = page.locator('[data-ga-ui="start"]').filter({ visible: true });
   if (await startControl.count()) {
-    await startControl.first().click({ timeout: BROWSER_READY_MS });
+    await startControl.first()[touch ? 'tap' : 'click']({ timeout: BROWSER_READY_MS });
     await page.clock.runFor(100);
   }
   const read = async (ms) => ({ ms, ...await page.evaluate(playerCopy) });
   const start = await read(0);
   const samples = [start];
   const first = start.actions.find(({ id }) => id === firstAction);
-  const openingPrompt = start.prompts.find(({ key, nearAction }) => key === firstAction && nearAction);
+  const openingPrompt = start.prompts.find(({ key, nearAction }) => (key === firstAction || key === first?.type) && nearAction);
+  const labelled = start.prompts.length === 1 && openingPrompt && scriptMatches(lang, first?.label || '') &&
+    scriptMatches(lang, openingPrompt.text);
+  const visual = click && !start.prompts.length && await openingMark(page, first, lang);
+  const cueRoute = labelled ? { kind: 'prompt' } : visual ? { kind: 'target', ...visual } : null;
   if (click && images) images.opening = await page.screenshot({ scale: 'css', timeout: BROWSER_READY_MS });
   let before, after, previous = 0;
   const currentState = () => page.evaluate(() => window.__GA__.state());
-  if (click && first?.label && openingPrompt) {
+  if (click && cueRoute) {
     before = await currentState();
-    await page.mouse.click(first.point.x, first.point.y, { timeout: BROWSER_READY_MS });
+    await press(first.point);
   }
   let confirmed, next;
   const unexpectedNext = [];
@@ -176,26 +232,58 @@ async function openingTimeline(page, firstAction, click, images) {
     previous = ms;
     const frame = await read(ms);
     samples.push(frame);
-    if (!click || !first?.label || !openingPrompt || next) continue;
+    if (!click || !cueRoute || next) continue;
     const feedback = frame.confirmations.find(({ key, text }) =>
       key === firstAction && !start.confirmations.some((row) => row.key === key && row.text === text));
+    // The follow-up cue is either a prompt at a labelled action or action type, or a new goal line.
+    // A goal or a type lets the player choose among several targets; no single next click is required.
     const prompt = frame.prompts.find(({ key, nearAction }) =>
-      key !== firstAction && nearAction && frame.actions.some(({ id, label }) => id === key && label));
+      key !== openingPrompt?.key && nearAction && frame.actions.some(({ id, type, label }) => (id === key || type === key) && label));
+    const goal = frame.goals.find(({ text }) => !start.goals.some((row) => row.text === text));
+    const cue = prompt ? { ...prompt, cue: 'prompt' } : goal ? { ...goal, cue: 'goal' } : null;
     if (feedback && !confirmed) {
       after = await currentState();
       if (!isDeepStrictEqual(before, after)) confirmed = { ...feedback, ms };
     }
     if (prompt && !confirmed) unexpectedNext.push(prompt.key);
-    // Keep the consequence in view as the next prompt appears, so a single still shows both.
-    if (confirmed && feedback && prompt && !frame.prompts.some(({ key }) => key === firstAction)) {
-      next = { ...prompt, ms };
+    // Keep the consequence in view as the next cue appears, so a single still shows both.
+    const cueRetired = cueRoute.kind === 'target' ? !frame.actions.some(({ id, visual }) => id === firstAction && visual)
+      : !frame.prompts.some(({ key }) => key === openingPrompt?.key);
+    if (confirmed && feedback && cue && cueRetired) {
+      next = { ...cue, ms };
       if (images) images.after = await page.screenshot({ scale: 'css', timeout: BROWSER_READY_MS });
-      const target = frame.actions.find(({ id, label }) => id === next.key && label);
-      // Continue through the next prompted action so early copy after it is sampled too.
-      await page.mouse.click(target.point.x, target.point.y, { timeout: BROWSER_READY_MS });
+      const target = cue.cue === 'prompt' && frame.actions.find(({ id, type, label }) => (id === next.key || type === next.key) && label);
+      // Continue through a prompted action so early copy after it is sampled too.
+      if (target) await press(target.point);
     }
   }
-  return { samples, confirmed, next, unexpectedNext: [...new Set(unexpectedNext)] };
+  return { samples, readyTitles, confirmed, next, cueRoute, input: touch ? 'tap' : 'click', unexpectedNext: [...new Set(unexpectedNext)] };
+}
+
+function openingProblems(lang, firstAction, acted, idle) {
+  const problems = [];
+  const report = (message) => problems.push(`${lang}: ${message}`);
+  const localized = (text) => scriptMatches(lang, text);
+  const [start] = acted.samples;
+  if (canonicalLocale(start.lang) !== canonicalLocale(lang)) report(`document language is "${start.lang}", expected ${lang}`);
+  if (!start.goals.some(({ text }) => localized(text))) report('show an explicit goal line [data-ga-goal] on the first screen in this language');
+  if (!acted.cueRoute) {
+    report(`show one visible prompt [data-ga-prompt="${firstAction}"] (or use its legalActions().type) and a readable label, or a visible first-action mark on the named hit target`);
+  }
+  if (!acted.confirmed || !localized(acted.confirmed.text)) {
+    report(`${acted.input} "${firstAction}" must change game state and show [data-ga-confirmed="${firstAction}"] within 60 s in this language`);
+  }
+  if (acted.unexpectedNext.length) report('the next prompt appeared before the first action was confirmed');
+  if (!acted.next || !localized(acted.next.text)) {
+    report('replace the first prompt with a next cue alongside the confirmation within 60 s in this language: a new goal line [data-ga-goal], or a prompt [data-ga-prompt] at a labelled action or action type');
+  }
+  const nextCue = acted.next && (acted.next.cue === 'goal'
+    ? ({ goals }) => goals.some(({ text }) => text === acted.next.text)
+    : ({ prompts }) => prompts.some(({ key }) => key === acted.next.key));
+  if (idle.samples.some((sample) => sample.confirmations.some(({ key }) => key === firstAction) || nextCue?.(sample))) {
+    report('confirmation and the next step must follow the player action');
+  }
+  return problems;
 }
 
 export function openingEvidence(ctx) {
@@ -207,13 +295,20 @@ export function openingEvidence(ctx) {
     const problems = [], unavailable = [], locales = [];
     const declared = ctx.pkg.languages.locales;
     const canvas = isCanvasOnly(ctx.pkg.manifest);
+    const platforms = gamePlatforms(ctx.pkg.manifest);
+    const primary = platforms.includes('desktop') ? 'desktop' : platforms[0];
+    const profiles = [{ platform: primary, viewport: primary === 'phone' ? platformViewport(ctx.pkg.manifest, 'phone') : ctx.pkg.viewport,
+      touch: primary !== 'desktop' }];
+    if (!canvas && primary !== 'phone' && platforms.includes('phone')) {
+      profiles.push({ platform: 'phone', viewport: platformViewport(ctx.pkg.manifest, 'phone'), touch: true });
+    }
     if (!declared.length) problems.push('declare at least one i18n locale');
     for (const lang of declared) {
       ctx.progress?.(`opening: sampling ${lang} through the first minute`);
       const images = {};
       try {
         if (canvas) {
-          await openingPage(ctx, lang, async (page) => {
+          await openingPage(ctx, lang, profiles[0], async (page) => {
             const problem = await page.evaluate(inspectCanvasSurface);
             if (problem) throw new Error(problem);
             images.opening = await page.screenshot({ scale: 'css' });
@@ -228,29 +323,18 @@ export function openingEvidence(ctx) {
           locales.push({ lang, images, acted: { next: { ms: 500 } } });
           continue;
         }
-        const acted = await openingPage(ctx, lang, (page) => openingTimeline(page, firstAction, true, images));
-        const idle = await openingPage(ctx, lang, (page) => openingTimeline(page, firstAction, false));
-        const [start] = acted.samples;
-        const report = (message) => problems.push(`${lang}: ${message}`);
-        const localized = (text) => scriptMatches(lang, text);
-        if (canonicalLocale(start.lang) !== canonicalLocale(lang)) report(`document language is "${start.lang}", expected ${lang}`);
-        if (!start.goals.some(({ text }) => localized(text))) report('show an explicit goal line [data-ga-goal] on the first screen in this language');
-        if (start.prompts.length !== 1 || start.prompts[0].key !== firstAction || !start.prompts[0].nearAction ||
-          !localized(start.prompts[0].text) || !start.actions.some(({ id, label }) => id === firstAction && label && localized(label))) {
-          report(`show one visible prompt [data-ga-prompt="${firstAction}"] and a readable label at that clickable action`);
+        const samples = [];
+        for (const [index, profile] of profiles.entries()) {
+          const capture = index ? {} : images;
+          const acted = await openingPage(ctx, lang, profile, (page) => openingTimeline(page, firstAction, true, capture, profile, lang));
+          const idle = await openingPage(ctx, lang, profile, (page) => openingTimeline(page, firstAction, false, null, profile, lang));
+          samples.push({ platform: profile.platform, start: acted.samples[0], acted, idle, images: capture,
+            problems: openingProblems(lang, firstAction, acted, idle) });
         }
-        if (!acted.confirmed || !localized(acted.confirmed.text)) {
-          report(`click "${firstAction}" must change game state and show [data-ga-confirmed="${firstAction}"] within 60 s in this language`);
-        }
-        if (acted.unexpectedNext.length) report('the next prompt appeared before the first action was confirmed');
-        if (!acted.next || !localized(acted.next.text)) {
-          report('replace the first prompt with a prompt for the next clickable, labelled action alongside the confirmation within 60 s in this language');
-        }
-        if (idle.samples.some(({ confirmations, prompts }) =>
-          confirmations.some(({ key }) => key === firstAction) || prompts.some(({ key }) => key === acted.next?.key))) {
-          report('confirmation and the next step must follow the player action');
-        }
-        locales.push({ lang, start, acted, idle, images });
+        problems.push(...new Set(samples.flatMap(({ problems: failures, platform }) => failures.map((failure) =>
+          platform === profiles[0].platform || samples[0].problems.includes(failure) ? failure : `${failure} (${platform})`))));
+        const [first] = samples;
+        locales.push({ lang, start: first.start, acted: first.acted, idle: first.idle, images, profiles: samples });
       } catch (error) {
         unavailable.push(`${lang}: ${String(error.message || error).split('\n')[0]}`);
       }
@@ -272,6 +356,7 @@ function uxViewports(manifest, portfolio = false) {
       views.push({ ...orient(DEFAULT_VIEWS.phone, 'landscape'), phone: true, touchOnly: true });
     }
   }
+  views.push(...Object.values(tabletViewports(manifest)).map((viewport) => ({ ...viewport, phone: true })));
   return views;
 }
 const LOSS_COUNT = 10;
@@ -281,11 +366,16 @@ const LATENCY_TIMEOUT = 350;
 async function withPage(ctx, viewport, fast, run, lang = ctx.pkg.languages.default, seed) {
   const game = await openGame(ctx.browser, ctx.pkg, ctx.base, { viewport, fast, lang, seed, hasTouch: Boolean(viewport.phone) });
   try {
-    if (!game.apiReady) return null;
+    if (!game.apiReady || game.readinessError) {
+      ctx.uxStartupFailures ??= new Map();
+      ctx.uxStartupFailures.set(`${viewport.width}×${viewport.height}, ${lang ?? 'default'}`,
+        game.readinessError || game.errors[0] || 'Game API did not initialize');
+      return null;
+    }
     if (fast && !game.agentReady) {
       throw new Error(`UX planning agent did not start (HTTP ${game.httpStatus}): ${[game.readinessError, ...game.errors].filter(Boolean).join('; ')}`);
     }
-    await game.page.evaluate(installProbes);
+    await game.page.evaluate(installProbes, MENU_LOOP.share);
     return await run(game.page);
   } finally {
     await game.context.close();
@@ -315,7 +405,7 @@ const uxSkipped = (id, summary) => ({
 });
 
 async function collect(ctx, includeLosses) {
-  return withPage(ctx, uxViewports(ctx.pkg.manifest)[0], true, (page) => page.evaluate(({ playtest, rules, lossTarget }) => {
+  return withPage(ctx, uxViewports(ctx.pkg.manifest)[0], true, (page) => page.evaluate(({ playtest, rules, lossTarget, eventLoss }) => {
     const G = window.__GA__, A = window.__GA_AGENTS__;
     const episode = (agent, seed, rule) => {
       const run = A.episode(agent, seed, { ...playtest, rule, keepTrace: true });
@@ -331,34 +421,49 @@ async function collect(ctx, includeLosses) {
         G.reset(seed);
         for (let step = 0; step <= trace.length; step++) {
           const phase = G.phase?.();
-          if (steps.has(step) || !phases.has(phase)) samples.push({ seed, agent, step, phase, snapshot: G.snapshot() });
+          if (steps.has(step) || !phases.has(phase)) samples.push({ seed, agent, step, phase, prefix: trace.slice(0, step), snapshot: G.snapshot() });
           phases.add(phase);
           if (step < trace.length) G.step(G.legalActions().find(({ id }) => id === trace[step]));
         }
       }
     }
     const losses = [];
+    const lossEventPath = eventLoss && document.documentElement.dataset.gaLossEvent;
+    const event = () => lossEventPath?.split('.').reduce((value, key) => value?.[key], G.state());
+    const eventIds = new Set();
     let attempts = 0;
     const policies = [{ agent: 'idle' }, { agent: 'random' },
       ...rules.map((rule) => ({ agent: 'misconception', rule }))];
-    for (let i = 0; losses.length < lossTarget && i < Math.max(10, playtest.randomEpisodes); i++) {
+    const needsLoss = () => losses.length < lossTarget || (lossTarget && lossEventPath && eventIds.size < 2);
+    for (let i = 0; needsLoss() && i < Math.max(10, playtest.randomEpisodes); i++) {
       for (const policy of policies) {
-        if (losses.length >= lossTarget) break;
+        if (!needsLoss()) break;
         const run = episode(policy.agent, 1000 + i, policy.rule);
         attempts++;
-        if (run.status === 'lost' && run.trace.length) losses.push(run);
+        if (run.status !== 'lost' || !run.trace.length) continue;
+        if (lossEventPath) {
+          G.reset(run.seed);
+          for (const id of run.trace) G.step(G.legalActions().find((action) => action.id === id));
+          run.event = event();
+        }
+        const newCause = typeof run.event === 'string' && run.event && !eventIds.has(run.event);
+        if (losses.length < lossTarget || newCause) {
+          if (newCause) eventIds.add(run.event);
+          losses.push(run);
+        }
       }
     }
-    return { samples, losses, attempts };
+    return { samples, losses, attempts, lossEventPath };
   }, {
     playtest: ctx.pkg.playtest,
     rules: (ctx.pkg.knowledge?.rules || []).filter((rule) => rule.kind === 'skill').map((rule) => rule.id),
     lossTarget: includeLosses ? LOSS_COUNT : 0,
+    eventLoss: includeLosses && ctx.pkg.manifest.ux?.loss === 'event',
   }));
 }
 
 // This function is serialized by browser automation and runs in the game page.
-function installProbes() {
+function installProbes(panelShare) {
   const G = window.__GA__;
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   const frames = async () => {
@@ -484,6 +589,21 @@ function installProbes() {
     ...(el.getAttribute('aria-describedby') || '').split(/\s+/).map((id) => document.getElementById(id))
       .filter((target) => target?.hasAttribute('data-ga-preview')),
   ])];
+  const sharedLimitOf = (el) => {
+    const markers = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)
+      .map((id) => document.getElementById(id)).filter((node) => node?.hasAttribute('data-ga-limit'));
+    return markers.length === 1 && !el.contains(markers[0]) ? markers[0] : null;
+  };
+  function sharedLimit(marker, before, oneActionTurn) {
+    if (!marker || !readable(marker) || probe(marker).hits < 4) return null;
+    const path = marker.dataset.gaLimitState, maxPath = marker.dataset.gaLimitMax;
+    const left = oneActionTurn ? 1 : stateValue(before, path);
+    const max = oneActionTurn ? 1 : stateValue(before, maxPath);
+    const ratio = `${left}/${max}`;
+    if (!Number.isSafeInteger(left) || !Number.isSafeInteger(max) || left < 1 || left > max ||
+        marker.dataset.gaLimit !== ratio || !limitShown(marker, [], ratio)) return null;
+    return { marker, path, maxPath, left, max };
+  }
 
   function claimsFor(previews, problems) {
     const claims = new Map();
@@ -510,6 +630,7 @@ function installProbes() {
     await frames();
     const actions = actionNodes(), meterList = meters();
     const issues = { U8: [], U7: [], U3: [], U4: [], U6: [], U28: [] };
+    const interaction = { panels: [], constraints: [], illustrated: [] };
     const counts = { actions: actions.length, meters: meterList.filter(({ shown }) => shown).length,
       decisions: 0, previews: 0, deltas: 0, scales: 0, turn: 0, limits: 0, choices: 0, menus: 0 };
     if (!viewport.touchOnly) {
@@ -537,7 +658,9 @@ function installProbes() {
       }
     }
     if (viewport.touchOnly || G.status() !== 'playing') return { issues, counts };
-    const menu = choiceMenu(actions.filter((el) => enable(el) && G.legalActions().some((entry) => entry.id === el.dataset.gaAction)));
+    const targets = actions.filter((el) => enable(el) && G.legalActions().some((entry) => entry.id === el.dataset.gaAction));
+    const banks = panelBanks(targets);
+    const menu = choiceMenu(targets);
     if (menu) {
       counts.choices++;
       if (menu.shape) {
@@ -546,6 +669,33 @@ function installProbes() {
       }
     }
     const before = G.state();
+    const initiallyConstrained = all('[data-ga-constraint]');
+    const branches = new Map();
+    const constraintBranch = (id, after) => {
+      const nodes = all('[data-ga-constraint]');
+      const paths = [...new Set([...initiallyConstrained, ...nodes].map((el) => el.dataset.gaConstraint))];
+      return paths.flatMap((path) => {
+        const rows = nodes.filter((el) => el.dataset.gaConstraint === path);
+        const original = initiallyConstrained.find((el) => el.dataset.gaConstraint === path);
+        const limitPath = (original ?? rows[0]).dataset.gaConstraintLimit;
+        const value = stateValue(after, path), limit = stateValue(after, limitPath);
+        if (Object.is(value, stateValue(before, path)) && Object.is(limit, stateValue(before, limitPath))) return [];
+        const visible = rows.flatMap((el) => {
+          const object = el.dataset.gaConstraintFor;
+          const target = all('[data-ga-world-object]').find((item) => item.dataset.gaWorldObject === object && readable(item));
+          const values = numbers(text(el));
+          const close = target && (target.contains(el) || (() => {
+            const a = el.getBoundingClientRect(), b = target.getBoundingClientRect();
+            return Math.hypot(Math.max(a.left - b.right, b.left - a.right, 0),
+              Math.max(a.top - b.bottom, b.top - a.bottom, 0)) <= 96;
+          })());
+          if (!object || !close || !readable(el) || !/\p{L}/u.test(text(el)) || probe(el).hits < 4 ||
+              !values.includes(value) || !values.includes(limit)) return [];
+          return [{ object, shown: text(el) }];
+        });
+        return [{ id, path, value, limit, visible }];
+      });
+    };
     const turnPath = document.documentElement.dataset.gaTurn;
     const turn = stateValue(before, turnPath);
     const singleActionTurn = document.documentElement.dataset.gaTurnBudget === '1';
@@ -555,6 +705,7 @@ function installProbes() {
     counts.scales = meterList.filter(({ hasScale }) => hasScale).length;
     const candidates = [];
     const stateMeters = meterList.map((meter) => ({ ...meter, value: stateValue(before, meter.key) }));
+    const budgetLinks = new Map(targets.map((el) => [el, sharedLimitOf(el)]));
     for (const action of G.legalActions().filter((entry) => !entry.idle)) {
       const nodes = actions.filter((el) => el.dataset.gaAction === action.id && enable(el));
       if (!nodes.length) continue;
@@ -570,7 +721,9 @@ function installProbes() {
         const problems = [];
         const claims = claimsFor(previews, problems);
         issues.U4.push(...problems.map((problem) => `"${action.id}": ${problem}`));
-        return { claims, disclosed: limitShown(el, previews, singleActionTurn ? '1/1' : null) };
+        const marker = budgetLinks.get(el);
+        return { claims, marker, shared: sharedLimit(marker, before, singleActionTurn),
+          disclosed: limitShown(el, previews, singleActionTurn ? '1/1' : null) };
       });
       candidates.push({ action, views });
     }
@@ -579,7 +732,18 @@ function installProbes() {
       try {
         G.step(action);
         const after = G.state();
-        for (const { claims, disclosed } of views) {
+        const nextTurn = stateValue(after, turnPath);
+        const sameTurn = hasTurn && G.status() === 'playing' && G.phase() === phase && nextTurn === turn;
+        const legalAfter = G.legalActions().filter((entry) => !entry.idle);
+        if (initiallyConstrained.length) {
+          await frames();
+          interaction.constraints.push(...constraintBranch(action.id, after));
+        }
+        branches.set(action.id, { status: G.status(), phase: G.phase?.(),
+          meters: stateMeters.map(({ key }) => stateValue(after, key)),
+          nextFamilies: [...new Set(legalAfter.map(family))].sort(),
+          constraints: interaction.constraints.filter(({ id }) => id === action.id).map(({ path, value, limit }) => [path, value, limit]) });
+        for (const { claims, disclosed, marker, shared } of views) {
           const prefix = `"${action.id}": `;
           for (const { key, min, max, value } of stateMeters) {
             const next = stateValue(after, key);
@@ -600,24 +764,66 @@ function installProbes() {
           for (const key of claims.keys()) {
             if (!stateMeters.some((meter) => meter.key === key)) issues.U4.push(prefix + `preview references undeclared meter "${key}"`);
           }
-          const nextTurn = stateValue(after, turnPath);
+          const leftAfter = shared && !singleActionTurn ? stateValue(after, shared.path) : null;
+          const related = marker && targets.filter((el) => budgetLinks.get(el) === marker).map((el) => el.dataset.gaAction);
+          const sharedUsed = shared && leftAfter === shared.left - 1 && stateValue(after, shared.maxPath) === shared.max;
+          const sharedExhausted = sharedUsed && leftAfter === 0 && !legalAfter.some(({ id }) => related.includes(id));
+          if (marker && (!shared || (!singleActionTurn && sameTurn && (!sharedUsed || (leftAfter === 0 && !sharedExhausted))))) {
+            issues.U6.push(prefix + 'shared limit does not match the visible counter and measured turn budget');
+          }
           if (singleActionTurn) {
             counts.limits++;
             if (!Number.isInteger(turn) || nextTurn !== turn + 1) {
               issues.U6.push(prefix + 'declared one action per turn, but the move did not advance the turn once');
             }
-            if (!disclosed) issues.U6.push(prefix + 'one-action turn has no visible 1/1 limit disclosure');
-          } else if (hasTurn && G.status() === 'playing' && G.phase() === phase && nextTurn === turn
-              && !G.legalActions().some((entry) => family(entry) === family(action))) {
+            if (!disclosed && !shared) issues.U6.push(prefix + 'one-action turn has no visible 1/1 limit disclosure');
+          } else if (sameTurn && !legalAfter.some((entry) => family(entry) === family(action))) {
             counts.limits++;
-            if (!disclosed) issues.U6.push(prefix + 'last legal use in this turn has no visible limit disclosure');
+            if (!disclosed && !sharedExhausted) issues.U6.push(prefix + 'last legal use in this turn has no visible limit disclosure (for one of two uses remaining, show <span data-ga-limit="1/2">1/2</span>)');
           }
         }
       } finally {
         G.restore(snapshot);
       }
     }
-    return { issues, counts };
+    const distinct = (rows) => new Set(rows.map(({ id }) => JSON.stringify(branches.get(id)))).size;
+    const cards = banks.flat().filter(({ card }) => card);
+    const provenCards = cards.length > 1 && cards.every(({ id }) => branches.has(id)) && distinct(cards) === cards.length;
+    const controls = banks.map((row) => row.filter(({ card }) => !card || !provenCards)).filter((row) => row.length >= 2);
+    const covered = new Set(controls.flat().map(({ id }) => id));
+    if (controls.length >= 2 && covered.size >= 4 && covered.size / targets.length >= panelShare) {
+      interaction.panels = controls.map((row) => ({ actions: row.map(({ id }) => id) }));
+    }
+    const picturedControls = controls.flat().filter(({ id, picture }) => picture && branches.has(id));
+    if (picturedControls.length >= 2) {
+      const distinctOutcomes = distinct(picturedControls);
+      interaction.illustrated.push({ distinctOutcomes, needsReview: true,
+        diagnostic: distinctOutcomes === 1 ? 'illustrated choices share the same measured outcome' : 'review the illustrated choices and their measured outcomes',
+        outcomes: picturedControls.map(({ id }) => ({ id, ...branches.get(id) })) });
+    }
+    return { issues, counts, interaction };
+  }
+
+  const pictured = (el) => el.matches('.ga-card, [data-ga-card]') || all('img, svg, canvas, picture, video', el).some(visible)
+    || [el, ...all('*', el)].some((item) => getComputedStyle(item).backgroundImage !== 'none');
+  const near = (a, b) => Math.abs(a - b) <= 4;
+  function panelBanks(targets) {
+    const groups = new Map();
+    for (const el of targets) {
+      if (el.hasAttribute('data-ga-next') || !el.matches('button, [role="button"]') || !clickPoint(el)) continue;
+      const cell = el.closest('[role="gridcell"]');
+      if (cell?.closest('[role="row"]')?.closest('[role="grid"]') &&
+          (cell.hasAttribute('data-ga-world-object') || el.hasAttribute('data-ga-world-object'))) continue;
+      const parent = el.closest('nav, [role="toolbar"], [data-ga-panel]') ?? el.parentElement;
+      const rect = el.getBoundingClientRect();
+      const siblings = groups.get(parent) || [];
+      const group = siblings.find(({ rect: r }) => near(r.top, rect.top) && near(r.height, rect.height));
+      const target = { id: el.dataset.gaAction, picture: pictured(el), card: el.matches('.ga-card, [data-ga-card]') };
+      if (group) group.actions.push(target);
+      else siblings.push({ rect, actions: [target] });
+      groups.set(parent, siblings);
+    }
+    return [...groups.values()].flat().map(({ actions }) => actions);
   }
 
   // U28: a turn whose only moves are two or more worded buttons stacked in one column or row
@@ -625,8 +831,6 @@ function installProbes() {
   // an object, so neither counts as a worded choice.
   function choiceMenu(targets) {
     if (targets.length < 2) return null;
-    const pictured = (el) => el.matches('.ga-card, [data-ga-card]') || all('img, svg, canvas, picture, video', el).some(visible)
-      || [el, ...all('*', el)].some((item) => getComputedStyle(item).backgroundImage !== 'none');
     const worded = (el) => {
       const copy = text(el);
       const cjk = (copy.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length;
@@ -634,7 +838,6 @@ function installProbes() {
     };
     if (targets.some((el) => pictured(el) || !worded(el))) return {};
     const rects = targets.map((el) => el.getBoundingClientRect());
-    const near = (a, b) => Math.abs(a - b) <= 4;
     const column = rects.every((r) => near(r.left, rects[0].left) && near(r.width, rects[0].width));
     const row = rects.every((r) => near(r.top, rects[0].top) && near(r.height, rects[0].height));
     if (!column && !row) return {};
@@ -677,13 +880,16 @@ function installProbes() {
     return el.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
   }
 
-  async function replayLoss({ seed, trace, presentationMs }) {
+  async function replayLoss({ seed, trace, presentationMs, lossEventPath }) {
     G.reset(seed);
     document.querySelector('[data-ga-ui="start"]')?.click();
     await frames();
     const baseline = new Map();
+    let eventWitness;
+    let step = 0;
     let thresholdDeclarations = 0, levelDeclarations = 0;
     for (const id of trace) {
+      step++;
       const action = G.legalActions().find((entry) => entry.id === id);
       if (G.status() !== 'playing' || !action) return { reason: `"${id}" was unavailable during the normal-speed replay` };
       const before = G.state();
@@ -702,6 +908,10 @@ function installProbes() {
       const preLoss = potentialConfirm ? G.snapshot() : null;
       G.step(action);
       const after = G.state();
+      if (lossEventPath) {
+        const start = stateValue(before, lossEventPath), end = stateValue(after, lossEventPath);
+        if (!Object.is(start, end)) eventWitness = { id, step, before: start, after: end };
+      }
       const lost = G.status() === 'lost';
       await frames();
       if (!lost) continue;
@@ -733,7 +943,8 @@ function installProbes() {
       const meterSamples = current.filter((meter) => meter.hasThreshold || meter.timed)
         .map(({ key, name, level, warned, value, threshold, side, timed }) =>
           ({ key, name, level, warned, before: value, after: stateValue(after, key), threshold, side, timed }));
-      return { id, crossed, meterSamples, thresholdDeclarations, levelDeclarations, causes: causes.length, causeWaitMs,
+      const event = lossEventPath ? { after: stateValue(after, lossEventPath), changedAt: eventWitness } : null;
+      return { id, crossed, event, meterSamples, thresholdDeclarations, levelDeclarations, causes: causes.length, causeWaitMs,
         visibleCauses: causes.filter((el) => readable(el) && hasCue(el))
           .map((el) => ({ key: el.dataset.gaCause, text: text(el) })), preLoss };
     }
@@ -865,8 +1076,8 @@ async function framesAt(ctx, samples) {
   const decisions = sum('decisions');
   const limits = sum('limits');
   const incomplete = (filter) => {
-    const sizes = unavailable.filter(({ viewport }) => filter(viewport)).map(({ size }) => size);
-    return sizes.length ? `Game API unavailable at ${sizes.join(', ')}` : '';
+    const failed = unavailable.filter(({ viewport }) => filter(viewport)).map(({ size, lang }) => `${size}, ${lang ?? 'default'}`);
+    return failed.map((key) => `${key}: ${ctx.uxStartupFailures.get(key)}`).join(' | ');
   };
   const missingLayout = incomplete((viewport) => !viewport.touchOnly);
   const missingTouch = incomplete((viewport) => viewport.phone);
@@ -878,9 +1089,10 @@ async function framesAt(ctx, samples) {
   return {
     U8: check('U8', layout.length, issues('U8'), missingLayout || (!sum('actions', layout) ? 'no visible [data-ga-action]'
       : contract.numericMeters !== false && !sum('meters', layout) ? 'no visible [data-ga-meter] for meter layout coverage' : ''),
-    `layout passed across ${layout.length} frames`),
-    U7: !gamePlatforms(ctx.pkg.manifest).includes('phone') ? platformSkipped('phone') : check('U7', sum('actions', touch), issues('U7'), missingTouch || (!sum('actions', touch) ? 'no visible phone [data-ga-action]' : ''),
-      `44×44 CSS px targets and 8px spacing across ${touch.length} phone frames`),
+    `layout passed across ${layout.length} frames`, { viewports: [...new Set(layout.map(({ size }) => size))] }),
+    U7: !gamePlatforms(ctx.pkg.manifest).some((platform) => platform !== 'desktop') ? platformSkipped('touch') :
+      check('U7', sum('actions', touch), issues('U7'), missingTouch || (!sum('actions', touch) ? 'no visible touch [data-ga-action]' : ''),
+        `44×44 CSS px targets and 8px spacing across ${touch.length} touch frames`, { viewports: [...new Set(touch.map(({ size }) => size))] }),
     U3: contract.consequences === 'reaction' ? uxSkipped('U3', 'ga.json declares reaction-based play without advance previews')
       : check('U3', decisions, u3Absent ? [] : issues('U3'), missingLayout || u3Absent,
       `${decisions} action previews visible before use`),
@@ -902,10 +1114,32 @@ export const MENU_LOOP = { minChoices: 4, share: 0.75 };
 function menuLoop(frames, choices, menus, problems, missing) {
   const share = choices ? menus / choices : 0;
   const failing = choices >= MENU_LOOP.minChoices && share >= MENU_LOOP.share;
+  const rows = frames.flatMap(({ interaction, lang, size, sample }) => interaction ? [{
+    ...interaction, lang, size, trace: { seed: sample.seed, agent: sample.agent, phase: sample.phase, step: sample.step, prefix: sample.prefix },
+  }] : []);
+  const panels = rows.filter(({ panels }) => panels.length).map(({ panels, illustrated, ...location }) => ({
+    diagnostic: 'panel-dominated interaction', ...location, panels, illustrated,
+  }));
+  const constraints = rows.flatMap(({ constraints, panels, illustrated, ...location }) => {
+    // Distinct rule outcomes must not both point to the same visible local cue.
+    const cues = (row) => row.visible.map(({ object, shown }) => [object, shown]);
+    return constraints.map((row) => ({ ...location, ...row, readable: row.visible.length > 0 && !constraints.some((other) =>
+      other.path === row.path && (other.value !== row.value || other.limit !== row.limit) &&
+      isDeepStrictEqual(cues(other), cues(row))) }));
+  });
+  const constraintFailures = constraints.filter(({ readable }) => !readable)
+    .map(({ id, path, trace }) => `"${id}" did not show the measured constraint "${path}" by the affected object (seed ${trace.seed} step ${trace.step})`);
   return check('U28', choices, failing ? [`${Math.round(share * 100)}% of ${choices} sampled decisions are a choice menu; put the moves on things in the play space (${problems[0]})`] : [],
     missing || (!choices ? 'no sampled decision with two or more moves' : ''),
-    `${menus} of ${choices} sampled decisions were choice menus (limit ${Math.round(MENU_LOOP.share * 100)}%)`,
-    { menus, examples: problems.slice(0, 5) });
+    `${menus} of ${choices} sampled decisions were choice menus (limit ${Math.round(MENU_LOOP.share * 100)}%)` +
+      (panels.length ? `; panel-dominated interaction in ${panels.length} sampled frames (review required)` : '') +
+      (constraintFailures.length ? `; ${constraintFailures.length} local constraint diagnostics` : ''),
+    { menus, examples: problems.slice(0, 5), panels, constraints: {
+      status: constraintFailures.length ? 'FAIL' : constraints.length ? 'PASS' : 'NOT_RUN',
+      problems: constraintFailures, samples: constraints, pending: rows.filter(({ constraints }) => !constraints.length)
+        .map(({ lang, size, trace }) => ({ lang, size, trace })),
+    }, illustrated: rows.flatMap(({ illustrated, lang, size, trace }) =>
+      illustrated.map((sample) => ({ ...sample, lang, size, trace }))) });
 }
 
 async function confirmsLoss(page, row) {
@@ -924,7 +1158,7 @@ async function confirmsLoss(page, row) {
   return page.evaluate(() => window.__GA__.status() === 'lost');
 }
 
-async function lossChecks(ctx, losses, attempts) {
+async function lossChecks(ctx, losses, attempts, lossEventPath) {
   const lossModel = ctx.pkg.manifest.ux?.loss ?? 'meter';
   if (lossModel === 'none') {
     return Object.fromEntries(['U9', 'U20'].map((id) => [id, losses.length
@@ -935,13 +1169,14 @@ async function lossChecks(ctx, losses, attempts) {
     const results = [];
     for (const run of losses) {
       const row = await page.evaluate((run) => window.__GA_UX_PROBES__.replayLoss(run),
-        { ...run, presentationMs: RESULT_PRESENTATION_MS });
+        { ...run, lossEventPath, presentationMs: RESULT_PRESENTATION_MS });
       let confirmation = 'not sampled';
       if (row.preLoss && row.crossed.some(({ level, warned }) => level === 'caution' && warned)) {
         confirmation = await confirmsLoss(page, row) ? 'confirmed' : 'failed';
       }
       const { preLoss, ...evidence } = row;
-      results.push({ ...evidence, confirmation, run: { agent: run.agent, seed: run.seed, steps: run.trace.length } });
+      results.push({ ...evidence, plannedEvent: run.event, confirmation,
+        run: { agent: run.agent, seed: run.seed, steps: run.trace.length, trace: run.trace } });
     }
     return results;
   }) : [];
@@ -974,12 +1209,21 @@ async function lossChecks(ctx, losses, attempts) {
   const details = { attempts, normalSpeedLosses: rendered.length, replayProblems, losses: rendered };
   if (lossModel === 'event') {
     const contradictions = rendered.filter(({ crossed }) => crossed.length).map(({ id }) => `"${id}" crossed a loss meter`);
-    const missing = rendered.filter(({ visibleCauses }) => !visibleCauses.length)
-      .map(({ id }) => `"${id}" did not show a readable [data-ga-cause]`);
+    const missing = rendered.flatMap(({ id, visibleCauses, event, plannedEvent, run: { seed } }) => {
+      if (lossEventPath && (typeof event?.after !== 'string' || !event.after.trim() || !event.changedAt ||
+          event.after !== plannedEvent || !visibleCauses.some(({ key }) => key === event.after))) {
+        return [`seed ${seed}: "${id}" did not show the declared event cause "${event?.after ?? 'missing'}" (state path ${lossEventPath})`];
+      }
+      return visibleCauses.length ? [] : [`"${id}" did not show a readable [data-ga-cause]`];
+    });
+    const witnesses = [...new Set(rendered.filter(({ event }) => event?.after).map(({ event }) => event.after))];
+    const traces = new Set(rendered.map(({ run }) => JSON.stringify([run.seed, run.trace])));
     return {
       U9: contradictions.length ? check('U9', rendered.length, contradictions, '', '', details)
         : uxSkipped('U9', 'ga.json declares event losses without meter or deadline warning thresholds'),
-      U20: check('U20', rendered.length, missing, shortage, `${rendered.length} losses showed an event cause`, details),
+      U20: check('U20', rendered.length, missing,
+        shortage || (lossEventPath && traces.size < 2 ? 'fewer than two distinct declared event loss traces' : ''),
+        `${rendered.length} losses showed an event cause`, { ...details, lossEventPath, eventIds: witnesses, distinctTraces: traces.size }),
     };
   }
   return {
@@ -995,9 +1239,9 @@ async function lossChecks(ctx, losses, attempts) {
 export async function ux(ctx) {
   const corpus = await collect(ctx, true);
   if (!corpus) return report(Object.fromEntries(['U8', 'U7', 'U3', 'U4', 'U6', 'U28', 'U9', 'U20'].map((id) =>
-    [id, check(id, 0, [], 'no Game API')])));
+    [id, check(id, 0, [], [...ctx.uxStartupFailures.values()][0])])));
   const frames = await framesAt(ctx, corpus.samples);
-  const losses = await lossChecks(ctx, corpus.losses, corpus.attempts);
+  const losses = await lossChecks(ctx, corpus.losses, corpus.attempts, corpus.lossEventPath);
   return report({ ...frames, ...losses });
 }
 
@@ -1097,6 +1341,10 @@ function latencyCheck(measured, viewport) {
 }
 
 export async function feel(ctx) {
+  const plan = ctx.pkg.manifest.anim;
+  const selectedCases = Array.isArray(plan?.cases) ? plan.cases.filter((row) => row?.target !== undefined) : [];
+  const invalid = selectedCases.length && animPlanProblem(plan);
+  if (invalid) return report({ U18: check('U18', 0, [invalid]) });
   const corpus = await collect(ctx, false);
   const profiles = [];
   for (const viewport of uxViewports(ctx.pkg.manifest).filter(({ touchOnly }) => !touchOnly)) {
@@ -1105,6 +1353,19 @@ export async function feel(ctx) {
       measured = await witnessLatency(ctx, viewport, ctx.pkg.manifest.inputWitness);
     }
     const check = latencyCheck(measured, viewport);
+    const targets = [];
+    for (const scenario of selectedCases) {
+      targets.push(await targetCueEvidence(ctx, scenario, { profile: viewport, acknowledgementOnly: true,
+        budgetMs: LATENCY_BUDGET, timeoutMs: LATENCY_TIMEOUT }));
+    }
+    const targetProblems = targets.flatMap(({ id, problems }) => problems.map((problem) => `"${id}": ${problem}`));
+    if (targetProblems.length) {
+      check.status = 'FAIL';
+      check.summary = `U18 ${targetProblems[0]}`;
+      check.details.failures += targetProblems.length;
+      check.details.problems = [...targetProblems, ...check.details.problems].slice(0, 25);
+    }
+    if (targets.length) check.details.targets = targets;
     profiles.push({ platform: viewport.phone ? 'phone' : 'desktop', viewport, ...check });
   }
   const selected = profiles.find(({ status }) => status === 'FAIL')

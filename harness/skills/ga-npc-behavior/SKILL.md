@@ -54,6 +54,38 @@ against the same approach. Check whether a human can still read the hardest cue.
 starting points. Respect the domain and give every consequential move a readable counter or an
 opportunity to plan around it.
 
+## Verify the character fork
+
+If the game claims that a character can change later play, add `life.decisions` to `ga.json`.
+Use `seed` and optional `setup` action IDs to reach the fork. List two `forks`, each with `approach`
+and `resolve` action arrays. From the same state, both first moves must be legal. Both approaches
+must reach the same later scene with a promise about the same subject. The last action in each
+`resolve` array is its handoff. It must be legal at the end of its own approach and unavailable
+at the end of the other. Include moves through a block and timed re-choice in at least one `resolve`.
+
+For a relevant hidden fact, give `privateFact` a `path` array in the shared snapshot and an
+`alternate` scalar of the same type. Verification changes only that fact and compares the opening
+and each first response for changes to public intent, legal actions or rule events. Pick a fact
+that should still be hidden at those moments. Exercise other reveal points in the scene review.
+
+Store `lifeDecisions` in shared state with `intent` (`{ actor, key }` or `null`), `events`, and
+`outcomeKey` at the ending. Keep events in order through save and restore. `at` uses the shared
+state's `turn` after accepting the action.
+
+| Event `type` | Required fields | When to record it |
+|---|---|---|
+| `promise` | `actor`, `subject`, `at`, `due` | The character commits to a specific prop, job or obligation by a future turn. |
+| `block` | `actor`, `subject`, `at`, `action`, `key`, `due` | That promise hits its deadline or a previously legal action becomes unavailable. `key` explains the block and `due` schedules the next choice. |
+| `rechoice` | `actor`, `subject`, `at`, `action` | The game accepts a different action on the block's scheduled turn. |
+
+On the visible localized text, mark intent with `data-ga-decision-intent="<key>"` and
+`data-ga-actor="<actor>"`, the block reason with `data-ga-decision-block="<key>"`, and the
+result recap with `data-ga-decision-outcome="<key>"`. Keep the strings under those flat keys in the
+locale tables. Both routes must settle in shared rules and show different recap keys and text.
+Verification uses the shipped entry and default locale and replays after restoring the handoff
+and blocked states. Stage and review the cues at normal speed in every shipped locale.
+For incidental cast, omit `life.decisions` and use the scene or cast witness that fits the game.
+
 ## Checks
 
 ```sh
@@ -62,8 +94,8 @@ ga validate "$game" --only life
 ga arena "$game" --split heldout --n 64 --policies informed,random
 ```
 
-Set `game` to the package directory. Use `life` where the game has a staged cast and a life witness.
-It samples visible reactions and exchanges. The arena measures the playable rivalry only when its
+Set `game` to the package directory. `life` samples scene motion or visible reactions and exchanges.
+It also replays the character fork when the game declares one. The arena measures the playable rivalry only when its
 scenario and policies actually exercise that rivalry. Use the declared rival scenario if needed.
 
 - Save three traces for ordinary action, contradicted intent and a blocked path. For each, record tick,

@@ -9,7 +9,6 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const styles = fileURLToPath(new URL('../../style-packs/', import.meta.url));
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const languages = ['zh-CN', 'en'];
-const packs = ['ink-and-paper', 'flat-vector', 'bold-comic'];
 const worldArt = ['depot', 'mill', 'press'];
 const camera = 'Parallel cutaway tracks with clearly separate work posts and handoff bays.';
 const capability = 'budgeted-line-formation';
@@ -21,6 +20,7 @@ const ints = (keys) => Object.fromEntries(keys.split(' ').map((key) => [key, int
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const json = (data) => JSON.stringify(data, null, 2) + '\n';
 const parse = (file) => JSON.parse(read(file));
+const { looks } = parse('template.json');
 const asText = (value) => typeof value === 'string' && value.trim().length > 0;
 const onPack = (file) => readFileSync(path.join(styles, file), 'utf8');
 const sequence = ['hire-1', 'place-1', 'hire-2', 'place-2', 'hire-3', 'place-0', 'release'];
@@ -28,7 +28,7 @@ const fixed = [
   'agents/informed.mjs', 'agents/policy.mjs', 'build-rules.mjs',
   'design/knowledge.json', 'design/levels.json', 'design/domain.md', 'design/design.md', 'design/playtest.md', 'design/provenance.md', 'design/strategy.md',
   'env-card.md', 'requirements.json', 'game/assets/manifest.json',
-  ...['draw.js', 'scene.js', 'scene.css', 'shell.js', 'shell.css', 'sound.js', 'tutorial.css', 'tutorial.mjs']
+  ...['scene.js', 'scene.css', 'shell.js', 'shell.css', 'sound.js', 'tutorial.css', 'tutorial.mjs']
     .map((file) => 'game/' + file),
 ];
 
@@ -75,7 +75,7 @@ function validate(config, theme, options) {
       !triple(config.headStart, (row) => triple(row, (n) => count(n, 0, 8)))) {
     throw new Error('Invalid auto-battler input. Check the six heats, crew, work, credits and tier tables.');
   }
-  if (!slug.test(options.id ?? theme.id) || !asText(theme.world) || !packs.includes(theme.pack) ||
+  if (!slug.test(options.id ?? theme.id) || !asText(theme.world) || ![...looks, 'flat-vector'].includes(theme.pack) ||
       !worldArt.includes(theme.art?.scene) ||
       !languages.every((lang) => {
         const copy = theme.locales?.[lang];
@@ -152,10 +152,14 @@ export function autoBattlerFiles(name = 'default', options = {}) {
     throw new Error('Choose an auto-battler theme: default, mill, press');
   }
   const theme = parse(name === 'default' ? 'theme.json' : 'themes/' + name + '/theme.json');
-  if (options.style !== undefined) theme.pack = options.style;
+  if (options.pack !== undefined && !looks.includes(options.pack)) {
+    throw new Error('Choose an auto-battler look: ' + looks.join(', '));
+  }
+  theme.pack = options.pack ?? options.style ?? theme.pack;
   const config = parse('rules/' + name + '.json');
   validate(config, theme, options);
   const pack = JSON.parse(onPack(theme.pack + '/pack.json'));
+  const adapter = looks.includes(pack.id) ? pack.id : 'ink-and-paper';
   const gameplay = parse('gameplay-copy.json');
   const locales = Object.fromEntries(languages.map((lang) => [lang, { ...gameplay[lang], ...theme.locales[lang] }]));
   locales.en.title = options.title ?? locales.en.title;
@@ -176,7 +180,23 @@ export function autoBattlerFiles(name = 'default', options = {}) {
     'game/rules.js': compileRules(config, common, domain),
     'game/presentation.js': 'export default ' + json({ tutorial: guide }),
     'game/art-settings.js': 'export default ' + json(theme.art),
-    'game/index.html': read('game/index.html').replace(/<html lang="zh-CN"[^>]*>/, `<html lang="zh-CN" data-pack="${pack.id}">`),
+    'game/index.html': read('game/index.html')
+      .replace(/<html lang="zh-CN"[^>]*>/, `<html lang="zh-CN" data-pack="${pack.id}">`)
+      .replace('  <link rel="stylesheet" href="scene.css">', [
+        '  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">',
+        `  <link rel="stylesheet" href="look-packs/${adapter}/look.css">`,
+        '  <link rel="stylesheet" href="scene.css">',
+      ].join('\n')),
+    'game/art-look.js': `import { createLook } from './look-packs/_shared/look/index.mjs';
+import { pack as base } from './look-packs/${adapter}/look.mjs';
+import { roles } from './look-packs/${adapter}/look/auto-battler.mjs';
+export const pack = { ...base, ...Object.fromEntries(Object.entries(roles).map(([method, extra]) =>
+  [method, { ...base[method], roles: { ...base[method].roles, ...extra } }])) };
+export const newLook = () => createLook(pack);
+`,
+    ...Object.fromEntries(['_shared/draw.mjs', '_shared/look/index.mjs', '_shared/look/geometry.mjs',
+      '_shared/look/overlay.css', ...['look.mjs', 'look.css', 'look/auto-battler.mjs'].map((file) => adapter + '/' + file)]
+      .map((file) => ['game/look-packs/' + file, onPack(file)])),
     'game/graybox.css': packPreview(pack),
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
   };

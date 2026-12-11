@@ -125,6 +125,23 @@ test('ga init copies style provenance and the gate accepts only pinned kit fonts
   assert.equal(changed.status, 'FAIL');
   assert.ok(changed.details.problems.some(({ id, path: file }) =>
     id === 'STYLE002' && file === 'game/style-pack/' + font.licensePath));
+  writeFileSync(pkg.path('game', 'style-pack', font.licensePath), readFileSync(pkg.path('game', 'assets', fontDir, font.licensePath)));
+
+  // A pinned open-family file joins the whitelist only on the open art line and only with matching bytes.
+  const familyFile = 'family/kenney-fixture/tiles/tile.png';
+  const bytes = await sharp({ create: { width: 4, height: 4, channels: 4, background: '#336699' } }).png().toBuffer();
+  mkdirSync(pkg.path('game', 'assets', 'family', 'kenney-fixture', 'tiles'), { recursive: true });
+  writeFileSync(pkg.path('game', 'assets', familyFile), bytes);
+  const row = { path: familyFile, kind: 'sprite', source: { kind: 'reuse', sha256: createHash('sha256').update(bytes).digest('hex'),
+    license: 'CC0-1.0', author: 'Kenney', url: 'https://opengameart.org/content/fixture', downloadUrl: 'https://opengameart.org/fixture.zip#tile.png' } };
+  writeFileSync(pkg.path('game', 'assets', 'manifest.json'), JSON.stringify({ ...ledger, assets: [...ledger.assets, row] }, null, 2));
+  const outside = (result) => result.details.problems.some(({ id, path: file }) => id === 'STYLE005' && file === 'game/assets/' + familyFile);
+  pkg.manifest.art = { line: 'code' };
+  assert.ok(outside(await verify()), 'code line: a family file is outside the pack');
+  pkg.manifest.art = { line: 'open' };
+  assert.ok(!outside(await verify()), 'open line: the pinned family file is allowed');
+  writeFileSync(pkg.path('game', 'assets', familyFile), Buffer.concat([bytes, Buffer.from([0])]));
+  assert.ok(outside(await verify()), 'open line: changed bytes are not the pinned file');
 });
 
 test('hand-built styles permit raw paint, size, font and inline styling while retaining live declaration checks', async (t) => {

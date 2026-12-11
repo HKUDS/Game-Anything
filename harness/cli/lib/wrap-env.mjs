@@ -1,10 +1,12 @@
 import { realpath, writeFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { MessageChannel, Worker, workerData } from 'node:worker_threads';
 import { evaluatePolicy, validateModelTimeout } from './arena.mjs';
 import { serveHTTP, serveStdio, stateHash, waitForWorkerReply } from './env.mjs';
-import { playableIdentity } from './blind.mjs';
+import { packageBytes, packageJSON, playableIdentity } from './blind.mjs';
+import { sha256 } from './encoding.mjs';
 import { loadPackage, openBrowser, openPackageFile, serve, UsageError } from './runtime.mjs';
-import { openWrappedPage } from './wrap.mjs';
+import { browserAdapterCard, openWrappedPage } from './wrap.mjs';
 
 const OPERATIONS = ['reset', 'step', 'restore', 'read'];
 const TIMEOUT = 15000;
@@ -24,6 +26,46 @@ export async function isWrappedPackage(dir) {
     // Let the existing native loader report an invalid or missing manifest.
     return false;
   }
+}
+
+export async function replayWrappedCard(dir) {
+  const card = await packageJSON(dir, 'env-card.json').catch((error) => {
+    if (error.code === 'ENOENT') throw new UsageError('Rebuild the wrap to generate a replayable browser-adapter card');
+    throw error;
+  });
+  const adapterBytes = await packageBytes(dir, 'adapter.json');
+  const adapter = JSON.parse(adapterBytes);
+  const { replay } = card;
+  assert(card.format === 'ga.browser-adapter-card.v1' && card.adapter?.sha256 === sha256(adapterBytes),
+    'Browser-adapter evidence digest mismatch');
+  assert(Number.isSafeInteger(replay?.seed) && Array.isArray(replay.actions) && replay.actions.length > 0
+    && replay.actions.length <= adapter.maxSteps && replay.observationSha256?.length === replay.actions.length + 1,
+  'Invalid browser-adapter witness');
+  const env = await loadWrappedEnv(dir);
+  try {
+    assert(isDeepStrictEqual(card.game, env.identity), 'Browser-adapter evidence is from a different build');
+    let view = env.reset(replay.seed);
+    function checkObservation({ turn, ...observation }, index) {
+      assert(replay.observationSha256[index] === sha256(JSON.stringify(observation)),
+        'Browser-adapter replay observation mismatch at step ' + index);
+    }
+    checkObservation(view.observation, 0);
+    for (const [index, action] of replay.actions.entries()) {
+      view = env.step({ action });
+      checkObservation(view.observation, index + 1);
+    }
+    const { score, outcome } = view.observation;
+    const done = ['won', 'lost'].includes(outcome);
+    const ending = { done, outcome, score: adapter.score ? score : null };
+    assert(isDeepStrictEqual(replay.ending, ending),
+      'Browser-adapter replay done, win or score mismatch');
+    const { seed, actions, observationSha256 } = replay;
+    const witness = adapter.witness;
+    assert(!witness || (seed === witness.seed && isDeepStrictEqual(actions, witness.actions)
+      && score === witness.score && outcome === (witness.win ? 'won' : 'lost')),
+    'Browser-adapter replay differs from the authored witness');
+    return browserAdapterCard(env.identity, adapter, card.adapter.sha256, { seed, actions, observationSha256, ending });
+  } finally { env.close(); }
 }
 
 async function workerMain({ root, manifest, port, signal }) {

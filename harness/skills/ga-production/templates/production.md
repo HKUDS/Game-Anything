@@ -8,7 +8,7 @@ its observable exit checks. Identify the most important technical risk.
 Describe the representative start-to-outcome route, finished camera and feedback, what the
 next content pack will reuse and the decision to expand. Walk the
 outcome into the next objective through a collection, unlock, build choice or changed world.
-Plan owner play and two or three feedback rounds on playable revisions. Record `env`, `i18n`,
+Plan owner play and the feedback rounds that follow the hand-over on playable revisions. Record `env`, `i18n`,
 mastery and coverage results.
 
 Record at least 3,600 measured seconds of distinct active play on this build. One row per

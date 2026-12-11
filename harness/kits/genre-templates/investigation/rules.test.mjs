@@ -4,6 +4,7 @@ import test from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 import { chooseAction } from './agents/policy.mjs';
 import { compileRules } from '../_shared/build-rules.mjs';
+import { investigationWitness } from './witness.mjs';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const kernel = read('../_shared/ga-kernel.js');
@@ -110,5 +111,61 @@ for (const slug of ['default', 'glasshouse', 'cold-shelf']) {
     for (let turns = 0; turns < 130 && api.status() === 'playing'; turns++) apply(api, ['wait']);
     assert.equal(api.status(), 'lost');
     assert.equal(rules.env.verify(api.state()).metrics.failed, config.rounds);
+  });
+
+  test(slug + ' replays both rule forks in all six files and resets their parameters', () => {
+    const compiled = compileRules(config, env, domain);
+    const { routes: [route] } = investigationWitness(slug, kernel, compiled);
+    const { api, rules } = createGame(config);
+    const stock = plain(rules.structureParameters());
+    api.reset(route.seed);
+    assert.equal(route.cases.length, config.rounds * 2);
+    for (const { phase, id, at, length, misread, control, accept, effectPath, flip } of route.cases) {
+      api.reset(route.seed);
+      apply(api, route.actions.slice(0, at));
+      const start = api.snapshot();
+      assert.equal(phase, 'case-' + (start.round + 1));
+      const correct = route.actions.slice(at, at + length);
+      assert.notEqual(correct[0], misread[0]);
+      assert.ok(api.actionTags(correct[0]).includes(id + ':follow'));
+      assert.ok(api.actionTags(misread[0]).includes(id + ':violate'));
+      apply(api, correct);
+      assert.equal(api.state()[accept.path[0]], accept.equals);
+      const expectedEffect = api.state()[effectPath[0]];
+      api.restore(start);
+      apply(api, misread);
+      assert.notEqual(api.state()[effectPath[0]], expectedEffect);
+      api.restore(start);
+      apply(api, control);
+      const independent = plain(api.state());
+      api.restore(start);
+      rules.setStructureParameter(id, flip.key, flip.value);
+      assert.deepEqual(api.snapshot(), start);
+      apply(api, control);
+      assert.deepEqual(plain(api.state()), independent);
+      api.restore(start);
+      apply(api, correct);
+      assert.notEqual(api.state()[effectPath[0]], expectedEffect);
+    }
+    api.reset(route.seed);
+    assert.deepEqual(plain(rules.structureParameters()), stock);
+    apply(api, route.actions);
+    assert.equal(api.status(), 'won');
+  });
+
+  test(slug + ' wins with two distinct evidence routes', () => {
+    const { routes: [route] } = investigationWitness(slug, kernel, compileRules(config, env, domain));
+    const { api, rules } = createGame(config);
+    api.reset(route.seed);
+    apply(api, route.actions);
+    assert.equal(api.status(), 'won');
+    const exhaustive = api.state().turn;
+    api.reset(route.seed);
+    while (api.status() === 'playing' && api.state().turn < exhaustive) {
+      const observation = rules.env.observe(api.state());
+      apply(api, [chooseAction({ observation, legal: api.legalActions() })]);
+    }
+    assert.equal(api.status(), 'won');
+    assert.ok(api.state().turn < exhaustive, 'stop opening logs once the independent source is known');
   });
 }

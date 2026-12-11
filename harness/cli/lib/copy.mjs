@@ -1,5 +1,6 @@
 import { openingEvidence } from './ux.mjs';
 import { packageJSON } from './blind.mjs';
+import { decidingTermReceipt } from './i18n.mjs';
 import { canvasTextSkipped, cjkLocale, declaredLocaleProblems, isCanvasOnly, readingSeconds, readingUnits, wordSegments } from './presentation.mjs';
 
 const LIMITS = {
@@ -54,7 +55,12 @@ export async function copySuite(ctx) {
   const configProblems = declaredLocaleProblems(ctx.pkg.manifest.i18n);
   if (configProblems.length) return { status: 'FAIL', summary: configProblems[0], details: { problems: configProblems } };
   const opening = await openingEvidence(ctx);
-  const problems = [...opening.problems];
+  const terminology = await decidingTermReceipt(ctx);
+  const problems = [...opening.problems, ...(terminology?.messages ?? [])];
+  const unavailable = [...opening.unavailable];
+  if (terminology && !terminology.complete && !terminology.problems.length) {
+    unavailable.push('deciding-term replay evidence is incomplete; see the i18n replay prerequisites');
+  }
   const locales = {};
   const dir = ctx.pkg.manifest.i18n?.dir ?? 'game/i18n';
   const glossaries = ctx.pkg.manifest.copy?.terms;
@@ -69,7 +75,7 @@ export async function copySuite(ctx) {
         continue;
       }
       if (!observed) continue;
-      table = Object.fromEntries(observed.start.titles.map(({ key, text }) => [key, text]));
+      table = Object.fromEntries(observed.acted.readyTitles.map(({ key, text }) => [key, text]));
     }
     const base = language(lang), cjk = cjkLocale(lang);
     const limits = LIMITS[cjk ? 'cjk' : 'alphabetic'];
@@ -83,7 +89,7 @@ export async function copySuite(ctx) {
     const used = new Map([...(jargon[base === "zh" ? "zh-CN" : base] ?? []), ...declared].map((term) => [term, matcher(term, lang)]));
     for (const key of ['title', 'subtitle']) {
       if (!word(table?.[key])) { report(`locale table needs a nonempty "${key}" string`); continue; }
-      if (observed && !observed.start.titles.some((row) => row.key === key && clean(row.text) === clean(table[key]))) {
+      if (observed && !observed.acted.readyTitles.some((row) => row.key === key && clean(row.text) === clean(table[key]))) {
         report(`show the localized ${key} on the first screen with [data-ga-copy="${key}"]`);
       }
     }
@@ -147,7 +153,7 @@ export async function copySuite(ctx) {
       readingMetric: base === 'en' ? 'estimated Flesch–Kincaid grade' : base === 'zh' ? 'share of words with 4+ Han characters' : null,
       maxReadingScore, knownTermCounts: Object.fromEntries(matches), jargonDensity: density, unexplained: Object.fromEntries(unexplained) };
   }
-  const status = problems.length ? 'FAIL' : opening.unavailable.length ? 'NOT_RUN' : 'PASS';
-  return { status, summary: problems[0] || opening.unavailable[0] || 'shipped locales have plain titles and short copy with terms introduced in the world',
-    details: { problems, unavailable: opening.unavailable, locales } };
+  const status = problems.length ? 'FAIL' : unavailable.length ? 'NOT_RUN' : 'PASS';
+  return { status, summary: (problems.length > 1 ? `${problems.length} problems: ${problems.join(' · ')}` : problems[0]) || unavailable[0] || 'shipped locales have plain titles and short copy with terms introduced in the world',
+    details: { problems, unavailable, locales, ...(terminology && { decidingTerms: terminology }) } };
 }

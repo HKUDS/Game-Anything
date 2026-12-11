@@ -236,8 +236,12 @@
     const spread = { avgDelay: [Infinity, -Infinity], strikes: [Infinity, -Infinity] };
     const [early, late] = RUSH_SHIFT;
     const rush = Array.from({ length: late - early + 1 }, (_, i) => early + i);
-    for (const noiseBound of [-1, 1]) for (const a of rush) for (const b of rush) {
-      for (const bias of [FEEDER_LOW, FEEDER_LOW + FEEDER_SPAN]) {
+    // A gate that opens after this release cannot change this window's delay or spills.
+    const middleRush = S.junctions[1].open ? rush : [0];
+    const exitRush = S.junctions[2].open ? rush : [0];
+    const feederBias = S.junctions[1].open || S.junctions[2].open ? [FEEDER_LOW, FEEDER_LOW + FEEDER_SPAN] : [1];
+    for (const noiseBound of [-1, 1]) for (const a of middleRush) for (const b of exitRush) {
+      for (const bias of feederBias) {
         const copy = structuredClone(S);
         Object.assign(copy, { noiseBound, shift: [0, a, b], crossBias: [1, bias, bias] });
         simulatePeriod(copy);

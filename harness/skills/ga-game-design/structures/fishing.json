@@ -1,0 +1,542 @@
+{
+  "version": 2,
+  "template": "fishing",
+  "genre": {
+    "doc": "fishing.md",
+    "match": "exact"
+  },
+  "targetMinutes": 18,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Sample one accessible layer"
+    },
+    {
+      "id": "act-2",
+      "focus": "Follow shifted observations"
+    },
+    {
+      "id": "act-3",
+      "focus": "Complete a varied survey"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.13,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show a first target cue in one observable layer for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Place the capture attempt in the indicated band"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.31,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Expose a second class in a different layer for K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Record a sample of each class without using the same placement"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.21,
+      "rest": {
+        "active": true,
+        "activity": "Try the drift route without spending a sample"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Carry an unanchored attempt sideways under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Act from an offset that moves the attempt into the useful zone"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.45,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Restrict access to one otherwise promising layer for K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Choose an allowed layer that still has a target cue"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.67,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Shift the productive band under K1 and K2 after a familiar cue disappears"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Move the presentation and keep both classes in the tally"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.34,
+      "rest": {
+        "active": true,
+        "activity": "Inspect the current profile and try a free placement"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Show a moving path crossing the new K4 boundary under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Use a release point that arrives inside the allowed layer"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.74,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Change the time of the visible high-band cue for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Locate and sample in the band where the cue now appears"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.49,
+      "rest": {
+        "active": true,
+        "activity": "Review the tally and release an unneeded attempt"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Provide a new deep-zone layout for K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Find the active low band despite the unfamiliar shapes"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.81,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Change the direction of drift for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Sample the previously unreachable pocket from a legal position"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.95,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Shift the accessible depth profile under K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Complete the required variety in allowed zones before time runs out"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "classification",
+      "parameters": {
+        "target": "string",
+        "preferredBand": "string",
+        "condition": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "classification",
+      "parameters": {
+        "target": "string",
+        "preferredBand": "string",
+        "condition": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "transformation",
+      "parameters": {
+        "releasePosition": "array",
+        "flowVector": "array",
+        "exposureTime": "number"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "parameters": {
+        "observedProfile": "array",
+        "boundary": "number",
+        "accessibleSet": "array"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Shift the productive band under K1 and K2 after a familiar cue disappears"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l02",
+      "description": "Log the first successful sample when the previously empty layer starts producing"
+    },
+    {
+      "level": "l10",
+      "description": "Compare the final survey tally by source class when the last sample is released"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Biology",
+      "topic": "Freshwater fish habitat",
+      "slots": {
+        "K1": {
+          "claim": "When local bluegill are feeding on surface insects, placing bait in that feeding layer is more likely to meet them than placing it far below.",
+          "terms": [
+            "surface insects",
+            "bluegill"
+          ],
+          "parameters": {
+            "target": "bluegill",
+            "preferredBand": "near surface",
+            "condition": "observed surface feeding"
+          }
+        },
+        "K2": {
+          "claim": "When surveyed channel catfish are feeding near bottom forage, bait set near that forage meets them more readily than surface bait.",
+          "terms": [
+            "channel catfish",
+            "bottom forage"
+          ],
+          "parameters": {
+            "target": "channel catfish",
+            "preferredBand": "bottom",
+            "condition": "observed bottom feeding"
+          }
+        },
+        "K3": {
+          "claim": "An unanchored drifting bait is carried downstream by current relative to the bank.",
+          "terms": [
+            "drifting bait",
+            "downstream current"
+          ],
+          "parameters": {
+            "releasePosition": [
+              0,
+              0
+            ],
+            "flowVector": [
+              0.4,
+              0
+            ],
+            "exposureTime": 5
+          }
+        },
+        "K4": {
+          "claim": "If a layer is too low in dissolved oxygen for the surveyed fish, accessible better-oxygenated layers are likelier habitat given the stated site conditions.",
+          "terms": [
+            "dissolved oxygen",
+            "hypoxic layer"
+          ],
+          "parameters": {
+            "observedProfile": [
+              7,
+              1
+            ],
+            "boundary": 3,
+            "accessibleSet": [
+              "upper layer"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "subject": "Geography",
+      "topic": "Tracing floating and submerged survey markers",
+      "slots": {
+        "K1": {
+          "claim": "Floating high-buoyancy survey markers remain near the surface in calm water, making them easier to find in that sampling band.",
+          "terms": [
+            "high-buoyancy marker",
+            "surface sampling band"
+          ],
+          "parameters": {
+            "target": "floating marker",
+            "preferredBand": "near surface",
+            "condition": "calm water"
+          }
+        },
+        "K2": {
+          "claim": "A negatively buoyant marker sinks to the bed unless restrained or supported by flow strong enough to lift it.",
+          "terms": [
+            "negatively buoyant marker",
+            "stream bed"
+          ],
+          "parameters": {
+            "target": "sinking marker",
+            "preferredBand": "bottom",
+            "condition": "calm and unrestrained"
+          }
+        },
+        "K3": {
+          "claim": "In steady current, a passive surface marker's position relative to shore advances by current velocity times elapsed drift time in the stated model.",
+          "terms": [
+            "passive surface marker",
+            "drift time"
+          ],
+          "parameters": {
+            "releasePosition": [
+              2,
+              4
+            ],
+            "flowVector": [
+              0.4,
+              0.2
+            ],
+            "exposureTime": 5
+          }
+        },
+        "K4": {
+          "claim": "If a survey protocol bars sampling below its visibility cutoff, acceptable marker sightings must come from accessible layers where measured visibility meets the threshold.",
+          "terms": [
+            "visibility cutoff",
+            "marker sighting"
+          ],
+          "parameters": {
+            "observedProfile": [
+              8,
+              1
+            ],
+            "boundary": 3,
+            "accessibleSet": [
+              "upper layer"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

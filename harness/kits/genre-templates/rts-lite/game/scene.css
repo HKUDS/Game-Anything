@@ -30,17 +30,21 @@
 #end .seal { position: absolute; top: -19px; left: calc(50% - 19px); width: 38px; height: 38px; margin: 0; }
 #end .seal::before { inset: 6px 13px 11px; }
 [data-status="lost"] #end .seal::before { inset: 16px 8px; }
-#crossing-report { display: block; width: 100%; height: 104px; margin-block: 2px 4px; }
+#crossing-report { display: block; width: 100%; height: 124px; margin-block: 2px 4px; }
 #end #tally { margin-block: 0 4px; }
 #end .history-label { margin-block: 2px; }
-#end #run-history { margin-block-end: 6px; }
-#end #run-history li { padding-block: 2px; }
+/* Past runs are short stubs, three to a line: result and score; the clock time stays off the card. */
+#end #run-history { margin-block-end: 6px; grid-template-columns: repeat(3, 1fr); gap: 2px 4px; }
+#end #run-history li { grid-template-columns: auto auto; justify-content: start; gap: 4px; padding: 1px 4px; }
+#end #run-history time { display: none; }
 #end #restart { min-height: 44px; }
 #end #end-reset:not([hidden]) { min-height: 44px; }
 #end #restart:has(+ #end-reset:not([hidden])) { grid-column: 1; }
 #end #end-reset { grid-column: 2; }
 .stock-order { min-height: 48px; }
 #news { max-width: calc(100% - 120px); padding: 7px 14px; bottom: 10px; }
+/* A crew bark is as wide as its line, not a fixed card. */
+.annotation.speech { width: max-content; max-width: min(180px, 48vw); }
 
 .ga-tutorial__prompt, .ga-tutorial__confirmed { font-size: var(--ga-type-readable); }
 
@@ -54,8 +58,9 @@
   #settings .setting, .ga-tutorial__toggle { padding-inline: 8px; }
   .ga-tutorial__controls { inset-inline: var(--safe) auto; }
   #mast .goal { font-size: 17px; line-height: 1.17; }
-  #stats { display: grid; grid-template-columns: repeat(2, max-content); font-size: 15px; }
-  #stats .measure, #stats .score { padding: 3px 6px; width: fit-content; }
+  /* The second column takes what the screen has left, so a long dry tally wraps instead of running off the edge. */
+  #stats { display: grid; grid-template-columns: max-content minmax(0, max-content); font-size: 15px; }
+  #stats .measure, #stats .score { padding: 3px 6px; width: fit-content; max-width: 100%; }
   .map-order { font-size: 17px; min-height: 44px; }
   .map-order .action-sub { font-size: 15px; }
   .flow-tag { font-size: 15px; }
@@ -110,4 +115,42 @@
   #stats .measure { padding: 3px 4px; }
   .map-order { font-size: 15px; }
   .map-order .action-sub { font-size: 13px; margin-block-start: 1px; }
+}
+
+/* Keep opening and settlement copy together, with both crossings outside the panels. */
+[data-ga-state="ready"] :is(#objects, #scenery, #mast h1, #mast .tagline, #mast .goal, #stats),
+[data-ga-state="ended"] :is(#mast h1, #mast .tagline, #mast .goal) { visibility: hidden; }
+#ready { top: auto; bottom: max(22px, 6vh); translate: -50% 0; }
+#end { top: auto; bottom: max(14px, 3vh); translate: -50% 0; }
+#mast :is(h1, .goal, .tagline)[data-look-role="plate"] { color: var(--ga-ink); text-shadow: none; }
+.flow-tag[data-look-state="short"] { border-block-end-color: var(--ga-danger); }
+.map-order[data-look-state="primary"] { outline: 3px solid var(--ga-on-accent); outline-offset: -5px; }
+
+@media (max-width: 679px) {
+  :is(#mast, #objects, #scenery, #news, #ready, #end, #menu, .ga-tutorial) {
+    font-family: system-ui, "PingFang SC", sans-serif;
+  }
+  #ready, #end { width: min(324px, calc(100% - 28px)); }
+  #ready .seal { display: none; }
+  #ready { padding: 10px; }
+  #ready :is(p,h2) { margin-bottom: 5px; }
+  [data-ga-state="ended"] #stats { visibility: hidden; }
+  #end { grid-template-columns: 1fr 1fr; }
+  #end #crossing-report { grid-area: 4 / 1 / span 3; align-self: center; height: 53px; margin-block: 1px; }
+  #end h2 { font-size: 25px; }
+  #end :is(p,h2) { margin-block-end: 2px; }
+  #end .history-label { grid-area: 5 / 2; margin: 0; font-size: 13px; line-height: 1.1; }
+  #end #run-history { grid-area: 6 / 2; grid-auto-flow: column; grid-template-columns: none;
+    grid-auto-columns: max-content; justify-content: start; overflow-x: auto; margin: 0; }
+  #end #run-history li { font-size: 13px; line-height: 1.1; }
+  #end #tally { grid-area: 4 / 2; margin: 0; font-size: 14px; }
+  #end #tally .measure { padding: 0; white-space: nowrap; }
+  #end :is(#restart,#end-reset) {
+    grid-row: 7; margin-block-start: 3px; padding: 0 6px; font-size: 16px; white-space: nowrap;
+  }
+  #end :is([data-ga-cause],.recap) { font-size: 16px; line-height: 1.1; }
+  #end .seal { display: none; }
+  #end { padding-block: 6px; }
+  [data-ga-state="playing"] #mast :is(h1,.tagline) { display: none; }
+  .map-order .symbol { margin-inline-end: 2px; }
 }

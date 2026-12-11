@@ -7,9 +7,9 @@
   },
   "locales": {
     "en": {
-      "title": "Quarry Sightlines",
+      "title": "XXX",
       "about": "Steer two survey rovers around a quarry to take optical fixes on a prism.",
-      "site": "Day survey",
+      "site": "XXX",
       "marker": "Survey prism",
       "record": "Take the fix",
       "goal": "Log {target} prisms before the shift ends.",
@@ -20,12 +20,13 @@
       "win": "Survey complete",
       "loss": "Survey fell short",
       "surveyWon": "The quarry map is ready.",
-      "surveyMiss": "The shift is over."
+      "surveyMiss": "The shift is over.",
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "采石场视线",
+      "title": "XXX",
       "about": "在采石场指挥两辆测量车，用光学视线测定棱镜坐标。",
-      "site": "白班测绘",
+      "site": "XXX",
       "marker": "测量棱镜",
       "record": "测定坐标",
       "goal": "收工前测定 {target} 个棱镜。",
@@ -36,7 +37,8 @@
       "win": "测绘完成",
       "loss": "测绘未达标",
       "surveyWon": "采石场地图已绘成。",
-      "surveyMiss": "测绘班次结束。"
+      "surveyMiss": "测绘班次结束。",
+      "subtitle": "XXX"
     }
   }
 }

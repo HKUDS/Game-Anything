@@ -6,9 +6,9 @@ always calls a repeat of today, and both players earn a mark for an exact outcom
 
 | Preset | Setting and domain | Style |
 | --- | --- | --- |
-| `default` | **Kiln Watch / 守窑人**, a pottery yard's firing circuit | Ink & Paper |
-| `tram-yard` | **Switchyard Signal / 岔道风向**, a depot's dispatch queue | Flat Vector |
-| `print-room` | **Night Press / 深夜压印**, a night shift at the letterpress | Monochrome Dither |
+| `default` | A pottery yard's firing circuit | Ink & Paper |
+| `tram-yard` | A depot's dispatch queue | Flat Vector tokens |
+| `print-room` | A night shift at the letterpress | Monochrome Dither tokens |
 
 The presets use original fictional specifications. Read the signal glyphs against the forecast
 buttons. A trend trace can point up, down or stay level. A missing report is marked at its source.
@@ -19,7 +19,8 @@ The desk remembers the last settlement while you read the next signals.
 From the repository root, serve the default or build an independent variant.
 
 ```sh
-node harness/cli/ga.mjs serve harness/kits/genre-templates/forecast-duel
+node harness/cli/ga.mjs init .ga-tmp/forecast --template forecast-duel --pack cozy-pixel
+node harness/cli/ga.mjs serve .ga-tmp/forecast
 node harness/kits/genre-templates/forecast-duel/materialize.mjs tram-yard .ga-tmp/my-switchyard
 node harness/cli/ga.mjs serve .ga-tmp/my-switchyard
 ```
@@ -36,7 +37,7 @@ same data. The shell, scene renderer, kernel and tutorial are reused by all pres
 | Change | File and meaning |
 | --- | --- |
 | Setting and language | `theme.json` sets the package ID, world and both locale tables. Set five outcome names in action-slot order and three rows of five observation labels in device-code order. Supply a measure name, a rival and four commissions. |
-| Appearance | `pack` selects a pinned 2D or 2.5D pack. `art.scene` selects `kiln`, `tram-yard` or `print-room` from the original drawings. Set five distinct `art.symbols` in outcome order. |
+| Appearance | `--pack` selects `cozy-pixel`, `ink-and-paper` or `bold-comic` independently of the preset. `art.scene` binds the instrument to `kiln`, `tram-yard` or `print-room`. Set five distinct `art.symbols` in outcome order. The older preset pack IDs keep their tokens and audio and use the Ink & Paper drawing roles. |
 | Outcome sequence | `transitions` is the 5×5 next-outcome weight table indexed by today's outcome. `loads` sets the readings and `trend.jitter` sets their bounded variation. |
 | Public instruments | Each entry in `channels` maps an outcome to its public device code and declares its confusion weights. `trend.threshold` defines the inclusive up and down boundaries. `trend.step` defines their displayed trace slope. |
 | Stakes and scoring | `tiers` sets the day count, start and target trust, reliability and report availability, double stakes and practice mode. Outcome rows in `outcomeScore` are forecasts, columns are actuals. `classes` sets which misses halve trust. Trend-score order is falling, steady, rising. |

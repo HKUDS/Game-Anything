@@ -1,41 +1,37 @@
 {
-  "id": "glasshouse-shift",
-  "world": "Glasshouse vent-drive service",
+  "id": "action-rpg-cozy-pixel",
   "pack": "cozy-pixel",
-  "art": "glass",
   "locales": {
     "en": {
-      "title": "Glasshouse Shift",
-      "subtitle": "Vent service after dark",
-      "goal": "Release all four vent drives.",
-      "first": "Tap Strike on the drive.",
-      "confirm": "The first latch gave way.",
-      "next": "Dodge the marked sweep.",
-      "openingDone": "You slipped the sweep.",
-      "win": "Air is flowing",
-      "loss": "Shift cut short",
+      "title": "XXX",
+      "subtitle": "XXX",
       "rooms": [
-        "Seed House",
-        "Orchid Walk",
-        "Fern Hall",
-        "Roof Gate"
+        "Contact bay",
+        "Aim gallery",
+        "Rehearsal floor",
+        "Load chamber",
+        "Shutter hall",
+        "Fitting station",
+        "Service bridge",
+        "Rotating table",
+        "Return passage",
+        "Final relay"
       ]
     },
     "zh-CN": {
-      "title": "温室夜班",
-      "subtitle": "夜间通风检修",
-      "goal": "解锁四台通风装置。",
-      "first": "点击打，松开锁扣。",
-      "confirm": "第一个锁扣松开了。",
-      "next": "闪开红色横扫区。",
-      "openingDone": "你躲开了横扫。",
-      "win": "温室通风了",
-      "loss": "夜班提前结束",
+      "title": "XXX",
+      "subtitle": "XXX",
       "rooms": [
-        "育苗房",
-        "兰花廊",
-        "蕨草厅",
-        "天窗闸"
+        "接触工位",
+        "瞄准走廊",
+        "练习台",
+        "负载舱",
+        "闸门厅",
+        "装配站",
+        "检修桥",
+        "转台",
+        "回流通道",
+        "终点中继"
       ]
     }
   }

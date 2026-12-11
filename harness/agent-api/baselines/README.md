@@ -14,6 +14,10 @@ Record frozen policy versions and results in the [environment card](../../skills
 
 ## Train and evaluate
 
+Run the [task replay](../docs/RL_QUICK_PATH.md) first. Freeze the policy and evaluate
+on the same tasks and budgets as the comparison policy. For a held-out family claim,
+record what was used for fitting and selection as well as the measured test family.
+
 From the repository root, with Python 3.10 or later and Node.js 20.10 or later:
 
 ```sh
@@ -141,3 +145,19 @@ the returned move. Use trusted local policy files, prompt and memory. For sealed
 run with the evaluator and private files isolated from provider and policy processes.
 
 Run the offline integration tests with `python3 -m pytest harness/agent-api/python/test_baselines.py -q`.
+
+## Run the frozen suite
+
+The study compares legal random, the exported package reference, bounded
+search over public transitions gathered on fitting tasks, and masked PPO.
+Each frozen checkpoint is evaluated on the same task list with the same
+legal-random rivals, where present. PPO seeds have independent
+initializations and fitting schedules. Fit-only search uses depth up to
+three, at most four observed successors per action, and a predeclared node
+budget. Unseen observations use seeded legal tie breaking.
+
+An optional model command accepts one public view on stdin and returns a JSON
+action ID. Supply a fixed model ID and caps on calls and latency through the
+study's model configuration. Budget exhaustion, timeouts and invalid moves
+count as attempted episodes. Use a pre-provisioned provider or local model.
+[Suite invocation and ledgers](../../../eval/README.md#frozen-benchmark-suite)

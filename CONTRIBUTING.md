@@ -38,13 +38,19 @@ npx --no-install playwright install chromium
 
 ### 提交流程
 
+游戏还在制作时，请用 `ga next <dir>` 查看[当前步骤](harness/skills/game-anything/SKILL.md#what-i-need-now)。
+游戏准备好加入目录后，再按下面的步骤提交。
+
 1. 用 `node harness/cli/ga.mjs serve "$GAME"` 打印试玩地址，其中 `GAME` 是游戏包路径。打开后玩到结算，再开一局。分别试 `?lang=zh-CN` 和 `?lang=en`。HTML 入口在 `game/` 下，随包带上脚本、图片、音频和所用的开源库。
 2. 核对包内的 `ga.json`、双语表、授权文件和 `game/assets/manifest.json`。用 `env-card.md` 说明智能体练什么。让命令行环境使用同一套游戏规则，提供难度、训练和留出任务，以及判定结果的代码。 [游戏接口](harness/kits/schemas/game-api.md)
 3. 把当前构建的 `qa/acceptance.json`、评审和制作证据放在游戏目录外，默认使用 `.ga-tmp/release-evidence/<id>/`。设置 `EVIDENCE` 指向该目录，再运行 `node harness/cli/ga.mjs verify "$GAME" --profile portfolio --level auto --evidence-dir "$EVIDENCE"`。仓库内游戏可用 `node harness/cli/ga.mjs publish "$GAME" --level auto` 登记。Reviewed 使用 `--level reviewed`，并提供独立需求、美术、首次试玩和维护者证据。
-4. 按下方字段核对 `registry.json`，运行 `node harness/cli/ga.mjs registry check .`。外部版本只在游戏仓库提交游戏本体，然后把完整提交 SHA 写进投稿 PR。CI 会重新检出该版本并运行验证。
+4. 按下方字段核对 `registry.json`，运行 `node harness/cli/ga.mjs registry check --registry registry.json`。外部版本只在游戏仓库提交游戏本体，然后把完整提交 SHA 写进投稿 PR。CI 会重新检出该版本并运行验证。
 5. 在 PR 写试玩方式和一次实测结算。把首屏四张图（1280×800 和 390×844，各含简体中文和英语）、局中及结算画面交给维护者。请将构建对应的证据目录一并交接，便于维护者在包外复验。
 
 整包上限为 256 MiB，`game/` 上限为 128 MiB，单文件上限为 64 MiB。用 SPDX 许可标识，在 `game/assets/manifest.json` 逐项写素材作者、来源和许可。游戏包允许的文件见包布局。制作计划、参考图、目标图、构建工具及所有 QA 材料保存在包外。 [包布局](harness/kits/schemas/package-layout.json) · [社区规范](gamehub/docs/COMMUNITY.md)
+
+提交前给各发布语言换上成品题名。`XXX` 和标有 `ga.json.material` 的样件可在本地预览。正式检查时须显式指定已有的 `registry.json`。零条表示该文件没有登记项。
+若要声明离线可玩，请在作品集验证前用 `ga export` 验证各发布语言。把 ZIP 或 HTML 及其对应回执放在包根目录的 `offline/` 下，在 `ga.json.offline.zip` 或 `ga.json.offline.html` 填写 `artifact` 和 `receipt` 的包内相对路径。
 
 ### 六项验收
 
@@ -90,17 +96,29 @@ set the repository in `site.json` and add `--release`.
 
 ### Submission steps
 
+For a game still in development, use `ga next <dir>` and the current
+[workflow stage](harness/skills/game-anything/SKILL.md#what-i-need-now). Follow the
+steps below when the game is ready for catalogue submission.
+
 1. Run `node harness/cli/ga.mjs serve "$GAME"`, with `GAME` set to the package path. Open the printed URL, play to a result and retry. Try `?lang=zh-CN` and `?lang=en`. Put the HTML entry under `game/` and ship the scripts, images, audio and open-source libraries it uses.
 2. Check `ga.json`, both locale tables, license files and `game/assets/manifest.json`. Use `env-card.md` to describe the skill agents practise. Give the headless environment the same rules as the browser game, tasks at different difficulties, train and held-out splits, and a rules-based verifier. [Game API](harness/kits/schemas/game-api.md)
 3. Save play-first acceptance as `qa/acceptance.json` in a directory outside the game, by default `.ga-tmp/release-evidence/<id>/`. Set `EVIDENCE` to that directory and run `node harness/cli/ga.mjs verify "$GAME" --profile portfolio --level auto --evidence-dir "$EVIDENCE"`. For an in-repo game, `node harness/cli/ga.mjs publish "$GAME" --level auto` uses that default directory. For Reviewed, use `--level reviewed` in both commands and provide the independent requirements, art, blind play and maintainer evidence.
-4. Check the listing in the root `registry.json` using the fields below, then run `node harness/cli/ga.mjs registry check .`. For a standalone release, commit the game body in its source repository and use that full commit SHA. CI checks out the pinned version and reruns verification.
+4. Check the listing in the root `registry.json` using the fields below, then run `node harness/cli/ga.mjs registry check --registry registry.json`. For a standalone release, commit the game body in its source repository and use that full commit SHA. CI checks out the pinned version and reruns verification.
 5. Give the maintainer play instructions and an observed run to a result. Share opening screenshots at 1280×800 and 390×844 in each language, a mid-play screenshot and a result screenshot. Hand off the matching evidence directory separately.
 
 The limits are 256 MiB per package, 128 MiB under `game/`, and 64 MiB per file. Use SPDX license identifiers and record each asset's author, source and license in `game/assets/manifest.json`. Keep briefs, references, production records, and QA files outside the game directory. Put bundled primary rule sources under `game/data/`. [Package layout](harness/kits/schemas/package-layout.json) · [Community standards](gamehub/docs/COMMUNITY.md)
 
+Give the finished game a title in every shipped language. Use `XXX` or packages
+marked with `ga.json.material` for local previews. Explicitly pass the existing
+`registry.json` for a release check. Zero entries means that file has no listings.
+For an advertised offline download, use `ga export` to verify each shipped language
+before portfolio verification. Place each ZIP or HTML and matching receipt in
+`offline/` at the package root. Set the package-relative `artifact` and `receipt`
+paths under `ga.json.offline.zip` or `ga.json.offline.html`.
+
 ### Six checks
 
-CI scans the submission for secrets and runs game code in an isolated container without external network access. Find the six checks under **Checks → Verify games**. Download **game-verification** for the detailed record. The summary flags items that still need a play review. For a style-pack-only contribution, provide the style check and sample screenshot. [Community standards](gamehub/docs/COMMUNITY.md) · [Evidence for the six checks](harness/README.md#default-verification)
+CI scans the submission for secrets and runs game code in an isolated container without external network access. Find the six verification categories under **Checks → Verify games**. Download **game-verification** for the detailed record. The summary flags items that still need a play review. For a style-pack-only contribution, provide the style check and sample screenshot. [Community standards](gamehub/docs/COMMUNITY.md) · [Evidence for the six checks](harness/README.md#default-verification)
 
 ## Cover and local preview
 
@@ -108,7 +126,7 @@ From an installed workspace use `npx ga`. For a checkout replace that prefix wit
 `node harness/cli/ga.mjs`. Prepare both original or licensed key-art ratios, then declare the
 complete cover composition's source in `store/cover.json` under `registrySource`.
 Record the real author, source kind (`made`, `code` or `reuse`) and SPDX licence.
-Reuse and CC attribution also require the source URL. Run `npx ga pack "$GAME" --registry-cover`.
+Reuse and CC attribution also require the source URL. Run `npx --no-install ga pack "$GAME" --registry-cover`.
 This installs the default locale's Hub cover as `game/assets/cover.webp`, updates
 `ga.json.cover` and records its provenance in `game/assets/manifest.json`.
 Do this before recording play-first acceptance or running portfolio verification.
@@ -116,22 +134,22 @@ Move the generated pack report, contact sheets and key-art job inputs to the evi
 before checking the release package.
 
 ```sh
-npx ga verify "$GAME"
-npx ga publish "$GAME" --preview
-npx ga registry check . --registry registry.preview.json
-npx ga hub
+npx --no-install ga verify "$GAME"
+npx --no-install ga publish "$GAME" --preview
+npx --no-install ga registry check . --registry registry.preview.json
+npx --no-install ga hub
 ```
 
 A preview can be used while verification and review are pending. Run those commands from
 the workspace containing the game. Registry paths are relative to the registry file and
 must stay inside its directory. For a custom preview file, use
-`npx ga publish "$GAME" --preview --registry <file>`,
-`npx ga registry check . --preview --registry <file>` and
-`npx ga hub --preview-registry <file>`.
+`npx --no-install ga publish "$GAME" --preview --registry <file>`,
+`npx --no-install ga registry check . --preview --registry <file>` and
+`npx --no-install ga hub --preview-registry <file>`.
 
 安装版在工作区运行 `npx ga`。有原创或已授权的两种比例主视觉后，在
 `store/cover.json.registrySource` 写作者、来源和许可，再运行
-`npx ga pack "$GAME" --registry-cover`，同时写入封面、`ga.json.cover` 和素材清单。
+`npx --no-install ga pack "$GAME" --registry-cover`，同时写入封面、`ga.json.cover` 和素材清单。
 预览可在验收待定时登记。登记路径相对于登记文件，游戏必须在该目录内。
 使用自定义预览登记文件时，登记和检查都加 `--preview --registry <文件>`，
 启动 GameHub 时加 `--preview-registry <文件>`。
@@ -168,7 +186,7 @@ portfolio verify and publish.
 ```sh
 STAGE=$(mktemp -d)
 node .github/verify-games.mjs fetch . "$STAGE"
-node harness/cli/ga.mjs registry check . --standalone-root "$STAGE"
+node harness/cli/ga.mjs registry check --registry registry.json --standalone-root "$STAGE"
 node harness/cli/ga.mjs hub --standalone-root "$STAGE"
 ```
 

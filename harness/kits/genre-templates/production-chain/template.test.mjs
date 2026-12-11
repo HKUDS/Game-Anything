@@ -154,3 +154,30 @@ test('headless tasks replay and restore exactly without exposing future orders',
     assert(env.leakCheck().pass);
   } finally { env.close(); }
 });
+
+test('the stock run has a live bottleneck witness at each pickup', (t) => {
+  const root = templatePackage('production-chain', (fn) => t.after(fn));
+  const witness = JSON.parse(readFileSync(path.join(root, 'game/data/pickup-witness.json'), 'utf8'));
+  const { api, rules } = fixture('default');
+  const { boost } = rules.config;
+  assert.deepEqual(witness.cases.map(({ phase }) => phase), ['opening', 'cross-load', 'last-pickup']);
+  for (const entry of witness.cases) {
+    api.reset(witness.seed);
+    play(api, ...witness.actions.slice(0, entry.at));
+    assert.equal(api.phase(), entry.phase);
+    const before = api.snapshot();
+    const measure = (moves, value = boost) => {
+      api.restore(before);
+      rules.config.boost = value;
+      const state = play(api, ...moves);
+      return entry.effectPath.reduce((object, key) => object[key], state);
+    };
+    assert.equal(measure(entry.correct), 3);
+    assert.equal(measure(entry.misread), 1);
+    assert.equal(measure(entry.correct, 0), measure(entry.control));
+    assert.equal(measure(entry.control, 0), measure(entry.control));
+  }
+  api.reset(witness.seed);
+  assert.equal(play(api, ...witness.actions).good, 156);
+  assert.equal(api.status(), 'won');
+});

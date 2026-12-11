@@ -10,8 +10,8 @@
     "zh-CN": "三位窑工共用一张工作台。压三次黏土模，决定最后由谁拿钥匙开窑。指腹压痕、柔和脚影和定格姿势让交接有分量。"
   },
   "sampleTitle": {
-    "en": "The Kiln Key",
-    "zh-CN": "轮到谁开窑"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "3d",
   "style": "clay-stopmotion",
@@ -20,10 +20,9 @@
   ],
   "references": [
     {
-      "title": "Reference: Harold Halibut",
-      "page": "https://store.steampowered.com/app/924750/Harold_Halibut/",
+      "title": "Broad light on hand-shaped clay forms",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/924750/ss_b87395ade1f30f93495a1b72013484f738b6a997.1920x1080.jpg?t=1757956874",
-      "observation": "Compare how broad light reveals hand-shaped silhouettes and separates them from a miniature set. Promotional still for local visual review."
+      "observation": "Compare how broad light reveals hand-shaped silhouettes and separates them from a miniature set."
     }
   ],
   "tokens": {
@@ -82,7 +81,23 @@
     "moodId": "cozy",
     "alternateMoodIds": [
       "playful"
-    ]
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

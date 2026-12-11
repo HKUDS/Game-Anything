@@ -47,11 +47,11 @@
     "signalCopy": "I see it!",
     "signalDispatch": "On my way.",
     "seconds": "Surge in {time}s",
-    "subtitle": "A road crew races the runoff.",
+    "subtitle": "XXX",
     "names": [
-      "Lin",
-      "Mo",
-      "Jin"
+      "Hauler driver",
+      "Light pump operator",
+      "Heavy pump operator"
     ],
     "eta": "{cost} ◆ · {time} steps",
     "etaOne": "{cost} ◆ · 1 step",
@@ -66,8 +66,8 @@
     "supplies": "零件 {n}",
     "surgeIn": "水到 {time}秒",
     "flow": "排量 {available}/{needed}",
-    "left": "西侧",
-    "right": "东侧",
+    "left": "西",
+    "right": "东",
     "near": "近料堆",
     "far": "远料堆",
     "build": "修涵 +{n}",
@@ -77,7 +77,7 @@
     "idleCrew": "料车待命",
     "crewMoving": "运料 · {n}",
     "crewBuilding": "施工 · {n}",
-    "builtMarker": "涵洞完工",
+    "builtMarker": "完工",
     "gatherOrdered": "料车出发。",
     "buildOrdered": "涵洞开工。",
     "pumpOrdered": "泵车出发。",
@@ -107,11 +107,11 @@
     "signalCopy": "看到了！",
     "signalDispatch": "马上到。",
     "seconds": "水到 {time}秒",
-    "subtitle": "养路车队抢洪峰。",
+    "subtitle": "XXX",
     "names": [
-      "小林",
-      "阿莫",
-      "小金"
+      "料车司机",
+      "轻泵操作员",
+      "重泵操作员"
     ],
     "eta": "{cost} ◆ · {time} 步",
     "etaOne": "{cost} ◆ · {time} 步",

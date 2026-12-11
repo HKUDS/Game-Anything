@@ -17,7 +17,7 @@ Put the goal on the first interactive frame. Point to the real control. When the
 }
 ```
 
-Give the player one useful action immediately. Set `ga.json.onboarding.firstAction` to the first step's action ID. Keep a second legal, labelled action available after the first one, with its prompt near the control. `tutorial.skip` and `tutorial.replay` belong in both the Simplified Chinese and English tables. The [railway demo](demo/index.html) contains a working script and both tables.
+Give the player one useful action immediately. Set `ga.json.onboarding.firstAction` to the first step's action ID. After it, cue the next goal rather than the next correct click: a one-step script plus a game-owned `data-ga-goal` line that changes to the next goal after `actionApplied` is enough. Each kit step points at one control, so add a second step only when the player has no other sensible move there. `tutorial.skip` and `tutorial.replay` belong in both the Simplified Chinese and English tables. The [railway demo](demo/index.html) contains a working script and both tables.
 
 ## Wire it to rules and input
 
@@ -49,6 +49,10 @@ The default anchor is an enabled DOM control with `data-ga-action`. The control 
 - `replay()` calls the synchronous `onReplay` callback, then starts the script. Restore the opening world before that callback returns.
 - `setStrings(table)` updates the visible copy while retaining the current step. The game owns `document.documentElement.lang` and language selection.
 - `destroy()` removes the overlay, resize listener and animation frame.
+
+## Opening with a visual target
+
+You can set `"visual": true` on the first step and omit `prompt`. In the game render, place a stable painted child with `data-ga-first-cue` set to the action ID or family inside the real touch target. Give the button its accessible name in each locale and retire the mark when the action is accepted. The kit still draws the goal and confirmation. Keep the next goal or a normal labelled second step visible alongside the confirmation.
 
 ## Anchor to a canvas object
 

@@ -4,6 +4,7 @@
   "gameId": "minecraft",
   "edition": "java",
   "stage": "candidate",
+  "newTerrain": true,
   "objectiveTags": {
     "en": ["ore deposits", "geology", "prospecting", "placer gold", "kimberlite"],
     "zh-CN": ["矿床", "地质", "找矿", "砂金", "金伯利岩"]

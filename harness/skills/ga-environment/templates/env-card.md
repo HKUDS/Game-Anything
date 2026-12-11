@@ -1,23 +1,46 @@
-# Environment card · [game and release]
+# Generate an environment card
 
-Fill this card for every published release and keep it with the game's evaluation evidence.
+For guided projects with agent support, use the selected concept's `card.agent` object as the basis
+for `qa/environment.json`. Keep the capability and case family IDs. The capability must also be in
+`ga.json.env.capabilities`. Add version 1 and the simulation limits. Give each family a descriptor
+from the current env subset's `details.tasks` and its expected verifier output.
 
-- **Rules and build** · [Game ID, version, rules digest, headless and browser entry points.]
-- **Capability** · [One primary capability, practitioner, repeatable action and typical decision horizon. Where does the player see the consequence?]
-- **Tasks and difficulty** · [Generator entry point, scenario families, difficulty axes, step budget and measured success at each served band. Record the policy and sample used to select the 20–80% window.]
-- **Splits** · [Training, held-out selection, untouched final evaluation and public showcase. Record generator versions, seed ranges, group holdouts and selection history. Keep sealed seeds and task specs with the evaluator.]
-- **Observation and actions** · [Seat mode, public signals, legal moves and parameter spaces, private information and counterfactual leak checks. Attach evidence from a positive leak-detection test.]
-- **Verifier** · [Rules hook, terminal outcomes, success threshold and metrics. Explain reward timing and reconciliation against verified score; record how timeouts and invalid moves are counted.]
-- **Known exploits and limits** · [Verified shortcuts, scope and impact, mitigations and open issues. Record simulator assumptions and claims outside the measured capability.]
+```json
+{
+  "version": 1,
+  "capability": "deadline-sequencing",
+  "task": "Complete the order by sequencing work at the preparation stations.",
+  "publicInputs": "The active order, remaining time and each station's readiness.",
+  "legalActions": "Move between stations and start the work allowed at that station.",
+  "shortcut": "Repeat a fixed station order despite changes to the second order.",
+  "caseFamilies": [
+    {
+      "id": "closing-slot",
+      "case": "A late order needs the only oven slot before the deadline.",
+      "sample": { "seed": 100000, "split": "train", "scenario": "shift", "difficulty": 0 },
+      "expected": { "success": true, "outcome": "won", "score": 7 }
+    },
+    {
+      "id": "shared-tray",
+      "case": "One tray serves two overlapping orders with different expiry times.",
+      "sample": { "seed": 400000, "split": "heldout", "scenario": "shift", "difficulty": 2 },
+      "expected": { "success": false, "outcome": "lost", "score": 3 }
+    }
+  ],
+  "terminalWitness": "The verifier counts completed orders and checks the delivery deadline.",
+  "limits": "The simulation covers one shift and a fixed set of stations"
+}
+```
 
-| Frozen policy and version | Evaluation family and difficulty | Outcome or score | 95% interval and method | Independent seeds | Action/model budget |
-| --- | --- | --- | --- | --- | --- |
-| Legal random | […] | […] | […] | […] | […] |
-| Greedy immediate reward | […] | […] | […] | […] | […] |
-| Tabular or linear learner | […] | […] | […] | […] | […] |
-| Informed reference / checkpoint | […] | […] | […] | […] | […] |
-| LLM adapter if evaluated | […] | […] | […] | […] | […] |
+Use your own measured descriptors and expected results. Use at least two scenario or difficulty
+settings so the same task setting cannot witness both families. Omit `scenario` if the environment
+has no named scenario. The recorded samples witness the terminal verifier. The suite separately
+measures task diversity, opening-only replay, the difficulty window, privacy and browser parity.
 
-[Record commands, fixed policy checkpoints, process and model budgets, reward and verifier evidence,
-failure counts and trace locations. Publish a public replay projection and reserve raw traces for
-the evaluator. For multiplayer, record the matchup, seat rotations and frozen opponent versions.]
+Run `ga verify <dir> --only env --details` in the package workspace. When the checks pass and the
+witnesses match, the CLI derives `env-card.md` from the structured record and the current result.
+The card prints aggregate scope and omits sample seed IDs. Keep the raw report and plan with QA.
+For a family-holdout claim, add `"research": "family-holdout"` only after configuring named train
+and held-out families and exact browser win and loss replays. Greybox approval then requires
+measured support for that claim. The resulting scope covers those family checks. Report policy
+comparisons and learning separately from the environment card. [Run card guide](../../../agent-api/docs/RUN_CARD.md)

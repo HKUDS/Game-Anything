@@ -13,6 +13,7 @@ const fixture = fileURLToPath(new URL('./fixtures/wrap-clock/', import.meta.url)
 const run = promisify(execFile);
 const cli = (...args) => run(process.execPath, [ga, ...args], { timeout: 60000 });
 const adapter = path.join(fixture, 'adapter.json');
+const json = async (file) => JSON.parse(await readFile(file, 'utf8'));
 
 test('wrapped page sees seed, virtual schedules, pixels and declared Browser events', { timeout: 60000 }, async (t) => {
   const tmp = await mkdtemp(path.join(os.tmpdir(), 'ga-wrap-test-'));
@@ -70,6 +71,64 @@ test('probe reports canvas, key and score candidates from random play', { timeou
   assert.equal(signals.keyboardListeners, 1);
   assert.equal(randomTrial.steps, 32);
   assert(randomTrial.changingActions.includes('right'));
+});
+
+test('browser-adapter cards replay a real done and score witness through the CLI', { timeout: 60000 }, async (t) => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), 'ga-wrap-card-'));
+  t.after(() => rm(tmp, { recursive: true, force: true }));
+  const out = path.join(tmp, 'game');
+  const config = path.join(tmp, 'adapter.json');
+  const witness = { seed: 7, actions: ['right', 'point', 'touch'], win: true, score: 3 };
+  await writeFile(config, JSON.stringify({ ...await json(adapter), witness }));
+  await cli('wrap', fixture, '--out', out, '--adapter', config);
+  const card = await json(path.join(out, 'env-card.json'));
+  assert.equal(card.format, 'ga.browser-adapter-card.v1');
+  assert.equal(card.capability.evidenceLevel, 'browser-terminal-replay');
+  assert.equal(card.replay.kind, 'authored-witness');
+  assert.deepEqual(card.replay.ending, { done: true, outcome: 'won', score: 3 });
+  assert.deepEqual(card.replay.actions, witness.actions);
+  assert.equal(card.replay.observationSha256.length, 4);
+  assert.equal(card.observations.canvas.width, 8);
+
+  const exported = path.join(tmp, 'card');
+  await cli('runcard', out, '--out', exported);
+  assert.deepEqual(await json(path.join(exported, 'run-card.json')), card);
+  assert.equal(card.benchmark.status, 'unavailable');
+  for (const command of ['window', 'evolve']) {
+    await assert.rejects(cli(command, out), { code: 2, stderr: /no authored difficulty scale or task splits/ });
+  }
+
+  const changed = path.join(out, 'adapter.json');
+  await writeFile(changed, JSON.stringify({ ...await json(changed), score: { selector: '#wrong' } }));
+  await assert.rejects(cli('runcard', out, '--out', path.join(tmp, 'changed')), {
+    code: 2, stderr: /Browser-adapter evidence digest mismatch/,
+  });
+});
+
+test('a horizon-only wrap stays at observation evidence and a wrong adapter fails an authored replay', { timeout: 60000 }, async (t) => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), 'ga-wrap-horizon-'));
+  t.after(() => rm(tmp, { recursive: true, force: true }));
+  const out = path.join(tmp, 'game');
+  const config = path.join(tmp, 'adapter.json');
+  const { done, win, ...observationOnly } = await json(adapter);
+  await writeFile(config, JSON.stringify(observationOnly));
+  await cli('wrap', fixture, '--out', out, '--adapter', config);
+  const card = await json(path.join(out, 'env-card.json'));
+  assert.equal(card.replay.ending.done, false);
+  assert.equal(card.replay.ending.outcome, 'horizon');
+  assert.equal(card.capability.evidenceLevel, 'browser-observation-replay');
+  await assert.rejects(cli('runcard', out, '--private', '--split', 'heldout', '--out', path.join(tmp, 'benchmark')), {
+    code: 2, stderr: /no authored difficulty scale or task splits/,
+  });
+  const witness = { seed: 7, actions: ['right', 'point', 'touch'], win: true, score: 3 };
+  for (const changes of [{ done: { selector: '#wrong' } }, { score: { expression: '0' } }]) {
+    await writeFile(config, JSON.stringify({ ...observationOnly, done, win, witness, ...changes }));
+    const bad = path.join(tmp, 'bad');
+    await assert.rejects(cli('wrap', fixture, '--out', bad, '--adapter', config), {
+      code: 2, stderr: /witness did not reproduce the expected done, win and score/,
+    });
+    await assert.rejects(stat(bad), { code: 'ENOENT' });
+  }
 });
 
 test('caught unsupported browser APIs fail wrapping and leave no output', { timeout: 60000 }, async (t) => {

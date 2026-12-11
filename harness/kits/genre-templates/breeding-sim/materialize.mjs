@@ -5,6 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileRules, ORDER_IDS, SLOT_COUNT, validateRules } from './build-rules.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { roles } from './game/look-roles.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repo = path.resolve(here, '../../../..');
@@ -17,6 +19,7 @@ const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const hex = /^#[a-f\d]{6}$/i;
 const langs = ['zh-CN', 'en'];
 const styleScenes = ['lantern', 'clockwork', 'kite'];
+const looks = JSON.parse(source('template.json')).looks;
 const tutorial = { version: 1, goal: 'goal', steps: [
   { action: 'pick-0', prompt: 'first', confirm: 'confirm' },
   { action: 'cross-1', prompt: 'next', confirm: 'crossDone' },
@@ -85,6 +88,36 @@ function previewStyle(theme) {
   const css = fontFace + ':root {\n' + Object.entries(variables).map(([name, value]) => `  --ga-${name}: ${value};`).join('\n') +
     '\n}\n' + read(path.join(styles, '_shared/kit.css')) + '\n' + read(path.join(directory, 'theme.css'));
   return { pack, css, assets, ledger: { assets: ledger, ...(reuse.length && { reuse }) } };
+}
+
+function lookFiles(adapter, motion) {
+  const root = path.join(repo, 'harness/kits/style-packs');
+  const paths = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs',
+    '_shared/look/content.mjs', '_shared/look/geometry.mjs', '_shared/look/presentation.mjs', '_shared/look/overlay.css',
+    adapter + '/look.mjs', adapter + '/look.css', adapter + '/look/breeding-sim.mjs'];
+  return {
+    ...Object.fromEntries(paths.map((file) => ['game/look-packs/' + file, read(path.join(root, file))])),
+    'game/art-look.js': `import { createLook, role } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { pack as base } from './look-packs/${adapter}/look.mjs';
+import { painters } from './look-packs/${adapter}/look/breeding-sim.mjs';
+import topic from './data/content.json' with { type: 'json' };
+const pack = { ...base };
+for (const [method, entries] of Object.entries(${JSON.stringify(roles)})) {
+  const roles = { ...base[method].roles };
+  for (const [name, states] of Object.entries(entries)) {
+    if (typeof painters[name] === 'function') roles[name] = role(painters[name], states);
+    else if (name === 'breeding-layout') roles[name] = roles.panel;
+    else if (!roles[name]) throw new Error('Missing breeding look role: ' + name);
+  }
+  pack[method] = { ...base[method], roles };
+}
+export const content = createContentBindings(topic, { required: ['breeding-specimen', 'breeding-order'] });
+export const look = createLook(pack, { content });
+export const response = createPresentation(content, { motion: ${JSON.stringify(motion)} }, pack.presentation);
+`,
+  };
 }
 
 const int = (minimum, maximum, description) => ({ type: 'integer', minimum, maximum, description });
@@ -164,6 +197,7 @@ function manifestFor(config, theme, locales, pack) {
   const actionSpace = Object.fromEntries(actionIds.map((id) => [id, {}]));
   return {
     id: theme.id, title: locales.en.title, titleZh: locales['zh-CN'].title, version: '0.1.0', pipeline: 2,
+    ...(locales.en.title === 'XXX' && locales['zh-CN'].title === 'XXX' && { material: { version: 1, kind: 'template' } }),
     engine: 'plain', template: 'breeding-sim', genre: 'Breeding sim with order management', entry: 'game/index.html',
     domain: config.domain, knowledgeGoal: goal, playerCapability: goal, minutes: 8,
     platforms: ['desktop', 'phone'], orientation: 'any', viewport: { width: 1280, height: 800 },
@@ -202,18 +236,26 @@ export function breedingFiles(name = 'default', options = {}) {
   const theme = JSON.parse(source(name === 'default' ? 'theme.json' : `themes/${name}/theme.json`));
   const config = { ...JSON.parse(source(`rules/${name}.json`)), family: 'breeding-sim' };
   if (options.id !== undefined) theme.id = options.id;
-  if (options.style) theme.pack = options.style;
+  if (options.pack !== undefined && !looks.includes(options.pack)) throw new Error('Breeding sim looks: ' + looks.join(', '));
+  const themePack = theme.pack;
+  theme.pack = options.pack ?? (options.style || themePack);
   if (options.title !== undefined) theme.locales.en.title = options.title;
   if (options.titleZh !== undefined) theme.locales['zh-CN'].title = options.titleZh;
   validateRules(config);
   validateTheme(theme);
   const base = JSON.parse(source('copy.json'));
   const locales = Object.fromEntries(langs.map((lang) => {
-    // The order count is fixed per theme, so the opening line is a plain sentence shown as the subtitle.
     const goal = theme.locales[lang].goal.replace('{orders}', config.orders.length);
-    return [lang, { ...base[lang], ...theme.locales[lang], goal, subtitle: goal }];
+    return [lang, { ...base[lang], ...theme.locales[lang], goal, subtitle: 'XXX' }];
   }));
   const style = previewStyle(theme);
+  const adapter = looks.includes(theme.pack) ? theme.pack : looks.includes(themePack) ? themePack : 'ink-and-paper';
+  const nouns = (key) => Object.fromEntries(langs.map((lang) => [lang, locales[lang][key]]));
+  const content = options.content ?? { roles: {
+    'breeding-specimen': { noun: nouns('creature'), visual: { symbol: theme.art.scene } },
+    'breeding-order': { noun: nouns('ordersLabel'), visual: { symbol: 'order-slip' },
+      cues: { deliver: { text: nouns('deliver') } } },
+  } };
   const manifest = manifestFor(config, theme, locales, style.pack);
   const domain = source('rules/domain.js');
   const definitions = knowledge(config);
@@ -233,7 +275,7 @@ export function breedingFiles(name = 'default', options = {}) {
     { id: 'R3', source: 'domain', quote: config.domain,
       text: 'The requested trait combination and the repeat-line growout decide whether a delivery succeeds.', check: { kind: 'play' } },
   ] };
-  return {
+  return stagePackAudio(style.pack, {
     'ga.json': json(manifest), 'theme.json': json(theme), 'requirements.json': json(requirements),
     'design/knowledge.json': json({ version: 1, goal: manifest.knowledgeGoal,
       player: 'A player new to this workshop who can identify the visible traits.', rules: definitions }),
@@ -243,18 +285,22 @@ export function breedingFiles(name = 'default', options = {}) {
     'build-rules.mjs': source('build-rules.mjs'),
     'game/index.html': read(path.join(shared, 'index.html'))
       .replace('<html lang="zh-CN">', `<html lang="zh-CN" data-pack="${theme.pack}" data-world="${theme.art.scene}">`)
-      .replace('<p class="goal" data-ga-goal></p>\n      <div id="stats"', '<p class="goal" data-ga-goal data-ga-copy="subtitle"></p>\n      <div id="stats"'),
+      .replace('<link rel="stylesheet" href="scene.css">', `
+  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">
+  <link rel="stylesheet" href="look-packs/${adapter}/look.css">
+  <link rel="stylesheet" href="scene.css">`),
+    ...lookFiles(adapter, style.pack.motion),
     'game/graybox.css': style.css,
     'game/assets/manifest.json': json(style.ledger), ...style.assets,
     'game/tutorial.mjs': read(path.join(repo, 'harness/skills/ga-ux-flow/kit/tutorial.mjs')),
     'game/presentation.js': 'export default ' + json({ tutorial, art: theme.art }),
     'game/rules.js': compileRules(config, domain),
-    'game/data/rules.json': json(config), 'game/data/domain.source.txt': domain,
+    'game/data/rules.json': json(config), 'game/data/domain.source.txt': domain, 'game/data/content.json': json(content),
     'agents/informed.mjs': source('agents/informed.mjs'),
     ...Object.fromEntries(langs.map((lang) => [`game/i18n/${lang}.json`, json(locales[lang])])),
-    ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'sound.js', 'tutorial.css'].map((file) => [`game/${file}`, read(path.join(shared, file))])),
+    ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'tutorial.css'].map((file) => [`game/${file}`, read(path.join(shared, file))])),
     ...Object.fromEntries(['shell.js', 'scene.js', 'scene.css'].map((file) => [`game/${file}`, source('game/' + file)])),
-  };
+  });
 }
 
 function writeFiles(dir, files) {

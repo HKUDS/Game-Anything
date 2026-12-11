@@ -1,0 +1,14 @@
+[data-look="surface"][data-look-role="plate"] {
+  border-radius: var(--ga-radius-edge);
+}
+[data-look="hint"][data-look-role="control"]:focus-visible {
+  outline: 3px solid var(--ga-surface);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--ga-ink);
+}
+[data-look="meter"][data-ga-level="danger"] {
+  text-decoration-color: var(--ga-danger);
+}
+[data-look-pack="clay-stopmotion"] [data-look-role="plate"] { border-style: double; }
+[data-look-pack="toon-3d"] [data-look-role="plate"] { border-width: 2px; }
+[data-look-pack="voxel-workshop"] [data-look-role="plate"] { border-radius: 2px; }

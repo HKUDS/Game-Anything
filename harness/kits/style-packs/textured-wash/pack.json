@@ -10,8 +10,8 @@
     "zh-CN": "暖色水彩、纸纹与远山。"
   },
   "sampleTitle": {
-    "en": "Kite Day",
-    "zh-CN": "放风筝"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2.5d",
   "style": "atmospheric-silhouette",
@@ -23,7 +23,6 @@
   "references": [
     {
       "title": "Layered textured wash",
-      "page": "https://store.steampowered.com/app/1272840/Dordogne/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1272840/ss_309cb4ce395696af6ec48224b66a1d0df8e8fa1a.1920x1080.jpg",
       "observation": "Layers of warm and cool pigment separate distance. Near foliage frames bright, airy action space."
     }
@@ -82,7 +81,25 @@
     "mood": "Soft fingerpicked notes, field air and a quiet cloth accent.",
     "cue": "contact.ogg",
     "moodId": "cozy",
-    "alternateMoodIds": ["calm-focus"]
+    "alternateMoodIds": [
+      "calm-focus"
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

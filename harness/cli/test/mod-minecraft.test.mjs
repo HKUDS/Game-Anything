@@ -7,6 +7,7 @@ import { deflateSync } from 'node:zlib';
 import { test } from 'node:test';
 import { check, encodeNbt, nbt, TARGET } from '../lib/mod/adapters/minecraft-java.mjs';
 import { loadTemplate } from '../lib/mod/catalog.mjs';
+import { HOST_SPEC_FILE } from '../lib/mod/verify.mjs';
 import { content, checkParams } from '../../kits/mods/templates/minecraft/java/real-ore-deposits/content.mjs';
 import { scanRegion } from '../../kits/mods/templates/minecraft/java/real-ore-deposits/region-scan.mjs';
 
@@ -56,8 +57,8 @@ test('a Minecraft geology request generates the same standalone data pack twice'
   assert.equal(first.data.sha256, second.data.sha256);
   assert.deepEqual(firstBytes, readFileSync(second.data.zip));
   const names = execFileSync('unzip', ['-Z1', first.data.zip], { encoding: 'utf8' }).trim().split('\n');
-  assert.equal(names.length, Object.keys(resource).length + 2);
-  assert.ok(names.every((name) => name === 'INSTALL.md' || name.startsWith(`${pack}/`)));
+  assert.equal(names.length, Object.keys(resource).length + 3);
+  assert.deepEqual(names.filter((name) => !name.startsWith(`${pack}/`)).sort(), ['INSTALL.md', HOST_SPEC_FILE].sort());
   assert.ok(names.every((name) => !/\.mcfunction$|level\.dat$|neoforge/.test(name)));
   const files = new Map(names.map((name) => [name, unpack(first.data.zip, name)]));
   assert.deepEqual(check(files, plan, pack), []);

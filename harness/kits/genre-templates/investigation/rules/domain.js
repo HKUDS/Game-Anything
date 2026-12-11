@@ -6,8 +6,11 @@
   const verdicts = indices.map((i) => move('accuse-' + i, 'accuse'));
   const next = move('next');
   const [lower, upper] = config.window;
+  const stockParameters = { K1: { invertSource: false }, K2: { offsetScale: 1 } };
+  let parameters = clone(stockParameters);
+  const validSource = (record) => parameters.K1.invertSource ? 3 - record.primary : record.primary;
   const within = (delta) => delta >= lower && delta <= upper;
-  const lag = (record, i) => record.event - (record.field[i] - record.offset);
+  const lag = (record, i) => record.event - (record.field[i] - record.offset * parameters.K2.offsetScale);
   const pick = (random, list) => list[Math.floor(random() * list.length)];
 
   function makeCase(random, index) {
@@ -40,11 +43,12 @@
     S.bad += Number(verdict === -1);
   }
 
-  const proof = (S, i) => S.pinned === S.record.primary && within(lag(S.record, i));
+  const proof = (S, i) => S.pinned === validSource(S.record) && within(lag(S.record, i));
   const indexOf = (action) => Number(action.id.at(-1));
 
   register({
     start(S, random) {
+      parameters = clone(stockParameters);
       const records = Array.from({ length: config.rounds }, (_, i) => makeCase(random, i));
       return { ...S, ...file(S, records[0]), future: records.slice(1), strikes: 0,
         target: config.targets[S.tier], gain: 0 };
@@ -68,8 +72,8 @@
     },
     tags(S, action) {
       const i = indexOf(action);
-      if (action.type === 'link') return [i === S.record.primary ? 'K1:follow' : 'K1:violate'];
-      if (action.type === 'accuse' && S.pinned === S.record.primary) {
+      if (action.type === 'link') return [i === validSource(S.record) ? 'K1:follow' : 'K1:violate'];
+      if (action.type === 'accuse' && S.pinned === validSource(S.record)) {
         return [proof(S, i) ? 'K2:follow' : 'K2:violate'];
       }
       return [];
@@ -105,7 +109,7 @@
           S.gain = 1;
           result(S, a.id, 'caseSolved', true);
         } else {
-          const echo = S.pinned !== S.record.primary;
+          const echo = S.pinned !== validSource(S.record);
           S.time -= config.wrongCost - 1;
           S.strikes++;
           S.gain = -.25;
@@ -124,6 +128,14 @@
       }
     },
   });
+  window.GAME_RULES.structureParameters = () => clone(parameters);
+  window.GAME_RULES.setStructureParameter = (slot, key, value) => {
+    if (!Object.hasOwn(stockParameters, slot) || !Object.hasOwn(stockParameters[slot], key) ||
+        typeof value !== typeof stockParameters[slot][key] || (typeof value === 'number' && !Number.isFinite(value))) {
+      throw new Error('Invalid investigation witness parameter');
+    }
+    parameters[slot][key] = value;
+  };
   const env = window.GAME_RULES.env;
   const verify = env.verify;
   env.verify = (S) => {

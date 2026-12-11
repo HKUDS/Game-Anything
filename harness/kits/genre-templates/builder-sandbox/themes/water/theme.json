@@ -4,8 +4,8 @@
   "pack": "flat-vector",
   "locales": {
     "en": {
-      "title": "Water the Park",
-      "subtitle": "Lay pipe to every garden",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "A building game about laying pipes to water park gardens",
       "names": [
         "Tank",
@@ -24,8 +24,8 @@
       "nextSpot": "red joint"
     },
     "zh-CN": {
-      "title": "公园灌溉",
-      "subtitle": "铺好水管，给花圃送水",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "给公园花圃铺水管送水的建造游戏",
       "names": [
         "水箱",

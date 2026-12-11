@@ -1,459 +1,186 @@
-import settings from './art-settings.js';
+import { threatens, walkable } from './geometry.js';
+import { look, presentation } from './art-look.js';
+import { actFor, latchBanks, roomScenery } from './rooms.js';
 
-const scenery = {
-  glass: { wall: '#252d3d', dark: '#1e2030', line: '#303c4c', brick: '#785161', tile: '#58464e',
-    seam: '#372d3e', pale: '#ffe7aa', light: '#ddab6e', green: '#57846b', shade: '#325a58', hot: '#d1625d' },
-  kiln: { wall: '#3b2545', dark: '#261e3a', line: '#552f4e', brick: '#924f6a', tile: '#68415b',
-    seam: '#302035', pale: '#fff3aa', light: '#f9bd59', green: '#8eb69e', shade: '#5c756a', hot: '#ef7254' },
-  clock: { wall: '#b7a682', dark: '#594d43', line: '#84765f', brick: '#cfbb94', tile: '#d9c5a1',
-    seam: '#a18c71', pale: '#fff1c8', light: '#e8c28b', green: '#7d8b71', shade: '#687161', hot: '#9e3b2b' },
-};
-const colors = scenery[settings.decor];
-const comic = settings.pack === 'bold-comic';
-const ink = settings.pack === 'ink-and-paper';
-const pixel = settings.pack === 'cozy-pixel';
-const TAU = Math.PI * 2;
-const ease = (t) => 1 - Math.pow(1 - t, 3);
-const smooth = (t) => t * t * (3 - 2 * t);
 const unit = (n) => Math.min(1, Math.max(0, n));
-const hash = (index) => ((Math.imul(index + 19, 1597334677) ^ Math.imul(index + 3, 3812015801)) >>> 0) / 0xffffffff;
-const board = document.createElement('canvas');
-const painted = document.createElement('canvas');
-let boardKey = '';
+const ease = (t) => 1 - (1 - t) ** 3;
+const smooth = (t) => t * t * (3 - 2 * t);
+const screen = (x, y) => ({ x, y });
+const box = (x, y, width, height) => ({ x, y, width, height });
 
-// One plan places the floor, the wall rail readouts and the control rows for every screen.
-// Portrait phones stack HUD, rail, floor and controls; short landscape screens put the
-// HUD and controls in a left column beside a square floor.
+// Canvas and DOM use the same projected cell centers. Depth increases toward the player.
 export function floorPlan({ w, h }) {
   const small = w < 680;
   const compact = !small && h < 600;
   const tight = small || compact;
-  let dx, dy, cx, cy;
-  if (compact) {
-    // Steps stay at least 8px apart around a 44px target on a 390px-tall landscape phone.
-    dx = dy = Math.min(64, (h - 14) / 7);
-    cx = Math.round(w - 18 - 3.5 * dx);
-    cy = Math.round(h / 2);
-  } else {
-    const hud = small ? 252 : 240;
-    const bottom = small ? 104 : 112;
-    dx = small ? Math.min((w - 24) / 7, 60) : Math.min((w - 140) / 8.5, 98);
-    dy = Math.max(30, Math.min(small ? dx * 1.05 : 64, (h - hud - bottom) / 7));
-    cx = Math.round(w / 2);
-    cy = Math.round(hud + Math.max(0, h - hud - bottom - 7 * dy) * .4 + 3.5 * dy);
-  }
-  const top = cy - 3.5 * dy;
-  const end = cy + 3.5 * dy;
-  let name, info, row, foot;
+  const top = compact ? 7 : small ? Math.min(248, h * .315) : Math.min(192, h * .255);
+  const end = compact ? h - 7 : h - (small ? 180 : 145);
+  const dx = compact ? Math.min(64, (h - 14) / 7, (w - 382) / 7) : small ? (w - 10) / 7 : Math.min((w - 80) / 7.9, 112);
+  const dy = compact ? dx : (end - top) / 7;
+  const cx = compact ? Math.round(w - 18 - 3.5 * dx) : Math.round(w / 2);
+  const taper = compact ? 0 : small ? Math.max(0, Math.min(.065, (dx - 52) / (dx * .86))) : .225;
+  const depth = compact ? 0 : small ? Math.min(.02, Math.max(0, (dy - 52) / (2 * dy))) : .075;
+  const project = (x, y) => screen(cx + x * dx * (1 + taper * y / 3.5),
+    top + (y + 3.5) * dy - depth * dy * (3.5 - y) * (3.5 + y) / 3.5);
+  const cy = project(0, 0).y;
+  const face = (x0, y0, x1, y1) => [
+    project(x0, y0), project(x1, y0), project(x1, y1), project(x0, y1),
+  ].map(({ x, y }) => [x, y]);
+  const cell = (x, y) => {
+    const polygon = face(x - .5, y - .5, x + .5, y + .5);
+    const xs = polygon.map(([x]) => x);
+    const left = Math.min(...xs);
+    return { polygon, rect: box(left, polygon[0][1], Math.max(...xs) - left, polygon[3][1] - polygon[0][1]) };
+  };
+  const feet = (x, y) => project(x, y + .44);
+  let name, info, row, foot, dock;
   if (compact) {
     const column = cx - 3.5 * dx - 14;
     const lx = Math.round(column / 2 + 4);
-    const step = Math.min(108, column / 4);
-    name = { x: lx, y: h - 210 };
-    info = [{ x: lx - column * .25, y: h - 168 }, { x: lx + column * .25, y: h - 168 }];
-    row = { y: h - 34, xs: [0, 1, 2, 3].map((i) => lx + (i - 1.5) * step) };
-    foot = { equipped: { x: lx - column * .28, y: h - 80 }, cost: { x: lx + column * .2, y: h - 80 } };
-  } else if (small) {
-    name = { x: cx, y: top - 25 };
-    info = [{ x: cx - w * .24, y: top - 62 }, { x: cx + w * .24, y: top - 62 }];
-    // The wrap button carries a stamina tag, so the last slot is wider.
-    row = { y: end + 40, xs: [.13, .34, .56, .82].map((share) => Math.round(w * share)) };
-    foot = { equipped: { x: cx - w * .24, y: end + 86 }, cost: { x: cx + w * .24, y: end + 86 } };
+    const gap = Math.min(84, column / 5);
+    name = screen(lx, h - 213);
+    info = [screen(lx, h - 178), screen(lx, h - 140)];
+    row = { y: h - 33, xs: [0, 1, 2, 3].map((i) => lx + (i - 1.5) * gap) };
+    dock = (i) => screen(lx + (i - 2) * gap, h - 91);
+    foot = { cost: screen(lx, h - 118), hint: screen(lx, h - 265) };
   } else {
-    const step = 122;
-    name = { x: cx, y: top - 25 };
-    info = [{ x: cx - 2.6 * dx, y: top - 25 }, { x: cx + 2.6 * dx, y: top - 25 }];
-    row = { y: end + 36, xs: [-1, 0, 1, 2].map((i) => cx + i * step) };
-    foot = { equipped: { x: cx - 2 * step, y: end + 36 }, hint: { x: cx - 96, y: end + 81 }, cost: { x: cx + 2 * step, y: end + 81 } };
+    name = screen(cx, small ? top - 63 : top - 23);
+    info = small ? [screen(w * .25, top - 24), screen(w * .75, top - 24)]
+      : [screen(cx - 2.55 * dx, top - 23), screen(cx + 2.55 * dx, top - 23)];
+    row = { y: h - 32, xs: [.14, .38, .62, .86].map((portion, i) =>
+      small ? Math.round(w * portion) : cx + (i - 1.5) * 128) };
+    dock = (i) => screen(i === 4 ? (small ? w * .80 : cx + 210) :
+      (small ? 27 : cx - 136) + i * (small ? 54 : 65), h - 92);
+    foot = { cost: screen(cx, end + (small ? 19 : 17)), hint: screen(small ? w * .18 : cx - 358, end + 26) };
   }
-  // The mechanic stands on the front half of a tile and fits inside it, so the step targets
-  // on neighbouring tiles never cover the head or body.
-  const body = Math.min(1.08, Math.max(.3, (dy - 8) / 66));
-  return { cx, cy, dx, dy, top, end, small, compact, tight, name, info, row, foot, body,
-    feet: dy * .5 - 6, drive: Math.max(.42, Math.min(1.2, .76 * dx / 72)) };
+  const body = compact ? .70 : small ? Math.max(.8, Math.min(1.46, h / 580)) : Math.min(1.77, h / 452);
+  const drive = compact ? .73 : small ? Math.min(1.18, w / 335) : Math.min(1.66, w / 700);
+  return { cx, cy, dx, dy, top, end, small, compact, tight, name, info, row, foot, dock, body, drive,
+    feet, cell, face, project };
 }
 
-function rect(ctx, x, y, w, h, fill) {
-  ctx.fillStyle = fill;
-  ctx.fillRect(x, y, w, h);
-}
-function polygon(ctx, points, fill, outline, width = 2) {
-  ctx.beginPath();
-  for (const [i, [x, y]] of points.entries()) {
-    if (i) ctx.lineTo(x, y);
-    else ctx.moveTo(x, y);
-  }
-  ctx.closePath();
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  if (outline) { ctx.strokeStyle = outline; ctx.lineWidth = width; ctx.stroke(); }
-}
-function line(ctx, x, y, ex, ey, color, width = 1) {
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(ex, ey);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.stroke();
-}
-function ellipse(ctx, x, y, rx, ry, color, outline, width = 1) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-  ctx.fillStyle = color;
-  ctx.fill();
-  if (outline) { ctx.strokeStyle = outline; ctx.lineWidth = width; ctx.stroke(); }
-}
-function roundBox(ctx, x, y, w, h, radius, fill, border, width = 2) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, radius);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  if (border) { ctx.strokeStyle = border; ctx.lineWidth = width; ctx.stroke(); }
-}
+export const driveContact = (f) => screen(f.cx, f.cy + f.dy * .12 - 25 * f.drive);
 
-function lamp(ctx, x, y, scale, withGlow = true) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  if (withGlow) {
-    const light = ctx.createRadialGradient(0, 3, 1, 0, 3, 85);
-    light.addColorStop(0, colors.light + (ink ? '84' : '9a'));
-    light.addColorStop(1, colors.light + '00');
-    rect(ctx, -85, -82, 170, 170, light);
-  }
-  line(ctx, 0, -43, 0, -13, colors.dark, 5);
-  polygon(ctx, [[-13, 1], [-8, -12], [8, -12], [13, 1]], colors.light, colors.dark, 3);
-  rect(ctx, -10, 2, 20, 4, colors.pale);
-  ctx.restore();
-}
-
-function plants(ctx, x, y, scale, seed) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  ellipse(ctx, 0, 14, 35, 8, colors.dark + '9c');
-  polygon(ctx, [[-28, -1], [28, -1], [21, 16], [-21, 16]], colors.brick, colors.dark, 3);
-  rect(ctx, -28, -3, 56, 5, colors.light);
-  for (let i = 0; i < 8; i++) {
-    const h = 16 + hash(seed + 13 * i) * 27;
-    const target = (i < 4 ? -1 : 1) * (7 + i % 4 * 7);
-    line(ctx, i * 6 - 21, 0, target, -h, colors.green, 3);
-    polygon(ctx, [[target - 8, -h + 4], [target - 5, -h - 4], [target + 4, -h - 6],
-      [target + 8, -h + 1], [target + 3, -h + 7]], i % 2 ? colors.green : colors.shade);
-    if ((seed + i) % 3 === 0) rect(ctx, target - 2, -h - 7, 5, 5, colors.pale);
-  }
-  ctx.restore();
-}
-
-function greenhouse(ctx, w, wallBottom, seed) {
-  const stride = w < 680 ? 73 : 118;
-  const horizon = wallBottom - 20;
-  for (let x = -20, n = 0; x < w + stride; x += stride, n++) {
-    const height = Math.min(horizon - 30, 182);
-    const y = horizon - height;
-    rect(ctx, x + 5, y, stride - 8, height, colors.dark);
-    rect(ctx, x + 7, y + 7, stride - 14, height - 13, n % 3 === 1 ? '#384553' : '#2c4047');
-    line(ctx, x + 7, y + height * .38, x + stride - 9, y + height * .38, colors.line, 4);
-    line(ctx, x + stride / 2, y, x + stride / 2, horizon, colors.dark, 5);
-    polygon(ctx, [[x + 9, y + 7], [x + 34, y + 7], [x + stride - 9, horizon - 33], [x + stride - 9, horizon - 18]],
-      '#a3c1b419');
-    for (let i = 0; i < 5; i++) {
-      const spotX = x + 12 + (stride - 20) * hash(seed + n * 41 + i);
-      const spotY = y + 12 + (height - 25) * hash(seed * 3 + n * 47 + i);
-      rect(ctx, spotX, spotY, 2, 2, i % 2 ? '#aac5c15b' : '#e5d6a050');
-    }
-    line(ctx, x, wallBottom, x, Math.max(-12, y - 44), colors.dark, 7);
-  }
-  rect(ctx, 0, horizon - 3, w, 10, colors.brick);
-  rect(ctx, 0, horizon - 3, w, 2, colors.light + '80');
-}
-
-function brickwork(ctx, w, wallBottom, seed) {
-  for (let y = -12, j = 0; y < wallBottom; y += 25, j++) {
-    for (let x = j % 2 ? -38 : 0, i = 0; x < w; x += 73, i++) {
-      rect(ctx, x + 2, y + 2, 69, 21, hash(seed + i * 11 + j * 27) > .68 ? colors.brick : colors.line);
-      if (comic && (i + j) % 3 === 0) for (let p = 0; p < 7; p++) ellipse(ctx, x + 7 + p * 8, y + 18, 1.5, 1.5, colors.dark);
-    }
-  }
-  const count = w < 680 ? 2 : 5;
-  for (let i = 0; i < count; i++) {
-    const x = w * (i + .5) / count;
-    const y = wallBottom - 91;
-    roundBox(ctx, x - 29, y - 32, 58, 86, 20, colors.dark, colors.light, 4);
-    roundBox(ctx, x - 18, y - 18, 36, 62, 9, colors.hot, colors.dark, 3);
-    for (let bar = -11; bar <= 11; bar += 11) line(ctx, x + bar, y - 19, x + bar, y + 45, colors.dark, 4);
-  }
-}
-function clockwork(ctx, w, wallBottom) {
-  for (let x = -40; x < w + 60; x += 100) {
-    rect(ctx, x + 7, 0, 86, wallBottom, colors.brick);
-    line(ctx, x + 5, 0, x + 5, wallBottom, colors.dark, 4);
-    for (let i = 0; i < 10; i++) {
-      const y = wallBottom - 10 - i * 19;
-      line(ctx, x + 9 + hash(i) * 12, y, x + 47 + hash(i + 45) * 23, y - 4, colors.line + '60');
-    }
-  }
-  const count = w < 680 ? 2 : 4;
-  for (let i = 0; i < count; i++) {
-    const x = w * (i + .5) / count;
-    const y = wallBottom - 104;
-    ellipse(ctx, x + 3, y + 5, 48, 48, colors.line + 'b0');
-    ellipse(ctx, x, y, 40, 40, colors.pale, colors.dark, 3);
-    for (let a = 0; a < TAU - .01; a += TAU / 12) {
-      line(ctx, x + Math.cos(a) * 28, y + Math.sin(a) * 28,
-        x + Math.cos(a) * 35, y + Math.sin(a) * 35, colors.dark, 2);
-    }
-    line(ctx, x, y, x - 8, y - 23, colors.dark, 3);
-    line(ctx, x, y, x + 21, y + 11, colors.hot, 2);
-    ellipse(ctx, x, y, 4, 4, colors.dark);
-  }
-}
-
-function floor(ctx, { w, h }, f, index) {
-  const { cx, cy, dx, dy, top, end, tight: small } = f;
-  const left = cx - 3.5 * dx;
-  const right = cx + 3.5 * dx;
-  rect(ctx, 0, top, w, h - top, colors.wall);
-  rect(ctx, 0, top, w, 5, colors.dark);
-  rect(ctx, 0, top + 7, w, 3, colors.light + '70');
-  for (let j = -3; j <= 3; j++) {
-    for (let i = -3; i <= 3; i++) {
-      const x = cx + (i - .5) * dx;
-      const y = cy + (j - .5) * dy;
-      const middle = Math.abs(i) <= 1 && Math.abs(j) <= 1;
-      rect(ctx, x, y, dx + 1, dy + 1, middle ? colors.brick : colors.tile);
-      rect(ctx, x + 1, y + 1, dx - 2, dy - 2, (i + j) % 2 ? '#2b213111' : '#fff3db0c');
-      line(ctx, x + 1, y + 1, x + dx, y + 1, colors.line, ink ? .8 : 2);
-      line(ctx, x + 1, y + 1, x + 1, y + dy, colors.seam + 'a6', 1);
-      for (let n = 0; n < 5; n++) {
-        const seed = index * 359 + (i + 3) * 41 + (j + 3) * 43 + n * 7;
-        const u = x + 6 + (dx - 13) * hash(seed);
-        const v = y + 4 + (dy - 7) * hash(seed + 60);
-        if (ink) line(ctx, u, v, u + 5 + 10 * hash(seed + 33), v - 1, colors.seam + '5a');
-        else rect(ctx, u, v, 2 + Math.floor(hash(seed + 8) * 5), comic ? 3 : 2, colors.dark + '5a');
-      }
-    }
-  }
-  rect(ctx, left - 5, top, 4, end - top, colors.light);
-  rect(ctx, right + 1, top, 4, end - top, colors.light);
-  rect(ctx, left - 4, end, right - left + 8, 5, colors.dark);
-  rect(ctx, left - 4, end + 6, right - left + 8, 2, colors.light);
-  if (index === 0) {
-    for (const sign of [-1, 1]) {
-      const edge = cx + sign * (dx * 1.58);
-      const far = cx + sign * (dx * 3.25);
-      line(ctx, edge, cy + dy * .28, edge, cy + dy * 1.55, colors.dark, 6);
-      line(ctx, edge, cy + dy * 1.55, far, cy + dy * 1.55, colors.dark, 6);
-      line(ctx, edge, cy + dy * .28, edge, cy + dy * 1.55, colors.light, 2);
-      line(ctx, edge, cy + dy * 1.55, far, cy + dy * 1.55, colors.light, 2);
-      if (settings.decor === 'glass') plants(ctx, cx + sign * dx * 2.5, cy + 1.45 * dy, small ? .7 : 1.2, sign + 9);
-    }
-  }
-  for (const sign of [-1, 1]) {
-    const edge = cx + sign * (dx * 3.5 + (small ? 18 : 48));
-    for (let n = 0; n < 5; n++) {
-      const y = top + 19 + n * ((end - top - 30) / 4);
-      if (settings.decor === 'glass') plants(ctx, edge, y, small ? .56 : 1.06, index * 83 + n * 10 + sign);
-      else if (settings.decor === 'kiln') {
-        ellipse(ctx, edge, y + 8, small ? 14 : 33, 11, colors.dark + 'a0');
-        for (let k = -1; k <= 1; k++) {
-          const x = edge + k * (small ? 7 : 14);
-          polygon(ctx, [[x - 9, y - 30], [x + 8, y - 30], [x + 10, y + 5], [x - 8, y + 9]], colors.brick, colors.dark, 2.5);
-          rect(ctx, x - 4, y - 26, 3, 22, colors.light);
-        }
-      } else {
-        line(ctx, edge, y - 44, edge, y - 5, colors.dark, 2);
-        roundBox(ctx, edge - 12, y - 5, 24, 31, 5, colors.line, colors.dark, 2);
-        line(ctx, edge - 7, y - 2, edge - 7, y + 21, colors.pale, 2);
-      }
-    }
-  }
-  for (let x = 10; x < w; x += 29) {
-    if ((x < left || x > right) && !small) rect(ctx, x, end + 18, 15, 3, colors.brick);
-    rect(ctx, x, end + (small ? 115 : 93), 12, 2, colors.line);
-  }
-  const apron = ctx.createLinearGradient(0, end, 0, h);
-  apron.addColorStop(0, colors.wall + '00');
-  apron.addColorStop(1, colors.dark + 'aa');
-  rect(ctx, 0, end + 8, w, h - end - 8, apron);
-}
-
-function paintBoard(layout, f, index, resolution) {
+function fixed(layout, f, S) {
   const { w, h } = layout;
-  const physicalWidth = Math.ceil(w * resolution);
-  const physicalHeight = Math.ceil(h * resolution);
-  const key = [physicalWidth, physicalHeight, index, w, h].join('x');
-  if (boardKey === key) return;
-  boardKey = key;
-  board.width = physicalWidth;
-  board.height = physicalHeight;
-  const ctx = board.getContext('2d', { alpha: false });
-  ctx.scale(resolution, resolution);
-  rect(ctx, 0, 0, w + 2, h + 2, colors.wall);
-  if (settings.decor === 'glass') greenhouse(ctx, w, f.top, index * 97);
-  else if (settings.decor === 'kiln') brickwork(ctx, w, f.top, index * 97);
-  else clockwork(ctx, w, f.top);
-  const shade = ctx.createLinearGradient(0, 0, 0, f.top);
-  shade.addColorStop(0, (ink ? '#221b16' : colors.dark) + 'e8');
-  shade.addColorStop(.65, colors.dark + '1d');
-  shade.addColorStop(1, colors.dark + '02');
-  rect(ctx, 0, 0, w, f.top, shade);
-  floor(ctx, layout, f, index);
-  for (const x of [w * .14, w * .86]) lamp(ctx, x, f.top - 27, f.tight ? .72 : 1.22);
+  look.background({ id: 'bay', role: 'room', bounds: box(0, 0, w, h), horizon: f.top,
+    landmarks: [], seed: S.bay * 97 + 1, variant: S.enemy.visual });
+  roomScenery(look, f, S.enemy, S.bay, S.mode === 'bench', walkable);
 }
 
-function footprint(e, x, y) {
-  if (e.attack === 'jab') return e.aimX === x && e.aimY === y;
-  if (e.attack === 'burst') return Math.abs(x) + Math.abs(y) <= 2;
-  return (e.aimRow ? y === e.aimY : x === e.aimX) ||
-    (e.attack === 'split' && Math.abs(x) + Math.abs(y) <= 1);
-}
-
-function marks(ctx, f, S, t) {
-  const { cx, cy, dx, dy } = f;
+function installedBanks(f, S, status) {
   const e = S.enemy;
-  if (e.stance === 'warn') {
-    for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
-      if (!footprint(e, i, j)) continue;
-      const left = cx + (i - .5) * dx;
-      const top = cy + (j - .5) * dy;
-      ctx.globalAlpha = .44 + (e.clock === 1 ? .14 : 0) * Math.cos(t * 7);
-      rect(ctx, left + 1, top + 1, dx - 2, dy - 2, colors.hot);
-      ctx.globalAlpha = 1;
-      for (let k = 11; k < dx - 9; k += 17) {
-        line(ctx, left + k - 5, top + dy - 4, left + k + 4, top + dy - 13, colors.pale, 2);
-      }
+  const act = actFor(S.bay);
+  const released = e.latches - (status === 'won' ? 0 : e.left);
+  const count = act === 'vault' ? 3 : 2;
+  const nodes = latchBanks(e, released, count);
+  nodes.forEach(({ active, left }, i) => {
+    const at = f.project(nodes.length === 3 ? [-2.1, 0, 2.1][i] : [-1.55, 1.55][i], i === 1 && count === 3 ? -2.35 : -1.7);
+    const hub = f.project(0, -.19);
+    const state = !left ? 'spent' : active && status === 'lost' ? 'locked' : active && e.stance === 'warn' ? 'warning' : active ? 'active' : 'standby';
+    look.link({ id: 'feed-' + i, role: 'room-edge', variant: 'feed', act, state,
+      points: [[at.x, at.y], [at.x, hub.y], [hub.x, hub.y]] });
+    look.entity({ id: 'latch-bank-' + i, role: 'latch-bank', kind: 'prop', act, state, left, at,
+      size: f.small ? .70 : f.compact ? .62 : 1.06 });
+  });
+}
+
+function serviceShutter(f, S, status, effect, age, motion) {
+  const at = f.project(0, -2.54);
+  const released = S.enemy.latches - S.enemy.left;
+  const lifting = effect?.releaseDelta && !effect.newBay && motion;
+  const travel = released - (lifting ? 1 - ease(unit(age / 380)) : 0);
+  const lift = (status === 'won' ? 1 : unit(travel / S.enemy.latches)) * f.dy * .81;
+  const span = Math.min(f.dx * .88, 83);
+  const floor = at.y + f.dy * .3;
+  const jambs = [at.x - span / 2, at.x + span / 2];
+  for (const [i, x] of jambs.entries()) {
+    look.link({ id: 'lift-guide-' + i, role: 'drive-axis', width: 4 * f.drive, direction: 'y',
+      state: 'open', points: [[x, floor - f.dy * 1.2], [x, floor]] });
+  }
+  look.entity({ id: 'service-shutter', role: 'latch-bank', kind: 'prop', variant: 'shutter',
+    state: status === 'won' ? 'spent' : 'locked', at: screen(at.x, floor - lift),
+    size: Math.min(1.32, span / 56), left: 0 });
+  const hub = driveContact(f);
+  look.link({ id: 'service-feed', role: 'room-edge', variant: 'feed', state: status === 'lost' ? 'locked' :
+    released ? 'spent' : 'active', act: actFor(S.bay),
+    points: [[hub.x, hub.y], [jambs[1] + 10 * f.drive, hub.y - f.dy * .5], [jambs[1], floor]] });
+}
+
+function route(f, S, status, effect, age, motion) {
+  const width = Math.min(f.dx * 3.22, 294);
+  const y = f.compact ? f.name.y - 23 : f.top - (f.small ? 89 : 46);
+  look.meter({ id: 'route', role: 'route', at: screen(f.compact ? f.name.x : f.cx, y),
+    width, value: S.good, range: [0, S.target], current: S.bay, state: status, cuts: [3, 7] });
+  if (status === 'playing' && effect?.newBay) {
+    const fitted = effect.id.startsWith('fit-');
+    const at = fitted ? f.feet(S.x, S.y) : f.project(0, 3.48);
+    const cue = presentation.event({ id: 'entry', kind: 'transfer', state: 'entry', at,
+      ...(fitted ? { objectRole: 'mechanic', cueId: 'fitting', anchors: { from: f.project(0, 0) } }
+        : { objectRole: 'drive', cueId: 'entry' }) });
+    const frame = presentation.sample(cue, age, !motion);
+    if (frame) look.effect({ ...frame, width: f.dx * 2.8, height: f.dy * .32 });
+  }
+}
+
+function marks(f, S, status) {
+  const { dx, dy, cell, feet } = f;
+  const e = S.enemy;
+  for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
+    if (!(i || j)) continue;
+    const { rect, polygon } = cell(i, j);
+    const blocked = e.blocked && e.pad[0] === i && e.pad[1] === j;
+    const contact = e.contacts.some(([x, y]) => x === i && y === j);
+    if (status === 'playing' && (blocked || contact)) look.hint({ id: 'lane:' + i + ':' + j, role: 'lane',
+      box: rect, polygon, state: blocked ? 'blocked' : 'contact', targetId: 'drive' });
+    if (status === 'playing' && walkable(e, i, j) && e.stance === 'warn' && threatens(e, i, j)) {
+      look.hint({ id: 'warning:' + i + ':' + j, role: 'danger', box: rect, polygon,
+        state: e.clock === 1 ? 'urgent' : 'warning', targetId: 'drive' });
+    if (blocked) look.entity({ id: 'shutter', kind: 'prop', role: 'latch-bank', variant: 'shutter', state: 'locked',
+      left: 0, at: f.project(i, j - .05), size: f.small ? .57 : .88 });
     }
-  } else {
-    for (const side of [-1, 1]) {
-      const y = cy + (e.axis === 'x' ? side * dy : 0);
-      const x = cx + (e.axis === 'y' ? side * dx : 0);
-      const along = (e.axis === 'x' ? dy : dx) * .36;
-      const across = (e.axis === 'x' ? dx : dy) * .34;
-      const a = e.axis === 'x';
-      const bounce = Math.round(Math.sin(t * 4.4) * 3) * side;
-      ctx.save();
-      ctx.translate(x + (a ? 0 : bounce), y + (a ? bounce : 0));
-      if (!a) ctx.rotate(Math.PI / 2);
-      line(ctx, -across, -along, -across, along, colors.light, 2);
-      line(ctx, across, -along, across, along, colors.light, 2);
-      ctx.restore();
-    }
   }
-  ellipse(ctx, cx + S.x * dx, cy + S.y * dy + f.feet + 2, Math.min(dx * .28, 24), Math.min(dy * .2, 11),
-    colors.dark + '99', colors.pale, 1.5);
+  if (status !== 'playing') return;
+  const { x, y } = feet(S.x, S.y);
+  look.hint({ id: 'position', role: 'footing', at: screen(x, y),
+    box: box(x, y, Math.min(dx * .56, 48), Math.min(dy * .4, 22)), targetId: 'mechanic' });
 }
 
-function toothRing(ctx, x, y, radius, teeth, angle, fill, lineColor) {
-  const points = [];
-  for (let i = 0; i < teeth * 4; i++) {
-    const a = angle + TAU * i / (teeth * 4);
-    const r = i % 4 < 2 ? radius : radius - radius * .17;
-    points.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
-  }
-  polygon(ctx, points, fill, lineColor, comic ? 4 : 2);
-}
-
-function vent(ctx, y, locked, idle, p) {
-  polygon(ctx, [[-36, -14], [-53, 3], [-58, 14], [-43, 16], [-21, 5],
-    [22, 5], [45, 17], [58, 10], [45, -1], [35, -17]], colors.green, colors.dark, 3);
-  roundBox(ctx, -43, -31, 86, 38, 10, colors.shade, colors.dark, 4);
-  rect(ctx, -33, -16, 66, 12, colors.green);
-  line(ctx, -34, -17, 34, -17, colors.light, 3);
-  for (const sign of [-1, 1]) {
-    polygon(ctx, [[sign * 23, y + 10], [sign * 59, y - 2], [sign * 56, y - 13],
-      [sign * 38, y - 18], [sign * 16, y - 9]], p.mid, colors.dark, 3);
-    rect(ctx, sign > 0 ? 39 : -55, y - 10, 16, 3, colors.light);
-  }
-  toothRing(ctx, 0, y - 1, 35, 8, idle, colors.light, colors.dark);
-  ellipse(ctx, 0, y - 1, 26, 25, p.night, colors.dark, 3);
-  for (let n = 0; n < 5; n++) {
-    ctx.save();
-    ctx.translate(0, y - 1);
-    ctx.rotate(idle * 2 + TAU * n / 5);
-    polygon(ctx, [[0, 1], [18, -6], [20, -16], [8, -20], [-3, -7]], locked ? p.mid : colors.green);
-    ctx.restore();
-  }
-  ellipse(ctx, 0, y - 1, 8, 8, locked ? colors.hot : colors.pale, colors.dark, 2);
-}
-
-function furnace(ctx, y, locked, idle, p) {
-  polygon(ctx, [[-52, 10], [-45, -25], [-22, -27], [23, -27], [46, -22], [53, 10]], colors.line, colors.dark, 4);
-  polygon(ctx, [[-48, y + 24], [-42, y - 11], [-28, y - 31], [29, y - 31],
-    [43, y - 11], [47, y + 24]], p.ground, colors.dark, 5);
-  line(ctx, -31, y - 24, 30, y - 24, colors.light, 5);
-  roundBox(ctx, -29, y - 13, 58, 39, 9, colors.dark, colors.dark, 4);
-  roundBox(ctx, -23, y - 7, 46, 28, 4, locked ? p.accent : colors.hot);
-  const flame = Math.sin(idle * 8) * 3;
-  polygon(ctx, [[-19, y + 18], [-16, y + 4], [-6, y + 10], [2, y - 6 + flame],
-    [10, y + 12], [19, y + 3], [20, y + 18]], colors.light);
-  for (let i = -18; i <= 18; i += 9) line(ctx, i, y - 9, i, y + 21, colors.dark, 3);
-  rect(ctx, -26, y + 29, 52, 4, colors.pale);
-}
-
-function bell(ctx, y, locked, idle, p) {
-  polygon(ctx, [[-50, 11], [-43, -18], [-29, -25], [29, -25], [43, -18], [50, 11]], colors.seam, colors.dark, 2.5);
-  toothRing(ctx, 26, y + 10, 31, 9, idle, colors.line, colors.dark);
-  toothRing(ctx, -40, y + 14, 22, 8, -idle * 1.3, colors.brick, colors.dark);
-  polygon(ctx, [[-36, y + 26], [-26, y + 9], [-21, y - 15], [-10, y - 29],
-    [11, y - 29], [23, y - 15], [26, y + 8], [36, y + 26]], colors.light, colors.dark, 3);
-  line(ctx, -18, y + 11, -11, y - 16, colors.pale, 3);
-  line(ctx, 17, y - 13, 24, y + 13, colors.seam, 4);
-  ellipse(ctx, 0, y + 26, 36, 7, colors.dark);
-  ellipse(ctx, 0, y + 28, 24, 3, colors.seam);
-  ellipse(ctx, Math.round(Math.sin(idle * 4) * (locked ? 8 : 2)), y + 29, 8, 8,
-    locked ? p.danger : colors.pale, colors.dark, 2);
-}
-
-function drive(ctx, f, S, p, time, effect, age, motion, status, open) {
+function drive(f, S, effect, age, motion, status, open) {
   const { cx, cy } = f;
-  const e = S.enemy;
-  const locked = e.stance === 'warn';
+  const enemy = S.enemy;
+  const locked = enemy.stance === 'warn';
   const gone = status === 'won';
-  const hit = effect?.id.endsWith('strike') && effect.good;
-  const bounce = (time ? Math.sin(time * (locked ? 8 : 3.3)) : 0) * (locked ? 3.5 : 2);
-  const jolt = motion && hit && age < 420 ? 8 * (1 - ease(age / 420)) * Math.sin(age / 19) : 0;
-  const scale = f.drive * (1 + .085 * Math.min(S.round, 3));
-  const y = -31 + bounce + jolt;
-  ctx.save();
-  ctx.translate(cx, cy - 1);
-  ctx.scale(scale, scale);
-  ellipse(ctx, 0, 5, 65, 22, colors.dark + 'a0');
-  ellipse(ctx, 0, 2, 54, 15, colors.seam, colors.dark, comic ? 3 : 2);
-  const idle = time * (gone ? 1.5 : locked ? .8 : .53);
-  if (settings.decor === 'glass') vent(ctx, y, locked, idle, p);
-  else if (settings.decor === 'kiln') furnace(ctx, y, locked, idle, p);
-  else bell(ctx, y, locked, idle, p);
-  const by = -3;
-  if (e.axis === 'x') {
-    line(ctx, -38, by, 38, by, colors.dark, 9);
-    line(ctx, -38, by - 1, 38, by - 1, colors.light, 4);
-    for (const side of [-1, 1]) polygon(ctx,
-      [[side * 36, by - 8], [side * 44, by], [side * 36, by + 8], [side * 31, by]], colors.pale, colors.dark, 1);
-  } else {
-    line(ctx, 0, -27, 0, 13, colors.dark, 10);
-    line(ctx, 0, -26, 0, 12, colors.light, 4);
-    polygon(ctx, [[0, 17], [7, 8], [0, 2], [-7, 8]], colors.pale, colors.dark, 1);
+  const hit = effect?.contact && effect.good && motion && age < 310 && !effect.newBay;
+  const state = gone ? 'cleared' : status === 'lost' ? 'locked' : hit ? 'impact' : locked ? 'warning' : 'open';
+  const scale = f.drive * (1 + .065 * Math.min(S.round, 3)) * (S.bay === 9 ? 1.19 : 1);
+  const recoil = hit ? Math.sin(unit(age / 310) * Math.PI) * 9 : 0;
+  const x = cx - Math.sign(effect?.fromX || 1) * recoil, y = cy + f.dy * .12 - recoil / 2;
+  const phase = motion && hit ? unit(age / 420) : 1;
+  look.entity({ id: 'drive', kind: 'prop', role: 'drive', variant: enemy.visual, at: screen(x, y), size: scale,
+    state, phase, latches: enemy.latches, left: gone ? 0 : enemy.left, sign: enemy.sign,
+    widthScale: f.small ? .80 : 1, anchors: { impact: screen(x, y) } });
+  const count = Math.max(enemy.latches, 1);
+  const pitch = Math.min(23 * f.drive, 92 * f.drive / count);
+  for (let i = 0; i < count; i++) {
+    const pinX = x + (i - (count - 1) / 2) * pitch;
+    const released = gone || i < count - enemy.left;
+    const head = y - (released ? 52 : 36) * scale;
+    look.link({ id: 'latch-pin-' + i, role: 'drive-axis', direction: 'y',
+      points: [[pinX, head], [pinX, head + 12 * scale]], width: 6 * f.drive,
+      state: released ? 'open' : 'warning' });
   }
-  for (let i = 0; i < e.latches; i++) {
-    const lx = (i - (e.latches - 1) / 2) * 13;
-    const freed = i >= e.left || gone;
-    roundBox(ctx, lx - 4, 15, 9, 9, pixel ? 0 : 2, freed ? colors.shade : locked ? colors.hot : colors.pale, colors.dark);
-  }
-  ctx.restore();
-  // In reach, the drive itself lights up as the strike target.
+  const horizontal = enemy.axis === 'x';
+  look.link({ id: 'axle', role: 'drive-axis', points: horizontal
+    ? [[x - 38 * scale * (f.small ? .74 : 1), y - 3 * scale], [x + 38 * scale * (f.small ? .74 : 1), y - 3 * scale]]
+    : [[x, y - 27 * scale], [x, y + 13 * scale]], direction: enemy.axis, width: 4 * scale,
+    state: locked && status === 'playing' ? 'warning' : 'open' });
   if (open && !gone) {
-    const pulse = .5 + .5 * Math.sin(time * 5);
-    ctx.save();
-    ctx.globalAlpha = .45 + .35 * pulse;
-    ctx.strokeStyle = colors.pale;
-    ctx.lineWidth = comic ? 4 : 2.5;
-    ctx.setLineDash(pixel ? [6, 4] : [9, 6]);
-    ctx.beginPath();
-    ctx.ellipse(cx, cy - 1 - 20 * scale, (62 + 4 * pulse) * scale, (50 + 3 * pulse) * scale, 0, 0, TAU);
-    ctx.stroke();
-    ctx.restore();
+    const top = y - 20 * scale;
+    look.hint({ id: 'in-reach', role: 'reach', at: screen(x, top), targetId: 'drive',
+      box: box(x, top, (f.small ? 95 : 128) * scale, 104 * scale) });
   }
-  return { x: cx - 58 * scale, y: cy - 1 - 72 * scale, width: 116 * scale, height: 97 * scale };
+  return box(cx - 58 * scale, y - 72 * scale, 116 * scale, 97 * scale);
 }
 
 // The cast witness and staging witness come from the same frame that paints the mechanic.
@@ -464,168 +191,78 @@ let staging = null;
 const poseFor = (kind, status, active) => status === 'lost' ? 'fail' : status === 'won' ? 'celebrate' :
   !active ? 'idle' : kind.startsWith('move-') ? 'walk' : kind === 'dodge' || kind === 'wait' ? 'react' : 'work';
 
-function worker(ctx, f, S, p, time, effect, age, motion, status, spot) {
-  const { cx, cy, dx, dy, body } = f;
-  const kind = effect?.id || '';
+function worker(f, S, time, effect, age, motion, status, spot) {
+  const { dx, dy, body } = f;
+  const kind = effect?.newBay ? '' : effect?.id || '';
   const settling = motion && age < 245 ? 1 - ease(age / 245) : 0;
-  // The step glides with an even start and stop so the feet never skip across a tile in one frame.
-  const glide = (kind.startsWith('move-') || kind === 'dodge') && motion && age < 320 ? 1 - smooth(age / 320) : 0;
-  const x = spot ? spot.x : cx + (S.x + (glide ? (effect.fromX - S.x) * glide : 0)) * dx;
-  const ground = spot ? spot.y : cy + (S.y + (glide ? (effect.fromY - S.y) * glide : 0)) * dy + f.feet;
-  const face = spot ? 1 : S.x < 0 ? 1 : -1;
+  const moved = kind.startsWith('move-') || kind === 'dodge';
+  const glide = moved && motion && age < 320 ? 1 - smooth(age / 320) : 0;
+  const at = spot ?? f.feet(S.x + (glide ? (effect.fromX - S.x) * glide : 0),
+    S.y + (glide ? (effect.fromY - S.y) * glide : 0));
+  const faceOffset = S.x === 0 && !spot ? (f.small ? 12 : 23) : 0;
+  const clipped = effect?.clipped && age < 370 && motion;
+  const flinch = clipped ? Math.sin(unit(age / 370) * Math.PI) * 19 : 0;
+  const x = at.x - faceOffset + (S.x < 0 ? -flinch : flinch);
+  const ground = at.y;
+  const face = spot || S.x <= 0 ? 1 : -1;
   const working = (kind.endsWith('strike') || kind.startsWith('fit-') || kind === 'patch') && motion && age < 285;
-  // At the bench he keeps weighing the bar he holds while the player compares fittings.
   const gesture = working ? Math.sin(unit(age / 285) * Math.PI) * 9 : spot && motion ? (1 - Math.cos(time * 2.6)) * 6 : 0;
   const sway = Math.sin(time * 3.8) * 1.65;
-  const ty = ground - 8 * body;
-  ctx.save();
-  ctx.translate(x, ty);
-  ctx.scale(body, body);
-  ellipse(ctx, 0, 11, 24, 9, colors.dark + 'a5');
-  if (glide && settling > .03) {
-    for (let n = 0; n < 4; n++) {
-      const driftX = (effect.fromX - S.x) * n * 4;
-      const driftY = (effect.fromY - S.y) * n * 3;
-      ctx.globalAlpha = settling * (1 - n * .15);
-      line(ctx, driftX - 13, driftY + 4 - n * 3, driftX + 10, driftY + 4 - n * 3, colors.pale, 2);
-    }
-    ctx.globalAlpha = 1;
-  }
   const brace = kind === 'wait' && motion && age < 400 ? 7 * Math.sin(unit(age / 400) * Math.PI) : 0;
-  const crouch = status === 'lost' ? 15 : kind === 'dodge' ? 14 * settling : brace;
+  const crouch = status === 'lost' ? 32 : kind === 'dodge' ? 14 * settling : brace + flinch * .53;
   const cheer = status === 'won' ? 4 + 3 * Math.sin(time * 6) : 0;
-  rect(ctx, -13, -11 + crouch / 3, 11, 19 - crouch / 3, colors.dark);
-  rect(ctx, 5, -11 + crouch / 3, 11, 19 - crouch / 3, colors.dark);
-  rect(ctx, -15, 4, 16, 5, colors.seam);
-  rect(ctx, 4, 4, 16, 5, colors.seam);
-  ctx.translate(face * gesture, sway + crouch - cheer);
-  polygon(ctx, [[-17, -28], [-10, -37], [11, -37], [20, -24], [13, -8], [-13, -7]],
-    p.accent, colors.dark, comic ? 4 : 2);
-  polygon(ctx, [[-15, -26], [-5, -27], [-1, -10], [-12, -9]], p.mid);
-  line(ctx, -12, -9, 13, -9, colors.dark, 4);
-  rect(ctx, -5, -12, 8, 6, colors.light);
-  roundBox(ctx, -12, -53, 25, 25, pixel ? 1 : 7, colors.light, colors.dark, 2.5);
-  polygon(ctx, [[-16, -43], [-12, -57], [11, -58], [17, -49], [23, -47], [23, -42]],
-    p.surface, colors.dark, comic ? 3.5 : 2.5);
-  line(ctx, -11, -51, 11, -51, colors.pale, 2);
-  rect(ctx, face * 6 - 1, -39, 4, 3, colors.dark);
-  const gripX = face * (19 + gesture);
-  const toolY = -20 - gesture * .7 - cheer * 2;
-  line(ctx, face * 9, -24, gripX, toolY, colors.dark, 11);
-  line(ctx, face * 9, -24, gripX, toolY, colors.light, 6);
-  const reach = S.gear === 'long' ? 43 : 28;
-  line(ctx, gripX - face * 4, toolY + 12, gripX + face * reach, toolY - 27, colors.dark, 9);
-  line(ctx, gripX, toolY + 7, gripX + face * reach, toolY - 27, colors.pale, 4);
-  rect(ctx, gripX + face * reach - 5, toolY - 30, 10, 7, colors.light);
-  ctx.restore();
+  const ty = ground - 8 * body;
+  const height = 69 * body;
+  const top = ty - 58 * body + (sway + crouch - cheer) * body;
+  const headX = x + (face * gesture - 12) * body;
+  const headY = ty + (-53 + sway + crouch - cheer) * body;
+  const state = clipped && status === 'playing' ? 'react' : poseFor(kind, status, Boolean(kind) && age < 620);
+  if (glide && settling > .03) look.effect({ id: 'step-trail', role: 'trail', at: screen(x, ground),
+    direction: Math.atan2((effect.fromY - S.y) * dy, (effect.fromX - S.x) * dx), strength: settling, age, duration: 320 });
+  if (S.bay >= 3) look.entity({ id: 'kit', kind: 'prop', role: 'kit', act: actFor(S.bay),
+    at: screen(x - face * 16 * body, ty + (-22 + sway + crouch - cheer) * body), size: body, facing: face, state: S.gear });
+  look.entity({ id: 'mechanic', kind: 'actor', role: 'mechanic', variant: S.gear, at: screen(x, ground), size: body,
+    facing: face, pose: state, state: status, phase: motion ? unit(age / (moved ? 320 : 285)) : 0,
+    anchors: { foot: screen(x, ground), face: screen(headX, headY),
+      hand: screen(x + face * (19 + gesture) * body, ty + (-20 - gesture * .7 - cheer * 2) * body) } });
 
   if (effect !== lastEffect) {
     lastEffect = effect;
     if (effect) revision++;
   }
-  const height = 69 * body;
-  const top = ty - 58 * body + (sway + crouch - cheer) * body;
-  const active = Boolean(effect) && (!motion || age < 620);
-  actorFrame = { id: 'mechanic', role: 'player', x, y: top, height, revision,
-    action: effect?.id ?? null, state: poseFor(kind, status, active) };
-  return { x, ground, top, height, headX: x + (face * gesture - 12) * body, headY: ty + (-53 + sway + crouch - cheer) * body };
+  actorFrame = { id: 'mechanic', role: 'player', x, y: top, height, revision, action: effect?.id ?? null, state };
+  return { x, ground, top, height, headX, headY };
 }
 
-function bench(ctx, f, p, time, motion) {
-  const { cx, cy, tight: small } = f;
-  const width = small ? 268 : 410;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ellipse(ctx, 0, 60, width * .56, 22, colors.dark + 'aa');
-  for (const x of [-width / 2 + 16, width / 2 - 16]) {
-    rect(ctx, x - 8, -10, 16, 65, colors.dark);
-    rect(ctx, x - 4, -6, 4, 57, colors.line);
+// Visual events read the kernel's accepted action and event list. They never alter the grid.
+function feedback(f, S, age, effect, motion) {
+  const phase = motion ? unit(age / 530) : 1;
+
+  if (!effect || effect.newBay || phase >= 1 && motion) return;
+  if (effect.contact) {
+    const at = screen(f.cx, f.cy - 30 * f.drive);
+    const hit = effect.releaseDelta > 0;
+    const cue = presentation.event({ id: 'impact', kind: hit ? 'contact' : 'rejected-action',
+      state: hit ? 'released' : 'rejected', at,
+      objectRole: 'drive', sourceRole: 'mechanic', cueId: hit ? 'release' : 'rejected',
+      deltas: { release: effect.releaseDelta }, anchors: { from: f.feet(effect.fromX, effect.fromY) } });
+    const frame = presentation.sample(cue, age, !motion);
+    if (frame) look.effect(frame);
   }
-  polygon(ctx, [[-width / 2, -50], [width / 2, -50], [width / 2 + 15, 15], [-width / 2 - 15, 15]],
-    p.ground, colors.dark, 4);
-  rect(ctx, -width / 2 - 13, 16, width + 26, 13, p.mid);
-  line(ctx, -width / 2 - 12, 15, width / 2 + 12, 15, colors.light, 2);
-  for (let i = 0; i < 7; i++) {
-    line(ctx, -width / 2 + 9, -43 + i * 7, width / 2 - 9, -43 + i * 7, colors.dark + '45');
-  }
-  for (const dir of [-1, 1]) {
-    const x = dir * (small ? 85 : 140);
-    const r = dir > 0 ? 48 : 29;
-    line(ctx, x - r, -3, x + r, -29, colors.dark, 13);
-    line(ctx, x - r, -5, x + r, -31, colors.pale, 5);
-    ellipse(ctx, x + r, -30, 8, 8, colors.light, colors.dark, 3);
-    // Shop light runs along each bar on offer, so the bench reads as a live choice.
-    if (motion) {
-      const u = (time * .45 + (dir > 0 ? .5 : 0)) % 1;
-      const gx = x - r + 2 * r * u;
-      const gy = -4 - 26 * u;
-      ctx.globalAlpha = Math.sin(u * Math.PI);
-      line(ctx, gx - 9, gy + 5, gx + 9, gy - 5, '#ffffff', 9);
-      ctx.globalAlpha = 1;
+  if (effect.fired) {
+    const source = effect.warning;
+    const cue = presentation.event({ id: 'fired', kind: 'state-change', state: 'sweep',
+      objectRole: 'drive', cueId: 'sweep', at: f.project(0, 0) });
+    const frame = presentation.sample(cue, age, !motion);
+    if (frame) for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
+      if (!(x || y) || !walkable(source, x, y) || !threatens(source, x, y)) continue;
+      look.effect({ ...frame, id: 'fired:' + x + ':' + y, at: f.project(x, y), polygon: f.cell(x, y).polygon });
     }
   }
-  ctx.restore();
-}
-
-function ambient(ctx, layout, f, time) {
-  const { cx, cy, dx, dy, top } = f;
-  const range = Math.min(layout.w - 15, dx * 8.8);
-  // Pale dust vanishes against the clocktower's parchment walls, so its dust drifts dark and coarser.
-  const clock = settings.decor === 'clock';
-  const mote = clock ? colors.dark : colors.pale;
-  const count = clock ? 40 : 25;
-  for (let i = 0; i < count; i++) {
-    const phase = hash(651 + i * 71);
-    const x = cx - range * .5 + hash(i * 379 + 9) * range + Math.sin(time * .9 + i) * (4 + i % 9);
-    const y = top - 72 + (cy - top + dy * 2.6) * phase + Math.cos(time * 1.15 + i) * (3 + (i % 4) * 2);
-    const glow = (clock ? .14 : .08) + .22 * (.5 + .5 * Math.cos(time * 1.9 + i * .7));
-    const size = (i % 4 ? 2 : 4) + (clock ? 1 : 0);
-    ctx.globalAlpha = glow;
-    if (pixel) rect(ctx, x, y, size + 1, size + 1, mote);
-    else ellipse(ctx, x, y, size, size, mote);
+  if (motion && (effect.clipped || effect.id === 'patch' || effect.id === 'dodge')) {
+    look.effect({ id: 'recovery', role: 'recovery', at: f.feet(S.x, S.y), age, duration: 530,
+      direction: 0, strength: 1 - phase, tone: effect.clipped ? 'bad' : 'good', seed: S.turn });
   }
-  ctx.globalAlpha = 1;
-}
-
-function feedback(ctx, f, S, age, effect, motion) {
-  if (!effect || (motion && (age < 0 || age > 640))) return;
-  const { id, good } = effect;
-  const { cx, cy, dx, dy } = f;
-  if (S.mode === 'bench' && !id.startsWith('fit-')) return;
-  const part = motion ? unit(age / 640) : .34;
-  const strength = motion ? Math.pow(1 - part, .8) : .86;
-  const contact = id.endsWith('strike');
-  const x = contact ? cx : S.mode === 'bench' ? cx : cx + S.x * dx;
-  const y = contact ? cy - 30 : S.mode === 'bench' ? cy - 20 : cy + S.y * dy + f.feet - 4;
-  ctx.save();
-  ctx.globalAlpha = strength;
-  const tint = good || id.startsWith('move-') ? colors.pale : colors.hot;
-  if (contact) {
-    const theta = Math.atan2(S.y * dy, S.x * dx) + (id === 'cross-strike' ? Math.PI / 2 : 0);
-    ctx.strokeStyle = tint;
-    ctx.lineWidth = comic ? 7 : 4;
-    ctx.beginPath();
-    ctx.ellipse(x, y, 33 + part * 91, 21 + part * 46, 0, theta - 1.25, theta + 1.25);
-    ctx.stroke();
-  } else {
-    const rx = 15 + part * (id === 'dodge' ? 63 : 42);
-    const ry = 7 + part * 16;
-    ctx.strokeStyle = tint;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-    ctx.stroke();
-  }
-  if (contact || id === 'patch' || id === 'dodge') {
-    for (let i = 0; i < 13; i++) {
-      const a = i * TAU / 13 + .31;
-      const r = (contact ? 27 : 13) + part * (38 + hash(i * 7) * 77);
-      const xx = x + Math.cos(a) * r;
-      const yy = y + Math.sin(a) * r * .68 - 7 * part;
-      line(ctx, xx, yy, xx + Math.cos(a) * (comic ? 13 : 8), yy + Math.sin(a) * 8, tint, pixel ? 3 : 2);
-    }
-  }
-  ctx.restore();
 }
 
 function publish(canvas, S, f, m, target) {
@@ -650,38 +287,46 @@ function publish(canvas, S, f, m, target) {
 window.__GA_ART_STAGE__ = () => staging;
 window.__GA_LIFE__ = () => actorFrame && { actors: [actorFrame] };
 
-export function drawStage(output, { S, config, layout, p, time, age, effect, motion, status }) {
-  const { w, h } = layout;
+export function drawStage(output, { S, config, layout, time, age, effect, motion, status }) {
   const f = floorPlan(layout);
-  const resolution = pixel ? .5 : 1;
-  paintBoard(layout, f, S.round, resolution);
-  if (painted.width !== board.width || painted.height !== board.height) {
-    painted.width = board.width;
-    painted.height = board.height;
-  }
-  const ctx = painted.getContext('2d', { alpha: false });
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(board, 0, 0);
-  ctx.setTransform(resolution, 0, 0, resolution, 0, 0);
-  ambient(ctx, layout, f, time);
-  let mechanic, target = null;
-  if (S.mode === 'bench') {
-    // Between bays the mechanic stands behind the fitting bench and picks up the chosen bar.
-    mechanic = worker(ctx, f, S, p, time, effect, age, motion, status, { x: f.cx, y: f.cy - 46 });
-    bench(ctx, f, p, time, motion);
-  } else {
-    const open = S.guide > 1 && Math.hypot(S.x, S.y) <= config.gear[S.gear].reach && !S.cooldown;
-    marks(ctx, f, S, time);
-    if (S.y < 0) {
-      mechanic = worker(ctx, f, S, p, time, effect, age, motion, status);
-      target = drive(ctx, f, S, p, time, effect, age, motion, status, open);
-    } else {
-      target = drive(ctx, f, S, p, time, effect, age, motion, status, open);
-      mechanic = worker(ctx, f, S, p, time, effect, age, motion, status);
-    }
-  }
-  publish(output.canvas, S, f, mechanic, target);
-  feedback(ctx, f, S, age, effect, motion);
-  output.imageSmoothingEnabled = !pixel;
-  output.drawImage(painted, 0, 0, w, h);
+  const { cx, cy, dx, top, body, tight } = f;
+  look.frame(output, { viewport: layout, time, reducedMotion: !motion, locale: output.canvas.ownerDocument.documentElement.lang }, [S.bay, S.mode, S.enemy.bridge],
+    () => fixed(layout, f, S), () => {
+      const entryPhase = motion ? unit(age / 500) : 1;
+      route(f, S, status, effect, age, motion);
+      if (status !== 'playing') {
+        const at = f.project(0, 0);
+        const cue = presentation.event({ id: 'terminal-payoff', kind: 'terminal-payoff', state: status,
+          objectRole: 'drive', cueId: status, at });
+        const frame = presentation.sample(cue, age, !motion);
+        look.effect({ ...(frame ?? { role: 'payoff', at, state: status, phase: 1 }),
+          width: f.dx * 6, height: f.dy * 4.8 });
+        if (status === 'won') look.effect({ id: 'open-exit', role: 'payoff', state: 'exit', at: f.project(0, -3.53),
+          phase: entryPhase, width: f.small ? 67 : f.compact ? 58 : 126, height: f.small ? 60 : f.compact ? 53 : 108 });
+      }
+      const width = Math.min(layout.w - 15, dx * 8.8);
+      look.background({ id: 'dust', role: 'ambient', bounds: box(cx - width / 2, top - 72, width, cy - top + f.dy * 2.6),
+        depth: 1, seed: S.round * 97 + 1 });
+      let mechanic, target = null;
+      if (S.mode === 'bench') {
+        mechanic = worker(f, S, time, effect, age, motion, status, screen(cx, cy - 46));
+        const slot = tight ? 85 : 140;
+        look.entity({ id: 'workbench', kind: 'prop', role: 'bench', at: screen(cx, cy),
+          size: { width: tight ? 268 : 410, height: 115 }, anchors: { quick: screen(cx - slot, cy - 16), long: screen(cx + slot, cy - 16) } });
+      } else {
+        const open = S.enemy.stance === 'open' && !S.cooldown && S.enemy.contacts.some(([x, y]) => x === S.x && y === S.y);
+        installedBanks(f, S, status);
+        serviceShutter(f, S, status, effect, age, motion);
+        marks(f, S, status);
+        if (S.y < 0) {
+          mechanic = worker(f, S, time, effect, age, motion, status);
+          target = drive(f, S, effect, age, motion, status, open);
+        } else {
+          target = drive(f, S, effect, age, motion, status, open);
+          mechanic = worker(f, S, time, effect, age, motion, status);
+        }
+      }
+      publish(output.canvas, S, { body }, mechanic, target);
+      feedback(f, S, age, effect, motion);
+    });
 }

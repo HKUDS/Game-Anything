@@ -10,8 +10,8 @@
     "zh-CN": "浅景深舞台由纸切边、折缝和有明确落脚点的人物组成。把纸灯放进灯座，折屏便会展开。"
   },
   "sampleTitle": {
-    "en": "Lantern Cue",
-    "zh-CN": "纸灯开场"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2.5d",
   "style": "paper-cut",
@@ -84,7 +84,23 @@
     "moodId": "cozy",
     "alternateMoodIds": [
       "calm-focus"
-    ]
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

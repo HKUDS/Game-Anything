@@ -4,7 +4,7 @@
 
 **When.** The game needs one vision and a decision owner. Pipeline checkpoints: `clarify`, style review, `greybox`, `slice`, `release`.
 
-**Inputs.** Owner brief, genre alternatives, style mock-up and playtest findings.
+**Inputs.** Owner brief, genre alternatives, approved style still and playtest findings.
 
 **Output and hand-off.** One direction decision per checkpoint, with accepted tradeoffs. Hand it to the producer and affected leads.
 

@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { contentRoles, evidenceRoles, triggerRoles } from './game/look-roles.mjs';
+import { investigationWitness } from './witness.mjs';
 
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
 const langs = ['zh-CN', 'en'];
@@ -49,13 +52,83 @@ function validate(config, theme, pack) {
       })) throw new Error('Investigation needs a 2D-compatible pack, scene slot and complete zh-CN and English copy.');
 }
 
+function topicContent(locales) {
+  const symbols = ['event-strip', 'log', 'log', 'clock-check', 'trigger', 'trigger', 'trigger'];
+  return { roles: Object.fromEntries(contentRoles.map((role, i) => [role, {
+    visual: { symbol: symbols[i] },
+    noun: Object.fromEntries(langs.map((lang) => [lang, i < evidenceRoles.length
+      ? locales[lang].objects[evidenceRoles.indexOf(role)] : locales[lang].names[triggerRoles.indexOf(role)]])),
+  }])) };
+}
+
+function lookFiles(repo, adapter, motion) {
+  const fromPack = (file) => readFileSync(path.join(repo, 'harness/kits/style-packs', file), 'utf8');
+  const modules = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs',
+    '_shared/look/geometry.mjs', '_shared/look/content.mjs', '_shared/look/presentation.mjs',
+    '_shared/look/overlay.css', adapter + '/look.mjs', adapter + '/look.css', adapter + '/look/investigation.mjs'];
+  return {
+    ...Object.fromEntries(modules.map((file) => ['game/look-packs/' + file, fromPack(file)])),
+    'game/art-look.js': `import { createLook, role, packForLook } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { pack as base } from './look-packs/${adapter}/look.mjs';
+import { painters } from './look-packs/${adapter}/look/investigation.mjs';
+import { contentRoles, withInvestigationRoles } from './look-roles.mjs';
+import topic from './data/content.json' with { type: 'json' };
+
+const pack = withInvestigationRoles(base, painters, role);
+export const content = createContentBindings(topic, { required: contentRoles });
+export const look = createLook(pack, { content });
+export { packForLook };
+export const presentation = createPresentation(content, { motion: ${JSON.stringify(motion)} }, pack.presentation);
+`,
+  };
+}
+
+function investigationShell(source) {
+  const changes = [
+    ["import { playCue } from './sound.js';", `import { audio, resetAudio, revealAudio, syncAudio } from './audio-events.mjs';
+import structureWitness from './structure-witness.js';`],
+    ['const G = kernel.api;', `const G = kernel.api;
+Object.assign(G, {
+  structureWitness: () => structuredClone(structureWitness),
+  structureParameters: kernel.def.structureParameters,
+  setStructureParameter: kernel.def.setStructureParameter,
+});
+document.addEventListener('visibilitychange', () => syncAudio(flow, kernel.S));
+window.addEventListener('pagehide', (event) => { if (!event.persisted) void audio.dispose(); });`],
+    ['  if (!G.step(id)) return;', '  const before = kernel.S.time;\n  if (!G.step(id)) return;'],
+    ["  if (sound) playCue(kernel.S.ok ? (G.status() === 'won' ? 'won' : 'good') : 'miss', palette.wave);",
+      '  revealAudio(kernel.S, before, G.status());'],
+    ["  if (sound) playCue('good', palette.wave);", '  void audio.setEnabled(sound);'],
+    ["        G.step('wait');", "        const before = kernel.S.time;\n        G.step('wait');"],
+    ["        if (sound) playCue('miss', palette.wave);", '        revealAudio(kernel.S, before, G.status());'],
+    ["  if (event === 'reset' || event === 'restore') {", "  if (event === 'reset' || event === 'restore') {\n    resetAudio();"],
+    ["    document.documentElement.dataset.gaState = flow;", "    document.documentElement.dataset.gaState = flow;\n    syncAudio(flow, S);"],
+    ["  flow = 'playing';\n  dirty = true;\n  draw(lastTime);", "  flow = 'playing';\n  audio.emit({ role: 'ack', occurrence: 'run-open' });\n  dirty = true;\n  draw(lastTime);"],
+    ["S.review || S.mode === 'reward' ? 0 : 1", "status === 'playing' ? 1 : 0"],
+    ['age: reducedMotion.matches ? 1200 : clockNow - actionTime', 'age: clockNow - actionTime'],
+  ];
+  for (const [before, after] of changes) {
+    if (!source.includes(before)) throw new Error('Missing investigation shell insertion: ' + before);
+    source = source.replace(before, after);
+  }
+  return source;
+}
+
 export function investigationFiles(root, config, theme, options, styleFiles, { compile, readShared, repo }) {
   const read = (name) => readFileSync(path.join(root, name), 'utf8');
+  const looks = JSON.parse(read('template.json')).looks;
+  if (options.pack && !looks.includes(options.pack)) throw new Error('Choose an investigation look: ' + looks.join(', '));
+  if (options.pack) theme = { ...theme, pack: options.pack };
   const { css, pack, look } = styleFiles(theme, {
     title: 'Investigation', dimension: '2d', style: '1-bit-dither', camera: direction,
     palette: ['#e8edde', '#e8edde', '#161b20', '#303d46', '#ffffff', '#4b222a', '#304c42', '#7f8a81', '#161b20', '#d0d9ca'],
   });
   validate(config, theme, pack);
+  const adapter = looks.includes(pack?.id) ? pack.id : 'ink-and-paper';
+  const audioPack = pack ?? JSON.parse(readFileSync(path.join(repo,
+    'harness/kits/style-packs', 'monochrome-dither', 'pack.json'), 'utf8'));
   const shared = JSON.parse(readShared('copy.json'));
   const family = JSON.parse(read('copy.json'));
   const locales = Object.fromEntries(langs.map((lang) => [
@@ -75,6 +148,7 @@ export function investigationFiles(root, config, theme, options, styleFiles, { c
     ...verdicts.map((action) => [action, allExhibits]),
     ['next', [...start, answer]],
   ].map(([action, prefix]) => ({ id: action, seed: 1, prefix, action }));
+  Object.assign(animCases[0], { target: { selector: '[data-look-role="exhibit-strip"]' }, nextAction: 'inspect-1' });
   const clicks = (ids) => ids.map((id) => ({ kind: 'click', target: `[data-ga-action="${id}"]` }));
   const witness = {
     version: 2,
@@ -87,6 +161,7 @@ export function investigationFiles(root, config, theme, options, styleFiles, { c
   };
   const manifest = {
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0', engine: 'plain', pipeline: 2,
+    ...(langs.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     template: 'investigation', workflow: 'investigation', genre: 'Investigation / deduction',
     entry: 'game/index.html', domain: theme.world, knowledgeGoal: goal, minutes: 5,
     viewport: { width: 1280, height: 800 }, look,
@@ -101,7 +176,7 @@ export function investigationFiles(root, config, theme, options, styleFiles, { c
     perf: { seed: 1, actions: [...start, answer, 'next'] },
     firstlook: Object.fromEntries(langs.map((lang) => {
       const t = locales[lang];
-      return [lang, { about: t.about, goal: [t.goal.replace('{target}', config.targets[config.browserTier])],
+      return [lang, { about: [t.about], goal: [t.goal.replace('{target}', config.targets[config.browserTier])],
         firstAction: [t.first, t.objects[0]], confirmed: [t.confirm], nextAction: [t.next, t.objects[1]] }];
     })),
     baselines: { informed: 'agents/informed.mjs' },
@@ -150,7 +225,17 @@ export function investigationFiles(root, config, theme, options, styleFiles, { c
   };
   const common = readShared('environment.js');
   const domain = read('rules/domain.js');
-  return {
+  const rules = compile(config, common, domain);
+  const shippedWitness = investigationWitness(theme.id, readShared('ga-kernel.js'), rules);
+  const winRoute = shippedWitness.routes[0].actions;
+  const lossRoute = Array.from({ length: config.rounds }, (_, i) => [
+    ...Array(config.budgets[config.browserTier][Math.floor(i / 2)]).fill('wait'), 'next',
+  ]).flat();
+  for (const [terminal, route] of [['won', winRoute], ['lost', lossRoute]]) {
+    animCases.push({ id: 'result-' + terminal, seed: 1, prefix: route.slice(0, -1), action: route.at(-1), terminal,
+      target: { selector: '#stage > canvas', region: [.15, .40, .70, .52] } });
+  }
+  return stagePackAudio(audioPack, {
     'ga.json': json(manifest), 'requirements.json': json(requirements), 'theme.json': json(theme), LICENSE: read('LICENSE'),
     'env-card.md': '# ' + manifest.title + '\n\n' + read('env-card.md').split('\n\n').slice(1).join('\n\n'),
     'build-rules.mjs': readShared('build-rules.mjs'),
@@ -158,21 +243,27 @@ export function investigationFiles(root, config, theme, options, styleFiles, { c
     ...Object.fromEntries(['knowledge.json', 'rulebook.md', 'provenance.md', 'art.md', 'references.md'].map((file) => [
       'design/' + file, read('design/' + file),
     ])),
-    'game/index.html': readShared('index.html').replace('<html lang="zh-CN">',
-      `<html lang="zh-CN" data-ga-turn="round" data-pack="${pack?.id || 'template-default'}">`),
+    'game/index.html': readShared('index.html').replace('id="run-history" data-ga-history', 'id="run-history" data-ga-history tabindex="0"')
+      .replace('<html lang="zh-CN">',
+      `<html lang="zh-CN" data-ga-turn="round" data-pack="${pack?.id ?? 'template-default'}">`).replace('  <link rel="stylesheet" href="scene.css">',
+      `  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">
+  <link rel="stylesheet" href="look-packs/${adapter}/look.css">
+  <link rel="stylesheet" href="scene.css">`),
     'game/graybox.css': css, 'game/assets/manifest.json': json({ assets: [] }),
     'game/presentation.js': 'export default ' + JSON.stringify({ tutorial, cues: null }) + ';\n',
     'game/art-settings.js': 'export default ' + JSON.stringify({ slots: theme.art, pack: theme.pack }) + ';\n',
-    'game/shell.js': readShared('shell.js')
-      .replace('Math.min(2, devicePixelRatio || 1)', 'devicePixelRatio || 1')
-      .replace("S.review || S.mode === 'reward' ? 0 : 1", "status === 'playing' ? 1 : 0"),
+    ...lookFiles(repo, adapter, pack?.motion ?? audioPack.motion),
+    'game/structure-witness.js': 'export default ' + json(shippedWitness).trimEnd() + ';\n',
+    'game/data/content.json': json(topicContent(locales)),
+    'game/shell.js': investigationShell(readShared('shell.js')),
     'game/tutorial.mjs': readFileSync(path.join(repo, 'harness/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
     'game/data/rules.json': json(config), 'game/data/environment.source.txt': common, 'game/data/domain.source.txt': domain,
-    'game/rules.js': compile(config, common, domain),
+    'game/rules.js': rules,
     ...Object.fromEntries(langs.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
-    ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'tutorial.css', 'sound.js', 'draw.js'].map((file) => [
+    ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'tutorial.css'].map((file) => [
       'game/' + file, readShared(file),
     ])),
-    ...Object.fromEntries(['game/scene.js', 'game/scene.css', 'agents/policy.mjs', 'agents/informed.mjs'].map((file) => [file, read(file)])),
-  };
+    ...Object.fromEntries(['game/scene.js', 'game/scene.css', 'game/look-roles.mjs', 'game/audio-events.mjs',
+      'agents/policy.mjs', 'agents/informed.mjs'].map((file) => [file, read(file)])),
+  });
 }

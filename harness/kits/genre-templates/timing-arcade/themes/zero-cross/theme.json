@@ -24,8 +24,8 @@
   },
   "locales": {
     "en": {
-      "title": "Zero Shift",
-      "subtitle": "Switching bay",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "Switch on {target} loads cleanly.",
       "score": "Loads {good}/{target}",
       "act": "Close relay",
@@ -35,13 +35,13 @@
       "win": "The bay is online",
       "loss": "Handover missed",
       "winReason": "The loads are ready for handover.",
-      "lossReason": "You needed {target} clean switches. Wait for the wave to cross zero."
+      "lossReason": "Loads switched fell short of {target}. Wait for the wave to cross zero."
     },
     "zh-CN": {
-      "title": "过零班次",
-      "subtitle": "继电器测试台",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "交班前平稳接通 {target} 路负载。",
-      "score": "已接通 {good}/{target}",
+      "score": "接通 {good}/{target}",
       "act": "合闸",
       "first": "过零时，点「合闸」。",
       "confirm": "第一路负载平稳接通。",
@@ -49,7 +49,7 @@
       "win": "测试台已就绪",
       "loss": "交班未达标",
       "winReason": "这些负载可以交班了。",
-      "lossReason": "需要平稳接通 {target} 路负载。等波形经过零线再合闸。"
+      "lossReason": "接通不到 {target} 路负载。等波形经过零线再合闸。"
     }
   }
 }

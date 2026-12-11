@@ -143,7 +143,6 @@
     const rec = { agent: agentName, seed, steps: 0, status: 'playing', error: null, nonfinite: [],
       emptyActions: false, badIdle: false, tags: {}, offered: {}, trace: [], traceTypes: [], phases: {} };
     const offeredTypes = new Set();
-    rec.maxNonIdle = 0;
     const hasPhase = typeof GA().phase === 'function';
     let cur = null;
     const enter = () => {
@@ -178,15 +177,10 @@
         if (!Array.isArray(acts) || acts.length === 0) { rec.emptyActions = true; break; }
         if (acts.filter((a) => a && a.idle).length !== 1) rec.badIdle = true;
         const seen = new Set();
-        let nonIdle = 0;
         for (const x of acts) {
           for (const t of tagsOf(x)) seen.add(t);
-          if (!x.idle) {
-            nonIdle++;
-            offeredTypes.add(actionType(x));
-          }
+          if (!x.idle) offeredTypes.add(actionType(x));
         }
-        rec.maxNonIdle = Math.max(rec.maxNonIdle, nonIdle);
         for (const t of seen) rec.offered[t] = (rec.offered[t] || 0) + 1;
         const a = choose(acts);
         for (const t of tagsOf(a)) rec.tags[t] = (rec.tags[t] || 0) + 1;

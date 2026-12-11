@@ -22,6 +22,26 @@
       "pattern": "\\S",
       "description": "Optional default-locale summary in package metadata. The copy suite requires subtitle strings in each shipped locale table."
     },
+    "material": {
+      "description": "Marks development materials that may be opened locally and are ineligible for public listing. Template samples use version 1 and kind template.",
+      "type": "object",
+      "required": ["version", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "kind": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+      }
+    },
+    "offline": {
+      "description": "Optional release claims. Each claimed format must ship the checked artifact and the export receipt for the same playable build. Store these files outside game/ to keep the playable build digest stable.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "zip": { "$ref": "#/$defs/offlineClaim" },
+        "html": { "$ref": "#/$defs/offlineClaim" }
+      }
+    },
     "claims": {
       "type": "object",
       "additionalProperties": false,
@@ -32,7 +52,7 @@
     },
     "platforms": {
       "type": "array", "minItems": 1, "uniqueItems": true,
-      "items": { "enum": ["desktop", "phone"] }, "default": ["desktop", "phone"]
+      "items": { "enum": ["desktop", "phone", "tablet"] }, "default": ["desktop", "phone"]
     },
     "orientation": { "enum": ["landscape", "portrait", "any"], "default": "any" },
     "presentation": {
@@ -47,7 +67,6 @@
     "balance": {
       "type": "object",
       "properties": {
-        "strategy": { "enum": ["choice", "scripted"], "default": "choice", "description": "Scripted play offers at most one non-idle action per sampled decision." },
         "maxMonoWin": { "type": "number", "minimum": 0, "maximum": 0.5, "default": 0.5 }
       }
     },
@@ -164,6 +183,12 @@
         "fonts": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^game/" } }
       }
     },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "line": { "enum": ["code", "open", "gen"], "description": "Provenance line for audio assets." }
+      }
+    },
     "art": {
       "type": "object",
       "properties": {
@@ -230,6 +255,7 @@
       }
     },
     "template": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "description": "ID of the genre template that supplied the game." },
+    "contentBindingVersion": { "const": 1, "description": "Set by ga init --adopt when the play package was compiled from a version 1 content binding." },
     "env": {
       "type": "object",
       "properties": {
@@ -243,6 +269,12 @@
             "maxTicks": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
           }
         },
+        "pixels": {
+          "type": "object",
+          "required": ["version"],
+          "additionalProperties": false,
+          "properties": { "version": { "const": 1 } }
+        },
         "observationSpace": { "$ref": "#/$defs/space" },
         "actionSpace": {
           "type": "object",
@@ -253,6 +285,7 @@
         }
       },
       "dependentSchemas": {
+        "pixels": { "required": ["version", "observationSpace"] },
         "clock": { "required": ["version"], "properties": { "version": { "const": 2 } } },
         "maxSteps": { "required": ["version"], "properties": { "version": { "const": 2 } } }
       }
@@ -297,17 +330,93 @@
           "items": {
             "type": "object",
             "required": ["id", "seed", "prefix", "action"],
+            "dependentRequired": { "nextAction": ["target"] },
+            "if": { "required": ["target"] },
+            "then": {
+              "if": { "required": ["terminal"] },
+              "then": { "not": { "required": ["nextAction"] } },
+              "else": { "required": ["nextAction"] }
+            },
             "properties": {
               "id": { "type": "string", "minLength": 1 },
               "seed": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
               "prefix": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-              "action": { "type": "string", "minLength": 1 }
+              "action": { "type": "string", "minLength": 1 },
+              "terminal": { "enum": ["won", "lost"], "description": "An ending triggered by this live action. Required when the action is marked idle." },
+              "target": {
+                "type": "object",
+                "description": "Selected beat for normal compositor replay. The selector must identify one stable visible anchor.",
+                "required": ["selector"],
+                "properties": {
+                  "selector": { "type": "string", "pattern": "\\S" },
+                  "region": {
+                    "type": "array",
+                    "description": "Normalized [x, y, width, height] inside the anchor. The runtime checks both far edges.",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "prefixItems": [
+                      { "type": "number", "minimum": 0, "maximum": 1 },
+                      { "type": "number", "minimum": 0, "maximum": 1 },
+                      { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                      { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+                    ]
+                  }
+                }
+              },
+              "nextAction": { "type": "string", "pattern": "\\S", "description": "Legal action that must still be playable after the selected beat with reduced motion." }
             }
           }
         }
       }
     },
     "viewport": { "type": "object", "properties": { "width": { "type": "integer" }, "height": { "type": "integer" } } },
+    "editor": {
+      "type": "object",
+      "description": "Optional local editor contract. Declare compiled runtime content to validate the actual authored inputs and shipped artifacts.",
+      "properties": {
+        "contentPacks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^game/data/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\\.json$" }
+        },
+        "runtimeContent": {
+          "type": "object",
+          "required": ["inputs", "compiler", "artifacts", "witness"],
+          "additionalProperties": false,
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "description": "Authored JSON inputs under game/data/. The editor saves the exact tested source bytes. Run the compiler to rebuild the shipped artifacts.",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^game/data/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\\.json$" }
+            },
+            "compiler": {
+              "type": "string",
+              "description": "A package-root Node module. It compiles with no argument and exits nonzero with --check if any declared artifact differs from the authored inputs. The check must be read-only.",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.[Mm][Jj][Ss]$"
+            },
+            "artifacts": {
+              "type": "array",
+              "description": "Generated JS or JSON files under game/, disjoint from authored inputs. Only these paths can be written during draft compilation.",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^game/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*[A-Za-z0-9][A-Za-z0-9._-]*\\.(?:[cm]?js|json)$" }
+            },
+            "witness": {
+              "type": "object",
+              "required": ["action", "feedback"],
+              "additionalProperties": false,
+              "properties": {
+                "action": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$", "description": "Visible data-ga-action ID for one actual player choice." },
+                "feedback": { "type": "string", "pattern": "\\S", "description": "CSS selector for the visible player text affected by the choice." },
+                "seed": { "type": "integer", "minimum": 1, "maximum": 4294967295, "default": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
     "playtest": {
       "type": "object",
       "properties": {
@@ -328,11 +437,19 @@
       "type": "object",
       "description": "Declares every shipped locale and one default. Without this object, verify the entry HTML language or the sole locale table. Portfolio requires en and zh-CN.",
       "required": ["locales", "default"],
+      "dependentRequired": { "decidingTerms": ["glossary"] },
       "properties": {
         "locales": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/locale" } },
         "default": { "$ref": "#/$defs/locale" },
         "dir": { "type": "string" },
         "glossary": { "type": "string", "description": "Package-relative path to the game localization glossary." },
+        "decidingTerms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^\\S+$" },
+          "description": "Glossary concept IDs with required dictionary entries and browser replay bindings on the first affected object."
+        },
         "pseudo": { "type": "boolean", "description": "Replay the QA-only en-XA table and report diagnostic findings." },
         "seeds": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 4294967295 } },
         "viewports": {
@@ -347,6 +464,20 @@
     "version": { "type": "string" }
   },
   "$defs": {
+    "offlineClaim": {
+      "type": "object",
+      "required": ["artifact", "receipt"],
+      "additionalProperties": false,
+      "properties": {
+        "artifact": { "$ref": "#/$defs/offlineFile" },
+        "receipt": { "$ref": "#/$defs/offlineFile" }
+      }
+    },
+    "offlineFile": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$",
+      "description": "A regular file relative to the game package root."
+    },
     "locale": { "type": "string", "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$" },
     "catalogueId": {
       "type": "string",

@@ -64,5 +64,41 @@
       "eval": { "split": "heldout", "difficulties": [1, 2, 3], "metrics": ["success", "score"] },
       "leakCheck": "Permute lanes in offscreen waves and vary the reset seed and kernel RNG."
     }]
+  },
+  "onboarding": {
+    "firstAction": "left"
+  },
+  "firstlook": {
+    "en": {
+      "about": "Drive a cart through a rail yard.",
+      "goal": "Collect four sparks and avoid live barriers.",
+      "firstAction": "Steer left into the next lane.",
+      "confirmed": "The cart changed lanes.",
+      "nextAction": "Line up with the next spark."
+    },
+    "zh-CN": {
+      "about": "驾驶小车穿过道岔场。",
+      "goal": "收集四颗火花并避开实障。",
+      "firstAction": "向左换一条车道。",
+      "confirmed": "小车换了车道。",
+      "nextAction": "对准下一颗火花。"
+    }
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "cases": [
+        {
+          "id": "signal-left",
+          "actor": "tender",
+          "seed": 1,
+          "prefix": [],
+          "action": "left"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
   }
 }

@@ -55,11 +55,12 @@ that surprises the player and gives someone watching a reason to react.
    6. Insider nod: would a practitioner say "yes, that is exactly how it goes"? Does the tension come from the real rules?
    7. Shareable result: does a run end in something to show (score card, replay, verdict, catch photo)?
    8. Together (multiplayer) or failure worth watching (single player).
-6. **Test the core action before writing the story.** At greybox, run a two-minute test of the core
-   action after the owner approves the style from the four mock-ups.
+6. **Test the core action before writing the story.** At the first playable, after the owner has
+   approved the style still, run a two-minute test of the core action.
    Try one verb plus one twist. Continue only if it makes someone laugh or tense up within two minutes.
 
-Show the user the top two or three cards before any build.
+Surviving hooks go on to the vetoes and the separate reviewer's rubric; the owner picks among
+the passing concepts, shown as cards, before any build.
 
 ## Anti-patterns
 1. A job as menus and numbers: the player clicks "take case / go to trial / settle" and watches stats.

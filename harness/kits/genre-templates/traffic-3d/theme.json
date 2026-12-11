@@ -27,8 +27,8 @@
   },
   "locales": {
     "en": {
-      "title": "Kiln Shift",
-      "subtitle": "Keep the clay moving.",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "Finish with average waits of {limit} s or less. Two blocked windows in a row shut the yard.",
       "main": "Kiln",
       "cross": "Feed",
@@ -48,8 +48,8 @@
       "intro": "Give the kiln line more green."
     },
     "zh-CN": {
-      "title": "窑场交班",
-      "subtitle": "泥坯别误了窑。",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "平均等待不超过 {limit} 秒；连堵两轮即停运。",
       "main": "窑线",
       "cross": "支线",

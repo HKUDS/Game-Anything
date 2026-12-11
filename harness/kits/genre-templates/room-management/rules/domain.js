@@ -1,5 +1,7 @@
   const stations = [0, 1, 2].map((id) => ({ id: 'station-' + id, type: 'station-' + id }));
-  const matches = (S, id) => id === 'station-' + S.queue[S.guest][S.part];
+  const shippedOffset = 0;
+  let stationOffset = shippedOffset;
+  const matches = (S, id) => id === 'station-' + (S.queue[S.guest][S.part] + stationOffset) % 3;
   const costOf = (S, id, right) => {
     if (right) return config.stationCost[Number(id.at(-1))];
     return id === wait.id ? config.waitCost?.[S.tier] ?? config.rework : config.rework;
@@ -9,7 +11,13 @@
   const nextTicket = (random) => clone(config.recipes[Math.floor(random() * config.recipes.length)]);
 
   register({
+    structureParameters: () => ({ K1: { stationOffset } }),
+    setStructureParameter(id, key, value) {
+      if (id !== 'K1' || key !== 'stationOffset' || ![0, 1, 2].includes(value)) throw new Error('Invalid room witness parameter');
+      stationOffset = value;
+    },
     start(S, random) {
+      stationOffset = shippedOffset;
       const queue = clone(config.recipes.slice(0, 3));
       const future = Array.from({ length: config.rounds - 1 }, () =>
         Array.from({ length: 3 }, () => nextTicket(random)));

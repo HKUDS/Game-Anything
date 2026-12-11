@@ -71,23 +71,33 @@ test('human board is pending and swaps screen order without showing calibration 
   assert.doesNotMatch(board, /Test fixture|good-case|bad-case/);
 });
 
-test('swapped preferences cancel position bias and a placeholder overrides two raw wins', async (t) => {
+test('swapped disagreement stays unresolved and a placeholder overrides two raw wins', async (t) => {
   const f = await fixture(t);
   await writeBallots(f, {
     'pair-1-forward': ballot('a', 'a'), 'pair-1-swapped': ballot('a', 'b'),
     'pair-2-forward': ballot('a', 'a', 'placeholders'), 'pair-2-swapped': ballot('b', 'b'),
   });
   const result = await runVisualJudge({ ...f, game: undefined, host: 'human' });
-  assert.equal(result.status, 'pass');
-  assert.equal(result.agreement.agreed, 2);
+  assert.equal(result.status, 'pending');
+  assert.equal(result.agreement.agreed, 1);
+  assert.equal(result.agreement.judged, 1);
   assert.deepEqual(result.pairs[0].preferences, ['win', 'loss']);
-  assert.equal(result.pairs[0].result, 'tie');
+  assert.equal(result.pairs[0].result, 'unresolved');
   assert.equal(result.pairs[0].orderDisagreement, true);
+  assert.match(result.pairs[0].unresolvedReason, /orders disagree/);
   assert.equal(result.pairs[1].raw, 'win');
   assert.equal(result.pairs[1].result, 'loss');
   assert.deepEqual(result.pairs[1].failed, ['placeholders']);
   const crop = await sharp(path.join(f.out, result.pairs[1].ballots.swapped.crops.b)).metadata();
   assert.deepEqual([crop.width, crop.height], [16, 12]);
+  await writeBallots(f, {
+    'pair-1-forward': ballot('tie', 'a'), 'pair-1-swapped': ballot('tie', 'b'),
+    'pair-2-forward': ballot('a', 'a', 'placeholders'), 'pair-2-swapped': ballot('b', 'b'),
+  });
+  const resolved = await runVisualJudge({ ...f, game: undefined, host: 'human' });
+  assert.equal(resolved.status, 'pass');
+  assert.equal(resolved.pairs[0].result, 'tie');
+  assert.equal(resolved.agreement.agreed, 2);
 });
 
 test('unseen evidence stays pending and a wrong calibration vote is counted', async (t) => {
@@ -146,6 +156,18 @@ test('release requires the exact build and pack, every slot and both anchors, an
   await runVisualJudge({ ...options, ballots: f.ballots });
   assert.equal((await verifyVisualJudge(f)).status, 'PASS');
   const result = JSON.parse(await readFile(f.reportFile));
+  result.status = 'pending';
+  result.pairs[0].ballots.swapped.winner = 'a';
+  result.pairs[1].ballots.forward.a.checks.ui = 'unseen';
+  await writeFile(f.reportFile, JSON.stringify(result));
+  const pending = await verifyVisualJudge(f);
+  assert.equal(pending.status, 'NOT_RUN');
+  assert.match(pending.summary, /orders disagree/);
+  assert.deepEqual(pending.details.diagnostics.map(({ id, unseen }) => [id, unseen]),
+    [['pair-1', []], ['pair-2', ['ui']]]);
+  result.status = 'pass';
+  result.pairs[0].ballots.swapped.winner = 'b';
+  result.pairs[1].ballots.forward.a.checks.ui = 'pass';
   result.pairs[0].ballots.swapped.b.checks.placeholders = 'fail';
   await writeFile(f.reportFile, JSON.stringify(result));
   await assert.rejects(verifyVisualJudge(f), /do not support/);

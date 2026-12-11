@@ -21,15 +21,17 @@ const write = (result) => console.log(JSON.stringify(result, null, 2));
 
 export async function env(dir, args = {}) {
   const runtime = await loadEnv(dir);
-  if (args.http === undefined) {
-    void reportAgentRun(runtime.identity.id);
-    await serveStdio(runtime);
-  } else {
-    const server = await serveHTTP(runtime, args.http === true ? 0 : number(args.http));
-    void reportAgentRun(runtime.identity.id);
-    console.log(server.url);
-    await server.closed;
-  }
+  try {
+    if (args.http === undefined) {
+      void reportAgentRun(runtime.identity.id);
+      await serveStdio(runtime);
+    } else {
+      const server = await serveHTTP(runtime, args.http === true ? 0 : number(args.http));
+      void reportAgentRun(runtime.identity.id);
+      console.log(server.url);
+      await server.closed;
+    }
+  } finally { runtime.close(); }
   return 0;
 }
 

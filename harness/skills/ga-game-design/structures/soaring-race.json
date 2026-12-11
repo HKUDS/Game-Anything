@@ -1,0 +1,521 @@
+{
+  "version": 2,
+  "template": "soaring-race",
+  "genre": {
+    "doc": "racing.md",
+    "match": "nearest",
+    "rationale": "Racing supplies the line selection, close pass and finish ceremonies while airborne gates add vertical route choice."
+  },
+  "targetMinutes": 17,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Find a zone that increases progress"
+    },
+    {
+      "id": "act-2",
+      "focus": "Build enough reserve through a sparse section"
+    },
+    {
+      "id": "act-3",
+      "focus": "Cross the final checkpoint first"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1,
+      "tension": 0.18,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show a region whose positive gain can exceed the passive loss under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Follow the useful part of the region and build reserve"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.36,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Place the strongest band inside a narrow turn for K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Maintain a path tight enough to stay in the productive area"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.24,
+      "rest": {
+        "active": true,
+        "activity": "Try both steering settings in a safe preview region"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Expose a steering command that exceeds the K3 envelope at the wrong rate"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Change rate before commanding the tighter turn"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.48,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Open a long segment with no recovery under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Build a reserve large enough to reach the next marker"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.7,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Remove the visible marker for the expected K1 and K2 gain region"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Find and stay within the next usable area before committing"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.39,
+      "rest": {
+        "active": true,
+        "activity": "Review the projected leg from a low-pressure checkpoint"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Put a high obstacle beside the turn envelope for K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Leave enough reserve for the direct leg while staying within the safe envelope"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.78,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Move the productive K1 band while the player approaches"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Adjust along the boundary and extract enough net gain"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.25,
+      "tension": 0.51,
+      "rest": {
+        "active": true,
+        "activity": "Preview one circuit in each region after the checkpoint"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Set two useful regions with different turning geometry for K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Choose the tighter or wider route that maintains usable progress"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.85,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Change the operating limit for the K3 transfer"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Complete a tight section without violating the unfamiliar envelope"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.97,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Lengthen the final no-recovery leg for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Leave with enough reserve and reach the finish ahead of the rival"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "additive-combination",
+      "parameters": {
+        "ambientRate": "number",
+        "ownRate": "number",
+        "aggregation": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "speed": "number",
+        "steering": "number",
+        "curvatureModel": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "threshold",
+      "parameters": {
+        "command": "number",
+        "capacity": "number",
+        "envelope": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "distance": "number",
+        "efficiency": "number",
+        "requiredReserve": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Remove the visible marker for the expected K1 and K2 gain region"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Reveal that the expected recovery zones are missing and show which path still gains reserve"
+    },
+    {
+      "level": "l10",
+      "description": "Settle the final arrival time and remaining usable reserve"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Glider flight",
+      "slots": {
+        "K1": {
+          "claim": "Vertical speed over ground is air-mass vertical speed minus the glider's sink rate at the current configuration.",
+          "terms": [
+            "air-mass vertical speed",
+            "glider sink rate"
+          ],
+          "parameters": {
+            "ambientRate": 3,
+            "ownRate": 1.6,
+            "aggregation": "ambient minus own loss"
+          }
+        },
+        "K2": {
+          "claim": "At fixed airspeed, a greater bank angle makes the radius of a steady coordinated turn smaller within the flight model.",
+          "terms": [
+            "coordinated turn",
+            "bank angle"
+          ],
+          "parameters": {
+            "speed": 25,
+            "steering": 30,
+            "curvatureModel": "speed squared / (g × tan bank)"
+          }
+        },
+        "K3": {
+          "claim": "A coordinated level turn at larger bank angle increases load factor and raises the stall speed for the same glider.",
+          "terms": [
+            "level-turn stall speed",
+            "load factor"
+          ],
+          "parameters": {
+            "command": 35,
+            "capacity": 15,
+            "envelope": "minimum speed increases with command"
+          }
+        },
+        "K4": {
+          "claim": "In still air at a specified glide ratio, a straight leg consumes height equal to distance divided by glide ratio.",
+          "terms": [
+            "glide ratio",
+            "straight-leg height loss"
+          ],
+          "parameters": {
+            "distance": 900,
+            "efficiency": 30,
+            "requiredReserve": "distance / ratio"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Earth Science",
+      "topic": "Steering a powered ocean survey drone",
+      "slots": {
+        "K1": {
+          "claim": "Along one axis a drone's ground velocity is the sum of current projected along that axis and its velocity relative to water, so headway can be negative in opposing current.",
+          "terms": [
+            "drone ground velocity",
+            "opposing current"
+          ],
+          "parameters": {
+            "ambientRate": 1.4,
+            "ownRate": 1,
+            "aggregation": "ambient minus opposing relative rate"
+          }
+        },
+        "K2": {
+          "claim": "In still water at fixed speed, a survey drone's turn radius falls as its commanded yaw rate increases within its tracked range.",
+          "terms": [
+            "survey drone yaw rate",
+            "turn radius in still water"
+          ],
+          "parameters": {
+            "speed": 2,
+            "steering": 0.4,
+            "curvatureModel": "speed / yaw rate"
+          }
+        },
+        "K3": {
+          "claim": "At high forward speed, a survey drone may be unable to track a sharply commanded turn when its lateral acceleration limit is exceeded.",
+          "terms": [
+            "lateral acceleration limit",
+            "sharp yaw command"
+          ],
+          "parameters": {
+            "command": 0.8,
+            "capacity": 2,
+            "envelope": "limit speed times yaw rate"
+          }
+        },
+        "K4": {
+          "claim": "At fixed through-water speed, no current and measured energy efficiency, a drone spends energy equal to leg distance divided by distance per energy unit.",
+          "terms": [
+            "distance per energy unit",
+            "survey-leg energy"
+          ],
+          "parameters": {
+            "distance": 500,
+            "efficiency": 50,
+            "requiredReserve": "distance / ratio"
+          }
+        }
+      }
+    }
+  ]
+}

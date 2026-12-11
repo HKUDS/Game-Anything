@@ -1,7 +1,6 @@
 import { line, oval, poly, rect, seeded } from './draw.js';
 
 export const waterline = (h) => h * .337;
-let terrain;
 
 function ramp(c, top, bottom, from, to) {
   const fade = c.createLinearGradient(0, top, 0, bottom);
@@ -126,16 +125,10 @@ function landmark(c, w, h, l, a) {
   }
 }
 
-function makeTerrain(layout, art) {
+export function paintTerrain(c, layout, art) {
   const { w, h, phone } = layout;
   const wash = art.site === 'willow';
   const pixel = art.site === 'lantern';
-  const unit = pixel ? 3 : 1;
-  const sheet = document.createElement('canvas');
-  sheet.width = Math.ceil(w / unit);
-  sheet.height = Math.ceil(h / unit);
-  const c = sheet.getContext('2d', { alpha: false });
-  c.scale(1 / unit, 1 / unit);
   const horizon = waterline(h);
   c.fillStyle = pixel ? art.sky : ramp(c, 0, horizon, art.sky, art.horizon);
   c.fillRect(0, 0, w + 3, horizon + 2);
@@ -189,10 +182,9 @@ function makeTerrain(layout, art) {
       c.fillRect(x, y, .7 + seeded(i) * 1.7, .7 + seeded(i + 1));
     }
   }
-  return { sheet, w, h, unit };
 }
 
-function boat(c, w, h, art) {
+export function boat(c, w, h, art) {
   const bow = [[w * -.06, h * .93], [w * .17, h * .827], [w * .46, h * .81], [w * .75, h * .783], [w * 1.035, h * .772]];
   const bottom = [[w * 1.035, h + 5], [w * -.06, h + 5]];
   poly(c, [...bow, ...bottom], art.trim, art.deep, 4);
@@ -210,18 +202,14 @@ function boat(c, w, h, art) {
   }
 }
 
-export function paintWater(c, { layout, S, config, time, motion }, a, left, right) {
+export function paintCurrent(c, { layout, weather, time }, a) {
   const { w, h } = layout;
-  if (!terrain || terrain.w !== w || terrain.h !== h) terrain = makeTerrain(layout, a);
-  c.imageSmoothingEnabled = terrain.unit === 1;
-  c.drawImage(terrain.sheet, 0, 0, w, h);
-  c.imageSmoothingEnabled = true;
   const pixel = a.site === 'lantern';
   const l = waterline(h);
   const waveStep = pixel ? Math.floor(time * 6) / 6 : time;
   for (let i = 0; i < 53; i++) {
     const u = (i + .7) / 54, y = l + u ** 1.12 * h * .47;
-    const x = (seeded(i + 49) * (w + 130) + waveStep * (6 + S.weather * 3) * (.6 + u) + 50) % (w + 130) - 90;
+    const x = (seeded(i + 49) * (w + 130) + waveStep * (6 + weather * 3) * (.6 + u) + 50) % (w + 130) - 90;
     const width = (4 + 28 * seeded(i + 68)) * (u + .35);
     if (pixel) rect(c, Math.round(x / 3) * 3, Math.round(y / 3) * 3, Math.round(width / 3) * 3, 3, a.glint + '74');
     else line(c, [[x - width, y], [x + width, y]], a.glint + (i % 4 === 0 ? 'a0' : '5e'), 1.3 + u);
@@ -254,23 +242,26 @@ export function paintWater(c, { layout, S, config, time, motion }, a, left, righ
       c.stroke();
     }
   }
-  const cover = config.sites[0] === 0 ? left : right;
-  const deep = config.sites[0] === 1 ? left : right;
-  for (let i = 0; i < 6; i++) {
-    const u = (motion ? (waveStep * .38 + i / 6) % 1 : i / 6);
-    const x = cover.x + (seeded(i + 13) - .5) * 90, y = cover.y - 26 + seeded(i + 9) * 59;
-    c.beginPath(); c.ellipse(x, y, 5 + u * 25, 2 + u * 7.5, 0, 0, Math.PI * 2);
-    c.strokeStyle = a.glint + (u < .64 ? '87' : '40'); c.lineWidth = 1.6; c.stroke();
-  }
-  for (let i = 0; i < 4; i++) {
-    const x = deep.x + (i - 1.5) * 16;
-    const y = deep.y + 10 + (i % 3) * 8;
-    line(c, [[x - 27, y], [x + 28, y + 5]], a.deep + 'a5', 4);
-  }
-  boat(c, w, h, a);
 }
 
-function fish(c, x, y, k, species, a, angle) {
+export function habitat(c, at, state, a, waveStep) {
+  if (state === 'shallow') {
+    for (let i = 0; i < 6; i++) {
+      const u = (waveStep * .38 + i / 6) % 1;
+      const x = at.x + (seeded(i + 13) - .5) * 90, y = at.y - 26 + seeded(i + 9) * 59;
+      c.beginPath(); c.ellipse(x, y, 5 + u * 25, 2 + u * 7.5, 0, 0, Math.PI * 2);
+      c.strokeStyle = a.glint + (u < .64 ? '87' : '40'); c.lineWidth = 1.6; c.stroke();
+    }
+    return;
+  }
+  for (let i = 0; i < 4; i++) {
+    const x = at.x + (i - 1.5) * 16;
+    const y = at.y + 10 + (i % 3) * 8;
+    line(c, [[x - 27, y], [x + 28, y + 5]], a.deep + 'a5', 4);
+  }
+}
+
+export function fish(c, x, y, k, species, a, angle) {
   c.save();
   c.translate(x, y);
   c.rotate(angle);
@@ -291,73 +282,4 @@ function fish(c, x, y, k, species, a, angle) {
     oval(c, 14, 1, 3.5, 4.6, a.deep);
   }
   c.restore();
-}
-
-export function paintSpecimen(canvas, log, a) {
-  const box = canvas.getBoundingClientRect();
-  const density = devicePixelRatio || 1;
-  canvas.width = Math.round(box.width * density);
-  canvas.height = Math.round(box.height * density);
-  const c = canvas.getContext('2d');
-  c.scale(density, density);
-  const { width: w, height: h } = box;
-  c.fillStyle = a.deep;
-  c.fillRect(0, 0, w, h);
-  rect(c, 8, 8, w - 16, h - 16, a.water, 4);
-  const scaleY = h * .83;
-  line(c, [[20, scaleY], [w - 20, scaleY]], a.glint, 1.5);
-  for (let i = 0; i <= 16; i++) {
-    const x = 20 + (w - 40) * i / 16;
-    line(c, [[x, scaleY], [x, scaleY - (i % 4 === 0 ? 8 : 4)]], a.glint, 1.3);
-  }
-  const species = [...new Set(log.map(({ fish: id }) => id))];
-  for (const [i, type] of species.entries()) {
-    const x = w * (i + 1) / (species.length + 1);
-    fish(c, x, h * .44, Math.min(w * .0066, 2.12), type, a, -.09);
-  }
-  if (!species.length) {
-    const x = w / 2, y = h * .46;
-    c.beginPath(); c.ellipse(x, y + 7, 42, 12, 0, 0, Math.PI * 2);
-    c.strokeStyle = a.glint; c.lineWidth = 2; c.stroke();
-    oval(c, x, y, 8, 19, a.trim);
-    oval(c, x, y - 2, 6, 15, a.float);
-    rect(c, x - 6, y + 1, 12, 5, a.sun, 2);
-  }
-}
-
-export function paintLife(c, { x, y, S, config, art: a, motion, time, age, splash, drawFish, phone }) {
-  const hard = S.mode === 'bite' || S.mode === 'fight' || drawFish;
-  const u = Math.max(0, Math.min(1, age / 480));
-  const size = (hard ? 41 : 14) + (motion ? u * 19 : 5);
-  for (let i = 0; i < 4; i++) {
-    c.beginPath();
-    c.ellipse(x, y + 2, Math.max(5, size - i * 9), Math.max(3, size * .32 - i * 2.5), -.08, 0, Math.PI * 2);
-    c.strokeStyle = i % 2 ? a.sun + 'c9' : a.glint;
-    c.lineWidth = 2;
-    c.stroke();
-  }
-  if (splash) {
-    for (let i = 0; i < 17; i++) {
-      const dx = (seeded(i + 62) - .5) * 184 * u;
-      const dy = (7 + seeded(i + 21) * 48) * Math.sin(u * Math.PI);
-      const r = (2 + seeded(i + 44) * 4) * (1 - .66 * u);
-      oval(c, x + dx, y - dy + (i % 5) * 4, r * 1.15, r, a.sun);
-    }
-  }
-  if (S.mode === 'fight') {
-    const species = config.sites[S.spot];
-    const tug = S.fight[S.pulse % S.fight.length] >= 20;
-    const shift = motion ? Math.sin(time * (tug ? 10 : 3)) * (tug ? 12 : 4) : 0;
-    c.save(); c.globalAlpha = .67;
-    fish(c, x + shift, y + 22, phone ? .8 : 1.05, species, a, tug ? -.32 : .12);
-    c.restore();
-  } else if (drawFish) {
-    const k = phone ? 1.45 : 1.85;
-    const wobble = motion && age < 1200 ? Math.sin(age / 115) * .18 * (1 - age / 1200) : 0;
-    const cy = y - 31 - (motion ? Math.sin(u * 2.8) * 36 : 0);
-    c.beginPath(); c.ellipse(x, y - 5, 49 * k, 22 * k, -.12, 0, Math.PI * 2);
-    c.fillStyle = a.deep + 'ae'; c.fill(); c.strokeStyle = a.wood; c.lineWidth = 3; c.stroke();
-    for (let i = -3; i <= 3; i++) line(c, [[x + i * 10 - 10, y - 23], [x + i * 12 + 12, y + 12]], a.glint + '5d', 1.2);
-    fish(c, x, cy, k, S.catchLog.at(-1).fish, a, -.2 + wobble);
-  }
 }

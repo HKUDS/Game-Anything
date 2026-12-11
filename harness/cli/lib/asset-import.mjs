@@ -711,6 +711,25 @@ async function loopAudio(staging, input, spec, target, ceiling) {
   }] };
 }
 
+async function compressAudioDelivery(staging, result) {
+  const wav = path.join(staging, '.audio.wav');
+  const delivery = path.join(staging, '.delivery.flac');
+  const decoded = path.join(staging, '.decoded.wav');
+  await ffmpeg(['-c:a', 'flac', '-compression_level', '8', '-map_metadata', '-1', '-y', delivery],
+    audioInput(wav, 'wav'));
+  await ffmpeg(['-c:a', 'pcm_s16le', '-map_metadata', '-1', '-y', decoded], audioInput(delivery, 'flac'));
+  const output = result.outputs[0];
+  const sourcePcm = pcmWave(output.body);
+  const decodedBytes = regularFile(decoded);
+  const deliveryPcm = pcmWave(decodedBytes);
+  const payload = (body, pcm) => body.subarray(pcm.dataOffset, pcm.dataOffset + pcm.dataBytes);
+  if (sourcePcm.frames !== deliveryPcm.frames || sourcePcm.size.channels !== deliveryPcm.size.channels ||
+      !payload(output.body, sourcePcm).equals(payload(decodedBytes, deliveryPcm))) {
+    throw new Error('compressed delivery changed the decoded PCM or loop seam');
+  }
+  return { ...result, outputs: [{ ...output, filename: 'audio.flac', body: regularFile(delivery) }] };
+}
+
 async function importAudio(staging, body, format, recipe) {
   const target = recipe.lufs ?? -18;
   const ceiling = recipe.truePeak ?? -2;
@@ -727,7 +746,7 @@ async function importAudio(staging, body, format, recipe) {
   if (recipe.loop !== undefined) {
     const result = await loopAudio(staging, input, recipe.loop, target, ceiling);
     result.parent.format = format;
-    return result;
+    return compressAudioDelivery(staging, result);
   }
   const layout = 'aformat=channel_layouts=mono|stereo';
   const signal = await ffmpeg(['-af', `${layout},silencedetect=n=${threshold}dB:d=0.015`,
@@ -761,14 +780,14 @@ async function importAudio(staging, body, format, recipe) {
     throw new Error('normalized audio exceeded the measured true-peak ceiling after resampling');
   }
   const wav = regularFile(output);
-  return {
+  return compressAudioDelivery(staging, {
     parent: { duration, format },
     outputs: [{ filename: 'audio.wav', kind: 'audio', body: wav,
       size: pcmWave(wav).size,
       trim: { start, end, thresholdDb: threshold },
       loudness: { lufs: actual.lufs, truePeakDb: actual.truePeak, inputLufs: initial.lufs,
         targetLufs: target, ceilingDb: ceiling, mode: shortCue ? 'true-peak' : 'integrated' } }],
-  };
+  });
 }
 
 function stable(value) {
@@ -828,7 +847,7 @@ function auditBudgets({ outputs, metrics }, profiles) {
       measured.textureEdge = Math.max(measured.textureEdge, size.w, size.h);
       measured.texturePixels += size.w * size.h;
     }
-    if (kind === 'audio') measured.decodedAudioBytes += pcmWave(body).frames * size.channels * 4;
+    if (kind === 'audio') measured.decodedAudioBytes += Math.round(size.duration * size.sampleRate) * size.channels * 4;
   }
   const violations = Object.entries(profiles ?? {}).flatMap(([platform, limits]) =>
     Object.entries(limits).filter(([field, max]) => measured[field] > max)
@@ -1116,7 +1135,7 @@ export async function importAsset(pkg, options = {}) {
   const parent = { name, kind, file: basename, bytes: body.length, sha256: digest(body), recipe,
     ...(raster && recipe.art ? { artKitSha256: digest(artKit) } : {}) };
   const id = `${name}-${digest(json(stable({
-    version: kind === 'model' ? 2 : 1, parent, source, sourceAsset: listed?.path, anchor: !!options.anchor,
+    version: ['model', 'audio'].includes(kind) ? 2 : 1, parent, source, sourceAsset: listed?.path, anchor: !!options.anchor,
     derivedFrom: options.derivedFrom, ...(profiles && { profiles }),
   }))).slice(0, 16)}`;
 

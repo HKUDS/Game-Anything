@@ -1,0 +1,231 @@
+{
+  "format": "ga.benchmark-suite.v1",
+  "protocol": {
+    "datasetSeed": 349129,
+    "trainingSeeds": [
+      65319,
+      91381,
+      154873
+    ],
+    "workers": 4,
+    "rollout": 64,
+    "checkpoints": [
+      0,
+      2048,
+      8192
+    ],
+    "fitEpisodesPerCell": 16,
+    "testEpisodesPerCell": 24,
+    "maxSteps": 600,
+    "episodeSeconds": 30,
+    "searchBudget": 48,
+    "bootstrapReplicates": 2000,
+    "suiteSeconds": 7200
+  },
+  "exports": [
+    {
+      "id": "card-duel-resistance",
+      "path": "card-duel-resistance",
+      "provenance": "template-pilot",
+      "template": "card-duel",
+      "fill": "resistance",
+      "scenario": "trials",
+      "tiers": [
+        0,
+        1,
+        2
+      ],
+      "ruleFiles": [
+        "design/knowledge.json",
+        "design/levels.json",
+        "game/data/rules.json",
+        "game/data/rule-description.json",
+        "game/policy.mjs",
+        "game/calibration.mjs"
+      ],
+      "lock": {
+        "buildDigest": "sha256:3dd87932b23cb9aa6c6c1044fed9ce7bd2ab13f842d429e9a6558dfe12393e4f",
+        "ruleBindings": {
+          "ga.json": "7bea4bffe5289bf7dae496e0d4c4ece0bd8c9889f8cebb97eaa8dca7db6029c3",
+          "game/rules.js": "8cae972a8a8e01db5856e07ee027573e81856e22a6433463872c5fa2d26f437c",
+          "game/ga-kernel.js": "5dd599c24c14e9effecf0fc1ae81574661a73676045098402b1704c856a86407",
+          "agents/informed.mjs": "e29ac3afbc5106a9e235864648828bcf52431a265304483a54d546433cecbe49",
+          "design/knowledge.json": "cb607244cecd017ba92a6912db6ce3c5aed18ae39f11d042778a7cf2547c775f",
+          "design/levels.json": "46c93c55c9e2fecaba7201c363517eb9733f126ac87b9462dd65f200340640a1",
+          "game/data/rules.json": "994d12ae34a6e1c928679288bc5ea9124262c7c20852035d549d0c25b187d6ff",
+          "game/data/rule-description.json": "2747d1ce4dc35a80a6d21a38007c9abddbe9a512194fdf51761b8b50a8a6e99d",
+          "game/policy.mjs": "c4e9ae39e50fd935c9f4484580469b2c1bf94b107abb8efd273eb226b9d36a3c",
+          "game/calibration.mjs": "bab21af77f9840b3a72e9c5c693df7eb9fd8b9a384008efd64a91e97f8200f4b"
+        },
+        "datasetSha256": "3e7d46594d572afb42060e53b1abc78213947f56b6995c76d270f0bfb3efe451"
+      }
+    },
+    {
+      "id": "card-duel-pooling",
+      "path": "card-duel-pooling",
+      "provenance": "template-pilot",
+      "template": "card-duel",
+      "fill": "pooling",
+      "scenario": "trials",
+      "tiers": [
+        0,
+        1,
+        2
+      ],
+      "ruleFiles": [
+        "design/knowledge.json",
+        "design/levels.json",
+        "game/data/rules.json",
+        "game/data/rule-description.json",
+        "game/policy.mjs",
+        "game/calibration.mjs"
+      ],
+      "lock": {
+        "buildDigest": "sha256:8ae1a01667994a1a937e9b55ad4719074ff424b72e85fbe2a155bad965a140f5",
+        "ruleBindings": {
+          "ga.json": "66547eaf741c7618b0684b8b27f6a74c6b95999711bee295f34c07a9cd9abdcb",
+          "game/rules.js": "0757a08f006d0f09be2f5a59a04137b3d4ee00af951374727ef1ae6740cd4d9e",
+          "game/ga-kernel.js": "5dd599c24c14e9effecf0fc1ae81574661a73676045098402b1704c856a86407",
+          "agents/informed.mjs": "e29ac3afbc5106a9e235864648828bcf52431a265304483a54d546433cecbe49",
+          "design/knowledge.json": "796aa6b531f84e1446e5180ae97cc1d6e8b5d6731bb0a830ab9414770f726331",
+          "design/levels.json": "46c93c55c9e2fecaba7201c363517eb9733f126ac87b9462dd65f200340640a1",
+          "game/data/rules.json": "ba92b1212d5be443e1b49555fcc78cdaffe730693c911e77d5dc421b8d9ebbc4",
+          "game/data/rule-description.json": "2747d1ce4dc35a80a6d21a38007c9abddbe9a512194fdf51761b8b50a8a6e99d",
+          "game/policy.mjs": "c4e9ae39e50fd935c9f4484580469b2c1bf94b107abb8efd273eb226b9d36a3c",
+          "game/calibration.mjs": "bab21af77f9840b3a72e9c5c693df7eb9fd8b9a384008efd64a91e97f8200f4b"
+        },
+        "datasetSha256": "3e7d46594d572afb42060e53b1abc78213947f56b6995c76d270f0bfb3efe451"
+      }
+    },
+    {
+      "id": "action-rpg-moment",
+      "path": "action-rpg-moment",
+      "provenance": "template-pilot",
+      "template": "action-rpg",
+      "fill": "moment",
+      "scenario": "solo",
+      "tiers": [
+        0,
+        1,
+        2
+      ],
+      "ruleFiles": [
+        "design/knowledge.json",
+        "design/levels.json",
+        "game/data/rules.json"
+      ],
+      "lock": {
+        "buildDigest": "sha256:d13b84ac9b3fe1e99bd3ac9478edea1afa88dd594525aa5e89592e8bb55eae8f",
+        "ruleBindings": {
+          "ga.json": "28305cd95eea6a6b6fa5013e559a63bdfb67f16a932fbbfc44f8571db0135482",
+          "game/rules.js": "fe279b8b9c41dc9c7beef58702e25b559fa83401fb2a628532824a62e211f989",
+          "game/ga-kernel.js": "5dd599c24c14e9effecf0fc1ae81574661a73676045098402b1704c856a86407",
+          "agents/informed.mjs": "b0ed43522d63586a055bece654d1ecfe31b4625d55e7dc0b9c642353cf5c8d86",
+          "design/knowledge.json": "32c24c8edf27b015a6b9a2fe42449daa4439cf791c9245d15de121274c00376b",
+          "design/levels.json": "a9e398fe242b7e4f416092013eaf5cee98882952789bb2d361433d5fd6cbc65f",
+          "game/data/rules.json": "8a7f4a60b22133cfddefa74796b6688f537e7fda46b87b509589867230ebda9d"
+        },
+        "datasetSha256": "9c504fbf9e5905e517e63f4db5a06b07164631e30923637150eb5decd8bad3b1"
+      }
+    },
+    {
+      "id": "action-rpg-area",
+      "path": "action-rpg-area",
+      "provenance": "template-pilot",
+      "template": "action-rpg",
+      "fill": "area",
+      "scenario": "solo",
+      "tiers": [
+        0,
+        1,
+        2
+      ],
+      "ruleFiles": [
+        "design/knowledge.json",
+        "design/levels.json",
+        "game/data/rules.json"
+      ],
+      "lock": {
+        "buildDigest": "sha256:e4c7944043ea3a541f2d177830c3ae8138fe9a800eaef9ad7e9c479e2185f26f",
+        "ruleBindings": {
+          "ga.json": "1bffc0ae6d248218009914f0f383ee75bccdac1a8c630d9529e0677feeb819fb",
+          "game/rules.js": "ce4a4b9d397e0fb28fab7d34fd974ef211b3503d378a0866d63738c9bb42b3d3",
+          "game/ga-kernel.js": "5dd599c24c14e9effecf0fc1ae81574661a73676045098402b1704c856a86407",
+          "agents/informed.mjs": "b0ed43522d63586a055bece654d1ecfe31b4625d55e7dc0b9c642353cf5c8d86",
+          "design/knowledge.json": "dbdb5f7bbca1ecd2a76483fbefc0297bd6f43c8da8d99748e81a35613accee07",
+          "design/levels.json": "a9e398fe242b7e4f416092013eaf5cee98882952789bb2d361433d5fd6cbc65f",
+          "game/data/rules.json": "a7f2a329949036cda5fb9a7264b041c5f8d943213910d165ec20e10359182504"
+        },
+        "datasetSha256": "9c504fbf9e5905e517e63f4db5a06b07164631e30923637150eb5decd8bad3b1"
+      }
+    },
+    {
+      "id": "city-builder-stormwater",
+      "path": "city-builder-stormwater",
+      "provenance": "template-pilot",
+      "template": "city-builder",
+      "fill": "stormwater",
+      "scenario": "solo",
+      "tiers": [
+        0,
+        1,
+        2
+      ],
+      "ruleFiles": [
+        "design/knowledge.json",
+        "design/levels.json",
+        "game/data/rules.json"
+      ],
+      "lock": {
+        "buildDigest": "sha256:0d45f928da7b20111bf8d6d067b7506243aee390807d5b0efdbdc2926a5168e8",
+        "ruleBindings": {
+          "ga.json": "a9f673da0cf7073ef007268f5ce31913862f41cc73841508ef6939a3f70321e2",
+          "game/rules.js": "e020b82727575c5f77d641ee51da39c3ea84c952fc1871509deac3d0347eaaed",
+          "game/ga-kernel.js": "5dd599c24c14e9effecf0fc1ae81574661a73676045098402b1704c856a86407",
+          "agents/informed.mjs": "8af1a01a44235ed337784e88411ba264d54e1059bf5f445cf04d67c9b41e6c67",
+          "design/knowledge.json": "b15d389ffbff0b4b37ad6134f710860ec9dc5f1c9a5f08d4ae3644e32d52f94b",
+          "design/levels.json": "6abe76fd9241b5f6c2220418ebdcbaffc37346cdf63412b9f5d87bac207fae49",
+          "game/data/rules.json": "3be622255e57a724bf1b160fd40f1fd4c60b3d53e19224eb1be61913dd3a17c6"
+        },
+        "datasetSha256": "9c504fbf9e5905e517e63f4db5a06b07164631e30923637150eb5decd8bad3b1"
+      }
+    },
+    {
+      "id": "city-builder-settling",
+      "path": "city-builder-settling",
+      "provenance": "template-pilot",
+      "template": "city-builder",
+      "fill": "settling",
+      "scenario": "solo",
+      "tiers": [
+        0,
+        1,
+        2
+      ],
+      "ruleFiles": [
+        "design/knowledge.json",
+        "design/levels.json",
+        "game/data/rules.json"
+      ],
+      "lock": {
+        "buildDigest": "sha256:662e5faea7437f074f3a522cad4a9cc3284f5d13241380003dc6edaf9471bccc",
+        "ruleBindings": {
+          "ga.json": "ae66762f83aecb51233bd4bf2653207104b4eba3016cae0c7c0a4906d6fc155d",
+          "game/rules.js": "13733a5fbcf4e6310c66773586e59c9d9957c8947c3dc10d904ff0bdd96838bf",
+          "game/ga-kernel.js": "5dd599c24c14e9effecf0fc1ae81574661a73676045098402b1704c856a86407",
+          "agents/informed.mjs": "8af1a01a44235ed337784e88411ba264d54e1059bf5f445cf04d67c9b41e6c67",
+          "design/knowledge.json": "1a7b51a53ee7e788e4977ad50368768c8c8be2bc2fe73b44fd7e8d679f705557",
+          "design/levels.json": "6abe76fd9241b5f6c2220418ebdcbaffc37346cdf63412b9f5d87bac207fae49",
+          "game/data/rules.json": "72b7c4036e7f6d7f6835cfd1d6d7da810106f340de007bf7142d5a05b28df564"
+        },
+        "datasetSha256": "9c504fbf9e5905e517e63f4db5a06b07164631e30923637150eb5decd8bad3b1"
+      }
+    }
+  ],
+  "transferPairs": [
+    [
+      "card-duel-resistance",
+      "card-duel-pooling"
+    ]
+  ]
+}

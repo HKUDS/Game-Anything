@@ -1,7 +1,7 @@
 {
   "id": "kiln-crossing",
   "world": "A ceramics workshop cut by firing trenches",
-  "setting": "firing-workshop",
+  "setting": "XXX",
   "pack": "flat-vector",
   "art": {
     "backdrop": "kiln",
@@ -15,7 +15,7 @@
   },
   "locales": {
     "en": {
-      "title": "Kiln Crossing",
+      "title": "XXX",
       "goal": "Build the span. Get the clay cart to the kiln.",
       "about": "Build truss bridges over kiln firing trenches: pick members for pull and push, then roll the clay cart across.",
       "first": "Tap to fit an end brace.",
@@ -41,10 +41,11 @@
         "glaze": "Glaze cart",
         "tiles": "Tile cart"
       },
-      "crewReply": "Clay’s loaded. Brace it and I’ll roll."
+      "crewReply": "Clay’s loaded. Brace it and I’ll roll.",
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "窑场过桥",
+      "title": "XXX",
       "goal": "搭好桥，把泥坯运进窑房。",
       "about": "在窑场烧制沟上搭桁架桥：按受拉、受压选构件，再让泥坯车开过去。",
       "first": "点这里装上端撑。",
@@ -70,7 +71,8 @@
         "glaze": "釉料车",
         "tiles": "陶砖车"
       },
-      "crewReply": "泥坯装好了。搭稳了我就走。"
+      "crewReply": "泥坯装好了。搭稳了我就走。",
+      "subtitle": "XXX"
     }
   }
 }

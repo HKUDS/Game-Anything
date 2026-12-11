@@ -145,5 +145,60 @@
         "leakCheck": "Vary the reset seed, kernel RNG and sealed relay orientations independently. Terminal observations show budgets and progress; their contact arrays are empty."
       }
     ]
+  },
+  "onboarding": {
+    "firstAction": "talk"
+  },
+  "firstlook": {
+    "en": {
+      "about": "Connect a power line through relay bays.",
+      "goal": "Bring all 22 bays online.",
+      "firstAction": "Ask the keeper which ports line up.",
+      "confirmed": "The keeper pointed out the aligned ports.",
+      "nextAction": "Latch the relay whose ports line up."
+    },
+    "zh-CN": {
+      "about": "接通继电器区域里的线路。",
+      "goal": "让二十二个区段全部通电。",
+      "firstAction": "向站务员询问哪对接口相接。",
+      "confirmed": "站务员指出了对齐的接口。",
+      "nextAction": "扣合接口对齐的继电器。"
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "entry-upper",
+        "seed": 1,
+        "prefix": [],
+        "action": "upper"
+      },
+      {
+        "id": "entry-lower",
+        "seed": 1,
+        "prefix": [],
+        "action": "lower"
+      },
+      {
+        "id": "entry-talk",
+        "seed": 1,
+        "prefix": [],
+        "action": "talk"
+      }
+    ]
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "cases": [
+        {
+          "id": "ask-keeper",
+          "actor": "operator",
+          "seed": 1,
+          "prefix": [],
+          "action": "talk"
+        }
+      ]
+    }
   }
 }

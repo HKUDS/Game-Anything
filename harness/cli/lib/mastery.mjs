@@ -21,31 +21,37 @@ export async function completedSample(env, task, policies, policySeed) {
 export async function mastery({ pkg, trustedPackage = false }) {
   let env;
   const ran = new Map();
+  const details = { runner: 'headless', stages: [], attempts: [], trustedPolicies: [] };
   try {
     env = await loadEnv(pkg.root);
     const { manifest } = env;
     const declaration = manifest.env?.tasks;
     const declared = manifest.mastery?.checkpoints;
     const localInformed = manifest.baselines?.informed;
-    const checkpoints = declared ?? ['random', localInformed ? 'informed' : 'trained'];
-    if (!Array.isArray(checkpoints) || checkpoints.length < 2 || checkpoints.length > 5
-      || !checkpoints.every((name) => typeof name === 'string' && name.length)) {
+    const requested = declared ?? ['random', localInformed ? 'informed' : 'trained'];
+    if (!Array.isArray(requested) || requested.length < 2 || requested.length > 5
+      || !requested.every((name) => typeof name === 'string' && name.length)) {
       throw new Error('mastery.checkpoints must list two to five frozen policies in chronological order');
     }
+    details.checkpoints = requested;
+    const checkpoints = [...requested];
     const local = checkpoints.filter((name) => !['random', 'idle', 'trained'].includes(name));
     const trust = await resolvePolicyTrust(pkg, manifest, local, trustedPackage);
     const deferredPolicies = [...trust.deferred.values()];
+    const deferred = deferredPolicies[0]?.file;
+    Object.assign(details, { deferredPolicy: deferred ?? null, deferredPolicies });
     if (declared && deferredPolicies.length) {
-      return { status: 'NOT_RUN', summary: trust.guidance, details: { checkpoints, deferredPolicies } };
+      return { status: 'NOT_RUN', summary: trust.guidance, details };
     }
     if (deferredPolicies.length) checkpoints[1] = 'trained';
     const sample = (names, run) => withVerifiedPolicies(pkg, env, names, { allowed: trust.allowed, ran }, run);
     const scenario = manifest.mastery?.scenario ?? manifest.env?.capabilities?.[0]?.eval?.scenario
       ?? declaration?.scenarios?.[0];
     const difficulty = manifest.mastery?.difficulty ?? declaration?.defaultDifficulty;
+    Object.assign(details, { scenario, difficulty });
     const tasks = sampleTasks(env, { split: 'heldout', n: PAIRS, sampleSeed: SAMPLE_SEED, scenario, difficulty });
     const opponentCount = (manifest.env?.seats?.ids?.length ?? 1) - 1;
-    const stages = [];
+    const { stages } = details;
     let trained;
     if (checkpoints.includes('trained')) {
       const { train, heldout } = declaration.splits;
@@ -59,6 +65,11 @@ export async function mastery({ pkg, trustedPackage = false }) {
 
     await sample(Array(opponentCount).fill('random'), async (opponents) => {
       for (const name of checkpoints) {
+        const approval = trust.allowed.get(name);
+        const source = approval ? { kind: 'package', file: approval.receipt.file }
+          : { kind: 'built-in', id: name };
+        const attempt = { policy: name, source, completedTrials: 0 };
+        details.attempts.push(attempt);
         const measure = async ([policy]) => {
           const runs = [];
           for (const [index, task] of tasks.entries()) {
@@ -71,10 +82,12 @@ export async function mastery({ pkg, trustedPackage = false }) {
               const episode = await completedSample(env, task, lineup, (0xa8c39e18 + index * 47) >>> 0);
               const { success, outcome, score } = episode.outcomes[seat];
               outcomes.push({ seat, success, outcome, score, steps: episode.steps });
+              attempt.completedTrials++;
             }
-            runs.push({ ...task, success: mean(outcomes.map(({ success }) => Number(success))), outcomes });
+            runs.push({ ...task, success: mean(outcomes.map(({ success }) => Number(success))), outcomes,
+              ...(seats.length > 1 && { opponentPolicy: 'random' }) });
           }
-          stages.push({ policy: name, successRate: mean(runs.map(({ success }) => success)), runs });
+          stages.push({ policy: name, source, successRate: mean(runs.map(({ success }) => success)), runs });
         };
         if (name === 'trained') {
           let random;
@@ -87,20 +100,24 @@ export async function mastery({ pkg, trustedPackage = false }) {
     });
 
     const comparison = pairedInterval(stages.at(-1).runs.map((run, index) => run.success - stages[0].runs[index].success));
+    details.comparison = comparison;
     const improved = comparison.interval[0] > 0;
     const format = (value) => (value * 100).toFixed(1);
     // Name the policies measured, so a built-in stand-in is never read as the game's own player.
-    const who = stages.map(({ policy }) => policy === 'trained' ? 'built-in trained policy' : policy).join(' → ');
+    const who = stages.map(({ policy, source }) => {
+      if (policy === 'trained') return 'built-in trained policy';
+      return source.kind === 'package' && source.file !== policy ? `${policy} (${source.file})` : policy;
+    }).join(' → ');
     const summary = `${who}: ${format(stages[0].successRate)}% → ${format(stages.at(-1).successRate)}% verified success, `
       + `${comparison.n} held-out seeds, paired 95% interval [${comparison.interval.map(format).join(', ')}] pp`;
-    const deferred = deferredPolicies[0]?.file;
     return { status: improved ? 'PASS' : deferred ? 'NOT_RUN' : 'FAIL',
-      summary: summary + (deferred ? `; ${trust.guidance}` : ''),
-      details: { scenario, difficulty, comparison, stages, deferredPolicy: deferred ?? null, deferredPolicies,
-        trustedPolicies: [...ran.values()] } };
+      summary: summary + (deferred ? `; package policy ${deferred} was deferred${improved ? '' : `. ${trust.guidance}`}` : ''),
+      details };
   } catch (error) {
-    return { status: 'FAIL', summary: error.message, details: { trustedPolicies: [...ran.values()] } };
+    if (details.attempts.length) details.attempts.at(-1).error = error.message;
+    return { status: 'FAIL', summary: error.message, details };
   } finally {
+    details.trustedPolicies = [...ran.values()];
     env?.close();
   }
 }

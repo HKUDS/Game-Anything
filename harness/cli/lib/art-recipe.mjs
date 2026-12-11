@@ -35,6 +35,11 @@ export function bibleTemplate({ title = '', about = '' } = {}) {
 }
 
 const words = (s) => String(s ?? '').toLowerCase().match(/[\p{L}\p{N}'-]+/gu) ?? [];
+const chinese = new Intl.Segmenter('zh', { granularity: 'word' });
+const bibleWords = (value) => /\p{Script=Han}/u.test(value)
+  ? [...new Set([...chinese.segment(value)].filter(({ isWordLike, segment }) =>
+    isWordLike && !/^(?:的|了|和|是|在|很|有|做|用|与|好|漂亮|好看|风格|艺术)$/u.test(segment)).map(({ segment }) => segment.toLowerCase()))]
+  : words(value);
 const PLACEHOLDER = new Set(Object.values(bibleTemplate()).flatMap((v) => typeof v === 'string' ? [v] : typeof v === 'object' && !Array.isArray(v) ? Object.values(v) : v));
 
 function lab(hex) {
@@ -69,11 +74,11 @@ export function checkBible(bible, { others = [], house = HOUSE.looks } = {}) {
   }
   if (!bible?.light?.key || PLACEHOLDER.has(bible.light.key)) problems.push('light.key: missing');
   if (!Array.isArray(bible?.avoid) || !bible.avoid.filter((a) => a && !PLACEHOLDER.has(a)).length) problems.push('avoid: list at least one drift to avoid');
-  const specific = (s) => words(s).filter((w) => !STYLE_SPACE.generic.includes(w));
+  const specific = (s) => bibleWords(s).filter((w) => !STYLE_SPACE.generic.includes(w));
   if (bible?.medium && specific(bible.medium).length < 4) {
     problems.push(`medium: "${bible.medium}" is generic; name the actual medium and the marks it leaves`);
   }
-  if (bible?.source && words(bible.source).length < 8) problems.push('source: say which part of the subject\'s own world the look comes from, and why');
+  if (bible?.source && bibleWords(bible.source).length < 8) problems.push('source: say which part of the subject\'s own world the look comes from, and why');
   const text = need.map((k) => bible?.[k] ?? '').join(' ');
   if (/\bin the style of\b|\bstyle of [A-Z]/i.test(text)) problems.push('name no studio, film, game or artist: describe the look itself');
   const palette = Object.values(bible?.palette ?? {});

@@ -21,6 +21,11 @@ test('real the scene-editor headless Web export loads, animates and matches the 
   t.after(() => rm(work, { recursive: true, force: true }));
   const root = path.join(work, 'sample');
   await exec(process.execPath, [cli, 'init', root, '--id', 'native-godot', '--title', 'Starter Smoke Test', '--engine', 'godot']);
+  const locale = path.join(root, 'game/i18n/zh-CN.json');
+  const copy = JSON.parse(await readFile(locale, 'utf8'));
+  assert.equal(copy.title, 'XXX');
+  copy.title = '本地标题';
+  await writeFile(locale, JSON.stringify(copy));
   const authoring = path.join(work, '.ga-tmp', 'engine-source', 'sample');
   const project = path.join(authoring, 'engine');
   const output = path.join(root, 'game/web');
@@ -49,12 +54,14 @@ test('real the scene-editor headless Web export loads, animates and matches the 
         paint: mark('ga:first-paint'),
         actors: window.__GA_LIFE__().actors.length,
         lang: document.documentElement.lang,
+        title: document.title,
       };
     });
     assert.ok(Number.isFinite(boot.api) && boot.api < boot.paint, JSON.stringify(boot));
     assert.ok(boot.paint <= BROWSER_READY_MS, `Native first paint at ${boot.paint} ms exceeds ${BROWSER_READY_MS} ms`);
     assert.equal(boot.actors, 3);
     assert.equal(boot.lang, 'zh-CN');
+    assert.equal(boot.title, copy.title);
     t.diagnostic(`Rules API ${Math.round(boot.api)} ms, native paint ${Math.round(boot.paint)} ms`);
 
     const canvas = game.page.locator('#canvas');

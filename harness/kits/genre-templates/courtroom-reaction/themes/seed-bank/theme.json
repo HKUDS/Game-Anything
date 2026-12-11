@@ -1,7 +1,7 @@
 {
   "id": "cold-intake",
   "pack": "monochrome-dither",
-  "world": "Dry Valley Seed Bank",
+  "world": "XXX",
   "domain": "Intake checks for a fictional heritage seed bank",
   "art": {
     "machine": "vault",
@@ -17,8 +17,8 @@
   },
   "locales": {
     "en": {
-      "title": "Cold Intake",
-      "room": "Dry Valley Seed Bank",
+      "title": "XXX",
+      "room": "XXX",
       "speaker": "Intake attendant",
       "sheet": "Signed intake ledger",
       "wire": "Vault intercom",
@@ -65,15 +65,15 @@
         "Row C": "Row C",
         "Sealed": "Sealed",
         "Open": "Open",
-        "Gao": "Gao",
-        "Wei": "Wei",
-        "Shen": "Shen"
+        "Gao": "Intake clerk",
+        "Wei": "Curator",
+        "Shen": "Inspector"
       },
-      "subtitle": "The intake desk at Dry Valley Seed Bank."
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "冷库验收",
-      "room": "旱谷种子库",
+      "title": "XXX",
+      "room": "XXX",
       "speaker": "收储员",
       "sheet": "签字收储单",
       "wire": "库房对讲机",
@@ -120,11 +120,11 @@
         "Row C": "丙架",
         "Sealed": "完好",
         "Open": "已拆",
-        "Gao": "高",
-        "Wei": "魏",
-        "Shen": "沈"
+        "Gao": "验收员",
+        "Wei": "保管员",
+        "Shen": "检验员"
       },
-      "subtitle": "旱谷种子库的验收台。"
+      "subtitle": "XXX"
     }
   },
   "firstlook": {

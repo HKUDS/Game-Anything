@@ -1,5 +1,7 @@
 import * as scene from './scene.js';
-import { playCue } from './sound.js';
+import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
+import { look } from './art-look.mjs';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
@@ -11,6 +13,7 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const kernel = window.GAKernel(window.GAME_RULES);
 const G = kernel.api;
 const { config } = kernel.def;
+const audio = createPackAudio(cues);
 const query = new URLSearchParams(location.search);
 const seed = (Number(query.get('seed')) >>> 0) || 1;
 const dictionary = {};
@@ -28,6 +31,16 @@ let lastFocus;
 let guidance;
 let guideStep = 0;
 let guidePending = null;
+let audioRun = 0;
+let soundChange = 0;
+const threatened = () => scene.clockThreat(kernel.S, G.legalActions());
+
+for (const element of document.querySelectorAll('#mast :is(h1,.site,.goal)')) look.surface({ role: 'mast', element });
+for (const element of document.querySelectorAll('#end,#ready,#menu')) look.surface({ role: 'panel', element });
+for (const element of document.querySelectorAll('.setting,#end button,#ready button,#menu button')) {
+  look.hint({ role: 'control', element });
+}
+ui.sound.dataset.gaAudio = 'mute';
 
 window.__GA__ = G;
 window.__GA_READY__ = false;
@@ -55,12 +68,24 @@ function act(id) {
   if (G.status() !== 'playing') return;
   const focus = document.activeElement;
   lastFocus = focus?.matches(':focus-visible') && focus.dataset.gaAction === id;
+  const warning = threatened();
   if (!G.step(id)) return;
-  if (sound) {
-    const status = G.status();
-    playCue(status === 'won' ? 'won' : status === 'lost' || !kernel.S.ok ? 'miss' : 'good', palette.wave);
-  }
+  const S = kernel.S, status = G.status(), occurrence = audioRun + '/gate-' + S.turn;
+  const emit = (role, intensity) => audio.emit({ role, occurrence, intensity });
+  emit('ack');
   draw(Math.max(lastTime, actionTime));
+  const reveal = status !== 'playing' ? $('#end h2') : ui.news;
+  reveal.dataset.gaAudioOccurrence = occurrence;
+  if (status !== 'playing') emit(status === 'won' ? 'win' : 'loss');
+  else {
+    if (!S.ok) emit('mistake');
+    else if (S.notice === 'charged' || S.notice === 'surged') emit('success');
+    else emit('contact', .65);
+    if (!warning && threatened()) {
+      ui.stats.querySelector('[data-ga-warning]').dataset.gaAudioOccurrence = occurrence;
+      emit('pressure');
+    }
+  }
 }
 function button(id, label, where, opts = {}) {
   const mark = { 'data-ga-action': id, class: 'ga-button target ' + (opts.style || ''), type: 'button' };
@@ -76,15 +101,18 @@ function button(id, label, where, opts = {}) {
     const { key, value, copy, slide } = opts.split;
     const tag = item(el, 'span', '', { class: 'split' + (slide ? ' slide' : ''), 'data-ga-preview': '' });
     item(tag, 'span', copy, { 'data-ga-delta': key, 'data-ga-value': value });
+    look.hint({ role: 'delta', element: tag, state: 'cost' });
   }
   el.onclick = () => act(id);
-  return el;
+  return look.hint({ role: 'control', element: el, state: opts.hot ? 'primary' : 'ready' });
 }
 function label(value, where, opts = {}) {
-  return item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where);
+  const element = item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where);
+  return look.hint({ role: 'label', element, state: opts.style?.startsWith('road-chip') ? 'warning' : 'normal' });
 }
 function stat(value, opts = {}) {
-  return item(ui.stats, 'span', value, { class: 'measure ' + (opts.style || '') });
+  const element = item(ui.stats, 'span', value, { class: 'measure ' + (opts.style || '') });
+  return look.meter({ role: 'readout', element, state: 'normal' });
 }
 const roles = ['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground'];
 function size() {
@@ -93,7 +121,6 @@ function size() {
   const style = getComputedStyle(document.documentElement);
   palette = Object.fromEntries(roles.map((key) => [key, style.getPropertyValue('--ga-' + key).trim()]));
   palette.pack = style.getPropertyValue('--ga-pack').trim();
-  palette.wave = style.getPropertyValue('--cue-wave').trim() || 'triangle';
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   layout = { w, h, dpr, phone: w < 680 };
@@ -135,6 +162,7 @@ function draw(now) {
     text(ui.news, notice);
     ui.news.hidden = !notice || status !== 'playing';
     ui.news.dataset.tone = S.notice && !S.ok ? 'danger' : 'success';
+    look.hint({ role: 'delta', element: ui.news, state: S.ok ? 'gain' : 'cost' });
     const won = status === 'won';
     text($('#end h2'), t(won ? 'win' : 'loss'));
     const cause = $('#end [data-ga-cause]');
@@ -144,8 +172,9 @@ function draw(now) {
     if (status !== 'playing') {
       const tally = $('#tally');
       tally.replaceChildren();
-      item(tally, 'span', t('cleanCount', S), { class: 'measure' });
-      item(tally, 'span', t('slideCount', S), { class: 'measure' });
+      for (const key of ['cleanCount', 'slideCount']) {
+        look.meter({ role: 'readout', element: item(tally, 'span', t(key, S), { class: 'measure' }), state: 'normal' });
+      }
     }
     if (guidePending === 'reset') guidance?.start();
     else if (guidePending === 'skip') guidance?.skip();
@@ -171,7 +200,8 @@ function draw(now) {
     S: kernel.S, config, p: palette, layout, locale: dictionary[lang],
     time: reducedMotion.matches ? 0 : Math.max(0, now - sceneStartedAt) / 1000,
     motion: !reducedMotion.matches, status: G.status(), effect,
-    age: reducedMotion.matches ? 1200 : Math.max(0, now - actionTime),
+    ready: document.documentElement.dataset.gaState === 'ready',
+    age: Math.max(0, now - actionTime),
   });
 
 }
@@ -179,6 +209,9 @@ function draw(now) {
 kernel.on((event, action) => {
   dirty = true;
   if (event === 'reset' || event === 'restore') {
+    audioRun++;
+    audio.reset();
+    audio.setBed(document.documentElement.dataset.gaState === 'playing');
     if (event === 'reset') {
       guideStep = 0;
       guidePending = 'reset';
@@ -186,6 +219,8 @@ kernel.on((event, action) => {
     sceneStartedAt = window.GAPlayTime();
     effect = null;
     actionTime = -10000;
+    delete ui.news.dataset.gaAudioOccurrence;
+    delete $('#end h2').dataset.gaAudioOccurrence;
   } else {
     const S = kernel.S;
     const step = presentation.tutorial.steps[guideStep];
@@ -194,7 +229,7 @@ kernel.on((event, action) => {
       guideStep = presentation.tutorial.steps.length;
       guidePending = 'skip';
     }
-    effect = { id: action.id, good: S.ok };
+    effect = { id: action.id, good: S.ok, notice: S.notice };
     actionTime = window.GAPlayTime();
   }
 });
@@ -209,15 +244,34 @@ ui.locale.onclick = () => {
 };
 ui.sound.onclick = () => {
   sound = !sound;
-  if (sound) playCue('good', palette.wave);
+  const change = ++soundChange;
+  void audio.setEnabled(sound).then((enabled) => {
+    if (!enabled || !sound || change !== soundChange) return;
+    const occurrence = audioRun + '/sound-' + change;
+    ui.sound.dataset.gaAudioOccurrence = occurrence;
+    audio.emit({ role: 'ack', occurrence });
+  });
   dirty = true;
 };
+function syncAudio() {
+  const active = document.documentElement.dataset.gaState === 'playing';
+  audio.setBed(active);
+  if (!document.hidden && active) audio.resume();
+  else if (document.hidden || document.documentElement.dataset.gaState === 'paused') audio.pause();
+}
+window.addEventListener('ga:run-state', syncAudio);
+document.addEventListener('visibilitychange', syncAudio);
+window.addEventListener('pagehide', (event) => {
+  if (!event.persisted) void audio.dispose();
+});
 function restart() {
   G.reset(seed);
   draw(lastTime);
+  audio.emit({ role: 'ack', occurrence: audioRun + '/retry' });
   ui.objects.querySelector('[data-primary]')?.focus();
 }
 ui.restart.onclick = restart;
+$('#run-history').tabIndex = 0;
 document.addEventListener('keydown', (event) => {
   const move = presentation.keys[event.key];
   if (!event.repeat && move && G.legalActions().some(({ id }) => id === move)) {

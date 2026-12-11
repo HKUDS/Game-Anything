@@ -1,5 +1,5 @@
 import { sample, W, H } from '../_shared/sample.mjs';
-import { layer, line, oval, shape, rect, rng, easeOut } from '../_shared/draw.mjs';
+import { layer, line, oval, shape, rect, rng, easeOut, halftone } from '../_shared/draw.mjs';
 import tokens from './style-pack/tokens.mjs';
 
 const targets = [[244,296],[468,174],[706,289]];
@@ -24,9 +24,9 @@ sample({
         shape(c, [corner,[510+800*Math.cos(angle),404+800*Math.sin(angle)],
           [510+800*Math.cos(angle+.154),404+800*Math.sin(angle+.154)]], swatches[i%swatches.length]);
       }
-      for (let y=12;y<H;y+=8) for (let x=6;x<W;x+=8) {
-        if ((x<165 || x>790 || y>445) && (x+y)%7<4) oval(c,x,y,1.65,1.65,'#57324358');
-      }
+      halftone(c,{x:6,y:12,width:W-6,height:H-12},'#57324358',{
+        mask:(x,y)=>(x<165 || x>790 || y>445) && (x+y)%7<4,
+      });
       const random = rng(113);
       for(let i=0;i<37;i++) {
         const x=random()*W,y=random()*H;

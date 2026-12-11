@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ga-turn="day">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,12 +10,25 @@
 <body>
 <!-- The world fills the screen. Actions are hotspots on things in the world; the HUD is two thin
      bands that belong to the composition. No side panels, no cards, no paragraphs. -->
-<div id="world" data-ga-art-stage>
-  <canvas id="stage" data-ga-world></canvas>
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage"></canvas>
   <div id="hotspots"></div>
   <div id="bubbles" data-ga-feedback></div>
 </div>
-<header id="hud" class="ga-hud band top" data-ga-hud></header>
+<header id="hud" class="band top" data-ga-hud>
+  <div class="ga-hud">
+    <h1 data-ga-copy="title" data-i18n="title"></h1>
+    <p data-ga-copy="subtitle" data-i18n="subtitle"></p>
+  </div>
+  <p class="ga-hud" id="goal" data-ga-goal></p>
+  <div class="ga-hud" id="clock"></div>
+  <div class="ga-hud" id="harvest" data-ga-meter="score" data-ga-min="0" data-ga-deadline="day"
+    data-ga-deadline-display="last-turn" aria-describedby="clock">
+    <span data-ga-meter-label data-i18n="hud.harvest"></span> <span id="total"></span>
+    <span id="warning" data-ga-warning hidden data-i18n="hud.warning"></span>
+  </div>
+  <p class="ga-hud" id="result" hidden></p>
+</header>
 <footer class="band bottom">
   <section data-ga-history-container hidden></section>
   <div id="hud-actions"></div>

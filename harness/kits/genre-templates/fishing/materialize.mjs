@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinnedStyleFiles } from '../balance-3d/pinned-style.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { fishingLookFiles } from './look.mjs';
 import { compileRules } from '../_shared/build-rules.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
 
@@ -11,6 +13,7 @@ const repo = fileURLToPath(new URL('../../../../', import.meta.url));
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const parse = (file) => JSON.parse(read(file));
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
+const looks = parse('template.json').looks;
 const langs = ['zh-CN', 'en'];
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const actions = ['cast', 'wait', 'mend', 'strike', 'recast', 'reel', 'yield', 'spot-0', 'spot-1', 'bait-0', 'bait-1', 'depth-0', 'depth-1'];
@@ -30,8 +33,9 @@ const sourceRecords = [
     date: '2023-09-07', scope: 'public', summary: 'Set the hook, use the drag during runs and retrieve during pauses.' },
 ];
 
-export function fishingFiles({ theme, config, id, title, titleZh }) {
-  const pack = JSON.parse(readFileSync(path.join(repo, 'harness/kits/style-packs', theme.pack, 'pack.json'), 'utf8'));
+export function fishingFiles({ theme, config, id, title, titleZh, pack: requestedPack }) {
+  const pack = JSON.parse(readFileSync(path.join(repo, 'harness/kits/style-packs', requestedPack ?? theme.pack, 'pack.json'), 'utf8'));
+  const ported = looks.includes(pack.id);
   const sharedStyle = pinnedStyleFiles(repo, pack);
   const base = parse('copy.json');
   const locales = Object.fromEntries(langs.map((lang) => [lang, { ...base[lang], ...theme.locales[lang] }]));
@@ -70,12 +74,13 @@ export function fishingFiles({ theme, config, id, title, titleZh }) {
   ];
   const manifest = {
     id: id ?? theme.id, title: locales.en.title, version: '0.1.0', engine: 'plain', genre: 'Fishing',
+    ...(langs.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     template: 'fishing', pipeline: 2, workflow: 'system-sandbox', entry: 'game/index.html', minutes: 3,
     domain: 'Freshwater habitat and float fishing', knowledgeGoal: goal,
     viewport: { width: 1280, height: 800 },
     look: { style: pack.style, dimension: pack.dimension, stylisation: pack.description.en,
       camera: 'Across a reservoir from the stern, low shore and a float in the foreground.',
-      palette: Object.values(theme.art).slice(1), conceit: theme.world },
+      palette: ported ? Object.values(pack.tokens.palette) : Object.values(theme.art).slice(1), conceit: theme.world },
     art: { line: 'code', staging: { cases: motionCases.filter(({ action }) => ['cast', 'strike', 'reel'].includes(action))
       .map((row) => ({ ...row, actor: 'rig' })) } },
     style: { pack: pack.id },
@@ -116,8 +121,9 @@ export function fishingFiles({ theme, config, id, title, titleZh }) {
   ] };
   const common = read('game/data/environment.source.txt');
   const domain = read('rules/domain.js');
-  return {
+  return stagePackAudio(pack, {
     ...sharedStyle.files,
+    ...fishingLookFiles(repo, pack, ported, locales),
     'game/ga-kernel.js': read('../_shared/ga-kernel.js'),
     'ga.json': json(manifest),
     'requirements.json': json(requirements),
@@ -125,11 +131,13 @@ export function fishingFiles({ theme, config, id, title, titleZh }) {
     'env-card.md': read('env-card.md'),
     'build-rules.mjs': read('build-rules.mjs'),
     ...Object.fromEntries(['levels.json', 'knowledge.json', 'rules.md', 'references.md'].map((file) => ['design/' + file, read('design/' + file)])),
-    ...Object.fromEntries(['shell.js', 'shell.css', 'tutorial.mjs', 'tutorial.css', 'scene.js', 'scene.css', 'water.js',
-      'sound.js', 'draw.js', 'presentation.js'].map((file) => ['game/' + file, read('game/' + file)])),
-    'game/index.html': read('game/index.html').replace(/data-pack="[^"]+"/, 'data-pack="' + pack.id + '"'),
+    ...Object.fromEntries(['shell.js', 'shell.css', 'tutorial.mjs', 'tutorial.css', 'scene.js', 'scene.css', 'sound.js', 'presentation.js',
+      ...(!ported ? ['legacy-look.js', 'water.js', 'draw.js'] : [])].map((file) => ['game/' + file, read('game/' + file)])),
+    'game/index.html': read('game/index.html').replace(/data-pack="[^"]+"/, 'data-pack="' + pack.id + '"')
+      .replace('</head>', (ported ? '<link rel="stylesheet" href="look-packs/_shared/look/overlay.css">\n' +
+        '  <link rel="stylesheet" href="look-packs/' + pack.id + '/look.css">\n' : '') + '</head>'),
     'game/assets/manifest.json': json({ assets: sharedStyle.assets,
-      provenance: 'Original water, shoreline, boat and fish in game/water.js and game/scene.js. Sound is synthesized.' }),
+      provenance: 'Original code-drawn fishing scene. Pack audio uses synthesized cues and any pinned recordings listed here.' }),
     'game/data/rules.json': json(config),
     'game/data/environment.source.txt': common,
     'game/data/domain.source.txt': domain,
@@ -137,7 +145,7 @@ export function fishingFiles({ theme, config, id, title, titleZh }) {
     'game/art-settings.js': 'export default ' + json(theme.art).trimEnd() + ';\n',
     ...Object.fromEntries(langs.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
     'agents/informed.mjs': read('agents/informed.mjs'),
-  };
+  });
 }
 
 function validateTheme(theme, config) {
@@ -168,7 +176,10 @@ function validateTheme(theme, config) {
 export function filesForFishing(name, options = {}) {
   if (!slug.test(name)) throw new Error('Theme must be a lowercase slug');
   const theme = parse(name === 'default' ? 'theme.json' : 'themes/' + name + '/theme.json');
-  if (options.style && options.style !== theme.pack) {
+  if (options.pack !== undefined && !looks.includes(options.pack)) {
+    throw new Error('Unsupported Fishing look: ' + options.pack);
+  }
+  if (!options.pack && options.style && options.style !== theme.pack) {
     throw new Error('Fishing theme "' + name + '" is drawn for the ' + theme.pack + ' style pack');
   }
   const config = { ...parse('rules/' + name + '.json'), family: 'fishing' };

@@ -10,8 +10,8 @@
     "zh-CN": "哑光仪表底板与细窄线路，强光只落在正在工作的部件上。"
   },
   "sampleTitle": {
-    "en": "Night Relay",
-    "zh-CN": "夜间中继"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2d",
   "style": "neon-vector",
@@ -23,7 +23,6 @@
   "references": [
     {
       "title": "Small light pools in a dark field",
-      "page": "https://phoboslab.org/log/2018/09/underrun-making-of",
       "screenshot": "https://phoboslab.org/content/assets/underrun-2.png",
       "observation": "Use the separation between a quiet field and isolated emissive details as the comparison point."
     }
@@ -80,7 +79,23 @@
   },
   "audio": {
     "mood": "A short relay contact after a successful input.",
-    "cue": "contact.ogg"
+    "cue": "contact.ogg",
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

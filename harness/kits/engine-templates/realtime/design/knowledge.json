@@ -13,7 +13,8 @@
       "misconceptionSource": "Hypothesised for this sample.",
       "source": "Relative position and timing as modelled in game/rules.js.",
       "dependsOn": [],
-      "mechanic": "At the crossing tick, an action that leaves the cart in a barrier lane collides. An action that leaves it in a clear lane passes safely."
+      "mechanic": "At the crossing tick, an action that leaves the cart in a barrier lane collides. An action that leaves it in a clear lane passes safely.",
+      "verification": "Replay one live crossing, committing first to the occupied lane and then to the adjacent clear lane. Check that only the occupied lane ends the run. Repeat on a training crossing and check that it only staggers the cart."
     }
   ]
 }

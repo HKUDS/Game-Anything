@@ -2,9 +2,21 @@
 
 The canopy is the landmark, flanked by the near wood and fiber sources. The
 player can locate the windbreak by its tall rack and the fire by its warm
-pool of light. A distant cache sits at the far end of a switchback. Portrait
+pool of light. A distant cache sits above the working area. Portrait
 play stacks those depths along the tall frame. The title and dusk forecast
 stay above the tools.
+
+- **Cozy Pixel.** Stepped mountain bands and square snow marks frame the
+  camp. Log ends, windowpanes and the worker's coat use hard pixel edges.
+  A small block of material travels from the source to the tent.
+- **Ink and Paper.** Broken ridge contours and hatched firs recede into the
+  paper. Fine ink outlines, the fabric's seams and a few ochre washes
+  distinguish the tent and tools. Elliptical ink marks show contact.
+- **Bold Comic.** Angular peaks, halftone skies and slash-shaped foreground
+  firs frame the scene. Thick outlines isolate the tools and the shelter.
+  Impact bursts and directional strokes mark actions at their objects.
+
+The original theme packs remain available.
 
 - **Textured Wash.** Layered warm washes cool toward the hills. Broken-edge
   trees, thin brush marks and a quiet paper grain sit behind the cream

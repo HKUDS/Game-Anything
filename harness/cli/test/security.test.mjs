@@ -197,7 +197,7 @@ test('asset imports refuse nonpublic addresses by default and check redirected d
   const port = server.address().port;
   const run = (url, options = {}) => fetchAsset(pkg, { url, out: 'reference.txt', license: 'CC0', author: 'Fixture', ...options });
   const base = `http://127.0.0.1:${port}`;
-  for (const address of ['127.0.0.1', 'localhost', '10.0.0.1', '[::1]', '[::ffff:127.0.0.1]', '[fc00::1]']) {
+  for (const address of ['127.0.0.1', 'localhost', '10.0.0.1', '198.18.0.43', '[::1]', '[::ffff:127.0.0.1]', '[fc00::1]']) {
     await assert.rejects(run(`http://${address}:${port}/reference.txt`), /must resolve to a public address/);
   }
   await assert.rejects(run(base + '/reference.txt', { maxBytes: 64 * 1024 * 1024 + 1 }), /64 MiB/);
@@ -224,4 +224,13 @@ test('review sessions reject output links and keep existing logs intact', async 
   const cmd = { bin: process.execPath, args: ['--version'], cwd: dir };
   await assert.rejects(runSession({ promptFile, cmd }), { code: 'EEXIST' });
   assert.equal(await readFile(log, 'utf8'), 'Prior review');
+});
+
+test('a domain answered by a fake-IP proxy is allowed; the same address named directly is not', async () => {
+  const { checkAddress } = await import('../lib/assets-fetch.mjs');
+  assert.doesNotThrow(() => checkAddress('198.18.0.43', 4, false, true));
+  assert.throws(() => checkAddress('198.18.0.43', 4, false, false), /public address/);
+  for (const address of ['10.0.0.1', '192.168.1.1', '127.0.0.1', '169.254.1.1']) {
+    assert.throws(() => checkAddress(address, 4, false, true), /public address/, address);
+  }
 });

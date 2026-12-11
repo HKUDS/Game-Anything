@@ -7,11 +7,11 @@
   },
   "locales": {
     "en": {
-      "title": "Before the Runoff",
+      "title": "XXX", "subtitle": "XXX",
       "goal": "Keep {target} crossings dry through three surges."
     },
     "zh-CN": {
-      "title": "洪峰之前",
+      "title": "XXX", "subtitle": "XXX",
       "goal": "三次洪峰内，保住{target}处路口。"
     }
   },

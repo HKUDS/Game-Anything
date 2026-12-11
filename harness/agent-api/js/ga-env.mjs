@@ -20,11 +20,15 @@ class GAClient {
     return result;
   }
   describe() { return this.request('describe'); }
+  describeBatch() { return this.request('describe-batch'); }
   reset(options) { return this.request('reset', options); }
-  observe(seat) { return this.request('observe', { seat }); }
+  resetBatch(items) { return this.request('reset-batch', { items }); }
+  observe(seat, view) { return this.request('observe', { seat, view }); }
+  observeBatch(items) { return this.request('observe-batch', { items }); }
   legal(seat) { return this.request('legal', { seat }); }
   step(action, seat, clock) { return this.request('step', { ...clock, action, seat }); }
   stepMoves(moves, clock) { return this.request('step', { ...clock, moves }); }
+  stepBatch(items) { return this.request('step-batch', { items }); }
   snapshot() { return this.request('snapshot'); }
   restore(snapshot) { return this.request('restore', { snapshot }); }
   verify(seat) { return this.request('verify', { seat }); }

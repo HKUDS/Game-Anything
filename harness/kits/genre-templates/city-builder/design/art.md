@@ -1,11 +1,7 @@
-# Art direction
+# District map
 
-The overhead works map is a place first. An orchard wraps both roads. The depot has a flag, stacked crates and a surveyor who reacts to permits and dispatches. The low road has a conspicuous narrow crossing, backed by a channel that exits the scene. Moving carts trace the actual delivery branches and stop at the flooded crossing. Roof groupings show the number of occupied units through lit windows. The lot marker, road arrival and house lights carry the first move, action payoff and storm outcome.
+The camera follows the active district, framed by near-bank trees, the local street and its two approaches. The depot and first houses anchor the opening. Delivered addresses grow into rows, workshops and utility yards. The minimap tracks all ten districts and their road status through the hamlet, expansion and town acts. After dispatch, the camera holds on the result at the address before moving to the next district. The loss frame centres on a district that fell short.
 
-- Flat Vector. Pale field patches, clear roads, opaque clustered trees, layered canal banks and terracotta roofs.
-- Ink & Paper. Warm paper and grey-green river, short dry marks on the land, dark outlines and red roof accents.
-- Cozy Pixel. Canvas rendered on a low-resolution raster and upscaled without smoothing. Amber work lights and violet water separate buildings from the late-day field.
+The road patterns distinguish the two approaches. During the expansion, rain, a flooded crossing and the ridge detour show the change in service. On delivery, the arriving cart, stopped route or overflow appears at the affected address before the result. Reduced-motion play shows those same positions with stationary cues.
 
-Moving river ripples carry the eye downstream to the crossing. The result sits at the edge of the map so the settled town stays visible.
-
-The road axes change from horizontal to vertical on a portrait phone. Both roads, the depot, all lots and the low-road crossing remain in view. Interface surfaces use the chosen local pack kit. The player can mute synthesized cues. Reduced motion keeps the changed roads, houses, water and occupancy visible.
+Cozy Pixel draws stepped rooflines, sprite-built fences and small trim in the tile palette. Ink & Paper uses wash, hatched roofs, window crossbars and side walls with thinner lines. Bold Comic uses cut silhouettes, hard side shadows and dot shading. Geometry and route states come from the template.

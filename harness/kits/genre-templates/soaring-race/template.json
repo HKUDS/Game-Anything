@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Kilnwind Cup",
-        "zh-CN": "窑风杯"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": null
     },
     {
       "id": "glasshouse",
       "title": {
-        "en": "Glasshouse Relay",
-        "zh-CN": "暖棚接力"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "low-poly-diorama"
     },
     {
       "id": "snowmelt",
       "title": {
-        "en": "Snowmelt Sprint",
-        "zh-CN": "融雪冲线"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "toon-3d"
     }
   ],
   "readme": [
     "3D cross-country soaring race (`soaring-race`)",
-    "**Kilnwind Cup**, Kiln chart. Ride kiln plumes to the bell gantry.",
-    "**Glasshouse Relay**, Low-poly Diorama. **Snowmelt Sprint**, Toon 3D."
+    "Trade speed for height on a cross-country glider course.",
+    "Four native 3D looks, with alternate rule fills available as themes."
   ],
   "perf": {
     "laptop": [
@@ -63,5 +63,11 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "soaringFiles"
-  }
+  },
+  "looks": [
+    "clay-stopmotion",
+    "low-poly-diorama",
+    "toon-3d",
+    "voxel-workshop"
+  ]
 }

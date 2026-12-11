@@ -1,6 +1,6 @@
 {
   "id": "kiln-watch",
-  "world": "Bellwether inland pottery yard",
+  "world": "Inland pottery yard",
   "pack": "ink-and-paper",
   "art": {
     "scene": "kiln",
@@ -14,9 +14,9 @@
   },
   "locales": {
     "en": {
-      "title": "Kiln Watch",
-      "subtitle": "A kiln-yard forecasting duel",
-      "place": "Bellwether Yard",
+      "title": "XXX",
+      "subtitle": "XXX",
+      "place": "XXX",
       "outcomes": [
         "Gloss glaze",
         "Satin glaze",
@@ -53,7 +53,7 @@
         "Next kiln"
       ],
       "measure": "Firing heat",
-      "rivalName": "Ren",
+      "rivalName": "Rival",
       "events": [
         "Market mugs",
         "Tea set",
@@ -61,12 +61,12 @@
         "Festival bowls"
       ],
       "bark": "“I’ll call the last firing again.”",
-      "about": "A kiln-yard forecasting duel. Read the kiln’s signs, call tomorrow’s heat and glaze, and beat Ren."
+      "about": "A kiln-yard forecasting duel. Read the kiln’s signs, call tomorrow’s heat and glaze, and beat your rival."
     },
     "zh-CN": {
-      "title": "守窑人",
-      "subtitle": "窑场预测对决",
-      "place": "铜铃窑场",
+      "title": "XXX",
+      "subtitle": "XXX",
+      "place": "XXX",
       "outcomes": [
         "亮釉",
         "柔釉",
@@ -103,7 +103,7 @@
         "隔壁窑"
       ],
       "measure": "窑温",
-      "rivalName": "阿任",
+      "rivalName": "对手",
       "events": [
         "市集杯",
         "茶具",
@@ -111,7 +111,7 @@
         "节庆碗"
       ],
       "bark": "「我照上一窑报。」",
-      "about": "陶窑烧成的预测对决：读懂窑口的信号，报出明天的窑温走势和釉色，比阿任报得更准。"
+      "about": "陶窑烧成的预测对决：读懂窑口的信号，报出明天的窑温走势和釉色，比对手报得更准。"
     }
   }
 }

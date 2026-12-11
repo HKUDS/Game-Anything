@@ -54,9 +54,11 @@
               <button type="button" id="play" data-copy="play" aria-pressed="true">Play</button>
               <button type="button" id="place" data-copy="place" aria-pressed="false" disabled>Place</button>
               <button type="button" id="reload-preview" data-copy="reload">Reload game</button>
+              <button type="button" class="primary" id="test-runtime" data-copy="test" hidden disabled>Test draft</button>
             </div>
           </div>
           <p id="world-status" class="hint" role="status" tabindex="-1">Loading game…</p>
+          <p id="runtime-note" class="hint" role="status" hidden></p>
           <iframe id="world" title="Running game" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
           <details id="map-panel" hidden>
             <summary data-copy="terrainMap">Terrain map</summary>
@@ -80,6 +82,7 @@
       </div>
       <aside aria-labelledby="file-title">
         <div class="section-bar"><h2 id="file-title">Document</h2></div>
+        <p id="file-scope" class="hint"></p>
         <div id="record-controls">
           <label id="table-label"><span data-copy="table">Table</span> <select id="tables"></select></label>
           <label id="record-label"><span id="record-copy">Record</span> <select id="records"></select></label>

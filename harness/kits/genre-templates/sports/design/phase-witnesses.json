@@ -1,0 +1,539 @@
+{
+  "default": {
+    "version": 1,
+    "fill": "default",
+    "scope": "regulation-phases",
+    "routes": [
+      {
+        "seed": 1,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "sweep", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "sweep-hard", "take-center", "wait", "draw-left", "wait", "wait", "draw-center", "sweep-hard", "take-center", "wait", "draw-center", "sweep-hard", "draw-center", "wait"],
+        "cases": [
+          {
+            "phase": "opening",
+            "rule": "K2",
+            "at": 1,
+            "follows": {
+              "acts": ["sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["wait"],
+              "player": 0,
+              "rival": 3
+            }
+          },
+          {
+            "phase": "middle",
+            "rule": "K1",
+            "at": 9,
+            "follows": {
+              "acts": ["draw-center", "sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-center", "wait"],
+              "player": 0,
+              "rival": 2
+            }
+          },
+          {
+            "phase": "final",
+            "rule": "K1",
+            "at": 18,
+            "follows": {
+              "acts": ["draw-center", "sweep-hard"],
+              "player": 0,
+              "rival": 1
+            },
+            "misread": {
+              "acts": ["take-center", "wait"],
+              "player": 0,
+              "rival": 2
+            }
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "wait", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "wait", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "draw-center", "wait"],
+        "cases": [
+          {
+            "phase": "opening",
+            "rule": "K1",
+            "at": 2,
+            "follows": {
+              "acts": ["draw-center", "sweep"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-right", "wait"],
+              "player": 0,
+              "rival": 3
+            }
+          },
+          {
+            "phase": "middle",
+            "rule": "K2",
+            "at": 10,
+            "follows": {
+              "acts": ["sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["wait"],
+              "player": 0,
+              "rival": 2
+            }
+          }
+        ]
+      },
+      {
+        "seed": 3,
+        "actions": ["draw-center", "sweep-hard", "take-center", "wait", "take-left", "wait", "draw-center", "sweep-hard", "wait", "draw-center", "sweep-hard", "take-center", "sweep", "draw-center", "wait", "draw-right", "sweep", "wait", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "draw-center", "wait"],
+        "cases": [
+          {
+            "phase": "final",
+            "rule": "K2",
+            "at": 19,
+            "follows": {
+              "acts": ["sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["wait"],
+              "player": 0,
+              "rival": 2
+            }
+          }
+        ]
+      },
+      {
+        "seed": 19,
+        "actions": ["draw-left", "sweep-hard", "draw-right", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "wait", "draw-center", "sweep", "take-center", "wait", "draw-center", "sweep", "draw-right", "wait", "wait", "draw-center", "sweep-hard", "take-center", "wait", "draw-center", "wait", "draw-center", "wait"],
+        "cases": [
+          {
+            "phase": "opening",
+            "rule": "K3",
+            "at": 6,
+            "follows": {
+              "acts": ["draw-center", "wait"],
+              "player": 2,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-center", "wait"],
+              "player": 0,
+              "rival": 1
+            }
+          }
+        ]
+      },
+      {
+        "seed": 24,
+        "actions": ["draw-left", "sweep-hard", "take-center", "wait", "draw-center", "sweep-hard", "draw-center", "wait", "wait", "take-left", "sweep", "draw-right", "sweep", "take-center", "wait", "take-center", "wait", "wait", "take-center", "wait", "take-center", "wait", "draw-center", "wait", "draw-center", "sweep"],
+        "cases": [
+          {
+            "phase": "final",
+            "rule": "K3",
+            "at": 24,
+            "follows": {
+              "acts": ["draw-center", "sweep"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["draw-left", "wait"],
+              "player": 0,
+              "rival": 1
+            }
+          }
+        ]
+      },
+      {
+        "seed": 80,
+        "actions": ["draw-left", "sweep-hard", "draw-right", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "take-center", "wait", "draw-center", "sweep-hard", "draw-center", "wait", "wait", "draw-center", "sweep", "take-center", "sweep", "take-center", "sweep", "take-center", "sweep"],
+        "cases": [
+          {
+            "phase": "middle",
+            "rule": "K3",
+            "at": 15,
+            "follows": {
+              "acts": ["draw-center", "wait"],
+              "player": 2,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-left", "wait"],
+              "player": 0,
+              "rival": 1
+            }
+          }
+        ]
+      }
+    ],
+    "wins": {
+      "informed": {
+        "seed": 1,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "sweep", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "sweep-hard", "take-center", "wait", "draw-left", "wait", "wait", "draw-center", "sweep-hard", "take-center", "wait", "draw-center", "sweep-hard", "draw-center", "wait"],
+        "outcome": [7, 0]
+      },
+      "drawOnly": {
+        "seed": 1,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "sweep", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait"],
+        "outcome": [5, 1]
+      }
+    }
+  },
+  "cedar": {
+    "version": 1,
+    "fill": "cedar",
+    "scope": "regulation-phases",
+    "routes": [
+      {
+        "seed": 1,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "sweep", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "take-left", "wait", "take-center", "sweep-hard", "take-left", "wait", "wait", "take-right", "sweep-hard", "take-right", "wait", "draw-center", "sweep-hard", "draw-center", "wait"],
+        "cases": [
+          {
+            "phase": "opening",
+            "rule": "K2",
+            "at": 1,
+            "follows": {
+              "acts": ["sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["wait"],
+              "player": 0,
+              "rival": 3
+            }
+          },
+          {
+            "phase": "middle",
+            "rule": "K2",
+            "at": 14,
+            "follows": {
+              "acts": ["sweep-hard"],
+              "player": 2,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["wait"],
+              "player": 0,
+              "rival": 1
+            }
+          },
+          {
+            "phase": "final",
+            "rule": "K2",
+            "at": 19,
+            "follows": {
+              "acts": ["sweep-hard"],
+              "player": 0,
+              "rival": 1
+            },
+            "misread": {
+              "acts": ["wait"],
+              "player": 0,
+              "rival": 2
+            }
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "wait", "draw-center", "wait", "wait", "take-left", "sweep", "draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "wait", "wait", "take-right", "sweep", "take-center", "wait", "take-center", "wait", "take-center", "wait"],
+        "cases": [
+          {
+            "phase": "opening",
+            "rule": "K1",
+            "at": 2,
+            "follows": {
+              "acts": ["draw-center", "sweep"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-right", "wait"],
+              "player": 0,
+              "rival": 3
+            }
+          },
+          {
+            "phase": "opening",
+            "rule": "K3",
+            "at": 6,
+            "follows": {
+              "acts": ["draw-center", "wait"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-right", "wait"],
+              "player": 0,
+              "rival": 2
+            }
+          }
+        ]
+      },
+      {
+        "seed": 4,
+        "actions": ["draw-center", "sweep-hard", "take-left", "wait", "take-center", "wait", "draw-center", "sweep-hard", "wait", "draw-center", "sweep-hard", "take-center", "wait", "take-center", "wait", "take-left", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "draw-center", "wait"],
+        "cases": [
+          {
+            "phase": "middle",
+            "rule": "K1",
+            "at": 9,
+            "follows": {
+              "acts": ["draw-center", "sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-center", "wait"],
+              "player": 0,
+              "rival": 1
+            }
+          },
+          {
+            "phase": "final",
+            "rule": "K1",
+            "at": 18,
+            "follows": {
+              "acts": ["draw-center", "sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-center", "wait"],
+              "player": 0,
+              "rival": 2
+            }
+          }
+        ]
+      },
+      {
+        "seed": 51,
+        "actions": ["draw-center", "sweep-hard", "take-center", "wait", "draw-right", "sweep-hard", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "take-center", "sweep", "take-left", "wait", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "take-right", "sweep-hard", "take-center", "wait", "draw-center", "wait"],
+        "cases": [
+          {
+            "phase": "final",
+            "rule": "K3",
+            "at": 24,
+            "follows": {
+              "acts": ["draw-center", "wait"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-center", "wait"],
+              "player": 0,
+              "rival": 1
+            }
+          }
+        ]
+      },
+      {
+        "seed": 60,
+        "actions": ["draw-left", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "take-left", "sweep-hard", "wait", "take-left", "sweep-hard", "draw-center", "sweep-hard", "draw-center", "wait", "take-left", "wait", "wait", "draw-center", "sweep-hard", "take-center", "wait", "take-center", "sweep-hard", "take-left", "wait"],
+        "cases": [
+          {
+            "phase": "middle",
+            "rule": "K3",
+            "at": 15,
+            "follows": {
+              "acts": ["take-left", "wait"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["draw-center", "wait"],
+              "player": 0,
+              "rival": 1
+            }
+          }
+        ]
+      }
+    ],
+    "wins": {
+      "informed": {
+        "seed": 1,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "sweep", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "take-left", "wait", "take-center", "sweep-hard", "take-left", "wait", "wait", "take-right", "sweep-hard", "take-right", "wait", "draw-center", "sweep-hard", "draw-center", "wait"],
+        "outcome": [5, 1]
+      },
+      "drawOnly": {
+        "seed": 1,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "draw-center", "sweep", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-right", "sweep-hard", "draw-center", "wait", "draw-center", "wait"],
+        "outcome": [4, 3]
+      }
+    }
+  },
+  "glasshouse": {
+    "version": 1,
+    "fill": "glasshouse",
+    "scope": "regulation-phases",
+    "routes": [
+      {
+        "seed": 1,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "take-center", "sweep-hard", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "take-center", "wait", "take-center", "sweep", "take-center", "sweep", "wait", "draw-center", "sweep-hard", "take-center", "wait", "draw-center", "sweep-hard", "take-right", "wait"],
+        "cases": [
+          {
+            "phase": "opening",
+            "rule": "K2",
+            "at": 1,
+            "follows": {
+              "acts": ["sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["wait"],
+              "player": 0,
+              "rival": 3
+            }
+          },
+          {
+            "phase": "middle",
+            "rule": "K1",
+            "at": 9,
+            "follows": {
+              "acts": ["draw-center", "sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-center", "wait"],
+              "player": 0,
+              "rival": 1
+            }
+          },
+          {
+            "phase": "middle",
+            "rule": "K2",
+            "at": 14,
+            "follows": {
+              "acts": ["sweep"],
+              "player": 3,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["wait"],
+              "player": 1,
+              "rival": 0
+            }
+          },
+          {
+            "phase": "final",
+            "rule": "K1",
+            "at": 20,
+            "follows": {
+              "acts": ["take-center", "wait"],
+              "player": 0,
+              "rival": 1
+            },
+            "misread": {
+              "acts": ["take-left", "wait"],
+              "player": 0,
+              "rival": 3
+            }
+          },
+          {
+            "phase": "final",
+            "rule": "K2",
+            "at": 23,
+            "follows": {
+              "acts": ["sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["wait"],
+              "player": 0,
+              "rival": 2
+            }
+          }
+        ]
+      },
+      {
+        "seed": 3,
+        "actions": ["draw-center", "sweep-hard", "take-center", "wait", "take-left", "sweep", "draw-center", "sweep-hard", "wait", "draw-center", "sweep-hard", "take-center", "sweep", "draw-center", "sweep", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "draw-center", "wait"],
+        "cases": [
+          {
+            "phase": "opening",
+            "rule": "K1",
+            "at": 2,
+            "follows": {
+              "acts": ["take-center", "wait"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["take-right", "wait"],
+              "player": 0,
+              "rival": 2
+            }
+          }
+        ]
+      },
+      {
+        "seed": 4,
+        "actions": ["draw-center", "sweep-hard", "take-left", "wait", "take-center", "wait", "draw-center", "sweep-hard", "wait", "draw-center", "sweep-hard", "take-center", "wait", "take-center", "sweep", "take-left", "sweep", "wait", "take-left", "wait", "take-center", "wait", "take-center", "wait", "draw-center", "sweep-hard"],
+        "cases": [
+          {
+            "phase": "opening",
+            "rule": "K3",
+            "at": 6,
+            "follows": {
+              "acts": ["draw-center", "sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["draw-left", "wait"],
+              "player": 0,
+              "rival": 1
+            }
+          }
+        ]
+      },
+      {
+        "seed": 6,
+        "actions": ["draw-center", "sweep-hard", "take-center", "wait", "take-left", "sweep", "draw-center", "sweep-hard", "wait", "draw-center", "sweep", "take-center", "wait", "take-center", "wait", "draw-left", "sweep", "wait", "take-center", "sweep", "take-center", "wait", "take-left", "sweep", "draw-center", "sweep-hard"],
+        "cases": [
+          {
+            "phase": "final",
+            "rule": "K3",
+            "at": 24,
+            "follows": {
+              "acts": ["draw-center", "sweep-hard"],
+              "player": 1,
+              "rival": 0
+            },
+            "misread": {
+              "acts": ["draw-left", "wait"],
+              "player": 0,
+              "rival": 1
+            }
+          }
+        ]
+      }
+    ],
+    "wins": {
+      "informed": {
+        "seed": 1,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep", "take-center", "sweep-hard", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "take-center", "wait", "take-center", "sweep", "take-center", "sweep", "wait", "draw-center", "sweep-hard", "take-center", "wait", "draw-center", "sweep-hard", "take-right", "wait"],
+        "outcome": [8, 0]
+      },
+      "drawOnly": {
+        "seed": 2,
+        "actions": ["draw-center", "sweep-hard", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "wait", "draw-center", "sweep-hard", "draw-center", "wait", "draw-center", "wait", "draw-center", "wait"],
+        "outcome": [2, 1]
+      }
+    }
+  }
+}

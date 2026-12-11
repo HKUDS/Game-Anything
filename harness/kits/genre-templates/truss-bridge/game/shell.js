@@ -1,6 +1,8 @@
 // Shared template shell adapted to a worksite with a per-action daylight clock.
 import { beginTest, geometry, paint } from './scene.js';
-import { playCue } from './sound.js';
+import { content, look } from './art-look.js';
+import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
@@ -12,16 +14,13 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const kernel = window.GAKernel(window.GAME_RULES);
 const G = kernel.api;
 const { MATERIALS, SITES } = kernel.def.lib;
-const { tutorial, art, pack } = presentation;
+const { tutorial, pack } = presentation;
 const query = new URLSearchParams(location.search);
 const seed = (Number(query.get('seed')) >>> 0) || 1;
 const fast = query.has('fast');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const dictionary = {};
-const roles = ['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground'];
-const tokens = getComputedStyle(document.documentElement);
-const p = Object.fromEntries(roles.map((key) => [key, tokens.getPropertyValue('--ga-' + key).trim()]));
-const wave = pack === 'monochrome-dither' ? 'square' : 'triangle';
+const audio = createPackAudio(cues);
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const cost = (mat) => (mat ? MATERIALS[mat].cost : 0);
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
@@ -29,7 +28,9 @@ let sound = false;
 let layout;
 let dirty = true;
 let effect = null;
-let edit = null;
+let response = null;
+let pendingSound;
+let sequence = 0;
 let guide;
 let pendingGuide;
 let guideStep = 0;
@@ -55,6 +56,7 @@ window.__GA_ART_STAGE__ = () => ({ scene: currentSite ?? 'worksite', subjects: c
   root: crew.root, contact: crew.contact,
 }] : [] });
 const t = (key, data = {}) => dictionary[lang][key].replace(/\{(\w+)\}/g, (_, name) => data[name] ?? '');
+const noun = (id) => content.require(id).noun[lang];
 const setText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
 const wallTime = () => (window.GAPlayTime() - motionOrigin) / 1000;
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
@@ -80,6 +82,7 @@ function actionButton(parent, { id, name, cls, legal, label, selected = false, p
     el.onclick = () => act(id);
   }
   if (cls === 'tool') el.setAttribute('aria-pressed', String(selected));
+  look.hint({ role: 'control', element: el, variant: cls, state: primary ? 'primary' : 'ready' });
   return el;
 }
 function act(id) {
@@ -87,14 +90,39 @@ function act(id) {
   const focus = document.activeElement;
   lastFocus = focus?.matches(':focus-visible') && focus.dataset.gaAction === id ? id : undefined;
   interacted = true;
+  const previousDaylight = kernel.S.site.daylight - kernel.S.site.day;
+  const beforeTest = kernel.S.lastTest;
   if (!G.step(id)) return;
-  if (sound && !effect) cue();
+  const S = kernel.S;
+  const occurrence = 'truss-' + ++sequence;
+  audio.emit({ role: 'ack', occurrence });
+  if (S.events.some(({ kind }) => kind === 'place' || kind === 'remove')) audio.emit({ role: 'contact', occurrence });
+  if (beforeTest !== S.lastTest) {
+    pendingSound = occurrence;
+    if (!effect) reveal(wallTime());
+  } else if (previousDaylight > 3 && S.site.daylight - S.site.day <= 3) {
+    audio.emit({ role: 'pressure', occurrence });
+  }
   draw();
 }
-function cue() {
-  const event = kernel.S.events[0];
-  const kind = G.status() === 'won' ? 'won' : event?.kind === 'collapse' ? 'miss' : 'good';
-  playCue(kind, wave);
+
+function reveal(time) {
+  const { lastTest: result } = kernel.S;
+  const status = G.status();
+  const terminal = { won: 'win', lost: 'loss' }[status];
+  const occurrence = pendingSound;
+  if (occurrence) audio.emit({ role: terminal ?? (result.pass ? 'success' : 'mistake'), occurrence });
+  pendingSound = undefined;
+  response = { id: 'crossing-' + revision, x: result.x, started: time,
+    kind: terminal ? 'terminal-payoff' : result.pass ? 'state-change' : 'rejected-action',
+    objectRole: 'cart-' + result.truck, state: terminal ? status : result.pass ? 'cleared' : 'warning' };
+}
+
+function syncAudio() {
+  const state = document.documentElement.dataset.gaState;
+  if (state === 'paused' || document.hidden) audio.pause();
+  else audio.resume();
+  audio.setBed(state === 'playing');
 }
 function size() {
   const w = innerWidth, h = innerHeight, dpr = Math.min(3, devicePixelRatio || 1);
@@ -109,10 +137,12 @@ function size() {
 function stat(copy, opts = {}) {
   const el = node(ui.stats, 'span', 'measure', copy);
   if (opts.meter) Object.assign(el.dataset, opts.meter);
+  look.meter({ role: 'readout', element: el, state: opts.meter?.gaLevel === 'danger' ? 'warning' : 'normal' });
   return el;
 }
 function info(text, cls, x, y) {
   const el = node(ui.scenery, 'div', 'annotation ' + cls, text);
+  look.hint({ role: 'label', element: el, variant: cls, state: 'normal' });
   el.style.left = x + 'px';
   el.style.top = y + 'px';
   return el;
@@ -148,13 +178,14 @@ function claim(parent, key, values, stacked = false) {
     el.dataset.gaValue = lo === hi ? String(lo) : lo + '..' + hi;
   }
   el.dataset.tone = hi > 0 && lo >= 0 ? 'gain' : lo < 0 && hi <= 0 ? 'spend' : '';
-  return el;
+  return look.hint({ role: 'delta', element: el, state: el.dataset.tone === 'spend' ? 'cost' : 'gain' });
 }
 
 function controls(S, g, status) {
   const site = S.site;
   const locale = dictionary[lang];
   const tools = node(ui.objects, 'div', 'workbench');
+  look.surface({ role: 'panel', element: tools });
   const rack = node(tools, 'div', 'tool-rack');
   const legal = new Map(G.legalActions().map((action) => [action.id, action]));
   const dusk = status === 'playing' && site.daylight - site.day <= 1;
@@ -162,7 +193,7 @@ function controls(S, g, status) {
   for (const material of site.tools) {
     const id = 'tool-' + material;
     const selected = S.tool === material;
-    const name = locale.materials[material];
+    const name = noun('member-' + material);
     const duty = t(MATERIALS[material].tensionOnly ? 'tensionOnly' : 'rigid');
     const label = t('tool', { material: name, cost: cost(material), duty });
     const tool = actionButton(rack, { id, cls: 'tool', legal: legal.has(id), selected, label });
@@ -192,14 +223,17 @@ function controls(S, g, status) {
     const lifting = mat === S.tool;
     const spend = lifting ? cost(mat) : cost(mat) - cost(S.tool);
     const button = actionButton(ui.objects, { id, cls: 'member', legal: legal.has(id), primary: id === hinted,
-      label: t('slot', { kind: locale.kinds[slot.kind], n: index + 1, material: mat ? locale.materials[mat] : t('empty') }) });
+      label: t('slot', { kind: locale.kinds[slot.kind], n: index + 1, material: mat ? noun('member-' + mat) : t('empty') }) });
     button.style.left = g.markers[index].x + 'px';
     button.style.top = g.markers[index].y + 'px';
     button.dataset.material = mat || 'empty';
-    const glyph = node(button, 'span', 'plate-glyph ' + (lifting ? 'lift' : S.tool));
+    // The plate face is its own painted layer under the label, so the kit button styling stays the only button paint.
+    const face = node(button, 'span', 'plate-face');
+    look.surface({ role: 'plate', element: face });
+    const glyph = node(face, 'span', 'plate-glyph ' + (lifting ? 'lift' : S.tool));
     glyph.setAttribute('aria-hidden', 'true');
-    node(button, 'span', 'plate-name', lifting ? t('lift') : locale.short[S.tool]);
-    const preview = node(button, 'span', 'plate-cost');
+    node(face, 'span', 'plate-name', lifting ? t('lift') : locale.short[S.tool]);
+    const preview = node(face, 'span', 'plate-cost');
     preview.dataset.gaPreview = '';
     claim(preview, 'site.budget', legal.has(id) ? stockOutcomes(S, legal.get(id), spend, nextSpan) : [spend], g.compact);
     const mark = S.marks[index];
@@ -210,11 +244,11 @@ function controls(S, g, status) {
 function occupation(S, g) {
   const site = effect?.site || S.site;
   const locale = dictionary[lang];
-  const tagAt = g.short ? [g.w - 12, 60] : [g.w / 2, g.deck - g.rise - (g.phone ? 58 : 62)];
+  const tagAt = g.short ? [g.w - 12, 60] : [g.w / 2, g.deck - g.rise - (g.phone ? 71 : 87)];
   const badge = info('', 'site-tag', ...tagAt);
   node(badge, 'strong', '', locale.sites[site.id]);
   node(badge, 'span', 'tag-divider');
-  node(badge, 'span', '', locale.vehicles[site.truck.kind] + ' · ' + t('load', { n: site.truck.weight }));
+  node(badge, 'span', '', noun('cart-' + site.truck.kind) + ' · ' + t('load', { n: site.truck.weight }));
   if (effect || S.marks.some((m) => Math.abs(m) >= .5)) {
     const legend = g.short ? info('', 'force-key', g.left / 2 + 6, g.h - 26)
       : info('', 'force-key', g.w / 2, g.deck + (g.phone ? 46 : 53));
@@ -267,6 +301,11 @@ function hud(S, site, status) {
 
 function render(S, g) {
   dirty = false;
+  const style = document.documentElement.style;
+  style.setProperty('--truss-deck', g.deck + 'px');
+  style.setProperty('--truss-top', g.deck - g.rise + 'px');
+  style.setProperty('--truss-left', g.left + 'px');
+  style.setProperty('--truss-next-x', (g.markers[3]?.x ?? g.right) + 'px');
   const status = G.status();
   const live = status === 'playing' || !!effect;
   const site = effect?.site || S.site;
@@ -274,7 +313,7 @@ function render(S, g) {
   document.documentElement.dataset.pack = pack;
   document.title = t('title');
   setText($('#mast h1'), t('title'));
-  setText($('.goal'), t('subtitle'));
+  setText($('.goal'), t('goal'));
   setText(ui.locale, t('language'));
   setText(ui.sound, t(sound ? 'mute' : 'sound'));
   ui.sound.setAttribute('aria-pressed', String(sound));
@@ -333,7 +372,7 @@ function draw() {
   if (effect && (reducedMotion.matches || time >= effect.started + effect.duration + .58)) {
     effect = null;
     dirty = true;
-    if (sound) cue();
+    reveal(time);
   }
   const site = effect?.site || S.site;
   if (dirty || currentSite !== site.id) {
@@ -345,8 +384,8 @@ function draw() {
   const still = reducedMotion.matches;
   const age = reaction ? (still ? .3 : time - reaction.started) : Infinity;
   const pose = reaction && (still || age < .6) ? reaction.pose : 'idle';
-  const painted = paint(ctx, { g: currentGeometry, S, p, art, time: still ? 0 : Math.max(0, time),
-    effect, edit: still ? null : edit, pose, poseAge: age, dpr: layout.dpr });
+  const painted = paint(ctx, { g: currentGeometry, S, time: Math.max(0, time),
+    effect, response, pose, poseAge: age, reducedMotion: still, lang });
   const state = effect ? 'work' : S.outcome === 'won' ? 'celebrate' : pose === 'point' ? 'work' : pose;
   crew = { ...painted, state };
 }
@@ -355,7 +394,11 @@ kernel.on((event, action) => {
   const S = kernel.S;
   dirty = true;
   if (event !== 'step') {
-    effect = edit = reaction = null;
+    effect = response = reaction = null;
+    pendingSound = undefined;
+    sequence = 0;
+    audio.reset();
+    syncAudio();
     interacted = S.turn > 0;
     guideStep = event === 'reset' ? 0 : Math.min(tutorial.steps.length, S.turn);
     guideAbandoned = false;
@@ -365,14 +408,18 @@ kernel.on((event, action) => {
   } else {
     const moved = S.events.find((ev) => ev.kind === 'place' || ev.kind === 'remove');
     const now = wallTime();
-    if (moved) edit = { slot: moved.slot, started: now };
     revision += 1;
+    if (moved) response = { id: 'member-' + revision, kind: 'contact', slot: moved.slot,
+      objectRole: 'member-' + moved.mat, started: now, state: moved.kind };
     reaction = { action: action.id, started: now,
       pose: action.id === 'test' || S.lastTest !== previousTest ? 'work' : action.id.startsWith('tool-') ? 'point' : 'react' };
     if (S.siteIndex === 0 && moved?.kind === 'place' && tutorial.steps[guideStep]?.action === action.id) pendingGuide = action.id;
     if (!fast && !reducedMotion.matches && S.lastTest && S.lastTest !== previousTest && previousSite) {
       // Simulation commits before the animation. The view holds the outgoing geometry until settle.
       effect = beginTest(previousSite, S.lastTest, now);
+    } else if (S.lastTest && S.lastTest !== previousTest) {
+      response = { id: 'test-' + revision, kind: S.lastTest.pass ? 'state-change' : 'rejected-action',
+        x: S.lastTest.x, objectRole: 'cart-' + S.lastTest.truck, started: now, state: S.lastTest.pass ? 'cleared' : 'warning' };
     }
   }
   previousSite = { ...S.site };
@@ -392,14 +439,25 @@ ui.locale.onclick = () => {
   dirty = true;
   draw();
 };
-ui.sound.onclick = () => {
+ui.sound.onclick = async () => {
   sound = !sound;
-  if (sound) playCue('good', wave);
+  if (!await audio.setEnabled(sound)) sound = false;
+  syncAudio();
   dirty = true;
   draw();
 };
 ui.restart.onclick = restart;
-addEventListener('ga:run-state', () => { dirty = true; });
+addEventListener('ga:run-state', () => { dirty = true; syncAudio(); });
+document.addEventListener('visibilitychange', syncAudio);
+addEventListener('pagehide', ({ persisted }) => { if (!persisted) audio.dispose(); });
+
+const resultActions = document.createElement('div');
+resultActions.className = 'result-actions';
+resultActions.append(ui.restart, $('#end-reset'));
+ui.end.insertBefore(resultActions, $('#tally'));
+
+for (const element of document.querySelectorAll('#ready, #menu, #end')) look.surface({ role: 'panel', element });
+for (const element of document.querySelectorAll('#mast h1, #mast .goal')) look.surface({ role: 'mast', element });
 
 function frame() {
   draw();
@@ -414,6 +472,12 @@ try {
   }));
   G.reset(seed);
   guide = createTutorial({ script: tutorial, strings: dictionary[lang], onReplay: restart });
+  const help = $('.ga-tutorial');
+  // The on-screen coach copy also serves as the status announcement.
+  help.querySelector('.ga-tutorial__live').remove();
+  for (const message of help.querySelectorAll('.ga-tutorial__prompt, .ga-tutorial__confirmed')) {
+    message.setAttribute('role', 'status');
+  }
   draw();
   window.__GA_READY__ = true;
   requestAnimationFrame(frame);

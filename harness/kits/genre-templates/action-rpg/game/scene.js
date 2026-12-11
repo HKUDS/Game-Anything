@@ -1,4 +1,21 @@
-import { drawStage, floorPlan } from './stage.js';
+import { drawStage, driveContact, floorPlan } from './stage.js';
+import { content, look } from './art-look.js';
+import { resolve } from './geometry.js';
+
+for (const [role, selector] of [
+  ['mast', '#mast h1, #mast .subtitle'], ['plate', '#mast .goal, #news'], ['panel', '#ready, #menu, #end'],
+]) {
+  for (const element of document.querySelectorAll(selector)) look.surface({ id: element.id, role, kind: 'panel', element });
+}
+for (const element of document.querySelectorAll('#settings button, #ready button, #menu button, #end button')) {
+  look.hint({ id: element.id, role: 'control', state: element.hasAttribute('data-primary') ? 'primary' : 'ready', element });
+}
+
+export function skinMeter(element, label, { style, meter } = {}) {
+  return look.meter({ id: meter?.key ?? style, role: 'readout', variant: style, kind: 'bar', element,
+    value: meter?.now, range: [meter?.min ?? 0, meter?.max ?? 1], label,
+    thresholds: meter?.threshold === undefined ? [] : [meter.threshold], state: meter?.warn ? 'warning' : 'normal' });
+}
 
 export const roundKey = 'bay';
 export const quotaKey = 'quota';
@@ -9,31 +26,18 @@ const keys = {
   ArrowUp: 'move-n', KeyW: 'move-n', ArrowRight: 'move-e', KeyD: 'move-e',
   ArrowDown: 'move-s', KeyS: 'move-s', ArrowLeft: 'move-w', KeyA: 'move-w',
   Space: 'strike', KeyZ: 'cross-strike', ShiftLeft: 'dodge', ShiftRight: 'dodge', KeyX: 'dodge',
-  KeyC: 'patch', KeyQ: 'wait', Digit1: 'fit-quick', Digit2: 'fit-long',
+  KeyC: 'patch', KeyQ: 'wait', KeyV: 'preview-strike', KeyB: 'rewind', Digit1: 'fit-quick', Digit2: 'fit-long',
 };
 export const keyAction = (code) => keys[code];
-export const actionInterval = (state, config) => state.mode === 'fight' && state.guide > 1 ? config.tickMs : 0;
+export const actionInterval = (state, config) => state.mode === 'fight' && !state.enemy.rest && state.guide > 1 ? config.tickMs : 0;
 export const opening = () => '';
+const meaningfulNotices = new Set(['glanced', 'outOfReach', 'clipped', 'patched', 'previewed']);
+export const showNotice = (S) => S.mode === 'fight' && meaningfulNotices.has(S.notice);
 
 const moves = [
-  ['move-n', 'moveN', 'up', '↑', 0, -1],
-  ['move-e', 'moveE', 'right', '→', 1, 0],
-  ['move-s', 'moveS', 'down', '↓', 0, 1],
-  ['move-w', 'moveW', 'left', '←', -1, 0],
+  ['move-w', 'moveW', '←'], ['move-n', 'moveN', '↑'], ['move-s', 'moveS', '↓'], ['move-e', 'moveE', '→'],
 ];
-const power = (tool) => tool.force * tool.arm;
-// The tile the mechanic just left fades its step target in after the walk, so it never sits on him.
-let spot = { key: '', x: 0, y: 0, left: null, at: 0 };
-function vacated(S) {
-  const key = S.round + ':' + S.mode;
-  const now = performance.now();
-  if (spot.key !== key || spot.x !== S.x || spot.y !== S.y) {
-    const walked = spot.key === key && Math.abs(spot.x - S.x) + Math.abs(spot.y - S.y) === 1 &&
-      (S.last.startsWith('move-') || S.last === 'dodge');
-    spot = { key, x: S.x, y: S.y, left: walked ? { x: spot.x, y: spot.y } : null, at: walked ? now : 0 };
-  }
-  return now - spot.at < 360 ? spot.left : null;
-}
+const readingNumber = (number) => Number(number.toFixed(1));
 
 // Each move costs one beat; a move that also changes stamina, drives or the clock shows its own tag.
 const glyphs = { hp: '♥', good: '✓', time: '◷' };
@@ -47,7 +51,9 @@ function preview(el, id, S, forecast, host) {
   if (refs.length) el.setAttribute('aria-describedby', refs.join(' '));
   if (!own.length) return el;
   const box = document.createElement('span');
-  box.className = 'preview' + (own.some(([, delta]) => delta < 0) ? ' cost' : ' gain');
+  const state = own.some(([, delta]) => delta < 0) ? 'cost' : 'gain';
+  box.className = 'preview ' + state;
+  look.hint({ id: id + '-delta', role: 'delta', state, element: box, deltas: Object.fromEntries(own), targetId: id });
   (host ?? box).dataset.gaPreview = '';
   for (const [key, delta] of own) {
     const tag = document.createElement('span');
@@ -60,82 +66,95 @@ function preview(el, id, S, forecast, host) {
   return el;
 }
 
-export function view({ S, config, layout, status, t, locale, button, label, stat, legal, forecast }) {
+export function view({ S, config, layout, status, t, locale, button: liveButton, label: liveLabel, stat, legal, forecast }) {
+  const button = (id, text, at, options) => look.hint({
+    id, role: 'control', variant: options.style.split(' ')[0], at, label: text,
+    state: options.hot ? 'primary' : 'ready', element: liveButton(id, text, at, options),
+  });
+  const label = (text, at, options) => {
+    const element = liveLabel(text, at, options);
+    const [variant, state] = options.style.split(' ');
+    const payload = { id: element.id || variant, variant, at, label: text, state: state || 'normal', element };
+    return variant === 'bay-name' ? look.surface({ ...payload, role: 'plate', kind: 'panel', title: text })
+      : look.hint({ ...payload, role: 'label' });
+  };
   const plan = floorPlan(layout);
-  const { cx, cy, dx, dy, tight, row, info, name, foot } = plan;
+  const { cx, cy, tight, row, info, name, foot, dock } = plan;
   const tool = config.gear[S.gear];
   const fight = S.mode === 'fight';
-  // A meter warns when the next event can cross its loss line: one more sweep, or the last beats.
   const lethal = fight ? S.hp <= S.enemy.damage : S.hp <= 2;
   stat(t('hp', S), { style: 'stamina', meter: { key: 'hp', title: t('stamina'), min: 0,
     max: S.hpMax, threshold: 0, now: S.hp, warn: lethal && '!' } });
-  const limit = fight ? config.tiers[S.tier].limits[S.round] ?? config.tiers[S.tier].limits.at(-1) : 12;
+  const limit = fight ? config.rooms[S.bay].limit : 20;
   stat(t('beats', S), { style: 'beats', meter: { key: 'time', title: t('time'), min: 0,
-    max: Math.max(limit, S.time), threshold: 0, now: S.time, warn: S.time <= 4 && '!' } });
+    max: limit, threshold: 0, now: S.time, warn: S.time <= 4 && '!' } });
   if (status !== 'playing') return;
 
-  label(locale.rooms[S.round], name, { style: 'bay-name' });
+  label(fight ? locale.rooms[S.bay] : t('bench'), name, { style: 'bay-name' });
   if (!fight) {
-    const next = S.route[S.round];
-    label(t('bench'), info[0], { style: 'plate-label' });
     for (const [index, gear] of ['quick', 'long'].entries()) {
-      const x = cx + (index ? 1 : -1) * (tight ? 86 : 144);
-      const rating = power(config.gear[gear]);
-      const weak = rating < next.threshold;
-      preview(button('fit-' + gear, t(gear), { x, y: cy + 61, w: tight ? 150 : 210 }, {
-        style: 'fitting' + (weak ? ' weak' : ''), symbol: index ? '╱' : '⌁',
-        sub: t(weak ? 'weakStat' : gear + 'Stat', { power: rating }),
+      const x = cx + (index ? 1 : -1) * (tight ? 79 : 144);
+      preview(button('fit-' + gear, t(gear), { x, y: cy + 73, w: tight ? 143 : 208 }, {
+        style: 'fitting', hot: gear === 'long', sub: t(gear + 'Stat'),
       }), 'fit-' + gear, S, forecast);
     }
-    label(t('benchHint', { need: next.threshold, window: next.window }),
-      { x: cx, y: cy + 130 }, { style: 'bench-hint' });
-    button('wait', t('wait'), { x: row.xs[2], y: row.y }, { style: 'command idle', object: false });
+    label(t('benchHint'), { x: cx, y: cy + 140 }, { style: 'bench-hint' });
+    button('wait', t('wait'), dock(2), { style: 'command idle', object: false });
     return;
   }
 
   const e = S.enemy;
-  const behind = vacated(S);
-  const x = cx + S.x * dx;
-  const y = cy + S.y * dy;
-  const ranged = Math.hypot(S.x, S.y) <= tool.reach;
-  const twist = Math.floor(power(tool) * Math.abs(e.axis === 'x' ? S.y : S.x) / Math.hypot(S.x, S.y));
-  const cross = Math.floor(.92 * power(tool) * Math.abs(e.axis === 'x' ? S.x : S.y) / Math.hypot(S.x, S.y));
-  // Drive readouts sit on the wall rail above the floor, so the mechanic never walks under them.
-  label(e.stance === 'warn' ? t('warn', e) : t('plate', e), info[0], {
-    style: 'drive-label' + (e.stance === 'warn' ? ' warning' : ''),
+  const straight = resolve(config.slots, tool, e, S.x, S.y, 0);
+  const cross = resolve(config.slots, tool, e, S.x, S.y, 1);
+  const reading = S.ceremony ?? (S.previewed ? S.reading : null);
+  const warned = e.stance === 'warn';
+  label(warned ? '⚠ ' + e.clock : '◆ ' + e.left, info[0], {
+    style: 'drive-label' + (warned ? ' warning' : ''),
+    attrs: { 'aria-label': t(warned ? 'warn' : e.rest ? 'practice' : 'open', e) },
   });
-  // The twist readout doubles as the strike's forecast, so no tag sits on the drive itself.
-  const readout = S.guide > 1 ? label(ranged ? t('force', { torque: twist, cross, need: e.threshold }) : t('reach'),
-    info[1], { style: 'torque', attrs: { id: 'strike-forecast' } }) : null;
+  const values = { torque: readingNumber(straight.net), cross: readingNumber(cross.net),
+    need: (e.sign < 0 ? '−' : '+') + readingNumber(straight.limit) };
+  const comparison = config.slots.K4.comparison;
+  const driveName = content.require('drive').noun[document.documentElement.lang];
+  const readout = label(reading ? t('netRead', { value: readingNumber(reading.net), limit: readingNumber(reading.limit) })
+    : straight.contact ? t(e.aim ? 'force' : 'singleForce', { ...values, comparison: e.sign < 0 ? '<' : comparison })
+      : S.turn <= 2 || showNotice(S) ? '—' : t('reach'),
+  info[1], { style: 'torque', attrs: { id: 'strike-forecast', 'aria-label': driveName } });
+  readout.setAttribute('aria-label', [driveName, readout.textContent].join(' '));
+
+  for (const [i, [id, key, arrow]] of moves.entries()) {
+    if (!legal.has(id)) continue;
+    preview(button(id, arrow, dock(i), { style: 'direction', label: t(key), object: false }), id, S, forecast);
+  }
 
   if (legal.has('strike')) {
-    preview(S.guide < 2 ? button('strike', t('strike'), { x: cx + (tight ? 62 : 87), y: cy - 52 },
-      { style: 'strike', hot: S.guide === 0, symbol: '✦' })
-      : button('strike', t('strikeShort'), { x: cx, y: cy - 1 }, { style: 'footstep pivot', label: t('strike'), symbol: '✦' }),
-    'strike', S, forecast, readout);
+    const target = button('strike', t('strike'), driveContact(plan), { style: 'strike drive-contact', hot: !S.guide });
+    target.setAttribute('aria-keyshortcuts', 'Space');
+    preview(target,
+      'strike', S, forecast, readout);
   }
-  for (const [id, key, word, icon, deltaX, deltaY] of moves) {
-    if (!legal.has(id)) continue;
-    const trail = behind?.x === S.x + deltaX && behind?.y === S.y + deltaY;
-    preview(button(id, t(word), { x: x + deltaX * dx, y: y + deltaY * dy }, {
-      style: 'footstep' + (trail ? ' behind' : ''), symbol: icon, label: t(key),
-    }), id, S, forecast);
+  if (legal.has('cross-strike')) preview(button('cross-strike', t('crossStrike'), { x: row.xs[1], y: row.y },
+    { style: 'command cross' }), 'cross-strike', S, forecast);
+  if (legal.has('dodge')) preview(button('dodge', t('dodge'), { x: row.xs[2], y: row.y },
+    { style: 'command dodge', hot: S.guide === 1, object: false }), 'dodge', S, forecast);
+  button('wait', t('wait'), { x: row.xs[3], y: row.y }, { style: 'command idle', object: false });
+  const accessory = ['preview-strike', 'rewind', 'fit-long', 'fit-quick', 'patch'].find((id) => legal.has(id));
+  if (accessory) {
+    const key = ({ 'preview-strike': 'preview', 'fit-long': 'long', 'fit-quick': 'quick' })[accessory] ?? accessory;
+    preview(button(accessory, t(key, S), dock(4), { style: 'command accessory', object: accessory.startsWith('fit-') }),
+      accessory, S, forecast);
   }
-
-  label(t('gearCurrent', { gear: t(S.gear), power: power(tool) }), foot.equipped, { style: 'equipped' });
-  if (legal.has('cross-strike')) preview(button('cross-strike', t('crossStrike'), { x: row.xs[0], y: row.y },
-    { style: 'command cross', object: false }), 'cross-strike', S, forecast);
-  if (legal.has('dodge')) preview(button('dodge', t('dodge'), { x: row.xs[1], y: row.y },
-    { style: 'command dodge', hot: S.guide === 1, symbol: tight ? '' : '↷', object: false }), 'dodge', S, forecast);
-  button('wait', t('wait'), { x: row.xs[2], y: row.y }, { style: 'command idle', object: false });
-  if (legal.has('patch')) preview(button('patch', t('patch', S), { x: row.xs[3], y: row.y },
-    { style: 'command patch', object: false }), 'patch', S, forecast);
-  if (!tight) label(t('keys'), foot.hint, { style: 'controls-hint' });
-  const cost = label(t('beatCost'), foot.cost, { style: 'beat-cost', attrs: { id: 'beat-cost', 'data-ga-preview': '' } });
+  if (accessory !== 'patch' && legal.has('patch')) preview(button('patch', t('patch', S), foot.hint, {
+    style: 'command patch', object: false,
+  }), 'patch', S, forecast);
+  const cost = label('◷', foot.cost, { style: 'beat-cost', attrs: {
+    id: 'beat-cost', 'data-ga-preview': '', 'aria-label': t('beatCost') + ' −1',
+  } });
   const tag = document.createElement('span');
   tag.dataset.gaDelta = 'time';
   tag.dataset.gaValue = '-1';
   tag.textContent = '−1';
+  look.hint({ id: 'beat-delta', role: 'delta', state: 'cost', element: tag, deltas: { time: -1 } });
   cost.prepend(tag, ' ');
 }
 

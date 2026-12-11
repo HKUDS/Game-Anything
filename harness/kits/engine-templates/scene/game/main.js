@@ -26,6 +26,7 @@ const shaded = query.get('renderer') === 'webgl';
 const sound = makeSound();
 const byId = (id) => document.getElementById(id);
 const stage = byId('stage');
+let pixelRatio = devicePixelRatio || 1;
 const hotspots = byId('hotspots');
 const bubble = byId('bubble');
 const stamp = byId('stamp');
@@ -36,6 +37,8 @@ const walkStops = [[3.01, 3.87], [4.18, 4.31], [6.57, 4.02], [8.1, 4.43], [10.6,
 const [t, Phaser] = await Promise.all([window.GAI18n, loadPhaser()]);
 const witness = lifeWitness();
 window.__GA_LIFE__ = witness.read;
+let stagedActors = [];
+window.__GA_ART_STAGE__ = () => ({ scene: 'relay-yard', subjects: stagedActors });
 const post = shaded ? postProcessing(Phaser, look) : null;
 
 // The first frame reconciles the latest snapshot, including any early resets or steps.
@@ -82,6 +85,9 @@ class YardScene extends Phaser.Scene {
 
     this.bindControls();
     this.bindEditorPlacement();
+    K.on(() => {
+      if (this.bay) this.syncButtons();
+    });
     this.camera.on(Phaser.Cameras.Scene2D.Events.POST_RENDER, () => this.layout());
     this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
       byId('locate').parentElement.inert = false;
@@ -147,7 +153,7 @@ class YardScene extends Phaser.Scene {
     if (!this.site || newRoom || outcomeChanged) this.refreshSite(count);
     this.refreshRelays(count);
     this.syncHud();
-    this.syncButtons();
+    if (!old) this.syncButtons();
     if (change.snap || outcomeChanged || old?.index !== bay.index) this.focusBay();
 
     if (change.snap || !change.action) return;
@@ -231,10 +237,27 @@ class YardScene extends Phaser.Scene {
   syncHud() {
     const { done, turn, maxTurns, bays: board } = K.S;
     const terminal = this.status !== 'playing';
-    byId('counter').textContent = terminal ? t(`ending.${this.status}`) : t('hud.progress', {
+    const counter = byId('counter');
+    if (this.status === 'lost') counter.dataset.gaCause = K.S.failed ? 'trips' : 'turn';
+    else delete counter.dataset.gaCause;
+    counter.textContent = this.status === 'lost' ? t(K.S.failed ? 'ending.tripCause' : 'ending.chargeCause')
+      : terminal ? t('ending.won') : t('hud.progress', {
       sector: t(`sector.${K.api.phase()}`), bay: String(done + 1).padStart(2, '0'), total: board.length,
     });
-    byId('charge').textContent = t('hud.charge', { charge: String(Math.max(0, maxTurns - turn)).padStart(2, '0') });
+    byId('goal').textContent = t(turn ? 'goal.next' : 'goal.start');
+    byId('charge-value').textContent = Math.max(0, maxTurns - turn);
+    const tripLimit = K.def.tripLimit(K.S);
+    byId('trip-value').textContent = K.S.trips + '/' + tripLimit;
+    for (const [id, limit, danger] of [
+      ['charge', maxTurns, maxTurns - turn <= 3],
+      ['trips', tripLimit, tripLimit - K.S.trips <= 1],
+    ]) {
+      const meter = byId(id);
+      meter.dataset.gaMax = limit;
+      meter.dataset.gaThreshold = limit;
+      meter.dataset.gaLevel = danger ? 'danger' : 'ok';
+      meter.querySelector('[data-ga-warning]').hidden = !danger;
+    }
     byId('charge').style.setProperty('--level', (1 - turn / maxTurns) * 100 + '%');
     byId('sectors').dataset.active = this.bay.room;
     byId('sectors').dataset.status = this.status;
@@ -263,7 +286,25 @@ class YardScene extends Phaser.Scene {
         button.setAttribute('aria-label', label);
         const mark = document.createElement('i');
         mark.setAttribute('aria-hidden', 'true');
-        button.append(mark);
+        const badge = document.createElement('span');
+        badge.className = 'action-readout';
+        const caption = document.createElement('span');
+        caption.className = 'action-name';
+        caption.textContent = t(`action.badge.${action.id}`);
+        const limit = document.createElement('span');
+        limit.dataset.gaLimit = '1/1';
+        limit.textContent = '1/1';
+        const preview = document.createElement('span');
+        preview.dataset.gaPreview = '';
+        const charge = document.createElement('span');
+        charge.dataset.gaDelta = 'turn';
+        charge.dataset.gaValue = '1';
+        charge.textContent = '+1';
+        const trips = document.createElement('span');
+        trips.dataset.gaDelta = 'trips';
+        preview.append(charge, trips);
+        badge.append(caption, limit, preview);
+        button.append(mark, badge);
         hotspots.append(button);
       } else {
         button.textContent = label;
@@ -271,10 +312,23 @@ class YardScene extends Phaser.Scene {
       }
       this.buttons.set(action.id, button);
     }
+    for (const action of this.actions.filter((entry) => !entry.idle)) {
+      const button = this.buttons.get(action.id);
+      const caption = button.querySelector('.action-name');
+      if (action.id === 'talk' && !K.S.turn) caption.dataset.gaPrompt = action.id;
+      else delete caption.dataset.gaPrompt;
+      const next = structuredClone(K.S);
+      K.def.apply(next, action);
+      const trips = button.querySelector('[data-ga-delta="trips"]');
+      const delta = next.trips - K.S.trips;
+      trips.dataset.gaValue = delta;
+      trips.hidden = !delta;
+      trips.textContent = delta ? ' ' + (delta > 0 ? '+' : '') + delta : '';
+    }
   }
 
   focusBay() {
-    const { width, height } = this.camera;
+    const width = this.camera.width / pixelRatio, height = this.camera.height / pixelRatio;
     const center = point(this.map, ...this.bay.at);
     const mobile = width < 640;
     this.target.x = center.x * (mobile ? 1 : .45);
@@ -382,8 +436,8 @@ class YardScene extends Phaser.Scene {
     });
     stage.addEventListener('pointermove', (event) => {
       if (drag?.id !== event.pointerId) return;
-      this.target.x = clamp(this.target.x - (event.clientX - drag.x) / this.camera.zoom, -660, 660);
-      this.target.y = clamp(this.target.y - (event.clientY - drag.y) / this.camera.zoom, -415, 415);
+      this.target.x = clamp(this.target.x - (event.clientX - drag.x) / this.view.zoom, -660, 660);
+      this.target.y = clamp(this.target.y - (event.clientY - drag.y) / this.view.zoom, -415, 415);
       drag.x = event.clientX;
       drag.y = event.clientY;
     });
@@ -392,12 +446,12 @@ class YardScene extends Phaser.Scene {
     });
   }
 
-  zoom(factor, x = this.camera.width / 2, y = this.camera.height / 2) {
+  zoom(factor, x = this.camera.width / pixelRatio / 2, y = this.camera.height / pixelRatio / 2) {
     this.clearCeremony();
     const next = clamp(this.userZoom * factor, .62, 1.85);
     const ratio = 1 - this.userZoom / next;
-    this.target.x += (x - this.camera.width / 2) * ratio / this.camera.zoom;
-    this.target.y += (y - this.camera.height / 2) * ratio / this.camera.zoom;
+    this.target.x += (x - this.camera.width / pixelRatio / 2) * ratio / this.view.zoom;
+    this.target.y += (y - this.camera.height / pixelRatio / 2) * ratio / this.view.zoom;
     this.userZoom = next;
   }
 
@@ -405,17 +459,19 @@ class YardScene extends Phaser.Scene {
     const runState = document.documentElement.dataset.gaState;
     if (runState === 'ready' || runState === 'paused') delta = 0;
     const dt = Math.min(delta, 44);
-    if (!fast) this.life += Math.min(delta, 100);
-    this.cast.advance(Math.min(delta, 100));
     const beforeLine = this.dialogue.active;
-    this.dialogue.advance(this.drawnAt === undefined ? 0 : Math.max(0, time - this.drawnAt));
+    if (this.animated) {
+      this.life += Math.min(delta, 100);
+      this.cast.advance(Math.min(delta, 100));
+      this.dialogue.advance(this.drawnAt === undefined ? 0 : Math.max(0, time - this.drawnAt));
+    }
     this.drawnAt = time;
     const update = pending;
     if (update) {
       pending = null;
       this.sync(update);
     }
-    const { width, height } = this.camera;
+    const width = this.camera.width / pixelRatio, height = this.camera.height / pixelRatio;
     if (width !== this.width || height !== this.height) {
       this.width = width;
       this.height = height;
@@ -426,16 +482,17 @@ class YardScene extends Phaser.Scene {
     if (this.ceremony && elapsed >= this.ceremony.duration) this.clearCeremony();
     const c = this.ceremony;
     const rest = Math.min(1, elapsed / (c?.duration ?? 1));
-    const lift = c && this.animated ? Math.min(1, elapsed / 210) * clamp((1 - rest) * 3) : 0;
+    const cameraMotion = this.animated && this.status === 'playing';
+    const lift = c && cameraMotion ? Math.min(1, elapsed / 210) * clamp((1 - rest) * 3) : 0;
     const subject = c ? point(this.map, ...c.at, 34) : this.target;
-    const ease = this.animated && !update?.snap ? 1 - Math.exp(-dt / 113) : 1;
+    const ease = cameraMotion && !update?.snap ? 1 - Math.exp(-dt / 113) : 1;
     const centerX = this.target.x + (subject.x - this.target.x) * lift * .48;
     const centerY = this.target.y + (subject.y - this.target.y) * lift * .48;
     this.view.x += (centerX - this.view.x) * ease;
     this.view.y += (centerY - this.view.y) * ease;
     this.view.zoom += (base * this.userZoom * (1 + lift * (c?.punch ?? 0)) - this.view.zoom) * ease;
-    const offset = c && this.animated ? shake(elapsed, c.trauma) : { x: 0, y: 0 };
-    this.camera.setZoom(this.view.zoom).centerOn(this.view.x + offset.x, this.view.y + offset.y);
+    const offset = c && cameraMotion ? shake(elapsed, c.trauma) : { x: 0, y: 0 };
+    this.camera.setZoom(this.view.zoom * pixelRatio).centerOn(this.view.x + offset.x, this.view.y + offset.y);
     this.site.scenery.setPosition(width / 2, height / 2)
       .setDisplaySize(Math.max(width / this.view.zoom, 2130), Math.max(height / this.view.zoom, 1340));
 
@@ -497,16 +554,33 @@ class YardScene extends Phaser.Scene {
   }
 
   layout() {
-    const { matrixCombined, zoom, width, height } = this.camera;
-    const screen = (x, y) => matrixCombined.transformPoint(x, y);
-    for (const action of this.actions) {
-      if (!action.at) continue;
-      const button = this.buttons.get(action.id);
+    const { matrixCombined } = this.camera;
+    const width = this.camera.width / pixelRatio, height = this.camera.height / pixelRatio;
+    const screen = (x, y) => {
+      const point = matrixCombined.transformPoint(x, y);
+      return { x: point.x / pixelRatio, y: point.y / pixelRatio };
+    };
+    const targets = this.actions.filter((action) => action.at).map((action) => {
       const p = action.at === 'keeper'
         ? { x: this.keeperFoot.x, y: this.keeperFoot.y - (this.map ? 37 : 51) }
         : point(this.map, ...stations(this.bay.at)[action.at], 31);
       const { x, y } = screen(p.x, p.y);
-      const size = Math.max(44, Math.min(90, (action.at === 'keeper' ? 58 : 68) * zoom));
+      return { x, y, action, button: this.buttons.get(action.id),
+        desired: (action.at === 'keeper' ? 58 : 68) * this.view.zoom };
+    });
+    const keeper = targets.find(({ action }) => action.at === 'keeper');
+    if (keeper) for (const relay of targets.filter((other) => other !== keeper)) {
+      const dx = keeper.x - relay.x, dy = keeper.y - relay.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) >= 54) continue;
+      // If projected targets are too close even at 44px, keep the question beside the keeper.
+      if (Math.abs(dx) >= Math.abs(dy)) keeper.x = relay.x + 54 * (Math.sign(dx) || -1);
+      else keeper.y = relay.y + 54 * (Math.sign(dy) || -1);
+    }
+    for (const target of targets) {
+      const { x, y, button, desired } = target;
+      const nearest = Math.min(...targets.filter((other) => other !== target)
+        .map((other) => Math.max(Math.abs(other.x - x), Math.abs(other.y - y))));
+      const size = Math.max(44, Math.min(90, desired, nearest - 10));
       const half = size / 2;
       button.hidden = x < half || x > width - half || y < 78 + half || y > height - 55 - half;
       button.style.left = x + 'px';
@@ -516,13 +590,61 @@ class YardScene extends Phaser.Scene {
     }
 
     const view = phaserStage(this.camera, (x, y, z) => point(this.map, x, y, z * 28),
-      this.map ? 'layered' : 'isometric');
+      this.map ? 'layered' : 'isometric', pixelRatio);
     const actors = [this.operator, this.keeper, this.courier].map((crew) =>
       view.actor(this.cast.get(crew.role), crew.sprite, this.map ? 72 : 96));
+    const faces = actors.filter(Boolean).map(({ x, y, height }) => ({
+      left: x - height * .14, right: x + height * .14, top: y, bottom: y + height * .28,
+    }));
+    for (const { button } of targets) {
+      if (button.hidden) continue;
+      const badge = button.lastElementChild;
+      badge.style.removeProperty('--badge-shift');
+      const box = badge.getBoundingClientRect();
+      const blockers = faces.filter((face) => face.top < box.bottom && face.bottom > box.top);
+      if (!blockers.some((face) => face.left < box.right && face.right > box.left)) continue;
+      const clearance = 5;
+      const offset = blockers.flatMap((face) => [face.left - box.right - clearance, face.right - box.left + clearance])
+        .filter((shift) => box.left + shift >= 0 && box.right + shift <= width &&
+          blockers.every((face) => box.right + shift <= face.left || box.left + shift >= face.right))
+        .sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+      if (offset !== undefined) badge.style.setProperty('--badge-shift', offset + 'px');
+    }
     const active = this.dialogue.active;
     const speaker = actors.find((actor) => actor?.id === active?.speaker);
     this.speech.draw(active, speaker, { width, height, top: 145, bottom: 86 });
+    const line = byId('line');
+    if (K.S.lastAction === 'talk' && active?.speaker === 'keeper') line.dataset.gaConfirmed = 'talk';
+    else delete line.dataset.gaConfirmed;
     witness.publish(actors, view.depth(this.bay.at));
+    const operator = actors[0];
+    if (!bubble.hidden) {
+      const box = bubble.getBoundingClientRect();
+      const keepClear = targets.filter(({ button }) => !button.hidden)
+        .flatMap(({ button }) => [button.getBoundingClientRect(), button.lastElementChild.getBoundingClientRect()]);
+      if (operator) {
+        const { x, y, height: actorHeight } = operator;
+        keepClear.push({ left: x - actorHeight * .23, right: x + actorHeight * .23, top: y, bottom: y + actorHeight });
+      }
+      const crossing = keepClear.filter((r) => r.left < box.right && r.right > box.left);
+      const gap = 8;
+      const fits = (bottom) => bottom >= 72 + box.height && bottom <= height - 60 &&
+        crossing.every((r) => bottom <= r.top - gap || bottom - box.height >= r.bottom + gap);
+      if (!fits(box.bottom)) {
+        const candidates = crossing.flatMap((r) => [r.top - gap, r.bottom + box.height + gap]).filter(fits);
+        candidates.sort((a, b) => Math.abs(a - box.bottom) - Math.abs(b - box.bottom));
+        if (candidates.length) bubble.style.top = candidates[0] + 'px';
+      }
+    }
+    if (operator) {
+      const sprite = this.operator.sprite;
+      const foot = screen(sprite.x, sprite.y);
+      const { x, y, height } = operator;
+      stagedActors = [{ id: operator.id, kind: 'actor', layer: this.game.canvas, root: foot, height,
+        bounds: { x: x - height * .23, y, width: height * .46, height },
+        face: { x: x - height * .13, y, width: height * .26, height: height * .25 },
+        contact: { point: foot, surface: foot } }];
+    } else stagedActors = [];
     if (this.ceremony) {
       const anchor = point(this.map, ...this.ceremony.at, 129);
       const p = screen(anchor.x, anchor.y);
@@ -551,16 +673,33 @@ class YardScene extends Phaser.Scene {
   }
 }
 
-new Phaser.Game({
+const stageSize = () => ({
+  width: Math.round(stage.clientWidth * pixelRatio),
+  height: Math.round(stage.clientHeight * pixelRatio),
+});
+const game = new Phaser.Game({
   type: shaded ? Phaser.AUTO : Phaser.CANVAS,
   parent: stage,
-  width: stage.clientWidth,
-  height: stage.clientHeight,
-  scale: { mode: Phaser.Scale.RESIZE },
-  fps: { limit: fast ? 20 : 45 },
+  ...stageSize(),
+  scale: { mode: Phaser.Scale.NONE, zoom: 1 / pixelRatio },
+  fps: { limit: fast ? 20 : 0 },
   render: { antialiasGL: false, stencil: false, preserveDrawingBuffer: true },
   renderNodes: post?.nodes ?? {},
   scene: YardScene,
   audio: { noAudio: true },
   banner: false,
 });
+const stageResize = new ResizeObserver(() => {
+  if (!game.isBooted) return;
+  const ratio = devicePixelRatio || 1;
+  if (ratio !== pixelRatio) {
+    pixelRatio = ratio;
+    game.scale.setZoom(1 / pixelRatio);
+  }
+  const { width, height } = stageSize();
+  if (width > 0 && height > 0 && (game.scale.width !== width || game.scale.height !== height)) {
+    game.scale.resize(width, height);
+  }
+});
+stageResize.observe(stage);
+game.events.once(Phaser.Core.Events.DESTROY, () => stageResize.disconnect());

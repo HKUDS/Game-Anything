@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Corner Bakery",
-        "zh-CN": "街角面包店"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": null
     },
     {
       "id": "bicycle",
       "title": {
-        "en": "Bike Workshop",
-        "zh-CN": "自行车修理铺"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "textured-wash"
     },
     {
       "id": "print",
       "title": {
-        "en": "Print Shop",
-        "zh-CN": "丝网印刷店"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     }
   ],
   "readme": [
     "Room management",
-    "**Corner Bakery**. Run the workstations in ticket order as customers wait.",
-    "**Bike Workshop**, Textured Wash. **Print Shop**, Ink & Paper."
+    "Run three workstations in ticket order as customers wait.",
+    "Bicycle repair and screen printing examples. Cozy Pixel, Ink & Paper, and Bold Comic looks."
   ],
   "perf": {
     "laptop": [
@@ -53,15 +53,21 @@
     ]
   },
   "materializer": {
-    "module": "../build.mjs",
-    "export": "legacyPackageFiles",
+    "module": "./materialize.mjs",
+    "export": "roomManagementFiles",
     "args": [
-      "family",
       "name",
       "root",
-      "config",
+      "options",
       "theme",
-      "options"
+      "config",
+      "styleFiles",
+      "dependencies"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

@@ -5,9 +5,28 @@
   "type": "object",
   "required": ["version", "beats"],
   "not": { "required": ["turnPressure", "mortalityCohorts"] },
+  "if": { "required": ["structure"] },
+  "then": {
+    "required": ["sessionMinutes"],
+    "properties": {
+      "sessionMinutes": { "minimum": 15, "maximum": 20 },
+      "beats": { "minItems": 8, "maxItems": 12 }
+    }
+  },
   "properties": {
     "version": { "const": 1 },
     "sessionMinutes": { "type": "number" },
+    "structure": {
+      "description": "Optional full-campaign contract. Pin the installed structure and supply live cases through the Game API.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "sha256"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "version": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "SHA-256 of the exact installed structure JSON bytes." }
+      }
+    },
     "mortalityCohorts": {
       "type": "array",
       "minItems": 1,

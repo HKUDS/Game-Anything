@@ -1,18 +1,16 @@
 # Action RPG environment
 
-Train spatial leverage, guard reading and loadout choice over four short bouts against mechanical drives. The active room exposes the player grid position, installed bar, stamina, supplies, latch axis, remaining latch count, torque threshold, warning footprint and each visible beat counter. The bench reveals the next fixture's threshold and open window. Later rooms and RNG stay private. A counterfactual changes both while the public view remains the same.
+Read a drive's frame, reach its contact, avoid the guard and choose a fitting for later rooms. All ten campaign phases use the same deterministic browser rules. The current observation exposes the position, guard footprint, open window, legal contact group, required direction, fitting, stamina and current deadline. Future layouts and private RNG are excluded.
 
 ## Interface
 
-Use the version 1 Game API and single-seat headless environment. The opening offers strike, lateral movement and wait. Progress unlocks four-way movement, dodge when ready, straight strikes and cross-cuts after recovery and patch when wounded with a wrap left. Each fitting bench offers two bars. Wait is available in every nonterminal state.
+Version 1 Game API and a single-seat headless environment. Each decision consumes one beat. The entry task starts at or beside a contact pad with one latch to release and a seeded room, frame and deadline. Higher tiers and ordinary browser play verify a win on the final latch of the tenth room. Verifier metrics include released drives, stamina and decision count. A loss follows a depleted stamina meter or an expired room clock.
 
-The shaped reward is −0.015 per action, +0.18 per released latch, +0.55 per cleared drive, −0.06 per stamina lost, +1 for a complete shift and −1 for a failed shift. The verifier reports success when all four drives are released. Otherwise running out of stamina or beats ends the episode with the verified drive count.
+The browser seed-one opening teaches the first strike and dodge. Tasks use train seeds 100000–199999, held-out seeds 400000–499999 and showcase seeds 700000–709999. Held-out tasks reserve a different final frame. Tiers vary stamina, wraps and open windows.
 
-## Tasks and baselines
+Train on `family-front`, validate on `family-offset`, and hold out `family-back` and `family-mirror`. The families rotate and mirror the active drive in the entry drill or the final drive in the ten-room trial. The ten-room trial retains the same opening.
 
-Seed 1 is the scripted opening. Replaying a seed and ordered actions recreates the whole state. Defaults use browser tier 2. Generated tasks use train 100000–199999, held-out 400000–499999 and showcase 700000–709999. Held-out tasks reserve a vertical-axis final drive and use a separate seed bank. Three tiers change latches, health, thresholds, time and guard windows.
-
-The legal-random baseline samples the current action list. The informed baseline uses observed warning cells and reachable torque to navigate and strike. It chooses long for the stiffer bays and short for the quick fixture. Use the latter as the baseline for a learned policy.
+The informed policy reads visible contacts, the guard and both available aim lines with the same slot resolver. The random baseline samples legal actions.
 
 ```sh
 node harness/cli/ga.mjs env <package>

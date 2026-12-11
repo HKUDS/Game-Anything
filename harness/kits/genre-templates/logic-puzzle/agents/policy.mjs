@@ -1,1 +1,1 @@
-export { advice } from '../rules/solver.mjs';
+export { advice } from '../game/data/solver.mjs';

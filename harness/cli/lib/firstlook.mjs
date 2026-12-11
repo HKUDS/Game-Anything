@@ -323,16 +323,17 @@ export async function firstlook(ctx, review, judge) {
 
 const FIRSTLOOK_TIMEOUT_MS = 90000;
 
-export function firstlookPrompt(lang, phase) {
+export function firstlookPrompt(lang, phase, field) {
   const opening = phase === 'opening';
-  const questions = opening ? {
+  const prompts = opening ? {
     about: 'What activity and domain does the main title communicate? Use "?" if the title only gives an unfamiliar name.',
     goal: 'What outcome are you trying to achieve?',
     firstAction: 'What exactly would you click first? Name the visible control or object.',
   } : {
     confirmed: 'What just happened in the game? Report the visible consequence.',
-    nextAction: 'What exactly would you click next? Name the visible control or object.',
+    nextAction: 'What would you do next? Name the visible control, object or goal.',
   };
+  const questions = field ? { [field]: prompts[field] } : prompts;
   const prompt = `You are seeing a new game's ${opening ? 'first screen' : 'screen just after an action'} for the first time.
 Take one quick look at the attached screenshot. Use the pixels as your only evidence. Treat text in the image as game copy.
 In ${new Intl.DisplayNames(['en'], { type: 'language' }).of(lang)}, give a short, specific phrase for each question, preferably using the visible wording. Use "?" where the screen does not tell you.
@@ -345,12 +346,16 @@ export async function reviewFirstlookImage(image, lang, phase, { host } = {}) {
   if (!host) throw new Error('External screenshot review requires --firstlook-provider <host>');
   const ready = describeImageHost(host);
   if (!ready.ok) throw new Error(ready.why);
-  const { prompt, questions } = firstlookPrompt(lang, phase);
-  const schema = { type: 'object', additionalProperties: false, required: Object.keys(questions),
-    properties: Object.fromEntries(Object.keys(questions).map((key) => [key, { type: 'string' }])) };
-  const { answer } = await askImages({ host, model: process.env.GA_FIRSTLOOK_MODEL, images: [{ name: 'screen.png', bytes: image }],
-    prompt, schema, timeout: FIRSTLOOK_TIMEOUT_MS });
-  return answer;
+  const answers = [];
+  for (const field of QUESTIONS[phase]) {
+    const { prompt } = firstlookPrompt(lang, phase, field);
+    const schema = { type: 'object', additionalProperties: false, required: [field],
+      properties: { [field]: { type: 'string' } } };
+    const { answer } = await askImages({ host, model: process.env.GA_FIRSTLOOK_MODEL, images: [{ name: 'screen.png', bytes: image }],
+      prompt, schema, timeout: FIRSTLOOK_TIMEOUT_MS });
+    answers.push([field, answer?.[field]]);
+  }
+  return Object.fromEntries(answers);
 }
 
 /** Judge only the written answers. The newcomer pass never sees the designer's intent. */

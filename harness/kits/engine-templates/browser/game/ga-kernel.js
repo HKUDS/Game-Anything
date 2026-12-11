@@ -229,6 +229,36 @@
   window.GAKernel = makeKernel;
   if (typeof document !== 'undefined' && document.documentElement) watchForGame();
 
+  function pauseFocus(menu, resume, fallback) {
+    let previous;
+    let open = false;
+    const usable = (el) => el?.getClientRects().length && !el.closest('[inert]') && !el.matches(':disabled');
+    const focus = (el) => el?.focus({ preventScroll: true });
+    window.addEventListener('focusin', (event) => {
+      if (open && !menu.contains(event.target)) focus(resume);
+    }, true);
+    window.addEventListener('keydown', (event) => {
+      if (!open || event.key !== 'Tab') return;
+      const items = [...menu.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')]
+        .filter((el) => el.tabIndex >= 0 && usable(el));
+      const current = items.indexOf(document.activeElement);
+      const next = current === -1 ? (event.shiftKey ? items.length - 1 : 0) :
+        (current + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      focus(items[next] ?? resume);
+    }, true);
+    return {
+      remember() { previous = document.activeElement; },
+      show(next, restore) {
+        if (open === next) return;
+        open = next;
+        if (open) focus(resume);
+        else if (restore) focus(usable(previous) ? previous : fallback(previous));
+      },
+    };
+  }
+
   function watchForGame() {
     const root = document.documentElement;
     const readyPanel = () => document.querySelector('[data-ga-run-ready]');
@@ -432,6 +462,7 @@
     const resume = button(menu, 'resume', play, menu.querySelector('[data-ga-ui="resume"]'));
     const reset = button(menu, 'reset', restart, menu.querySelector('[data-ga-ui="reset"]'));
     const endReset = button(host, 'reset', restart, authoredReady && document.querySelector('#end-reset'));
+    const focus = pauseFocus(menu, resume, () => pause);
     for (const dialog of [ready, menu]) {
       dialog.setAttribute('role', 'dialog');
       dialog.setAttribute('aria-modal', 'true');
@@ -440,10 +471,10 @@
 
     const strings = {
       en: { title: 'Ready to play', goal: 'Follow the prompts in the game.',
-        first: 'Start with Enter or Space.', second: 'Press Esc to pause or resume.',
+        first: 'Choose Start to begin.',
         start: 'Start', pause: 'Pause', heading: 'Paused', resume: 'Resume', reset: 'Restart', endReset: 'Back to start' },
       zh: { title: '准备开始', goal: '跟随游戏提示完成目标。',
-        first: '按回车键或空格键开始。', second: '按 Esc 暂停或继续。',
+        first: '选择「开始」进入游戏。',
         start: '开始', pause: '暂停', heading: '已暂停', resume: '继续', reset: '重来', endReset: '返回开始' },
     };
     const sourceTitle = [...document.querySelectorAll('[data-ga-copy="title"]')].find((el) => !ready.contains(el));
@@ -452,7 +483,7 @@
       const copy = /^zh/i.test(root.lang) ? strings.zh : strings.en;
       title.textContent = sourceTitle?.textContent.trim() || document.title || copy.title;
       goal.textContent = sourceGoal?.textContent.trim() || copy.goal;
-      rules.textContent = `${copy.first} ${copy.second}`;
+      rules.textContent = copy.first;
       for (const [key, el] of Object.entries({ start, pause, heading, resume, reset })) {
         if (el.textContent !== copy[key]) el.textContent = copy[key];
       }
@@ -497,6 +528,7 @@
 
     return {
       show(state) {
+        if (state === 'paused') focus.remember();
         if (state === 'playing' && (ready.contains(document.activeElement) || menu.contains(document.activeElement))) {
           document.activeElement.blur();
         }
@@ -504,8 +536,8 @@
         menu.hidden = state !== 'paused';
         pause.hidden = state !== 'playing';
         endReset.hidden = state !== 'ended';
+        focus.show(state === 'paused', state === 'playing');
         if (state === 'ready') start.focus({ preventScroll: true });
-        if (state === 'paused') resume.focus({ preventScroll: true });
       },
     };
   }

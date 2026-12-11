@@ -51,6 +51,42 @@
             "engineTools"
           ]
         },
+        "craft": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "device": {"type": "string", "pattern": "\\S"},
+                "gesture": {"type": "string", "pattern": "\\S"},
+                "firstSeat": {"type": "string", "pattern": "\\S"},
+                "ownerReachable": {"type": "boolean"}
+              }
+            },
+            "seats": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ids": {"type": "array", "items": {"type": "string", "pattern": "\\S"}},
+                "mode": {"enum": ["turn", "simultaneous"]},
+                "witness": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "active": {"type": "string", "pattern": "\\S"},
+                    "inactive": {"type": "string", "pattern": "\\S"},
+                    "round": {"type": "string", "pattern": "\\S"},
+                    "view": {"type": "string", "pattern": "\\S"}
+                  }
+                }
+              }
+            },
+            "physics": {"type": "string", "pattern": "\\S"},
+            "performance": {"type": "string", "pattern": "\\S"}
+          }
+        },
         "packFamilies": {
           "type": "object",
           "additionalProperties": false,
@@ -151,6 +187,7 @@
                 "available": {"type": "boolean"},
                 "version": {"type": ["string", "null"]},
                 "webgl2": {"type": "boolean"},
+                "h264Mp4": {"type": "boolean"},
                 "renderer": {"type": ["string", "null"]}
               },
               "required": ["available", "version", "webgl2", "renderer"]
@@ -178,6 +215,7 @@
               },
               "required": ["available", "version", "webgl", "license", "activation"]
             },
+            "audio": {"$ref": "#/properties/capabilities/properties/tools/properties/image"},
             "image": {
               "type": "object",
               "additionalProperties": false,

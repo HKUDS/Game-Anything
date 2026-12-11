@@ -1,9 +1,11 @@
 # Art direction
 
-The camera holds a high view over a rectangular maintenance floor, with its backstage machinery and side bays framing a single jammed drive. Planted feet, a larger pivot silhouette and the full-width warning footprint make spacing readable. The tool edge, actuator axis and open latch use the highest contrast. The four-bay indicator and remaining stamina sit above the scene. Step targets and the strike prompt sit on the floor or drive.
+The high camera shows the contact pads, the worker and the active drive together. The opening workshop uses a narrow track bordered by masonry and a service gallery. In the works, paired service grates and heavy shutters frame the warning lanes. At the turn, a shutter occupies the actual blocked cell and the fitting bench displays the recovered part. The broken service deck has one crossing on the same side as the legal bridge tile. In the vault, inlaid rings, tall doors and three latch banks lead into the final drive.
 
-- **Glasshouse Shift.** Cozy Pixel preview. Copper fixture light against berry-black glass panes. Low-resolution stamped leaves, planters and broken reflections are rendered to a crisp pixel grid. The vent drive is a greenhouse brass flower with copper root arms.
-- **Kiln Floor.** Bold Comic preview. Heavy line work separates furnace mouths, the worker and all exposed machinery. Halftone stays on slanted plate edges and recessed bricks. Contact draws a broken burst around the strike point.
-- **Bell Loft.** Ink & Paper preview. Warm paper, soft dry-line hatching, dark exposed weights and russet registration. The bell drive reads as a clockwork crown over the worker. Wash and floor grain stay behind input cues.
+- Cozy Pixel uses stepped silhouettes, block masonry, amber lamps and crisp sparks.
+- Ink & Paper uses thin plate lines, arched doors, hatched channels and wash over the floor.
+- Bold Comic uses angular doors, a hard contour, full-length lighting cuts and impact shapes.
 
-The open latch pulses and loose leaves, grate embers or dust drift in the background. A strike pulls the worker toward the bar, cuts across the pivot and sends off a short arc and sparks. A missed angle bounces back. Each released latch retracts one marker. Reduced motion holds a static contact mark and freezes ambient motion. Warning shapes remain readable without relying on red.
+The two content files bind the drive to a pivot or a triangle. The drive, worker and room positions come from the same stage in both fills. Each bank represents part of the existing latch sequence. Its lamps distinguish an active bank, queued latches and spent latches. Warning cells follow the active attack rule. A drive recoils on contact and a clipped worker staggers within the cell. The path map marks ten bays with breaks at the act boundaries. The worker picks up a service kit in the second act and carries the fitted bar into the last.
+
+Victory opens and lights the exit as the spent drive goes dark. A loss holds the locked drive and the lowered worker before showing the reason. The result card sits below the floor. Reduced motion holds the same decisive poses and object states.

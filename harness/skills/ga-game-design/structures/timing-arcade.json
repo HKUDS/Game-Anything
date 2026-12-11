@@ -1,0 +1,520 @@
+{
+  "version": 2,
+  "template": "timing-arcade",
+  "genre": {
+    "doc": "timing-arcade.md",
+    "match": "exact"
+  },
+  "targetMinutes": 17,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Catch the first cue"
+    },
+    {
+      "id": "act-2",
+      "focus": "Recover timing after a signal change"
+    },
+    {
+      "id": "act-3",
+      "focus": "Finish the long phrase"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1,
+      "tension": 0.18,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Repeat a visible directional cue under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Hit at the next matching cue"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.36,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Offer the opposite cue halfway through the repeating cycle under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Hit only the marked orientation"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.24,
+      "rest": {
+        "active": true,
+        "activity": "Rehearse the two lanes without affecting a streak"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Offset one cue lane relative to the reference under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Time the hit to the shifted lane"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.48,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Label early and late error separately under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Adjust the next input into the accepted interval"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.7,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Hide one expected cue under K1 and K2 while the cycle continues"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Maintain the internal count and hit the next correct direction"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.39,
+      "rest": {
+        "active": true,
+        "activity": "Replay a short run at lower pressure and reset its score"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Offset the lane and narrow the timing window under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Correct the phase and stay within the smaller window"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.78,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Change the cycle period for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Find the new interval and restore the streak"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.25,
+      "tension": 0.51,
+      "rest": {
+        "active": true,
+        "activity": "Rehearse both orientations on a practice phrase"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Reverse the marked cue orientation for K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Switch to the other event in the cycle"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.85,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Run two equal-rate lanes with a new offset under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Hit the designated lane even when the other is salient"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.97,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Tighten the final tolerance under K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Finish the sequence within the strict boundaries"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "periodic-alignment",
+      "parameters": {
+        "period": "number",
+        "eventOffset": "number",
+        "directionRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "periodic-alignment",
+      "parameters": {
+        "period": "number",
+        "eventOffset": "number",
+        "directionRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "periodic-alignment",
+      "parameters": {
+        "period": "number",
+        "alignment": "string",
+        "shiftFraction": "number"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "parameters": {
+        "target": "number",
+        "input": "number",
+        "acceptWindow": "number"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Hide one expected cue under K1 and K2 while the cycle continues"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l02",
+      "description": "Show the cue resuming after a hidden interval and confirm the first recovered hit"
+    },
+    {
+      "level": "l10",
+      "description": "Play back the final hit sequence with signed timing errors"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Oscillator phase",
+      "slots": {
+        "K1": {
+          "claim": "After one period a periodic oscillator returns to the same phase and crosses a chosen position with the same direction.",
+          "terms": [
+            "periodic oscillator",
+            "crossing direction"
+          ],
+          "parameters": {
+            "period": 120,
+            "eventOffset": 0,
+            "directionRule": "same directional crossing each period"
+          }
+        },
+        "K2": {
+          "claim": "A symmetric sinusoidal oscillator crosses its midpoint in opposite directions half a cycle apart.",
+          "terms": [
+            "sinusoidal oscillator",
+            "midpoint crossing"
+          ],
+          "parameters": {
+            "period": 120,
+            "eventOffset": 60,
+            "directionRule": "reverse crossing direction"
+          }
+        },
+        "K3": {
+          "claim": "At equal period, offsetting an oscillator's phase shifts corresponding events by the same fraction of the period each cycle.",
+          "terms": [
+            "oscillator phase",
+            "phase fraction"
+          ],
+          "parameters": {
+            "period": 120,
+            "alignment": "add phase times period",
+            "shiftFraction": 0.25
+          }
+        },
+        "K4": {
+          "claim": "An input is accepted if its absolute timing error is at most the window; the sign distinguishes early and late.",
+          "terms": [
+            "absolute timing error",
+            "acceptance window"
+          ],
+          "parameters": {
+            "target": 60,
+            "input": 57,
+            "acceptWindow": 3
+          }
+        }
+      }
+    },
+    {
+      "subject": "Music",
+      "topic": "Counted pulse and rhythmic entrainment",
+      "slots": {
+        "K1": {
+          "claim": "In a repeated meter, a given downbeat recurs one bar period later at the same position in that meter.",
+          "terms": [
+            "downbeat",
+            "bar period"
+          ],
+          "parameters": {
+            "period": 96,
+            "eventOffset": 0,
+            "directionRule": "same metrical position each period"
+          }
+        },
+        "K2": {
+          "claim": "A strict two-part pulse alternates its two contrasting accents half a cycle apart when they are equally spaced.",
+          "terms": [
+            "contrasting accents",
+            "two-part pulse"
+          ],
+          "parameters": {
+            "period": 96,
+            "eventOffset": 48,
+            "directionRule": "alternate accent identity"
+          }
+        },
+        "K3": {
+          "claim": "A repeating syncopated entry at a fixed fraction of the bar remains that fraction after each corresponding strong beat.",
+          "terms": [
+            "syncopated entry",
+            "strong beat"
+          ],
+          "parameters": {
+            "period": 96,
+            "alignment": "add phase times period",
+            "shiftFraction": 0.25
+          }
+        },
+        "K4": {
+          "claim": "In a timed ensemble exercise, attacks within the stated symmetric tolerance count as on time, while signed error marks early or late entry.",
+          "terms": [
+            "ensemble attack",
+            "symmetric tolerance"
+          ],
+          "parameters": {
+            "target": 48,
+            "input": 51,
+            "acceptWindow": 3
+          }
+        }
+      }
+    }
+  ]
+}

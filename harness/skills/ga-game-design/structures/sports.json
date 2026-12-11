@@ -1,0 +1,575 @@
+{
+  "version": 2,
+  "template": "sports",
+  "genre": {
+    "doc": "sports.md",
+    "match": "exact"
+  },
+  "targetMinutes": 17,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Put a first attempt in scoring position"
+    },
+    {
+      "id": "act-2",
+      "focus": "Choose a route around obstacles"
+    },
+    {
+      "id": "act-3",
+      "focus": "Decide the match on the last attempt"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1,
+      "tension": 0.18,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show the edge of the eligible region for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Place the first attempt inside or touching that region"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.36,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Present one opposing mark nearer than two friendly ones under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Deliver an attempt that changes the scoring side"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.24,
+      "rest": {
+        "active": true,
+        "activity": "Review a measured placement and retry without tallying"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Allow two friendly attempts to count under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Keep both ahead of the closest opposing mark"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.48,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Give a limited in-flight adjustment under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use it only when it improves the endpoint"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.7,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Crowd the direct line with eligible and ineligible objects under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Find a legal delivery that takes the lead"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.39,
+      "rest": {
+        "active": true,
+        "activity": "Rehearse one delivery using a copy of the board"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Require a delivery exploiting K4 while preserving a second K3 point"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Improve the landing without sacrificing the existing count"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.78,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Use a boundary-touching object on a different region edge for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Keep the final placement legally eligible"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.25,
+      "tension": 0.51,
+      "rest": {
+        "active": true,
+        "activity": "Preview both a direct delivery and a contact attempt"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Allow contact to remove the rival's closest mark under K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Take the lead in the scoring order with one successful delivery"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.85,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Need two points to win for the K3 transfer"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Protect the second scoring mark while improving the closest"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.97,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Change the delivery response profile for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Shape the final attempt and win the match on the settled order"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "spatial-constraint",
+      "parameters": {
+        "marker": "object",
+        "region": "number",
+        "eligibility": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "ordering-constraint",
+      "parameters": {
+        "groupDistances": "array",
+        "ranking": "string",
+        "tiePolicy": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "ordering-constraint",
+      "parameters": {
+        "groupDistances": "array",
+        "ranking": "string",
+        "countRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "transformation",
+      "parameters": {
+        "start": "array",
+        "adjustment": "array",
+        "responseModel": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Crowd the direct line with eligible and ineligible objects under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Show the ranked markers after the first blocked direct approach"
+    },
+    {
+      "level": "l10",
+      "description": "Measure the last attempt and tally the eligible markers in order"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physical Education",
+      "topic": "Curling scoring and delivery",
+      "slots": {
+        "K1": {
+          "claim": "A curling stone is a potential counter if it is in or touching the house and has not been ruled out of play.",
+          "terms": [
+            "curling house",
+            "potential counter"
+          ],
+          "parameters": {
+            "marker": {
+              "distance": 6.2,
+              "radius": 0.4
+            },
+            "region": 6,
+            "eligibility": "marker overlaps or touches region"
+          }
+        },
+        "K2": {
+          "claim": "In an end with a uniquely closest eligible stone, only its team can score even if the other team has more eligible stones.",
+          "terms": [
+            "closest eligible stone",
+            "curling end"
+          ],
+          "parameters": {
+            "groupDistances": [
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "ranking": "minimum distance first",
+            "tiePolicy": "require unique nearest"
+          }
+        },
+        "K3": {
+          "claim": "The scoring team counts each eligible stone strictly closer to the center than the other team's closest eligible stone.",
+          "terms": [
+            "scoring team",
+            "closest opposition stone"
+          ],
+          "parameters": {
+            "groupDistances": [
+              [
+                1,
+                2,
+                6
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "ranking": "closest wins",
+            "countRule": "count below opponent minimum"
+          }
+        },
+        "K4": {
+          "claim": "In the stated curling delivery model, sweeping increases travel and reduces curl, changing the stone's final distance to the button.",
+          "terms": [
+            "curling delivery",
+            "sweeping"
+          ],
+          "parameters": {
+            "start": [
+              1,
+              4
+            ],
+            "adjustment": [
+              0.4,
+              -0.2
+            ],
+            "responseModel": "increase carry, reduce lateral deviation"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Mathematics",
+      "topic": "Ordered distance contests",
+      "slots": {
+        "K1": {
+          "claim": "In a unit-disc contest with point markers, an endpoint is eligible exactly when its distance from the origin does not exceed one.",
+          "terms": [
+            "unit-disc contest",
+            "point marker"
+          ],
+          "parameters": {
+            "marker": {
+              "distance": 1,
+              "radius": 0
+            },
+            "region": 1,
+            "eligibility": "marker overlaps or touches region"
+          }
+        },
+        "K2": {
+          "claim": "For a rule awarding scoring rights to the owner of the uniquely nearest point, count of other points cannot defeat a smaller minimum distance.",
+          "terms": [
+            "minimum distance",
+            "scoring rights"
+          ],
+          "parameters": {
+            "groupDistances": [
+              [
+                2
+              ],
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            "ranking": "minimum distance first",
+            "tiePolicy": "require unique nearest"
+          }
+        },
+        "K3": {
+          "claim": "After sorting qualified marks by error magnitude, the winning group's initial consecutive run counts up to the first mark from the other group.",
+          "terms": [
+            "error magnitude",
+            "initial consecutive run"
+          ],
+          "parameters": {
+            "groupDistances": [
+              [
+                0.1,
+                0.2,
+                0.6
+              ],
+              [
+                0.3
+              ]
+            ],
+            "ranking": "lowest error wins",
+            "countRule": "count below opponent minimum"
+          }
+        },
+        "K4": {
+          "claim": "Adding a displacement vector to a projected endpoint changes its distance from the origin depending on the direction of the displacement.",
+          "terms": [
+            "displacement vector",
+            "projected endpoint"
+          ],
+          "parameters": {
+            "start": [
+              0.1,
+              0.7
+            ],
+            "adjustment": [
+              0.2,
+              -0.3
+            ],
+            "responseModel": "add displacement and recalculate distance"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinnedStyleFiles } from '../balance-3d/pinned-style.mjs';
 import { compileRules } from '../_shared/build-rules.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { artFiles, looks } from './look.mjs';
 
 const directory = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../../..', import.meta.url));
@@ -26,11 +28,11 @@ function validate(config, theme, pack) {
   const point = (pair) => pair?.length === 2 && pair.every((n) => Number.isFinite(n) && n >= 0 && n <= 100);
   const validRoute = (route) => route.length > 1 && route.every((p, i) =>
     point(p) && (!i || p[0] !== route[i - 1][0] || p[1] !== route[i - 1][1]));
-  if (pack.dimension !== '2d' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(theme.id) ||
+  if (!['2d', '2.5d'].includes(pack.dimension) || !pack.engines.includes('plain') || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(theme.id) ||
       !['mill', 'parcel', 'quarry'].includes(theme.look) ||
       !langIds.every((lang) => theme.locales[lang]?.first && theme.locales[lang]?.title &&
         Object.keys(theme.locales.en).every((key) => Object.hasOwn(theme.locales[lang], key)))) {
-    throw new Error('Tower defense needs a 2D pack, a supported art slot and complete en/zh-CN copy');
+    throw new Error('Tower defense needs a Canvas-compatible pack, a supported art slot and complete en/zh-CN copy');
   }
   const three = (values, test) => values.length === 3 && values.every(test);
   const total = loads.reduce((sum, n) => sum + n, 0);
@@ -54,7 +56,8 @@ function validate(config, theme, pack) {
 
 export function towerDefenseFiles(root, config, theme, options = {}) {
   const from = (file) => read(path.join(root, file));
-  const pack = parse(path.join(repo, 'harness/kits/style-packs', theme.pack, 'pack.json'));
+  const pack = parse(path.join(repo, 'harness/kits/style-packs', options.pack ?? theme.pack, 'pack.json'));
+  const structure = parse(path.join(repo, 'harness/skills/ga-game-design/structures/tower-defense.json'));
   validate(config, theme, pack);
   const locals = Object.fromEntries(langIds.map((lang) => [lang, { ...theme.locales[lang] }]));
   locals.en.title = options.title ?? locals.en.title;
@@ -77,7 +80,7 @@ export function towerDefenseFiles(root, config, theme, options = {}) {
   const obs = Object.fromEntries('round good bad target funds'.split(' ').map((key) => [key, integer]));
   const manifest = {
     id: options.id ?? theme.id, title: locals.en.title, template: 'tower-defense',
-    version: '0.1.0', pipeline: 2, engine: 'plain', entry: 'game/index.html', genre: 'Tower Defense',
+    version: '0.1.0', pipeline: 2, ...(locals.en.title === 'XXX' && { material: { version: 1, kind: 'template' } }), engine: 'plain', entry: 'game/index.html', genre: 'Tower Defense',
     workflow: 'tower-defense', domain: theme.world, knowledgeGoal: goal, minutes: 2,
     viewport: { width: 1280, height: 800 },
     look: { style: pack.style, dimension: pack.dimension, stylisation: pack.description.en, camera: theme.camera,
@@ -136,16 +139,25 @@ export function towerDefenseFiles(root, config, theme, options = {}) {
     { turn: 0, intendedDifficulty: 1 }, { turn: 2, intendedDifficulty: 2 }, { turn: 7, intendedDifficulty: 4 },
   ] } };
   const stylePack = pinnedStyleFiles(repo, pack);
-  const sceneCSS = from('game/scene.css') + (theme.look === 'parcel' ? '\n' + from('themes/parcel/narrow.css') : '');
+  const sceneCSS = [
+    from('game/scene.css'),
+    theme.look === 'parcel' ? from('themes/parcel/narrow.css') : '',
+    pack.id === 'bold-comic' ? '.annotation[data-look-variant="ledger"] { background-color: var(--ga-surface); }' : '',
+  ].filter(Boolean).join('\n');
+  const renderer = looks.includes(pack.id) ? pack.id : 'ink-and-paper';
   const html = shared('index.html')
     .replace('<html lang="zh-CN">', '<html lang="zh-CN" data-pack="' + pack.id + '">')
     .replace('<link rel="stylesheet" href="graybox.css" data-ga-graybox>', '<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>')
+    .replace('</head>', `  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">
+  <link rel="stylesheet" href="look-packs/${renderer}/look.css">
+</head>`)
     .replace('<p class="goal"', '<p class="subtitle" data-ga-copy="subtitle"></p>\n      <p class="goal"');
   const common = shared('environment.js');
   const flow = from('rules/flow.mjs');
   const domain = flow.replaceAll(/^export function /gm, 'function ') + '\n' + from('rules/domain.js');
-  return {
+  return stagePackAudio(pack, {
     ...stylePack.files,
+    ...artFiles(repo, pack, theme, locals),
     'ga.json': json(manifest), 'theme.json': json(theme), 'requirements.json': json(requirements),
     'design/knowledge.json': json({ version: 1, rules: [skill] }), 'design/levels.json': json(levels),
     'design/art.md': from('design/art.md'), 'design/references.md': from('design/references.md'),
@@ -154,16 +166,16 @@ export function towerDefenseFiles(root, config, theme, options = {}) {
     'game/index.html': html, 'game/flow.mjs': flow, 'game/rules.js': compileRules(config, common, domain),
     'game/data/rules.json': json(config), 'game/data/environment.source.txt': common, 'game/data/domain.source.txt': domain,
     'game/assets/manifest.json': json({ assets: stylePack.assets }),
-    'game/ga-kernel.js': shared('ga-kernel.js'), 'game/sound.js': shared('sound.js'),
+    'game/ga-kernel.js': shared('ga-kernel.js'),
     'game/shell.css': shared('shell.css'), 'game/tutorial.css': shared('tutorial.css'),
     'game/shell.js': from('game/shell.js'), 'game/scene.js': from('game/scene.js'), 'game/scene.css': sceneCSS,
     'game/art.js': from('game/art.js'),
     'game/tutorial.mjs': from('game/tutorial.mjs'),
     'game/presentation.js': 'export default ' + json({ tutorial: plan }),
-    'game/art-settings.js': 'export default ' + json({ look: theme.look }),
+    'game/audio-curve.js': 'export default ' + json(structure.levels.map(({ tension, rest }) => ({ tension, rest: rest.active }))),
     ...Object.fromEntries(langIds.map((lang) => ['game/i18n/' + lang + '.json', json(locals[lang])])),
     'agents/policy.mjs': from('agents/policy.mjs'), 'agents/informed.mjs': shared('informed.mjs'),
-  };
+  });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -22,9 +22,9 @@ function mockExport(root, authoring, engine) {
   const boot = `
     function connect(frame, paint, now) {
       window.mockEngineClock = now;
-      window.mockEngine = () => {
+      window.mockEngine = (revisionOffset = 0) => {
         const view = JSON.parse(frame(-1));
-        paint(view.revision, 500, 424, 153, 232, 847, 235);
+        paint(view.revision + revisionOffset, 500, 424, 153, 232, 847, 235);
         return view;
       };
     }`;
@@ -136,6 +136,53 @@ test('both generated shells boot the v1 rules before the first native paint and 
     } finally {
       await page.close();
       env.close();
+      await server.close();
+    }
+  }
+});
+
+test('the browser refuses native readiness with a missing loader or a stale paint revision', async (t) => {
+  const workspace = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'ga-engine-unready-')));
+  t.after(() => rmSync(workspace, { recursive: true, force: true }));
+  const browser = await openBrowser();
+  t.after(() => browser.close());
+  for (const [engine, loader] of [['unity', 'Build/loader.js'], ['godot', 'index.js']]) {
+    const root = path.join(workspace, engine);
+    execFileSync(process.execPath, [cli, 'init', root, '--id', engine, '--title', 'XXX', '--engine', engine]);
+    mockExport(root, path.join(workspace, '.ga-tmp', 'engine-source', engine), engine);
+    const pkg = loadPackage(root);
+    const server = await serve(root);
+    const readiness = { timeout: 1500, retryTimeout: false };
+    try {
+      const stalePaint = await openGame(browser, pkg, server.base, {
+        ...readiness,
+        configureContext: (context) => context.addInitScript(() => {
+          Object.defineProperty(window, 'mockEngine', {
+            set(paint) { window.stalePaint = paint(-1).revision - 1; },
+          });
+        }),
+      });
+      try {
+        assert.equal(stalePaint.agentReady, false, engine);
+        assert.match(stalePaint.readinessError, /waiting for window\.__GA__ and first paint/);
+        assert.equal(await stalePaint.page.evaluate(() => Number.isInteger(window.stalePaint)), true, engine);
+        assert.deepEqual(await stalePaint.page.evaluate(() => [
+          window.__GA__.version, window.__GA_READY__, performance.getEntriesByName('ga:first-paint').length,
+        ]), [1, false, 0], engine);
+        assert.equal(await stalePaint.page.locator('[data-ga-action]:visible').count(), 0, engine);
+      } finally {
+        await stalePaint.context.close();
+      }
+
+      unlinkSync(path.join(root, 'game/web', loader));
+      const missingLoader = await openGame(browser, pkg, server.base, readiness);
+      try {
+        assert.equal(missingLoader.agentReady, false, engine);
+        assert.match(missingLoader.errors.join('\n'), /GA engine did not start/);
+      } finally {
+        await missingLoader.context.close();
+      }
+    } finally {
       await server.close();
     }
   }

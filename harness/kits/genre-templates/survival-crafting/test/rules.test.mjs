@@ -164,3 +164,25 @@ for (const root of packages) {
     } finally { env.close(); }
   });
 }
+
+test('each live night has a paired witness from the same pre-decision state', async () => {
+  const { default: cases } = await import(pathToFileURL(path.join(template, 'game/night-witness.js')));
+  assert.deepEqual(cases.map(({ day }) => day), [0, 1, 2, 3, 4, 5]);
+  const env = await loadEnv(template);
+  try {
+    for (const { day, seed, prefix, phase, correct, misconception } of cases) {
+      env.reset(seed);
+      for (const action of prefix) env.step({ action });
+      const before = env.snapshot();
+      assert.equal(before.state.round, day);
+      assert.equal(phase, ['opening', 'crosswind', 'deep-freeze'][Math.floor(day / 2)]);
+      for (const { inputs, ...night } of [correct, misconception]) {
+        env.restore(before);
+        for (const action of inputs) env.step({ action });
+        assert.deepEqual(env.snapshot().state.nights[day], night);
+      }
+      assert(correct.margin >= 0);
+      assert(misconception.margin < 0);
+    }
+  } finally { env.close(); }
+});

@@ -3,12 +3,15 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { lookRoles } from './game/look-roles.mjs';
 import { act } from './agents/informed.mjs';
 import { compileRules, validateRules } from './build-rules.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = path.resolve(root, '../../../..');
+const looks = JSON.parse(readFileSync(new URL('./template.json', import.meta.url), 'utf8')).looks;
 const languages = ['en', 'zh-CN'];
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const fromRepo = (file) => readFileSync(path.join(repo, file), 'utf8');
@@ -63,10 +66,57 @@ function styleFiles(theme) {
   };
   const variables = Object.entries(css).map(([key, value]) => `  --${key}: ${value};`).join('\n');
   return {
-    css: `:root {\n${variables}\n}\n` + fromRepo('harness/kits/style-packs/_shared/kit.css') + '\n' + fromRepo(relative + 'theme.css'),
+    pack, css: `:root {\n${variables}\n}\n` + fromRepo('harness/kits/style-packs/_shared/kit.css') + '\n' + fromRepo(relative + 'theme.css'),
     look: { dimension: pack.dimension, style: pack.style, stylisation: pack.description.en,
       palette: Object.values(palette), camera: theme.art.camera, conceit: theme.world },
     preview: { pack: pack.id, version: pack.version, status: 'preview' },
+  };
+}
+
+function lookFiles(pack, theme, locales) {
+  const selected = looks.includes(pack.id) ? pack.id : 'ink-and-paper';
+  const paths = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs', '_shared/look/geometry.mjs',
+    '_shared/look/content.mjs', '_shared/look/presentation.mjs', '_shared/look/overlay.css',
+    selected + '/look.mjs', selected + '/look/policy-turns.mjs', selected + '/look.css'];
+  const art = (file) => fromRepo('harness/kits/style-packs/' + file);
+  const labels = (key) => Object.fromEntries(languages.map((lang) => [lang, locales[lang][key]]));
+  const noun = (en, zh) => ({ en, 'zh-CN': zh });
+  const binding = (noun, symbol) => ({ noun, visual: { symbol } });
+  const roles = {
+    'policy-site': binding(labels('site'), theme.art.scene === 'observatory' ? 'dome' : theme.art.scene),
+    'policy-instrument': binding(labels('instrument'), theme.art.instrument),
+    'policy-crew': binding(noun('Crew', '班组'), 'crew'),
+    'policy-column': binding(labels('reading'), 'instrument-reading'),
+    'policy-mast': binding(noun('Signal station', '信号台'), theme.art.signal),
+  };
+  return {
+    ...Object.fromEntries(paths.map((file) => ['game/look-packs/' + file, art(file)])),
+    'game/look-packs/look-primitives.mjs': read('game/look-primitives.mjs'),
+    'game/data/content.json': json({ roles }),
+    'game/index.html': read('game/index.html').replace('  <link rel="stylesheet" href="scene.css">',
+      '  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">\n' +
+      '  <link rel="stylesheet" href="look-packs/' + selected + '/look.css">\n' +
+      '  <link rel="stylesheet" href="scene.css">'),
+    'game/art-look.js': `import { createLook, role } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import topic from './data/content.json' with { type: 'json' };
+import { pack as base } from './look-packs/${selected}/look.mjs';
+import { painters } from './look-packs/${selected}/look/policy-turns.mjs';
+
+const pack = { ...base };
+for (const [method, definitions] of Object.entries(${JSON.stringify(lookRoles)})) {
+  pack[method] = { ...base[method], roles: { ...base[method].roles } };
+  for (const [name, states] of Object.entries(definitions)) {
+    if (typeof painters[name] !== 'function') throw new Error('Missing policy-turns look role: ' + name);
+    pack[method].roles[name] = role(painters[name], states);
+  }
+}
+pack.hint.roles["policy-label"] = base.hint.roles.label;
+export const content = createContentBindings(topic, { required: ${JSON.stringify(Object.keys(roles))} });
+export const newLook = () => createLook(pack, { content });
+export const presentation = createPresentation(content, { motion: ${JSON.stringify(pack.motion)} }, pack.presentation);
+`,
   };
 }
 
@@ -122,7 +172,8 @@ export function policyFiles(name = 'default', options = {}) {
   if (!slug(name) || (options.id !== undefined && !slug(options.id)) ||
       [options.title, options.titleZh].some((title) => title !== undefined && !text(title))) throw new Error('Use a theme slug and valid ID and titles');
   const theme = JSON.parse(read((name === 'default' ? '' : 'themes/' + name + '/') + 'theme.json'));
-  if (options.style !== undefined) theme.pack = options.style;
+  if (options.pack !== undefined && !looks.includes(options.pack)) throw new Error("Unsupported policy-turns look: " + options.pack);
+  theme.pack = options.pack ?? options.style ?? theme.pack;
   const config = validateRules(JSON.parse(read('rules/' + name + '.json')));
   const news = ['open', 'quiet', ...config.incidents.events.flatMap(({ id, tail }) => tail ? [id, tail.id] : [id])];
   validateTheme(theme, news);
@@ -130,16 +181,15 @@ export function policyFiles(name = 'default', options = {}) {
   const locales = Object.fromEntries(languages.map((lang) => [lang, { ...common[lang], ...theme.locales[lang] }]));
   locales.en.title = options.title ?? locales.en.title;
   locales['zh-CN'].title = options.titleZh ?? locales['zh-CN'].title;
-  // The goal sentence doubles as the subtitle under the title on the first screen.
-  for (const lang of languages) locales[lang].subtitle = locales[lang].goal;
+  for (const lang of languages) locales[lang].subtitle = 'XXX';
   const env = declaration(config, news);
-  const { css, look, preview } = styleFiles(theme);
+  const { pack, css, look, preview } = styleFiles(theme);
   const domain = read('rules/domain.js');
   const rules = compileRules(config, domain);
   const kernel = fromRepo('harness/kits/genre-templates/_shared/ga-kernel.js');
   const manifest = {
     id: options.id ?? theme.id, title: locales.en.title, titleZh: locales['zh-CN'].title, version: '0.1.0',
-    template: 'policy-turns', entry: 'game/index.html', engine: 'plain',
+    material: { version: 1, kind: 'template' }, template: 'policy-turns', entry: 'game/index.html', engine: 'plain',
     genre: 'Turn-based policy management sim', workflow: 'management-sim', domain: config.domain,
     knowledgeGoal, minutes: 5, viewport: { width: 1280, height: 800 }, platforms: ['desktop', 'phone'],
     art: { line: 'code', staging: { cases: [
@@ -155,33 +205,36 @@ export function policyFiles(name = 'default', options = {}) {
     onboarding: { firstAction: first }, anim: { cases: animationCases(kernel, rules) },
     firstlook: Object.fromEntries(languages.map((lang) => {
       const copy = locales[lang];
-      return [lang, { about: copy.about, goal: [copy.goal], firstAction: [copy.first, copy.controls[first]],
-        confirmed: [copy.confirm], nextAction: [copy.next, copy.controls[next]] }];
+      return [lang, { about: [copy.about], goal: [copy.goal],
+        firstAction: [copy.first, copy.controls[first]].filter((answer) => answer.trim().length > 1),
+        confirmed: [copy.confirm], nextAction: [copy.next, copy.controls[next]].filter((answer) => answer.trim().length > 1) }];
     })),
     baselines: { informed: 'agents/informed.mjs' },
     env,
   };
-  const sharedGame = ['ga-kernel.js', 'sound.js', 'shell.css', 'tutorial.css'];
+  const sharedGame = ['ga-kernel.js', 'shell.css', 'tutorial.css'];
   const files = ['game/index.html', 'game/shell.js', 'game/scene.js', 'game/scene.css', 'design/domain.md',
     'design/knowledge.json', 'design/references.md', 'requirements.json', 'env-card.md', 'build-rules.mjs', 'agents/informed.mjs'];
   const beats = config.phases.map((id, i) => ({
     id, kind: ['teach', 'practise', 'practise', 'climax'][i], intendedDifficulty: [1, 2, 2, 3][i],
     rules: ['K1', 'K2', 'K3'], goal: knowledgeGoal,
   }));
-  return {
+  return stagePackAudio(pack, {
     ...Object.fromEntries(files.map((file) => [file, read(file)])),
     ...Object.fromEntries(sharedGame.map((file) => ['game/' + file, fromRepo('harness/kits/genre-templates/_shared/' + file)])),
+    ...lookFiles(pack, theme, locales),
     'game/env-runtime.mjs': fromRepo('harness/agent-api/js/env-runtime.mjs'),
     'game/tutorial.mjs': fromRepo('harness/skills/ga-ux-flow/kit/tutorial.mjs'),
     'game/graybox.css': css, 'game/assets/manifest.json': json({ assets: [] }),
-    'game/presentation.js': 'export default ' + json({ theme: theme.art, manifest: { id: manifest.id, version: manifest.version, env }, tutorial }),
+    'game/presentation.js': 'export default ' + json({ theme: theme.art, pack: pack.id, manifest: { id: manifest.id, version: manifest.version, env }, tutorial }),
+    'game/data/phase-witnesses.json': json({ version: 1, ...JSON.parse(read('design/phase-witnesses.json'))[name] }),
     'game/rules.js': rules, 'game/data/rules.json': json(config), 'game/data/domain.source.txt': domain,
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
     'ga.json': json(manifest),
     'theme.json': json({ ...theme, id: manifest.id, locales: Object.fromEntries(languages.map((lang) =>
       [lang, { ...theme.locales[lang], title: locales[lang].title }])) }),
     'design/levels.json': json({ version: 1, beats, sessionMinutes: 5 }),
-  };
+  });
 }
 
 function write(root, files) {

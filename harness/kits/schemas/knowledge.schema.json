@@ -47,6 +47,16 @@
           { "required": ["sourceId", "section"] },
           { "required": ["source"] }
         ],
+        "allOf": [
+          {
+            "if": { "required": ["role"], "properties": { "role": { "const": "fixed" } } },
+            "then": { "required": ["fixedReason"] }
+          },
+          {
+            "if": { "required": ["role"], "properties": { "kind": { "const": "skill" } } },
+            "then": { "properties": { "role": { "const": "deciding" } } }
+          }
+        ],
         "dependentRequired": {
           "sourceId": ["section"],
           "section": ["sourceId"]
@@ -64,6 +74,14 @@
               "skill",
               "fact"
             ]
+          },
+          "role": {
+            "enum": ["deciding", "fixed", "background"],
+            "description": "An active deciding rule, a fixed play condition with a public case, or a background fact that affects neither objectives nor legal actions."
+          },
+          "fixedReason": {
+            "$ref": "#/$defs/nonblank",
+            "description": "Why this rule stays fixed in play."
           },
           "boundary": {
             "description": "Accuracy in the stated scope. Contested is retained for existing maps. Resolve material uncertainty before treating a rule as ground truth.",
@@ -132,6 +150,143 @@
           "asOf": {
             "type": "string",
             "description": "Date on which the source applies or was reviewed for the stated scope. Use YYYY-MM-DD in new maps."
+          }
+        }
+      }
+    },
+    "ruleCases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ruleCase" },
+      "description": "Public deterministic replays. Legacy maps may omit this list. See rule-evidence.md."
+    },
+    "learningAssessment": { "$ref": "#/$defs/learningAssessment" }
+  },
+  "dependentRequired": { "learningAssessment": ["ruleCases"] },
+  "allOf": [
+    {
+      "if": { "required": ["ruleCases"] },
+      "then": { "properties": { "rules": { "items": { "required": ["role"] } } } }
+    }
+  ],
+  "$defs": {
+    "nonblank": { "type": "string", "pattern": "\\S" },
+    "ruleId": { "type": "string", "pattern": "^K[0-9]+$" },
+    "seed": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "scalar": { "type": ["number", "boolean", "string", "null"] },
+    "stateKey": { "$ref": "#/$defs/nonblank", "not": { "enum": ["__proto__", "prototype", "constructor"] } },
+    "field": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stateKey" },
+      "description": "Path in state(). The single key $status reads the public game status."
+    },
+    "actions": { "type": "array", "items": { "$ref": "#/$defs/nonblank" } },
+    "ruleCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "ruleId", "boundary", "observe"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonblank" },
+        "ruleId": { "$ref": "#/$defs/ruleId" },
+        "boundary": {
+          "$ref": "#/$defs/nonblank",
+          "description": "Case setup and scope used to work out the expected values independently from the cited rule."
+        },
+        "seed": { "$ref": "#/$defs/seed" },
+        "prefix": { "$ref": "#/$defs/actions" },
+        "actions": { "$ref": "#/$defs/actions", "minItems": 1 },
+        "control": { "$ref": "#/$defs/actions", "minItems": 1 },
+        "witness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["seed", "phase"],
+          "properties": {
+            "seed": { "$ref": "#/$defs/seed" },
+            "phase": { "$ref": "#/$defs/nonblank" }
+          }
+        },
+        "observe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["expected"],
+          "properties": {
+            "path": { "$ref": "#/$defs/field" },
+            "expected": { "$ref": "#/$defs/scalar" },
+            "counterfactual": { "$ref": "#/$defs/scalar" }
+          }
+        },
+        "goal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "equals", "accepted"],
+          "properties": {
+            "path": { "$ref": "#/$defs/field" },
+            "equals": { "$ref": "#/$defs/scalar" },
+            "accepted": { "type": "boolean" }
+          }
+        },
+        "flip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": { "$ref": "#/$defs/stateKey" },
+            "value": { "$ref": "#/$defs/scalar" }
+          }
+        }
+      },
+      "if": { "required": ["witness"] },
+      "then": {
+        "propertyNames": { "enum": ["id", "ruleId", "boundary", "observe", "witness"] },
+        "properties": { "observe": { "required": ["counterfactual"], "propertyNames": { "enum": ["expected", "counterfactual"] } } }
+      },
+      "else": {
+        "required": ["seed", "actions", "goal"],
+        "dependentRequired": { "flip": ["control"], "control": ["flip"] },
+        "properties": { "observe": { "required": ["path"] } },
+        "if": { "required": ["flip"] },
+        "then": {
+          "properties": {
+            "goal": { "properties": { "accepted": { "const": true } } },
+            "observe": { "required": ["counterfactual"] }
+          }
+        }
+      }
+    },
+    "learningAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preparedAt", "seed", "scorePath", "mistakeRules", "randomizationSeed", "ablation", "transfer"],
+      "properties": {
+        "preparedAt": { "type": "string", "format": "date-time" },
+        "seed": { "$ref": "#/$defs/seed" },
+        "scorePath": { "$ref": "#/$defs/field", "description": "Numeric score where higher is better. With $status a win scores 1." },
+        "mistakeRules": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/ruleId" } },
+        "randomizationSeed": { "$ref": "#/$defs/seed" },
+        "ablation": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["caseId", "comparison", "alternatives"],
+            "properties": {
+              "caseId": { "$ref": "#/$defs/nonblank" },
+              "comparison": { "$ref": "#/$defs/actions", "minItems": 1 },
+              "alternatives": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/scalar" } }
+            }
+          }
+        },
+        "transfer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["caseId", "questionId", "question", "conditionPath"],
+          "properties": {
+            "caseId": { "$ref": "#/$defs/nonblank" },
+            "questionId": { "$ref": "#/$defs/nonblank" },
+            "question": { "$ref": "#/$defs/nonblank" },
+            "conditionPath": { "$ref": "#/$defs/field" }
           }
         }
       }

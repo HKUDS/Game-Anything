@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Game-Anything play experience receipt",
+  "description": "A local browser capture with separate causal and scene verdicts. Version 3 includes separate scene evidence for both endings. Unobserved judgments are omitted from partial attempts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "sessionId", "buildDigest", "runtimeDigest", "profile", "entryURL", "startedAt", "routes", "samples"],
+  "properties": {
+    "version": {"enum": [1, 2, 3]},
+    "sessionId": {"$ref": "#/$defs/text"},
+    "buildDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "runtimeDigest": {"$ref": "#/$defs/hash"},
+    "entryURL": {"type": "string", "format": "uri"},
+    "startedAt": {"type": "string", "format": "date-time"},
+    "profile": {"$ref": "#/$defs/profile"},
+    "opening": {
+      "type": "object",
+      "required": ["actionable", "intent", "atMs"],
+      "properties": {
+        "actionable": {"$ref": "#/$defs/text"},
+        "intent": {"$ref": "#/$defs/text"},
+        "frame": {"$ref": "#/$defs/frame"},
+        "atMs": {"$ref": "#/$defs/count"}
+      }
+    },
+    "fork": {
+      "type": "object",
+      "required": ["prefix", "atMs", "options", "frame"],
+      "properties": {
+        "prefix": {"type": "integer", "minimum": 1},
+        "atMs": {"$ref": "#/$defs/count"},
+        "options": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["option", "prediction"],
+            "properties": {
+              "option": {"$ref": "#/$defs/text"},
+              "prediction": {"$ref": "#/$defs/text"}
+            }
+          }
+        },
+        "frame": {"$ref": "#/$defs/frame"}
+      }
+    },
+    "routes": {
+      "type": "object",
+      "required": ["a"],
+      "additionalProperties": false,
+      "properties": {
+        "a": {"$ref": "#/$defs/route"},
+        "b": {"$ref": "#/$defs/route"}
+      }
+    },
+    "samples": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["targetMs", "atMs", "ending", "inputCount", "state"],
+        "properties": {
+          "targetMs": {"enum": [60000, 300000]},
+          "atMs": {"$ref": "#/$defs/count"},
+          "ending": {"type": "boolean"},
+          "inputCount": {"$ref": "#/$defs/count"},
+          "state": {"$ref": "#/$defs/observation"}
+        }
+      }
+    },
+    "review": {"$ref": "#/$defs/review"},
+    "sceneVerdicts": {
+      "type": "object",
+      "required": ["opening", "middle", "ending"],
+      "additionalProperties": false,
+      "properties": {
+        "opening": {"$ref": "#/$defs/sceneVerdict"},
+        "middle": {"$ref": "#/$defs/sceneVerdict"},
+        "ending": {"$ref": "#/$defs/sceneVerdict"}
+      }
+    },
+    "verdicts": {
+      "type": "object",
+      "required": ["opening", "middle", "ending"],
+      "additionalProperties": false,
+      "properties": {
+        "opening": {"$ref": "#/$defs/verdict"},
+        "middle": {"$ref": "#/$defs/verdict"},
+        "ending": {"$ref": "#/$defs/verdict"}
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "count": {"type": "integer", "minimum": 0},
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device", "locale", "touch", "width", "height", "dpr"],
+      "properties": {
+        "device": {"enum": ["desktop", "phone", "tablet"]},
+        "locale": {"$ref": "#/$defs/text"},
+        "touch": {"type": "boolean"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "dpr": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "required": ["source", "status", "state"],
+      "properties": {
+        "source": {"enum": ["game", "dom"]},
+        "status": {"type": ["string", "null"]},
+        "state": {}
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["file", "sha256", "atMs", "view"],
+      "properties": {
+        "file": {"type": "string", "pattern": "^(qa/experience/review-[\\w-]+/)?frames/[\\w-]+\\.png$"},
+        "sha256": {"$ref": "#/$defs/hash"},
+        "atMs": {"$ref": "#/$defs/count"},
+        "view": {"$ref": "#/$defs/observation"},
+        "inputs": {"$ref": "#/$defs/count"}
+      }
+    },
+    "route": {
+      "type": "object",
+      "required": ["start", "inputs"],
+      "properties": {
+        "start": {"$ref": "#/$defs/frame"},
+        "fork": {"$ref": "#/$defs/frame"},
+        "effect": {"$ref": "#/$defs/frame"},
+        "end": {"allOf": [
+          {"$ref": "#/$defs/frame"},
+          {"properties": {"sceneHidden": {"$ref": "#/$defs/sceneImage"}}}
+        ]},
+        "firstEndingAtMs": {"$ref": "#/$defs/count"},
+        "retry": {
+          "type": "object",
+          "required": ["frame", "event"],
+          "properties": {
+            "frame": {"$ref": "#/$defs/frame"},
+            "event": {"$ref": "#/$defs/route/properties/inputs/items"}
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["input", "atMs", "completedAtMs", "before", "after", "delta"],
+            "properties": {
+              "input": {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": {"enum": ["tap", "key", "type", "drag", "scroll", "wait"]},
+                  "target": {"$ref": "#/$defs/text"},
+                  "key": {"$ref": "#/$defs/text"},
+                  "text": {"type": "string"},
+                  "x": {"type": "number"},
+                  "y": {"type": "number"},
+                  "toX": {"type": "number"},
+                  "toY": {"type": "number"},
+                  "ms": {"$ref": "#/$defs/count"},
+                  "holdMs": {"$ref": "#/$defs/count"},
+                  "settleMs": {"$ref": "#/$defs/count"}
+                }
+              },
+              "scene": {"$ref": "#/$defs/sceneCapture"},
+              "control": {"$ref": "#/$defs/text"},
+              "atMs": {"$ref": "#/$defs/count"},
+              "completedAtMs": {"$ref": "#/$defs/count"},
+              "before": {"$ref": "#/$defs/observation"},
+              "after": {"$ref": "#/$defs/observation"},
+              "delta": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["path"],
+                  "anyOf": [{"required": ["before"]}, {"required": ["after"]}],
+                  "properties": {
+                    "path": {"type": "string", "pattern": "^(?:$|/)"},
+                    "before": {},
+                    "after": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "endingObservation": {
+      "type": "object",
+      "properties": {
+        "outcome": {"enum": ["won", "lost", "draw", "terminal"]},
+        "cause": {"$ref": "#/$defs/text"},
+        "cue": {"$ref": "#/$defs/text"}
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": ["reviewer", "source", "blind"],
+      "properties": {
+        "reviewer": {"$ref": "#/$defs/text"},
+        "source": {"enum": ["human", "agent"]},
+        "blind": {"type": "boolean"},
+        "blocker": {"$ref": "#/$defs/text"},
+        "activity": {"$ref": "#/$defs/text"},
+        "opening": {
+          "type": "object",
+          "properties": {
+            "move": {"$ref": "#/$defs/count"},
+            "purposeful": {"type": "boolean"},
+            "readable": {"type": "boolean"},
+            "reason": {"$ref": "#/$defs/text"}
+          }
+        },
+        "middle": {
+          "type": "object",
+          "properties": {
+            "twoOptions": {"type": "boolean"},
+            "consequential": {"type": "boolean"},
+            "readable": {"type": "boolean"},
+            "reason": {"$ref": "#/$defs/text"},
+            "affected": {"$ref": "#/$defs/text"},
+            "observed": {"$ref": "#/$defs/text"},
+            "paths": {"type": "array", "items": {"type": "string", "pattern": "^/"}},
+            "followUpReason": {"$ref": "#/$defs/text"}
+          }
+        },
+        "ending": {
+          "type": "object",
+          "properties": {
+            "causesReadable": {"type": "boolean"},
+            "payoff": {"type": "boolean"},
+            "meaningfullyDifferent": {"type": "boolean"},
+            "reason": {"$ref": "#/$defs/text"},
+            "a": {"$ref": "#/$defs/endingObservation"},
+            "b": {"$ref": "#/$defs/endingObservation"},
+            "terminalDifference": {"$ref": "#/$defs/text"}
+          }
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["signal", "activity", "reason"],
+            "properties": {
+              "signal": {"$ref": "#/$defs/text"},
+              "activity": {"enum": ["objects", "panels"]},
+              "reason": {"$ref": "#/$defs/text"}
+            }
+          }
+        },
+        "scene": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "opening": {"$ref": "#/$defs/sceneClaim"},
+            "middle": {"$ref": "#/$defs/sceneClaim"},
+            "ending": {"$ref": "#/$defs/sceneClaim"},
+            "endingAlternate": {"$ref": "#/$defs/sceneClaim"}
+          }
+        },
+        "retry": {
+          "type": "object",
+          "properties": {
+            "answer": {"enum": ["yes", "no", "unclear"]},
+            "reason": {"$ref": "#/$defs/text"},
+            "approach": {"$ref": "#/$defs/text"}
+          }
+        }
+      }
+    },
+    "sceneImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "sha256", "atMs"],
+      "properties": {
+        "file": {"$ref": "#/$defs/frame/properties/file"},
+        "sha256": {"$ref": "#/$defs/hash"},
+        "atMs": {"$ref": "#/$defs/count"}
+      }
+    },
+    "sceneBox": {
+      "type": "object",
+      "required": ["x", "y", "width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "x": {"$ref": "#/$defs/count"},
+        "y": {"$ref": "#/$defs/count"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1}
+      }
+    },
+    "sceneLayout": {
+      "type": "object",
+      "required": ["world", "hud", "panels", "panelDominated", "wordedMenu"],
+      "additionalProperties": false,
+      "properties": {
+        "world": {"type": "array", "items": {"$ref": "#/$defs/sceneBox"}},
+        "hud": {"type": "array", "items": {"$ref": "#/$defs/sceneBox"}},
+        "panels": {"type": "array", "items": {"$ref": "#/$defs/sceneBox"}},
+        "panelDominated": {"type": "boolean"},
+        "wordedMenu": {"type": "boolean"}
+      }
+    },
+    "sceneHit": {"enum": ["object", "panel", "world-key", "unknown"]},
+    "sceneCapture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hit", "layoutBefore", "layoutAfter", "before", "after", "beforeHidden", "afterHidden"],
+      "properties": {
+        "hit": {"$ref": "#/$defs/sceneHit"},
+        "layoutBefore": {"$ref": "#/$defs/sceneLayout"},
+        "layoutAfter": {"$ref": "#/$defs/sceneLayout"},
+        "before": {"$ref": "#/$defs/sceneImage"},
+        "after": {"$ref": "#/$defs/sceneImage"},
+        "beforeHidden": {"$ref": "#/$defs/sceneImage"},
+        "afterHidden": {"$ref": "#/$defs/sceneImage"}
+      }
+    },
+    "sceneClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route", "step", "landing", "change", "outcome"],
+      "properties": {
+        "route": {"enum": ["a", "b"]},
+        "step": {"$ref": "#/$defs/count"},
+        "outcomeStep": {"$ref": "#/$defs/count"},
+        "landing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "answer"],
+          "properties": {"kind": {"enum": ["object", "panel"]}, "answer": {"$ref": "#/$defs/text"}}
+        },
+        "change": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "answer"],
+          "properties": {
+            "kind": {"enum": ["object", "readouts", "none"]},
+            "object": {"$ref": "#/$defs/text"},
+            "answer": {"$ref": "#/$defs/text"}
+          },
+          "if": {"properties": {"kind": {"const": "object"}}},
+          "then": {"required": ["object"]}
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["readable", "answer"],
+          "properties": {"readable": {"type": "boolean"}, "answer": {"$ref": "#/$defs/text"}}
+        }
+      }
+    },
+    "sceneShares": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"type": "number", "minimum": 0, "maximum": 1}
+    },
+    "sceneVerdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": {"$ref": "#/$defs/verdict/properties/status"},
+        "reason": {"$ref": "#/$defs/text"},
+        "branches": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "a": {"$ref": "#/$defs/sceneVerdict"},
+            "b": {"$ref": "#/$defs/sceneVerdict"}
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["route", "step", "outcomeStep", "hit", "panelDominated", "wordedMenu", "worldShare", "hudShare", "pixels", "changed", "minimum"],
+          "properties": {
+            "route": {"enum": ["a", "b"]},
+            "step": {"$ref": "#/$defs/count"},
+            "outcomeStep": {"$ref": "#/$defs/count"},
+            "hit": {"$ref": "#/$defs/sceneHit"},
+            "panelDominated": {"type": "boolean"},
+            "wordedMenu": {"type": "boolean"},
+            "worldShare": {"$ref": "#/$defs/sceneShares"},
+            "hudShare": {"$ref": "#/$defs/sceneShares"},
+            "pixels": {"$ref": "#/$defs/count"},
+            "changed": {"$ref": "#/$defs/count"},
+            "minimum": {"$ref": "#/$defs/count"}
+          }
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["status", "reason"],
+      "properties": {
+        "status": {"enum": ["PASS", "FAIL", "NOT_RUN"]},
+        "reason": {"$ref": "#/$defs/text"}
+      }
+    }
+  }
+}

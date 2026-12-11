@@ -11,8 +11,15 @@
   const role = (name, fallback) => themed ? css.getPropertyValue(`--ga-${name}`).trim() : fallback;
   const goal = document.querySelector('#goal');
   const score = document.querySelector('#score');
+  const sparkTotal = document.querySelector('#spark-total');
+  const sparkWarning = document.querySelector('#spark-warning');
+  const track = document.querySelector('#track');
+  const hull = document.querySelector('#hull');
+  const integrity = document.querySelector('#integrity');
+  const barrierWarning = document.querySelector('#barrier-warning');
   const message = document.querySelector('#message');
   const buttons = [...document.querySelectorAll('[data-ga-action]')];
+  const steerButtons = buttons.filter((button) => button.querySelector('[data-ga-preview]'));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const keys = new Map([
     ['ArrowLeft', 'left'], ['KeyA', 'left'],
@@ -30,6 +37,17 @@
   let voice;
   let acknowledged;
   let acknowledgementTimer;
+  let cartFrame;
+  let tenderFrame;
+  let reaction;
+  let revision = 0;
+  let steppedAt = -Infinity;
+  let externalClock = false;
+  const reset = K.api.reset;
+  K.api.reset = (nextSeed) => {
+    externalClock = true;
+    return reset(nextSeed);
+  };
   const feel = window.createActionFeel();
   let boundaryTime;
   const clock = window.SwitchyardClock(K.def.actionContract.tickMs, (action, now) => {
@@ -39,14 +57,15 @@
     return K.S.status === 'playing';
   });
 
-  // ga also injects its driver on some pages without ?fast=1.
-  const autoEnabled = () => !fast && !window.__GA_AGENTS__;
+  // A Game API reset hands the clock to the replay caller. A player's Start takes it back.
+  const autoEnabled = () => !fast && !externalClock && !window.__GA_AGENTS__;
   const runState = () => document.documentElement.dataset.gaState;
   const running = () => runState() === 'playing' && autoEnabled() && !document.hidden && K.api.status() === 'playing';
 
   function clearAcknowledgement() {
     clearTimeout(acknowledgementTimer);
     acknowledged?.classList.remove('acknowledged');
+    acknowledged?.removeAttribute('aria-pressed');
     acknowledged = null;
   }
 
@@ -54,8 +73,19 @@
     clearAcknowledgement();
     acknowledged = button;
     button.classList.add('acknowledged');
+    button.setAttribute('aria-pressed', 'true');
     acknowledgementTimer = setTimeout(clearAcknowledgement, 150);
   }
+
+  function takeClock(event) {
+    if (!event.isTrusted) return;
+    const startButton = event.target.closest?.('[data-ga-ui="start"]');
+    const startKey = event.type === 'keydown' && !event.repeat
+      && (event.key === 'Enter' || (event.key === ' ' && runState() === 'ready'));
+    if (startButton || startKey) externalClock = false;
+  }
+  window.addEventListener('click', takeClock, true);
+  window.addEventListener('keydown', takeClock, true);
 
   function unlockAudio() {
     if (!autoEnabled() || !window.AudioContext) return;
@@ -128,9 +158,12 @@
       else if (event.detail === 0 && running()) clock.press(window.GAPlayTime(event.timeStamp), null, action);
     });
   }
-  document.querySelector('#restart').addEventListener('click', () => K.api.reset(seed));
+  document.querySelector('#restart').addEventListener('click', () => {
+    K.api.reset(seed);
+    externalClock = false;
+  });
 
-  K.on((event) => {
+  K.on((event, action) => {
     let contacted = false;
     if (event !== 'step') {
       clock.reset();
@@ -140,11 +173,16 @@
       lean = null;
       feel.reset();
       voice?.stop();
+      reaction = null;
+      steppedAt = -Infinity;
     } else {
       for (const [wave, warning] of warnings) {
         if (warning.crossing < K.S.turn) warnings.delete(wave);
       }
       const now = boundaryTime ?? window.GAPlayTime();
+      steppedAt = now;
+      reaction = { id: action.id, pose: action.idle ? 'react' : 'work', now };
+      revision += 1;
       for (const cue of K.S.events) {
         if (cue.kind === 'telegraph') {
           warnings.set(cue.wave, cue);
@@ -198,7 +236,7 @@
     ctx.fillStyle = role('ground', '#d8c6a6');
     ctx.fillRect(0, 0, pixelWidth, pixelHeight);
     const age = impact ? Math.max(0, now - impact.start) : Infinity;
-    const still = reducedMotion.matches || !autoEnabled();
+    const still = reducedMotion.matches || fast;
     const decay = Math.max(0, 1 - age / 200);
     const camera = feel.camera(now, still);
     ctx.setTransform(fit, 0, 0, fit, (pixelWidth - width * fit) / 2 + camera.x * fit,
@@ -263,9 +301,15 @@
       drawBarrier(laneX(impact.lane), crossing + Math.max(0, actor.time - impact.start) * .35, false);
     }
 
-    drawTender(feel.actor('tender', now, still).time, still);
+    drawTender(feel.actor('tender', now, still).time, still, ratio);
     const cart = feel.actor('cart', now, still);
     const x = laneX(cart.held ? impact.lane : lane);
+    const scale = fit / ratio;
+    const active = reaction && (still || now - reaction.now < 350);
+    cartFrame = { id: 'cart', role: 'player',
+      x: (pixelWidth - width * fit) / (2 * ratio) + (x + camera.x) * scale,
+      y: (pixelHeight - height * fit) / (2 * ratio) + (crossing - 20 + camera.y) * scale,
+      height: 40 * scale, revision, state: active ? reaction.pose : 'idle', action: active ? reaction.id : undefined };
     const staggered = s.staggerUntil >= s.turn && s.turn > 0;
     const leanAmount = !still && lean
       ? lean.sign * Math.max(0, 1 - (cart.time - lean.start) / 140) * 0.13 : 0;
@@ -278,6 +322,10 @@
     ctx.fill();
     ctx.fillStyle = staggered ? role('on-accent', '#f2c57c') : role('success', '#a9c3a7');
     ctx.fillRect(-20, -11, 40, 10);
+    if (active) {
+      ctx.fillStyle = role('on-accent', '#f2c57c');
+      ctx.fillRect(-6, 9, 12, 4);
+    }
     ctx.restore();
     if (s.buffer) {
       const side = s.buffer.id === 'left' ? -1 : 1;
@@ -308,10 +356,22 @@
     }
   }
 
-  function drawTender(time, still) {
+  function drawTender(time, still, ratio) {
     const stride = still ? 0 : Math.sin(time / 270);
     const x = 55 + stride * 15;
     const y = 212;
+    const active = reaction && (still || time - reaction.now < 350);
+    const matrix = ctx.getTransform();
+    const scale = matrix.a / ratio;
+    const box = (x, y, w, h) => ({ x: x * scale + matrix.e / ratio, y: y * scale + matrix.f / ratio,
+      width: w * scale, height: h * scale });
+    const root = box(x, y + 11, 0, 0);
+    const subject = { id: 'tender', kind: 'actor', layer: canvas,
+      bounds: box(x - 9, y - 22, 18, 35), face: box(x - 5, y - 22, 10, 10),
+      root, height: 35 * scale, contact: { point: root, surface: box(x, 224, 0, 0) } };
+    tenderFrame = { subject, actor: { id: subject.id, role: 'npc', x: subject.face.x + 5 * scale,
+      y: subject.face.y, height: subject.height, state: active ? 'react' : 'idle',
+      action: active ? reaction.id : undefined, revision } };
     ctx.fillStyle = role('mid', '#a18a65');
     ctx.fillRect(16, 224, 64, 3);
     ctx.strokeStyle = role('ink', '#263c31');
@@ -320,6 +380,10 @@
     ctx.moveTo(x - 7, y + 11);
     ctx.lineTo(x, y + 3);
     ctx.lineTo(x + 7, y + 11);
+    if (active) {
+      ctx.moveTo(x + 4, y - 9);
+      ctx.lineTo(x + 15, y - 24);
+    }
     ctx.stroke();
     ctx.fillStyle = role('accent', '#8f5a13');
     ctx.fillRect(x - 6, y - 13, 12, 17);
@@ -363,25 +427,69 @@
 
   function draw(now, alpha) {
     const s = K.S;
-    const goalText = t(`goal.${K.api.phase()}`);
-    const scoreText = t('hud.score', { count: s.sparks, target: s.target });
-    const messageText = s.message ? t(s.message) : '';
+    const opening = !s.firstSteer && K.api.phase() === 'training';
+    const goalText = t(s.firstSteer && K.api.phase() === 'training' ? 'goal.next' : `goal.${K.api.phase()}`);
+    const scoreText = `${s.sparks} / ${s.target}`;
+    const messageText = s.message ? t(s.message) : s.firstSteer ? t('message.steer') : '';
     if (goal.textContent !== goalText) goal.textContent = goalText;
-    if (score.textContent !== scoreText) score.textContent = scoreText;
+    if (sparkTotal.textContent !== scoreText) sparkTotal.textContent = scoreText;
     if (message.textContent !== messageText) message.textContent = messageText;
+    const next = s.waves[s.nextWave];
+    const due = s.waves.at(-1).tick;
+    const risk = next?.fatal && next.tick - s.turn <= 3;
+    const shortfall = s.sparks < s.target && due - s.turn <= 3;
+    score.dataset.gaMax = s.waves.length;
+    score.dataset.gaDue = due;
+    score.dataset.gaTarget = s.target;
+    score.dataset.gaLevel = shortfall ? 'danger' : 'ok';
+    const trackText = t(shortfall ? 'hud.last' : 'hud.track', { due, turn: s.turn });
+    if (track.textContent !== trackText) track.textContent = trackText;
+    sparkWarning.hidden = !shortfall;
+    hull.dataset.gaLevel = risk ? 'danger' : 'ok';
+    if (integrity.textContent !== String(s.integrity)) integrity.textContent = s.integrity;
+    barrierWarning.hidden = !risk;
+    if (s.firstSteer) message.dataset.gaConfirmed = s.firstSteer;
+    else delete message.dataset.gaConfirmed;
+    if (s.status === 'lost') message.dataset.gaCause = s.integrity ? 'sparks' : 'integrity';
+    else delete message.dataset.gaCause;
+    const firstLabel = steerButtons[0].firstElementChild;
+    if (opening) firstLabel.dataset.gaPrompt = 'left';
+    else delete firstLabel.dataset.gaPrompt;
     for (const button of buttons) button.disabled = s.status !== 'playing';
+    if (s.status === 'playing') for (const button of steerButtons) {
+      const action = K.def.actions().find(({ id }) => id === button.dataset.gaAction);
+      const preview = button.querySelector('[data-ga-preview]');
+      const { lane, sparks, integrity } = K.def.preview(s, action);
+      const line = t('hud.lane', { lane: lane + 1 });
+      const key = `${lane}/${sparks}/${integrity}`;
+      if (preview.dataset.previewKey === key) continue;
+      preview.dataset.previewKey = key;
+      preview.replaceChildren(line, ' ');
+      for (const [meter, value] of Object.entries({ sparks, integrity })) {
+        if (!value && meter === 'integrity') continue;
+        const delta = document.createElement('span');
+        delta.dataset.gaDelta = meter;
+        delta.dataset.gaValue = value;
+        delta.textContent = value < 0 ? ` ${value}` : `+${value}`;
+        preview.append(delta);
+      }
+    }
     drawBoard(s, mix(previousTurn, s.turn, alpha), mix(previousLane, s.lane, alpha), now);
   }
 
   function frame(now) {
-    const alpha = running() ? clock.advance(now) : 1;
+    const alpha = running() ? clock.advance(now)
+      : Math.min(1, Math.max(0, (now - steppedAt) / K.def.actionContract.tickMs));
     if (!running() && runState() !== 'paused') clock.reset();
     draw(now, reducedMotion.matches ? 1 : alpha);
     requestAnimationFrame(frame);
   }
 
   K.api.reset(seed);
+  externalClock = false;
   draw(window.GAPlayTime(), 1);
   window.__GA__ = K.api;
+  window.__GA_LIFE__ = () => ({ actors: [cartFrame, tenderFrame?.actor].filter(Boolean) });
+  window.__GA_ART_STAGE__ = () => ({ scene: 'switchyard', subjects: tenderFrame ? [tenderFrame.subject] : [] });
   requestAnimationFrame(frame);
 })();

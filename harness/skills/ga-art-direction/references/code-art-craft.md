@@ -391,7 +391,7 @@ pixel icons in a vector UI) is the most common source of "not one game" incohere
 | **Low-poly or toon 3D**, including the cutaway isometric diorama (§13.3) | the light is designed (key, fill, rim, AO), there are fog layers, the silhouette reads from the camera | Medium–high. Geometry, shaders, performance tiers | needs a camera that moves, real depth, or many units in space |
 | **Diagrammatic or infographic** | the typography and grid are excellent, motion explains | Low | never as the whole game (Game-Anything always promises a world); only as the skin of an in-world instrument, map or blueprint |
 
-Use the three studies in [art direction §4](../SKILL.md#4-develop-the-approved-direction-in-the-greybox-and-slice)
+Use the three studies in [art direction §4](../SKILL.md#4-explore-at-style-review-then-develop-the-approved-look)
 to choose a style that serves the brief and whose finish can be proved on the selected art
 line. For an expressive cast, test the motion early. Use a constructed parts kit, a compatible
 open rig or anchor-derived poses according to what holds up in the playable proof.

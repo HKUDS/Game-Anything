@@ -1,10 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { createContext, runInContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import path from 'node:path';
 import { templatePackage } from '../../../cli/test/fixtures/template-package.mjs';
-import { advice, connect, inspect, passes, planner } from './rules/solver.mjs';
+import { advice, connect, inspect, passes, planner } from './game/data/solver.mjs';
 import { expectedRules } from './build-rules.mjs';
 
 const dir = templatePackage('logic-puzzle', after);
@@ -108,4 +110,62 @@ test('generated train and held-out fixtures have valid reachable terminals', () 
     }
   }
   assert.equal(checked, 192);
+});
+
+test('the existing phases have paired local probe witnesses on one stock winning route', () => {
+  const { G, def } = run([]);
+  const phases = [];
+  while (G.status() === 'playing') {
+    const phase = G.phase();
+    const fork = G.snapshot();
+    const board = fork.boards[fork.round];
+    const move = def.view.advice(board, fork.pieces).move;
+    if (!phases.includes(phase) && move !== 'test') {
+      const socket = fork.pieces.length + 1;
+      const expected = G.legalActions().find(({ id }) => id === move);
+      const rival = G.legalActions().find(({ type, piece }) => type === 'wire' && piece !== expected.piece &&
+        inspect(board, [...fork.pieces, piece]).some((p) => p.socket === socket && !p.ok));
+      if (rival) {
+        assert.equal(G.step(rival.id), true);
+        assert.equal(G.state().notice, 'crossed');
+        assert.equal(G.state().ok, false);
+        G.restore(fork);
+        assert.equal(G.step(move), true);
+        const probe = inspect(board, G.state().pieces).find((p) => p.socket === socket);
+        assert.equal(probe.ok, true);
+        assert.equal(G.state().ok, true);
+        const changed = G.state();
+        G.restore(fork);
+        const flipped = G.snapshot();
+        const check = flipped.boards[flipped.round].checks.find(([at, lane]) => at === socket && lane === probe.lane);
+        check[2] = (check[2]+1)%3;
+        G.restore(flipped);
+        assert.equal(G.step(move), true);
+        assert.deepEqual(G.state().pieces, changed.pieces);
+        assert.equal(G.state().ok, false);
+        G.restore(changed);
+        phases.push(phase);
+        continue;
+      }
+    }
+    assert.equal(G.step(move), true);
+  }
+  assert.deepEqual(phases, ['opening', 'transfer', 'dispatch']);
+  assert.equal(G.status(), 'won');
+});
+
+test('the generated compiler checks both current and stale output through an absolute package alias', (t) => {
+  const root = templatePackage('logic-puzzle', (cleanup) => t.after(cleanup));
+  const temp = mkdtempSync(path.join(tmpdir(), 'ga-logic-alias-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const alias = path.join(temp, 'package');
+  symlinkSync(root, alias, 'junction');
+  const check = () => spawnSync(process.execPath, [path.join(alias, 'build-rules.mjs'), '--check'], { encoding: 'utf8' });
+  const current = check();
+  assert.equal(current.status, 0, current.stderr);
+  assert.match(current.stdout, /Wire-map inputs and generated rules\.js match/);
+  writeFileSync(path.join(root, 'game/rules.js'), '// Stale generated output.\n');
+  const stale = check();
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /game\/rules\.js differs from the inputs/);
 });

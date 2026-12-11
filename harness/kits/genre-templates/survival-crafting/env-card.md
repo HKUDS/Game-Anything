@@ -1,4 +1,4 @@
-# Frost Relay
+# XXX
 
 Manage materials and daylight over a six-night expedition. A warmer base
 reduces tonight's fuel use and lets an agent stock timber ahead of the next

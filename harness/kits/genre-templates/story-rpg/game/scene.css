@@ -69,15 +69,41 @@
   bottom: 3.2vh; max-width: min(44vw, 560px); font-size: 18px;
   padding: 5px 10px; margin: 0; text-transform: none; letter-spacing: normal; transform: none;
 }
-#end, #menu { padding: 16px; }
-#end { width: min(420px, calc(100% - 32px)); }
-/* The result mark is the chamber's final count: the seal and every seat, large enough to read. */
-#result-mark { display: block; width: 100%; height: clamp(96px, 18vh, 150px); margin-bottom: 10px; }
-#end :is(#restart, #end-reset:not([hidden])) { display: block; width: 100%; min-height: 54px; }
-#end #end-reset { min-height: 46px; margin-top: 8px; }
-#end h2 { font-size: clamp(30px, 4.8vw, 56px); }
+#ready .seal { display: none; }
+#menu { padding: 16px; }
+#end {
+  width: min(400px, calc(100% - 44px)); padding: 10px 12px;
+  top: auto; bottom: 12px; translate: -50% 0; line-height: 1.14;
+}
+#end::before { --veil: transparent; }
+#stage > #result-mark {
+  display: none; inset: auto; translate: -50% -50%; z-index: 6;
+  width: min(34vw, 220px); height: clamp(44px, 10vh, 80px);
+}
+#stage[data-status="won"] > #result-mark, #stage[data-status="lost"] > #result-mark { display: block; }
+#end h2 { font-size: clamp(26px, 3vw, 38px); }
+#end :is(p, h2) { margin-bottom: 3px; }
 #end p, #tally span { font-size: 18px; }
-#end .measure { border-top: 1px solid var(--story-hairline); }
+#end .measure { border-top: 1px solid var(--story-hairline); padding: 2px 4px; }
+#end #tally { margin-block: 4px; }
+#story-history { display: inline-block; position: relative; margin-bottom: 4px; }
+#story-history:has(#run-history:empty) { display: none; }
+#story-history summary { cursor: pointer; }
+#story-history #run-history {
+  position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0;
+  min-width: min(300px, 76vw); padding: 5px; margin: 0;
+  border: 1px solid var(--ga-ink); background: var(--ga-surface);
+}
+#story-history:not([open]) #run-history { display: none; }
+.result-actions { display: flex; gap: 6px; }
+#end .result-actions button { flex: 1; min-height: 44px; padding: 5px; }
+@media (max-width: 679px) {
+  #ready { width: min(315px, calc(100% - 28px)); padding: 12px; line-height: 1.2; }
+  #ready h2 { font-size: 30px; }
+  #ready p { font-size: 15px; }
+  #end { width: min(315px, calc(100% - 28px)); font-size: 15px; }
+  #end p, #end .measure { font-size: 15px; }
+}
 .ga-tutorial__prompt, .ga-tutorial__confirmed, .ga-tutorial__toggle { font-size: 18px; }
 .ga-tutorial__confirmed { text-transform: none; letter-spacing: normal; transform: none; }
 #stage[data-status]:not([data-status="playing"]) :is(#mast, #news),
@@ -108,6 +134,11 @@
 /* The chair speaks from the middle of the room, so her line can run wider. */
 @media (max-width: 679px) {
   #scenery .story-speech.chair { max-width: min(250px, calc(100vw - 24px)); }
+  /* Phone chips hug their words: the tip, the floor news and the speech bubbles keep a slim rim
+     so a one-line card is mostly text rather than border and padding. */
+  .ga-tutorial__prompt, .ga-tutorial__confirmed { padding: 3px 9px; line-height: 1.15; }
+  #news { padding: 3px 8px; line-height: 1.15; text-wrap: balance; }
+  #scenery .story-speech { padding: 3px 6px 4px 4px; line-height: 1.15; }
 }
 /* Short phones: smaller type keeps plates and lines inside their own part of the room. */
 @media (max-width: 679px) and (max-height: 699px) {
@@ -141,5 +172,30 @@
 }
 /* The ready and pause screens own the screen: tutorial prompts wait until play starts. */
 html:is([data-ga-state="ready"], [data-ga-state="paused"]) .ga-tutorial > * { visibility: hidden; }
-/* After the first moves the goal lives in the scene title and the motion count; the subtitle steps aside. */
+/* After the first moves the motion count carries progress. */
 .past-tutorial #mast .goal { display: none; }
+
+#mast h1[data-look-role="mast"] { padding-inline: .13em; }
+#mast .goal[data-look-role="mast"] { padding-inline: .35em; }
+[data-pack="cozy-pixel"] #mast [data-look-role="mast"] {
+  background: var(--ga-night); color: var(--ga-surface);
+}
+[data-pack="cozy-pixel"] #mast .measure { color: var(--ga-surface); background-color: var(--ga-night); }
+[data-pack="cozy-pixel"] #mast .measure[data-ga-level="danger"] { background-color: var(--ga-danger); }
+[data-pack="cozy-pixel"] :is(#objects .plate, #scenery .story-speech, [data-look-role="story-panel"]) { border-radius: 0; }
+[data-pack="ink-and-paper"] :is(#objects .plate, #scenery .story-speech, [data-look-role="story-panel"]) {
+  background-image: repeating-linear-gradient(2deg, transparent 0 5px, #795a3014 6px 7px);
+}
+[data-pack="bold-comic"] :is(#scenery .story-speech, [data-look-role="story-panel"]) {
+  border: 3px solid var(--ga-ink); box-shadow: 4px 4px 0 var(--ga-ink);
+}
+#stage:has(#ready:not([hidden])) :is(#mast, #scenery, #objects) { visibility: hidden; }
+#stage:has(#ready:not([hidden])) #settings { visibility: visible; }
+#mast h1[data-look-role="mast"] { display: inline-block; }
+#mast .story-subtitle { display: inline-block; margin-inline-start: .6em; padding: 0 .25em; font-size: 14px; }
+[data-pack="cozy-pixel"] #objects .idle { color: var(--ga-surface); background-color: var(--ga-night); }
+[data-pack="cozy-pixel"] #objects .idle:is(:hover, :focus-visible) { color: var(--ga-ink); background-color: var(--ga-surface); }
+#scenery .story-speech.objection .concern { color: var(--ga-ink); }
+@media (min-width: 680px) {
+  #mast .story-subtitle { font-size: 18px; }
+}

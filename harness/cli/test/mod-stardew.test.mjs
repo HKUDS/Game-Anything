@@ -451,6 +451,8 @@ test('ga mod build binds the exact tester DLL to the release and host check', {
   assert.match(run(buildArgs, 1).problems.join('\n'), /managed PE CLI header/);
   const dll = managedHeaderFixture();
   writeFileSync(input, dll);
+  assert.match(run(buildArgs, 1).problems.join('\n'), /tester source receipt not found/);
+  writeFileSync(input + '.source.json', readFileSync(source.sourceReceipt));
   const release = run(buildArgs);
   const zip = readFileSync(release.zip);
   assert.notEqual(release.sha256, source.sha256);
@@ -458,6 +460,11 @@ test('ga mod build binds the exact tester DLL to the release and host check', {
   const compiledDll = { path: 'Real Soil/RealSoil.dll', sha256: digest(dll) };
   assert.deepEqual(zipEntry(release.zip, compiledDll.path), dll);
   assert.deepEqual(json(release.hostCheck).compiledDll, compiledDll);
+  const receipt = json(source.sourceReceipt);
+  assert.equal(receipt.sha256, source.sha256);
+  assert.equal(receipt.inputSha256, source.inputSha256);
+  assert.deepEqual(json(release.hostCheck).sourceBuild, receipt);
+  assert.deepEqual(JSON.parse(zipEntry(release.zip, 'tester-source.json')), receipt);
   const releaseFile = path.join(path.dirname(release.zip), 'release.json');
   const fileManifest = json(path.join(path.dirname(release.zip), 'files.json'));
   assert.equal(fileManifest.find((row) => row.path === compiledDll.path).sha256, compiledDll.sha256);
@@ -491,6 +498,13 @@ test('ga mod build binds the exact tester DLL to the release and host check', {
   const hostCheck = json(release.hostCheck);
   writeFileSync(release.hostCheck, JSON.stringify({ ...hostCheck, compiledDll: { ...compiledDll, sha256: '0'.repeat(64) } }));
   assert.match(run(['verify', 'farm'], 1).checks[2].problems.join('\n'), /host-check.json does not describe/);
+  const params = path.join(dir, 'farm', 'parameters.json');
+  const authored = readFileSync(params);
+  const edited = JSON.parse(authored);
+  edited.strength = edited.strength === 100 ? 110 : 100;
+  writeFileSync(params, JSON.stringify(edited));
+  assert.match(run(buildArgs, 1).problems.join('\n'), /tester receipt does not match the current source build/);
+  writeFileSync(params, authored);
   dll[dll.length - 1] = 1;
   writeFileSync(input, dll);
   const changed = run(buildArgs);

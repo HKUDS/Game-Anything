@@ -32,7 +32,7 @@
       "restart": "Play again",
       "sound": "Sound",
       "mute": "Mute",
-      "title": "Orchard Apple Sort",
+      "title": "XXX",
       "goal": "Sort {target} apples into the right bins.",
       "score": "{good}/{target} · Apple {shown}/{total}",
       "size": "Ø {size} mm",
@@ -58,7 +58,7 @@
         "Tap Bin 1.",
         "Tap Bin 2."
       ],
-      "subtitle": "Choose a bin before the apple crosses the stripe.",
+      "subtitle": "XXX",
       "gateLocked": "Gate locked",
       "gateMoving": "Gate moving",
       "lateSwitch": "Too late. The gate stayed in place.",
@@ -75,7 +75,7 @@
       "restart": "再玩一次",
       "sound": "声音",
       "mute": "静音",
-      "title": "果园苹果分拣",
+      "title": "XXX",
       "goal": "把 {target} 个苹果分进正确的筐。",
       "score": "{good}/{target} · 第 {shown}/{total} 个",
       "size": "直径 {size} 毫米",
@@ -101,7 +101,7 @@
         "点 1 号筐。",
         "点 2 号筐。"
       ],
-      "subtitle": "苹果滚过横线前，选好筐。",
+      "subtitle": "XXX",
       "gateLocked": "闸门已锁定",
       "gateMoving": "正在切换闸门",
       "lateSwitch": "拨晚了，闸门没换。",
@@ -115,7 +115,7 @@
   "firstlook": {
     "en": {
       "about": [
-        "Orchard Apple Sort",
+        "XXX",
         "Apple sorting",
         "Sorting apples",
         "Sorting orchard apples",
@@ -154,7 +154,7 @@
     },
     "zh-CN": {
       "about": [
-        "果园苹果分拣",
+        "XXX",
         "苹果分拣",
         "分拣苹果",
         "按大小分拣苹果",

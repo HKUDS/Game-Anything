@@ -1,0 +1,521 @@
+{
+  "version": 2,
+  "template": "traffic-3d",
+  "genre": {
+    "doc": "builder-route.md",
+    "match": "nearest",
+    "rationale": "A loaded network is routed through constrained junctions by adjusting the service windows at each connection."
+  },
+  "targetMinutes": 18.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Open the first coordinated route"
+    },
+    {
+      "id": "act-2",
+      "focus": "Rebalance when directional demand changes"
+    },
+    {
+      "id": "act-3",
+      "focus": "Clear linked queues through the peak"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.16,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show usable time after fixed switching costs under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Set a cycle that provides enough service time"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.75,
+      "tension": 0.34,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Give one direction higher incoming demand under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Allocate it more usable time without losing the other stream"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.23,
+      "rest": {
+        "active": true,
+        "activity": "Compare two offsets in an unscored preview"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Show released groups arriving a fixed interval later under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Align the downstream service window to the arrivals"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Give an outgoing link finite queue storage under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Prevent the queue from blocking the previous release point"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.69,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Swap the more demanding direction under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Rebalance useful time through the new peak"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.36,
+      "rest": {
+        "active": true,
+        "activity": "Run a short queue replay before locking the plan"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Let a K3 arrival offset change the risk of a full K4 buffer"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Coordinate releases to clear the downstream queue before the next group"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.77,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Increase one switch's fixed cost under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Choose a cycle that retains enough usable service time"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": true,
+        "activity": "Preview one uncongested interval with both directions enabled"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Add a second service lane under K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Balance time according to the revised total service rate"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.83,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Change link travel time under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Set the new downstream release alignment"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.75,
+      "tension": 0.96,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Link two blocked buffers under K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Clear both without causing growing upstream delay"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "cycle": "number",
+        "switchCount": "number",
+        "costPerSwitch": "number"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "fullRate": "number",
+        "activeTime": "number",
+        "cycle": "number"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "periodic-alignment",
+      "parameters": {
+        "departurePhase": "number",
+        "travelTime": "number",
+        "cycle": "number"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "parameters": {
+        "queue": "number",
+        "storage": "number",
+        "backpressureRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Swap the more demanding direction under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l01",
+      "description": "Show the first allocation after subtracting switching time"
+    },
+    {
+      "level": "l10",
+      "description": "Show which upstream release prevents a downstream overflow in the final replay"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Geography",
+      "topic": "Coordinating urban signals",
+      "slots": {
+        "K1": {
+          "claim": "With fixed clearance losses per cycle, their fraction of the cycle falls as the signal cycle gets longer.",
+          "terms": [
+            "signal clearance loss",
+            "cycle length"
+          ],
+          "parameters": {
+            "cycle": 90,
+            "switchCount": 2,
+            "costPerSwitch": 4
+          }
+        },
+        "K2": {
+          "claim": "Mean lane-group capacity equals saturation flow times effective green divided by cycle length absent other constraints.",
+          "terms": [
+            "lane-group capacity",
+            "effective green"
+          ],
+          "parameters": {
+            "fullRate": 1800,
+            "activeTime": 36,
+            "cycle": 90
+          }
+        },
+        "K3": {
+          "claim": "A platoon released by an upstream signal reaches the next phase at departure phase plus travel time modulo the shared cycle.",
+          "terms": [
+            "upstream signal",
+            "platoon"
+          ],
+          "parameters": {
+            "departurePhase": 10,
+            "travelTime": 25,
+            "cycle": 90
+          }
+        },
+        "K4": {
+          "claim": "Once a downstream queue fills a finite road block, more vehicles cannot enter in the stated spillback model even during green.",
+          "terms": [
+            "road-block storage",
+            "upstream green"
+          ],
+          "parameters": {
+            "queue": 12,
+            "storage": 12,
+            "backpressureRule": "block new arrivals at capacity"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Computing",
+      "topic": "Time-sliced network service",
+      "slots": {
+        "K1": {
+          "claim": "With fixed time-slice switching overhead and fixed switches per round, a longer scheduling round spends a smaller share switching.",
+          "terms": [
+            "time-slice switching overhead",
+            "scheduling round"
+          ],
+          "parameters": {
+            "cycle": 90,
+            "switchCount": 4,
+            "costPerSwitch": 2
+          }
+        },
+        "K2": {
+          "claim": "A time-slotted link with a fixed full-speed transfer rate has average service rate equal to that rate times its active fraction.",
+          "terms": [
+            "time-slotted link",
+            "active fraction"
+          ],
+          "parameters": {
+            "fullRate": 900,
+            "activeTime": 48,
+            "cycle": 90
+          }
+        },
+        "K3": {
+          "claim": "A periodic packet burst arrives at a downstream gate at its release phase plus link delay modulo the shared scheduling cycle.",
+          "terms": [
+            "periodic packet burst",
+            "downstream gate"
+          ],
+          "parameters": {
+            "departurePhase": 60,
+            "travelTime": 35,
+            "cycle": 90
+          }
+        },
+        "K4": {
+          "claim": "If a finite receive buffer is full, a link using back-pressure cannot send additional items into it until space is free.",
+          "terms": [
+            "finite receive buffer",
+            "link back-pressure"
+          ],
+          "parameters": {
+            "queue": 12,
+            "storage": 12,
+            "backpressureRule": "block new arrivals at capacity"
+          }
+        }
+      }
+    }
+  ]
+}

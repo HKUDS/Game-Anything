@@ -47,7 +47,8 @@
           "$ref": "#/$defs/id"
         },
         "title": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/text",
+          "description": "The published game title from ga.json. Admission rejects template materials and the reserved XXX placeholder, including normalized variants and localized display titles. Offline claims, if any, belong in ga.json."
         },
         "domain": {
           "$ref": "#/$defs/text"

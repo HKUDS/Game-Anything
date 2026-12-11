@@ -70,11 +70,24 @@ test('reviewed policies run through default verify until their entry or a transi
   }
   assert.equal(approved.mastery.details.stages.at(-1).successRate, 1);
   assert.ok(approved.mastery.details.comparison.interval[0] > 0);
+  assert.equal(approved.mastery.details.runner, 'headless');
+  assert.deepEqual(approved.mastery.details.stages.map(({ source }) => source), [
+    { kind: 'built-in', id: 'random' }, { kind: 'package', file: 'agents/gauge.mjs' },
+  ]);
+  assert.ok(approved.coverage.details.sampled.some(({ policy }) => policy === 'informed'));
   t.diagnostic(`${approved.mastery.summary} · ${approved.coverage.summary}`);
 
   for (const [file, source] of [['agents/gauge.mjs', entry], ['agents/gauge-logic.mjs', logic]]) {
     await writeFile(pkg.path(file), source + '// changed after approval\n');
-    await verify('NOT_RUN');
+    const stale = await verify('NOT_RUN');
+    assert.deepEqual(stale.mastery.details.trustedPolicies, []);
+    assert.deepEqual(stale.mastery.details.attempts, []);
+    assert.deepEqual(stale.mastery.details.deferredPolicies[0].changedFiles, [file]);
+    assert.deepEqual(stale.coverage.details.trustedPolicies, []);
+    assert.deepEqual(stale.coverage.details.deferredPolicyDetails[0].changedFiles, [file]);
+    const listed = JSON.parse(await command(['trust', '--list']));
+    assert.equal(listed.policies[0].trusted, false);
+    assert.deepEqual(listed.policies[0].changedFiles, [file]);
     await writeFile(pkg.path(file), source);
   }
   await verify('NOT_RUN', { env: { GA_DISABLE_POLICY_TRUST: '1' } });
@@ -91,6 +104,23 @@ test('reviewed policies run through default verify until their entry or a transi
   const override = await verify('PASS', { flags: ['--trusted-package'] });
   assert.equal(override.mastery.details.trustedPolicies[0].via, '--trusted-package');
   await verify('NOT_RUN');
+});
+
+test('a current execution receipt does not certify a policy that ignores the gauge', async (t) => {
+  const pkg = await makeProbePackage(t, { manifest: { mastery: { checkpoints: ['random', 'informed'] } } });
+  const { command, verify } = await setup(t, pkg);
+  await writeFile(pkg.path('agents/gauge.mjs'),
+    'export const act = ({ observation }) => ({ a: "b", b: "c", c: "d", d: "a" })[observation.gauge];\n');
+  const { trusted } = JSON.parse(await command(['trust', '--policy', 'informed']));
+  const { mastery } = await verify('FAIL', { suites: 'mastery' });
+  assert.equal(mastery.status, 'FAIL');
+  assert.equal(mastery.details.comparison.n, 64);
+  assert.ok(mastery.details.comparison.interval[0] <= 0);
+  assert.equal(mastery.details.stages.at(-1).successRate, 0);
+  assert.deepEqual(mastery.details.attempts.map(({ completedTrials }) => completedTrials), [64, 64]);
+  assert.deepEqual(mastery.details.trustedPolicies, [{ ...trusted[0], via: 'ga trust' }]);
+  assert.doesNotMatch(mastery.summary, /ga trust/);
+  t.diagnostic(mastery.summary);
 });
 
 test('selective trust covers local checkpoint and coverage paths independently', async (t) => {

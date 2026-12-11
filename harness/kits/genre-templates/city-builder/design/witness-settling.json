@@ -1,0 +1,96 @@
+[
+  {
+    "seed": 400000,
+    "actions": [
+      "road-low","zone-homes","wait","road-low","zone-homes","wait","road-low","zone-basin","wait",
+      "road-low","zone-basin","wait","road-low","zone-basin","wait","road-low","site-left","preview",
+      "undo","site-right","wait","road-low","zone-basin","wait","road-low","site-right","wait",
+      "road-low","pace-steady","wait","road-low","site-left","wait","road-low","pace-steady","wait",
+      "road-ridge","zone-basin","wait","road-low","pace-steady","wait","road-ridge","zone-basin","wait",
+      "road-ridge","zone-basin","wait","road-low","site-right","preview","undo","site-left","wait",
+      "road-low","site-left","wait","road-low","site-left","wait","road-ridge","zone-homes","wait",
+      "road-low","zone-homes","wait","road-low","zone-homes","wait","road-low","store-release","preview",
+      "wait","road-low","store-release","wait","road-low","store-release","wait","road-low","site-right",
+      "wait","road-low","site-left","wait","road-low","site-right","wait","road-low","pace-burst",
+      "wait","road-low","pace-burst","wait","road-low","pace-burst","wait","road-low","pace-burst",
+      "wait"
+    ],
+    "cases": [
+      {"phase":"l01","id":"K1","at":0,"length":2,"misread":["road-ridge","zone-homes"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","limit"],"flip":{"key":"coefficient","value":0.33}},
+      {"phase":"l02","id":"K1","at":6,"length":2,"misread":["road-ridge","zone-basin"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","limit"],"flip":{"key":"coefficient","value":0.33}},
+      {"phase":"l02","id":"K2","at":7,"length":1,"misread":["zone-homes"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"freeCapacity","value":12}},
+      {"phase":"l03","id":"K2","at":22,"length":1,"misread":["zone-homes"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"freeCapacity","value":12}},
+      {"phase":"l03","id":"K3","at":19,"length":1,"misread":["site-left"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"position","value":"next settling unit"}},
+      {"phase":"l04","id":"K3","at":31,"length":1,"misread":["site-right"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"position","value":"next settling unit"}},
+      {"phase":"l04","id":"K4","at":28,"length":1,"misread":["pace-burst"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","burst"],"flip":{"key":"volume","value":84}},
+      {"phase":"l05","id":"K4","at":40,"length":1,"misread":["pace-burst"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","burst"],"flip":{"key":"volume","value":84}},
+      {"phase":"l05","id":"K1","at":36,"length":2,"misread":["road-low","zone-basin"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","exposure"],"flip":{"key":"coefficient","value":0.33}},
+      {"phase":"l05","id":"K2","at":36,"length":2,"misread":["road-low","zone-basin"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"freeCapacity","value":12}},
+      {"phase":"l06","id":"K3","at":58,"length":1,"misread":["site-right"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","diversion"],"flip":{"key":"position","value":"next settling unit"}},
+      {"phase":"l06","id":"K4","at":58,"length":1,"misread":["site-right"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","diversion"],"flip":{"key":"duration","value":2.4}},
+      {"phase":"l07","id":"K1","at":60,"length":2,"misread":["road-low","zone-homes"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","preferredRoad"],"flip":{"key":"coefficient","value":0.33},"from":"l01"},
+      {"phase":"l08","id":"K2","at":70,"length":1,"misread":["zone-basin"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","priorFill"],"flip":{"key":"freeCapacity","value":12},"from":"l02"},
+      {"phase":"l09","id":"K3","at":83,"length":1,"misread":["site-right"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","orientation"],"flip":{"key":"position","value":"next settling unit"},"from":"l03"},
+      {"phase":"l10","id":"K4","at":89,"length":1,"misread":["pace-steady"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","twin"],"flip":{"key":"volume","value":84},"from":"l04"}
+    ],
+    "elements": {
+      "l01": {"id":"K1","slot":"K1","conditionPath":["condition","limit"],"present":1,"effectPath":["selectedPeak"]},
+      "l02": {"id":"K2","slot":"K2","conditionPath":["condition","ambient"],"present":0.8,"effectPath":["selectedPeak"]},
+      "l03": {"id":"K3","slot":"K3","conditionPath":["condition","ambient"],"present":0.76,"effectPath":["selectedPeak"],"restAt":17,"restPath":["forecastUsed"]},
+      "l04": {"id":"K4","slot":"K4","conditionPath":["condition","burst"],"present":0.53,"effectPath":["selectedPeak"]},
+      "l05": {"id":"n05","slot":"K1","conditionPath":["condition","exposure"],"present":0.16,"effectPath":["selectedPeak"]},
+      "l06": {"id":"n06","slot":"K3","conditionPath":["condition","diversion"],"present":0.4,"effectPath":["selectedPeak"],"restAt":50,"restPath":["forecastUsed"]},
+      "l07": {"id":"n07","slot":"K1","conditionPath":["condition","survey"],"present":true,"effectPath":["selectedPeak"]},
+      "l08": {"id":"n08","slot":"K2","conditionPath":["condition","priorFill"],"present":0.75,"effectPath":["selectedPeak"],"restAt":71,"restPath":["forecastUsed"]},
+      "l09": {"id":"n09","slot":"K3","conditionPath":["condition","reverse"],"present":true,"effectPath":["selectedPeak"]},
+      "l10": {"id":"n10","slot":"K4","conditionPath":["condition","twin"],"present":true,"effectPath":["selectedPeak"]}
+    }
+  },
+  {
+    "seed": 400002,
+    "actions": [
+      "road-low","zone-homes","wait","road-low","zone-homes","wait","road-low","zone-basin","wait",
+      "road-low","zone-basin","wait","road-low","zone-basin","wait","road-low","site-right","preview",
+      "undo","site-left","wait","road-low","zone-basin","wait","road-low","site-left","wait",
+      "road-low","pace-steady","wait","road-low","site-right","wait","road-low","pace-steady","wait",
+      "road-ridge","zone-basin","wait","road-low","pace-steady","wait","road-ridge","zone-basin","wait",
+      "road-ridge","zone-basin","wait","road-low","site-left","preview","undo","site-right","wait",
+      "road-ridge","site-right","wait","road-low","site-right","wait","road-low","zone-homes","wait",
+      "road-low","zone-homes","wait","road-ridge","zone-homes","wait","road-low","store-release","preview",
+      "wait","road-low","store-release","wait","road-low","store-release","wait","road-low","site-left",
+      "wait","road-low","site-right","wait","road-low","site-right","wait","road-low","pace-burst",
+      "wait","road-low","pace-burst","wait","road-low","pace-burst","wait","road-low","pace-burst",
+      "wait"
+    ],
+    "cases": [
+      {"phase":"l01","id":"K1","at":0,"length":2,"misread":["road-ridge","zone-homes"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","limit"],"flip":{"key":"coefficient","value":0.33}},
+      {"phase":"l02","id":"K1","at":6,"length":2,"misread":["road-ridge","zone-basin"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","limit"],"flip":{"key":"coefficient","value":0.33}},
+      {"phase":"l02","id":"K2","at":7,"length":1,"misread":["zone-homes"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"freeCapacity","value":12}},
+      {"phase":"l03","id":"K2","at":22,"length":1,"misread":["zone-homes"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"freeCapacity","value":12}},
+      {"phase":"l03","id":"K3","at":19,"length":1,"misread":["site-right"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"position","value":"next settling unit"}},
+      {"phase":"l04","id":"K3","at":31,"length":1,"misread":["site-left"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"position","value":"next settling unit"}},
+      {"phase":"l04","id":"K4","at":28,"length":1,"misread":["pace-burst"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","burst"],"flip":{"key":"volume","value":84}},
+      {"phase":"l05","id":"K4","at":40,"length":1,"misread":["pace-burst"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","burst"],"flip":{"key":"volume","value":84}},
+      {"phase":"l05","id":"K1","at":36,"length":2,"misread":["road-low","zone-basin"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","exposure"],"flip":{"key":"coefficient","value":0.33}},
+      {"phase":"l05","id":"K2","at":36,"length":2,"misread":["road-low","zone-basin"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","ambient"],"flip":{"key":"freeCapacity","value":12}},
+      {"phase":"l06","id":"K3","at":58,"length":1,"misread":["site-left"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","diversion"],"flip":{"key":"position","value":"next settling unit"}},
+      {"phase":"l06","id":"K4","at":58,"length":1,"misread":["site-left"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","diversion"],"flip":{"key":"duration","value":2.4}},
+      {"phase":"l07","id":"K1","at":66,"length":2,"misread":["road-low","zone-homes"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","preferredRoad"],"flip":{"key":"coefficient","value":0.33},"from":"l01"},
+      {"phase":"l08","id":"K2","at":70,"length":1,"misread":["zone-basin"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","priorFill"],"flip":{"key":"freeCapacity","value":12},"from":"l02"},
+      {"phase":"l09","id":"K3","at":83,"length":1,"misread":["site-left"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","orientation"],"flip":{"key":"position","value":"next settling unit"},"from":"l03"},
+      {"phase":"l10","id":"K4","at":89,"length":1,"misread":["pace-steady"],"control":["wait"],"accept":{"path":["current","accepted"],"equals":true},"effectPath":["selectedPeak"],"conditionPath":["condition","twin"],"flip":{"key":"volume","value":84},"from":"l04"}
+    ],
+    "elements": {
+      "l01": {"id":"K1","slot":"K1","conditionPath":["condition","limit"],"present":1,"effectPath":["selectedPeak"]},
+      "l02": {"id":"K2","slot":"K2","conditionPath":["condition","ambient"],"present":0.8,"effectPath":["selectedPeak"]},
+      "l03": {"id":"K3","slot":"K3","conditionPath":["condition","ambient"],"present":0.76,"effectPath":["selectedPeak"],"restAt":17,"restPath":["forecastUsed"]},
+      "l04": {"id":"K4","slot":"K4","conditionPath":["condition","burst"],"present":0.53,"effectPath":["selectedPeak"]},
+      "l05": {"id":"n05","slot":"K1","conditionPath":["condition","exposure"],"present":0.16,"effectPath":["selectedPeak"]},
+      "l06": {"id":"n06","slot":"K3","conditionPath":["condition","diversion"],"present":0.4,"effectPath":["selectedPeak"],"restAt":50,"restPath":["forecastUsed"]},
+      "l07": {"id":"n07","slot":"K1","conditionPath":["condition","survey"],"present":true,"effectPath":["selectedPeak"]},
+      "l08": {"id":"n08","slot":"K2","conditionPath":["condition","priorFill"],"present":0.75,"effectPath":["selectedPeak"],"restAt":71,"restPath":["forecastUsed"]},
+      "l09": {"id":"n09","slot":"K3","conditionPath":["condition","reverse"],"present":true,"effectPath":["selectedPeak"]},
+      "l10": {"id":"n10","slot":"K4","conditionPath":["condition","twin"],"present":true,"effectPath":["selectedPeak"]}
+    }
+  }
+]

@@ -1,9 +1,8 @@
 # Recover a playtest and review
 
 Use this when the same game already had a working review and a new terminal or host session
-opens in the wrong folder. The example continues `first-game` from the
-[installation recipe](first-local-install.md). For your own game, use its existing package path
-and the stage you last shared.
+opens in the wrong folder. The example calls the game folder `my-game`; use your game's folder and the stage you last
+shared. A game started with `ga start` also resumes with `ga next <folder>`.
 
 ## Keep the last working reference
 
@@ -11,10 +10,10 @@ From the workspace that contains both `node_modules` and the game, open the grey
 
 ```sh
 workspace=$(pwd -P)
-./node_modules/.bin/ga checkpoint first-game greybox
+./node_modules/.bin/ga checkpoint my-game greybox
 ```
 
-Keep the workspace path, package path (`first-game` here), stage (`greybox`), printed URL,
+Keep the workspace path, package path (`my-game` here), stage (`greybox`), printed URL,
 and full `Revision` together. The review page provides both locale links for this package.
 While that terminal is running you can use the printed URL on the same machine. To practise
 reopening it, press Ctrl+C in that terminal before continuing.
@@ -22,7 +21,7 @@ reopening it, press Ctrl+C in that terminal before continuing.
 ## Reproduce the wrong working directory
 
 ```sh
-cd "$workspace/first-game"
+cd "$workspace/my-game"
 pwd -P
 test -f ga.json
 ./node_modules/.bin/ga where
@@ -35,12 +34,12 @@ saved from the working review before running the next commands.
 
 ```sh
 "$workspace/node_modules/.bin/ga" where
-"$workspace/node_modules/.bin/ga" checkpoint first-game greybox
+"$workspace/node_modules/.bin/ga" checkpoint my-game greybox
 ```
 
 The first command now prints the installation root. The second still fails because
-`first-game` is evaluated from the shell's current folder, which is already `first-game`.
-The sample failure is `ENOENT: no such file or directory, realpath 'first-game'`.
+`my-game` is evaluated from the shell's current folder, which is already `my-game`.
+The sample failure is `ENOENT: no such file or directory, realpath 'my-game'`.
 A working CLI check locates the harness. The game path must also resolve to the folder
 containing the original `ga.json`.
 
@@ -48,12 +47,12 @@ containing the original `ga.json`.
 
 ```sh
 cd "$workspace"
-test -f first-game/ga.json && ./node_modules/.bin/ga where
-./node_modules/.bin/ga checkpoint first-game greybox
+test -f my-game/ga.json && ./node_modules/.bin/ga where
+./node_modules/.bin/ga checkpoint my-game greybox
 ```
 
 Alternatively, from any folder run
-`"$workspace/node_modules/.bin/ga" checkpoint "$workspace/first-game" greybox`.
+`"$workspace/node_modules/.bin/ga" checkpoint "$workspace/my-game" greybox`.
 Share the newly printed URL, then compare the full revision to the one previously shared.
 The loopback ports can change each time. An equal revision identifies the same review evidence.
 A different revision means the current evidence is different. Open it as a new review and
@@ -61,9 +60,9 @@ get feedback on it before recording a decision for that revision.
 To repeat a particular playthrough, use the same locale, seed and actions when available.
 Reopening a checkpoint starts a fresh preview server for the reviewed build.
 
-Use `style` to reopen the style review. Repeat the same custom
-`--target-set` or `--still` option if the original review used one. These paths are relative
-to the game package. [Checkpoint commands](../../../README.md#checkpoint-commands)
+Use `style` to reopen the style review. Repeat the original `--still` and pass its printed
+`--art-capture` ID to reopen the same playable frames. For an existing catalogue still set,
+repeat its original `--target-set` option. Paths are relative to the game package.
 
 Existing owner feedback is saved in `production/checkpoints.json` inside the game package.
 Consult it along with `requirements.json` before continuing work. Record a verdict when

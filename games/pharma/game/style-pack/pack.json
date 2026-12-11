@@ -10,8 +10,8 @@
     "zh-CN": "低模几何与玩具般的尺度。"
   },
   "sampleTitle": {
-    "en": "Apple Cart",
-    "zh-CN": "苹果满车"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "3d",
   "style": "low-poly",
@@ -21,7 +21,6 @@
   "references": [
     {
       "title": "Orthographic miniature town staging",
-      "page": "https://store.steampowered.com/app/1291340/Townscaper/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1291340/ss_989ff1808d9416c7b22da3e16ee54874697b1cea.1920x1080.jpg",
       "observation": "Orthographic scale, face colors and shadow hierarchy distinguish tiny roofs, water and structural layers."
     }

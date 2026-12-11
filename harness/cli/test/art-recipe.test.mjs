@@ -25,6 +25,13 @@ test('a specific, new bible passes; the template and generic ones do not', () =>
   assert.ok(checkBible({ ...good, medium: 'painting in the style of Someone' }).some((p) => p.includes('name no')));
 });
 
+test('the specificity check accepts substantive Chinese and still rejects generic Chinese', () => {
+  const detailed = { ...good, medium: '低分辨率像素画，保持十六像素网格边缘，以整数倍放大。',
+    source: '校园劳动角的旧育苗箱、斑驳搪瓷水壶、砖墙、风口和铝制遮阳帘，呈现苗圃值守的日常。' };
+  assert.deepEqual(checkBible(detailed), []);
+  assert.match(checkBible({ ...detailed, medium: '好看的艺术风格', source: '好看的风景' }).join('\n'), /medium:[\s\S]*source:/);
+});
+
 test('a palette that repeats a shipped look is refused, a distinct one is not', () => {
   const weather = HOUSE.looks.find((l) => l.id === 'game:weather').palette;
   const copy = Object.fromEntries(weather.map((c, i) => [`c${i}`, c]));

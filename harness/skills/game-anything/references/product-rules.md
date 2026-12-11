@@ -21,9 +21,11 @@ explain how; this page says what. Where another file disagrees, this page wins.
    at. No misleading tricks. Method: [hooks](../../ga-game-design/references/hooks.md).
 5. **It looks like a game.** Give play a coherent space with legible actions and consequences.
    A character-led scene uses expressive cast and staging. A diagram, dialogue or sound-led
-   game uses the signals that carry its decisions. Code-drawn art
-   plus open-licence assets is the default; image, video or music generation is optional and no
-   step may require it. Looks code reaches well: [code-art recipes](../../ga-art-direction/references/code-art-recipes.md).
+   game uses the signals that carry its decisions. Art comes from
+   the best route this host has: generated art (the host's image tool or the person's own key), a
+   local image model, one coherent open asset family, and code-drawn art last
+   ([generated art](generated-art.md)). No step requires a paid service, and the owner is told
+   which route the game uses. Looks code reaches well: [code-art recipes](../../ga-art-direction/references/code-art-recipes.md).
    Visible motion at rest and after input; honour reduced motion.
    Moves happen on things in that space: aim, place, drag, route, time, pick up. A turn that is
    only a pick from two or three worded buttons is a menu, not play; `ga verify` fails it (U28).
@@ -55,16 +57,19 @@ explain how; this page says what. Where another file disagrees, this page wins.
     decide outcomes; reproducible and trainable. Everything else is an internal diagnostic.
 12. **Evidence for a learning claim.** Rule fidelity applies unless `claims.knowledge` is explicitly false. The portfolio requires both claims. A claim
     that players learn a decision also needs measured play from the same player on their first
-    and fifth runs, knowledge ablation by randomizing the deciding rules, and a short transfer
-    assessment after play. Keep the assessment outside the game. Record fidelity and learning
-    evidence separately in the same ground-truth report.
-13. **Judge by playing.** A person plays a reference and then the game before judging. Describe
+    and fifth runs, knowledge ablation by randomizing a deciding rule input, and a short transfer
+    assessment after play. Keep the assessment outside the game. Store public rule cases in
+    `design/knowledge.json` and the five play traces and first held-out answer in the
+    local version 2 `qa/ground-truth.json`. Inspect fidelity and learning evidence separately
+    in the ground-truth verification report.
+13. **Judge by playing.** Before a release is judged, a person plays a reference and then the game. Describe
     the comparison by genre, mechanic and play moment in public notes. Give playability the most
     weight and use the lowest grade to determine the release floor. Keep the player's observations
     with the automatic check results.
-14. **Acceptance is a session, not one shot.** One clarify message with recommended defaults; every
-    answer lands in `requirements.json`; a vertical slice; two or three feedback rounds; the person
-    who asked gets a playable link and their exact words are kept with each round.
+14. **Acceptance is a session, not one shot.** One kickoff message with recommended defaults; every
+    answer lands in `requirements.json`; the person picks a concept, approves one style still and
+    plays the first two minutes; they get a playable link with one hand-over question, each reply
+    with changes is a new round, and their exact words are kept with each round.
 15. **Every visible change is looked at.** Screens that changed are reviewed side by side with the
     reference before they count as done; "gates pass" never substitutes. Keep QA screenshots and
     recordings local; commit only light public media.

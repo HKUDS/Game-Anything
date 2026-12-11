@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomInt } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
   renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { loadManifest } from './assets.mjs';
 import { escapeHTML, sha256 as digest } from './encoding.mjs';
 import { publishDirectory } from '../../kits/genre-templates/_shared/publish-dir.mjs';
 import { initGame } from './init.mjs';
-import { openGame, UsageError } from './runtime.mjs';
+import { loadPackage, openGame, UsageError } from './runtime.mjs';
 
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const hex = /^#[a-f\d]{6}$/i;
@@ -62,6 +62,59 @@ export function stylePackDigest(repo, id) {
   return hash.digest('hex');
 }
 
+// Validate the same-scene cohort before any image is put in front of a reviewer.
+export function packReviewGroups(groups) {
+  if (!Array.isArray(groups) || !groups.length || new Set(groups.map((group) => group?.template)).size !== groups.length) {
+    throw new UsageError('Pack review needs unique template groups');
+  }
+  const entries = [];
+  for (const { template, candidates, scenarios, ruleFiles } of groups) {
+    if (!Array.isArray(candidates) || !Array.isArray(scenarios)) throw new UsageError(`${template}: need candidates and scenarios`);
+    const originals = candidates.filter(({ control }) => !control);
+    const packs = new Set(originals.map(({ pack }) => pack));
+    const keys = candidates.map(({ pack, control }) => JSON.stringify([pack, control]));
+    if (!slug.test(template) || packs.size !== 3 || originals.length !== 3 ||
+        new Set(keys).size !== candidates.length ||
+        !candidates.every(({ pack, root, control, original }) => slug.test(pack) && nonempty(root) &&
+          (!control || ['recolor', 'missing-state'].includes(control) && packs.has(original) &&
+            (control === 'recolor' ? !packs.has(pack) : pack === original))) ||
+        !Array.isArray(ruleFiles) || !ruleFiles.length ||
+        !scenarios?.some(({ prefix }) => prefix?.length === 0) ||
+        !scenarios.some(({ expect }) => ['won', 'lost', 'draw'].includes(expect))) {
+      throw new UsageError(`${template}: need three packs, explicit rule files, an opening decision and a terminal decision`);
+    }
+    for (const row of candidates) {
+      const pkg = loadPackage(row.root);
+      const manifest = pkg.manifest;
+      if (manifest.template !== template || (manifest.style?.pack ?? manifest.templateStyle?.pack) !== row.pack) {
+        throw new UsageError(`${row.root}: manifest must declare template ${template} and pack ${row.pack}`);
+      }
+      entries.push({ ...row, pkg, template, ruleFiles, scenarios });
+    }
+  }
+  if (!['recolor', 'missing-state'].every((kind) => entries.some(({ control }) => control === kind))) {
+    throw new UsageError('Pack review needs a recolor and a missing-state control');
+  }
+  return entries;
+}
+
+export async function packRuleDigest(pkg, files) {
+  const fingerprints = [];
+  for (const file of [...new Set(files)].sort()) {
+    fingerprints.push([file, digest(await packageBytes(pkg.root, file))]);
+  }
+  return digest(JSON.stringify(fingerprints));
+}
+
+export function shufflePackTrials(trials) {
+  const ordered = [...trials];
+  for (let i = ordered.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+  }
+  return ordered;
+}
+
 function readPack(repo, id) {
   const directory = packDirectory(repo, id);
   if (!existsSync(path.join(directory, 'pack.json'))) throw new UsageError(`unknown style pack "${id}"; run ga styles --list`);
@@ -79,7 +132,7 @@ function readPack(repo, id) {
       !validScale(t.type?.scale, 5) || !validScale(t.spacing, 5) || !validScale(t.radii, 2) ||
       !Number.isInteger(t.type.weight) || !Number.isInteger(t.border) || !nonempty(t.shadow) ||
       !pack.references?.length || !pack.references.every(({ title, page, screenshot, observation }) =>
-        nonempty(title) && httpsUrl(page) && httpsUrl(screenshot) && nonempty(observation)) ||
+        nonempty(title) && (page === undefined || httpsUrl(page)) && httpsUrl(screenshot) && nonempty(observation)) ||
       ![pack.render?.camera, pack.render?.recipe, pack.motion?.direction, pack.motion?.ease, pack.audio?.mood].every(nonempty) ||
       !validScale([pack.motion.fastMs, pack.motion.actionMs, pack.motion.idleMs], 3) ||
       !['do', 'avoid'].every((key) => Array.isArray(pack.rules?.[key]) && pack.rules[key].length && pack.rules[key].every(nonempty)) ||
@@ -935,6 +988,16 @@ export async function styleConformance(repo, { pkg, browser, base }) {
   if (pkg.manifest.art?.line === 'gen') {
     for (const [key, asset] of rows) {
       if (asset?.source?.kind !== 'generated' || typeof asset.source.sha256 !== 'string') continue;
+      const pathname = 'assets/' + key;
+      const entry = localFiles.get(pathname);
+      if (entry && !entry.link && digest(readFileSync(entry.file)) === asset.source.sha256) allowed.add(pathname);
+    }
+  }
+  // One pinned open family (ga.json art.line "open", imported by `ga art family` into assets/family/<id>/)
+  // joins the same way: a reuse row whose sha256 matches the shipped bytes.
+  if (pkg.manifest.art?.line === 'open') {
+    for (const [key, asset] of rows) {
+      if (!key.startsWith('family/') || asset?.source?.kind !== 'reuse' || typeof asset.source.sha256 !== 'string') continue;
       const pathname = 'assets/' + key;
       const entry = localFiles.get(pathname);
       if (entry && !entry.link && digest(readFileSync(entry.file)) === asset.source.sha256) allowed.add(pathname);

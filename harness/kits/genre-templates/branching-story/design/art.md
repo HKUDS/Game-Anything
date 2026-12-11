@@ -1,26 +1,23 @@
 # The release desk
 
-The camera puts two people across a work desk, with two physical docket clips
-low in the composition. The active work moves out of the player's hand and into
-a press, deck or projector. Reaching publication changes the light and opens
-the view toward the waiting street. The phone view crops the wall and keeps
-both people, both clips and the machine in frame.
+Two people face the player across a work desk, with a window opening behind
+them and the active dockets in front. The opening docket is part of the action's
+hit area. The phone layout keeps the device, the cast and both docket positions
+visible while moving the wait control below the rights slip.
 
-Run state lives on the desk, not in a status line: the person holding your
-promise wears a ribbon, the slip beside the machine shows the copy going to
-press (photo, sketch or house print), and from the proof on a credit strip runs
-along its foot or shows as a torn red gap. Each clip names the move and its
-cost in minutes and audience, worked out from the rules before you commit.
+The person who holds the promise wears a ribbon. The proof shows the selected
+material, credit strip and permission mark. Publication or refusal stays
+visible at the device while the result explains the outcome. Forecast costs
+remain on the dockets. Reduced motion holds action cues in place.
 
-- Ink & Paper. Lantern Lane uses carved frames, broken hatch marks and warm
-  pools of light around a broadsheet press. The paper and author mark carry
-  decisions. Refer to the local Ink & Paper kit sample for linework and warm stock.
-- Bold Comic. Overpass Radio uses a wide studio clock, angled shadow blocks
-  and heavy contours around tape reels and the live lamp. Refer to the local
-  Bold Comic kit sample for flat colour and heavy edge hierarchy.
-- Cozy Pixel. Mulberry Court uses a low-resolution stage, unfiltered
-  enlargement, four-step shadows and square highlights. Refer to the local
-  Cozy Pixel kit sample for low-resolution silhouettes and warm highlights.
+- Ink & Paper uses ink outlines, arched frames, paper grain and hand-drawn
+  figures. It holds the verdict at the proof.
+- Bold Comic uses angled panels, broad contours, hard shadows and halftones.
+  Its actions leave a graphic stamp on the device.
+- Cozy Pixel uses stepped silhouettes, an unfiltered low-resolution canvas,
+  block textures and square transfer particles.
 
-Original geometry and synthesized sound are rebuilt at runtime. The canonical
-style kit and any pinned typography are licensed and listed in the asset ledger.
+The template supplies geometry, timing and localized text. Its per-pack
+painters draw the room, cast, device and props through the look contract.
+The audio layer maps accepted input and visible consequences to pack cues.
+The generated asset ledger carries the original font and audio provenance.

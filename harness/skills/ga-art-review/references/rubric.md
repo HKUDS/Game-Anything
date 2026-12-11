@@ -285,7 +285,7 @@ the levels in §1. Check both devices and cite the moment that limits each score
 | `ceremonies` | Anticipation, impact and recovery make the stakes clear. Victory and failure read distinctly. |
 | `pull` (上头) | The opening provides a reason to act, the stakes build, and the outcome makes another attempt tempting. Name the moment that earns or loses that urge. |
 
-If the needed recording is missing, run `npx ga record <dir> --round N --losing` on the build
+If the needed recording is missing, run `npx --no-install ga record <dir> --round N --losing` on the build
 under review, or take matching live recordings if the tool omits a beat. An older clip may
 show a regression's history. Use current footage or live evidence to judge the current build.
 For anything the reviewer could not watch, use `status: "not_assessed"` with the missing

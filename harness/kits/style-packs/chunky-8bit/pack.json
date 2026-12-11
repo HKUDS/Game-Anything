@@ -10,8 +10,8 @@
     "zh-CN": "十色画出暮色果园。沿轨道采下两颗灯果，第一颗会抬起挡路的闸门。"
   },
   "sampleTitle": {
-    "en": "Lanternfruit Run",
-    "zh-CN": "灯果小径"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2d",
   "style": "chunky-8bit",
@@ -81,7 +81,23 @@
   "audio": {
     "mood": "A short contact click on harvest and delivery.",
     "cue": "contact.ogg",
-    "moodId": "retro-arcade"
+    "moodId": "retro-arcade",
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

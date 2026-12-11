@@ -5,6 +5,10 @@ description: Design local shared-screen, pass-and-play or host-driven multi-seat
 
 # Multi-seat play
 
+Use this route when the request or chosen mechanic calls for distinct acting seats. Establish
+which seat can make the opening move, with which gesture and on which device. Check that the
+owner can open the preview there. For a shared device, include the handoff in that first run.
+
 Name the deal between seats before picking controls. A two-player dispatch game can give each seat one
 courier and make the bridge a shared bottleneck. Each player submits a route, then both see who waited
 and why. Decide which information is shared, what gets revealed after commitment and how a player can
@@ -58,6 +62,15 @@ For symmetric design, swap roles on each seed and examine seat advantage across 
 When asymmetry is intended, document the different win conditions and check each seat has a viable
 route. Add matched policies where seats in a larger game require different strategies.
 
+- At greybox, witness one valid active-seat gesture through the live controls and its public
+  response. Try the same class of gesture from an inactive seat and record that it cannot commit
+  or advance the round. Capture the pre- and post-input state and any visible rejection cue. For
+  simultaneous play, a seat that has finished or is outside the round supplies the inactive case.
+  Then play through one round resolving exactly once and inspect each seat's view before and after
+  the reveal. Include the target device, revision and what the owner could open and operate.
+- The automatic live input witness expects a change. Use it for the valid move and use an explicit
+  browser test or observed gesture for the inactive attempt. Record whether anything advanced.
+  The environment replay checks simulation parity and seat projections.
 - For local simultaneous play, use a [joint input witness](../../kits/schemas/game-api.md#live-input-witness)
   with distinct seats and a changed public outcome. The witness dispatches its gestures in order.
   It checks the application's real batching path. Manually test both orders, a missing commit and

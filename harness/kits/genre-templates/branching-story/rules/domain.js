@@ -232,7 +232,7 @@
   function observe(S) {
     const { index, time, reach, target, trust, material, promise, room, edited, credit, open, commercial,
       permission, proofed, volunteer, reserved, delivered, rush, standby } = S;
-    return { index, time, reach, target, trust, material, promise, room, edited, credit, open, commercial,
+    return { index, beat: decision(S), time, reach, target, trust, material, promise, room, edited, credit, open, commercial,
       permission, proofed, volunteer, reserved, delivered, rush, standby, restriction: config.restriction };
   }
 

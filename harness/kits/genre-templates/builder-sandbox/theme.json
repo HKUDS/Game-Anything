@@ -4,8 +4,8 @@
   "pack": "",
   "locales": {
     "en": {
-      "title": "Light the Park",
-      "subtitle": "Wire the paths, light the lamps",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "A building game about wiring park paths so the lamps come on",
       "names": [
         "Power",
@@ -24,8 +24,8 @@
       "nextSpot": "red socket"
     },
     "zh-CN": {
-      "title": "点亮公园",
-      "subtitle": "接通电线，点亮园路的灯",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "给公园园路接电线、点亮路灯的建造游戏",
       "names": [
         "电源",

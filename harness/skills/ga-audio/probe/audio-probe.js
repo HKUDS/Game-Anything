@@ -66,11 +66,26 @@
       return result;
     };
   }
+  const routedMedia = new WeakSet();
+  const contextPrototype = (window.AudioContext ?? window.webkitAudioContext)?.prototype;
+  const mediaSource = contextPrototype?.createMediaElementSource;
+  if (mediaSource) {
+    contextPrototype.createMediaElementSource = function (element) {
+      const node = mediaSource.call(this, element);
+      routedMedia.add(element);
+      return node;
+    };
+  }
+  const mediaEntry = el => ({ t: now(), src: el.currentSrc || el.src, muted: el.muted, volume: el.volume,
+    routed: routedMedia.has(el) });
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function (...a) {
-    P.media.push({ t: now(), src: this.currentSrc || this.src, muted: this.muted, volume: this.volume });
+    keep(P.media, mediaEntry(this), 10000, 5000);
     return play.apply(this, a);
   };
+  window.addEventListener('playing', event => {
+    if (event.target instanceof HTMLMediaElement) keep(P.media, mediaEntry(event.target), 10000, 5000);
+  }, true);
 
   for (const type of ['pointerdown', 'keydown', 'click', 'touchend']) {
     window.addEventListener(type, (e) => {
@@ -120,13 +135,14 @@
     }, { once: true });
   };
   // Measure each routed cue on its own gain, before the mix. Ordinary SFX cannot satisfy A8.
-  P.observeStinger = (id, node, when, end) => {
+  P.observeStinger = (id, node, when, end, event) => {
     const ctx = node.context;
     if (!realtime(ctx)) return;
     const t = now();
     const delayMs = Math.max(0, when - ctx.currentTime) * 1000;
     const record = { id, t, scheduledAt: t + delayMs + (ctx.baseLatency + (ctx.outputLatency || 0)) * 1000,
       peakDb: -200, audibleAt: null };
+    if (event) Object.assign(record, { role: event.role, occurrence: event.occurrence });
     keep(P.stingers, record, 1000);
     pendingStingers.add({ record, ctx, when, end: Math.min(end, when + 0.4) + 0.05, ...meters(node), node });
   };

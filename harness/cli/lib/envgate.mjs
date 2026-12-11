@@ -1,10 +1,11 @@
 // A game passes the `env` gate only when its rules run headless with the
 // same hashes as the browser, it declares what agent capability it trains, it generates tasks across
-// difficulties with disjoint train / held-out seeds, every task ends in a verifier result, and the
-// observations do not leak hidden state (counterfactual check).
+// difficulties with disjoint train / held-out seeds, later observations improve decisions, every
+// task ends in a verifier result, and observations do not leak hidden state (counterfactual check).
 import { isDeepStrictEqual } from 'node:util';
 import { candidates, randomMove, selectCandidate, valueKey } from '../../agent-api/baselines/policy.mjs';
 import { sampleTasks, winInterval } from './arena.mjs';
+import { sha256 } from './encoding.mjs';
 import { loadEnv, seededRandom } from './env.mjs';
 import { openGame } from './runtime.mjs';
 import { parityDifference, saveReplay } from './replay.mjs';
@@ -15,6 +16,15 @@ const WINDOW_BAND = [0.2, 0.8];
 const WINDOW_SEEDS = 16;
 const TRAIN_SEEDS = 48;
 const WINDOW_POLICIES = ['random', 'greedy', 'informed'];
+const FAMILY_FORMAT = 'ga.env.task-families.v1';
+const FAMILY_SAMPLE_SEED = 349129;
+const MIN_DISTINCT_HELDOUT_TASKS = 8;
+const OPENING_REPLAY_MARGIN = 0.125;
+const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const distinctStrings = (values) => Array.isArray(values) && values.length > 0
+  && values.every((value) => typeof value === 'string' && value.trim()) && new Set(values).size === values.length;
+const statePath = (path) => Array.isArray(path) && path.length > 0
+  && path.every((key) => typeof key === 'string' && key.trim());
 
 function declarationProblems(decl) {
   const p = [];
@@ -35,6 +45,45 @@ function declarationProblems(decl) {
     if (!Array.isArray(t.difficulties) || t.difficulties.some((difficulty) => !Number.isSafeInteger(difficulty)) ||
       new Set(t.difficulties).size < MIN_DIFFICULTIES || new Set(t.difficulties).size !== t.difficulties.length) p.push(`env.tasks.difficulties needs at least ${MIN_DIFFICULTIES} levels (the difficulty window)`);
   }
+  if (decl.benchmark !== undefined) p.push(...benchmarkProblems(decl));
+  return p;
+}
+
+function benchmarkProblems({ benchmark, tasks, actionSpace, seats }) {
+  if (!record(benchmark)) return ['env.benchmark must be an object'];
+  const p = [];
+  const { familyFolds, hiddenState, parityRoutes } = benchmark;
+  if (familyFolds !== undefined) {
+    const groups = [familyFolds?.train, familyFolds?.heldout];
+    if (!groups.every(distinctStrings) || new Set(groups.flat()).size !== groups.flat().length ||
+      groups.flat().some((name) => ['train', 'heldout'].includes(name) || !Object.hasOwn(tasks?.splits ?? {}, name))) {
+      p.push('env.benchmark.familyFolds needs distinct named train and heldout families from env.tasks.splits (separate from train/heldout seeds)');
+    }
+    const mechanics = familyFolds?.mechanics;
+    if (!Array.isArray(mechanics) || !mechanics.length || mechanics.some((path) =>
+      !statePath(path) || path[0] === 'log' || path.some((key) => taskMetadata.has(key))) ||
+      new Set(mechanics.map((path) => JSON.stringify(path))).size !== mechanics.length) {
+      p.push('env.benchmark.familyFolds.mechanics needs unique paths to stable, rule-relevant setup values');
+    }
+  }
+  if (familyFolds !== undefined || hiddenState !== undefined) {
+    if (!Array.isArray(hiddenState) || hiddenState.some((probe) => !distinctStrings(probe?.traceActions)
+      || probe.traceActions.some((id) => !Object.hasOwn(actionSpace ?? {}, id))
+      || !statePath(probe.path)
+      || ['seed', '_rng', 'turn', 'log'].includes(probe.path[0])
+      || (probe.privateTo !== undefined && (!distinctStrings(probe.privateTo)
+        || probe.privateTo.some((seat) => !(seats?.ids ?? ['player']).includes(seat)))))
+      || new Set(hiddenState.map(({ path }) => JSON.stringify(path))).size !== hiddenState.length) {
+      p.push('env.benchmark.hiddenState needs unique state paths and legal non-revealing traceActions, or [] for a fully observed task');
+    }
+  }
+  if (parityRoutes !== undefined && (!record(parityRoutes) || ['won', 'lost'].some((kind) => {
+    const route = parityRoutes[kind];
+    return !record(route?.task) || !Object.hasOwn(tasks?.splits ?? {}, route.task.split) ||
+      !Number.isSafeInteger(route.task.seed) || !tasks?.difficulties?.includes(route.task.difficulty) ||
+      !Array.isArray(route.actions) || !route.actions.length || !route.actions.every(record) ||
+      (route.seat !== undefined && !(seats?.ids ?? ['player']).includes(route.seat));
+  }))) p.push('env.benchmark.parityRoutes needs won and lost routes with structured split tasks and step envelopes');
   return p;
 }
 
@@ -47,25 +96,55 @@ function effectiveState(value) {
     .map(([key, child]) => [key, effectiveState(child)]));
 }
 
+// A scenario's initialized reducer inputs survive descriptor and presentation labels.
+const taskMetadata = new Set([...descriptor, '_rng', 'family', 'familyId', 'familyLabel', 'taskId', 'taskLabel',
+  'scenarioId', 'splitId', 'difficultyId', 'label', 'title', 'name', 'description']);
+function canonical(value, omit) {
+  if (Array.isArray(value)) return value.map((child) => canonical(child, omit));
+  if (!record(value)) return value;
+  return Object.fromEntries(Object.keys(value).sort().filter((key) => !omit.has(key))
+    .map((key) => [key, canonical(value[key], omit)]));
+}
+
+export function canonicalTaskFingerprint(snapshot) {
+  const { log, ...state } = snapshot.state;
+  return 'sha256:' + sha256(JSON.stringify(canonical(state, taskMetadata)));
+}
+
 // The same seed and focal seat face the same legal-random opponents across the ladder.
 async function playTask(env, task, maxSteps, {
   policy, declaredPolicy, seed = task.seed, collectInputs = false, position = 0,
+  captureOpening = false, openingTable, onSnapshot,
 } = {}) {
   let view = env.reset(task);
   const inputs = collectInputs
     ? effectiveState({ state: env.snapshot().state, active: view.active, legal: view.legal }) : undefined;
   const seats = env.seats();
   const seat = seats[position % seats.length];
+  const opening = (captureOpening || openingTable) && JSON.stringify(canonical({
+    seat, active: view.active, observation: env.observe(seat), legal: env.legal(seat),
+  }, descriptor));
+  const script = openingTable?.get(opening)?.actions;
+  const actions = [];
+  let fallbackSteps = 0, steps = 0;
   const random = seededRandom(seed);
   const opponent = seededRandom(seed ^ 0xef2c170b);
   if (declaredPolicy) await declaredPolicy.reset?.(seed);
   let result = view.status === 'playing' ? null : env.verify(seat);
   for (let i = 0; i < maxSteps && view.status === 'playing'; i++) {
     if (!view.active.length) break;
+    if (onSnapshot && i > 0 && (i & (i - 1)) === 0) onSnapshot(i, env.snapshot());
     const moves = {};
     for (const id of view.active) {
       const legal = id === view.seat ? view.legal : env.legal(id);
-      if (id === seat && declaredPolicy) {
+      if (id === seat && openingTable) {
+        const move = script?.[i];
+        if (move && legal.some(({ id }) => id === (move.id ?? move))) moves[id] = move;
+        else {
+          fallbackSteps++;
+          moves[id] = candidates([legal.find((action) => action.idle) ?? legal[0]])[0].move;
+        }
+      } else if (id === seat && declaredPolicy) {
         const observation = id === view.seat ? view.observation : env.observe(id);
         moves[id] = await declaredPolicy.act({ observation, legal });
       } else {
@@ -74,12 +153,14 @@ async function playTask(env, task, maxSteps, {
           : randomMove(legal, id === seat ? random : opponent);
       }
     }
+    if (captureOpening) actions[i] = moves[seat];
     view = env.mode === 'simultaneous' ? env.step({ moves })
       : env.step({ seat: view.seat, action: moves[view.seat] });
     if (Object.hasOwn(moves, seat)) policy?.record?.(view.rewards[seat]);
     result = view.outcomes[seat];
+    steps++;
   }
-  return { result, inputs, seat };
+  return { result, inputs, seat, opening, actions, lookupHit: Boolean(script), fallbackSteps, steps };
 }
 
 // Freeze two small action-value tables from train-only play. Both key on what the player can see (the
@@ -175,7 +256,7 @@ function assessWindow(curves, outcomes, problems) {
   return witnesses;
 }
 
-async function checkWindow(env, difficulties, maxSteps, scenario, problems, { pkg, trust, ran, main = true }) {
+async function checkWindow(env, difficulties, maxSteps, scenario, problems, { pkg, trust, ran, onTrained, main = true }) {
   const start = performance.now();
   const { splits } = env.manifest.env.tasks;
   const count = (split, cap) => Math.min(cap, splits[split].to - splits[split].from + 1);
@@ -198,6 +279,7 @@ async function checkWindow(env, difficulties, maxSteps, scenario, problems, { pk
       task.difficulty = difficulties[Math.floor(index * difficulties.length / trainingTasks.length)];
     }
     const policies = await trainWindowPolicies(env, trainingTasks, maxSteps);
+    onTrained(policies.informed);
     for (const difficulty of difficulties) {
       const tasks = sampleTasks(env, { split: 'heldout', n, difficulty, scenario });
       for (const [name, curve] of Object.entries(curves)) {
@@ -249,13 +331,339 @@ async function checkWindow(env, difficulties, maxSteps, scenario, problems, { pk
     elapsedMs: Math.round(performance.now() - start) };
 }
 
+function supportOf(episodes) {
+  const fingerprints = new Set(episodes.map(({ fingerprint }) => fingerprint));
+  const signatures = [...new Set(episodes.map(({ signature }) => signature).filter(Boolean))].sort();
+  return { episodes: episodes.length, distinctTasks: fingerprints.size, fingerprints: [...fingerprints].sort(),
+    ...(signatures.length && { signatures }) };
+}
+
+function overlapOf(left, right) {
+  const seen = new Set(left.fingerprints);
+  const fingerprints = right.fingerprints.filter((value) => seen.has(value));
+  return { distinctTasks: fingerprints.length, fingerprints };
+}
+
+const atPath = (state, path) => path.reduce((value, key) => value && Object.hasOwn(value, key) ? value[key] : undefined, state);
+
+function privateView(env, privateTo) {
+  const seats = env.seats();
+  return { seats, active: env.active(), players: Object.fromEntries((privateTo ?? seats).filter((seat) => seats.includes(seat))
+    .map((seat) => [seat, { observation: env.observe(seat), text: env.observe(seat, 'text'), mask: env.legal(seat) }])) };
+}
+
+function nonRevealingMoves(env, active, actionId) {
+  const legal = active.map((seat) => env.legal(seat));
+  const target = legal.findIndex((actions) => actions.some(({ id }) => id === actionId));
+  if (target === -1) return null;
+  const moves = Object.fromEntries(active.map((seat, i) => [
+    seat, candidates(i === target ? legal[i].filter(({ id }) => id === actionId) : legal[i])[0].move,
+  ]));
+  return env.mode === 'simultaneous' ? { moves } : { seat: active[0], action: moves[active[0]] };
+}
+
+function probePrivacy(env, groups, definitions, problems) {
+  return definitions.map(({ path, privateTo, traceActions }) => {
+    const evidence = { path, sampled: 0, variations: 0, traceComparisons: 0, checkedTraceActions: [],
+      missing: 0, leaks: [] };
+    const checked = new Set();
+    for (const samples of groups.values()) {
+      for (const { snapshot, step, task } of samples) {
+        evidence.sampled++;
+        const value = atPath(snapshot.state, path);
+        if (value === undefined) { evidence.missing++; continue; }
+        const donor = samples.find((other) => {
+          const candidate = atPath(other.snapshot.state, path);
+          return other.task.seed !== task.seed && candidate !== undefined && !isDeepStrictEqual(value, candidate);
+        });
+        if (!donor) continue;
+        const variant = structuredClone(snapshot);
+        Object.defineProperty(atPath(variant.state, path.slice(0, -1)), path.at(-1), {
+          value: structuredClone(atPath(donor.snapshot.state, path)), enumerable: true, writable: true, configurable: true,
+        });
+        const restore = (state) => { env.restore(state); return privateView(env, privateTo); };
+        const report = (channel) => evidence.leaks.push({ task, donor: donor.task, step, channel });
+        try {
+          const before = restore(snapshot);
+          if (!Object.keys(before.players).length) continue;
+          const changed = restore(variant);
+          evidence.variations++;
+          if (!isDeepStrictEqual(before.seats, changed.seats)) report('seats');
+          if (!isDeepStrictEqual(before.active, changed.active)) report('active');
+          for (const [seat, fields] of Object.entries(before.players)) {
+            for (const [key, value] of Object.entries(fields)) {
+              if (!isDeepStrictEqual(value, changed.players[seat]?.[key])) report(`${seat}.${key}`);
+            }
+          }
+          if (!isDeepStrictEqual(before, changed)) continue;
+          for (const id of traceActions) {
+            env.restore(snapshot);
+            const envelope = nonRevealingMoves(env, before.active, id);
+            if (!envelope) continue;
+            const take = () => {
+              const { rewards, outcomes, tags, status, terminated, truncated } = env.step(envelope);
+              return { public: privateView(env, privateTo), rewards, outcomes, tags, status, terminated, truncated };
+            };
+            const expected = take();
+            env.restore(variant);
+            const actual = take();
+            evidence.traceComparisons++;
+            checked.add(id);
+            for (const key of Object.keys(expected)) {
+              if (!isDeepStrictEqual(expected[key], actual[key])) report(`trace.${id}.${key}`);
+            }
+          }
+        } finally { env.restore(snapshot); }
+      }
+    }
+    evidence.checkedTraceActions = [...checked].sort();
+    const pathName = path.join('.');
+    if (evidence.leaks.length) problems.push(`privacy: ${pathName} changes public data at a later snapshot (${evidence.leaks[0].channel})`);
+    if (!evidence.variations || checked.size !== traceActions.length) {
+      problems.push(`privacy: ${pathName} lacks a later real-value substitution or a non-revealing trace witness for every declared action`);
+    }
+    return evidence;
+  });
+}
+
+function policyScore(runs) {
+  const wins = runs.filter(({ result }) => result?.success).length;
+  const completed = runs.filter(({ result }) => result).length;
+  return { episodes: runs.length, completed, wins, winRate: wins / runs.length,
+    meanScore: completed === runs.length ? runs.reduce((sum, { result }) => sum + result.score, 0) / completed : null };
+}
+
+async function checkTaskFamilies(env, difficulties, scenarios, maxSteps, problems, { pkg, trust, ran, trained, replayTiers }) {
+  const { tasks: { splits }, benchmark } = env.manifest.env;
+  const folds = benchmark?.familyFolds;
+  const named = folds ? [...folds.train, ...folds.heldout] : [];
+  const names = ['train', 'heldout', ...named];
+  const cap = 48;
+  const all = Object.fromEntries(names.map((name) => [name, []]));
+  const evidence = { format: FAMILY_FORMAT, familyFolds: folds ?? null, sampleSeed: FAMILY_SAMPLE_SEED,
+    maxEpisodesPerSplitPerCell: cap, cells: [], support: {}, familyComparisons: [] };
+  const probes = new Map();
+  const useDeclared = trust.allowed.has('informed');
+  // Separate processes keep an evaluating package policy from updating the policy used to fit later cells.
+  await withVerifiedPolicies(pkg, env, useDeclared ? ['informed', 'informed'] : [],
+    { allowed: trust.allowed, ran }, async ([fitPolicy, evalPolicy]) => {
+    for (const scenario of scenarios) for (const difficulty of difficulties) {
+      const sampled = Object.fromEntries(names.map((split) => [split, sampleTasks(env, {
+        split, difficulty, scenario, sampleSeed: FAMILY_SAMPLE_SEED, n: Math.min(cap, splits[split].to - splits[split].from + 1),
+      }).map((task) => {
+        env.reset(task);
+        const snapshot = env.snapshot();
+        const episode = { task, fingerprint: canonicalTaskFingerprint(snapshot) };
+        if (folds) {
+          const mechanics = folds.mechanics.map((path) => atPath(snapshot.state, path));
+          if (mechanics.includes(undefined)) throw new Error(`family mechanics absent at seed ${task.seed} in ${split}`);
+          episode.signature = 'sha256:' + sha256(JSON.stringify(canonical(mechanics, taskMetadata)));
+        }
+        all[split].push(episode);
+        return episode;
+      })]));
+      const support = Object.fromEntries(names.map((name) => [name, supportOf(sampled[name])]));
+      for (const name of named) {
+        if (support[name].signatures.length !== 1) {
+          problems.push(`task families: "${name}" has no stable mechanics signature in scenario ${scenario ?? 'default'} at difficulty ${difficulty}`);
+        }
+      }
+      const cell = { scenario: scenario ?? null, difficulty, seeds: Object.fromEntries(names.map((name) =>
+        [name, sampled[name].map(({ task }) => task.seed)])), support,
+      sameDistributionOverlap: overlapOf(support.train, support.heldout) };
+      evidence.cells.push(cell);
+      if (!folds && !benchmark?.hiddenState?.length && !replayTiers.has(difficulty)) continue;
+      const policy = trained.get(scenario);
+      if (!evalPolicy && !policy) {
+        if (folds || benchmark?.hiddenState?.length) problems.push('task families: opening replay needs a measured reference policy');
+        continue;
+      }
+      const openingTable = new Map();
+      const reference = ({ task }, index, captureOpening = false) => playTask(env, task, maxSteps, {
+        declaredPolicy: captureOpening ? fitPolicy : evalPolicy,
+        policy, captureOpening, position: index, seed: 0x73291a00 + index * 47,
+        onSnapshot: benchmark?.hiddenState?.length && index < 4 ? (step, snapshot) => {
+          const key = JSON.stringify([scenario, difficulty, step]);
+          if (!probes.has(key)) probes.set(key, []);
+          probes.get(key).push({ task, step, snapshot });
+        } : undefined,
+      });
+      for (const split of ['train', ...(folds?.train ?? [])]) {
+        for (const [index, episode] of sampled[split].entries()) {
+          const run = await reference(episode, index, true);
+          if (!run.result) continue;
+          const previous = openingTable.get(run.opening)?.result;
+          if (!previous || Number(run.result.success) > Number(previous.success) ||
+            (run.result.success === previous.success && run.result.score > previous.score)) openingTable.set(run.opening, run);
+        }
+      }
+      cell.openingReplay = { reference: evalPolicy ? env.manifest.baselines.informed : 'train-only verifier policy',
+        trainingSplits: ['train', ...(folds?.train ?? [])], openings: openingTable.size, evaluation: {} };
+      if (folds && !openingTable.size) problems.push(`task families: no completed train route at difficulty ${difficulty}`);
+      for (const split of ['heldout', ...(folds?.heldout ?? [])]) {
+        const baseline = [], replays = [];
+        for (const [index, episode] of sampled[split].entries()) {
+          baseline.push(await reference(episode, index));
+          replays.push(await playTask(env, episode.task, maxSteps, {
+            openingTable, position: index, seed: 0x73291a00 + index * 47,
+          }));
+        }
+        const ref = policyScore(baseline), replay = policyScore(replays);
+        if (folds && ref.completed !== ref.episodes) problems.push(`task families: reference route did not complete on ${split} at difficulty ${difficulty}`);
+        cell.openingReplay.evaluation[split] = { reference: ref, replay, memorizerGap: ref.winRate - replay.winRate,
+          scoreGap: ref.meanScore === null || replay.meanScore === null ? null : ref.meanScore - replay.meanScore,
+          lookupHits: replays.filter(({ lookupHit }) => lookupHit).length,
+          fullyScripted: replays.filter(({ lookupHit, fallbackSteps, result }) => lookupHit && !fallbackSteps && result).length,
+          fallbackSteps: replays.reduce((sum, run) => sum + run.fallbackSteps, 0) };
+      }
+    }
+  });
+  evidence.support = Object.fromEntries(names.map((name) => [name, supportOf(all[name])]));
+  evidence.sameDistributionOverlap = overlapOf(evidence.support.train, evidence.support.heldout);
+  for (const [index, right] of named.entries()) {
+    const compare = [...named.slice(0, index), ...(folds.heldout.includes(right) ? ['train', 'heldout'] : [])];
+    for (const left of compare) {
+      const overlap = overlapOf(evidence.support[left], evidence.support[right]);
+      const signatures = evidence.support[right].signatures.filter((signature) => evidence.support[left].signatures.includes(signature));
+      evidence.familyComparisons.push({ left, right, overlap, sharedMechanicsSignatures: signatures });
+      if (overlap.distinctTasks) problems.push(`task families: "${right}" shares ${overlap.distinctTasks} canonical tasks with "${left}"`);
+      else if (signatures.length) problems.push(`task families: "${right}" shares a mechanics signature with "${left}"`);
+    }
+  }
+  if (benchmark?.hiddenState) evidence.privacy = probePrivacy(env, probes, benchmark.hiddenState, problems);
+  return evidence;
+}
+
+function trainingQualityProblems(evidence, replayTiers) {
+  const replayProblems = [], supportProblems = [], overlapProblems = [];
+  const taskCount = (n) => `${n} distinct ${n === 1 ? 'task' : 'tasks'}`;
+  for (const cell of evidence.cells) {
+    const { difficulty, scenario, support: { train, heldout }, sameDistributionOverlap, openingReplay } = cell;
+    const where = `${scenario === null ? '' : `scenario ${scenario}, `}difficulty ${difficulty}`;
+    if (heldout.distinctTasks < MIN_DISTINCT_HELDOUT_TASKS) {
+      supportProblems.push(`${where}: ${taskCount(heldout.distinctTasks)} from ${heldout.episodes} held-out seeds ` +
+        `(need at least ${MIN_DISTINCT_HELDOUT_TASKS}). Widen the generator so more seeds change the task rules or setup.`);
+    }
+    if (sameDistributionOverlap.distinctTasks === heldout.distinctTasks) {
+      overlapProblems.push(`${where}: training included every distinct held-out task ` +
+        `(${sameDistributionOverlap.distinctTasks}/${heldout.distinctTasks}, ${taskCount(train.distinctTasks)} in training). ` +
+        'Widen the generator so held-out seeds produce tasks absent from training.');
+    }
+    if (!replayTiers.has(difficulty)) continue;
+    const measured = openingReplay?.evaluation.heldout;
+    if (!measured) {
+      replayProblems.push(`${where}: opening-only replay could not be compared with an informed policy. ` +
+        'Supply a working informed policy or make the task learnable by the train-only baseline.');
+      continue;
+    }
+    const { reference, replay, memorizerGap } = measured;
+    if (reference.completed !== reference.episodes) {
+      replayProblems.push(`${where}: the informed policy finished ${reference.completed}/${reference.episodes} held-out tasks. ` +
+        'Make the policy and verifier finish within the playtest budget to compare opening-only replay.');
+    }
+    if (reference.wins - replay.wins <= OPENING_REPLAY_MARGIN * reference.episodes) {
+      replayProblems.push(`${where}: informed policy won ${reference.wins}/${reference.episodes} and opening-only replay won ${replay.wins}/${replay.episodes} ` +
+        `(gap ${(memorizerGap * 100).toFixed(1)} percentage points, need more than ${OPENING_REPLAY_MARGIN * 100}). ` +
+        'Vary the task after reset so later observations change what the agent should do.');
+    }
+  }
+  return [replayProblems, supportProblems, overlapProblems];
+}
+
+async function structuredRouteParity(page, env, maxSteps, ctx, kind, route) {
+  const { task: descriptor, actions } = route;
+  const proof = { descriptor, steps: 0, mismatchAt: -1, restores: 0, terminal: false };
+  if (actions.length > maxSteps) throw new Error(`route exceeds the ${maxSteps}-step playtest budget`);
+  const call = (op, arg) => page.evaluate(([operation, value]) => {
+    const api = window.__GA__.env;
+    const result = api[operation](value);
+    const seats = api.seats();
+    return { result, snapshot: api.snapshot(), hash: api.hash(), active: api.active(),
+      players: seats.map((seat) => ({ seat, observation: api.observe(seat), text: api.observe(seat, 'text'),
+        legal: api.legal(seat), outcome: api.verify(seat) })) };
+  }, [op, arg]);
+  const local = (result) => ({ result, snapshot: env.snapshot(), hash: env.hash(), active: env.active(),
+    players: env.seats().map((seat) => ({ seat, observation: env.observe(seat), text: env.observe(seat, 'text'),
+      legal: env.legal(seat), outcome: env.verify(seat) })) });
+  // Each transport restores its own snapshot. The worker's source digest guards imports in that transport.
+  const wire = ({ snapshot, ...view }) => {
+    const { digest, ...game } = snapshot.game;
+    return { ...view, snapshot: { ...snapshot, game } };
+  };
+  const same = (left, right) => isDeepStrictEqual(wire(left), wire(right));
+  const mismatch = async (phase, observed, expected) => {
+    const difference = await parityDifference(page, env, { extended: true, observed: wire(observed), expected: wire(expected) });
+    const replayFile = ctx && await saveReplay(ctx, `env-${kind}`, { mode: 'structured', descriptor,
+      actions: actions.slice(0, proof.steps), phase, difference });
+    return { ...proof, mismatchAt: proof.steps, phase, difference, replayFile };
+  };
+  let view = env.reset(descriptor);
+  const seat = route.seat ?? env.seats()[0];
+  const initial = local(view);
+  let browserView = await call('reset', descriptor);
+  if (!same(initial, browserView)) return mismatch('reset', browserView, initial);
+  for (const [index, action] of actions.entries()) {
+    const step = index + 1;
+    const saved = env.snapshot();
+    const browserSaved = browserView.snapshot;
+    const { rewards, outcomes, tags, ...prior } = view;
+    if (env.manifest.env.version === 1) delete prior.terminated;
+    view = env.step(action);
+    proof.steps = step;
+    const transition = local(view);
+    browserView = await call('step', action);
+    if (!same(transition, browserView)) return mismatch('step', browserView, transition);
+    if (step === 1 || step === actions.length) {
+      const restored = local(env.restore(saved));
+      const browserRestored = await call('restore', browserSaved);
+      if (!isDeepStrictEqual(restored.result, prior) || !isDeepStrictEqual(restored.snapshot, saved) ||
+        !isDeepStrictEqual(browserRestored.snapshot, browserSaved) || !same(restored, browserRestored)) {
+        return mismatch('restore', browserRestored, { ...restored, result: prior, snapshot: saved });
+      }
+      view = env.step(action);
+      const continued = local(view);
+      browserView = await call('step', action);
+      if (!isDeepStrictEqual(continued, transition) || !same(continued, browserView)) {
+        return mismatch('continuation', browserView, transition);
+      }
+      proof.restores++;
+    }
+  }
+  const expectedSuccess = kind === 'won';
+  const outcome = env.verify(seat);
+  const actualStatus = view.statuses?.[seat]?.status ?? view.status;
+  if (view.terminated !== true || view.truncated || view.active.length || actualStatus !== kind ||
+    outcome?.outcome !== kind || outcome.success !== expectedSuccess || !isDeepStrictEqual(outcome, view.outcomes[seat])) {
+    return { ...proof, phase: 'terminal-witness', mismatchAt: proof.steps, seat, status: actualStatus, outcome,
+      problem: `expected a natural ${kind} terminal with a consistent verifier outcome` };
+  }
+  return { ...proof, seat, terminal: true, outcome, hash: env.hash() };
+}
+
 export async function browserParity(page, env, maxSteps, ctx) {
   const declaration = env.manifest.env;
   const extended = await page.evaluate(() => Boolean(window.__GA__.env));
-  const needsEnvelope = declaration.version === 2 || env.mode === 'simultaneous'
+  const routes = declaration.benchmark?.parityRoutes;
+  const needsEnvelope = routes || declaration.version === 2 || env.mode === 'simultaneous'
     || (declaration.seats?.ids?.length ?? 1) > 1
     || Object.values(declaration.actionSpace).some((action) => action.params);
   if (!extended && needsEnvelope) throw new Error('Browser must expose window.__GA__.env for structured, multi-seat or v2 replay');
+
+  if (routes) {
+    const evidence = { scope: 'structured-winning-and-losing-routes', routes: {}, steps: 0, mismatchAt: -1 };
+    for (const kind of ['won', 'lost']) {
+      let proof;
+      try { proof = await structuredRouteParity(page, env, maxSteps, ctx, kind, routes[kind]); }
+      catch (error) { proof = { steps: 0, mismatchAt: 0, phase: 'route', problem: String(error.message || error).split('\n')[0] }; }
+      evidence.routes[kind] = proof;
+      evidence.steps += proof.steps;
+      if (evidence.mismatchAt === -1 && proof.mismatchAt >= 0) Object.assign(evidence, {
+        mismatchAt: proof.mismatchAt, phase: `${kind}/${proof.phase}`, difference: proof.difference,
+        replayFile: proof.replayFile, problem: proof.problem,
+      });
+    }
+    return evidence;
+  }
 
   if (!extended) {
     const trace = await page.evaluate(() => {
@@ -299,7 +707,7 @@ export async function browserParity(page, env, maxSteps, ctx) {
   } : { seed: 17 };
   let view = env.reset(descriptor);
   const same = (browser, expected) => browser.hash === env.hash() && isDeepStrictEqual(browser.result, expected);
-  const evidence = { descriptor, steps: 0, mismatchAt: -1, joint: false, structured: false,
+  const evidence = { scope: 'structured-sampled-route', descriptor, steps: 0, mismatchAt: -1, joint: false, structured: false,
     restored: false, continuedAfterRestore: false, terminal: false, truncated: false, clocked: false, timed: false };
   const actions = [];
   const mismatch = async (phase, observed, expected) => {
@@ -369,7 +777,7 @@ export async function envSuite(ctx) {
   let env;
   try { env = await loadEnv(pkg.root); }
   catch (e) {
-    return { status: 'FAIL', summary: `rules do not run headless: ${String(e.message || e).split('\n')[0]} (build on a ga-build template: game/ga-kernel.js + game/rules.js)`, details: { problems: [String(e.message || e)] } };
+    return { status: 'FAIL', summary: `rules do not run headless: ${String(e.message || e).split('\n')[0]} (keep game/ga-kernel.js + game/rules.js from the template, and if the rules object was renamed, set ga.json env.rulesGlobal to its new name)`, details: { problems: [String(e.message || e)] } };
   }
   try {
     problems.push(...declarationProblems(pkg.manifest.env));
@@ -415,15 +823,28 @@ export async function envSuite(ctx) {
     }
 
     details.windows = [];
+    const trained = new Map();
     const trust = await resolvePolicyTrust(pkg, env.manifest, env.manifest.baselines?.informed ? ['informed'] : [], ctx.trustedPackage === true);
     const ran = new Map();
     for (const scenario of scenarios) {
       const issues = [];
-      const window = await checkWindow(env, difficulties, maxSteps, scenario, issues, { pkg, trust, ran, main: scenario === scenarios[0] });
+      const window = await checkWindow(env, difficulties, maxSteps, scenario, issues, {
+        pkg, trust, ran, onTrained: (policy) => trained.set(scenario, policy), main: scenario === scenarios[0],
+      });
       problems.push(...issues.map((issue) => scenario === undefined ? issue : `scenario ${scenario}: ${issue}`));
       details.windows.push(window);
     }
     details.window = details.windows[0];
+    const replayTiers = new Set([t.defaultDifficulty, hi]);
+    let qualityProblems = [];
+    try {
+      details.taskFamilies = await checkTaskFamilies(env, difficulties, scenarios, maxSteps, problems, { pkg, trust, ran, trained, replayTiers });
+      qualityProblems = trainingQualityProblems(details.taskFamilies, replayTiers);
+    } catch (error) {
+      const issue = `task family checks could not run: ${String(error.message || error).split('\n')[0]}`;
+      details.taskFamilies = { format: FAMILY_FORMAT, error: issue };
+      problems.push(issue);
+    }
     details.trustedPolicies = [...ran.values()];
 
     // 3. Headless and browser agree hash for hash.
@@ -434,10 +855,10 @@ export async function envSuite(ctx) {
         else {
           try {
             const proof = await browserParity(page, env, maxSteps, ctx);
-            details.equivalence = proof;
+            details.equivalence = { scope: 'legacy-default-reset-and-step-hashes', ...proof };
             if (proof.mismatchAt >= 0) {
               details.replayFile = proof.replayFile;
-              problems.push(`headless and browser states diverge at step ${proof.mismatchAt} (${proof.phase}${proof.difference.path ? `, ${proof.difference.path}` : ''})`);
+              problems.push(`headless and browser parity failed at step ${proof.mismatchAt} (${proof.phase}${proof.difference?.path ? `, ${proof.difference.path}` : ''})${proof.problem ? `: ${proof.problem}` : ''}`);
             }
             else if (proof.descriptor && (!proof.steps || (!proof.terminal && !proof.truncated))) {
               problems.push('browser environment parity did not reach a terminal or truncated transition');
@@ -449,9 +870,11 @@ export async function envSuite(ctx) {
       } finally { await context.close(); }
     }
 
+    const failureSummary = [...problems.slice(0, 2), ...qualityProblems.flatMap((group) => group.slice(0, 1))].join(' · ');
+    problems.push(...qualityProblems.flat());
     const caps = pkg.manifest.env.capabilities.map((c) => c.id).join(', ');
-    if (ctx.browserUnavailable) {
-      const availability = ctx.browserUnavailable;
+    if (ctx.browserUnavailable || (env.manifest.env.benchmark?.parityRoutes && !details.equivalence && !problems.length)) {
+      const availability = ctx.browserUnavailable ?? { reason: 'structured-parity-pending', message: 'Replay the declared winning and losing routes in the browser.' };
       details.browser = { status: 'NOT_RUN', reason: availability.reason, engine: availability.engine, channel: availability.channel };
       if (!problems.length) return { status: 'NOT_RUN',
         summary: `Headless task, leak and difficulty checks passed (${details.tasks.length} tasks). Browser parity pending. ${availability.message}`,
@@ -460,7 +883,7 @@ export async function envSuite(ctx) {
     const parity = details.equivalence ? `, headless = browser over ${details.equivalence.steps} steps` : '';
     return {
       status: problems.length ? 'FAIL' : 'PASS',
-      summary: problems.length ? problems.slice(0, 2).join('; ')
+      summary: problems.length ? failureSummary
         : `RL environment: trains ${caps}; ${details.tasks.length} tasks verified across difficulty ${lo}–${hi}, difficulty window passed, no leaks${parity}`,
       details: { problems, ...details },
     };

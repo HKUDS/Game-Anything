@@ -1,6 +1,6 @@
 {
   "id": "tin-chorus",
-  "world": "Mill Lane clockwork shop",
+  "world": "XXX",
   "pack": "cozy-pixel",
   "art": {
     "scene": "clockwork",
@@ -19,7 +19,7 @@
   },
   "locales": {
     "en": {
-      "title": "Tin Chorus",
+      "title": "XXX",
       "about": "Breeding clockwork toys to fill customer orders",
       "goal": "Fill {orders} clockwork orders. Couple two toys to copy their traits.",
       "creature": "Springbot",
@@ -47,25 +47,26 @@
       "winReason": "Every customer got the traits they asked for.",
       "orders": {
         "blend": {
-          "name": "Mo · Tinkerer",
+          "name": "Tinkerer",
           "bark": "A brass one for my mantel."
         },
         "recessive": {
-          "name": "Jo · Mechanic",
+          "name": "Mechanic",
           "bark": "A short pin fits my machine."
         },
         "linked": {
-          "name": "Nell · Toymaker",
+          "name": "Toymaker",
           "bark": "I need a toothed rim for the chorus."
         },
         "line": {
-          "name": "Kit · Conductor",
+          "name": "Conductor",
           "bark": "Send a long pin that copies true."
         }
-      }
+      },
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "铁皮合唱团",
+      "title": "XXX",
       "about": "配对发条玩偶，按订单育出想要的特征",
       "goal": "完成 {orders} 单发条玩偶订单。把两个玩偶接到一起，复制它们的特征。",
       "creature": "发条偶",
@@ -93,22 +94,23 @@
       "winReason": "每位客人都拿到了想要的那件。",
       "orders": {
         "blend": {
-          "name": "莫师傅｜修补匠",
+          "name": "修补匠",
           "bark": "壁炉台上想摆一只黄铜色的。"
         },
         "recessive": {
-          "name": "小舟｜机修工",
+          "name": "机修工",
           "bark": "我的机器只装得下短轴。"
         },
         "linked": {
-          "name": "阿宁｜玩具匠",
+          "name": "玩具匠",
           "bark": "合唱团缺一只齿边的。"
         },
         "line": {
-          "name": "小齐｜指挥",
+          "name": "指挥",
           "bark": "送一只长轴的来，复制时也要一样。"
         }
-      }
+      },
+      "subtitle": "XXX"
     }
   }
 }

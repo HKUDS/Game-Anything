@@ -1,575 +1,542 @@
-import { line, oval, poly, rect, seeded } from './draw.js';
-import art from './art-settings.js';
-import { createCast, depth, person } from './cast.js';
+import { depth } from './cast.js';
+import { content, look, presentation, settings } from './art-look.js';
+import { actOf, districtFailed, focusDistrict, routeLabel, townLayout } from './camera.mjs';
 
 export const winKey = 'townWin';
 export const lossKey = 'townLoss';
 export const quotaKey = 'familyLabel';
 export const roundKey = 'season';
 export const opening = ({ t }) => t('watchWater');
+
 const fast = new URLSearchParams(location.search).has('fast');
+const model = window.GAME_RULES;
+const offset = ([x, y], dx, dy) => [x + dx, y + dy];
+const mark = ([x, y], w) => ({ x, y, w });
+const dispatchPoint = (g, lot, height) => offset(lot.center,
+  (g.phone ? 0 : height < 600 ? -148 : -59) * g.size, (g.phone ? 62 : 44) * g.size);
 
-function map({ w, h, phone }) {
-  const compact = h < 610;
-  const top = compact ? (phone ? 215 : 142) : phone ? 278 : Math.max(182, h * .245);
-  const base = h - (compact ? 77 : phone ? 111 : 102);
-  const length = phone ? base - top : w * .78;
-  const spread = phone ? w * .37 : Math.max(36, (base - top) * .43);
-  const p = (u, v) => phone
-    ? [w * .5 + v * spread, top + u * length]
-    : [w * .11 + u * length, (top + base) * .5 + v * spread];
-  const lots = Array.from({ length: 8 }, (_, i) => {
-    const side = i % 2 === 0 ? 1 : -1;
-    const u = .29 + Math.floor(i / 2) * .197;
-    const center = p(u, side * .45);
-    return { u, side, center, stop: p(u - .035, side * .35) };
-  });
-  const unit = Math.min(phone ? 1.05 : 1.36, length / (phone ? 344 : 680), spread / (phone ? 112 : 140));
-  return { p, lots, unit, top, base, hall: p(.024, 0), crossing: p(.137, 1), phone, compact };
+const surface = (element, role) => look.surface({ element, role });
+const hint = (element, role, state = 'normal', variant = '') => look.hint({ element, role, state, variant });
+const readout = (element) => look.meter({ element, role: 'readout',
+  state: element.dataset.gaLevel === 'danger' ? 'warning' : 'normal' });
+
+function facts(parent, copy, rate, delta) {
+  const preview = document.createElement('span');
+  preview.className = 'facts';
+  preview.dataset.gaPreview = '';
+  const value = document.createElement('span');
+  value.textContent = copy;
+  preview.append(value);
+  const impact = document.createElement('span');
+  impact.className = 'impact';
+  impact.dataset.gaDelta = 'selectedPeak';
+  impact.dataset.gaValue = String(delta);
+  impact.textContent = (delta >= 0 ? '+' : '') + delta;
+  impact.title = rate;
+  preview.append(impact);
+  parent.append(preview);
+  const limit = document.createElement('span');
+  limit.className = 'slot';
+  limit.dataset.gaLimit = '1/1';
+  limit.textContent = '1/1';
+  parent.append(limit);
 }
 
-const at = ([x, y], dx, dy) => [x + dx, y + dy];
-const toBox = ([x, y], w) => ({ x, y, w });
-const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
-
-function controls(layout, lot, g, stage) {
-  const [x, y] = lot.center;
-  const width = g.phone ? 116 : 172;
-  const gap = g.phone ? 62 : 92;
-  const midpoint = clamp(x, gap + width / 2 + 12, layout.w - gap - width / 2 - 12);
-  return [
-    { x: midpoint - gap, y: y + (stage === 1 ? 11 : 28) * g.unit, w: width },
-    { x: midpoint + gap, y: y + (stage === 1 ? 11 : 28) * g.unit, w: width },
-  ];
-}
-
-// What sending supplies now would deliver: the same settlement the rules apply at season end.
-function settlement(S, config) {
-  let served = 0;
-  for (const lot of S.lots) {
-    if (lot.use !== 1) continue;
-    const supplied = lot.road === 2 || (lot.road === 1 && !S.flood);
-    if (supplied) served += Math.min(config.room, lot.people + config.growth);
-  }
-  const cash = S.cash + (S.stage === 2 ? config.grant : 0) + Math.floor(served / config.taxDivisor) - S.upkeep;
-  return { served, cash };
-}
-
-const barks = {
-  roadReady: ['surveyor', 'barkRoad'], homesReady: ['courier', 'barkHomes'], basinReady: ['surveyor', 'barkBasin'],
-  washedOut: ['courier', 'barkFlood'], familiesArrive: ['courier', 'barkDelivered'], seasonReady: ['surveyor', 'barkLot'],
-};
-let speak = null;
-
-export function view({ S, config, layout, status, t, button, label, stat, legal, tutorial }) {
-  document.querySelector('.subtitle').textContent = t('subtitle');
-  const g = map(layout);
-  const active = g.lots[S.plot];
-  // The run ends after the last season's settlement, so warn from what that settlement would give.
-  const finalSeason = status === 'playing' && S.round === config.rounds - 1;
-  const outlook = settlement(S, config);
-  const round = document.querySelector('#stats .round');
-  const score = document.querySelector('#stats [data-ga-meter="good"]');
-  if (round && score) {
-    round.id = 'season-clock';
-    score.setAttribute('aria-describedby', round.id);
-    if (finalSeason && outlook.served < S.target && score.dataset.gaLevel !== 'danger') {
-      score.dataset.gaLevel = 'danger';
-      const mark = document.createElement('b');
-      mark.dataset.gaWarning = '';
-      mark.textContent = t('dueSoon');
-      score.append(mark);
+function drawOverview(S, status, t, active, districts) {
+  const map = document.querySelector('#town-map');
+  const plan = map.querySelector('.town-plan');
+  if (!plan.childElementCount) {
+    for (const i of districts.keys()) {
+      const node = document.createElement('span');
+      node.style.gridColumn = String(Math.floor(i / 2) + 1);
+      node.style.gridRow = i % 2 ? '1' : '2';
+      plan.append(node);
     }
   }
-  const cashWarn = S.cash < S.reserve || (finalSeason && outlook.cash < S.reserve);
-  stat(t('cash', S), { style: 'cash', meter: { max: 200, threshold: S.reserve, now: S.cash,
-    key: 'cash', title: t('cashLabel'), warn: cashWarn ? '!' : '' } });
-  const water = stat(t('water', S), { style: 'water', meter: { max: 240, threshold: S.limit, now: S.pressure,
-    key: 'pressure', title: t('waterLabel'), warn: S.flood ? '!' : '', fail: 'above' } });
-  water.style.setProperty('--water-fill', Math.min(100, S.pressure / S.limit * 100) + '%');
-  stat(t('weather', S), { style: 'weather' });
-  stat(t('upkeep', S), { style: 'upkeep' });
-
-  if (status !== 'playing') {
-    speak = null;
-    return;
-  }
-  const bark = barks[S.notice];
-  speak = createCast(label, null, t, {
-    opening: [
-      { speaker: 'surveyor', to: 'courier', line: 'talkPlan', group: 'depot-yard' },
-      { speaker: 'courier', to: 'surveyor', line: 'talkCart', group: 'depot-yard' },
-    ],
-    bark: bark ? { speaker: bark[0], line: bark[1] } : { speaker: 'surveyor', line: 'barkLot' },
-  });
-  const lot = S.lots[S.plot];
-  const spots = controls(layout, active, g, S.stage);
-  const forecastFlood = (extraPaved, extraStorage) => Number(S.peak * (S.paved + extraPaved) - S.storage - extraStorage > S.limit);
-  // Water at the crossing after a project, by the same runoff sum the rules use.
-  const pressure = (paved, storage) => Math.max(0, S.rain * (S.paved + paved) - S.storage - storage);
-  const picks = S.stage === 0 ? [
-    ['road-low', 'lowRoad', lot.lowCost, t('roadForecast', { water: config.roadRunoff[0] }), pressure(config.roadRunoff[0], 0)],
-    ['road-ridge', 'ridgeRoad', lot.highCost, t('ridgePreview', { water: config.roadRunoff[1] }), pressure(config.roadRunoff[1], 0)],
-  ] : S.stage === 1 ? [
-    ['zone-homes', 'homes', config.zoneCost[0], t('homesPreview', { water: config.roofRunoff }), pressure(config.roofRunoff, 0)],
-    ['zone-basin', 'basin', config.zoneCost[1], t('basinPreview', { storage: lot.storage }), pressure(0, lot.storage)],
-  ] : [];
-  // A season builds one road and then one zone on the open lot.
-  document.documentElement.dataset.gaTurn = 'round';
-  const chip = (parent, className, text, data) => {
-    const el = document.createElement('span');
-    el.className = className;
-    el.textContent = text;
-    Object.assign(el.dataset, data);
-    parent.append(el);
-    return el;
-  };
-  const signed = (n) => (n < 0 ? '−' : '+') + Math.abs(n);
-  for (const [i, [id, key, cost, preview, after]] of picks.entries()) {
-    if (!legal.has(id)) continue;
-    const title = t(key);
-    const press = button(id, title, spots[i], {
-      hot: i === 0, style: 'project', label: t('actionCost', { name: title, cost, preview }),
-    });
-    press.title = preview;
-    const facts = chip(press, 'facts', '', { gaPreview: '' });
-    chip(facts, 'price', '−' + cost, { gaDelta: 'cash', gaValue: String(-cost) });
-    const rise = after - S.pressure;
-    chip(facts, 'runoff' + (after > S.limit ? ' over' : ''), signed(rise), { gaDelta: 'pressure', gaValue: String(rise) });
-    chip(press, 'slot', '1/1', { gaLimit: '1/1' });
-  }
-
-  // Speak up in place only when the plot needs a warning or a new option opens.
-  if (!tutorial && picks.length) {
-    const both = S.basinAllowed && (S.lowCount || lot.road === 1) && forecastFlood(config.roofRunoff, 0) && !forecastFlood(0, lot.storage);
-    const buildable = picks.some(([id]) => legal.has(id));
-    const tip = !buildable ? t('shortOfCash') : S.stage === 1 && both ? t('basinWarning')
-      : S.stage === 1 && S.round === config.basinFrom ? t('chooseZone', { storage: lot.storage }) : '';
-    const px = clamp((spots[0].x + spots[1].x) / 2, g.phone ? 118 : 150, layout.w - (g.phone ? 118 : 150));
-    if (tip) label(tip, { x: px, y: spots[0].y - 56, w: g.phone ? 223 : 295 }, { style: 'plan-note' });
-  }
-
-  const waitX = g.phone ? layout.w - 77 : layout.w - 126;
-  const waitY = layout.h - (g.compact ? 39 : 44);
-  button('wait', t(S.stage === 2 ? 'deliver' : 'pass'), { x: waitX, y: waitY, w: g.phone ? 130 : 187 },
-    { hot: S.stage === 2, style: 'settle idle-control',
-      label: S.stage === 2 ? t('grantHint', { grant: config.grant }) : t('pass') });
-
-  const [bx, by] = g.crossing;
-  if (S.floodLast || S.flood) {
-    label(t(S.flood ? 'floodRisk' : 'floodCleared'),
-      toBox([bx + (g.phone ? -58 : 2), by + (g.phone ? -27 : 24)], g.phone ? 136 : 159),
-      { style: 'map-sign' + (S.flood ? ' alert' : '') });
+  const live = S.current || S.lastRun;
+  map.dataset.lowClosed = String(live?.low === false);
+  map.dataset.ridgeClosed = String(live?.ridge === false);
+  const act = t('townAct' + (actOf(Math.min(S.round, 9)) + 1));
+  map.querySelector('figcaption').textContent = act;
+  map.setAttribute('aria-label', t('overview', { act, good: S.good, total: S.target, district: active + 1 }));
+  for (const [i, node] of [...plan.children].entries()) {
+    const served = S.lots[i].filter((lot) => lot.served).length;
+    node.dataset.state = status === 'lost' && districtFailed(districts, S.lots, i, S.lastFailure) ? 'missed' :
+      served ? 'settled' : 'open';
+    node.toggleAttribute('data-active', i === active);
   }
 }
 
-const blends = new Map();
-function tint(a, b, weight) {
-  const key = a + b + weight;
-  if (!blends.has(key)) {
-    const channel = (i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - weight) +
-      parseInt(b.slice(i, i + 2), 16) * weight).toString(16).padStart(2, '0');
-    blends.set(key, '#' + [1, 3, 5].map(channel).join(''));
+export function view({ S, config, layout, status, t, locale, button, label, stat, legal }) {
+  const { w, h, phone } = layout;
+  const active = focusDistrict(S, status, config.districts);
+  const g = townLayout(layout, active);
+  drawOverview(S, status, t, active, config.districts);
+  document.querySelector('.subtitle').textContent = t('subtitle');
+  document.querySelector('#ready #rules').hidden = true;
+  const details = document.querySelector('#desk');
+  details.querySelector('summary').textContent = t('details');
+  details.hidden = status !== 'playing';
+  const history = document.querySelector('#history');
+  history.querySelector('summary').textContent = t('history');
+  if (status === 'playing') history.open = false;
+  if (document.documentElement.dataset.gaState === 'ready') details.open = false;
+  for (const element of document.querySelectorAll('#mast :is(h1,.subtitle,.goal)')) surface(element, 'mast');
+  for (const element of document.querySelectorAll('#ready,#end,#menu')) surface(element, 'panel');
+  const menu = document.querySelector('#menu');
+  menu.onkeydown = (event) => {
+    if (event.key === 'Tab') {
+      const buttons = [...menu.querySelectorAll('button')];
+      if (document.activeElement !== buttons[Number(!event.shiftKey)]) return;
+      event.preventDefault();
+      buttons[Number(event.shiftKey)].focus();
+    }
+  };
+  for (const element of document.querySelectorAll('#settings button,.ga-menu button')) hint(element, 'control', 'ready');
+  surface(document.querySelector('#news'), 'plate');
+  readout(document.querySelector('#stats .round'));
+  const score = readout(document.querySelector('#stats [data-ga-meter="good"]'));
+  const clock = document.querySelector('#stats .round');
+  clock.id = 'district-clock';
+  score.setAttribute('aria-describedby', clock.id);
+  const allowance = config.tiers[S.tier].misses;
+  hint(stat(t('missed', { bad: S.bad, max: allowance }), { style: 'misses' }), 'label');
+
+  if (status !== 'playing') return;
+
+  const permit = config.districts[S.round];
+  const P = config.permits[permit.permits[S.window]];
+  const peakMax = model.round(config.slots.K4.parameters.rateLimit * P.limit * config.tiers[S.tier].headroom);
+  const peak = S.selectedPeak;
+  readout(stat(S.stage ? t('routeStatus', { rate: t('rate'), peak, limit: peakMax }) : t('limitStatus', { limit: peakMax }),
+    { style: 'rate', meter: { max: 40, threshold: peakMax, now: peak, key: 'selectedPeak', title: t('rateLabel'), fail: 'above',
+      warn: S.current && !S.current.served ? t('risk') : '' } }));
+  const isReady = document.documentElement.dataset.gaState === 'ready';
+  if (isReady) return;
+
+  const panel = document.querySelector('#brief');
+  const heading = t('phase', { title: locale.districtNames[S.round], address: S.window + 1, total: permit.permits.length });
+  let note = t('act' + (actOf(S.round) + 1));
+  const current = S.current;
+  const last = S.lastRun;
+  if (permit.rest && S.window === 0 && !S.forecastUsed) {
+    note = t('rest' + permit.rest[0].toUpperCase() + permit.rest.slice(1));
   }
-  return blends.get(key);
+  if (P.plan === 'site' && S.stage === 1) {
+    const site = model.route(S) === model.names.firstSite ? 'left' : 'right';
+    note = t('path', { upstream: t('upstream'), site: t(site) });
+  }
+  if (S.round === 4 && S.window === 0 && !current) note = t('crossingLesson');
+  if (S.notice === 'alternateReport' && last?.beforeLow === false && last.beforeRidge) {
+    note = t('firstDetour');
+  } else if (S.notice === 'expansionReport' && last) {
+    note = t('tally', last) + ' · ' + t(last.low ? 'crossingOpen' : 'crossingClosed') + ' / ' + t(last.ridge ? 'ridgeOpen' : 'ridgeClosed');
+  } else if (S.rehearsal && P.plan === 'site') {
+    const burst = S.rehearsal.bursts[0];
+    note = P.diversion ? t('junctionReplay', { held: model.round(burst.captured), diverted: model.round(burst.diverted) })
+      : t('routingReplay', { held: model.round(burst.captured), excess: model.round(burst.excess) });
+  } else if (P.deadline) {
+    const deadline = model.round(model.predict(S).deadline);
+    note = current?.onTime ? t('bothPulses', { first: model.round(current.bursts[0].rate), second: model.round(current.bursts[1].rate) })
+      : t('pulseDeadline', { deadline });
+  } else if (current?.capacity) {
+    note = t('ledger', { stored: model.round(current.stored), capacity: current.capacity, release: model.round(current.release) });
+    if (P.diversion) note += ' · ' + t('excessRoute', { excess: t('excess') });
+  }
+  panel.firstElementChild.textContent = heading;
+  panel.lastElementChild.textContent = note;
+
+  const picks = [...legal].filter((id) => id !== 'wait');
+  const compact = !phone && w < 1010;
+  const width = phone ? Math.min(163, (w - 46) * .5) : compact ? Math.min(185, w * .55 - 185) : 235;
+  const center = compact ? w * .45 : w * .5;
+  const y = h - (phone ? 92 : compact ? 42 : 48);
+  const objects = document.querySelector('#objects');
+  delete objects.dataset.routeFocus;
+  const mapWidth = Math.min(phone ? 112 : 196, 84 * g.size - 14);
+  const stop = ([x, y]) => [Math.max(mapWidth / 2 + 4, Math.min(w - mapWidth / 2 - 4, x)), y];
+  const lot = g.lots[active];
+  const signs = [];
+  for (const [i, id] of picks.entries()) {
+    const route = S.stage === 0;
+    const planning = S.stage === 1;
+    const forecast = model.predict(S, route ? id : S.road, planning ? id : id === 'preview' ? S.plan : undefined);
+    const after = model.round(forecast.peak);
+    const { coefficient, exposed, input } = model.survey(S, id);
+    let summary = route ? t('routeFact', { coef: Math.round(coefficient * 100) / 100, area: model.round(exposed), input })
+      : t('actionForecastLimit', { peak: after, limit: model.round(forecast.limit), served: forecast.served });
+    if (planning && P.plan === 'clock') summary = forecast.deadline
+      ? t('timedDuration', { duration: model.round(forecast.bursts[0].duration), deadline: model.round(forecast.deadline), peak: after })
+      : t('duration', { duration: model.round(forecast.bursts[0].duration), peak: after });
+    if (id === 'preview' || id === 'undo') summary = t('actionForecast', { peak: after, limit: peakMax });
+    const title = t(id === 'zone-basin' && P.plan === 'release' ? 'store-hold' : id, { store: t('store') });
+    const at = route ? roadTap(g, lot, id === 'road-low' ? 1 : -1)
+      : planning ? plansAt(g, lot)[i] : offset(lot.center, 0, -51 * g.size);
+    const el = hint(button(id, title, mark(stop(at), mapWidth), { hot: i === 0 && S.stage < 2,
+      style: 'project map-project', label: title + '. ' + summary }), 'control', i === 0 && S.stage < 2 ? 'primary' : 'ready', id);
+    if (route) {
+      const focus = () => { objects.dataset.routeFocus = id.slice(5); };
+      const blur = () => { if (document.activeElement !== el && !el.matches(':hover')) delete objects.dataset.routeFocus; };
+      el.addEventListener('focus', focus);
+      el.addEventListener('pointerenter', focus);
+      el.addEventListener('blur', blur);
+      el.addEventListener('pointerleave', blur);
+    }
+    const activeAfter = id === 'preview' ? peak : after;
+    facts(el, summary, t('rateLabel'), model.round(activeAfter - peak));
+    const x = center + (picks.length === 1 ? 0 : (i ? 1 : -1) * (width / 2 + 8));
+    signs.push([id, title, { x, y, w: width }, title + '. ' + summary]);
+  }
+  const done = S.stage === 2;
+  const dispatch = t(done ? 'deliver' : 'pass');
+  const departure = dispatchPoint(g, lot, h);
+  hint(button('wait', dispatch, mark(stop(departure), mapWidth),
+    { hot: done, style: 'dispatch map-dispatch' }), 'control', done ? 'primary' : 'ready');
+  signs.push(['wait', dispatch, { x: phone ? w * .5 : w - (compact ? 105 : 128), y: phone ? h - 26 : y, w: compact ? 150 : 169 }]);
+  for (const [id, title, at, name] of signs) {
+    const mirror = button(id, title, at, { style: 'map-mirror', label: name, object: false });
+    mirror.dataset.cityMirror = id;
+    delete mirror.dataset.gaAction;
+  }
+  const live = S.current || S.lastRun;
+  if (S.stage > 0) {
+    for (const [name, key, point] of [['crossing', 'low', g.low], ['ridge', 'ridge', g.ridge]]) {
+      const closed = live && !live[key];
+      const text = t(name + (closed ? 'Closed' : 'Open'));
+      hint(label(text, routeLabel(point, w, h, phone, key),
+        { style: 'route-sign', attrs: { 'aria-label': content.require('city-crossing').noun[document.documentElement.lang] +
+          ' · ' + text } }), 'label', closed ? 'warning' : 'normal', name);
+    }
+  }
+  if (S.notice === 'expansionReport' && S.lastRun?.round === active) {
+    const { round, before, after } = S.lastRun;
+    const at = offset(g.lots[round].center, 0, 49 * g.size);
+    readout(label(before + ' → ' + after, mark(at, 70), { style: 'site-tally', attrs: { 'aria-label': t('tally', S.lastRun) } }));
+  }
 }
 
 function channel(g) {
-  const firstBend = g.p(.77, 1.25);
-  return [
-    [g.p(g.phone ? -.05 : -.30, .77), g.p(-.04, .78), g.p(.066, .85), g.crossing],
-    [g.crossing, g.p(.27, 1.35), g.p(.52, 1.48), firstBend],
-    [firstBend, g.p(.88, 1.15), g.p(1.10, 1.17), g.p(1.33, 1.20)],
-  ];
+  const knots = [[-.43,.64],[.04,.71],[.11,.80],[.159,.97],[.26,1.14],[.44,1.22],
+    [.61,1.18],[.78,1.06],[.93,1.09],[1.11,1.23],[1.25,1.32]].map(([u,v]) => g.p(u,v));
+  return knots.slice(1).flatMap(([x,y], i) => Array.from({ length: 8 }, (_, j) => {
+    const [a,b] = knots[i], f = (j + 1) / 8;
+    return [a + (x - a) * f, b + (y - b) * f];
+  }));
 }
 
-function riverPoint(curve, t) {
-  const left = 1 - t;
-  const weights = [left ** 3, 3 * left * left * t, 3 * left * t * t, t ** 3];
-  return curve.reduce(([x, y], [cx, cy], i) => [x + cx * weights[i], y + cy * weights[i]], [0, 0]);
-}
+const routeOptions = [[1, 'low'], [-1, 'ridge']];
+const route = (g, side, end) => [g.hall, g.p(.12, side * .45), g.p(.159, side * .97),
+  g.p(.42, side * .97), g.p(end, side * .96)];
+const roadTap = (g, lot, side) => g.phone
+  ? offset(lot.center, side * 55 * g.size, -30 * g.size)
+  : offset(lot.center, 30 * g.size, side * 50 * g.size);
+const branch = (g, lot, side) => [g.p(lot.u + .042, side * .96), roadTap(g, lot, side),
+  offset(lot.center, 0, 12 * g.size)];
+const plansAt = (g, lot) => [-1, 1].map((side) => offset(lot.center, side * (g.phone ? 42 : 57) * g.size, -5 * g.size));
+const road = (points, width, state, variant) => look.link({ role: 'city-road', points, width, state, variant });
+const prop = (at, size, variant, lit = true) => look.entity({ role: 'city-building', at, size, variant, state: lit ? 'lit' : 'unlit' });
+const tile = ([x, y], s, kind, active, elevation) => look.tile({ role: 'city-lot', at: [x, y], size: s,
+  footprint: [[x-51*s,y-20*s],[x+40*s,y-23*s],[x+51*s,y+20*s],[x-42*s,y+23*s]],
+  state: active ? 'active' : 'resting', kind, elevation });
 
-function current(c, g, p, time) {
-  const foam = tint(art.water, p.surface, .46);
-  for (const [index, curve] of channel(g).entries()) {
-    const stripes = [12, 22, 15][index];
-    for (let i = 0; i < stripes; i++) {
-      const t = (i / stripes + time * (index === 1 ? .095 : .13) + seeded(i * 7) * .04) % 1;
-      if (t > .97) continue;
-      const [x, y] = riverPoint(curve, t);
-      const [nx, ny] = riverPoint(curve, Math.min(1, t + .035));
-      const length = Math.hypot(nx - x, ny - y);
-      if (length < 1) continue;
-      const across = (seeded(i + 430) - .5) * 27 * g.unit;
-      const ox = (ny - y) / length * across;
-      const oy = (x - nx) / length * across;
-      line(c, [[x + ox, y + oy], [nx + ox, ny + oy]], foam, (2 + (i % 3) * .82) * g.unit);
+function district(g, S, i, active, focus, add) {
+  const lot = g.lots[i], s = g.size;
+  const rows = S.lots[i].filter(({ households }) => households);
+  const served = rows.filter(({ served }) => served);
+  if (!rows.length && !active) {
+    const field = offset(lot.center, 0, 2 * s);
+    add(field, () => prop(field, s * 1.3, i % 3 ? 'orchard' : 'garden'));
+    return;
+  }
+  const links = new Set(rows.map(({ road }) => road));
+  if (active && S.road) links.add(S.road);
+  for (const [side, name] of routeOptions) {
+    const connected = links.has('road-' + name);
+    if (connected || active) road(branch(g, lot, side), (connected ? 9 : focus === name ? 6 : 2.6) * s,
+      connected ? 'open' : 'planned', name);
+  }
+  tile(lot.center, s * 1.12, rows.length ? 'homes' : 'empty', active, i % 3);
+  const plan = active && model.config.permits[model.config.districts[i].permits[S.window]].plan;
+  if (plan && S.stage === 1) {
+    const choices = plansAt(g, lot), side = S.road === 'road-low' ? 1 : -1;
+    const upstream = Number(model.route(S) !== model.names.firstSite);
+    if (plan === 'site') road([roadTap(g, lot, side), choices[upstream], lot.center], 3.5 * s, 'planned', side === 1 ? 'low' : 'ridge');
+    choices.forEach((point, n) => tile(point, .49 * s, plan === 'site' ? 'basin' : 'empty', plan !== 'site' || n === upstream, n));
+  }
+  const variants = ['front', 'row', 'tower', 'workshop'];
+  const building = (dx, dy, scale, variant, lit) => {
+    const at = offset(lot.center, dx * s, dy * s);
+    add(at, () => prop(at, scale * s, variant, lit));
+  };
+  if (rows.length) {
+    const primary = served[0] ?? rows[0];
+    const variant = primary.plan === 'zone-compact' ? 'row' : primary.plan === 'zone-basin' ? 'workshop' : variants[i % 4];
+    building(0, 7, 2.12, variant, Boolean(primary.served));
+    for (let j = 1; j < rows.length; j++) {
+      building(j % 2 ? 35 : -35, j < 3 ? -24 : 19, j < 3 ? .96 : .76,
+        variants[(i + j + 1) % variants.length], Boolean(rows[j].served));
     }
+    if (rows.some(({ plan }) => /basin|store|site/.test(plan))) tile(offset(lot.center, 44 * s, 21 * s), s * .43, 'basin', false, i % 3);
+  } else if (active) building(2, 1, 1.2, 'fence');
+  if (active && S.current) {
+    const controls = model.actions({ ...S, stage: 1 }).filter(({ id }) => id !== 'wait');
+    const chosen = Math.max(0, controls.findIndex(({ id }) => id === S.plan));
+    const point = plansAt(g, lot)[chosen];
+    const holdsWater = S.current.capacity > 0;
+    tile(point, .62 * s, holdsWater ? 'basin' : 'homes', true, chosen);
+    add(point, () => prop(point, holdsWater ? .9 * s : 1.16 * s,
+      holdsWater ? 'workshop' : S.plan === 'zone-compact' ? 'row' : 'front', Boolean(S.current.served)));
+  }
+  building(-46, 20, .8, i % 2 ? 'tree' : 'fence');
+  if (active) {
+    building(46, 31, .88, 'yard');
+    if (i > 2) building(-36, -25, .98, i > 6 ? 'workshop' : 'row');
   }
 }
 
-function terrain(c, layout, g, p) {
-  const { w, h, phone } = layout;
-  const ridge = tint(p.ground, p.success, .25);
-  c.fillStyle = p.sky;
-  c.fillRect(0, 0, w, h);
-  const meadow = new Path2D();
-  meadow.moveTo(-20, h * .47);
-  meadow.bezierCurveTo(w * .17, h * .29, w * .6, h * .08, w + 20, h * .33);
-  meadow.lineTo(w + 20, h + 30);
-  meadow.lineTo(-20, h + 30);
-  meadow.closePath();
-  c.fillStyle = tint(p.ground, p.sky, .28);
-  c.fill(meadow);
-  for (let i = 0; i < 4; i++) {
-    const high = g.p(-.19, -1.10 - i * .16);
-    const end = g.p(1.22, -1.12 - i * .15);
-    const swell = g.p(.42, -1.43 - i * .17);
-    const hill = new Path2D();
-    hill.moveTo(...high);
-    hill.quadraticCurveTo(...swell, ...end);
-    c.lineWidth = g.unit * (i === 0 ? 13 : 1.4);
-    c.strokeStyle = i === 0 ? ridge : tint(ridge, p.sky, .40 + .11 * i);
-    c.stroke(hill);
+function streets(g, built, add) {
+  const s = g.size;
+  const end = Math.min(1.10, .29 + Math.floor(built / 2) * .162);
+  const walk = [g.p(-.08,-.23), g.hall, g.p(.26,.05), g.p(.46,.03), g.p(.68,-.07), g.p(.90,.03), g.p(1.13,0)]
+    .filter((_, i) => i < Math.min(7, 3 + Math.ceil(built / 2)));
+  road(walk, 15 * s, 'open', 'street');
+  for (let i = 0; i < 9; i++) {
+    const u = .25 + i * .101;
+    if (u <= end) road([g.p(u,-.94), g.p(u + .045,-.11), g.p(u + .075,.03)], 7 * s, 'open', 'street');
   }
-
-  const stream = new Path2D();
-  const curves = channel(g);
-  stream.moveTo(...curves[0][0]);
-  for (const [, control1, control2, end] of curves) {
-    stream.bezierCurveTo(...control1, ...control2, ...end);
-  }
-  c.lineCap = 'round';
-  for (const [width, color] of [
-    [62, tint(p.ground, art.water, .24)], [48, tint(art.water, p.surface, .26)], [36, art.water],
+  for (const [u,v,kind,scale] of [
+    [.019,-.41,'front',1.64],[.112,.43,'workshop',1.45],[.11,-.52,'row',1.35],
+    [.31,-1.13,'tree',1.8],[.42,-1.2,'orchard',1.5],[.66,-1.26,'orchard',1.8],
+    [.39,1.28,'tree',2.1],[.62,1.36,'tree',1.65],[.90,1.31,'tree',2.05],
+    [.18,1.25,'yard',1.45],[.53,1.38,'fence',1.63],[.98,-1.15,'tree',1.75],
   ]) {
-    c.strokeStyle = color;
-    c.lineWidth = width * g.unit;
-    c.stroke(stream);
+    const at = g.p(u,v);
+    add(at, () => prop(at, scale * s, kind));
   }
-  const soil = [tint(p.surface, p.ground, .53), tint(p.ground, p.success, .14), tint(p.ground, art.roof, .21)];
-  for (const [i, lot] of g.lots.entries()) {
-    const [x, y] = lot.center;
-    oval(c, x + 1, y + g.unit * 8, 53 * g.unit, 31 * g.unit, soil[i % soil.length]);
-  }
-
-  for (let i = 0; i < 10; i++) {
-    const [x, y] = g.p(.17 + i * .092, -.72 - seeded(i + 235) * .16);
-    const s = g.unit;
-    if (art.terrain === 'thaw') {
-      poly(c, [[x - 24 * s, y + 4 * s], [x - 12 * s, y - 7 * s], [x + 8 * s, y - 11 * s],
-        [x + 18 * s, y - 3 * s], [x + 21 * s, y + 6 * s], [x - 5 * s, y + 9 * s]],
-      tint(p.surface, art.water, .18));
-    } else {
-      for (let furrow = 0; furrow < 4; furrow++) {
-        const offset = (furrow - 1) * 4 * s;
-        line(c, [[x - 21 * s, y + offset + 3 * s], [x - 3 * s, y + offset - 3 * s],
-          [x + 21 * s, y + offset - 5 * s]], tint(ridge, p.ink, .13), .9 * s);
-      }
+  const hall = g.hall;
+  add(hall, () => prop(hall, 1.84 * s, 'depot'));
+  for (let i = 0; i < built; i++) {
+    const lot = g.lots[i];
+    if (i % 2 || built >= 6) {
+      const at = g.p(lot.u + .066, i % 2 ? -.92 : .81);
+      add(at, () => prop(at, (i > 5 ? 1.20 : .93) * s, i > 5 ? 'tower' : 'yard'));
     }
   }
-
-  for (let i = 0; i < (phone ? 50 : 79); i++) {
-    const u = seeded(i + 11) * 1.34 - .14;
-    const v = (1.12 + seeded(i + 12) * .44) * (i % 4 ? -1 : 1);
-    const xy = g.p(u, v);
-    if (i % 4 === 0 && (u < .40 || v < 1.54)) continue;
-    const s = (4 + seeded(i + 14) * 6) * g.unit;
-    tree(c, xy[0], xy[1], s, p, i);
-  }
-  const grit = p.pack === 'ink-and-paper' ? 1030 : p.pack === 'cozy-pixel' ? 420 : 180;
-  c.fillStyle = tint(p.ink, p.ground, .62);
-  c.globalAlpha = p.pack === 'ink-and-paper' ? .23 : .18;
-  for (let i = 0; i < grit; i++) {
-    const x = seeded(i + 120) * w, y = seeded(i + 39) * h;
-    if (y > g.top) c.fillRect(x, y, 1 + seeded(i + 19) * (p.pack === 'ink-and-paper' ? 5 : 2), 1);
-  }
-  c.globalAlpha = 1;
-  const wash = c.createLinearGradient(0, 0, 0, g.top);
-  wash.addColorStop(0, p.sky);
-  wash.addColorStop(phone ? .64 : .60, p.sky);
-  wash.addColorStop(1, p.sky + '00');
-  c.fillStyle = wash;
-  c.fillRect(0, 0, w, g.top);
+  return walk;
 }
 
-function tree(c, x, y, r, p, idx) {
-  oval(c, x + r * .35, y + r * .4, r * 1.1, r * .41, p.ink + '20');
-  line(c, [[x, y + r * .63], [x, y - r * .1]], p.night, Math.max(1, r * .25));
-  const leaf = idx % 3 ? p.success : tint(p.success, p.ground, .38);
-  if (art.trees === 'fir') {
-    poly(c, [[x - r, y + r * .35], [x, y - r * 1.65], [x + r, y + r * .35]], leaf);
-    poly(c, [[x, y - r * 1.65], [x + r, y + r * .35], [x, y + r * .12]], p.ink + '50');
-  } else {
-    oval(c, x, y - r * .36, r, r * .92, leaf);
-    oval(c, x - r * .28, y - r * .64, r * .56, r * .47, tint(leaf, p.surface, .23));
-  }
-}
-
-function house(c, x, y, s, p, roof, inhabited) {
-  c.save();
-  c.translate(x, y);
-  c.scale(s, s);
-  oval(c, 3, 2, 26, 10, p.ink + '2a');
-  poly(c, [[-18, -20], [9, -22], [20, -30], [20, -6], [9, 2], [-18, 1]], p.surface);
-  poly(c, [[9, -22], [20, -30], [20, -5], [9, 2]], tint(p.surface, p.ink, .24));
-  poly(c, [[-23, -19], [-11, -36], [15, -39], [25, -29], [11, -19]], roof, p.ink + '55', 1.1);
-  poly(c, [[-11, -36], [15, -39], [25, -29], [11, -19]], tint(roof, p.ink, .24));
-  line(c, [[-17, -23], [10, -24], [20, -31]], tint(roof, p.surface, .37), 1.4);
-  rect(c, -14, -13, 7, 7, inhabited ? art.lamp : p.night, 1);
-  rect(c, 0, -12, 6, 13, p.ink, 1);
-  rect(c, 12, -16, 5, 5, inhabited ? art.lamp : p.night, 1);
-  c.restore();
-}
-
-function station(c, g, p, time) {
-  const [x, y] = g.hall;
-  const s = g.unit;
-  oval(c, x, y + 6 * s, 42 * s, 24 * s, tint(p.ground, art.road, .48));
-  house(c, x - 7 * s, y + 4 * s, 1.35 * s, p, art.roof, true);
-  rect(c, x + 22 * s, y - 17 * s, 17 * s, 19 * s, art.road, 2 * s);
-  line(c, [[x - 12 * s, y - 47 * s], [x - 12 * s, y - 66 * s]], p.ink, 1.5 * s);
-  poly(c, [[x - 12 * s, y - 65 * s], [x + 10 * s, y - 62 * s + Math.sin(time * 5) * 4 * s],
-    [x - 12 * s, y - 54 * s]], art.roof);
-  for (let i = 0; i < 3; i++) {
-    rect(c, x + (18 + i * 6) * s, y + (11 + i * 2) * s, 6 * s, 6 * s, art.lamp, 1 * s);
-  }
-}
-
-function route(g, side) {
-  return [g.hall, g.p(.066, side * .42), g.p(.115, side), g.p(.98, side)];
-}
-
-function track(c, points, width, p, active, outside) {
-  const edge = active ? tint(art.road, p.ink, .36) : tint(p.ground, p.ink, .28);
-  const fill = active ? art.road : tint(p.ground, art.road, .48);
-  line(c, points, edge, width + 3.3);
-  line(c, points, fill, width);
-  if (outside) {
-    c.setLineDash([5, 9]);
-    line(c, points, p.surface + '9a', 1.6);
-    c.setLineDash([]);
-  }
-}
-
-function branch(g, shell, side) {
-  const bend = shell.u + (shell.side === side ? -.055 : .063);
-  return [g.p(bend, side), g.p(bend, shell.side * .56), at(shell.stop, 0, 7 * g.unit)];
-}
-
-function parcel(c, g, p, S, i, time, current) {
-  const shell = g.lots[i];
-  const lot = S.lots[i];
-  const [x, y] = shell.center;
-  const s = g.unit;
-  const soil = [p.surface, p.ground, tint(p.ground, art.roof, .28)][lot.ground];
-  if (lot.road) {
-    const side = lot.road === 1 ? 1 : -1;
-    const pts = branch(g, shell, side);
-    track(c, pts, 5 * s, p, lot.supplied || lot.road === 2 || !S.floodLast, false);
-    if ((lot.supplied || (current && !S.flood)) && time) {
-      const [from, to] = pts;
-      const u = (time * .45 + i * .29) % 1;
-      oval(c, from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u, 3.5 * s, 3.5 * s, art.lamp);
+function along(points, phase) {
+  const sections = points.slice(1).map(([x,y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
+  let remaining = phase * sections.reduce((a,b) => a + b, 0);
+  for (let i = 0; i < sections.length; i++) {
+    const len = sections[i];
+    if (remaining <= len || i === sections.length - 1) {
+      const [x,y] = points[i], [nx,ny] = points[i+1], f = len ? remaining / len : 0;
+      return { at: [x + (nx - x) * f, y + (ny - y) * f], angle: Math.atan2(ny - y, nx - x) };
     }
-  } else if (current) {
-    c.setLineDash([5 * s, 4 * s]);
-    for (const side of [1, -1]) line(c, branch(g, shell, side), side === 1 ? p.accent : p.mid, 2.5 * s);
-    c.setLineDash([]);
-  }
-  const bounds = [[x - 48 * s, y - 20 * s], [x + 32 * s, y - 26 * s],
-    [x + 46 * s, y + 15 * s], [x - 34 * s, y + 23 * s]];
-  poly(c, bounds.map(([px, py]) => [px, py + 4 * s]), p.ink + '22');
-  poly(c, bounds, tint(soil, p.ground, lot.use ? .13 : .44), current ? p.accent : p.ink + '29', current ? 2.4 : 1);
-  if (lot.use === 1) {
-    house(c, x - 17 * s, y + 3 * s, .69 * s, p, art.roof, lot.people >= 1 && lot.supplied);
-    house(c, x + 11 * s, y - 6 * s, .60 * s, p, art.secondRoof, lot.people >= 2 && lot.supplied);
-    house(c, x + 22 * s, y + 11 * s, .55 * s, p, art.roof, lot.people >= 3 && lot.supplied);
-    for (let n = 0; n < lot.people; n++) {
-      oval(c, x + (n * 8 - 9) * s, y + 16 * s, 2.9 * s, 2.6 * s, art.lamp);
-    }
-    if (lot.road === 1 && S.floodLast) {
-      c.strokeStyle = p.danger;
-      c.lineWidth = 2.5 * s;
-      c.beginPath();
-      c.arc(x + 34 * s, y - 23 * s, 7 * s, 0, Math.PI * 2);
-      c.stroke();
-      line(c, [[x + 30 * s, y - 23 * s], [x + 38 * s, y - 23 * s]], p.danger, 2.5 * s);
-    }
-  } else if (lot.use === 2) {
-    oval(c, x, y, 31 * s, 13 * s, p.success);
-    oval(c, x, y - 1 * s, 26 * s, 10 * s, tint(art.water, p.surface, .12));
-    oval(c, x + 4 * s, y - 3 * s, 16 * s, 2 * s, tint(art.water, p.surface, .67));
-    for (let n = 0; n < 5; n++) {
-      const nx = x + (n - 2) * 11 * s;
-      const ny = y + (9 + Math.sin(n * 2) * 3) * s;
-      tree(c, nx, ny, (2 + n % 2) * s, p, n);
-    }
-  } else {
-    c.setLineDash([4 * s, 4 * s]);
-    poly(c, bounds.map(([px, py]) => [x + (px - x) * .68, y + (py - y) * .63]), null, p.ink + '55', 1.3);
-    c.setLineDash([]);
-    if (!current) {
-      tree(c, x - 27 * s, y + 8 * s, 4.5 * s, p, i);
-      tree(c, x + 27 * s, y - 8 * s, 3.5 * s, p, i + 1);
-    }
+    remaining -= len;
   }
 }
 
-function freight(c, g, p, time, S) {
-  const s = g.unit;
-  for (const side of [-1, 1]) {
-    const blocked = side === 1 && S.floodLast;
-    for (let i = 0; i < (blocked ? 1 : 2); i++) {
-      const u = blocked ? .10 : .15 + ((time * .105 + i * .51 + (side === 1 ? .25 : 0)) % .79);
-      const [x, y] = g.p(u, side);
-      c.save();
-      c.translate(Math.round(x), Math.round(y));
-      if (g.phone) c.rotate(Math.PI / 2);
-      rect(c, -9 * s, -5 * s, 18 * s, 10 * s, p.ink, 2 * s);
-      rect(c, -8 * s, -4 * s, 10 * s, 7 * s, i % 2 ? art.secondRoof : art.roof, 1 * s);
-      rect(c, 2 * s, -4 * s, 6 * s, 7 * s, art.lamp, 1 * s);
-      c.restore();
-    }
-  }
-  const [x, y] = g.crossing;
-  if (S.floodLast) {
-    oval(c, x, y, 26 * s, 15 * s, art.water);
-    for (let i = 0; i < 3; i++) {
-      const off = Math.sin(time * 5 + i * 2) * 7 * s;
-      line(c, [[x - 14 * s + off, y + (i - 1) * 5 * s], [x + 14 * s + off, y + (i - 1) * 5 * s]], p.surface + '95', 2 * s);
-    }
-  }
-  for (const i of [0, 1]) {
-    const cx = x + (g.phone ? (i * 2 - 1) * 12 * s : 0);
-    const cy = y + (g.phone ? 0 : (i * 2 - 1) * 8 * s);
-    line(c, [[cx - (g.phone ? 0 : 13 * s), cy - (g.phone ? 13 * s : 0)],
-      [cx + (g.phone ? 0 : 13 * s), cy + (g.phone ? 13 * s : 0)]], p.night, 2.5 * s);
-  }
-}
-
-function motionMark(c, xy, g, p, time, age, effect, S, motion) {
-  const [x, y] = xy;
-  const s = g.unit;
-  if (S.stage < 2) {
-    const bob = motion ? Math.sin(time * 5) * 3 * s : 0;
-    const tip = y - 29 * s + bob;
-    poly(c, [[x - 10 * s, tip - 12 * s], [x + 10 * s, tip - 12 * s], [x, tip]],
-      art.lamp, p.ink, 1.25);
-  }
-  if (!effect || !motion || age < 0 || age > 800) return;
-  const u = age / 800;
-  const [cx, cy] = effect.id === 'wait' ? g.crossing : [x, y];
-  const color = effect.good ? art.lamp : p.danger;
-  c.save();
-  c.globalAlpha = (1 - u) * .84;
-  c.beginPath();
-  c.ellipse(cx, cy, (21 + 110 * u) * s, (10 + 60 * u) * s, 0, 0, 2 * Math.PI);
-  c.strokeStyle = color;
-  c.lineWidth = (8 - 5 * u) * s;
-  c.stroke();
-  for (let n = 0; n < 10; n++) {
-    const theta = n * Math.PI / 5;
-    const dx = Math.cos(theta) * (29 + 86 * u) * s;
-    const dy = Math.sin(theta) * (18 + 43 * u) * s - 20 * u;
-    rect(c, cx + dx, cy + dy, 6 * s, 5 * s, color);
-  }
-  c.restore();
+function traffic(g, points, phase, add, vehicle, variant, state) {
+  const { at, angle } = along(points, phase);
+  add(at, () => look.entity({ role: vehicle ? 'city-vehicle' : 'city-worker', at, size: g.size * (vehicle ? 1.21 : 22),
+    variant, facing: vehicle ? angle : Math.cos(angle) < 0 ? -1 : 1, state }));
 }
 
 let crew = [];
-let yard = null;
-window.__GA_ART_STAGE__ = () => ({ scene: 'borough', subjects: crew.map(({ subject }) => subject) });
+let yard;
+window.__GA_ART_STAGE__ = () => ({ scene: 'district', subjects: crew.map(({ subject }) => subject) });
 window.__GA_LIFE__ = () => ({ actors: crew.map(({ life }) => life), ...(yard && { depth: yard }) });
 
-// The surveyor lays out each project; the courier drives the supply cart.
-// Both stand in the depot yard and answer every move.
-function surveyCrew(c, layer, g, p, time, effect, age, S) {
-  const [hx, hy] = g.hall;
-  const s = g.unit;
-  const height = 31 * s;
-  const feet = hy + (g.phone ? 52 : 27) * s;
-  const fresh = effect && age >= 0 && age < 720;
-  const delivery = effect?.id === 'wait';
-  const spots = [
-    ['surveyor', hx + (g.phone ? -62 : 43) * s, fresh ? (effect.good ? 'work' : 'fail') : 'idle', 1],
-    ['courier', hx + (g.phone ? 62 : -46) * s,
-      fresh ? (!effect.good ? 'fail' : delivery ? 'celebrate' : 'react') : 'idle', g.phone ? -1 : 1],
-  ];
-  // The courier's handcart, loaded with the season's supplies.
-  const cx = spots[1][1] - spots[1][3] * 21 * s;
-  const lift = spots[1][2] === 'celebrate' ? Math.abs(Math.sin(time * 9)) * 2 * s : 0;
-  oval(c, cx, feet, 15 * s, 3.5 * s, p.ink + '40');
-  rect(c, cx - 13 * s, feet - 16 * s - lift, 26 * s, 10 * s, art.road, 2 * s);
-  rect(c, cx - 11 * s, feet - 22 * s - lift, 9 * s, 7 * s, art.lamp, 1.5 * s);
-  rect(c, cx + 1 * s, feet - 21 * s - lift, 9 * s, 6 * s, art.secondRoof, 1.5 * s);
-  for (const wx of [-7, 7]) oval(c, cx + wx * s, feet - 4 * s, 3.6 * s, 3.6 * s, p.ink);
-  crew = spots.map(([id, x, state, facing], index) => {
-    const actor = person(c, x, feet, height, p, { index, time, state, facing });
+function surveyCrew(layer, g, lot, effect, age, S) {
+  const [hx, hy] = lot.center;
+  const size = 31 * g.size;
+  const feet = hy + 43 * g.size;
+  const recent = effect && age >= 0 && age < 720;
+  crew = ['surveyor', 'courier'].map((id, i) => {
+    const x = hx + (i ? 1 : -1) * 45 * g.size;
+    const y = feet - size;
+    const state = recent ? (!effect.good ? 'fail' : effect.id === 'wait' ? 'celebrate' : 'work') : 'idle';
+    look.entity({ role: 'city-worker', at: [x, feet], size, variant: id, state, facing: i ? -1 : 1 });
     return {
-      subject: {
-        id, kind: 'actor', layer, height,
-        bounds: { x: x - height * .22, y: actor.y, width: height * .51, height: feet - actor.y + 1 },
-        face: { x: x - height * .11, y: actor.y + height * .03, width: height * .31, height: height * .26 },
-        root: { x, y: feet }, contact: { point: { x, y: feet }, surface: { x, y: feet } },
-      },
-      life: { id, role: 'npc', x, y: actor.y, height, state, revision: S.turn, action: effect?.id ?? '' },
+      subject: { id, kind: 'actor', layer, height: size,
+        bounds: { x: x - size * .3, y, width: size * .63, height: size + 1 },
+        face: { x: x - size * .11, y: y + size * .03, width: size * .31, height: size * .26 },
+        root: { x, y: feet }, contact: { point: { x, y: feet }, surface: { x, y: feet } } },
+      life: { id, role: 'npc', x, y, height: size, state, revision: S.turn, action: effect?.id ?? '' },
     };
   });
   yard = depth(hx, feet);
 }
 
-let backdrop;
-let raster;
-let still;
-function buffer(w, h, scale) {
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(w * scale);
-  canvas.height = Math.ceil(h * scale);
-  const ctx = canvas.getContext('2d', { alpha: false });
-  ctx.scale(scale, scale);
-  return { canvas, ctx, w, h, scale };
+let still, camera, lastEffect;
+const anchor = ([x, y]) => ({ x, y });
+
+function decisionPresentation(g, S, status, effect, age, moving, districtIndex) {
+  if (!effect) return null;
+  let kind, at, cueId, deltas, anchors;
+  let state = effect.good ? 'accepted' : 'failed';
+  let objectRole = 'city-building';
+  const wait = effect.id === 'wait';
+  const lot = g.lots[wait ? S.lastRun?.round ?? districtIndex : districtIndex];
+  at = lot.center;
+  if (status !== 'playing') {
+    kind = 'terminal-payoff';
+    state = status;
+    at = g.lots[districtIndex].center;
+    cueId = 'verdict';
+  } else if (wait && S.lastRun?.served) {
+    kind = 'transfer';
+    at = offset(lot.center, 0, 29 * g.size);
+    cueId = 'served';
+    deltas = { served: S.lastRun.served };
+    anchors = { from: anchor(g.hall) };
+    if (moving) age -= 336; // The real cart finishes at phase 1 before the payoff mark.
+  } else if (!effect.good) {
+    kind = 'rejected-action';
+    if ((wait ? S.lastRun : S.current)?.low === false) {
+      objectRole = 'city-crossing';
+      cueId = 'limit';
+      at = g.p(lot.u + .045, 1.06);
+    }
+  } else if (effect.id !== 'preview' && effect.id !== 'undo') {
+    kind = 'state-change';
+  }
+  if (!kind) return null;
+  const event = presentation.event({ id: 'city-project-response-' + S.turn, kind, state, objectRole, cueId, deltas,
+    anchors, at: anchor(at) });
+  // The static mark follows the settled decision until the next action or reset.
+  return presentation.sample(event, moving ? age : 0, !moving);
 }
 
-export function paint(c, { S, p, layout, time, motion, status, effect, age }) {
-  paintScene(c, { S, p, layout, time, motion, status, effect, age });
-  speak?.({ S, time, age, width: layout.w, actors: crew.map(({ life }) => life), palette: p, status });
-}
+export function paint(c, { S, p, layout, time, motion, status, effect, age, revealAge }) {
+  const { w, h, dpr } = layout;
+  const stage = document.querySelector('#stage');
+  const focus = document.querySelector('#objects').dataset.routeFocus;
+  const moving = motion && !fast;
+  const playing = status === 'playing';
+  const districtIndex = focusDistrict(S, status, model.config.districts);
+  const elapsed = effect?.id === 'wait' ? age : Infinity;
+  const cue = elapsed >= 0 && elapsed < 820 && moving;
+  if (effect !== lastEffect) {
+    lastEffect = effect;
+    const from = effect?.id === 'wait' ? S.lastRun?.round ?? Math.max(0, S.round - Number(effect.newRound)) : districtIndex;
+    camera = { from, to: districtIndex };
+  }
+  const pan = moving && camera?.from !== camera?.to ? (elapsed - 820) / 590 : 1;
+  const g = townLayout(layout, camera?.from ?? districtIndex, districtIndex, pan);
+  const response = decisionPresentation(g, S, status, effect, revealAge, moving, districtIndex);
+  stage.toggleAttribute('data-arriving', cue);
+  stage.toggleAttribute('data-panning', pan < 1);
+  if (!moving && still?.focus === focus && still?.state === S && still.turn === S.turn &&
+      still.w === w && still.h === h && still.dpr === dpr && still.response === response?.id) return;
+  still = moving ? null : { state: S, turn: S.turn, w, h, dpr, focus, response: response?.id };
+  const t = moving ? time : 0;
+  const size = g.size, points = channel(g);
+  const weatherDistrict = Math.min(S.round, g.lots.length - 1);
+  const permit = model.config.permits[model.config.districts[weatherDistrict].permits[S.window]];
+  const forecast = playing && !cue && S.road ? S.current || model.predict(S) : null;
+  const live = forecast || S.lastRun;
+  const opened = S.lots.filter((rows) => rows.some(({ served }) => served)).length;
+  const storm = settings.weather && weatherDistrict === 4;
+  const wet = settings.weather && (storm || permit.ambient > 0 || S.stage === 2);
+  const shown = cue ? camera?.from ?? districtIndex : districtIndex;
+  const lot = g.lots[shown];
+  look.frame(c, { viewport: { w, h }, time: t, reducedMotion: !moving, palette: p, ...settings },
+    [g.phone, storm], () => {
+    look.background({ role: 'city-terrain', bounds: { x: 0, y: 0, width: w, height: h }, horizon: g.top,
+      size, variant: g.phone ? 'portrait' : 'wide', storm });
+  }, () => {
+    const queue = [], add = (at, draw) => queue.push({ y: at[1], draw });
+    look.link({ role: 'city-channel', points, size, state: 'bed' });
+    look.link({ role: 'city-channel', points, size, state: 'current' });
+    const end = Math.min(1.22, lot.u + .22);
+    for (const [side, name] of routeOptions) {
+      const open = !live || live[name], path = route(g, side, end);
+      road(path, 16 * size, 'open', name);
+      const junction = g.p(lot.u + .045, side * .96);
+      if (!open) {
+        road([g.p(lot.u - .005, side * .96), g.p(lot.u + .10, side * .96)], 16 * size, 'closed', name);
+        look.hint({ role: 'city-cutoff', at: junction, size });
+      } else {
+        const shifted = motion ? t * .085 : 0;
+        for (let i = 0; i < (opened > 3 ? 2 : 1); i++) {
+          const phase = .22 + .76 * ((shifted + i * .47 + (side > 0 ? .35 : .03)) % 1);
+          traffic(g, path, phase, add, true, i ? 'freight-two' : 'freight', 'rolling');
+        }
+      }
+    }
+    const walk = streets(g, opened, add);
+    for (let i = 0; i < Math.min(7, 2 + opened); i++) {
+      const phase = (t * .108 + .13 + i * .217) % 2;
+      const path = phase < 1 ? walk : walk.slice().reverse();
+      traffic(g, path, phase % 1, add, i % 4 === 3, i % 2 ? 'courier' : 'surveyor', 'work');
+    }
+    const localRoad = [dispatchPoint(g, lot, h), offset(lot.center, -14 * size, 47 * size),
+      offset(lot.center, 35 * size, 42 * size), offset(lot.center, 72 * size, 35 * size)];
+    road(localRoad, 11 * size, 'open', 'street');
+    if (!live || live.ridge || live.low) traffic(g, localRoad, .40 + Math.sin(t * 1.28) * .30, add, true, 'cart', 'rolling');
+    for (let i = 0; i < g.lots.length; i++) district(g, S, i, playing && !cue && S.round === i, focus, add);
+    const crossing = g.p(lot.u + .045, 1.06);
+    if (live && !live.low) look.effect({ role: 'city-watermark', at: crossing, size: size * 1.4, state: 'flooded' });
+    look.entity({ role: 'city-crossing', at: crossing, size: size * 1.13, facing: g.phone ? Math.PI / 2 : 0,
+      state: live && !live.low ? 'flooded' : 'clear' });
+    if (live && !live.low) look.hint({ role: 'city-cutoff', at: crossing, size });
+    queue.sort((a,b) => a.y - b.y).forEach(({ draw }) => draw());
+    surveyCrew(c.canvas, g, lot, effect, age, S);
+    if (forecast) {
+      const side = S.road === 'road-low' ? 1 : -1;
+      const tap = roadTap(g, lot, side);
+      const shut = !forecast[side === 1 ? 'low' : 'ridge'];
+      look.effect({ role: 'city-watermark', at: tap, size: size * Math.min(1.65, .35 + forecast.peak / forecast.limit),
+        state: shut ? 'flooded' : 'overflow' });
+      if (shut) look.hint({ role: 'city-cutoff', at: tap, size: size * 1.2 });
+    }
+    for (const [x, y, s] of [[-.02, .97, 2.35], [1.02, .99, 2.85]]) prop([x * w, y * h], size * s, 'tree');
+    if (wet) look.effect({ role: 'city-rain', bounds: { width: w, height: h }, storm });
 
-function paintScene(c, { S, p, layout, time, motion, status, effect, age }) {
-  const g = map(layout);
-  if (fast) { time = 0; motion = false; }
-  const { w, h } = layout;
-  const dpr = devicePixelRatio || 1;
-  if (!motion && still?.state === S && still.turn === S.turn &&
-      still.w === w && still.h === h && still.dpr === dpr) return;
-  still = motion ? null : { state: S, turn: S.turn, w, h, dpr };
-  const width = Math.round(w * dpr), height = Math.round(h * dpr);
-  if (c.canvas.width !== width || c.canvas.height !== height) {
-    c.canvas.width = width;
-    c.canvas.height = height;
-  }
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const pixel = p.pack === 'cozy-pixel';
-  const scale = pixel ? (g.phone ? .5 : 1 / 3) : 1;
-  if (backdrop?.w !== w || backdrop.h !== h) {
-    backdrop = buffer(w, h, scale);
-    terrain(backdrop.ctx, layout, g, p);
-    raster = pixel ? buffer(w, h, scale) : null;
-  }
-  const draw = raster?.ctx ?? c;
-  draw.imageSmoothingEnabled = false;
-  draw.drawImage(backdrop.canvas, 0, 0, w, h);
-  current(draw, g, p, time);
-  track(draw, route(g, -1), 12 * g.unit, p, true, true);
-  track(draw, route(g, 1), 12 * g.unit, p, !S.floodLast, true);
-  for (let i = 0; i < g.lots.length; i++) parcel(draw, g, p, S, i, time, status === 'playing' && S.plot === i);
-  station(draw, g, p, time);
-  surveyCrew(draw, c.canvas, g, p, time, effect, age, S);
-  freight(draw, g, p, time, S);
-  if (status === 'playing') motionMark(draw, g.lots[S.plot].center, g, p, time, age, effect, S, motion);
-  if (raster) {
-    c.imageSmoothingEnabled = false;
-    c.drawImage(raster.canvas, 0, 0, w, h);
-  }
+    if (playing && !cue) look.hint({ role: 'city-active-lot', at: offset(g.lots[districtIndex].center, 0, -24 * size), size });
+    const run = live;
+    if (run) {
+      const lot = g.lots[forecast ? districtIndex : run.round];
+      const landing = offset(lot.center, 0, 29 * size);
+      const row = S.lots[run.round]?.at(-1);
+      if (run.bursts.some(({ excess }) => excess > 0)) {
+        look.effect({ role: 'city-watermark', at: offset(landing, 13 * size, 2 * size), size, state: run.low ? 'overflow' : 'flooded' });
+      }
+      if (!forecast) {
+        const side = row?.road === 'road-low' ? 1 : -1;
+        const path = route(g, side, lot.u + .042).slice(0,3).concat(branch(g, lot, side), [landing]);
+        if (run.served) {
+          const phase = cue && moving ? Math.min(1, .45 + elapsed / 610) : 1;
+          traffic(g, path, phase, (_, draw) => draw(), true, 'cart', phase < 1 ? 'rolling' : 'celebrate');
+          if (phase === 1) look.meter({ role: 'city-households', at: offset(landing, -22 * size, 4 * size), size, value: run.served });
+        } else {
+          const stop = run[side > 0 ? 'low' : 'ridge'] ? landing : g.p(lot.u + .045, side * .96);
+          look.hint({ role: 'city-cutoff', at: stop, size });
+        }
+      }
+    }
+    if (!run && cue) {
+      look.hint({ role: 'city-cutoff', at: offset(lot.center, 0, 12 * size), size });
+    }
+    if (status === 'lost') {
+      for (const i of S.lots.keys()) {
+        if (districtFailed(model.config.districts, S.lots, i, S.lastFailure)) {
+          const at = offset(g.lots[i].center, 0, 21 * size);
+          road([offset(at, -40 * size, 3 * size), offset(at, 38 * size, -3 * size)], 12 * size, 'closed', 'low');
+          look.hint({ role: 'city-cutoff', at, size: size * 1.75 });
+        }
+      }
+    }
+    if (status === 'won') {
+      const landing = offset(lot.center, 0, 24 * size);
+      for (let i = 0; i < 3; i++) {
+        const at = offset(landing, (i - 1) * 29 * size, -Math.abs(i - 1) * 12 * size);
+        prop(at, 1.28 * size, i === 1 ? 'depot' : 'front');
+      }
+    }
+    if (response) look.effect(response);
+  });
 }

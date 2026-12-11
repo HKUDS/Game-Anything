@@ -23,8 +23,8 @@
   },
   "locales": {
     "en": {
-      "title": "Switchback Quarry",
-      "subtitle": "Screen stone into gravel for the trucks.",
+      "title": "XXX",
+      "subtitle": "XXX",
       "feedStart": "Start loader",
       "feedStop": "Stop loader",
       "process0": "Link coarse screen",
@@ -43,8 +43,8 @@
       "thirdDone": "Gravel is on its way."
     },
     "zh-CN": {
-      "title": "回坡采石场",
-      "subtitle": "把石料筛成碎石，装车运走。",
+      "title": "XXX",
+      "subtitle": "XXX",
       "feedStart": "开装料机",
       "feedStop": "停装料机",
       "process0": "接粗筛",

@@ -44,8 +44,8 @@
       "gateMoving": "Gate moving",
       "lateSwitch": "Too late. The gate stayed in place.",
       "missed": "The gate stayed shut.",
-      "title": "Night Mail",
-      "subtitle": "Pick a sack before the item crosses the stripe.",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "Sort {target} items into the right sacks.",
       "score": "{good}/{target} · Item {shown}/{total}",
       "size": "{size} g",
@@ -87,8 +87,8 @@
       "gateMoving": "正在切换闸门",
       "lateSwitch": "拨晚了，闸门没换。",
       "missed": "闸门没打开。",
-      "title": "夜班邮车",
-      "subtitle": "邮件滚过横线前，选好邮袋。",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "把 {target} 件邮件分进正确的邮袋。",
       "score": "{good}/{target} · 第 {shown}/{total} 件",
       "size": "{size} 克",
@@ -123,7 +123,7 @@
   "firstlook": {
     "en": {
       "about": [
-        "Night Mail",
+        "XXX",
         "Mail sorting",
         "Sorting mail",
         "Sorting mail by weight",
@@ -159,7 +159,7 @@
     },
     "zh-CN": {
       "about": [
-        "夜班邮车",
+        "XXX",
         "邮件分拣",
         "分拣邮件",
         "按重量分拣邮件",

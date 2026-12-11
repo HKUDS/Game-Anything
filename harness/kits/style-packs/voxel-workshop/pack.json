@@ -10,8 +10,8 @@
     "zh-CN": "敞顶的陶坯工坊里，台阶轮廓与哑光釉色串起压模、进窑和装箱。"
   },
   "sampleTitle": {
-    "en": "Kiln Shift",
-    "zh-CN": "小窑开炉"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "3d",
   "style": "voxel",
@@ -20,9 +20,9 @@
   ],
   "references": [
     {
-      "title": "Reference: The Touryst",
-      "page": "https://www.shinen.com/press/sheet.php?p=The_Touryst%28Switch%29",
-      "screenshot": "https://www.shinen.com/press/The_Touryst%28Switch%29/images/screen_02.jpg",
+      "title": "Reference: Voxel Pack (CC0-1.0)",
+      "page": "https://kenney.nl/assets/voxel-pack",
+      "screenshot": "https://kenney.nl/media/pages/assets/voxel-pack/4d978bf173-1677662498/sample_3d.png",
       "observation": "Compare the separation of block silhouettes at miniature scale and the contrast of lit faces with their sides."
     }
   ],
@@ -82,7 +82,23 @@
     "moodId": "cozy",
     "alternateMoodIds": [
       "playful"
-    ]
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

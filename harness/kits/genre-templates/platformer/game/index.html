@@ -37,9 +37,13 @@
       <div id="tally"></div>
       <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
       <button type="button" class="ga-button" data-ga-ui="reset" id="back"></button>
+      <details data-ga-history-container hidden>
+        <summary data-ga-history-label></summary>
+        <ol data-ga-history></ol>
+      </details>
     </section>
-    <section id="menu" class="ga-menu" hidden>
-      <h2></h2>
+    <section id="menu" class="ga-menu" role="dialog" aria-modal="true" aria-labelledby="pause-heading" hidden>
+      <h2 id="pause-heading"></h2>
       <button type="button" class="ga-button" data-primary data-ga-ui="resume" id="resume"></button>
       <button type="button" class="ga-button" data-ga-ui="reset" id="reset"></button>
     </section>

@@ -4,11 +4,11 @@
   "pack": "",
   "locales": {
     "en": {
-      "title": "Corner Bakery",
+      "title": "XXX",
       "names": [
-        "Mia",
-        "Ben",
-        "June"
+        "First customer",
+        "Second customer",
+        "Third customer"
       ],
       "objects": [
         "Mix dough",
@@ -19,7 +19,7 @@
       "first": "Mix the first batch.",
       "confirm": "Made the dough.",
       "next": "Next, bake it.",
-      "subtitle": "Run the corner bakery.",
+      "subtitle": "XXX",
       "rules": "Follow each ticket. Each ⏳ is 7 seconds. The clock refills at the next rush.",
       "roomTime": "Time",
       "roomTurn": "One move per turn",
@@ -30,11 +30,11 @@
       "deadline": " {good}/{target} · {round}"
     },
     "zh-CN": {
-      "title": "街角面包店",
+      "title": "XXX",
       "names": [
-        "米娅",
-        "本",
-        "小君"
+        "第一位顾客",
+        "第二位顾客",
+        "第三位顾客"
       ],
       "objects": [
         "和面",
@@ -45,7 +45,7 @@
       "first": "先和一盆面。",
       "confirm": "面团和好了。",
       "next": "接着放进烤炉。",
-      "subtitle": "按订单经营一家面包店。",
+      "subtitle": "XXX",
       "rules": "按订单做工。每格沙漏代表 7 秒。下一轮会补满时间。",
       "roomTime": "时间",
       "roomTurn": "每回合可做一步",

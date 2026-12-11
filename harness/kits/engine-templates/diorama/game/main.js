@@ -11,9 +11,18 @@ const FAST = params.has('fast');
 const world = document.getElementById('world');
 const hotspots = document.getElementById('hotspots');
 const bubbles = document.getElementById('bubbles');
-const hud = document.getElementById('hud');
 const hudActions = document.getElementById('hud-actions');
 const ceremony = document.getElementById('ceremony');
+const goal = document.getElementById('goal');
+const clock = document.getElementById('clock');
+const meter = document.getElementById('harvest');
+const total = document.getElementById('total');
+const warning = document.getElementById('warning');
+const result = document.getElementById('result');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let keeperFrame;
+let reaction;
+let revision = 0;
 
 
 const d = createDiorama(world, { look: params.get('look') || 'toon',
@@ -63,7 +72,7 @@ for (const [id, { x, z }] of beds) {
 const shown = new Map();
 const ease = (key, target, k = 0.12) => {
   const v = shown.has(key) ? shown.get(key) : target;
-  const n = FAST ? target : v + (target - v) * k;
+  const n = FAST || reducedMotion.matches ? target : v + (target - v) * k;
   shown.set(key, n); return n;
 };
 
@@ -75,7 +84,7 @@ function drawCrops() {
       s.scale.set(0.6 + h * 0.4, h, 0.6 + h * 0.4);
       fruit.visible = p.growth >= 2;
       fruit.scale.setScalar(1 / Math.max(0.3, h) * 0.9);
-      s.rotation.z = FAST ? 0 : Math.sin(performance.now() / 700 + i) * 0.05;
+      s.rotation.z = FAST || reducedMotion.matches ? 0 : Math.sin(performance.now() / 700 + i) * 0.05;
     });
   }
 }
@@ -83,18 +92,47 @@ function drawCrops() {
 // Hotspots follow their objects on screen. Their size comes from the bed's projected footprint.
 const screen = (x, y, z) => { const [u, v] = d.project(x, y, z); return { x: u * innerWidth, y: v * innerHeight }; };
 function placeHotspots() {
-  for (const b of hotspots.children) {
-    const bed = beds.get(b.dataset.at); if (!bed) continue;
+  const targets = [...hotspots.children].map((button) => {
+    const bed = beds.get(button.dataset.at);
     const c = screen(bed.x, 0.6, bed.z), e = screen(bed.x + 1.3, 0.6, bed.z);
-    const r = Math.max(28, Math.abs(e.x - c.x));
-    Object.assign(b.style, { left: `${c.x - r}px`, top: `${c.y - r * 0.8}px`, width: `${2 * r}px`, height: `${1.6 * r}px` });
+    return { button, ...c, radius: Math.abs(e.x - c.x) };
+  });
+  for (const target of targets) {
+    // A shallow landscape framing can put adjacent projected beds close together.
+    const gap = 10;
+    const limit = targets.filter((other) => other !== target).reduce((radius, other) => {
+      const horizontal = (Math.abs(target.x - other.x) - gap) / 2;
+      const vertical = (Math.abs(target.y - other.y) - gap) / 1.6;
+      return Math.min(radius, Math.max(horizontal, vertical));
+    }, target.radius);
+    const r = Math.max(28, limit);
+    Object.assign(target.button.style, { left: `${target.x - r}px`, top: `${target.y - r * 0.8}px`,
+      width: `${2 * r}px`, height: `${1.6 * r}px` });
   }
   const bubble = bubbles.firstChild;
-  if (bubble) {
+  if (bubble && !bubble.hidden) {
     const [u, v] = d.anchor('keeper', 0.25);
-    const inset = bubble.offsetWidth / 2 + 6;
-    bubble.style.left = `${Math.max(inset, Math.min(u * innerWidth, innerWidth - inset))}px`;
-    bubble.style.top = `${Math.min(innerHeight - 96, Math.max(bubble.offsetHeight + 56, v * innerHeight))}px`;
+    const half = bubble.offsetWidth / 2;
+    const height = bubble.offsetHeight;
+    const gap = 8;
+    const left = Math.max(half + gap, Math.min(u * innerWidth, innerWidth - half - gap));
+    const floor = height + 56;
+    const ceiling = innerHeight - 96;
+    const preferred = Math.min(ceiling, Math.max(floor, v * innerHeight));
+    const boxes = [...hotspots.querySelectorAll('button, .tag, [data-ga-preview], [data-ga-limit]')]
+      .map((element) => element.getBoundingClientRect());
+    const keeperBounds = keeperFrame?.subject.bounds;
+    if (keeperBounds) {
+      const { x, y, width, height } = keeperBounds;
+      boxes.push({ left: x, top: y, right: x + width, bottom: y + height });
+    }
+    const obstacles = boxes.filter((box) => box.left < left + half + gap && box.right > left - half - gap);
+    const choices = [preferred, ...obstacles.flatMap((box) => [box.top - gap, box.bottom + height + gap])];
+    const free = choices.filter((y) => y >= floor && y <= ceiling
+      && obstacles.every((box) => y <= box.top - gap || y - height >= box.bottom + gap));
+    free.sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${free[0] ?? preferred}px`;
   }
 }
 
@@ -117,8 +155,27 @@ function layout() {
     b.setAttribute('data-ga-action', a.id);
     if (a.at && beds.has(a.at)) {
       b.className = 'hotspot'; b.dataset.at = a.at;
+      b.dataset.gaWorldObject = a.at;
+      const o = S.plots.find((p) => p.id === a.at);
       b.insertAdjacentHTML('beforeend', '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 5 10.5 5 14.5a7 7 0 0 0 14 0C19 10.5 15 7 12 2z"/></svg>');
-      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = t('action.tend'); b.append(tag);
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = t('action.tend');
+      if (!S.turn && a.id === 'tend-plot-0') tag.dataset.gaPrompt = a.id;
+      b.append(tag);
+      const preview = document.createElement('span');
+      preview.dataset.gaPreview = '';
+      if (o.growth === 2) {
+        const delta = document.createElement('span');
+        delta.dataset.gaDelta = 'score';
+        delta.dataset.gaValue = '1';
+        delta.textContent = t('hud.harvestGain');
+        preview.append(delta);
+      } else preview.textContent = t('hud.growthGain');
+      const limit = document.createElement('span');
+      limit.dataset.gaLimit = `${S.waterLeft}/${K.def.delivery(S)}`;
+      limit.textContent = limit.dataset.gaLimit;
+      b.append(preview, limit);
       hotspots.append(b);
     } else {
       b.className = 'ga-button'; b.textContent = t('action.wait'); hudActions.append(b);
@@ -127,13 +184,28 @@ function layout() {
   const bubble = document.createElement('div');
   bubble.className = 'bubble ga-dialogue';
   bubble.textContent = t(S.keeper.line);
+  if (S.lastAction) bubble.dataset.gaConfirmed = S.lastAction;
   bubbles.replaceChildren(bubble);
-  const { waterLeft } = K.def.env.observe(S);
   const status = K.api.status();
-  const details = [t('hud.season', { ...S, day: Math.min(S.day, S.days) })];
-  if (waterLeft !== undefined) details.push(t('hud.water', { count: waterLeft }));
+  const checkpoint = K.def.quota(S);
+  const due = S.missedQuota ? S.day - 1 : checkpoint.day;
+  const target = S.missedQuota ? S.missedQuota : checkpoint.target;
+  const danger = S.day === due && S.score < target;
+  goal.textContent = t(S.turn ? 'goal.next' : 'goal.start', S);
+  goal.hidden = status !== 'playing';
+  bubble.hidden = status !== 'playing';
+  clock.textContent = t('hud.season', { day: Math.min(S.day, due), days: due });
+  meter.dataset.gaMax = S.target;
+  meter.dataset.gaDue = due + 1;
+  meter.dataset.gaTarget = target;
+  meter.dataset.gaLevel = danger ? 'danger' : 'ok';
+  total.textContent = `${S.score}/${target || S.target}`;
+  warning.hidden = !danger;
+  result.hidden = status === 'playing';
+  result.textContent = status === 'playing' ? '' : t(`ending.${status}`);
+  if (status === 'lost') result.dataset.gaCause = 'score';
+  else delete result.dataset.gaCause;
   if (status !== 'playing') {
-    details.push(t(`ending.${status}`));
     const retry = document.createElement('button');
     retry.className = 'ga-button';
     retry.setAttribute('data-ga-restart', '');
@@ -141,7 +213,6 @@ function layout() {
     retry.textContent = t('action.retry');
     hudActions.replaceChildren(retry);
   }
-  hud.textContent = details.join(' · ');
   stageEnding(status);
   placeHotspots();
 }
@@ -162,13 +233,26 @@ world.addEventListener('pointermove', (e) => {
   d.highlight(picked && K.api.legalActions().some((a) => a.at === picked) ? picked : null);
 });
 
-// Ceremonies: a harvest gets a staged beat in the world (sparkle, camera punch, the keeper cheers).
-K.on((ev) => {
+// Ceremonies: a harvest gets a staged beat in the world (sparkle and the keeper's reaction).
+K.on((ev, action) => {
   layout();
+  if (ev !== 'step') {
+    reaction = null;
+    if (K.api.status() === 'playing') {
+      keeper.setPose('idle');
+      keeper.setFace('smile');
+    }
+  } else {
+    const status = K.api.status();
+    const pose = status === 'won' ? 'celebrate' : status === 'lost' ? 'fail' : action.at ? 'work' : 'react';
+    reaction = { action: action.id, time: window.GAPlayTime(), pose };
+    revision += 1;
+    if (status === 'playing') keeper.setPose(action.at ? 'wave' : 'cheer');
+  }
   if (ev !== 'step' || FAST) return;
   for (const e of K.S.events || []) {
     if (e.kind === 'harvest') {
-      d.sparkle(e.at); d.punch(e.at); d.react('keeper', 'happy', { emote: '!', hop: true });
+      d.sparkle(e.at); d.react('keeper', 'happy', { hop: false });
       ceremony.textContent = t('keeper.harvest');
       ceremony.classList.remove('go'); void ceremony.offsetWidth; ceremony.classList.add('go');
     }
@@ -180,13 +264,36 @@ addEventListener('resize', resize);
 resize();
 K.api.reset(Number(params.get('seed')) || 1);
 window.__GA__ = K.api;
+window.__GA_ART_STAGE__ = () => ({ scene: 'garden', subjects: keeperFrame ? [keeperFrame.subject] : [] });
+window.__GA_LIFE__ = () => ({
+  actors: keeperFrame ? [keeperFrame.actor] : [],
+  depth: { mode: 'perspective', origin: screen(0, 0, 0), across: screen(1, 0, 0),
+    away: screen(0, 0, 1), raised: screen(0, 1, 0) },
+});
 // The art suite (A18) reads this in every captured frame: overlaps, cut-off or tiny subjects, hidden faces, bare floor.
 window.__GA_LAYOUT__ = () => d.audit();
 layout();
 let last = null;
 requestAnimationFrame(function frame(ms) {
+  if (reaction && !reducedMotion.matches && ms - reaction.time >= 600) {
+    reaction = null;
+    if (K.api.status() === 'playing') keeper.setPose('idle');
+  }
   drawCrops();
   d.update(ms / 1000, Math.min(0.05, Math.max(0, (ms - (last ?? ms)) / 1000))); last = ms;
+  const stance = d.stance(keeper);
+  const project = ([u, v]) => ({ x: u * innerWidth, y: v * innerHeight });
+  const head = project(stance.head);
+  const foot = project(stance.feet);
+  const height = foot.y - head.y;
+  const face = { x: head.x - height * 0.16, y: head.y, width: height * 0.32, height: height * 0.3 };
+  keeperFrame = height > 0 ? {
+    subject: { id: 'keeper', kind: 'actor', layer: d.renderer.domElement, root: foot, height, face,
+      bounds: { x: head.x - height * 0.25, y: head.y, width: height * 0.5, height },
+      contact: { point: foot, surface: project(stance.floor) } },
+    actor: { id: 'keeper', role: 'player', x: head.x, y: head.y, height, revision,
+      state: reaction?.pose ?? 'idle', action: reaction?.action },
+  } : null;
   placeHotspots();
   requestAnimationFrame(frame);
 });

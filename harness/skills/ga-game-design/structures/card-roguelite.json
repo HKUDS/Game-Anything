@@ -1,0 +1,521 @@
+{
+  "version": 2,
+  "template": "card-roguelite",
+  "genre": {
+    "doc": "roguelite-run.md",
+    "match": "nearest",
+    "rationale": "The run preserves route choice, hazard encounters, selective drafting and carried damage across rooms."
+  },
+  "targetMinutes": 17,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Fit the first protection cards"
+    },
+    {
+      "id": "act-2",
+      "focus": "Draft across coupled hazards"
+    },
+    {
+      "id": "act-3",
+      "focus": "Deliver the remaining item"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1,
+      "tension": 0.18,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Expose a single hazard with a visible mitigation rating under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Select the card that keeps the item inside its allowed exposure"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.36,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Add a second hazard with a distinct rate rule under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Hold the relevant item reading within its limit"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.24,
+      "rest": {
+        "active": true,
+        "activity": "Try a reversible exposure preview using the spare draft"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Show a high impulse and a card with limited travel for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Choose protection with enough usable travel"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.48,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Give one card a finite remaining reserve for K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Determine which card survives all listed events"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.7,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Place two different exposures on the same route for K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Fit layers that stay effective across both events"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.39,
+      "rest": {
+        "active": true,
+        "activity": "Restore the preview state and compare an alternate placement"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Place a high impulse after an event that consumes the K4 reserve"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Check usable K3 protection before locking the route"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.78,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Give K1 a gap or defect with a visible larger transmission reading"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Cover the weak area and finish within the exposure limit"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.25,
+      "tension": 0.51,
+      "rest": {
+        "active": true,
+        "activity": "Preview both fits without consuming the draft"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Change how the K2 resistance reading is assembled"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Choose the layer order that maintains the needed resistance"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.85,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Apply unequal impulses across the item for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Protect the location with the smallest travel margin"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.97,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Put the longest sequence on the only remaining route for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Ration the remaining reserves and deliver inside the condition limit"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "exposure": "number",
+        "coefficient": "number",
+        "aggregation": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "drivingInput": "number",
+        "resistance": "number",
+        "aggregation": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "inputEnergy": "number",
+        "stroke": "number",
+        "validWhen": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "conservation",
+      "parameters": {
+        "initialReserve": "number",
+        "eventLoss": "number",
+        "exhaustedBehavior": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Place two different exposures on the same route for K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Present the first pair of sequential hazards before the player locks the fitted cards"
+    },
+    {
+      "level": "l10",
+      "description": "Show remaining protection and item condition after the final exposure"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Protective material properties",
+      "slots": {
+        "K1": {
+          "claim": "Lower permeability transmits less water for equal exposure, coverage and intact barrier geometry in the stated calibrated model.",
+          "terms": [
+            "barrier permeability",
+            "transmitted water"
+          ],
+          "parameters": {
+            "exposure": 12,
+            "coefficient": 0.25,
+            "aggregation": "exposure times coefficient"
+          }
+        },
+        "K2": {
+          "claim": "At steady state and equal area, increasing thermal resistance lowers conductive heat rate at equal temperature difference.",
+          "terms": [
+            "thermal resistance",
+            "conductive heat rate"
+          ],
+          "parameters": {
+            "drivingInput": 20,
+            "resistance": 4,
+            "aggregation": "divide"
+          }
+        },
+        "K3": {
+          "claim": "For equal impact energy, increasing available stopping distance lowers average stopping force if the pad does not bottom out.",
+          "terms": [
+            "stopping force",
+            "cushion bottom-out"
+          ],
+          "parameters": {
+            "inputEnergy": 4,
+            "stroke": 0.04,
+            "validWhen": "stroke available before contact"
+          }
+        },
+        "K4": {
+          "claim": "A sacrificial surface layers away as it rubs, and stops shielding the substrate when its remaining local thickness reaches zero.",
+          "terms": [
+            "sacrificial surface",
+            "local thickness"
+          ],
+          "parameters": {
+            "initialReserve": 5,
+            "eventLoss": 2,
+            "exhaustedBehavior": "expose substrate"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Engineering",
+      "topic": "Protecting a shipped instrument",
+      "slots": {
+        "K1": {
+          "claim": "For an intact package and a fixed incident UV dose, a smaller measured transmission fraction gives less dose inside.",
+          "terms": [
+            "UV dose",
+            "optical transmission fraction"
+          ],
+          "parameters": {
+            "exposure": 18,
+            "coefficient": 0.1,
+            "aggregation": "exposure times coefficient"
+          }
+        },
+        "K2": {
+          "claim": "At a fixed pressure difference across a linear acoustic flow resistance, a higher resistance allows lower oscillating volume velocity in the low-flow model.",
+          "terms": [
+            "acoustic flow resistance",
+            "oscillating volume velocity"
+          ],
+          "parameters": {
+            "drivingInput": 6,
+            "resistance": 3,
+            "aggregation": "divide"
+          }
+        },
+        "K3": {
+          "claim": "A transport shock absorber that can use a longer stopping stroke dissipates equal energy at lower average force before it reaches its travel limit.",
+          "terms": [
+            "shock absorber",
+            "travel limit"
+          ],
+          "parameters": {
+            "inputEnergy": 12,
+            "stroke": 0.1,
+            "validWhen": "stroke available before travel limit"
+          }
+        },
+        "K4": {
+          "claim": "For an instrument with finite desiccant capacity, each absorbed quantity reduces remaining capacity; after saturation additional vapor is no longer absorbed by that pack.",
+          "terms": [
+            "desiccant capacity",
+            "vapor uptake"
+          ],
+          "parameters": {
+            "initialReserve": 20,
+            "eventLoss": 7,
+            "exhaustedBehavior": "allow unabsorbed ingress"
+          }
+        }
+      }
+    }
+  ]
+}

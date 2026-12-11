@@ -1,4 +1,4 @@
-# Last Rock Social
+# XXX
 
 Train placement and recovery under a finite sweeping budget. The policy sees centimetre positions from the button, stone ownership, current ice, last-stone order, released shot and remaining energy. Fresh opponent shot dispersion and later layouts stay private. The three difficulty tiers improve rival draw placement and takeout frequency, and rivals tighten within a match.
 

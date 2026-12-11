@@ -1,6 +1,9 @@
 // Scheduling probes never run with browser automation’s virtual clock.
 import { setTimeout as delay } from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
 import { BROWSER_READY_MS, gameReady, pressStart } from './runtime.mjs';
 
 const SAMPLE_MS = [32, 64, 96, 160, 224, 304, 600, 1008];
@@ -8,10 +11,12 @@ const TIMING_MS = 900;
 const BUDGET = { p95Ms: 22, maxGapMs: 100, minFrames: 24 };
 const PIXEL_DELTA = 18;
 const MIN_DENSITY = .5;
+const TARGET_BUDGET_MS = SAMPLE_MS[2];
 
 const result = (status, summary, details = {}) => ({ status, summary, details });
 
-function validate(plan) {
+export function animPlanProblem(plan) {
+  if (plan === undefined) return 'missing anim.cases plan (see ga-animation)';
   if (!Array.isArray(plan?.cases) || !plan.cases.length) return 'anim.cases must be a nonempty array';
   const ids = new Set();
   for (const row of plan.cases) {
@@ -19,6 +24,21 @@ function validate(plan) {
       typeof row.action !== 'string' || !row.action || !Number.isSafeInteger(row.seed) ||
       !Array.isArray(row.prefix) || row.prefix.some((id) => typeof id !== 'string' || !id)) {
       return 'each case needs a unique id, an integer seed, a prefix array and an action id';
+    }
+    if (row.terminal !== undefined && !['won', 'lost'].includes(row.terminal)) return 'anim.cases terminal must be won or lost';
+    if (row.target !== undefined) {
+      const { selector, region } = row.target ?? {};
+      if (typeof selector !== 'string' || !selector.trim() ||
+        (region !== undefined && (!Array.isArray(region) || region.length !== 4 ||
+          !region.every(Number.isFinite) || region[0] < 0 || region[1] < 0 ||
+          region[2] <= 0 || region[3] <= 0 || region[0] + region[2] > 1 || region[1] + region[3] > 1))) {
+        return `anim case "${row.id}" needs target.selector and an optional normalized [x, y, width, height] region`;
+      }
+      if (row.terminal ? row.nextAction !== undefined : typeof row.nextAction !== 'string' || !row.nextAction.trim()) {
+        return `anim case "${row.id}" needs nextAction for a playing beat only`;
+      }
+    } else if (row.nextAction !== undefined) {
+      return `anim case "${row.id}" needs a target for nextAction`;
     }
     ids.add(row.id);
   }
@@ -61,6 +81,24 @@ async function openPage(context, url, virtual) {
 
 const advance = (page, ms, virtual) => virtual ? page.clock.runFor(ms) : page.waitForTimeout(ms);
 
+async function actionPoint(page, id, terminal, label = 'action') {
+  return page.evaluate(({ id, terminal, label }) => {
+    const G = window.__GA__;
+    const legal = G.legalActions().find((a) => a.id === id);
+    if (!legal || G.status() !== 'playing') throw new Error(`${label} "${id}" is unavailable`);
+    if (legal.idle && !terminal) throw new Error(`${label} "${id}" is idle; give terminal: "won" or "lost" only if its live click triggers that ending`);
+    const target = [...document.querySelectorAll('[data-ga-action]')].find((el) => {
+      if (el.dataset.gaAction !== id || el.matches(':disabled, [aria-disabled="true"]')) return false;
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+    if (!target) throw new Error(`${label === 'action' ? 'no clickable target for' : label} "${id}"${label === 'action' ? '' : ' is not clickable'}`);
+    const r = target.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2,
+      actionKey: JSON.stringify([G.phase?.() ?? null, id]) };
+  }, { id, terminal, label });
+}
+
 async function prepare(page, scenario, virtual) {
   await page.evaluate((seed) => window.__GA__.reset(seed), scenario.seed);
   if (await pressStart(page)) await advance(page, 32, virtual);
@@ -82,21 +120,7 @@ async function prepare(page, scenario, virtual) {
     seen.push(...state.ids.map((id) => JSON.stringify([state.phase, id])));
     await advance(page, id === null ? 160 : 1008, virtual);
   }
-  const action = await page.evaluate((id) => {
-    const G = window.__GA__;
-    const legal = G.legalActions().find((a) => a.id === id);
-    if (!legal || G.status() !== 'playing') throw new Error(`action "${id}" is unavailable`);
-    if (legal.idle) throw new Error(`action "${id}": it is the idle action in this phase; anim cases need a non-idle action`);
-    const target = [...document.querySelectorAll('[data-ga-action]')].find((el) => {
-      if (el.dataset.gaAction !== id || el.matches(':disabled, [aria-disabled="true"]')) return false;
-      const r = el.getBoundingClientRect();
-      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-    });
-    if (!target) throw new Error(`no clickable target for "${id}"`);
-    const r = target.getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2,
-      actionKey: JSON.stringify([G.phase?.() ?? null, id]) };
-  }, scenario.action);
+  const action = await actionPoint(page, scenario.action, scenario.terminal);
   return { seen, ...action };
 }
 
@@ -232,13 +256,359 @@ async function visual(ctx, decoder, url, scenario, reducedMotion) {
       const G = window.__GA__;
       const phase = G.phase?.() ?? null;
       const actions = G.status() === 'playing' ? G.legalActions().filter((a) => !a.idle) : [];
-      return { state: G.snapshot(), keys: actions.map((a) => JSON.stringify([phase, a.id])) };
+      return { status: G.status(), state: G.snapshot(), keys: actions.map((a) => JSON.stringify([phase, a.id])) };
     });
+    if (scenario.terminal && (ending.status !== scenario.terminal || await q.evaluate(() => window.__GA__.status()) !== 'playing')) {
+      throw new Error(`live click must trigger "${scenario.terminal}" while the no-input run stays playing (got "${ending.status}")`);
+    }
     return { actionKey, seen: [...seen, ...ending.keys], state: ending.state, ...(await pixelEvidence(decoder, frames)) };
   } finally {
     await quiet?.close();
     await acted.close();
   }
+}
+
+// The additional replay uses the browser's real compositor and trusted input. The
+// virtual-clock motion and frame-budget probes keep their independent criteria.
+function armTarget({ target, id }) {
+  const found = document.querySelectorAll(target.selector);
+  if (found.length !== 1) throw new Error('target selector must identify exactly one element before input');
+  const node = found[0];
+  const screen = (r) => {
+    const { offsetLeft, offsetTop, scale } = visualViewport;
+    return { x: (r.x - offsetLeft) * scale, y: (r.y - offsetTop) * scale, w: r.width * scale, h: r.height * scale };
+  };
+  function visible(el) {
+    if (!el?.isConnected || getComputedStyle(el).visibility !== 'visible') return false;
+    for (let item = el; item; item = item.parentElement) {
+      const style = getComputedStyle(item);
+      if (Number(style.opacity) <= .05 || style.contentVisibility === 'hidden') return false;
+    }
+    return true;
+  }
+  function targetRect(el) {
+    if (!visible(el)) return null;
+    const r = screen(el.getBoundingClientRect());
+    const [x, y, w, h] = target.region ?? [0, 0, 1, 1];
+    const left = Math.ceil(r.x + r.w * x), top = Math.ceil(r.y + r.h * y);
+    const right = Math.floor(r.x + r.w * (x + w)), bottom = Math.floor(r.y + r.h * (y + h));
+    const viewportWidth = Math.round(visualViewport.width * visualViewport.scale);
+    const viewportHeight = Math.round(visualViewport.height * visualViewport.scale);
+    if (left < 0 || top < 0 || right > viewportWidth || bottom > viewportHeight || right <= left || bottom <= top) return null;
+    return { left, top, width: right - left, height: bottom - top };
+  }
+  const clip = targetRect(node);
+  if (!clip) throw new Error('target region must be visible and inside the viewport');
+  const overlays = new Map();
+  function sampleOverlays() {
+    for (const el of document.querySelectorAll('[data-ga-prompt], [data-ga-goal], [data-ga-hud], [data-ga-meter], [data-ga-ui]')) {
+      if (!visible(el)) continue;
+      const r = screen(el.getBoundingClientRect());
+      const l = Math.max(clip.left, Math.floor(r.x)), t = Math.max(clip.top, Math.floor(r.y));
+      const right = Math.min(clip.left + clip.width, Math.ceil(r.x + r.w));
+      const bottom = Math.min(clip.top + clip.height, Math.ceil(r.y + r.h));
+      if (right > l && bottom > t) {
+        const rect = [l - clip.left, t - clip.top, right - clip.left, bottom - clip.top];
+        overlays.set(rect.join(','), rect);
+      }
+    }
+  }
+  let raf;
+  function frame() {
+    sampleOverlays();
+    raf = requestAnimationFrame(frame);
+  }
+  frame();
+  const now = () => performance.timeOrigin + performance.now();
+  const events = { start: null, switched: null };
+  const record = (event) => {
+    if (events.start === null && event.isTrusted && event.target.closest?.('[data-ga-action]')?.dataset.gaAction === id) {
+      events.start = performance.timeOrigin + event.timeStamp;
+    }
+  };
+  document.addEventListener('pointerdown', record, true);
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle = (event) => { if (event.matches) events.switched = performance.timeOrigin + event.timeStamp; };
+  preference.addEventListener('change', toggle);
+  window.__GA_ANIM_TARGET__ = {
+    startQuiet: () => { events.start = now(); },
+    events: () => ({ ...events, now: now() }),
+    finish: () => {
+      cancelAnimationFrame(raf);
+      sampleOverlays();
+      document.removeEventListener('pointerdown', record, true);
+      preference.removeEventListener('change', toggle);
+      const G = window.__GA__;
+      const nodes = document.querySelectorAll(target.selector);
+      return { ...events, overlays: [...overlays.values()], visible: nodes.length === 1 && !!targetRect(nodes[0]),
+        status: G.status(), snapshot: G.snapshot() };
+    },
+  };
+  return { clip, snapshot: window.__GA__.snapshot() };
+}
+
+async function compositor(page, context) {
+  const frames = [];
+  // Chromium delivers timestamps for the painted frames, including CSS and WebGL.
+  // Other engines keep the same deadline and sampling floor, with screenshot
+  // completion used as a conservative observation time.
+  if (context.browser()?.browserType().name() !== 'chromium') {
+    let recording = true;
+    return {
+      frames,
+      async record() {
+        while (recording) {
+          const image = await page.screenshot({ scale: 'css', timeout: 8000 });
+          const { now } = await page.evaluate(() => window.__GA_ANIM_TARGET__.events());
+          frames.push({ at: now, image });
+        }
+      },
+      async stop() { recording = false; },
+      source: 'viewport screenshot',
+    };
+  }
+  const cdp = await context.newCDPSession(page);
+  cdp.on('Page.screencastFrame', ({ data, sessionId, metadata }) => {
+    if (metadata.timestamp !== undefined) frames.push({ at: metadata.timestamp * 1000, image: Buffer.from(data, 'base64') });
+    void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+  return {
+    frames,
+    async stop() {
+      await cdp.send('Page.stopScreencast');
+      await cdp.detach();
+    },
+    source: 'compositor frame',
+  };
+}
+
+async function targetRun(ctx, scenario, profile, { mode, quiet = false, toggle, windowMs }) {
+  const { width, height, phone } = profile;
+  const context = await ctx.browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
+    reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference', hasTouch: Boolean(phone) });
+  try {
+    const page = await openPage(context, caseUrl(ctx, scenario), false);
+    const point = await prepare(page, scenario, false);
+    const click = ({ x, y }) => phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+    if (!phone) {
+      await page.mouse.move(point.x, point.y);
+      await page.waitForTimeout(32);
+    }
+    const before = await page.evaluate(armTarget, { target: scenario.target, id: scenario.action });
+    const baseline = await page.screenshot({ scale: 'css', timeout: 8000 });
+    const stream = await compositor(page, context);
+    let after;
+    let still;
+    let recording;
+    let captureError;
+    try {
+      if (quiet) await page.evaluate(() => window.__GA_ANIM_TARGET__.startQuiet());
+      else await click(point);
+      const { start, now } = await page.evaluate(() => window.__GA_ANIM_TARGET__.events());
+      if (start === null) throw new Error('trusted input did not reach the sampled action');
+      recording = stream.record?.().catch((error) => { captureError = error; });
+      if (toggle !== undefined) {
+        await page.waitForTimeout(Math.max(0, toggle - (now - start)));
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+      }
+      const elapsed = await page.evaluate(() => {
+        const { now, start } = window.__GA_ANIM_TARGET__.events();
+        return now - start;
+      });
+      await page.waitForTimeout(Math.max(0, windowMs - elapsed));
+      still = await page.screenshot({ scale: 'css', timeout: 8000 });
+      after = await page.evaluate(() => window.__GA_ANIM_TARGET__.finish());
+    } finally {
+      await stream.stop();
+      await recording;
+    }
+    if (captureError) throw captureError;
+    const frames = stream.frames.filter(({ at }) => at >= after.start)
+      .map(({ at, image }) => ({ ms: at - after.start, image })).sort((a, b) => a.ms - b.ms);
+    if (quiet && after.status !== 'playing') throw new Error(`no-input run must stay playing (got "${after.status}")`);
+    if (!quiet) {
+      const expected = scenario.terminal ?? 'playing';
+      if (after.status !== expected) throw new Error(`expected "${expected}" from the live replay, got "${after.status}"`);
+      if (!after.visible) throw new Error(`${mode} target region must remain visible after the live action`);
+      if (toggle !== undefined && after.switched === null) throw new Error('live setting change did not reach the page');
+    }
+    let next;
+    if (!quiet && mode !== 'normal' && scenario.nextAction) {
+      const nextPoint = await actionPoint(page, scenario.nextAction, undefined, 'next action')
+        .catch((error) => { throw new Error(`${mode} replay: ${error.message.split('\\n')[0]}`); });
+      await click(nextPoint);
+      await page.waitForTimeout(32);
+      next = await page.evaluate(() => window.__GA__.snapshot());
+      if (isDeepStrictEqual(next, after.snapshot)) throw new Error(`${mode} next action "${scenario.nextAction}" made no rules progress`);
+    }
+    return { point, before, after, baseline, still, frames, next, source: stream.source };
+  } finally {
+    await context.close();
+  }
+}
+
+function caseUrl(ctx, scenario) {
+  const query = new URLSearchParams({ seed: String(scenario.seed) });
+  return `${ctx.base}/${ctx.pkg.manifest.entry.split('/').map(encodeURIComponent).join('/')}?${query}`;
+}
+
+async function targetPixels(acted, quiet, budgetMs) {
+  const { clip } = acted.before;
+  if (!isDeepStrictEqual(clip, quiet.before.clip) || acted.point.x !== quiet.point.x || acted.point.y !== quiet.point.y ||
+    !isDeepStrictEqual(acted.before.snapshot, quiet.before.snapshot)) throw new Error('unmatched target replay baselines');
+  const { width, height } = clip;
+  const minimum = motionMinimum(width * height);
+  const include = new Uint8Array(width * height).fill(1);
+  for (const [left, top, right, bottom] of [...acted.after.overlays, ...quiet.after.overlays]) {
+    for (let y = top; y < bottom; y++) include.fill(0, y * width + left, y * width + right);
+  }
+  const decoded = new Map();
+  const decode = (image) => {
+    if (!decoded.has(image)) decoded.set(image, sharp(image).extract(clip).removeAlpha().toColourspace('srgb').raw().toBuffer());
+    return decoded.get(image);
+  };
+  const [a0, q0] = await Promise.all([decode(acted.baseline), decode(quiet.baseline)]);
+  const baselineDelta = difference(a0, q0, include);
+  const switchedMs = acted.after.switched === null ? null : acted.after.switched - acted.after.start;
+  const timepoints = new Set(acted.frames.filter(({ ms }) => ms <= budgetMs).map(({ ms }) => ms));
+  for (const ms of SAMPLE_MS) timepoints.add(ms);
+  // During a preference change, look beyond the same 32 ms allowance
+  // already used for reduced-mode acknowledgement and settling.
+  const switchedBaseline = switchedMs === null ? null :
+    acted.frames.find(({ ms }) => ms >= switchedMs + SAMPLE_MS[0])?.ms ?? switchedMs + SAMPLE_MS[0];
+  if (switchedBaseline !== null) timepoints.add(switchedBaseline);
+  const frameAt = (take, ms) => take.frames.findLast((frame) => frame.ms <= ms)?.image ?? take.baseline;
+  const rows = [];
+  let firstChangeMs = null, previous;
+  for (const ms of [...timepoints].sort((a, b) => a - b)) {
+    const [a, q] = await Promise.all([decode(frameAt(acted, ms)), decode(frameAt(quiet, ms))]);
+    const delta = difference(a, q, include, baselineDelta);
+    // The no-input side must stay below the same floor in this region during
+    // acknowledgement. Unmatched real-time ambient phases are inconclusive.
+    const cue = countPixels(delta, include);
+    const actedCue = countPixels(difference(a, a0, include), include);
+    const quietCue = countPixels(difference(q, q0, include), include);
+    const motion = previous ? countPixels(delta, include, previous) : 0;
+    rows.push({ ms, cue, actedCue, quietCue, motion });
+    if (firstChangeMs === null && ms <= budgetMs && cue >= minimum && actedCue >= minimum && quietCue < minimum) firstChangeMs = ms;
+    previous = delta;
+  }
+  const [a, q] = await Promise.all([decode(acted.still), decode(quiet.still)]);
+  const settled = difference(a, q, include, baselineDelta);
+  return { firstChangeMs, switchedMs, switchedBaseline, minimum, rows, settled, include, clip,
+    settledCue: countPixels(settled, include) };
+}
+
+function difference(acted, quiet, include, baseline) {
+  const delta = new Int16Array(acted.length);
+  for (let i = 0; i < include.length; i++) {
+    if (!include[i]) continue;
+    for (let j = i * 3; j < i * 3 + 3; j++) delta[j] = acted[j] - quiet[j] - (baseline?.[j] ?? 0);
+  }
+  return delta;
+}
+
+function countPixels(delta, include, previous) {
+  let count = 0;
+  for (let i = 0; i < include.length; i++) {
+    if (!include[i]) continue;
+    for (let j = i * 3; j < i * 3 + 3; j++) {
+      if (Math.abs(delta[j] - (previous?.[j] ?? 0)) >= PIXEL_DELTA) {
+        count++;
+        break;
+      }
+    }
+  }
+  return count;
+}
+
+function sharedChange(a, b, include) {
+  let count = 0;
+  for (let i = 0; i < include.length; i++) {
+    if (!include[i]) continue;
+    for (let j = i * 3; j < i * 3 + 3; j++) {
+      if (Math.abs(a[j]) >= PIXEL_DELTA && Math.abs(b[j]) >= PIXEL_DELTA && Math.abs(a[j] - b[j]) < PIXEL_DELTA) {
+        count++;
+        break;
+      }
+    }
+  }
+  return count;
+}
+
+function sameTarget(a, b) {
+  return isDeepStrictEqual(a.clip, b.clip) && sharedChange(a.settled, b.settled, a.include) >= a.minimum;
+}
+
+function caseReplayPath(ctx, suite, scenario, profile, suffix = 'target') {
+  const output = ctx.shotsDir ?? ctx.pkg.path('qa', 'shots');
+  return path.join(output, suite, `${profile.width}x${profile.height}${profile.phone ? '-touch' : ''}`,
+    `${encodeURIComponent(scenario.id)}.${suffix}.replay.json`);
+}
+
+export async function targetCueEvidence(ctx, scenario, { profile = ctx.pkg.viewport, acknowledgementOnly = false,
+  budgetMs = TARGET_BUDGET_MS, timeoutMs = 350 } = {}) {
+  const suite = acknowledgementOnly ? 'feel' : 'anim';
+  const replayPath = caseReplayPath(ctx, suite, scenario, profile);
+  const output = { id: scenario.id, replayPath, browserMs: 0, problems: [], modes: {} };
+  const replay = { suite, case: scenario, profile, entry: ctx.pkg.manifest.entry };
+  await mkdir(path.dirname(replayPath), { recursive: true });
+  await writeFile(replayPath, JSON.stringify(replay, null, 2));
+  ctx.progress?.(`${suite} target case ${scenario.id} started (replay ${replayPath})`);
+  async function pair(mode, toggle) {
+    const options = { mode, toggle, windowMs: acknowledgementOnly ? timeoutMs : SAMPLE_MS.at(-1) };
+    const run = async (quiet) => {
+      const start = performance.now();
+      try { return await targetRun(ctx, scenario, profile, { ...options, quiet }); }
+      finally { output.browserMs += Math.round(performance.now() - start); }
+    };
+    const acted = await run(false);
+    const quiet = await run(true);
+    const pixels = await targetPixels(acted, quiet, budgetMs);
+    const { firstChangeMs, switchedMs, switchedBaseline, rows, settledCue, minimum, clip } = pixels;
+    output.modes[mode] = { firstChangeMs, switchedMs, rows, settledCue, minimum, clip, source: acted.source,
+      switchedBaseline, point: { x: acted.point.x, y: acted.point.y }, status: acted.after.status };
+    return { status: acted.after.status, snapshot: acted.after.snapshot, next: acted.next, pixels };
+  }
+
+  try {
+    const normal = await pair('normal');
+    output.outcome = normal.status;
+    output.firstChangeMs = normal.pixels.firstChangeMs;
+    if (output.firstChangeMs === null) output.problems.push(`no accepted target change by ${budgetMs} ms`);
+    else if (!acknowledgementOnly) {
+      const reduced = await pair('reduced');
+      const switched = await pair('live setting change', Math.max(32, output.firstChangeMs));
+      const stable = (pixels, after) => pixels.rows.filter(({ ms }) => ms >= after);
+      const reducedRows = reduced.pixels.firstChangeMs === null ? [] : stable(reduced.pixels, reduced.pixels.firstChangeMs);
+      if (reduced.pixels.firstChangeMs === null || !sameTarget(normal.pixels, reduced.pixels) ||
+        reducedRows.some(({ cue }) => cue < reduced.pixels.minimum)) {
+        output.problems.push('reduced motion must preserve a readable persistent change on the same target');
+      }
+      if (reducedRows.slice(1).some(({ motion }) => motion >= reduced.pixels.minimum)) {
+        output.problems.push('reduced-motion target keeps moving after its first visible change');
+      }
+      const switchRows = stable(switched.pixels, switched.pixels.switchedBaseline);
+      if (!sameTarget(reduced.pixels, switched.pixels) || switchRows.some(({ cue }) => cue < switched.pixels.minimum)) {
+        output.problems.push('live setting change loses the persistent target state');
+      }
+      if (switchRows.slice(1).some(({ motion }) => motion >= switched.pixels.minimum)) {
+        output.problems.push('live setting change: target keeps moving after 32 ms');
+      }
+      if (!isDeepStrictEqual(normal.snapshot, reduced.snapshot) || !isDeepStrictEqual(reduced.snapshot, switched.snapshot) ||
+        !isDeepStrictEqual(reduced.next, switched.next)) {
+        output.problems.push('target replay changes the rules snapshot under reduced motion or a live setting change');
+      }
+      if (scenario.nextAction) output.nextAction = scenario.nextAction;
+    }
+  } catch (error) {
+    output.problems.push(error.message.split('\\n')[0]);
+  } finally {
+    await writeFile(replayPath, JSON.stringify({ ...replay, evidence: output }, null, 2));
+    ctx.progress?.(`${suite} target case ${scenario.id} browser ${output.browserMs} ms (replay ${replayPath})`);
+  }
+  return output;
 }
 
 async function timing(ctx, url, scenario) {
@@ -311,18 +681,37 @@ function inspect(normal, reduced, perf) {
 }
 
 export async function anim(ctx) {
-  const plan = ctx.pkg.manifest.anim;
-  if (plan === undefined) return result('FAIL', 'missing anim.cases plan (see ga-animation)');
-  const invalid = validate(plan);
+  const { anim: plan, ux, notext } = ctx.pkg.manifest;
+  const invalid = animPlanProblem(plan);
   if (invalid) return result('FAIL', invalid);
+  if (ctx.fullVerification) {
+    const selected = plan.cases.filter(({ target }) => target);
+    const endings = new Set(selected.map(({ terminal }) => terminal).filter(Boolean));
+    const missing = selected.some(({ terminal }) => !terminal) ? [] : ['playing'];
+    if (ux?.loss === 'none' && endings.has('lost')) return result('FAIL', 'named "lost" target contradicts ux.loss: none');
+    if (notext?.endings === 'single' && endings.size > 1) return result('FAIL', 'both named endings contradict notext.endings: single');
+    if (notext?.endings === 'single' && ux?.loss !== 'none') {
+      if (!endings.size) missing.push('named ending');
+    } else {
+      if (!endings.has('won')) missing.push('named "won"');
+      if (ux?.loss !== 'none' && !endings.has('lost')) missing.push('named "lost"');
+    }
+    if (missing.length) return result('FAIL', `missing declared target beats (full verification): ${missing.join(', ')}`);
+  }
   const evidence = [];
   const seen = new Set(), covered = new Set();
   const context = await ctx.browser.newContext();
   try {
     const decoder = await context.newPage();
     for (const scenario of plan.cases) {
-      const query = new URLSearchParams({ seed: String(scenario.seed) });
-      const url = `${ctx.base}/${ctx.pkg.manifest.entry.split('/').map(encodeURIComponent).join('/')}?${query}`;
+      const replayPath = caseReplayPath(ctx, 'anim', scenario, ctx.pkg.viewport, 'motion');
+      const replay = { suite: 'anim', case: scenario, profile: ctx.pkg.viewport, entry: ctx.pkg.manifest.entry };
+      await mkdir(path.dirname(replayPath), { recursive: true });
+      await writeFile(replayPath, JSON.stringify(replay, null, 2));
+      ctx.progress?.(`anim case ${scenario.id}: seed ${scenario.seed}, ${scenario.action} (replay ${replayPath})`);
+      const start = performance.now();
+      const url = caseUrl(ctx, scenario);
+      const row = { ...scenario, replayPath };
       try {
         const normal = await visual(ctx, decoder, url, scenario, 'no-preference');
         const reduced = await visual(ctx, decoder, url, scenario, 'reduce');
@@ -331,11 +720,19 @@ export async function anim(ctx) {
         const perf = trials.at(-1);
         normal.seen.forEach((key) => seen.add(key));
         covered.add(normal.actionKey);
-        evidence.push({ ...scenario, actionKey: JSON.parse(normal.actionKey), perf, timingTrials: trials, normal: normal.rows,
+        Object.assign(row, { actionKey: JSON.parse(normal.actionKey), perf, timingTrials: trials, normal: normal.rows,
           reduced: reduced.rows, baseline: [normal.mismatch, reduced.mismatch], ...inspect(normal, reduced, perf) });
       } catch (error) {
-        evidence.push({ ...scenario, problems: [error.message.split('\n')[0]] });
+        row.problems = [error.message.split('\n')[0]];
       }
+      row.browserMs = Math.round(performance.now() - start);
+      ctx.progress?.(`anim case ${scenario.id} browser ${row.browserMs} ms (replay ${replayPath})`);
+      if (scenario.target) {
+        row.targetEvidence = await targetCueEvidence(ctx, scenario);
+        row.problems.push(...row.targetEvidence.problems);
+      }
+      evidence.push(row);
+      await writeFile(replayPath, JSON.stringify({ ...replay, evidence: row }, null, 2));
     }
   } finally {
     await context.close();

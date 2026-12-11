@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Lamplight Hatchery",
-        "zh-CN": "灯灵孵坊"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     },
     {
       "id": "clockwork",
       "title": {
-        "en": "Tin Chorus",
-        "zh-CN": "铁皮合唱团"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     },
     {
       "id": "kites",
       "title": {
-        "en": "Ridge Kite Post",
-        "zh-CN": "山脊风筝铺"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     }
   ],
   "readme": [
     "Breeding sim with order management (`breeding-sim`)",
-    "**Lamplight Hatchery**, Ink & Paper. Pair lanternlings, read their inherited traits, and fill four orders.",
-    "**Tin Chorus**, Cozy Pixel. **Ridge Kite Post**, Bold Comic."
+    "Pair specimens, read their inherited traits, and fill four orders.",
+    "Lantern, clockwork and kite content examples."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,10 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "breedingFiles"
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

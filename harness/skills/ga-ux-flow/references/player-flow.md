@@ -137,8 +137,9 @@ The law holds for options the player already knows. For unfamiliar options the p
 and reads them one by one, which is roughly linear in n and much worse. So for a first-time
 player:
 
-- **≤ 4 actions visible at the start** (also matches the ~4-chunk working-memory limit, Cowan
-  2001); **≤ 7 in view at any decision point** (house rule).
+- **≤ 4 kinds of action at the start** (also matches the ~4-chunk working-memory limit, Cowan
+  2001). Count action types, not targets: eight cells that take the same verb are one kind, and
+  the idle action does not count. **≤ 7 in view at any decision point** (house rule).
 - **Contextual actions**: show the verbs for the selected object only; global actions stay in
   one fixed group.
 - **Unequal frequencies**: the most likely right action gets the most weight (size, position,
@@ -201,7 +202,7 @@ not in an end screen:
 | Question | Typical form | Rule |
 |----------|--------------|------|
 | What am I trying to do now? | one goal line, near the world (`design/levels.json` beat goal) | always visible; changes with the beat |
-| What can I do? | the visible actions | ≤ 4 at start, ≤ 7 later |
+| What can I do? | the visible actions | ≤ 4 kinds at start, ≤ 7 later |
 | What will it cost / do? | the preview on each button | before the click, without hover |
 | What is at risk? | meters with thresholds and warnings | warn ≥ 1 decision before failure |
 | What just happened and why? | world reaction + delta chips + a cause line | within 100 ms; the cause names the rule |

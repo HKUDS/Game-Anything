@@ -11,8 +11,8 @@ will play together. Record the genre workflow and catalogue profile in `ga.json`
 Name the source-backed rule and its limits. Start from one seed and write two legal actions
 that can produce different results. For a grocery delivery game, show the same half-full shelf
 and two orders. At closing, compare the sales and spoiled stock. Put the consequences at the
-shelf and the receiving door. Choose the camera, palette and first actionable object in the
-style mock-up. [Catalogue profile](../../../README.md#catalogue-profile)
+shelf and the receiving door. Choose the camera, palette and first actionable object for the
+art bible and the style still. [Catalogue profile](../../../README.md#catalogue-profile)
 
 ## What will earn the next build
 

@@ -10,8 +10,8 @@
     "zh-CN": "铜色炉火照亮硬边像素。"
   },
   "sampleTitle": {
-    "en": "Bakery Batch",
-    "zh-CN": "糕点出炉"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2d",
   "style": "pixel",
@@ -23,7 +23,6 @@
   "references": [
     {
       "title": "Compact pixel silhouettes",
-      "page": "https://store.steampowered.com/app/977880/Eastward/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/977880/ss_5d50545b49db3a8502666b4195d2fabd0e31a29d.1920x1080.jpg",
       "observation": "Warm fixtures and cool occlusion keep clustered props and tiny actors distinct."
     }
@@ -82,7 +81,35 @@
     "mood": "Sparse plucked strings and ceramic taps.",
     "cue": "contact.ogg",
     "moodId": "cozy",
-    "alternateMoodIds": ["retro-arcade"]
+    "alternateMoodIds": [
+      "retro-arcade"
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "warm-pluck",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {
+        "card-seat": { "role": "contact", "recipe": "card-seat" },
+        "card-miss": { "role": "mistake", "recipe": "card-miss" },
+        "card-score": { "role": "success", "recipe": "card-score" },
+        "action-warning": { "role": "pressure", "recipe": "action-warning" },
+        "action-contact": { "role": "contact", "recipe": "action-contact" },
+        "action-avoidance": { "role": "success", "recipe": "action-avoidance" },
+        "builder-placement": { "role": "contact", "recipe": "builder-placement" },
+        "builder-arrival": { "role": "success", "recipe": "builder-arrival" },
+        "builder-flood": { "role": "pressure", "recipe": "builder-flood" }
+      }
+    }
   },
   "rules": {
     "do": [

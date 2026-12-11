@@ -27,8 +27,8 @@
   },
   "locales": {
     "en": {
-      "title": "Under Glass",
-      "subtitle": "Clear the trays before pickup.",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "Finish with average waits of {limit} s or less. Two blocked windows in a row stop dispatch.",
       "main": "Trays",
       "cross": "Bay",
@@ -48,8 +48,8 @@
       "intro": "Give the tray line more green."
     },
     "zh-CN": {
-      "title": "温室集货",
-      "subtitle": "提货前运齐秧盘。",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "收工时平均等待不超过 {limit} 秒。连续两轮堵住，集货停摆。",
       "main": "运苗线",
       "cross": "支线",

@@ -7,6 +7,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as adapter from '../lib/mod/adapters/cities-skylines-i.mjs';
 import { loadTemplate } from '../lib/mod/catalog.mjs';
+import { HOST_SPEC_FILE } from '../lib/mod/verify.mjs';
+import { json, syntheticReview, writeJson } from './fixtures/mod-host-review.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const { template, module: heat } = await loadTemplate('heat-island');
@@ -132,25 +134,92 @@ for (const locale of ['en', 'zh-CN']) {
     assert.match(source, /ClimateHistory\.Load\(serializableDataManager\.LoadData\(Key\)\)/);
     assert.match(source, /new HeatField\(HeatSave\.TakeClimate\(\)\)/);
     assert.match(source, /Temperature\.GetValue\(WeatherManager\.instance\)[\s\S]*climate\.Observe\(date, air\)/);
-    assert.match(source, /field\.Refresh\([^;]+;\s*if \(field\.Map == null \|\| !heatDay\) return;/);
+    assert.match(source, /field\.Refresh\([^;]+;\s*if \(field\.Map == null\) return;/);
+    assert.match(source, /if \(diagnostics != null\) diagnostics\.Surface\(surface, rain\);\s*if \(!heatDay\) return;/);
+    assert.match(source, /Environment\.GetEnvironmentVariable\("GA_HEAT_DIAGNOSTICS_CELL"\)/);
+    assert.match(source, /int delivered = fetch\(b\.m_position, amount, amount\);\s*if \(diagnostics != null\) diagnostics\.Power/);
+    assert.match(source, /citizens\[i\] = citizen;[\s\S]*?if \(diagnostics != null\) diagnostics\.Sickness/);
+    assert.deepEqual(heat.checkPackage(new Map([[name, source]]), 'GameAnythingHeatIsland'), []);
+    assert.deepEqual(JSON.parse(unzip(first.zip, HOST_SPEC_FILE)), heat.hostCheckSpec(template.defaults, locale));
     assert.ok(source.includes(locale === 'en' ? 'Surface vs air' : '地表比空气'));
     assert.deepEqual(adapter.check(new Map([[name, source]]), plan), []);
     assert.deepEqual(run(dir, 1, 'verify', 'ws').checks.map(({ status }) => status), ['pass', 'pass', 'not_run']);
   });
 }
 
-test('package checks catch a missing mod, broken C# and disconnected simulation', () => {
+test('package checks catch a missing entry, broken C# and disconnected native callbacks', () => {
   const plan = { templateId: 'heat-island' };
   const { files, root } = adapter.files({ plan, content: heat.content(template.defaults, 'en') });
   const [name, source] = [...files][0];
+  assert.deepEqual(adapter.check(files, plan, root), []);
+  assert.deepEqual(heat.checkPackage(files, root), []);
+  assert.match(adapter.check(new Map(), plan, root).join('\n'), /no C# source/);
   for (const [changed, expected] of [
     [source.replace(' : IUserMod', ''), /IUserMod/],
     [source.replace(/}\s*$/, ''), /unbalanced/],
-    [source.replace('override void OnBeforeSimulationFrame()', 'void Unused()'), /simulation frame/],
-    [source.replace(' : LoadingExtensionBase', ''), /loading extension/],
   ]) {
     assert.match(adapter.check(new Map([[name, changed]]), plan, root).join('\n'), expected);
   }
+  for (const [changed, expected] of [
+    [source.replace('override void OnBeforeSimulationFrame()', 'void Unused()'), /simulation frame/],
+    [source.replace('field.Refresh(', '// field.Refresh('), /simulation frame/],
+    [source.replace(' : LoadingExtensionBase', ''), /loading extension/],
+    [source.replace('int delivered = fetch(b.m_position, amount, amount);', 'int delivered = amount;'), /power callback/],
+    [source.replace('if (HeatField.Health) CheckResidents(', '// if (HeatField.Health) CheckResidents('), /health callback/],
+    [source.replace('serializableDataManager.SaveData(Key, data)', 'System.GC.KeepAlive(data)'), /save callbacks/],
+  ]) {
+    const modified = new Map([[name, changed]]);
+    assert.deepEqual(adapter.check(modified, plan, root), []);
+    assert.match(heat.checkPackage(modified, root).join('\n'), expected);
+  }
+});
+
+const treatment = { date: 2260, warmedDays: 11, cell: 1390, peak: 28, threshold: 24, rain: 0,
+  hot: true, surface: 3.5, requested: 80, delivered: 78, newCases: 1 };
+const unshaded = { ...treatment, surface: 5.75, requested: 102, delivered: 99, newCases: 3 };
+
+function measuredReview(check) {
+  const record = syntheticReview(check);
+  for (const step of record.runs[0].steps) {
+    if (step.id === 'install') continue;
+    step.measurements = { map: step.id === 'transfer' ? 'Second fixture map' : 'First fixture map',
+      treated: [{ ...(step.id === 'counterexample' ? unshaded : treatment) }] };
+    if (['decision', 'transfer'].includes(step.id)) step.measurements.control = [{ ...unshaded }];
+  }
+  return record;
+}
+
+test('Heat Island requires cooled shade and a lower enabled callback signal under the same warmed weather', (t) => {
+  const dir = workspace(t);
+  run(dir, 0, 'init', 'request.json', 'ws');
+  const build = run(dir, 0, 'build', 'ws');
+  const healthy = measuredReview(build.hostCheck);
+  writeJson(build.hostCheck, healthy);
+  assert.equal(run(dir, 0, 'verify', 'ws').status, 'pass');
+  for (const [change, reason] of [
+    [(pair) => { pair.control[0].peak += 1; }, /same dates, cell and weather/],
+    [(pair) => { pair.control[0].rain = 0.25; }, /same dates, cell and weather/],
+    [(pair) => { pair.treated[0].warmedDays = 9; }, /after warmup/],
+    [(pair) => { pair.treated[0].surface = pair.control[0].surface; }, /did not cool/],
+    [(pair) => { Object.assign(pair.treated[0], { requested: 102, newCases: 3 }); }, /no enabled native effect fell/],
+    [(pair) => { pair.control = []; }, /same dates, cell and weather/],
+  ]) {
+    const record = structuredClone(healthy);
+    change(record.runs[0].steps.find(({ id }) => id === 'decision').measurements);
+    writeJson(build.hostCheck, record);
+    assert.match(run(dir, 1, 'verify', 'ws').checks[2].problems.join('\n'), reason);
+  }
+  const sameMap = structuredClone(healthy);
+  sameMap.runs[0].steps.find(({ id }) => id === 'transfer').measurements.map = 'First fixture map';
+  writeJson(build.hostCheck, sameMap);
+  assert.match(run(dir, 1, 'verify', 'ws').checks[2].problems.join('\n'), /different map/);
+  const paramsFile = path.join(dir, 'ws', 'parameters.json');
+  writeJson(paramsFile, { ...json(paramsFile), airConditioning: 'off', heatSickness: 'off' });
+  const disabled = run(dir, 0, 'build', 'ws');
+  const spec = JSON.parse(unzip(disabled.zip, HOST_SPEC_FILE));
+  assert.deepEqual(spec.measurements.effects, []);
+  writeJson(disabled.hostCheck, measuredReview(disabled.hostCheck));
+  assert.match(run(dir, 1, 'verify', 'ws').checks[2].problems.join('\n'), /no enabled native effect fell/);
 });
 
 test('remix preserves the base source and carries only its own IUserMod entry', (t) => {

@@ -102,10 +102,10 @@ export function installSteps(plan, root, { compiled = false } = {}) {
     : zh
       ? ['**仅供测试者。** 在装有游戏及配套 SMAPI 的电脑上安装 .NET 6 SDK，并把此源码包解压到游戏目录之外。',
         `在 \`${source}\` 目录运行 \`${command}\`，将示例路径换成含游戏 DLL 和 SMAPI 的目录。`,
-        '把 `bin/Release/net6.0/RealSoil.dll` 交给发布者，在生成此源码包的工作区运行 `ga mod build <dir> --compiled-dll <path-to-RealSoil.dll>`。解压编译后的包并从该包安装、测试和记录证据。']
+        '把 `bin/Release/net6.0/RealSoil.dll` 和发布者随源码交给你的 `tester-source.json` 一起退回。将收据命名为 `RealSoil.dll.source.json` 并和 DLL 放在一起。在生成此源码包的工作区运行 `ga mod build <dir> --compiled-dll <path-to-RealSoil.dll>`。解压编译后的包并从该包安装、测试和记录证据。']
       : ['**Testers only.** On a machine with the game and matching SMAPI installed, install the .NET 6 SDK and extract this source ZIP outside the game folder.',
         `From \`${source}\` run \`${command}\` using the folder that contains the game DLL and SMAPI.`,
-        'Return `bin/Release/net6.0/RealSoil.dll` to the publisher. In the workspace that generated this source, run `ga mod build <dir> --compiled-dll <path-to-RealSoil.dll>`. Install and record the host check from the resulting ZIP.'];
+        'Return `bin/Release/net6.0/RealSoil.dll` with the matching `tester-source.json` from the publisher. Place the receipt beside the DLL as `RealSoil.dll.source.json`. In the workspace that generated this source, run `ga mod build <dir> --compiled-dll <path-to-RealSoil.dll>`. Install and record the host check from the resulting ZIP.'];
   if (plan.remix) where.push(zh
     ? `将 \`${root}/Base Mod\` 文件夹也复制到 \`Mods\`，并保留原模组所需的依赖。`
     : `Copy \`${root}/Base Mod\` into \`Mods\` as a separate folder and keep the base mod’s dependencies installed.`);

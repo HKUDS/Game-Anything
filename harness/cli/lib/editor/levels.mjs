@@ -3,7 +3,8 @@ import { tighten } from '../runtime.mjs';
 
 const schema = JSON.parse(readFileSync(new URL('../../../kits/schemas/levels.schema.json', import.meta.url), 'utf8'));
 const keywords = new Set(['$schema', 'title', 'description', 'type', 'required', 'not', 'properties',
-  'const', 'enum', 'items', 'minItems', 'minLength', 'minimum', 'maximum']);
+  'const', 'enum', 'items', 'minItems', 'maxItems', 'minLength', 'minimum', 'maximum',
+  'if', 'then', 'pattern', 'additionalProperties']);
 
 // Evaluate the keywords used by the repository's level schema.
 function shape(value, rule, at, errors) {
@@ -23,19 +24,37 @@ function shape(value, rule, at, errors) {
   if (rule.enum && !rule.enum.includes(value)) errors.push(at + ' must be one of ' + rule.enum.join(', '));
   if (rule.minimum !== undefined && value < rule.minimum) errors.push(at + ' must be ≥ ' + rule.minimum);
   if (rule.maximum !== undefined && value > rule.maximum) errors.push(at + ' must be ≤ ' + rule.maximum);
-  if (rule.minLength !== undefined && value.length < rule.minLength) errors.push(at + ' needs at least ' + rule.minLength + ' characters');
-  if (rule.minItems !== undefined && value.length < rule.minItems) errors.push(at + ' needs at least ' + rule.minItems + ' entries');
-  if (rule.items) value.forEach((item, i) => shape(item, rule.items, at + '[' + i + ']', errors));
-  for (const key of rule.required ?? []) {
-    if (!Object.hasOwn(value, key)) errors.push(at + '.' + key + ' is required');
+  if (validType.string) {
+    if (value.length < rule.minLength) errors.push(at + ' needs at least ' + rule.minLength + ' characters');
+    if (rule.pattern && !new RegExp(rule.pattern).test(value)) errors.push(at + ' must match ' + rule.pattern);
   }
-  for (const [key, child] of Object.entries(rule.properties ?? {})) {
-    if (Object.hasOwn(value, key)) shape(value[key], child, at + '.' + key, errors);
+  if (validType.array) {
+    if (value.length < rule.minItems) errors.push(at + ' needs at least ' + rule.minItems + ' entries');
+    if (value.length > rule.maxItems) errors.push(at + ' allows at most ' + rule.maxItems + ' entries');
+    if (rule.items) value.forEach((item, i) => shape(item, rule.items, at + '[' + i + ']', errors));
+  }
+  if (validType.object) {
+    for (const key of rule.required ?? []) {
+      if (!Object.hasOwn(value, key)) errors.push(at + '.' + key + ' is required');
+    }
+    for (const [key, child] of Object.entries(rule.properties ?? {})) {
+      if (Object.hasOwn(value, key)) shape(value[key], child, at + '.' + key, errors);
+    }
+    if (rule.additionalProperties === false) {
+      for (const key of Object.keys(value)) {
+        if (!Object.hasOwn(rule.properties, key)) errors.push(at + '.' + key + ' is not allowed');
+      }
+    }
   }
   if (rule.not) {
     const nested = [];
     shape(value, rule.not, at, nested);
     if (!nested.length) errors.push(at + ' cannot combine ' + rule.not.required.join(' and '));
+  }
+  if (rule.if && rule.then) {
+    const condition = [];
+    shape(value, rule.if, at, condition);
+    if (!condition.length) shape(value, rule.then, at, errors);
   }
 }
 

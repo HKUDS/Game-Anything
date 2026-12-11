@@ -15,6 +15,8 @@
 
   function currentBay(S) { return S.bays[Math.min(S.done, total - 1)]; }
 
+  function tripLimit(S) { return S.tripLimits?.[S.phaseIndex] ?? rooms[S.phaseIndex].tripLimit; }
+
   function status(S) {
     if (S.done === total) return 'won';
     return S.failed || S.turn >= S.maxTurns ? 'lost' : 'playing';
@@ -32,6 +34,8 @@
       };
     },
 
+    tripLimit,
+
     actions() {
       return [
         { id: 'upper', at: 'upper', type: 'latch', side: 0 },
@@ -43,6 +47,7 @@
 
     apply(S, action) {
       S.events = [];
+      S.lastAction = action.id;
       if (action.id === 'talk') {
         S.keeper.line = S.aligned[S.done] === 0 ? 'keeper.upper' : 'keeper.lower';
         return;
@@ -55,8 +60,7 @@
       S.player = { col: bay.col, row: bay.row + (action.side === 0 ? -1 : 1) };
       S.keeper.line = linked ? 'keeper.linked' : 'keeper.bypass';
 
-      const tripLimit = S.tripLimits?.[S.phaseIndex] ?? rooms[S.phaseIndex].tripLimit;
-      if (!linked && ++S.trips >= tripLimit) {
+      if (!linked && ++S.trips >= tripLimit(S)) {
         S.failed = true;
         S.keeper.line = 'keeper.failed';
         return;
@@ -92,7 +96,7 @@
         return {
           phase: rooms[S.phaseIndex].id, completed: S.done, capacity: total,
           charge: Math.max(0, S.maxTurns - S.turn),
-          tripsLeft: Math.max(0, (S.tripLimits?.[S.phaseIndex] ?? rooms[S.phaseIndex].tripLimit) - S.trips),
+          tripsLeft: Math.max(0, tripLimit(S) - S.trips),
           sockets: playing ? contacts(false) : [],
           upper: playing ? contacts(expected !== 0) : [],
           lower: playing ? contacts(expected !== 1) : [],

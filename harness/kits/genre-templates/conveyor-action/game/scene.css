@@ -30,6 +30,9 @@
   color: var(--ga-on-accent);
   font-weight: var(--ga-weight);
   box-shadow: var(--ga-shadow);
+  /* The warning tag can wrap under the tally: each line is as tall as the font's own text box,
+     so the tag's face never sits on the tally above it, whatever the font metrics. */
+  line-height: normal;
 }
 .annotation.readout {
   font-weight: var(--ga-weight);
@@ -77,11 +80,49 @@
 #end .recap, #end [data-ga-history] li { justify-content: center; }
 #end [data-ga-history] time { margin-inline-start: 0; }
 @media (max-width: 679px) {
-  /* The result card sits below the signboard so the goal and final tally stay readable. */
-  #end { top: auto; bottom: var(--ga-space-md); translate: -50% 0; }
   /* Each signboard plate hugs its words on a narrow screen. */
   #mast h1, #mast .subtitle, #mast .goal, #mast #stats { width: fit-content; }
   #mast h1 { padding: var(--ga-space-xs) var(--ga-space-sm) 0; }
   #mast .subtitle, #mast .goal { padding-inline: var(--ga-space-sm); }
   #mast #stats { padding: var(--ga-space-xs) var(--ga-space-sm); }
+}
+
+/* Keep the modal clear of the belt and gauge. World controls retain the shared hit areas. */
+#mast :is(h1, .subtitle, .goal, #stats) { width: fit-content; }
+#mast :is(h1, .subtitle, .goal) { background: var(--ga-surface); color: var(--ga-ink); }
+#ready {
+  top: auto;
+  bottom: var(--ga-space-lg);
+  width: min(275px, calc(100% - 36px));
+  padding: var(--ga-space-sm);
+  translate: -50% 0;
+}
+#ready .seal { display: none; }
+#ready .goal { margin-inline: auto; padding: 0; }
+#ready #rules:empty { display: none; }
+#ready :is(.goal, #rules) { font-size: var(--ga-type-readable); }
+[data-ga-state="ready"] :is(#objects, #scenery, #mast h1, #mast .subtitle, #mast .goal, #stats) { visibility: hidden; }
+#end .result-actions { display: flex; justify-content: center; gap: var(--ga-space-xs); }
+#end .result-actions button { min-width: 0; min-height: 44px; margin-inline: 0; white-space: nowrap; }
+#end::before { content: none; }
+#end .result-history summary { min-height: 44px; align-content: center; cursor: pointer; }
+#end [data-ga-history] { max-height: 2.65em; overflow-y: auto; }
+#objects [data-look-role="conveyor-control"]:focus-visible {
+  outline: 3px solid var(--ga-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ga-surface);
+}
+:root:has([data-ga-style][href]) #objects .fixture[aria-pressed="true"] {
+  background: var(--ga-ink);
+  color: var(--ga-surface);
+}
+@media (min-width: 680px) {
+  #end { left: 76%; top: 31%; }
+}
+@media (max-width: 679px) {
+  [data-ga-state="ended"] #mast > :not(#settings) { visibility: hidden; }
+  #end { top: 76px; bottom: auto; max-width: min(334px, calc(100% - 34px)); translate: -50% 0; }
+  #end .seal { display: none; }
+  #end h2 { margin-top: 0; font-size: var(--ga-type-label); }
+  #end .result-actions button { padding-inline: var(--ga-space-xs); font-size: var(--ga-type-readable); }
 }

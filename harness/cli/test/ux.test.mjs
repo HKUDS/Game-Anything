@@ -56,6 +56,53 @@ test('worded choices stacked in one column every turn fail U28; the good desk pa
   assert.equal(good.details.checks.U28.details.menus, 0);
 });
 
+async function editDesk(dir, edit) {
+  const script = path.join(dir, 'game/desk.js');
+  await writeFile(script, edit(await readFile(script, 'utf8')));
+}
+
+const board = (kind, stuck = false) => (dir) => editDesk(dir, (source) => {
+  const options = ['a', 'b', 'c', 'd'];
+  const button = (id) => `<button data-ga-action="${id}" ${kind === 'cards' ? 'data-ga-card' : ''}>${id.toUpperCase()}` +
+    '<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/></svg></button>';
+  const secondRow = kind === 'panel' ? [...options.slice(2), 'wait'] : options.slice(2);
+  const rows = [options.slice(0, 2), secondRow].map((row) => {
+    const cells = row.map((id) => kind === 'grid'
+      ? `<div role="gridcell" data-ga-world-object="${id}">${button(id)}</div>` : button(id)).join('');
+    return `<div ${kind === 'grid' ? 'role="row"' : ''} style="display:flex;gap:12px">${cells}</div>`;
+  }).join('');
+  return source
+    .replace("let state;", "let state; const choices = ['a','b','c','d'];")
+    .replace('day: 1, usedSale:', 'day: 1, goal: 25, usedSale:')
+    .replace("  const legal = [{ id: 'build' }, { id: 'wait', idle: true }];",
+      `  return [...choices.map((id) => ({ id }))${kind === 'panel' ? ", { id: 'wait', idle: true }" : ''}];`)
+    .replace("  if (id === 'build') state.resources.capital += 5;", `  state.resources.capital += ${kind === 'panel' ? 5 : '(choices.indexOf(id) + 1) * 3'};`)
+    .replace("  if (id !== 'build') state.resources.confidence -= 10;", '')
+    .replace('    <header>', `    <header>
+      <div data-ga-world-object="dock">
+        <p data-ga-constraint="resources.capital" data-ga-constraint-limit="goal" data-ga-constraint-for="dock">Dock capacity \${${stuck ? '0' : 'resources.capital'}} / 25</p>
+      </div>`)
+    .replace(/<nav>[\s\S]*?<\/nav>/, `<section ${kind === 'grid' ? 'role="grid"' : ''} style="display:grid;gap:12px">${rows}</section>`);
+});
+
+test('pictured two-row buttons with cloned outcomes are diagnosed while a board and distinct cards are not', async (t) => {
+  const panel = (await run(t, 'good', ux, browser, board('panel'))).details.checks.U28;
+  assert.match(panel.summary, /panel-dominated interaction/);
+  assert.equal(panel.details.menus, 0);
+  assert.ok(panel.details.panels.some(({ illustrated }) => illustrated.some(({ distinctOutcomes }) => distinctOutcomes === 1)));
+  assert.ok(panel.details.illustrated.every(({ outcomes }) => outcomes.every(({ id }) => id !== 'wait')));
+  for (const kind of ['grid', 'cards']) {
+    const healthy = (await run(t, 'good', ux, browser, board(kind))).details.checks.U28;
+    assert.equal(healthy.status, 'PASS', healthy.summary);
+    assert.deepEqual(healthy.details.panels, []);
+    assert.equal(healthy.details.constraints.status, 'PASS');
+    assert.ok(healthy.details.constraints.samples.some(({ visible }) => visible.some(({ object }) => object === 'dock')));
+  }
+  const stuck = (await run(t, 'good', ux, browser, board('grid', true))).details.checks.U28;
+  assert.equal(stuck.details.constraints.status, 'FAIL');
+  assert.match(stuck.details.constraints.problems[0], /resources\.capital.*affected object/);
+});
+
 test('phone overflow and an overlay over a meter fail U8', async (t) => {
   const result = await run(t, 'overflow', ux);
   const { U8 } = expectChecks(result, { U8: 'FAIL', U7: 'PASS' });
@@ -100,6 +147,28 @@ test('U6 requires a readable 1/1 disclosure and exactly one turn advance, even o
   assert.ok(wrongClock.details.failures < healthy.details.sampled);
   assert.match(wrongClock.summary, /the move did not advance the turn once/);
   t.diagnostic(`${healthy.summary}; ${hidden.details.failures} hidden limits; ${wrongClock.details.failures} invalid turn advances`);
+});
+
+test('a single linked and measured budget is sufficient, but inaccurate or occluded counters fail', async (t) => {
+  const configure = (mode) => (dir) => editDesk(dir, (source) => source
+    .replace('day: 1, usedSale: false', 'day: 1, budget: 2, cap: 2, usedSale: false')
+    .replace("const legal = [{ id: 'build' }, { id: 'wait', idle: true }];", "const legal = [{ id: 'wait', idle: true }]; if (state.budget) legal.push({ id: 'build' });")
+    .replace("if (!state.usedSale) legal.push({ id: 'sell' });", "if (state.budget) legal.push({ id: 'sell' });")
+    .replace("if (id === 'build') state.resources.capital += 5;", "if (id === 'build') state.resources.capital += 5; if (id !== 'wait') state.budget--;")
+    .replace('state.usedSale = false;', 'state.usedSale = false; state.budget = 2;')
+    .replace('<button data-ga-action="sell">Sell${salePreview}${limit}</button>',
+      '<button data-ga-action="sell" aria-describedby="budget sale-preview">Sell</button>')
+    .replace('<button data-ga-action="build">Build', '<button data-ga-action="build" aria-describedby="budget">Build')
+    .replace('<span data-ga-preview>${capital}${confidence}</span>', '<span id="sale-preview" data-ga-preview>${capital}${confidence}</span>')
+    .replace('${sale}', `\${sale}\n      \${salePreview}<span id="budget" data-ga-limit="${mode === 'false' ? '3/3' : '${state.budget}/2'}"
+        data-ga-limit-state="budget" data-ga-limit-max="cap" ${mode === 'hidden' ? 'style="opacity:0"' : ''}>
+        ${mode === 'false' ? '3/3' : '${state.budget}/2'}</span>`));
+  const healthy = expectChecks(await run(t, 'good', ux, browser, configure('correct')), { U3: 'PASS', U4: 'PASS', U6: 'PASS' });
+  assert.ok(healthy.U6.details.sampled > 0);
+  for (const mode of ['false', 'hidden']) {
+    const checks = expectChecks(await run(t, 'good', ux, browser, configure(mode)), { U6: 'FAIL' });
+    assert.match(checks.U6.summary, /shared limit does not match/);
+  }
 });
 
 test('an unannotated game reports missing UX evidence as NOT_RUN', async (t) => {
@@ -217,6 +286,31 @@ test('explicit reaction-play declarations keep layout and event loss explanation
   });
   expectChecks(result, { U8: 'PASS', U7: 'NOT_APPLICABLE', U3: 'NOT_APPLICABLE', U4: 'NOT_APPLICABLE',
     U6: 'NOT_APPLICABLE', U9: 'NOT_APPLICABLE', U20: 'PASS' });
+});
+
+test('a second declared terminal event needs its own readable matching cause', async (t) => {
+  const configure = (wrong) => async (dir) => {
+    const file = path.join(dir, 'ga.json');
+    const manifest = JSON.parse(await readFile(file, 'utf8'));
+    await writeFile(file, JSON.stringify({ ...manifest, platforms: ['desktop'],
+      ux: { consequences: 'reaction', numericMeters: false, turnLimits: false, loss: 'event' } }));
+    const entry = path.join(dir, 'game/index.html');
+    await writeFile(entry, (await readFile(entry, 'utf8')).replace('data-ga-turn="day"', 'data-ga-loss-event="event"'));
+    await editDesk(dir, (source) => source
+      .replace("if (state.resources.confidence <= 0) state.status = 'lost';",
+        "if (state.resources.confidence <= 10 && state.seed % 2) state.event = 'closure';\n" +
+        "  if (state.resources.confidence <= 0) { state.status = 'lost'; state.event ??= 'walkout'; }")
+      .replace('function reset()', 'function reset(seed)')
+      .replace('day: 1, usedSale:', 'day: 1, seed, usedSale:')
+      .replace('<p data-ga-cause>${cause}</p>', `<p data-ga-cause="${wrong ? 'walkout' : '${state.event}'}">\${state.event === 'walkout' ? 'The crew walked out.' : 'The desk closed.'}</p>`)
+      .replace("attr !== 'data-ga-world'", "attr !== 'data-ga-world' && attr !== 'data-ga-loss-event' && attr !== 'data-ga-cause'"));
+  };
+  const healthy = expectChecks(await run(t, 'legacy', ux, browser, configure(false)), { U20: 'PASS' }).U20;
+  assert.deepEqual([...healthy.details.eventIds].sort(), ['closure', 'walkout']);
+  assert.ok(healthy.details.distinctTraces >= 2);
+  assert.ok(healthy.details.losses.some(({ event, run }) => event.after === 'closure' && event.changedAt.step < run.steps));
+  const bad = expectChecks(await run(t, 'legacy', ux, browser, configure(true)), { U20: 'FAIL' }).U20;
+  assert.match(bad.summary, /did not show the declared event cause "closure"/);
 });
 
 test('UX reads visible deltas and turn disclosures in the declared locale numbering system', async (t) => {

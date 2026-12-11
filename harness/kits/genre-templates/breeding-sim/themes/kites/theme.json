@@ -1,6 +1,6 @@
 {
   "id": "ridge-kite-post",
-  "world": "Meadow Ridge kite stand",
+  "world": "XXX",
   "pack": "bold-comic",
   "art": {
     "scene": "kite",
@@ -19,7 +19,7 @@
   },
   "locales": {
     "en": {
-      "title": "Ridge Kite Post",
+      "title": "XXX",
       "about": "Breeding kite patterns to fill customer orders",
       "goal": "Fill {orders} kite orders. Fold two kite patterns together to raise a new batch.",
       "creature": "Kite",
@@ -47,25 +47,26 @@
       "winReason": "Every customer got the traits they asked for.",
       "orders": {
         "blend": {
-          "name": "Sol · Groundskeeper",
+          "name": "Groundskeeper",
           "bark": "Coral for the meadow gate."
         },
         "recessive": {
-          "name": "Bao · Runner",
+          "name": "Runner",
           "bark": "A short tail won’t snag."
         },
         "linked": {
-          "name": "Dai · Signaller",
+          "name": "Signaller",
           "bark": "Notched edges for the relay."
         },
         "line": {
-          "name": "Wen · Caller",
+          "name": "Caller",
           "bark": "A long tail every time, please."
         }
-      }
+      },
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "山脊风筝铺",
+      "title": "XXX",
       "about": "叠配风筝版型，按订单育出客人要的风筝",
       "goal": "完成 {orders} 单风筝订单。把两个版型叠在一起，折出新的一批。",
       "creature": "风筝",
@@ -93,22 +94,23 @@
       "winReason": "每位客人都拿到了想要的那件。",
       "orders": {
         "blend": {
-          "name": "阿素｜看场人",
+          "name": "看场人",
           "bark": "草地入口要一只珊瑚橙的。"
         },
         "recessive": {
-          "name": "小宝｜跑手",
+          "name": "跑手",
           "bark": "尾巴短一点，免得勾住。"
         },
         "linked": {
-          "name": "小代｜传信员",
+          "name": "传信员",
           "bark": "接力用的，要缺口边。"
         },
         "line": {
-          "name": "阿文｜司令手",
+          "name": "司令手",
           "bark": "我要长尾，每只都得一样。"
         }
-      }
+      },
+      "subtitle": "XXX"
     }
   }
 }

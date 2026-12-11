@@ -1,6 +1,8 @@
 import { createRuntime } from './env-runtime.mjs';
 import { createTutorial } from './tutorial.mjs';
-import { playCue } from './sound.js';
+import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
+import { content, look } from './art-look.js';
 import { makeScene } from './scene.js';
 import presentation from './presentation.js';
 
@@ -24,6 +26,7 @@ const languages = ['en', 'zh-CN'];
 const localeTables = new Map();
 const HOLD_MS = 900;
 const MARK_MS = 1600;
+const audio = createPackAudio(cues);
 const icons = {
   flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h2.4v20H4zM7.4 3.5h12.2l-3.3 4.6 3.3 4.6H7.4z"/></svg>',
   handset: '<svg viewBox="0 0 64 56" aria-hidden="true"><path class="body" d="M6 34c0-14 11-26 26-26s26 12 26 26l-9 4-4-11c-8-3-18-3-26 0l-4 11z"/>' +
@@ -49,9 +52,18 @@ let currentRun = null;
 let viewState;
 let visible;
 let kernel;
+let feedback;
+let feedbackAt;
+let occurrenceId = 0;
 const actor = () => ({ state: 'idle', prev: 'idle', at: -Infinity, revision: 0, action: null, hold: false });
 const cast = { caller: actor(), clerk: actor() };
-const drawing = makeScene(ui.machine, presentation.art.machine, { band: ui['scene-band'], slip: ui.slip });
+const drawing = makeScene(ui.machine, { band: ui['scene-band'], slip: ui.slip });
+for (const id of ['slip', 'ready', 'end', 'menu']) {
+  look.surface({ role: id === 'slip' ? 'plate' : 'panel', element: ui[id] });
+}
+for (const id of ['locale', 'sound', 'pause', 'start', 'restart', 'change-shift', 'start-shift', 'resume', 'reset', 'end-reset']) {
+  look.hint({ role: 'control', element: ui[id] });
+}
 
 window.__GA_READY__ = false;
 const copy = () => localeTables.get(lang);
@@ -148,7 +160,7 @@ function slipLine(id, check, claim, legal, index) {
     line.setAttribute('aria-describedby', 'stake-hold');
     line.onclick = () => act(id);
   } else line.disabled = true;
-  return line;
+  return look.surface({ role: 'record-line', element: line, state: legal ? 'active' : 'reading' });
 }
 
 function tool(id, kind, label, preview, keys, primary = false) {
@@ -162,7 +174,7 @@ function tool(id, kind, label, preview, keys, primary = false) {
   tag.append(element('span', label), preview);
   btn.append(tag);
   btn.onclick = () => act(id);
-  return btn;
+  return look.surface({ role: 'desk-tool', element: btn, variant: kind, state: primary ? 'primary' : 'available' });
 }
 
 // Warning change for this ruling: a wrong hold spends one (never the protected last one in the
@@ -193,6 +205,7 @@ function animateClock() {
   ui['clock-fill'].style.transform = 'scaleX(' + (visible.phase === 'ask' ? 0 : remainder / possibleTime) + ')';
   ui.clock.setAttribute('aria-valuemax', possibleTime);
   ui.clock.setAttribute('aria-valuenow', tenth);
+  look.meter({ role: 'dispatch-meter', element: ui.clock, state: ui.clock.hasAttribute('data-low') ? 'danger' : 'ok' });
 }
 
 function meters(S, scenario, total) {
@@ -216,6 +229,9 @@ function meters(S, scenario, total) {
     gaLevel: warned ? 'danger' : 'ok' });
   ui['warning-flag'].hidden = !warned;
   set('warning-flag', t('lastWarning'));
+  for (const id of ['trust-meter', 'warning-meter']) {
+    look.meter({ role: 'dispatch-meter', element: ui[id], state: ui[id].dataset.gaLevel });
+  }
 }
 
 function render() {
@@ -258,7 +274,7 @@ function render() {
   const legal = legalMap();
   const heard = new Map(claims.map(({ id, value }) => [id, value]));
   set('sheet', t('subject'));
-  set('speaker', t('speaker'));
+  set('speaker', content.require('caller').noun[lang]);
   const objections = checks.some(({ id }) => legal.has(id));
   ui['stake-hold'].replaceChildren(...(objections ? [delta('jury', -5, 5, t('trust')), delta('patience', ...warningStakes(S, true), t('stakeWarn'))] : []));
   ui['stake-hold'].hidden = !objections;
@@ -295,6 +311,9 @@ function render() {
     if (bad && lastCall.evidence) ui.news.append(element('small', caption(lastCall.evidence)));
   }
   ui.news.dataset.tone = lastCall ? (bad ? 'danger' : 'success') : '';
+  for (const element of [ui.news, mark, ui['stake-hold']]) {
+    look.hint({ role: 'dispatch-feedback', element, state: bad ? 'danger' : 'success' });
+  }
   updateMark();
   animateClock();
 
@@ -343,9 +362,9 @@ function updateMark() {
 function advanceTutorial() {
   if (!tutorial) return;
   const S = kernel.S;
+  document.body.classList.toggle('past-tutorial', S.calls.length >= 2 || (S.calls.length === 1 && S.shown > 0));
   if (S.tier === 2 || S.calls.length >= 2 || (S.calls.length === 1 && S.calls[0].kind !== 'passed')) {
     tutorial.skip();
-    document.body.classList.toggle('past-tutorial', S.calls.length >= 2);
     return;
   }
   if (S.calls.length === 0 && S.shown >= 1) tutorial.actionApplied('wait');
@@ -357,6 +376,9 @@ function onState(event, action) {
   const S = kernel.S;
   if (event === 'reset' || event === 'restore') {
     changedAt = -Infinity;
+    feedback = null;
+    audio.reset();
+    audio.setBed(flow === 'playing' && !S.verdict);
     lastCallCount = S.calls.length;
     hasActed = false;
     mark.classList.remove('stamp');
@@ -371,7 +393,16 @@ function onState(event, action) {
     flow = 'playing';
   }
   const changed = S.calls.length > lastCallCount;
-  if (event === 'step') castReaction(action?.id ?? action, changed ? S.calls.at(-1) : null);
+  if (event === 'step') {
+    const id = action?.id ?? action;
+    const call = changed ? S.calls.at(-1) : null;
+    castReaction(id, call);
+    const status = G.status();
+    const kind = status !== 'playing' ? 'terminal-payoff' : call ? call.delta < 0 ? 'rejected-action' : 'state-change' : 'contact';
+    const state = status !== 'playing' ? status : call ? call.delta < 0 ? 'rejected' : call.kind === 'sustained' ? 'held' : 'clear' : 'contact';
+    feedback = { id: 'dispatch-' + revision, kind, state, ...(call && { deltas: { trust: call.delta } }) };
+    feedbackAt = sceneTime;
+  }
   if (changed) {
     changedAt = sceneTime;
     lastCallCount = S.calls.length;
@@ -395,17 +426,30 @@ G.env = runtime;
 const step = G.step;
 G.step = (action) => flow === 'paused' ? false : step(action);
 window.__GA__ = G;
+const pauseFocus = kernel.pauseFocus(ui.menu, ui.resume, () => choosingShift ? ui['shift-select'] : ui.pause);
 
-function act(id) {
+function act(id, timed = false) {
   if (flow !== 'playing' || G.status() !== 'playing') return;
   const calls = viewState.calls.length;
+  const shown = viewState.shown;
+  const actIndex = viewState.a;
+  const warnings = viewState.patience;
   hasActed = true;
   if (!G.step(id)) return;
-  if (sound && viewState.calls.length > calls) playCue(G.status() === 'won' ? 'won' : viewState.reward > 0 ? 'good' : 'miss');
-  if (G.status() !== 'playing') ui.restart.focus({ preventScroll: true });
+  const occurrence = 'dispatch-' + ++occurrenceId;
+  if (!timed) audio.emit({ role: 'ack', occurrence });
+  const status = G.status();
+  const terminal = { won: 'win', lost: 'loss', draw: 'draw' }[status];
+  if (terminal) audio.emit({ role: terminal, occurrence });
+  else if (viewState.calls.length > calls) {
+    audio.emit({ role: viewState.calls.at(-1).delta > 0 ? 'success' : 'mistake', occurrence });
+    if (viewState.a > actIndex || (warnings > 1 && viewState.patience === 1)) audio.emit({ role: 'pressure', occurrence });
+  } else if (viewState.shown > shown) audio.emit({ role: 'contact', occurrence });
+  if (status !== 'playing') ui.restart.focus({ preventScroll: true });
 }
 
 function menu(open) {
+  if (open) pauseFocus.remember();
   if (flow === 'ended') choosingShift = open;
   else flow = open ? 'paused' : 'playing';
   if (open) {
@@ -420,10 +464,18 @@ function menu(open) {
     ui['tier-select'].value = viewState.tier;
   }
   render();
-  (open ? ui['shift-select'] : G.status() === 'playing' ? ui.pause : ui.restart).focus({ preventScroll: true });
+  pauseFocus.show(open, !open);
+  if (open) {
+    audio.pause();
+    ui['shift-select'].focus({ preventScroll: true });
+  } else {
+    if (G.status() !== 'playing') ui.restart.focus({ preventScroll: true });
+    if (!document.hidden) void audio.resume();
+  }
 }
 
 function restart(ready = false) {
+  pauseFocus.show(false);
   choosingShift = false;
   flow = ready ? 'ready' : 'playing';
   if (currentRun) {
@@ -438,6 +490,9 @@ function restart(ready = false) {
 function start() {
   if (flow !== 'ready') return;
   flow = 'playing';
+  if (!document.hidden) void audio.resume();
+  audio.emit({ role: 'ack', occurrence: 'start-' + ++occurrenceId });
+  audio.setBed(!document.hidden);
   ui.start.blur();
   render();
 }
@@ -456,7 +511,7 @@ function frame(now) {
     elapsed += dt;
     const S = viewState;
     const wait = S.phase === 'ask' ? (S.tier === 2 ? 880 : 1200) : 1000 * Math.min(visible.secondsLeft, rules.waitSeconds);
-    if (elapsed >= wait) act('wait');
+    if (elapsed >= wait) act('wait', true);
     else if (S.phase !== 'ask') animateClock();
   }
   lastFrame = now;
@@ -464,7 +519,7 @@ function frame(now) {
   const S = viewState;
   const last = S.calls.at(-1);
   const playing = G.status() === 'playing';
-  drawing.paint(sceneTime, { now: sceneTime, cast, live: visible.phase !== 'ask' || visible.claims.length > 0,
+  drawing.paint(sceneTime, { cast, locale: lang, status: G.status(), feedback, feedbackAt,
     age: sceneTime - changedAt, ok: last?.delta > 0, stopped: last?.kind === 'sustained',
     paused: flow === 'paused' || choosingShift,
     talking: playing && visible.phase === 'ask' && visible.claims.length > 0,
@@ -479,7 +534,21 @@ ui.locale.onclick = () => {
   tutorial.setStrings(copy());
   render();
 };
-ui.sound.onclick = () => { sound = !sound; if (sound) playCue('good'); render(); };
+ui.sound.onclick = async () => {
+  sound = !sound;
+  const occurrence = 'sound-' + ++occurrenceId;
+  const enabled = await audio.setEnabled(sound);
+  if (enabled && sound) audio.emit({ role: 'ack', occurrence });
+  render();
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) audio.pause();
+  else if (flow === 'playing' && !choosingShift) void audio.resume();
+});
+window.addEventListener('pagehide', ({ persisted }) => {
+  if (persisted) audio.pause();
+  else void audio.dispose();
+});
 ui.pause.onclick = ui['change-shift'].onclick = () => menu(true);
 ui.resume.onclick = () => menu(false);
 ui.start.onclick = start;

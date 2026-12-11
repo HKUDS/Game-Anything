@@ -94,9 +94,16 @@
     sightTicks,
     init(_seed, rng) {
       return { lane: 1, waves: makeWaves(schedule, rng.pick), nextWave: 0, sparks: 0, target,
-        status: 'playing', message: '', buffer: null, motion: null, staggerUntil: 0, events: [] };
+        status: 'playing', message: '', buffer: null, motion: null, staggerUntil: 0, events: [],
+        integrity: 1, firstSteer: null };
     },
     actions: () => controls,
+    preview(s, action) {
+      const tick = s.turn + 1;
+      const { lane } = steer(s, action, tick);
+      const { hit } = crossing(s, tick, lane);
+      return { lane, sparks: Number(hit?.target === 'spark'), integrity: hit?.fatal ? -1 : 0 };
+    },
     apply(s, action) {
       const tick = s.turn + 1;
       const { lane, buffer, motion, cue } = steer(s, action, tick);
@@ -106,6 +113,7 @@
       s.events = [];
       const emit = (event) => s.events.push({ tick, ...event });
       if (cue) emit(cue);
+      if (!s.firstSteer && (cue?.kind === 'steer' || cue?.kind === 'cancel')) s.firstSteer = cue.action;
 
       const { arrivals, warnings, hit } = crossing(s, tick, lane);
       for (const { id, wave } of warnings) {
@@ -124,6 +132,7 @@
         emit({ kind: 'stagger', actor: 'cart', lane, until: s.staggerUntil });
         s.message = hit.fatal ? 'message.collision' : 'message.trainingBarrier';
         if (hit.fatal) {
+          s.integrity = 0;
           s.status = 'lost';
           return;
         }

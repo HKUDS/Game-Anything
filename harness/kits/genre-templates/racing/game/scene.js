@@ -1,5 +1,6 @@
 import { drawWorld, kartWitness, layoutFor, noticeSpot } from './world.js';
 import presentation from './presentation.js';
+import { look } from './art-look.mjs';
 
 const rules = window.GAME_RULES;
 const controls = [
@@ -8,6 +9,9 @@ const controls = [
   ['boost', 'ϟ'],
 ];
 const actionKeys = Object.fromEntries(Object.entries(presentation.keys).map(([key, id]) => [id, key]));
+const crossesClock = (S, cost) => S.elapsed + cost > S.limit;
+export const clockThreat = (S, legal) => legal.some(({ id }) =>
+  crossesClock(S, rules.predict(S.sector, S.speed, S.charge, id).cost));
 
 export function view({ S, config, layout, status, t, tutorial, button, label, stat, legal }) {
   const V = layoutFor(layout);
@@ -18,7 +22,7 @@ export function view({ S, config, layout, status, t, tutorial, button, label, st
   // The clock is a meter that fills toward the posted target. It warns while any move on offer
   // would run the time past the target, because that move ends the run.
   const moves = status === 'playing' ? [...legal].map((id) => ({ id, ...rules.predict(S.sector, S.speed, S.charge, id) })) : [];
-  const short = moves.some(({ cost }) => S.elapsed + cost > S.limit);
+  const short = moves.some(({ cost }) => crossesClock(S, cost));
   const target = S.limit / 1000;
   const clock = stat('', { style: 'time' });
   const name = document.createElement('span');
@@ -28,6 +32,7 @@ export function view({ S, config, layout, status, t, tutorial, button, label, st
   Object.assign(clock.dataset, { gaMeter: 'clock', gaMin: 0, gaMax: target, gaThreshold: target,
     gaFail: 'above', gaLevel: short ? 'danger' : 'ok' });
   clock.style.setProperty('--level', Math.min(1, S.elapsed / S.limit).toFixed(3));
+  look.meter({ role: 'readout', element: clock, state: short ? 'warning' : 'normal' });
   if (short) {
     const warn = document.createElement('b');
     warn.textContent = t('timeShort');

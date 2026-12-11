@@ -35,20 +35,40 @@
   "hostCheck": {
     "en": {
       "install": "Enable Heat Island in Content Manager and load an existing city without a compiler error.",
-      "start": "Open Heat Island; compare a paved block with a wooded block and a waterfront.",
-      "decision": "Plant trees beside a hot block and watch it cool relative to the surrounding air.",
-      "counterexample": "After ten observed dates, compare sickness and power draw on a heat day with a cooler day.",
-      "replay": "Reload the same city and check that its heat-day threshold survives the save.",
-      "transfer": "On a cooler map, check that the overlay still shows warmer blocks and that unusually warm days still raise sickness and power use."
+      "start": "On a copied city, open the overlay and record the baseline cell, complete dates, air peaks and local threshold after the warmup.",
+      "decision": "Branch from the same save before the hot period. Add trees to the target cell in one branch and leave the same lot untouched in the other. Compare surface, requested and delivered power, and new cases over the same hot dates.",
+      "counterexample": "Keep the control lot unchanged under the same weather. Record the matching dates and the control overlay and callback values before and after.",
+      "replay": "Reload the warmed save and record the retained threshold and callback values before and through a comparable hot date.",
+      "transfer": "Repeat the paired shade and unchanged-lot runs on a different ordinary city after its own warmup."
     },
     "zh-CN": {
       "install": "在内容管理器启用「城市热岛」，读取现有城市，确认无编译错误。",
-      "start": "打开「城市热岛」，比较硬铺装街区、林荫街区和滨水地带。",
-      "decision": "在高温街区旁种树，观察地表与空气的温差如何变化。",
-      "counterexample": "记录满十天后，对比本地高温日和较凉日的新增病患与用电。",
-      "replay": "重读同一城市，确认存档保留了这张地图的高温日阈值。",
-      "transfer": "换一张凉爽地图，确认图层仍能看出偏暖街区，遇到当地少见的热天仍会多出病患和空调用电。"
+      "start": "读取城市副本并打开图层。预热后记录对照地块、完整日期、气温峰值和当地高温阈值。",
+      "decision": "在高温期开始前从同一存档分出两份，在一份的目标地块种树，另一份保留原状。对比同一批高温日的地表温差、申请和实际供电量及新增病例。",
+      "counterexample": "在相同天气中保持对照地块原状。记录匹配日期，以及前后的图层和模拟回调数据。",
+      "replay": "重读已预热的存档，在可比高温日到来前和当天记录保留的阈值及模拟回调数据。",
+      "transfer": "换一座普通城市，等当地天气样本预热后，重复种树和保留原状的配对测试。"
     }
+  },
+  "hostCheckSpec": {
+    "pairedCases": ["decision", "transfer"],
+    "baselineCases": ["start", "counterexample", "replay"],
+    "context": ["cell", "peak", "threshold", "rain"],
+    "activeField": "hot",
+    "activeAbove": ["peak", "threshold"],
+    "samplingField": "warmedDays",
+    "requireActive": ["replay"],
+    "primary": "surface",
+    "atMost": [["delivered", "requested"]],
+    "messages": {
+      "baseline": "needs a map ID and dated callback observations after warmup",
+      "context": "needs treatment and unchanged control on the same dates, cell and weather",
+      "active": "needs at least one matched hot date",
+      "primary": "the treated surface did not cool on matched hot dates",
+      "effect": "no enabled native effect fell on matched hot dates"
+    },
+    "effects": { "airConditioning": ["requested"], "heatSickness": ["newCases"] },
+    "effectFields": ["requested", "delivered", "newCases"]
   },
   "automation": [],
   "automationReason": { "en": "The desktop game must render the overlay and run citizen and grid simulation.", "zh-CN": "需要桌面游戏渲染图层并模拟市民和电网。" }

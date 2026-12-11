@@ -1,7 +1,7 @@
 import art from './art-settings.js';
 import { depth } from './cast.js';
-import { line, oval, poly, rect } from './draw.js';
-import { drawChamber, glyph, positions } from './chamber.js';
+import { content, newLook, look } from './art-look.js';
+import { drawChamber, petitionBox, positions, seatStates } from './chamber.js';
 
 export const clock = false;
 export const quotaKey = 'quotaStory';
@@ -19,17 +19,33 @@ let openingRun;
 const canvas = document.querySelector('#stage > canvas');
 const seal = document.querySelector('#result-mark');
 const OPENING_LINE_MS = 1700;
+const speechLook = newLook();
+const resultLook = newLook();
+
+export function decorateShell() {
+  for (const selector of ['#ready', '#end', '#menu', '#news', '#mast h1', '#mast .goal', '#mast .story-subtitle']) {
+    const element = document.querySelector(selector);
+    look.surface({ role: selector.startsWith('#mast') ? 'mast' : 'story-panel', element });
+  }
+  for (const element of document.querySelectorAll('.setting, #start, #restart, #end-reset, #resume, #reset')) {
+    look.hint({ role: 'control', element, state: element.hasAttribute('data-primary') ? 'primary' : 'ready' });
+  }
+}
+export function decorateStat(element, opts) {
+  return look.meter({ role: 'readout', element, variant: opts.style, state: opts.meter?.warn ? 'warning' : 'normal' });
+}
 
 // The objection on the floor alternates between the two townsfolk; the chair speaks at the vote.
 const floorSpeaker = (rebuttal) => rebuttal % 2 ? 4 : 3;
 // The speaker who raised the objection the party just answered.
+const waitingState = (S) => S.present < S.quorum ? 'warning' : 'normal';
 const answeredSpeaker = (S) => floorSpeaker(Math.max(0, S.rebuttal - 1));
 
-function speech({ S, config, t, locale, pos }) {
+function speech({ S, config, t, locale }) {
   const ruleKey = (release) => release.basis === 'present' ? 'majorityPresent' : release.strict ? 'majorityCast' : 'twoThirdsCast';
   if (S.mode === 'read' && S.turn === 0) {
     return { speaker: 5, recipient: 3, kind: 'exchange', exchange: 'opening', key: 'open-0', text: t('openFloor'),
-      alternate: { speaker: 3, recipient: 5, key: 'open-1', text: t('openAsk', { prop: locale.props[0] }) } };
+      alternate: { speaker: 3, recipient: 5, key: 'open-1', text: t('openAsk', { prop: content.require('petition').noun[document.documentElement.lang] }) } };
   }
   if (S.mode === 'debate') {
     const speaker = floorSpeaker(S.rebuttal);
@@ -79,12 +95,10 @@ function fillBubble(el, line, palette) {
   const size = mark.width;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, size, size);
-  rect(c, 0, 0, size, size, palette.ink, 6);
-  if (line.concern !== undefined) glyph(c, line.concern, size / 2, size / 2, size * .26, palette.surface);
-  else {
-    oval(c, size / 2, size * .56, size * .3, size * .3, palette.surface);
-    oval(c, size * .62, size * .52, size * .05, size * .06, palette.ink);
-  }
+  speechLook.frame(c, { viewport: { w: size, h: size }, palette, reducedMotion: true },
+    [line.concern, palette.pack], () => {
+      speechLook.hint({ role: 'speech-mark', box: { x: 0, y: 0, width: size, height: size }, index: line.concern });
+    }, () => {});
 }
 
 export function view({ S, config, layout, status, t, locale, button, label, legal, palette }) {
@@ -99,6 +113,7 @@ export function view({ S, config, layout, status, t, locale, button, label, lega
   const action = (id, body, where, style, opts = {}, delta) => {
     if (!legal.has(id)) return;
     const el = button(id, body, where, { style, ...opts });
+    look.hint({ role: 'control', element: el, variant: style.split(' ')[0], state: opts.hot ? 'primary' : 'ready' });
     const sub = el.querySelector('.action-sub');
     if (!sub) return;
     sub.dataset.gaPreview = '';
@@ -107,6 +122,7 @@ export function view({ S, config, layout, status, t, locale, button, label, lega
       sub.replaceChildren();
       const claim = document.createElement('b');
       Object.assign(claim.dataset, { gaDelta: key, gaValue: String(value) });
+      look.hint({ role: 'delta', element: sub, state: value > 0 ? 'gain' : 'cost' });
       claim.textContent = (value > 0 ? '+' : '') + value;
       sub.append(claim, ' ' + copy);
     }
@@ -114,7 +130,7 @@ export function view({ S, config, layout, status, t, locale, button, label, lega
   const mode = S.mode;
   const count = mode === 'debate' ? ' · ' + t('answerSlot', { n: S.rebuttal + 1, total: config.beats }) : '';
   // A short phone has no room for the chapter card; the scene count in the header carries it.
-  if (pos.marker) label(locale.chapter[S.round] + count, pos.marker, { style: 'scene-marker' });
+  if (pos.marker) look.surface({ role: 'plate', element: label(locale.chapter[S.round] + count, pos.marker, { style: 'scene-marker' }) });
   // Low on the lectern front, so the chair behind it stays in view.
   const onLectern = { x: lectern.x, y: lectern.top + lectern.height * .72, w: phone ? 176 : 220 };
 
@@ -146,6 +162,8 @@ export function view({ S, config, layout, status, t, locale, button, label, lega
     const [yes, seats] = pos.tallies;
     const chips = [label(t('roundVote', S), yes, { style: 'tally-chip' }),
       label(t('seats', S), seats, { style: S.present < S.quorum ? 'tally-chip quorum-danger' : 'tally-chip' })];
+    look.meter({ role: 'readout', element: chips[0], state: 'normal' });
+    look.meter({ role: 'readout', element: chips[1], state: waitingState(S) });
     if (pos.tallyAlign === 'row') {
       // On a phone the count sits in one row on the floor in front of the party, where the
       // reply plates stood during the debate.
@@ -159,10 +177,11 @@ export function view({ S, config, layout, status, t, locale, button, label, lega
     mode === 'debate' ? t('waitDebate') : locale.choices[5];
   action('wait', idleText, { x: pos.wait.x, y: pos.wait.y, w: pos.wait.width }, 'idle');
 
-  const line = speech({ S, config, t, locale, pos });
+  const line = speech({ S, config, t, locale });
   if (!line) return;
   bubble = label('', { x: 0, y: 0 }, { style: 'speech story-speech' + (line.concern !== undefined ? ' objection' : '') +
     (line.speaker === 5 && !line.alternate ? ' chair' : '') });
+  look.surface({ role: 'speech', element: bubble });
   const mark = document.createElement('canvas');
   mark.width = mark.height = 48;
   const words = document.createElement('span');
@@ -213,25 +232,9 @@ function drawSeal({ S, p, layout, status }) {
   seal.height = height * layout.dpr;
   const c = seal.getContext('2d');
   c.scale(layout.dpr, layout.dpr);
-  rect(c, 0, 0, width, height, p.ink, 4);
-  const cx = width / 2, cy = height / 2, r = height * .33;
-  const voice = status === 'won' ? p.success : p.danger;
-  oval(c, cx, cy, r * 1.37, r * 1.37, p.ground);
-  oval(c, cx, cy, r * 1.23, r * 1.23, voice);
-  poly(c, [[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]], null, p.surface, 1.4);
-  if (status === 'won') line(c, [[cx - r * .41, cy], [cx - r * .09, cy + r * .31],
-    [cx + r * .48, cy - r * .43]], p.surface, 3);
-  else line(c, [[cx - r * .39, cy], [cx + r * .39, cy]], p.surface, 3);
-  const values = [...Array(S.yes).fill(p.success), ...Array(S.no).fill(p.danger),
-    ...Array(S.present - S.yes - S.no).fill(p.surface), ...Array(S.seatCount - S.present).fill(p.mid)];
-  const columns = Math.ceil(values.length / 4);
-  const pitch = Math.min(height * .2, (cx - 1.7 * r) / (columns + 2));
-  values.forEach((color, i) => {
-    const side = i % 2 === 0 ? -1 : 1;
-    const row = Math.floor(i / 2) % 2 === 0 ? -1 : 1;
-    const x = cx + side * (1.8 * r + Math.floor(i / 4) * pitch);
-    oval(c, x, cy + row * pitch * .55, pitch * .31, pitch * .31, color);
-  });
+  resultLook.frame(c, { viewport: { w: width, h: height }, palette: p, reducedMotion: true }, signature, () => {
+    resultLook.surface({ role: 'story-seal', box: { x: 0, y: 0, width, height }, state: status, samples: seatStates(S) });
+  }, () => {});
 }
 
 export function paint(ctx, frame) {
@@ -240,6 +243,10 @@ export function paint(ctx, frame) {
     ? answeredSpeaker(S) : 3;
   const actors = drawChamber(ctx, frame, art.slots.scene, speaker);
   const pos = positions(layout);
+  if (status !== 'playing') {
+    seal.style.left = pos.lectern.x + 'px';
+    seal.style.top = (pos.lectern.top + pos.lectern.height * .82) + 'px';
+  }
   drawSeal(frame);
   updateBubble(S);
   witness = {
@@ -251,6 +258,7 @@ export function paint(ctx, frame) {
   };
   stage = {
     scene: art.slots.scene + '-' + S.round,
+    petition: petitionBox(pos.lectern),
     subjects: actors.map(({ id, x, y, height, root, contact }) => ({
       id, kind: 'actor', layer: canvas, height, root, contact,
       bounds: { x: x - height * .23, y, width: height * .55, height },

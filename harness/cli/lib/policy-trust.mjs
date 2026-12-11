@@ -178,6 +178,12 @@ async function inspectPolicy(root, manifest, name, { override = false, keepBytes
   }
 }
 
+function changedInputs(record, identity) {
+  if (!record?.hashes || !identity.hashes) return [];
+  const files = new Set([...Object.keys(record.hashes), ...Object.keys(identity.hashes)]);
+  return [...files].filter((file) => record.hashes[file] !== identity.hashes[file]).sort();
+}
+
 export async function policyTrustCommand(pkg, args) {
   if (args.list && args.revoke) throw new UsageError('Choose --list or --revoke');
   const root = await realpath(pkg.root);
@@ -199,9 +205,12 @@ export async function policyTrustCommand(pkg, args) {
   for (const policy of selected) policies.push({ policy, ...await inspectPolicy(root, pkg.manifest, policy) });
   if (args.list) {
     const saved = (await readStore(store)).packages[root];
-    return { package: root, store, policies: policies.map(({ policy, identity, problem }) => ({
-      policy, ...identity, trusted: !problem && isDeepStrictEqual(identity, saved?.[policy]), ...(problem && { problem }),
-    })), obsolete: Object.keys(saved ?? {}).filter((name) => !names.includes(name)) };
+    return { package: root, store, policies: policies.map(({ policy, identity, problem }) => {
+      const record = saved?.[policy];
+      const changedFiles = changedInputs(record, identity);
+      return { policy, ...identity, trusted: !problem && isDeepStrictEqual(identity, record),
+        ...(problem && { problem }), ...(changedFiles.length && { changedFiles }) };
+    }), obsolete: Object.keys(saved ?? {}).filter((name) => !names.includes(name)) };
   }
   if (!policies.length) throw new UsageError('No declared local policies to trust');
   for (const { policy, problem } of policies) if (problem) throw new UsageError(`${policy}: ${problem}`);
@@ -228,7 +237,10 @@ export async function resolvePolicyTrust(pkg, manifest, names, override) {
     if (override || (!problem && isDeepStrictEqual(identity, record))) {
       allowed.set(policy, { source: path.join(root, identity.file), files: override ? null : files,
         receipt: { policy, ...identity, via: override ? '--trusted-package' : 'ga trust' } });
-    } else deferred.set(policy, { policy, ...identity, ...(problem && { problem }) });
+    } else {
+      const changedFiles = changedInputs(record, identity);
+      deferred.set(policy, { policy, ...identity, ...(problem && { problem }), ...(changedFiles.length && { changedFiles }) });
+    }
   }
   const files = [...new Set([...deferred.values()].flatMap(({ file, hashes }) => Object.keys(hashes ?? { [file]: null })))];
   return { allowed, deferred, guidance: files.length ? `run ga trust ${quote(pkg.root)} after reviewing ${files.map(quote).join(', ')}` : '' };

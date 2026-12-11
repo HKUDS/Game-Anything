@@ -1,0 +1,538 @@
+{
+  "version": 2,
+  "template": "platformer",
+  "genre": {
+    "doc": "platformer-metroidvania.md",
+    "match": "nearest",
+    "rationale": "The running and jumping loop uses the platformer half of the genre guide and opens visible return routes."
+  },
+  "targetMinutes": 17,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Find a reliable landing action"
+    },
+    {
+      "id": "act-2",
+      "focus": "Cross an uneven course"
+    },
+    {
+      "id": "act-3",
+      "focus": "Chain landings on an unfamiliar route"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1,
+      "tension": 0.18,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show a gap with two approach speeds for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Reach the first landing while staying inside its edges"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.36,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Put the next target below the first under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Adjust the approach to land after the longer flight"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.24,
+      "rest": {
+        "active": true,
+        "activity": "Repeat the gap from either marker with instant recovery"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Mark two legal takeoff positions under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Select the position that places the landing inside the next surface"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.48,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Offer a control that changes the vertical start for K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Reach the target using the altered flight duration"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.7,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Shorten the landing area so the old approach misses under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Alter approach and height choice to make the shorter landing"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.39,
+      "rest": {
+        "active": true,
+        "activity": "Try either lane from a free checkpoint"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Split the takeoff area into two approach lanes under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Choose both the setup location and launch mode"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.78,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Shorten the usable run-up for the K1 transfer"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Reach a legal takeoff speed and land within the marked span"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.25,
+      "tension": 0.51,
+      "rest": {
+        "active": true,
+        "activity": "Inspect one low-pressure practice jump with free reset"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Raise the target for the K2 transfer"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Reach it during the legal landing interval"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.85,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Offset the available starting points under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Translate the approach so the same flight ends on the new target"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.97,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Chain three differing launch strengths under K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Land each in order without consuming all recoveries"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "horizontalRate": "number",
+        "flightTime": "number",
+        "displacementModel": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "ordering-constraint",
+      "parameters": {
+        "targetHeights": "array",
+        "verticalModel": "string",
+        "eventCriterion": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "transformation",
+      "parameters": {
+        "departureShift": "number",
+        "otherInputs": "object",
+        "invariant": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "initialVerticalRates": "array",
+        "verticalModel": "string",
+        "comparison": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Shorten the landing area so the old approach misses under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l03",
+      "description": "Show the first familiar launch landing beyond the target after the route changes"
+    },
+    {
+      "level": "l05",
+      "description": "Hold on the last landing and trace the completed chain of takeoffs and arrivals"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Projectile motion",
+      "slots": {
+        "K1": {
+          "claim": "With constant horizontal velocity and no drag, horizontal displacement is velocity times airborne time.",
+          "terms": [
+            "horizontal velocity",
+            "airborne time"
+          ],
+          "parameters": {
+            "horizontalRate": 4,
+            "flightTime": 1.5,
+            "displacementModel": "rate times time"
+          }
+        },
+        "K2": {
+          "claim": "On the descending branch of the same drag-free jump, the lower receiving surface is reached later than a higher reachable one.",
+          "terms": [
+            "descending branch",
+            "receiving surface"
+          ],
+          "parameters": {
+            "targetHeights": [
+              1,
+              -1
+            ],
+            "verticalModel": "uniform gravity",
+            "eventCriterion": "first descending crossing"
+          }
+        },
+        "K3": {
+          "claim": "At the same horizontal speed and flight duration, moving the takeoff point moves the landing by the same signed distance.",
+          "terms": [
+            "takeoff point",
+            "landing shift"
+          ],
+          "parameters": {
+            "departureShift": 2,
+            "otherInputs": {
+              "horizontalSpeed": 4,
+              "flightTime": 1
+            },
+            "invariant": "add departure shift"
+          }
+        },
+        "K4": {
+          "claim": "At fixed equal takeoff and landing heights and constant gravity, higher initial upward speed gives longer airtime.",
+          "terms": [
+            "initial upward speed",
+            "airtime"
+          ],
+          "parameters": {
+            "initialVerticalRates": [
+              4,
+              6
+            ],
+            "verticalModel": "uniform gravity",
+            "comparison": "longer for faster upward launch"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Mathematics",
+      "topic": "Parametric trajectory transformations",
+      "slots": {
+        "K1": {
+          "claim": "In the parametric function x(t)=x0+vt, the interval from t=0 to t=T produces a horizontal change vT.",
+          "terms": [
+            "parametric function",
+            "horizontal change"
+          ],
+          "parameters": {
+            "horizontalRate": 3,
+            "flightTime": 2,
+            "displacementModel": "rate times time"
+          }
+        },
+        "K2": {
+          "claim": "On a strictly falling branch of a parabola, the x-parameter values at two reachable heights are ordered inversely to those heights.",
+          "terms": [
+            "falling parabola",
+            "parameter values"
+          ],
+          "parameters": {
+            "targetHeights": [
+              2,
+              0
+            ],
+            "verticalModel": "y(t)=4-(t-1)^2",
+            "eventCriterion": "first descending crossing"
+          }
+        },
+        "K3": {
+          "claim": "A horizontal translation by k adds k to the x-coordinate of every point on the same parameterized trajectory.",
+          "terms": [
+            "horizontal translation",
+            "parameterized trajectory"
+          ],
+          "parameters": {
+            "departureShift": -2,
+            "otherInputs": {
+              "t": 1.5
+            },
+            "invariant": "add departure shift"
+          }
+        },
+        "K4": {
+          "claim": "For y(t)=bt-at² with a positive fixed a and b positive, the nonzero return to y=0 is t=b/a and rises with b.",
+          "terms": [
+            "nonzero root",
+            "quadratic trajectory"
+          ],
+          "parameters": {
+            "initialVerticalRates": [
+              3,
+              6
+            ],
+            "verticalModel": "y(t)=bt-at²",
+            "comparison": "compare positive roots"
+          }
+        }
+      }
+    }
+  ]
+}

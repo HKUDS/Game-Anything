@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -56,6 +56,9 @@ test('the first sprite import upgrades an empty legacy scaffold ledger', () => {
     '--title', 'Bakery', '--template', 'room-management'], { encoding: 'utf8' });
   assert.equal(init.status, 0, init.stderr);
   const pkg = loadPackage(root);
+  const assetDir = pkg.path('game', 'assets');
+  rmSync(assetDir, { recursive: true, force: true });
+  mkdirSync(assetDir);
   const ledger = pkg.path('game/assets/manifest.json');
   const run = () => spawnSync(process.execPath, [cli, 'assets', 'import', root, fixture.hero,
     '--kind', 'sprite', '--license', own.license, '--author', own.author, '--json'], { encoding: 'utf8' });
@@ -72,6 +75,28 @@ test('the first sprite import upgrades an empty legacy scaffold ledger', () => {
   assert.equal(json(ledger).version, 1);
   assert.deepEqual(json(ledger).assets, JSON.parse(imported.stdout).entries);
   assert.equal(checkManifest(pkg).ok, true);
+});
+
+test('licensed audio can ship with a code visual line', () => {
+  const pkg = starter('separate-audio-line');
+  const manifestPath = pkg.path('game/assets/manifest.json');
+  const manifest = json(manifestPath);
+  copyFileSync(fixture.audio, pkg.path('game/assets/chime.wav'));
+  manifest.assets.push({ path: 'chime.wav', kind: 'audio',
+    source: { kind: 'pack', license: 'CC0-1.0', author: 'Fixture author', url: 'https://example.invalid/chime' } });
+  writeFileSync(manifestPath, JSON.stringify(manifest));
+  assert.equal(checkManifest(pkg).ok, true);
+});
+
+test('audio with a separate source line still needs provenance', () => {
+  const pkg = starter('uncredited-audio-line');
+  const manifestPath = pkg.path('game/assets/manifest.json');
+  const manifest = json(manifestPath);
+  copyFileSync(fixture.audio, pkg.path('game/assets/chime.wav'));
+  manifest.assets.push({ path: 'chime.wav', kind: 'audio',
+    source: { kind: 'pack', license: 'CC0-1.0', url: 'https://example.invalid/chime' } });
+  writeFileSync(manifestPath, JSON.stringify(manifest));
+  assert.match(checkManifest(pkg).problems.join('\n'), /chime\.wav: pack assets need source.url and source.author/);
 });
 
 test('cold import bakes palette, pivots, compressed geometry and trimmed sound, then `phaser` uses the sprite', { timeout: 180_000, skip: NO_FFMPEG }, async (t) => {
@@ -125,7 +150,11 @@ test('cold import bakes palette, pivots, compressed geometry and trimmed sound, 
   assert.equal(sound.size.sampleRate, 48_000);
   assert.ok(Math.abs(sound.loudness.lufs + 18) < 0.25, JSON.stringify(sound.loudness));
   assert.ok(sound.loudness.truePeakDb <= -2);
-  const wav = readFileSync(asset(pkg, sound));
+  assert.match(sound.path, /\.flac$/);
+  const decoded = spawnSync(process.env.GA_ASSET_FFMPEG || 'ffmpeg',
+    ['-v', 'error', '-i', asset(pkg, sound), '-f', 'wav', '-c:a', 'pcm_s16le', 'pipe:1']);
+  assert.equal(decoded.status, 0, decoded.stderr.toString());
+  const wav = decoded.stdout;
   const dataOffset = wav.indexOf('data', 36) + 8;
   assert.equal(wav.readInt16LE(dataOffset + 2 * Math.floor(48_000 * 0.48)), 0, 'internal silence survives trim');
   t.diagnostic(`audio: ${sound.size.duration}s, ${sound.loudness.lufs} LUFS, ${sound.loudness.truePeakDb} dBTP`);

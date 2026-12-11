@@ -1,6 +1,6 @@
 {
   "id": "switchyard-signal",
-  "world": "Bell Junction inland tram depot",
+  "world": "Inland tram depot",
   "pack": "flat-vector",
   "art": {
     "scene": "tram-yard",
@@ -14,9 +14,9 @@
   },
   "locales": {
     "en": {
-      "title": "Switchyard Signal",
-      "subtitle": "Bell Junction dispatch log",
-      "place": "Bell Junction",
+      "title": "XXX",
+      "subtitle": "XXX",
+      "place": "XXX",
       "outcomes": [
         "Through run",
         "Slow run",
@@ -53,7 +53,7 @@
         "Upstream post"
       ],
       "measure": "Car count",
-      "rivalName": "Tess",
+      "rivalName": "Rival",
       "events": [
         "Commuter shift",
         "Depot transfer",
@@ -63,37 +63,37 @@
       "bark": "“I’m filing for the same route as today.”"
     },
     "zh-CN": {
-      "title": "岔道风向",
-      "subtitle": "铃桥车场调度日志",
-      "place": "铃桥车场",
+      "title": "XXX",
+      "subtitle": "XXX",
+      "place": "XXX",
       "outcomes": [
-        "顺畅通行",
+        "顺行",
         "慢行",
-        "站台积压",
-        "线路堵塞",
+        "压站",
+        "堵线",
         "空线"
       ],
       "clues": [
         [
-          "黄灯闪动",
-          "红灯叠亮",
-          "白灯一闪",
-          "绿灯常亮",
-          "三次闪灯"
+          "黄闪",
+          "红叠",
+          "白闪",
+          "绿常亮",
+          "三连闪"
         ],
         [
-          "两股道已满",
+          "两道满",
           "无车",
-          "股道堵住",
-          "一股道繁忙",
-          "车辆顺行"
+          "道堵",
+          "一道忙",
+          "车顺行"
         ],
         [
-          "道岔被占",
-          "车流顺行",
-          "来车缓慢",
-          "来线空闲",
-          "来车压站"
+          "岔占",
+          "车顺",
+          "车慢",
+          "线空",
+          "压站"
         ]
       ],
       "channels": [
@@ -102,7 +102,7 @@
         "上一站"
       ],
       "measure": "车数",
-      "rivalName": "阿岑",
+      "rivalName": "对手",
       "events": [
         "通勤班次",
         "车场调拨",

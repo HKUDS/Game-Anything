@@ -10,16 +10,16 @@
   },
   "locales": {
     "en": {
-      "title": "Orchard Apex",
+      "title": "XXX",
       "surfaceDry": "Dry tarmac",
       "surfaceWet": "Wet tarmac",
-      "subtitle": "Hilltop Kart Club"
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "果岭弯心",
+      "title": "XXX",
       "surfaceDry": "干燥柏油",
       "surfaceWet": "湿滑柏油",
-      "subtitle": "山顶卡丁车俱乐部"
+      "subtitle": "XXX"
     }
   }
 }

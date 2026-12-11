@@ -1,21 +1,18 @@
 # Art direction
 
-A side-on chamber puts the party in the foreground on the left, the chair behind the lectern and
-the two townsfolk by the door on the right. In the narrow view the party stands across the front
-and the townsfolk flank the lectern. The first control lies on the petition, each promise stands
-at the feet of the person it is made to, each reply stands at the feet of the party member who
-gives it, and the recall stands by the door. The speaker's bubble carries the concern's mark, the
-same mark each party member wears, and the seat tokens under the lectern show yes, no and empty seats.
-On a phone the vote count stands on the floor in front of the party. Labels keep their size on a
-short screen, so the figures stand closer together and every plate keeps a clear patch of floor.
+The party stands in the foreground, the chair sits behind the lectern, and the two townsfolk
+stand beside the aisle and door. The first action sits on the lectern front, below the petition.
+Each pledge or reply sits at the feet of its speaker. The phone view spreads the party across
+the foreground. The running vote and quorum count stay by the lectern, where the seat tokens show
+which delegates have voted and which seats are empty.
 
-| Setting | Pack | Rendering treatment |
-| --- | --- | --- |
-| Ward | Ink & Paper | Thick feathered strokes on flax paper, window silhouettes, lantern trails and a vermilion seal |
-| Archive | Bold Comic | Heavy cuts, slanting panels, violet shadows, sunflower spot ink and drawn halftone |
-| Dome | Flat Vector | Crisp panoramic mountains, pale skylight, clean geometric figures and an orbital dome |
+| Look | Drawing treatment |
+| --- | --- |
+| Cozy Pixel | Stepped archways, pixel figures, gridded shadow and square contact marks |
+| Ink and Paper | Wash, paper grain, hatching, outlined figures and ink-ring responses |
+| Bold Comic | Slanted panels, heavy contour, spot halftone and pointed action bursts |
 
-An idle lamp, moving film or sidereal sweep keeps the room alive. On a reply the party member
-steps in with their tool raised and a ripple carries to the speaker, who cheers or slumps. The
-quorum alarm turns two seat tokens red and the porter waits at the door; a recall walks him back
-in before the final seal. Reduced motion holds each pose without the ripple.
+The ward, archive and observatory use the same staging. A role binding supplies the central
+prop's localized noun and selects its procedural artwork. The colored seat tokens and local
+effect expose the outcome even when sound is off. Reduced motion holds the role's response
+without sending an effect along the path.

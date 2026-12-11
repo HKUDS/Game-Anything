@@ -84,3 +84,89 @@ the pair at loss, including a focal placeholder or emoji stand-in. Unseen
 evidence leaves an otherwise passing pair pending. Each screen must meet the
 pack sample and a cited reference. The static review measures visible finish
 and legibility. Keep motion, input and play quality in the live review.
+
+## Live decision evidence
+
+Review the live object at the start of a decision, at contact after trusted input, and after
+the result has settled. Each column shows the whole viewport and the same crop around the
+object. The crop uses CSS pixels and keeps composited overlays. Ask a reviewer who did not
+build the game to identify the object and say which state changed, from the screenshots with
+the sound off. Read the crop first. Check neighboring elements and result overlays in the
+whole frame. Check that the response is legible in the supported reduced-motion mode.
+
+For one-sentence builds, capture a decisive choice and both endings on the promised
+profiles. Start each route from a known seed, replay the legal prefix and use the player's
+input for the decisive action. Compare a readable lean diagram and its reduced-motion
+version with a covered target and a generic picture whose counters still advance. A correct
+guess from the counters alone does not establish a visible cue at the object.
+
+### Pack acceptance
+
+Use three real candidate packs on each selected template. Freeze the viewport, locale,
+seed, prefix, action and replay timing per comparison. Include an opening decision and a
+terminal decision. Record any required overlay role and state in the scene plan. The
+capture check compares rule bytes, input and target geometry, legal actions and state
+throughout the replay. If they differ, resolve the discrepancy before collecting votes.
+Review every required template role and state against the look contract. A fallback does
+not demonstrate the required implementation.
+
+Give the independent reviewer only the contact board and its images. The order is random
+and image files use random labels. Keep the private receipt and any unblinded gallery
+separate from the ballot. Ask for the pack name, the visible treatment that identifies it,
+the state change, and whether the muted cue and its foreground contrast are readable.
+The reviewer can answer `indistinguishable` for the style or `unclear` for the state.
+Canvas and CSS cues both belong in the visual judgment. Keep the existing readability
+and accessibility checks for numeric contrast diagnostics.
+
+At least 90% of the genuine pack trials must be identified correctly. Their cues and
+contrast must also pass. Include a recolor-only control with the original treatment
+under a distinct candidate ID and a control that omits the terminal cue while the same
+rules reach the terminal state. The recolor must fall below the identification floor and
+be confused with its original or marked indistinguishable. The missing state must fail
+the cue review. After the blind review, show the paired scenes with pack names and
+reference boards to the owner. Keep the owner's written verdict against that capture digest.
+A changed build or screenshot requires a fresh board.
+
+### Capture and score with the review helpers
+
+From the harness checkout, run a local cue review plan. It contains `mode` (`game` or
+`pack`), `board` (a new directory), `receipt` (a new private JSON file outside the board)
+and `builder` (the builder's session ID). A game plan also contains `root` and
+`scenarios`. A pack plan contains `groups`. Paths are relative to the current working
+directory or absolute.
+
+```sh
+node --input-type=module - ./review-plan.json <<'JS'
+import { runCueReview } from './harness/cli/lib/artchecks.mjs';
+const [planFile, ballotsFile, ownerFile] = process.argv.slice(2);
+const result = await runCueReview({ repo: process.cwd(), planFile, ballotsFile, ownerFile });
+console.log(JSON.stringify(result, null, 2));
+JS
+```
+
+The capture prints the review status and board path. To score it, run the same command
+with the ballot JSON path after the plan. Add the owner JSON path after the ballot for
+a final pack decision.
+
+A scenario has fields `id`, `seed`, `prefix` (action IDs), `action`, `expect` (`playing`,
+`won`, `lost` or `draw`), `view` (`desktop` or `phone`), `width`, `height`, `locale`, `choices`
+and the expected `changed` choice. Use `target` for a painted staging target ID, or
+`object` for a unique CSS selector on the live object. If both are omitted, the input
+control provides the crop. Use `motion: "reduce"` for reduced motion. Use `contactMs` and
+`settleMs` to match meaningful authored cues. An optional `overlays` entry names a
+`phase`, `method`, `role` and `state` to check in the painted DOM.
+
+Each group contains `template`, `ruleFiles` (package-relative rule sources or compiled
+files), `scenarios` and `candidates`. A candidate has `pack` and `root`. A control adds
+`control: "recolor"` or `control: "missing-state"` and the `original` pack ID.
+
+Ballots contain `reviewDigest`, `reviewer` and `responses` keyed by the random row ID.
+Each response contains `changed`, `cueVisible`, `contrastReadable`, and `notes`. Pack
+responses also name `pack`. For a pack decision supply an `owner` record with
+`reviewDigest`, `reviewer`, `approve` and `notes`. Save the actual scores and evidence
+paths with the QA record.
+
+When choosing an image route, the active host can report the tool it can invoke using
+`GA_HOST_IMAGE_TOOL=<tool-id>`. Use `none` when the host reports no tool. The output of
+`ga art tier <dir> --json` shows this in `facts.hostImage` alongside the CLI provider
+checks. Generate in the host and import the result if this route fits.

@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Redwillow Water",
-        "zh-CN": "红柳水记"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "textured-wash"
     },
     {
       "id": "lantern",
       "title": {
-        "en": "Lantern Oxbow",
-        "zh-CN": "灯下牛轭湾"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     },
     {
       "id": "spillway",
       "title": {
-        "en": "Below Coppergate",
-        "zh-CN": "铜闸下游"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     }
   ],
   "readme": [
     "Fishing (`fishing`)",
-    "**Redwillow Water**, Textured Wash. Match the rig to the water and land a mixed-species survey.",
-    "**Below Coppergate**, Flat Vector. **Lantern Oxbow**, Cozy Pixel."
+    "Match the rig to the water and land a mixed-species survey.",
+    "Reed bank, spillway and lantern themes."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,10 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "filesForFishing"
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

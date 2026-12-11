@@ -9,24 +9,24 @@
     {
       "id": "default",
       "title": {
-        "en": "Balance the Load",
-        "zh-CN": "平衡货台"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "low-poly-diorama"
     },
     {
       "id": "theater",
       "title": {
-        "en": "Set Balance",
-        "zh-CN": "布景配重"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "toon-3d"
     }
   ],
   "readme": [
     "Torque balancing, 3D lever (`balance-3d`)",
-    "Sample theme **Balance the Load**, Low-poly Diorama. Set the counterweight on a beam in a freight yard.",
-    "**Set Balance**, Toon 3D. Balance scenery loads on a theatre fly bar."
+    "Set a sliding counterweight to balance each load.",
+    "Four native 3D looks, with alternate rule fills available as themes."
   ],
   "perf": null,
   "materializer": {
@@ -41,5 +41,11 @@
       "styleFiles",
       "dependencies"
     ]
-  }
+  },
+  "looks": [
+    "clay-stopmotion",
+    "low-poly-diorama",
+    "toon-3d",
+    "voxel-workshop"
+  ]
 }

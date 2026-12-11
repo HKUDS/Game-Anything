@@ -143,3 +143,31 @@ test('actual headless environments replay a seeded trace exactly and hide future
     }
   } finally { env.close(); }
 });
+
+test('seed 2 supports distinct inside and wide strategies across the shipped phases', () => {
+  const results = {};
+  for (const line of ['inside', 'wide']) {
+    const { api, rules } = race();
+    api.reset(2);
+    const phases = new Set();
+    let crossings = 0;
+    while (api.status() === 'playing') {
+      const state = api.state();
+      phases.add(api.phase());
+      const options = api.legalActions()
+        .filter(({ id }) => id.endsWith('-' + line) || id === 'coast')
+        .map(({ id }) => ({ id, cost: predict(state.sector, state.speed, state.charge, id).cost }));
+      options.sort((a, b) => a.cost - b.cost);
+      const { id, cost } = options[0];
+      assert.equal(api.step(id), true);
+      assert.equal(api.state().elapsed, state.elapsed + cost);
+      crossings += Number(id.endsWith('-' + line));
+    }
+    assert.deepEqual([...phases], ['opening', 'first-lap', 'final-lap']);
+    assert.equal(rules.env.verify(api.state()).outcome, 'won');
+    assert.equal(api.state().round, 20);
+    assert.ok(crossings > 10);
+    results[line] = api.state().elapsed;
+  }
+  assert.notEqual(results.inside, results.wide);
+});

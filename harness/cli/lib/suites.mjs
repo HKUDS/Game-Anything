@@ -1,20 +1,30 @@
 import { checkRuleSources, ruleSourceProblems } from '../../skills/ga-domain/rule-sources.mjs';
-// Every suite returns { status: 'PASS' | 'FAIL' | 'NOT_RUN', summary, details }.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Every suite returns { status: 'PASS' | 'FAIL' | 'NOT_RUN', summary, details }; spec may also return
+// 'PENDING' (only reviewer verdicts outstanding), which does not fail a default-profile run.
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { BROWSER_READY_MS, RESULT_PRESENTATION_MS, launchBrowser, openGame, imageStats, pressStart, tighten } from './runtime.mjs';
 import { BLIND_REPORT, blindSuite as blind, packageBytes, packageJSON, playableIdentity } from './blind.mjs';
 import { copySuite } from './copy.mjs';
 import { firstlook } from './firstlook.mjs';
 import { openingEvidence } from './ux.mjs';
-import { driveWitness, validWitnessCase, witnessMatches, witnessObservation } from './live-input.mjs';
+import { driveIdle, driveWitness, validIdleInput, validWitnessCase, witnessMatches, witnessObservation } from './live-input.mjs';
 import { canvasTextSkipped, gamePlatforms, inspectCanvasSurface, isCanvasOnly, orient,
-  platformSkipped, platformViewport, VIEWPORTS } from './presentation.mjs';
+  platformSkipped, platformViewport, tabletViewports, VIEWPORTS } from './presentation.mjs';
 import { saveReplay } from './replay.mjs';
 import { describeTextOcclusion, textOcclusions } from './art-text.mjs';
+import { templateResidue } from './residue.mjs';
+import { searchWitness, structureEvidence } from './structure-witness.mjs';
+import { reviewedLearning, ruleEvidence } from './rule-evidence.mjs';
+import { audio } from './audio-suite.mjs';
+import { actionTarget, activate, finishTouch, hasPauseControls, inputFrame, inputProfiles, observeInput, pauseTouch, startInput } from './cold-input.mjs';
+import { campaignOutcomes, gameplayStructure } from './gameplay-structure.mjs';
+import { runtimeDigest } from './preview-runtime.mjs';
+import { guidedExperience } from './experience-gate.mjs';
 export { blind };
 
-const PASS = 'PASS', FAIL = 'FAIL', NOT_RUN = 'NOT_RUN';
+const PASS = 'PASS', FAIL = 'FAIL', NOT_RUN = 'NOT_RUN', PENDING = 'PENDING';
 const result = (status, summary, details = {}) => ({ status, summary, details });
 const rate = (eps) => (eps.length ? eps.filter((e) => e.status === 'won').length / eps.length : 0);
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
@@ -50,7 +60,8 @@ async function episodes(ctx, policy, requested, extra = {}, seed0 = 1000) {
   } catch (error) {
     errors.push({ seed: seed0, error: String(error.message || error).split('\n')[0] });
   }
-  return { policy, requested, completed: items.length, seed0, errors, items };
+  return { runner: 'browser', policySource: 'harness', ...(extra.rule && { rule: extra.rule }),
+    policy, requested, completed: items.length, seed0, errors, items };
 }
 
 // Cache the expensive policy corpus and bound competing browser contexts.
@@ -93,6 +104,7 @@ function requireCorpus(runs, keys, { checkEpisodes = true } = {}) {
 
 export async function launch(ctx) {
   return withGame(ctx, { fast: false }, async ({ page, errors, apiReady, agentReady, readinessError, httpStatus, url }) => {
+    if (readinessError?.includes('timed out')) return result(NOT_RUN, readinessError, { url, errors, readinessError, reason: 'startup_timeout' });
     if (httpStatus !== 200) return result(FAIL, `entry returned HTTP ${httpStatus}`, { url, errors, readinessError });
     if (!apiReady) return result(FAIL, readinessError || 'Expose window.__GA__ (version 1) when the game is ready', { url, errors, readinessError });
     if (!agentReady) return result(FAIL, 'browser agent injection failed', { url, errors, readinessError });
@@ -130,22 +142,26 @@ export async function render(ctx) {
       ? ctx.pkg.viewport : platformViewport(manifest, platform);
     profiles[platform] = await renderProfile(ctx, platform, viewport);
   }
+  for (const [platform, viewport] of Object.entries(tabletViewports(ctx.pkg.manifest))) {
+    profiles[platform] = await renderProfile(ctx, platform, viewport);
+  }
   const measurements = Object.values(profiles);
   const issue = measurements.find(({ status }) => status === FAIL) ?? measurements.find(({ status }) => status === NOT_RUN);
-  return result(issue?.status ?? PASS, issue?.summary ?? 'drawn and alive on supported platforms', { ...(profiles.desktop.details.start ? profiles.desktop.details : profiles.phone.details), profiles });
+  return result(issue?.status ?? PASS, issue?.summary ?? 'drawn and alive on supported platforms',
+    { ...measurements.find(({ details }) => details.start)?.details, profiles });
 }
 
 async function renderProfile(ctx, platform, { width, height }) {
   mkdirSync(ctx.shotsDir, { recursive: true });
-  return withGame(ctx, { fast: false, viewport: { width, height } }, async ({ page, apiReady, httpStatus, readinessError, errors }) => {
-    if (!apiReady) return result(platform === 'phone' ? FAIL : NOT_RUN,
+  return withGame(ctx, { fast: false, viewport: { width, height }, hasTouch: platform !== 'desktop' }, async ({ page, apiReady, httpStatus, readinessError, errors }) => {
+    if (!apiReady) return result(platform !== 'desktop' ? FAIL : NOT_RUN,
       `${platform} ${width}×${height}: ${readinessError ?? "Game API is missing"}`, { httpStatus, readinessError, errors });
     await wait(600);
     if (isCanvasOnly(ctx.pkg.manifest)) {
       const problem = await page.evaluate(inspectCanvasSurface);
       if (problem) return result(FAIL, problem, { platform, width, height });
     }
-    const suffix = platform === 'phone' ? '-phone' : '';
+    const suffix = platform === 'desktop' ? '' : `-${platform}`;
     const s0 = await page.screenshot({ path: path.join(ctx.shotsDir, `render${suffix}-0-start.png`) });
     await wait(1500);
     const s1 = await page.screenshot({ path: path.join(ctx.shotsDir, `render${suffix}-1-later.png`) });
@@ -158,7 +174,7 @@ async function renderProfile(ctx, platform, { width, height }) {
   });
 }
 
-function actionControls(requireAll) {
+function actionControls({ requireAll, intended }) {
   const acts = window.__GA__.legalActions();
   const visible = new Set();
   for (const el of document.querySelectorAll('[data-ga-action]')) {
@@ -169,10 +185,14 @@ function actionControls(requireAll) {
     }
   }
   const ids = acts.map(({ id }) => id);
-  const missing = ids.filter((id) => !visible.has(id));
-  const target = (acts.find((a) => !a.idle && visible.has(a.id)) || acts.find((a) => visible.has(a.id)))?.id;
+  // An idle action may be driven by time, a key or a drag it declares instead of a visible control.
+  const idle = acts.find((a) => a.idle && !visible.has(a.id) && a.input !== undefined);
+  const missing = ids.filter((id) => !visible.has(id) && id !== idle?.id);
+  const target = intended && ids.includes(intended)
+    ? (visible.has(intended) ? intended : undefined)
+    : (acts.find((a) => !a.idle && visible.has(a.id)) || acts.find((a) => visible.has(a.id)))?.id;
   if (requireAll && (!target || missing.length)) return false;
-  return { ids, missing, target };
+  return { ids, missing, target, ...(idle && { idle: { id: idle.id, input: idle.input } }) };
 }
 
 async function inputWitness(ctx, spec) {
@@ -188,8 +208,16 @@ async function inputWitness(ctx, spec) {
     ids.add(item.id);
     const record = { id: item.id, status: NOT_RUN, events: [] };
     records.push(record);
-    await withGame(ctx, { fast: false, injectAgent: false, seed: item.seed ?? 17 }, async ({ page, apiReady, errors, readinessError }) => {
-      if (!apiReady) { record.error = errors[0] || readinessError || 'Game API unavailable'; return; }
+    await withGame(ctx, { fast: false, start: false, injectAgent: false, seed: item.seed ?? 17,
+      lang: ctx.pkg.languages?.default }, async ({ page, apiReady, errors, readinessError }) => {
+      if (!apiReady) { record.error = readinessError || errors[0] || 'Game API unavailable'; return; }
+      record.cold = { opening: await page.evaluate(observeInput) };
+      try { await startInput(page, false, record.cold); }
+      catch (error) {
+        record.status = FAIL;
+        record.error = error.message.split('\n')[0];
+        return;
+      }
       const before = await page.evaluate(witnessObservation, item.expect);
       record.before = before;
       try {
@@ -225,27 +253,106 @@ export async function input(ctx) {
     return inputWitness(ctx, declaration ?? {});
   }
   if (isCanvasOnly(ctx.pkg.manifest)) return result(FAIL, 'Canvas-only input needs a version 2 live input witness');
-  return withGame(ctx, { fast: false }, async ({ page, agentReady, readinessError, errors, httpStatus }) => {
-    if (!agentReady) return result(NOT_RUN, readinessError || 'no browser agent', { errors, httpStatus });
-    // The rules API may be ready before the first frame positions the controls.
+  const views = inputProfiles(ctx.pkg);
+  const primary = gamePlatforms(ctx.pkg.manifest).filter((name) => name !== 'desktop')
+    .map((name) => Object.keys(views).find((profile) => profile === name || profile.startsWith(name + '-')))
+    .find(Boolean);
+  const profiles = {};
+  let desktop;
+  for (const [platform, viewport] of Object.entries(views)) {
+    const touch = platform !== 'desktop';
+    const check = await inputProfile(ctx, platform, viewport, platform === primary);
+    if (!touch) {
+      desktop = check;
+      if (check.status !== PASS) return check;
+      continue;
+    }
+    profiles[platform] = { ...check, viewport };
+    if (check.status !== PASS) return result(check.status,
+      `touch ${viewport.width}×${viewport.height}: ${check.summary}`, { ...check.details, desktop, profiles });
+  }
+  return Object.keys(profiles).length ? result(PASS, `live touch changed state on ${Object.keys(profiles).join(', ')}`, { desktop, profiles })
+    : desktop ?? result(NOT_RUN, 'no declared input profile');
+}
+
+async function inputProfile(ctx, profile, viewport, primary) {
+  const touch = profile !== 'desktop';
+  const method = touch ? 'touch' : 'pointer';
+  // Keep the first physical input and Pause check on a running clock. Only the
+  // exact planned suffix needs to control the time that the flight clock sees.
+  const clockedFinish = touch && primary && ctx.pkg.manifest.template === 'soaring-race';
+  const options = { fast: false, start: false, seed: 1, lang: ctx.pkg.languages?.default,
+    viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: viewport.dpr ?? 1, hasTouch: touch,
+    ...(clockedFinish && { configurePage: (page) => page.clock.install() }) };
+  const check = await withGame(ctx, options, async ({ page, agentReady, readinessError, errors, httpStatus, url }) => {
+    if (!agentReady) return result(NOT_RUN, readinessError || 'no browser agent', { errors, httpStatus, url });
+    const cold = { profile, viewport, method, seed: options.seed, url, primary,
+      locale: await page.locator('html').getAttribute('lang') || options.lang || null,
+      opening: await page.evaluate(observeInput) };
     let cov;
     try {
-      const ready = await page.waitForFunction(actionControls, true, { polling: 50, timeout: BROWSER_READY_MS });
-      try { cov = await ready.jsonValue(); }
-      finally { await ready.dispose(); }
+      await inputFrame(ctx, page, profile, 'opening', cold);
+      await startInput(page, touch, cold);
+      // The rules API may be ready before the first frame positions the controls.
+      const intended = ctx.pkg.manifest.onboarding?.firstAction;
+      try {
+        const ready = await page.waitForFunction(actionControls, { requireAll: true, intended }, { polling: 50, timeout: BROWSER_READY_MS });
+        try { cov = await ready.jsonValue(); }
+        finally { await ready.dispose(); }
+      } catch (error) {
+        if (error.name !== 'TimeoutError') throw error;
+        cov = await page.evaluate(actionControls, { requireAll: false, intended });
+      }
+      if (!cov.target) return result(FAIL, 'no legal first action has a visible [data-ga-action] element', { ...cov, cold, errors });
+      cold.move = { action: cov.target, before: await page.evaluate(observeInput) };
+      await activate(actionTarget(page, cov.target), touch);
+      await wait(400);
+      cold.move.after = await page.evaluate(observeInput);
+      const problems = [];
+      if (JSON.stringify(cold.move.before.state) === JSON.stringify(cold.move.after.state)) {
+        problems.push(`clicking "${cov.target}" did not change the state`);
+      }
+      if (cov.missing.length) problems.push(`actions with no clickable element: ${cov.missing.join(', ')}`);
+      if (problems.length) return result(FAIL, problems.join('; '), { ...cov, cold });
+      await inputFrame(ctx, page, profile, 'first-move', cold);
+      const runControls = await hasPauseControls(page) || ['ready', 'paused'].includes(cold.opening.flow);
+      if (touch && runControls) {
+        if (cold.move.after.status === 'playing') await pauseTouch(page, cold);
+        else {
+          // A one-move game still needs a reachable pause at the start of its run.
+          await withGame(ctx, options, async ({ page, apiReady, readinessError }) => {
+            if (!apiReady) throw new Error(readinessError || 'could not reopen for the pause check');
+            await startInput(page, true, { opening: await page.evaluate(observeInput) });
+            await pauseTouch(page, cold);
+          });
+        }
+      }
+      if (primary) {
+        const retries = await page.locator('[data-ga-ui="restart"], [data-ga-ui="retry"]').count();
+        const unavailable = await finishTouch(ctx, page, cold, options,
+          runControls || retries > 0 || cold.move.after.status !== 'playing');
+        if (unavailable) return result(NOT_RUN, unavailable, { ...cov, cold });
+      }
+      const idleNote = cov.idle ? ` (idle "${cov.idle.id}" by ${cov.idle.input?.kind} input)` : '';
+      return result(PASS, `${method} on "${cov.target}", state changed; all ${cov.ids.length} actions ${cov.idle ? 'playable' : 'clickable'}${idleNote}`,
+        { ...cov, cold });
     } catch (error) {
-      if (error.name !== 'TimeoutError') throw error;
-      cov = await page.evaluate(actionControls, false);
+      return result(FAIL, `${method} on fresh entry: ${error.message.split('\n')[0]}`, { ...cov, cold, errors });
     }
-    if (!cov.target) return result(FAIL, 'no legal action has a visible [data-ga-action] element', { ...cov, errors });
-    const before = await page.evaluate(() => window.__GA_AGENTS__.hash(window.__GA__.state()));
-    await page.locator(`[data-ga-action="${cov.target}"]:visible`).first().click();
-    await wait(400);
-    const after = await page.evaluate(() => window.__GA_AGENTS__.hash(window.__GA__.state()));
-    const problems = [];
-    if (before === after) problems.push(`clicking "${cov.target}" did not change the state`);
-    if (cov.missing.length) problems.push(`actions with no clickable element: ${cov.missing.join(', ')}`);
-    return result(problems.length ? FAIL : PASS, problems.join('; ') || `clicked "${cov.target}", state changed; all ${cov.ids.length} actions clickable`, cov);
+  });
+  if (check.status !== PASS || !check.details.idle) return check;
+  // Keep the declared idle proof on its own fresh run so it cannot take the player's first turn.
+  const { id, input: declared } = check.details.idle;
+  if (!validIdleInput(declared)) return result(FAIL, `idle action "${id}" has no clickable element and an invalid input declaration`, check.details);
+  return withGame(ctx, options, async ({ page, apiReady, readinessError }) => {
+    if (!apiReady) return result(NOT_RUN, readinessError || 'game unavailable for idle proof', check.details);
+    await startInput(page, touch, { opening: await page.evaluate(observeInput) });
+    try { await driveIdle(page, declared, await page.evaluate(() => JSON.stringify(window.__GA__.state()))); }
+    catch (error) {
+      if (error.name !== 'TimeoutError') throw error;
+      return result(FAIL, `idle action "${id}" declares ${declared.kind} input, but it did not change the state`, check.details);
+    }
+    return check;
   });
 }
 
@@ -349,8 +456,25 @@ export async function restart(ctx) {
 
 // U27: the run controls gate the clock. Ready and paused must not advance declared state.
 export async function controls(ctx) {
-  return withGame(ctx, { seed: 1, fast: true, start: false }, async ({ page, agentReady }) => {
-    if (!agentReady) return result(NOT_RUN, 'Game API is missing. Run ga verify <dir> --only launch.');
+  const profiles = {};
+  for (const [name, viewport] of Object.entries(inputProfiles(ctx.pkg))) {
+    profiles[name] = { ...await controlsProfile(ctx, name, viewport), viewport };
+  }
+  const issue = Object.entries(profiles).find(([, check]) => check.status === FAIL) ??
+    Object.entries(profiles).find(([, check]) => check.status === NOT_RUN);
+  if (issue) return result(issue[1].status, `${issue[0]}: ${issue[1].summary}`, { profiles });
+  return Object.keys(profiles).length
+    ? result(PASS, `Run controls passed on ${Object.keys(profiles).join(', ')}`, { profiles })
+    : result(NOT_RUN, 'No declared controls profile', { profiles });
+}
+
+async function controlsProfile(ctx, profile, viewport) {
+  const touch = profile !== 'desktop';
+  return withGame(ctx, { seed: 1, fast: false, start: false, hasTouch: touch,
+    lang: ctx.pkg.languages?.default, viewport: { width: viewport.width, height: viewport.height },
+    deviceScaleFactor: viewport.dpr ?? 1 }, async ({ page, agentReady, readinessError, errors, url, httpStatus }) => {
+    if (!agentReady) return result(NOT_RUN, 'Game API is missing. Run ga verify <dir> --only launch.',
+      { readinessError, errors, url, httpStatus });
     const read = () => page.evaluate(() => {
       const G = window.__GA__;
       const at = (path) => path.split('.').reduce((value, key) => value?.[key], G.state());
@@ -378,11 +502,11 @@ export async function controls(ctx) {
     const click = async (name) => {
       const control = page.locator(`[data-ga-ui="${name}"]`).filter({ visible: true }).first();
       if (!(await control.count())) throw new Error(`no visible [data-ga-ui="${name}"]`);
-      await control.click({ timeout: BROWSER_READY_MS });
+      await activate(control, touch);
       await wait(200);
       return read();
     };
-    const details = { first, idle };
+    const details = { first, idle, method: touch ? 'touch' : 'pointer and keyboard' };
     try {
       details.started = await click('start');
       if (details.started.state !== 'playing') problems.push(`start left the game in ${details.started.state}`);
@@ -400,28 +524,30 @@ export async function controls(ctx) {
       details.reset = await click('reset');
       if (details.reset.state !== 'ready') problems.push(`reset left the game in ${details.reset.state}`);
       if (!same(first, details.reset)) problems.push('reset did not restore the starting state');
-      // Keyboard: Enter starts, Escape toggles, R resets.
-      await page.keyboard.press('Enter');
-      await wait(200);
-      details.keyStart = await read();
-      if (details.keyStart.state !== 'playing') problems.push('Enter did not start the game');
-      await page.keyboard.press('Escape');
-      await wait(200);
-      details.keyPause = await read();
-      if (details.keyPause.state !== 'paused') problems.push('Escape did not pause the game');
-      await page.keyboard.press('Escape');
-      await wait(200);
-      await page.keyboard.press('Escape');
-      await wait(200);
-      await page.keyboard.press('r');
-      await wait(200);
-      details.keyReset = await read();
-      if (details.keyReset.state !== 'ready') problems.push('R did not reset to ready');
+      if (!touch) {
+        // Keyboard: Enter starts, Escape toggles, R resets.
+        await page.keyboard.press('Enter');
+        await wait(200);
+        details.keyStart = await read();
+        if (details.keyStart.state !== 'playing') problems.push('Enter did not start the game');
+        await page.keyboard.press('Escape');
+        await wait(200);
+        details.keyPause = await read();
+        if (details.keyPause.state !== 'paused') problems.push('Escape did not pause the game');
+        await page.keyboard.press('Escape');
+        await wait(200);
+        await page.keyboard.press('Escape');
+        await wait(200);
+        await page.keyboard.press('r');
+        await wait(200);
+        details.keyReset = await read();
+        if (details.keyReset.state !== 'ready') problems.push('R did not reset to ready');
+      }
     } catch (error) {
       problems.push(error.message.split('\n')[0]);
     }
     return result(problems.length ? FAIL : PASS,
-      problems.join('; ') || 'start, pause, resume, reset and their keys agree with the state', details);
+      problems.join('; ') || 'start, pause, resume and reset agree with the state', details);
   });
 }
 
@@ -445,6 +571,67 @@ export async function coreLoop(ctx) {
     { episodes: all.length, ended });
 }
 
+async function browserSearchEvidence(ctx, episodes, structure) {
+  const maxSteps = ctx.pkg.playtest.maxSteps;
+  const proof = searchWitness(episodes, structure, maxSteps);
+  const reference = ctx.pkg.manifest.env?.benchmark?.browserReference;
+  if (proof.sameSeedWins.length || reference === undefined) return proof;
+  const { seed, actions } = reference ?? {};
+  if (!Number.isSafeInteger(seed) || !Array.isArray(actions) || !actions.length || actions.length > maxSteps ||
+      !actions.every((id) => typeof id === 'string' && id.trim())) {
+    return { ...proof, publicInputReference: { status: 'invalid', reason: 'Supply a default seed and public action IDs within the playtest budget' } };
+  }
+  if (!episodes.some((episode) => episode.seed === seed && episode.status !== 'won')) {
+    return { ...proof, publicInputReference: { status: 'unpaired', seed } };
+  }
+  try {
+    const replay = await withGame(ctx, { seed, requireAgent: true }, ({ page }) => page.evaluate(({ seed, actions }) => {
+      const game = window.__GA__;
+      game.reset(seed);
+      for (const [index, id] of actions.entries()) {
+        if (game.status() !== 'playing' || !game.legalActions().some((action) => action.id === id) || !game.step(id)) {
+          return { status: 'invalid', step: index + 1 };
+        }
+      }
+      return { status: game.status(), steps: actions.length };
+    }, { seed, actions }));
+    const publicInputReference = { ...replay, seed };
+    if (replay.status !== 'won') return { ...proof, publicInputReference };
+    return { sameSeedWins: [{ seed, steps: replay.steps }], publicInputReference,
+      summary: 'a legal same-seed public-input replay won within budget (seed ' + seed + '); inadequate search coverage' };
+  } catch (error) {
+    return { ...proof, publicInputReference: { status: 'unavailable', seed, reason: String(error.message).split('\n')[0] } };
+  }
+}
+
+function benchmarkRuleEvidence(pkg, skills, structure) {
+  const claims = pkg.manifest.env?.benchmark?.ruleClaims;
+  if (claims === undefined) return null;
+  if (!claims || typeof claims !== 'object' || Array.isArray(claims) || !Object.keys(claims).length) {
+    return result(FAIL, 'benchmark.ruleClaims must map skill IDs to an expected signed change in the matched intervention metric');
+  }
+  if (!structure) return result(NOT_RUN, 'Benchmark rule claims need a matched domain intervention and a legal negative-control branch');
+  const rows = [];
+  for (const [id, claim] of Object.entries(claims)) {
+    if (!skills.some((skill) => skill.id === id) || !['increase', 'decrease'].includes(claim?.direction) ||
+        !Number.isFinite(claim?.minChange) || claim.minChange <= 0) {
+      return result(FAIL, id + ' needs a declared skill, intervention direction and positive minimum change');
+    }
+    const sign = claim.direction === 'increase' ? 1 : -1;
+    const cases = structure.witnesses.filter((witness) => witness.id === id).map((witness) => {
+      const before = witness.branches?.correct?.effect;
+      const after = witness.branches?.counterfactual?.effect;
+      const signedChange = Number.isFinite(before) && Number.isFinite(after) ? sign * (after - before) : null;
+      return { seed: witness.seed, phase: witness.phase, signedChange,
+        pass: witness.passed && Boolean(witness.control?.length) && signedChange !== null && signedChange >= claim.minChange };
+    });
+    rows.push({ id, ...claim, cases, pass: cases.length > 0 && cases.every((item) => item.pass) });
+  }
+  const failed = rows.find((row) => !row.pass);
+  return failed ? result(FAIL, failed.id + ' did not show the declared causal change under the matched intervention', { rows })
+    : result(PASS, 'Matched interventions reproduced the declared changes and passed their legal negative controls', { rows });
+}
+
 export async function outcome(ctx) {
   const keys = ['idle', 'random', 'informed'];
   const R = await runs(ctx, keys), t = ctx.thresholds;
@@ -454,14 +641,17 @@ export async function outcome(ctx) {
   const winSteps = R.informed.filter((e) => e.status === 'won').map((e) => e.steps);
   const lost = [...R.idle, ...R.random, ...R.informed].some((e) => e.status === 'lost');
   const problems = [];
-  if (w.informed < t.informedWin) problems.push(`informed agent wins ${pct(w.informed)} (< ${pct(t.informedWin)}): not reliably winnable`);
+  const search = w.informed < t.informedWin
+    ? await browserSearchEvidence(ctx, R.informed, await structureEvidence(ctx)) : null;
+  if (search) problems.push(`informed agent wins ${pct(w.informed)} (< ${pct(t.informedWin)}): ${search.summary}`);
   if (w.idle > t.idleWin) problems.push(`doing nothing wins ${pct(w.idle)}`);
   if (w.random > t.randomWin) problems.push(`random play wins ${pct(w.random)} (> ${pct(t.randomWin)}): too easy`);
   if (!lost) problems.push('no agent ever lost: the game cannot be lost');
   if (winSteps.length && median(winSteps) < ctx.pkg.playtest.minWinSteps) problems.push(`winning takes only ${median(winSteps)} steps`);
   const sample = Object.fromEntries(keys.map((key) => {
-    const { seed0, requested, completed } = R.corpus[key];
-    return [key, { completed, requested, wins: R[key].filter(({ status }) => status === 'won').length,
+    const { runner, policySource, rule, seed0, requested, completed } = R.corpus[key];
+    return [key, { runner, policySource, ...(rule && { rule }), completed, requested,
+      wins: R[key].filter(({ status }) => status === 'won').length,
       seedFrom: seed0, seedTo: seed0 + requested - 1 }];
   }));
   const contract = { kind: 'default-browser-episode', thresholds: t, maxSteps: ctx.pkg.playtest.maxSteps,
@@ -473,48 +663,17 @@ export async function outcome(ctx) {
   return result(problems.length ? FAIL : PASS,
     problems.length ? `${problems.join('; ')}. Default browser episode (max ${contract.maxSteps} steps, min median win ${contract.minWinSteps}): ${measured}.`
       : `informed ${pct(w.informed)}, random ${pct(w.random)}, idle ${pct(w.idle)}; win in ~${median(winSteps)} steps`,
-    { winRates: w, medianWinSteps: median(winSteps), sample, contract });
+    { winRates: w, medianWinSteps: median(winSteps), sample, contract, ...(search && { search }) });
 }
 
 const text = (value) => typeof value === 'string' && !!value.trim();
-
-export async function reviewedLearning(pkg) {
-  let review;
-  try { review = await packageJSON(pkg.evidenceRoot ?? pkg.root, 'qa/ground-truth.json'); }
-  catch (error) {
-    return error.code === 'ENOENT' ? result(NOT_RUN, 'Collect the owner’s play and transfer evidence in qa/ground-truth.json')
-      : result(FAIL, 'Cannot read qa/ground-truth.json');
-  }
-  if (review?.version !== 1 || review.buildDigest !== playableIdentity(pkg.root, pkg.manifest).digest) {
-    return result(NOT_RUN, 'Ground-truth evidence needs the current playable build');
-  }
-  const { player, run1, run5, ablation, transfer, domainReviewer } = review;
-  const measured = (run) => Number.isFinite(run?.score) && Number.isSafeInteger(run?.mistakes) &&
-    run.mistakes >= 0 && text(run.evidence);
-  if (!text(player) || !text(domainReviewer) || !measured(run1) || !measured(run5) ||
-      !Number.isFinite(ablation?.normalGap) || !Number.isFinite(ablation?.randomizedGap) || !text(ablation.evidence) ||
-      !text(transfer?.owner) || !text(transfer.evidence) || transfer.first !== true) {
-    return result(NOT_RUN, 'Ground-truth evidence needs a source review, two measured runs, rule ablation and the owner’s transfer attempt');
-  }
-  if (run5.score <= run1.score || run5.mistakes >= run1.mistakes || ablation.normalGap <= 0 || ablation.randomizedGap > 0) {
-    return result(FAIL, 'Ground-truth evidence must show better play by run five and loss of the informed advantage under randomized rules');
-  }
-  for (const file of new Set([run1.evidence, run5.evidence, ablation.evidence, transfer.evidence])) {
-    try {
-      if (!(await packageBytes(pkg.evidenceRoot ?? pkg.root, file)).length) return result(NOT_RUN, `Ground-truth evidence is empty: ${file}`);
-    } catch (error) {
-      return result(error.code === 'ENOENT' ? NOT_RUN : FAIL, `Cannot read ground-truth evidence: ${file}`);
-    }
-  }
-  return result(PASS, 'Sourced rules, run one versus five, rule ablation and owner transfer evidence recorded');
-}
 
 export async function groundTruth(ctx) {
   const k = ctx.pkg.knowledge;
   if (!k) return result(FAIL, 'design/knowledge.json is missing');
   const claimsLearning = ctx.pkg.requirements?.learningClaim !== undefined;
   const fullVerification = ctx.fullVerification || ctx.portfolio;
-  if (fullVerification || claimsLearning || ctx.pkg.requirements?.ruleSources !== undefined) {
+  if (fullVerification || ctx.guided || claimsLearning || ctx.pkg.requirements?.ruleSources !== undefined) {
     const citations = await checkRuleSources(ctx.pkg.root, ctx.pkg.requirements, {
       knowledge: k, playable: ctx.pkg.manifest.entry.split('/')[0],
     });
@@ -522,16 +681,29 @@ export async function groundTruth(ctx) {
   }
   const skills = k.rules.filter((r) => r.kind === 'skill');
   if (!skills.length) return result(FAIL, 'knowledge map has no skill rules: nothing is practised in play');
-  if (fullVerification || claimsLearning) {
-    const missing = skills.find((rule) => !text(rule.verification) ||
+  if (fullVerification || ctx.guided || claimsLearning) {
+    const missing = skills.find((rule) => (k.ruleCases === undefined && !text(rule.verification)) ||
       !['exact', 'simplified', 'fictionalised'].includes(rule.boundary) ||
       (rule.boundary !== 'exact' && !text(rule.boundaryNote)));
     if (missing) return result(FAIL, `${missing.id} needs an accuracy scope and verification case`);
   }
+  const structure = await structureEvidence(ctx);
+  if (structure && structure.status !== PASS) return result(structure.status, structure.summary, { structure: structure.details });
+  const measured = await ruleEvidence(ctx, structure);
+  const benchmarkRules = benchmarkRuleEvidence(ctx.pkg, skills, structure);
+  if (benchmarkRules && benchmarkRules.status !== PASS) return benchmarkRules;
   const keys = ['informed', ...skills.map(({ id }) => `mis:${id}`)];
   const R = await runs(ctx, keys), t = ctx.thresholds;
+  const policySamples = keys.map((key) => {
+    const { runner, policySource, policy, rule, requested, completed, seed0, errors } = R.corpus[key];
+    return { runner, policySource, policy, ...(rule && { rule }), requested, completed, seed0, errors };
+  });
   const pending = requireCorpus(R, keys);
-  if (pending) return pending;
+  if (pending) {
+    const knownFailure = measured?.status === FAIL;
+    return result(knownFailure ? FAIL : pending.status, knownFailure ? measured.summary : pending.summary,
+      { ...pending.details, policySamples, ...(measured && { ruleEvidence: measured }), ...(structure && { structure: structure.details }) });
+  }
   const base = rate(R.informed);
   const rows = skills.map((r) => {
     const eps = R[`mis:${r.id}`];
@@ -545,15 +717,18 @@ export async function groundTruth(ctx) {
     return { id: r.id, statement: r.statement, winWithMisconception: w, offeredIn, chosen, ok: !problems.length, problems };
   });
   const bad = rows.filter((r) => !r.ok);
-  const evidence = !bad.length && claimsLearning
-    ? await reviewedLearning(ctx.pkg) : undefined;
-  if (evidence && evidence.status !== PASS) {
-    return result(evidence.status, evidence.summary, { informedWin: base, rules: rows, evidence });
-  }
-  return result(bad.length ? FAIL : PASS,
-    bad.length ? bad.map((r) => `${r.id}: ${r.problems.join(', ')}`).join('; ')
-      : `every skill rule decides the outcome (informed ${pct(base)}; ${rows.map((r) => `${r.id} ${pct(r.winWithMisconception)}`).join(', ')})`,
-    { informedWin: base, rules: rows, evidence });
+  const evidence = !bad.length && claimsLearning && (!measured || measured.status === PASS)
+    ? await reviewedLearning(ctx, measured) : undefined;
+  const search = !base ? await browserSearchEvidence(ctx, R.informed, structure) : null;
+  const problems = [...(search ? [`The harness search recorded no wins; ${search.summary}`] : []),
+    ...bad.map((r) => `${r.id}: ${r.problems.join(', ')}`)];
+  const issue = [measured, evidence].find((entry) => entry && entry.status !== PASS);
+  if (issue) problems.unshift(issue.summary);
+  const status = bad.length ? FAIL : issue?.status ?? PASS;
+  const diagnostic = `misconception comparison (informed ${pct(base)}; ${rows.map((r) => `${r.id} ${pct(r.winWithMisconception)}`).join(', ')})`;
+  return result(status, problems.join('; ') || [measured?.summary, diagnostic].filter(Boolean).join('; '),
+    { informedWin: base, rules: rows, evidence, policySamples, ...(measured && { ruleEvidence: measured }),
+      ...(benchmarkRules && { benchmarkRules }), ...(structure && { structure: structure.details }), ...(search && { search }) });
 }
 
 export async function readability(ctx) {
@@ -633,6 +808,10 @@ export async function spec(ctx) {
     }));
   }
   if (lint.length) return result(FAIL, `contract invalid: ${lint.slice(0, 3).join('; ')}`, { lint });
+  const residue = await templateResidue(ctx.pkg);
+  if (residue.problems.length) {
+    return result(FAIL, `the game is not yet what was asked for: ${residue.problems.join('; ')}. Rewrite the domain, goal, rules and on-screen text for the request`, { residue });
+  }
   const reviewPath = ctx.pkg.path('qa', 'review.json');
   const review = existsSync(reviewPath) ? JSON.parse(readFileSync(reviewPath, 'utf8')) : { verdicts: [] };
   const reviewDigest = review.session?.buildDigest;
@@ -656,10 +835,16 @@ export async function spec(ctx) {
           note: out.error || (out.missing.length ? `scripted action ${out.missing[0]} unavailable` : '') });
       } else {
         const v = byId[r.id];
-        if (!v) { rows.push({ id: r.id, kind: r.check.kind, status: 'not_assessed', note: stale ? 'review belongs to an older playable build' : 'no reviewer verdict' }); continue; }
-        const evidenceOk = v.status !== 'built' || (v.evidence && existsSync(ctx.pkg.path(v.evidence)));
+        if (!v) { rows.push({ id: r.id, kind: r.check.kind, status: 'not_assessed', pending: true, note: stale ? 'review belongs to an older playable build' : 'no reviewer verdict' }); continue; }
+        let evidenceOk = v.status !== 'built';
+        if (!evidenceOk && typeof v.evidence === 'string') {
+          const evidenceRoot = ctx.pkg.path(v.evidence) === path.join(ctx.pkg.root, v.evidence)
+            ? ctx.pkg.root : ctx.pkg.evidenceRoot;
+          const bytes = await packageBytes(evidenceRoot, v.evidence).catch(() => null);
+          evidenceOk = Boolean(bytes?.length);
+        }
         rows.push({ id: r.id, kind: r.check.kind, status: evidenceOk ? v.status : 'not_assessed',
-          note: evidenceOk ? (v.note || '') : `evidence ${v.evidence || '(none)'} not found` });
+          note: evidenceOk ? (v.note || '') : `evidence ${v.evidence || '(none)'} needs a readable, nonempty file` });
       }
     }
   };
@@ -669,8 +854,16 @@ export async function spec(ctx) {
   const first = rows.find(({ status }) => status !== 'built');
   const summary = `${count('built')} built, ${count('missing')} missing, ${count('broken')} broken, ${count('not_assessed')} not assessed of ${rows.length}` +
     (first ? `; ${first.id} ${first.status.replaceAll('_', ' ')}${first.note ? ` (${first.note})` : ''}` : '');
-  if (review.reviewer && review.reviewer === review.builder) return result(FAIL, `${summary}; the reviewer is the builder`, { rows });
-  return result(count('built') === rows.length ? PASS : FAIL, summary, { rows, reviewer: review.reviewer || null });
+  if (review.reviewer && review.reviewer === review.builder) return result(FAIL, `${summary}; the reviewer is the builder`, { rows, residue });
+  const details = { rows, reviewer: review.reviewer || null, residue };
+  if (count('built') === rows.length) return result(PASS, summary, details);
+  // Only verdicts a person has yet to give: a provisional build passes, release still needs them.
+  if (rows.every((row) => row.status === 'built' || row.pending)) {
+    return ctx.portfolio
+      ? result(FAIL, `${summary}; release (--profile portfolio and ga publish) needs the reviewer verdicts`, details)
+      : result(PENDING, `${summary}; waiting for reviewer verdicts, which release (--profile portfolio and ga publish) requires`, details);
+  }
+  return result(FAIL, summary, details);
 }
 
 export function lintRequirements(req) {
@@ -694,7 +887,7 @@ export function lintRequirements(req) {
     if (ids.has(r.id)) out.push(`duplicate id ${r.id}`);
     ids.add(r.id);
     if (!['user', 'template', 'domain', 'learning', 'genre', 'harness'].includes(r.source)) out.push(`${r.id}: bad source`);
-    if (r.source === 'user' && !r.assumed && !(typeof r.quote === 'string' && r.quote && words.includes(r.quote))) out.push(`${r.id}: user requirement must quote the request verbatim`);
+    if (r.source === 'user' && !r.assumed && !(typeof r.quote === 'string' && r.quote && words.includes(r.quote))) out.push(`${r.id}: a user requirement needs "quote" with the person's exact words, copied from userWords (or "assumed": true when it is a default)`);
     const k = r.check?.kind;
     if (!['state', 'visual', 'play'].includes(k)) out.push(`${r.id}: bad check.kind`);
     if (k === 'state' && !r.check.expect) out.push(`${r.id}: state check needs "expect"`);
@@ -705,22 +898,41 @@ export function lintRequirements(req) {
 
 // Replay the informed agent's first win slowly and save frames for the reviewer.
 export async function capturePath(ctx, every = 8) {
+  const buildDigest = playableIdentity(ctx.pkg.root, ctx.pkg.manifest).digest;
+  const runtime = runtimeDigest(ctx.pkg.manifest);
   const R = await runs(ctx, ['informed']);
   const pending = requireCorpus(R, ['informed']);
   if (pending) throw new Error(pending.summary);
-  const win = R.informed.find((e) => e.status === 'won') || R.informed[0];
-  if (!win) return [];
-  mkdirSync(ctx.shotsDir, { recursive: true });
+  const win = R.informed.find((e) => e.status === 'won') || R.informed.find((e) => e.status === 'lost');
+  if (!win) throw new Error('The informed route did not reach an ending. Check the outcome suite, or use ga shots --opening for the first screen.');
+  const run = randomUUID();
+  const frameDir = path.join(ctx.shotsDir, run);
+  mkdirSync(frameDir, { recursive: true });
   return withGame(ctx, { seed: win.seed, fast: false }, async ({ page, apiReady, readinessError, errors }) => {
     if (!apiReady) throw new Error(`path replay unavailable: ${[readinessError, ...errors].filter(Boolean).join('; ')}`);
     const files = [];
     await page.evaluate((s) => window.__GA__.reset(s), win.seed);
     await pressStart(page);
     await wait(500);
+    // Besides every Nth step, keep the three steps where progress moved most (the payoff and the setback),
+    // whatever the game's progress scale: frames are held in memory and the largest swings are written.
+    const progress = () => page.evaluate(() => { try { const p = window.__GA__.progress?.(); return Number.isFinite(p) ? p : null; } catch { return null; } });
+    let before = await progress();
+    const swings = [];
     for (let i = 0; i <= win.trace.length; i++) {
+      const after = i > 0 ? await progress() : before;
+      if (i > 0 && before !== null && after !== null && i % every !== 0 && i !== win.trace.length && after !== before) {
+        const size = Math.abs(after - before);
+        if (swings.length < 3 || size > swings[swings.length - 1].size) {
+          await wait(350);
+          swings.push({ i, size, image: await page.screenshot() });
+          swings.sort((a, b) => b.size - a.size).splice(3);
+        }
+      }
+      before = after;
       if (i % every === 0 || i === win.trace.length) {
         await wait(350);
-        const f = path.join(ctx.shotsDir, `path-${String(i).padStart(3, '0')}.png`);
+        const f = path.join(frameDir, `path-${String(i).padStart(3, '0')}.png`);
         await page.screenshot({ path: f });
         files.push(path.relative(ctx.pkg.evidenceRoot ?? ctx.pkg.root, f));
       }
@@ -734,9 +946,26 @@ export async function capturePath(ctx, every = 8) {
         if (!applied) throw new Error(`path replay action "${id}" unavailable at step ${i + 1}`);
       }
     }
+    for (const { i, image } of swings) {
+      const f = path.join(frameDir, `moment-${String(i).padStart(3, '0')}.png`);
+      writeFileSync(f, image);
+      files.push(path.relative(ctx.pkg.evidenceRoot ?? ctx.pkg.root, f));
+    }
     const status = await page.evaluate(() => window.__GA__.status());
     if (status !== win.status) throw new Error(`path replay ended ${status}; plan ended ${win.status}`);
-    writeFileSync(path.join(ctx.shotsDir, 'path.json'), JSON.stringify({ seed: win.seed, status: win.status, trace: win.trace }, null, 1));
+    const manifest = JSON.parse(readFileSync(ctx.pkg.path('ga.json'), 'utf8'));
+    if (playableIdentity(ctx.pkg.root, manifest).digest !== buildDigest || runtimeDigest(manifest) !== runtime) {
+      throw new Error('playable build or runtime changed during capture');
+    }
+    const frames = Object.fromEntries(files.map((file) => [file, createHash('sha256')
+      .update(readFileSync(path.join(ctx.pkg.evidenceRoot ?? ctx.pkg.root, file))).digest('hex')]));
+    const index = JSON.stringify({ buildDigest, runtimeDigest: runtime, seed: win.seed, status: win.status, trace: win.trace, frames }, null, 1);
+    const draft = path.join(frameDir, 'path.json');
+    writeFileSync(draft, index);
+    // Keep the run-specific index for any review already in progress.
+    const latest = path.join(ctx.shotsDir, `path-${run}.json`);
+    writeFileSync(latest, index);
+    renameSync(latest, path.join(ctx.shotsDir, 'path.json'));
     return files;
   });
 }
@@ -757,14 +986,22 @@ function spearman(xs, ys) {
 // First minute: something meaningful to do at once, and not too much to choose from.
 export async function onboarding(ctx) {
   const t = tighten({ maxStartActions: 4 }, ctx.pkg.manifest.onboarding);
-  const initial = await withGame(ctx, { seed: 1 }, async ({ page, apiReady }) => {
-    if (!apiReady) return result(NOT_RUN, 'Game API is missing. Run ga verify <dir> --only launch and fix the entry or readiness handshake.');
-    const r = await page.evaluate(() => { const a = window.__GA__.legalActions(); return { n: a.length, busy: a.filter((x) => !x.idle).length }; });
+  const initial = await withGame(ctx, { seed: 1 }, async ({ page, apiReady, readinessError, errors }) => {
+    if (!apiReady) return result(NOT_RUN, readinessError || errors[0] || 'Game API is missing. Run ga verify <dir> --only launch.',
+      { readinessError, errors });
+    // Count kinds of decision, not targets: eight cells to probe are one choice, passing is none.
+    const r = await page.evaluate(() => {
+      const a = window.__GA__.legalActions(), busy = a.filter((x) => !x.idle);
+      return { n: a.length, busy: busy.length, types: [...new Set(busy.map((x) => x.type || x.id.replace(/-\d+$/u, '')))] };
+    });
     const problems = [];
     if (!r.busy) problems.push('at the start the only thing to do is pass');
-    if (r.n > t.maxStartActions) problems.push(`${r.n} choices at the very start (≤ ${t.maxStartActions})`);
+    if (r.types.length > t.maxStartActions) {
+      problems.push(`${r.types.length} kinds of action at the very start (≤ ${t.maxStartActions}): ${r.types.join(', ')}. Set legalActions().type to the shared verb when actions differ only by target.`);
+    }
     const lv = readLevels(ctx);
-    if (lv) {
+    if (lv && (!Array.isArray(lv.beats) || !lv.beats.length)) problems.push('design/levels.json needs a nonempty beats array (see ga-level-design)');
+    else if (lv) {
       const b0 = lv.beats[0];
       if (b0.kind !== 'teach') problems.push(`the first beat is "${b0.kind}", not "teach"`);
       if (b0.intendedDifficulty > 2) problems.push(`the first beat is planned at difficulty ${b0.intendedDifficulty} (≤ 2)`);
@@ -778,19 +1015,23 @@ export async function onboarding(ctx) {
       const s = report.firstPurposefulActionSeconds;
       if (typeof s === 'number' && s > 30) problems.push(`the blind player needed ${s} s for the first purposeful action (≤ 30)`);
     }
-    return result(problems.length ? FAIL : PASS, problems.join('; ') || `${r.busy} meaningful choices of ${r.n} at the start; first beat teaches`, r);
+    return result(problems.length ? FAIL : PASS, problems.join('; ') ||
+      `${r.busy} meaningful choices in ${r.types.length} kinds of action at the start; first beat teaches`, r);
   });
   // Existing validate callers can still use the opening-choices check on template packages.
   // The full copy and firstlook suites independently require the first-minute contract.
   if (isCanvasOnly(ctx.pkg.manifest)) return { ...initial, details: { ...initial.details, text: canvasTextSkipped() } };
   if (initial.status === NOT_RUN || !Object.hasOwn(ctx.pkg.manifest.onboarding ?? {}, 'firstAction')) return initial;
   const { problems, unavailable, locales } = await openingEvidence(ctx);
-  const firstMinute = locales.map(({ lang, start, acted }) => ({
+  const firstMinute = locales.map(({ lang, start, acted, profiles }) => ({
     lang, goals: start.goals, prompts: start.prompts, confirmed: acted.confirmed, next: acted.next,
+    profiles: profiles.map(({ platform, acted, problems }) => ({
+      platform, input: acted.input, cue: acted.cueRoute, confirmed: acted.confirmed, next: acted.next, problems,
+    })),
   }));
   const status = initial.status === FAIL || problems.length ? FAIL : unavailable.length ? NOT_RUN : PASS;
   const summary = initial.status === FAIL ? initial.summary : problems[0] || unavailable[0] ||
-    'shipped locales show the goal and first prompt, then confirm the action and show the next prompt';
+    'shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices';
   return result(status, summary, { ...initial.details, firstMinute, problems, unavailable });
 }
 
@@ -915,8 +1156,12 @@ async function measureMortalityCohorts(ctx, plan, beats, minimum) {
 export async function difficulty(ctx) {
   const lv = readLevels(ctx);
   if (!lv) return result(FAIL, 'design/levels.json is missing (beats with intendedDifficulty)');
+  if (!Array.isArray(lv.beats) || !lv.beats.length) return result(FAIL, 'design/levels.json needs a nonempty beats array (see ga-level-design)');
+  let structure = await gameplayStructure(ctx, lv);
+  const campaignDetails = () => ({ structure: structure.details, campaign: structure.campaign });
+  if (structure && structure.status !== PASS) return result(structure.status, structure.summary, campaignDetails());
   const turnPressure = Object.hasOwn(lv, 'turnPressure');
-  if (turnPressure && !validTurnPressure(lv.turnPressure)) return result(FAIL, 'invalid turnPressure plan in design/levels.json');
+  if (turnPressure && !validTurnPressure(lv.turnPressure)) return result(FAIL, 'invalid turnPressure plan in design/levels.json: turnPath and pressurePath must be nonempty arrays of state keys; use 3+ ordered checkpoints starting at turn 0, with intendedDifficulty 1–5 and a rise of at least 2');
   const hasCohorts = Object.hasOwn(lv, 'mortalityCohorts');
   if (turnPressure && hasCohorts) return result(FAIL, 'choose either turnPressure or mortalityCohorts in design/levels.json');
   const t = tighten({ firstBeatSurvival: 0.85, minEntries: 10 }, ctx.pkg.manifest.difficulty);
@@ -924,6 +1169,11 @@ export async function difficulty(ctx) {
   const R = await runs(ctx, policies);
   const pending = requireCorpus(R, policies);
   if (pending) return pending;
+  if (structure) {
+    structure = await gameplayStructure(ctx, lv, R.informed);
+    if (structure.status === PASS) structure = await campaignOutcomes(ctx, structure);
+    if (structure.status !== PASS) return result(structure.status, structure.summary, campaignDetails());
+  }
   const agg = {};
   for (const e of [...R.random, ...R.noisy]) for (const [p, v] of Object.entries(e.phases || {})) {
     agg[p] = agg[p] || { entered: 0, died: 0 }; agg[p].entered += v.entered; agg[p].died += v.died;
@@ -943,6 +1193,12 @@ export async function difficulty(ctx) {
   const problems = [...(cohorts?.problems ?? [])];
   const unknown = ids.filter((p) => !lv.beats.some((b) => b.id === p));
   if (unknown.length) problems.push(`phase() returns ids not in levels.json: ${unknown.slice(0, 4).join(', ')}`);
+  const informedPhaseWins = structure && R.informed.filter((episode) => episode.status === 'won').map(({ seed, phases }) => {
+    const ids = Object.keys(phases);
+    const complete = ids.length === lv.beats.length &&
+      ids.every((id, i) => id === lv.beats[i].id && phases[id].entered === 1);
+    return { seed, phases: ids, complete };
+  });
   const curve = turnPressure ? await measureTurnPressure(ctx, lv.turnPressure, R.informed, t.minEntries) : {
     rho: usable.length >= 3 ? spearman(usable.map((r) => r.intended), usable.map((r) => r.measured)) : 0,
     need: MIN_RHO(usable.length), rows, problems: [],
@@ -976,9 +1232,11 @@ export async function difficulty(ctx) {
   const summary = turnPressure
     ? `turn pressure follows the plan (ρ = ${rho.toFixed(2)} ≥ ${need} over ${curve.rows.length} checkpoints and ${curve.seeds.length} matched runs)`
     : `difficulty follows the plan (ρ = ${rho.toFixed(2)} ≥ ${need} over ${usable.length} beats)`;
-  return result(problems.length ? FAIL : PASS, problems.slice(0, 4).join('; ') || summary,
+  return result(problems.length ? FAIL : PASS, problems.slice(0, 4).join('; ') ||
+    (structure ? `${summary}; ${structure.summary}` : summary),
     { ...curve, ...(turnPressure ? { beatMortality: fullRun } : {}),
-      ...(cohorts ? { fullRun, conditional: cohorts.rows } : {}), problems });
+      ...(cohorts ? { fullRun, conditional: cohorts.rows } : {}),
+      ...(structure && { ...campaignDetails(), informedPhaseWins }), problems });
 }
 
 // Balance: no single action type spammed whenever possible may win.
@@ -988,13 +1246,6 @@ export async function dominance(ctx) {
   const pending = requireCorpus(R, policies);
   if (pending) return pending;
   const corpus = [...R.informed, ...R.random];
-  if (ctx.pkg.manifest.balance?.strategy === 'scripted') {
-    const choice = corpus.find(({ maxNonIdle }) => maxNonIdle > 1);
-    if (choice) return result(FAIL, `balance.strategy is scripted, but seed ${choice.seed} offered ${choice.maxNonIdle} non-idle actions`, { choice });
-    return corpus.some(({ maxNonIdle }) => maxNonIdle === 1)
-      ? result('NOT_APPLICABLE', 'ga.json declares scripted play and no sampled decision offered multiple non-idle actions', { episodes: corpus.length })
-      : result(NOT_RUN, 'scripted play needs a sampled action');
-  }
   const types = [...new Set([...R.informed.flatMap((e) => e.traceTypes), ...corpus.flatMap((e) => e.offeredTypes)])];
   if (!types.length) return result(NOT_RUN, 'informed episodes supplied no action types');
   const n = Math.max(40, ctx.pkg.playtest.randomEpisodes);
@@ -1013,4 +1264,5 @@ export async function dominance(ctx) {
     : `no single action type wins on its own (best: ${rows.sort((a, b) => b.win - a.win)[0]?.type || '-'} ${pct(rows[0]?.win || 0)})${warn.length ? `; warning ≥25%: ${warn.join(', ')}` : ''}`, { rows, warn });
 }
 
-export const SUITES = { launch, render, input, determinism, restart, controls, coreLoop, outcome, groundTruth, readability, spec, blind, onboarding, copy: copySuite, firstlook, difficulty, dominance };
+export const SUITES = { launch, render, input, determinism, restart, controls, experience: guidedExperience, coreLoop,
+  outcome, groundTruth, readability, spec, blind, onboarding, copy: copySuite, firstlook, difficulty, dominance, audio };

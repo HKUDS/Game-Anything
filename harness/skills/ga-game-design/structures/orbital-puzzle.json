@@ -1,0 +1,539 @@
+{
+  "version": 2,
+  "template": "orbital-puzzle",
+  "genre": {
+    "doc": "logic-puzzle.md",
+    "match": "nearest",
+    "rationale": "The loop manipulates coupled motion and timing constraints, then commits a mechanically checked arrangement."
+  },
+  "targetMinutes": 17.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Shape the first reach"
+    },
+    {
+      "id": "act-2",
+      "focus": "Trade position against timing"
+    },
+    {
+      "id": "act-3",
+      "focus": "Complete a moving handoff"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.12,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Provide a single reachable change in path under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use one control input to touch the desired boundary"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.29,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Move the receiver cyclically for K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Commit the departure that brings both to the meeting window"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.2,
+      "rest": {
+        "active": true,
+        "activity": "Rerun a loop preview without spending the travel budget"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Offer two paths with different loop times under K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use the path that gains the needed phase"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.4,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Expose a handoff with position in range but excess mismatch under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Match the incoming motion before committing"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.64,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Move the required meeting path after the first plan under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Recalculate both trajectory and departure window"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.25,
+      "tension": 0.31,
+      "rest": {
+        "active": true,
+        "activity": "Run an unscored preview from the handoff approach"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Provide a fast path that makes K3 timing easy but K4 acceptance harder"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Hold the meeting distance while reducing the motion mismatch"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.73,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Change the receiver's reach for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Choose a new input magnitude rather than copying the old one"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.43,
+      "rest": {
+        "active": true,
+        "activity": "Preview the meeting schedule without using a turn"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Increase the trip time under K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Plan a departure that still meets the receiver on its cycle"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.82,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Make the initially leading route the slower cycle under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Choose a path that removes the phase difference before the window ends"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.93,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Set a crossing approach for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Meet both the position and motion limits despite the new approach angle"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "transformation",
+      "parameters": {
+        "initialState": "object",
+        "control": "string",
+        "trajectoryModel": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "periodic-alignment",
+      "parameters": {
+        "cycle": "number",
+        "travelTime": "number",
+        "arrivalPhaseRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "routeParameters": "array",
+        "rateModel": "string",
+        "relativeResult": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "parameters": {
+        "relativeDistance": "number",
+        "relativeSpeed": "number",
+        "acceptance": "object"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Move the required meeting path after the first plan under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Show the missed familiar arrival after the receiver changes route"
+    },
+    {
+      "level": "l10",
+      "description": "Mark the accepted handoff with position and motion matching together"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Orbital transfers",
+      "slots": {
+        "K1": {
+          "claim": "A tangential speed change at an apsis of a bound orbit changes the opposite apsis when the burn point remains the same apsis.",
+          "terms": [
+            "tangential burn",
+            "opposite apsis"
+          ],
+          "parameters": {
+            "initialState": {
+              "at": "periapsis",
+              "speed": "above circular"
+            },
+            "control": "increase speed, keep bound",
+            "trajectoryModel": "two-body"
+          }
+        },
+        "K2": {
+          "claim": "For an ideal half-ellipse transfer between circular coplanar orbits, the target's departure phase is π minus its angular travel during the transfer, modulo a revolution.",
+          "terms": [
+            "half-ellipse transfer",
+            "departure phase"
+          ],
+          "parameters": {
+            "cycle": 360,
+            "travelTime": 0.25,
+            "arrivalPhaseRule": "180 degrees minus target phase advance during transfer"
+          }
+        },
+        "K3": {
+          "claim": "In the two-body model, orbital period rises as semimajor axis to the power of three halves, so the shorter orbit gains phase on the longer orbit.",
+          "terms": [
+            "semimajor axis",
+            "orbital period"
+          ],
+          "parameters": {
+            "routeParameters": [
+              1,
+              2
+            ],
+            "rateModel": "T proportional to a^(3/2)",
+            "relativeResult": "smaller gains phase"
+          }
+        },
+        "K4": {
+          "claim": "A rendezvous must satisfy the specified capture distance and relative-speed limits; arriving close too fast prevents capture.",
+          "terms": [
+            "capture distance",
+            "relative velocity limit"
+          ],
+          "parameters": {
+            "relativeDistance": 5,
+            "relativeSpeed": 3,
+            "acceptance": {
+              "distanceMax": 10,
+              "speedMax": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "subject": "Geography",
+      "topic": "Tidal-current ferry rendezvous",
+      "slots": {
+        "K1": {
+          "claim": "For a ferry crossing a uniform current at fixed through-water speed, changing heading changes the downstream landing point even with the same departure point.",
+          "terms": [
+            "through-water heading",
+            "downstream landing point"
+          ],
+          "parameters": {
+            "initialState": {
+              "current": 1,
+              "boatSpeed": 3
+            },
+            "control": "aim partly upstream",
+            "trajectoryModel": "vector velocity"
+          }
+        },
+        "K2": {
+          "claim": "To arrive at a repeating slack-water phase after a known travel time, depart earlier in the tidal cycle by that travel time modulo the cycle.",
+          "terms": [
+            "slack-water phase",
+            "tidal cycle"
+          ],
+          "parameters": {
+            "cycle": 720,
+            "travelTime": 45,
+            "arrivalPhaseRule": "target phase minus travel time modulo cycle"
+          }
+        },
+        "K3": {
+          "claim": "At constant speed along two closed patrol loops on the reach, the longer loop takes longer and the shorter one accumulates more circuits over equal time.",
+          "terms": [
+            "closed patrol loop",
+            "completed circuits"
+          ],
+          "parameters": {
+            "routeParameters": [
+              600,
+              900
+            ],
+            "rateModel": "T = length / constant speed",
+            "relativeResult": "shorter gains phase"
+          }
+        },
+        "K4": {
+          "claim": "A floating dock handoff requires position and relative motion to fit its prescribed safe envelope, even if ferry and dock reach the same location.",
+          "terms": [
+            "floating dock",
+            "handoff envelope"
+          ],
+          "parameters": {
+            "relativeDistance": 1,
+            "relativeSpeed": 1.5,
+            "acceptance": {
+              "distanceMax": 2,
+              "speedMax": 0.5
+            }
+          }
+        }
+      }
+    }
+  ]
+}

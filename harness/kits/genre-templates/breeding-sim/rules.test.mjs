@@ -9,6 +9,7 @@ import { loadPackage } from '../../../cli/lib/runtime.mjs';
 import { tableProblems } from '../../../cli/lib/i18n.mjs';
 import { compileRules, validateRules } from './build-rules.mjs';
 import { breedingFiles, materializeBreedingTemplate } from './materialize.mjs';
+import { requirements as lookRequirements } from './game/look-roles.mjs';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const config = (name = 'default') => JSON.parse(read(`rules/${name}.json`));
@@ -188,6 +189,28 @@ test('the three settings share the renderer, shell, kernel and tutorial', () => 
     assert.equal(base[file], flying[file]);
   }
   assert.equal(new Set(themes.map((name) => JSON.parse(breedingFiles(name)['ga.json']).templateStyle.pack)).size, 3);
+});
+
+test('each explicit look resolves its roles without changing the theme rules or policy', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'ga-breeding-looks-'));
+  try {
+    const expected = breedingFiles('kites');
+    for (const pack of ['cozy-pixel', 'ink-and-paper', 'bold-comic']) {
+      const output = path.join(root, pack);
+      materializeBreedingTemplate(output, { theme: 'kites', pack });
+      const generated = (file) => readFileSync(path.join(output, file), 'utf8');
+      const { look, content } = await import(new URL(output + '/game/art-look.js', import.meta.url));
+      const { coverage, packForLook } = await import(new URL(output + '/game/look-packs/_shared/look/index.mjs', import.meta.url));
+      assert.deepEqual(coverage(packForLook(look), lookRequirements).missing, [], pack);
+      assert.equal(content.require('breeding-specimen').visual.symbol, 'kite');
+      assert.equal(JSON.parse(generated('ga.json')).templateStyle.pack, pack);
+      for (const file of ['game/rules.js', 'design/levels.json', 'agents/informed.mjs']) {
+        assert.equal(generated(file), expected[file], file);
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('the real headless runner reproduces both splits, restores and verifies for all themes', async () => {

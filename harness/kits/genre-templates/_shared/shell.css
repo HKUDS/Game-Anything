@@ -30,6 +30,7 @@ h1, h2, p { margin: 0; }
 #end :is(p,h2), #menu h2, #ready :is(p,h2) { margin-bottom: var(--ga-space-sm); }
 #end h2, #menu h2, #ready h2 { font-size: var(--ga-type-title); line-height: 1; }
 #end button, #menu button, #ready button { width: auto; text-align: center; }
+:is(#menu, #ready) button + button { margin-inline-start: var(--ga-space-sm, .5rem); }
 #ready #rules { max-width: 42ch; margin-inline: auto; }
 html:is([data-ga-state="ready"], [data-ga-state="paused"]) .ga-tutorial { visibility: hidden; }
 #tally { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ga-space-xs); margin-block: var(--ga-space-md); }

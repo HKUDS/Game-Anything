@@ -9,6 +9,13 @@ const ui = Object.fromEntries(['stage', 'objects', 'scenery', 'settings', 'stats
   'pause', 'resume', 'reset', 'restart', 'locale', 'sound'].map((id) => [id, $('#' + id)]));
 const canvas = $('canvas');
 const ctx = canvas.getContext('2d', { alpha: false });
+const { look } = scene;
+const skin = (method, element, role, variant, state) => look[method]({ element, role, variant, state });
+skin('surface', $('#mast h1'), 'mast');
+for (const element of document.querySelectorAll('.subtitle, .goal')) skin('surface', element, 'plate');
+for (const element of [ui.end, ui.menu]) skin('surface', element, 'panel');
+for (const element of ui.stage.querySelectorAll('button')) skin('hint', element, 'control', 'setting', 'ready');
+skin('hint', ui.news, 'label', 'notice', 'normal');
 const kernel = window.GAKernel(window.GAME_RULES);
 const G = kernel.api;
 const { config } = kernel.def;
@@ -81,12 +88,14 @@ function button(id, label, where, opts = {}) {
     const { text: copy, style = '', delta } = opts.preview;
     const preview = item(el, 'span', copy, { class: 'action-sub preview ' + style, 'data-ga-preview': '' });
     if (delta) item(preview, 'b', delta.text, { 'data-ga-delta': delta.key, 'data-ga-value': delta.value });
+    skin('hint', preview, 'delta', style, delta ? 'gain' : 'cost');
   }
   el.onclick = () => act(id);
-  return el;
+  return skin('hint', el, 'control', opts.style?.split(' ')[0], opts.hot ? 'primary' : 'ready');
 }
 function label(value, where, opts = {}) {
-  return item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where);
+  const el = item(ui.scenery, 'div', value, { class: 'annotation ' + (opts.style || ''), ...opts.attrs }, where);
+  return skin('hint', el, 'label', opts.style?.split(' ')[0], 'normal');
 }
 function stat(value, opts = {}) {
   const el = item(ui.stats, 'span', value, { class: 'measure ' + (opts.style || '') });
@@ -103,16 +112,13 @@ function stat(value, opts = {}) {
     }
     if (warn) item(el, 'b', warn, { 'data-ga-warning': '' });
   }
-  return el;
+  return skin('meter', el, 'readout', opts.style, opts.meter?.warn ? 'warning' : 'normal');
 }
-const roles = ['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground'];
 function size() {
   const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1;
   if (layout?.w === w && layout?.h === h && layout?.dpr === dpr) return;
   const style = getComputedStyle(document.documentElement);
-  palette = Object.fromEntries(roles.map((key) => [key, style.getPropertyValue('--ga-' + key).trim()]));
-  palette.pack = style.getPropertyValue('--ga-pack').trim();
-  palette.wave = style.getPropertyValue('--cue-wave').trim() || 'triangle';
+  palette = { wave: style.getPropertyValue('--cue-wave').trim() || 'triangle' };
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   layout = { w, h, dpr, phone: w < 680 };
@@ -172,11 +178,12 @@ function draw(now) {
     }));
     text($('#end .recap'), t(won ? 'goalMet' : 'goalMissed', S));
     if (status !== 'playing') {
-      scene.drawLedger($('#heat-ledger'), S, palette);
+      scene.drawLedger($('#heat-ledger'), S);
       const tally = $('#tally');
       tally.replaceChildren();
-      item(tally, 'span', t('finishedCount', S), { class: 'measure' });
-      item(tally, 'span', t('failedCount', S), { class: 'measure' });
+      for (const key of ['finishedCount', 'failedCount']) {
+        skin('meter', item(tally, 'span', t(key, S), { class: 'measure' }), 'readout', 'tally', 'normal');
+      }
     }
     if (guidePending === 'reset') guidance?.start();
     else if (guidePending) {
@@ -194,7 +201,7 @@ function draw(now) {
   const { dpr } = layout;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   scene.paint(ctx, {
-    S: kernel.S, config, p: palette, layout, locale: dictionary[lang],
+    S: kernel.S, layout, locale: dictionary[lang],
     time: reducedMotion.matches ? 0 : Math.max(0, (paused ? pauseStartedAt : now) - sceneStartedAt - pausedFor) / 1000,
     motion: !reducedMotion.matches, fast, status: G.status(), effect,
     age: reducedMotion.matches ? 1200 : (paused ? pauseStartedAt : now) - actionTime,

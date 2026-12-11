@@ -39,7 +39,7 @@
         return { ...current(s), turn: s.turn, target: s.target, delivered: s.delivered };
       },
       task({ difficulty }, random) {
-        return { target: [7, 12, 17][difficulty - 1], initialCapacity: 2 + Math.floor(random() * 3) };
+        return { target: [9, 12, 17][difficulty - 1], initialCapacity: 2 + Math.floor(random() * 3) };
       },
       setup(s, { spec }) {
         s.target = spec.target;

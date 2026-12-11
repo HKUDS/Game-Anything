@@ -11,8 +11,9 @@
   },
   "locales": {
     "en": {
-      "title": "Orchard Airworks",
-      "site": "West orchard",
+      "title": "XXX",
+      "subtitle": "XXX",
+      "site": "XXX",
       "about": "Running an orchard greenhouse's fans to keep bed heat on target while orders take shifts to arrive.",
       "goal": "Bring bed heat into its target band by handover. Keep the beds working and the crew on side.",
       "reading": "Bed heat",
@@ -33,8 +34,9 @@
       }
     },
     "zh-CN": {
-      "title": "果园风房",
-      "site": "西坡果园",
+      "title": "XXX",
+      "subtitle": "XXX",
+      "site": "XXX",
       "about": "管理果园温室的风机，指令要隔几班才生效，把苗床温度稳在目标区间。",
       "goal": "交班时把苗床温度稳在目标区间内，同时控制苗床负荷，守住班组信任。",
       "reading": "温度",

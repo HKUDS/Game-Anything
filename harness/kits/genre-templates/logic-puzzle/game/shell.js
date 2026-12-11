@@ -1,28 +1,25 @@
 // Browser shell adapted from the shared genre template shell for a three-wire bench.
-import { geometry, paintBench, paintSignals, paintTester, plugIcon } from './scene.js';
-import { playCue } from './sound.js';
+import { geometry, paintScene } from './scene.js';
+import { look, plugIcon, variant } from './art-look.js';
+import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
 
 const playTime = window.GAPlayTime ?? (() => performance.now());
 const $ = (selector) => document.querySelector(selector);
 const ui = Object.fromEntries(['stage', 'objects', 'settings', 'stats', 'news', 'end', 'menu', 'pause', 'resume',
-  'reset', 'restart', 'locale', 'sound', 'hint', 'workbar', 'budget', 'operation', 'hint-note', 'new-layout', 'board-description']
+  'reset', 'restart', 'locale', 'sound', 'hint', 'hints', 'workbar', 'budget', 'operation', 'hint-note', 'new-layout', 'board-description']
   .map((id) => [id, $('#' + id)]));
 const canvas = $('#signals');
 const ctx = canvas.getContext('2d');
-const backdrop = $('#bench');
-const bg = backdrop.getContext('2d', { alpha: false });
+const audio = createPackAudio(cues);
 const kernel = window.GAKernel(window.GAME_RULES);
 const G = kernel.api;
 const { view } = kernel.def;
 const query = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const copy = {};
-const palette = Object.fromEntries(['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground']
-  .map((name) => [name, getComputedStyle(document.documentElement).getPropertyValue('--ga-' + name).trim()]));
-const facade = document.documentElement.dataset.facade;
-const wave = facade === 'ridge' ? 'square' : 'triangle';
 window.__GA_ART_STAGE__ = () => ({ scene: 'wire-bench', subjects: tester ? [
   { ...tester, layer: canvas },
   ...Array.from(ui.objects.querySelectorAll('[data-ga-world-object]'), (layer) => ({
@@ -40,8 +37,12 @@ const plugs = ['straight', 'cross-top', 'cross-bottom'];
 const TEST_ICON = 3;
 
 let seed = (Number(query.get('seed')) >>> 0) || 1;
-let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
-let muted = query.get('sound') !== 'on';
+const requestedLanguage = query.get('lang');
+const openingLanguage = document.documentElement.lang === 'en' ? 'en' : 'zh-CN';
+let lang = ['en', 'zh-CN'].includes(requestedLanguage) ? requestedLanguage : openingLanguage;
+let muted = true;
+// Hints cost one move per level and can be switched off in the settings bar.
+let hintsOn = query.get('hints') !== 'off';
 let paused = false;
 let guide;
 let guideStep = 0;
@@ -53,6 +54,12 @@ let effect = null;
 let resultFocus = false;
 let tester;
 let poseRevision = 0;
+let boardPaint;
+let paintKey = 0;
+let reducedClear;
+let previous;
+let audioClick = false;
+const terminalAudio = { won: 'win', lost: 'loss', draw: 'draw' };
 
 window.__GA__ = G;
 window.__GA_READY__ = false;
@@ -60,13 +67,58 @@ const t = (key, values = {}) => (copy[lang]?.[key] ?? key).replace(/\{(\w+)\}/g,
 const fill = (el, value) => { el.textContent = value; };
 
 function draw() {
+  if (!boardPaint) return;
   const now = paused ? pauseTime : playTime();
-  const age = reduced.matches || !effect ? 2000 : now - effect.at;
-  const time = reduced.matches ? 0 : Math.max(0, (now - start) / 1000);
+  const age = effect ? now - effect.at : Infinity;
+  const time = Math.max(0, (now - start) / 1000);
   ctx.setTransform(layout.dpr, 0, 0, layout.dpr, 0, 0);
-  ctx.clearRect(0, 0, layout.w, layout.y + layout.bh);
-  paintSignals(ctx, layout, palette, facade, time, age, effect, reduced.matches);
-  tester = paintTester(ctx, layout, facade, time, age, effect, reduced.matches, G.status());
+  tester = paintScene(ctx, layout, boardPaint,
+    { viewport: layout, time, reducedMotion: reduced.matches, locale: lang }, paintKey, effect, age);
+}
+
+function audioState() {
+  const state = document.documentElement.dataset.gaState;
+  const quiet = paused || document.hidden || state === 'paused' || state === 'ready';
+  if (quiet) audio.pause();
+  else if (!muted) void audio.resume();
+  audio.setBed(!quiet && G.status() === 'playing');
+}
+
+function react(action, prior) {
+  const S = kernel.S;
+  const status = G.status();
+  const failed = status === 'lost' ? receiptsFor(S).indexOf(false) : -1;
+  const round = failed >= 0 ? failed : prior.round;
+  const board = S.boards[round];
+  const resolved = S.receipts[round] ?? S.pieces;
+  const probes = view.inspect(board, resolved);
+  const fault = probes.find(({ ok }) => !ok);
+  const probe = fault ?? probes.at(-1);
+  const connector = action.type === 'wire';
+  const tested = S.receipts.length > prior.round;
+  const terminal = terminalAudio[status];
+  const cue = terminal ? status : !S.ok ? 'rejected' : tested ? 'passed' : connector ? 'contact' : 'spent';
+  const kind = terminal ? 'terminal-payoff' : !S.ok ? 'rejected-action' :
+    tested ? 'transfer' : connector ? 'contact' : 'state-change';
+  const slot = tested || !S.ok ? probe?.socket ?? resolved.length : resolved.length - (connector ? .5 : 0);
+  const fraction = Math.max(.5, slot) / board.slots.length;
+  const occurrence = String(S.turn);
+  effect = { at: playTime(), ok: S.ok, id: action.id, occurrence, kind, cue,
+    state: terminal ? status : S.ok ? 'pass' : 'fail', fraction, lane: probe?.lane ?? 1, piece: action.piece };
+  if (audioClick) {
+    audio.emit({ role: 'ack', occurrence });
+    if (terminal) audio.emit({ role: terminal, occurrence });
+    else {
+      if (connector) audio.emit({ role: 'contact', occurrence });
+      if (!S.ok) audio.emit({ role: 'mistake', occurrence });
+      else if (tested || probes.some(({ ok, socket }) => ok && socket === resolved.length) && connector) {
+        audio.emit({ role: 'success', occurrence });
+      }
+      if (!tested && prior.left > 3 && S.left <= 3) audio.emit({ role: 'pressure', occurrence });
+    }
+  }
+  clearTimeout(reducedClear);
+  if (reduced.matches) reducedClear = setTimeout(draw, 1085);
 }
 
 // Change in moves left after this action, from the same rules applied to a copy of the state.
@@ -81,6 +133,7 @@ function movesDelta(id) {
 function preview(parent, value, copy, attrs = {}) {
   const note = document.createElement('span');
   for (const [key, val] of Object.entries({ ...attrs, 'data-ga-preview': '' })) note.setAttribute(key, val);
+  look.hint({ role: 'wire-preview', element: note, state: value < 0 ? 'cost' : 'gain' });
   const claim = document.createElement('span');
   claim.dataset.gaDelta = 'left';
   claim.dataset.gaValue = String(value);
@@ -104,6 +157,7 @@ function button(id, parent, { icon, x, width } = {}) {
     el.style.width = width + 'px';
     if (icon >= 0) el.append(plugIcon(icon));
   }
+  look.surface({ role: icon === undefined ? 'wire-panel' : 'wire-connector', element: el, state: 'open' });
   const label = document.createElement('span');
   label.textContent = t(id);
   el.append(label);
@@ -137,16 +191,20 @@ function act(id) {
   if (paused || G.status() !== 'playing') return;
   const keyboard = document.activeElement?.matches(':focus-visible');
   resultFocus = keyboard;
-  if (G.step(id)) {
-    if (!muted) playCue(G.status() === 'won' ? 'won' : kernel.S.ok ? 'good' : 'miss', wave);
-    if (keyboard && G.status() === 'playing') focusAction(id);
-  }
+  if (stepFromControl(id) && keyboard && G.status() === 'playing') focusAction(id);
   resultFocus = false;
+}
+
+function stepFromControl(id) {
+  audioClick = true;
+  try { return G.step(id); }
+  finally { audioClick = false; }
 }
 
 function showHints(board, pieces) {
   const details = hint ? view.advice(board, pieces) : null;
   const witness = details?.witness;
+  ui.hint.hidden = !hintsOn;
   ui.hint.setAttribute('aria-expanded', String(hint > 0));
   fill(ui.hint, t(hint === 3 ? 'hintClose' : hint ? 'hintMore' : 'hint'));
   ui['hint-note'].hidden = !hint || G.status() !== 'playing';
@@ -168,32 +226,44 @@ function lossReason(S) {
   return t('lossReason');
 }
 
+function receiptsFor(S) {
+  return S.boards.map((board, i) => {
+    const receipt = S.receipts[i];
+    return receipt ? receipt.length === board.slots.length && view.inspect(board, receipt).every(({ ok }) => ok) : null;
+  });
+}
+
 function redraw() {
   const S = kernel.S;
-  const board = S.boards[S.round];
-  const playing = G.status() === 'playing';
-  const won = G.status() === 'won';
-  const witness = showHints(board, S.pieces);
+  const status = G.status();
+  const playing = status === 'playing';
+  const won = status === 'won';
+  const receipts = receiptsFor(S);
+  const failed = status === 'lost' ? receipts.indexOf(false) : -1;
+  const visibleRound = failed >= 0 ? failed : S.round;
+  const board = S.boards[visibleRound];
+  const pieces = failed >= 0 ? S.receipts[visibleRound] : S.pieces;
+  const witness = showHints(board, pieces);
   const { width, height } = ui.stage.getBoundingClientRect();
   const dpr = devicePixelRatio || 1;
-  for (const layer of [canvas, backdrop]) {
-    if (layer.width !== Math.round(width * dpr) || layer.height !== Math.round(height * dpr)) {
-      layer.width = Math.round(width * dpr);
-      layer.height = Math.round(height * dpr);
-    }
+  if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
   }
-  layout = geometry(width, height, board.slots.length, S.pieces.length);
+  layout = geometry(width, height, board.slots.length, pieces.length);
   layout.dpr = dpr;
-  const orders = view.trace(board, S.pieces);
-  const probes = view.inspect(board, S.pieces);
+  const orders = view.trace(board, pieces);
+  const probes = view.inspect(board, pieces);
 
   document.documentElement.lang = lang;
   document.title = t('title');
-  const labels = { '#mast h1': 'title', '.subtitle': 'subtitle', '.goal': 'goal', '#pause': 'pause', '#locale': 'language',
+  const labels = { '#mast h1': 'title', '.subtitle': 'subtitle', '.goal': goalKey(), '#pause': 'pause', '#locale': 'language',
+    '#hints': hintsOn ? 'hintsOn' : 'hintsOff',
     '#sound': muted ? 'sound' : 'mute', '#menu h2': 'paused', '#resume': 'resume', '#reset': 'restart',
     '#restart': 'repeat', '#new-layout': 'nextSeed', '#end h2': won ? 'win' : 'loss' };
   for (const [selector, key] of Object.entries(labels)) fill($(selector), t(key));
   ui.sound.setAttribute('aria-pressed', String(!muted));
+  ui.hints.setAttribute('aria-pressed', String(hintsOn));
   ui.pause.disabled = !playing;
   ui.objects.inert = paused || !playing;
   ui.workbar.inert = paused || !playing;
@@ -211,7 +281,8 @@ function redraw() {
   ui.stats.replaceChildren();
   const boardNumber = document.createElement('span');
   boardNumber.className = 'measure';
-  boardNumber.textContent = t('bench', { round: S.round + 1, total: S.target });
+  boardNumber.textContent = t('bench', { round: visibleRound + 1, total: S.target });
+  look.surface({ role: 'wire-panel', element: boardNumber });
   ui.stats.append(boardNumber);
   const remaining = document.createElement('span');
   remaining.className = 'measure remaining';
@@ -219,6 +290,7 @@ function redraw() {
   remaining.dataset.gaMin = '0';
   remaining.dataset.gaMax = String(board.limit);
   remaining.dataset.low = String(S.left <= 3);
+  look.meter({ role: 'wire-budget', element: remaining, state: S.left <= 3 ? 'warning' : 'normal' });
   remaining.textContent = t('left', { left: S.left });
   const gauge = document.createElement('i');
   gauge.className = 'gauge';
@@ -259,11 +331,24 @@ function redraw() {
   })) {
     document.documentElement.style.setProperty(key, val);
   }
-  bg.setTransform(dpr, 0, 0, dpr, 0, 0);
-  paintBench(bg, layout, palette, facade, { board, orders, probes, hint: witness, state: S,
-    status: G.status(), labels: { bays: t('baysTitle'), source: t('inputs') }, lang });
+  for (const element of document.querySelectorAll('#mast h1, #mast .subtitle, #mast .goal')) {
+    look.surface({ role: 'wire-mast', element });
+  }
+  for (const element of [ui.end, ui.menu, ...ui.settings.children, ui.hint, ui.restart, ui['new-layout']]) {
+    look.surface({ role: 'wire-panel', element });
+  }
+  look.hint({ role: 'wire-notice', element: ui.news, state: S.ok ? 'pass' : 'fail' });
+  look.hint({ role: 'wire-notice', element: ui['hint-note'] });
+  boardPaint = { board, orders, probes, hint: witness, state: { pieces }, status, variant, receipts,
+    labels: { bays: t('baysTitle'), source: t('inputs') } };
+  paintKey++;
   draw();
   if (resultFocus && !playing) ui.restart.focus({ preventScroll: true });
+}
+
+// After the taught click the goal line names the next goal until the teach beat ends.
+function goalKey() {
+  return guideStep > 0 && kernel.S.turn <= 2 && G.status() === 'playing' ? 'next' : 'goal';
 }
 
 function restart(newSeed = seed) {
@@ -276,19 +361,31 @@ kernel.on((event, action) => {
   hint = 0;
   if (event === 'step') {
     poseRevision++;
-    effect = { at: playTime(), ok: kernel.S.ok, id: action.id, slot: kernel.S.pieces.length };
+    react(action, previous);
   } else {
     effect = null;
+    clearTimeout(reducedClear);
+    audio.reset();
+    audioState();
     start = playTime();
     if (event === 'reset') {
       paused = false;
       guideStep = 0;
     }
   }
+  const S = kernel.S;
+  previous = { round: S.round, left: S.left };
   redraw();
   if (event === 'reset') guide?.start();
+  else if (event === 'restore' && S.turn > 0) {
+    guideStep = presentation.tutorial.steps.length;
+    guide?.skip();
+  }
   else if (event === 'step') {
-    if (guide?.actionApplied(action.id)) guideStep++;
+    if (guide?.actionApplied(action.id)) {
+      guideStep++;
+      fill($('.goal'), t(goalKey()));
+    }
     if (kernel.S.turn > 2 && guideStep < presentation.tutorial.steps.length) guide?.skip();
   }
   document.body.classList.toggle('past-tutorial', kernel.S.turn > 2);
@@ -304,6 +401,7 @@ function pause(next) {
     if (effect) effect.at += duration;
   }
   paused = next;
+  audioState();
   redraw();
   (paused ? ui.resume : ui.pause).focus();
 }
@@ -317,9 +415,12 @@ ui.locale.onclick = () => {
   guide?.setStrings(copy[lang]);
   if (id) focusAction(id);
 };
-ui.sound.onclick = () => {
+ui.sound.onclick = async () => {
   muted = !muted;
-  if (!muted) playCue('good', wave);
+  const requested = !muted;
+  const enabled = await audio.setEnabled(requested);
+  if (requested && !muted && !enabled) muted = true;
+  audioState();
   redraw();
 };
 ui.pause.onclick = () => pause(true);
@@ -335,10 +436,39 @@ ui['new-layout'].onclick = () => {
   restart(next);
   focusAction(presentation.tutorial.steps[0].action);
 };
-ui.hint.onclick = () => { hint = (hint + 1) % 4; redraw(); };
+// Opening a hint level spends a move through the same rules as Pass; closing it is free.
+ui.hint.onclick = () => {
+  if (paused || !hintsOn || G.status() !== 'playing') return;
+  if (hint === 3) { hint = 0; redraw(); return; }
+  const level = hint + 1;
+  const pass = G.legalActions().find(({ idle }) => idle);
+  if (!pass || !stepFromControl(pass.id)) return;
+  if (G.status() !== 'playing') return;
+  hint = level;
+  redraw();
+};
+ui.hints.onclick = () => {
+  hintsOn = !hintsOn;
+  hint = 0;
+  query.set('hints', hintsOn ? 'on' : 'off');
+  history.replaceState(null, '', '?' + query);
+  redraw();
+};
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') pause(!paused); });
 window.addEventListener('resize', redraw);
-reduced.addEventListener('change', draw);
+reduced.addEventListener('change', () => {
+  clearTimeout(reducedClear);
+  if (effect && reduced.matches) reducedClear = setTimeout(draw, Math.max(0, 1085 - (playTime() - effect.at)));
+  draw();
+});
+window.addEventListener('ga:run-state', audioState);
+document.addEventListener('visibilitychange', audioState);
+window.addEventListener('pagehide', (event) => {
+  if (!event.persisted) void audio.dispose();
+});
+if (query.get('sound') === 'on') document.addEventListener('pointerdown', (event) => {
+  if (muted && !ui.sound.contains(event.target)) void ui.sound.onclick();
+}, { once: true });
 
 function frame() {
   if (!paused && !document.hidden && !reduced.matches) draw();
@@ -351,7 +481,9 @@ for (const locale of ['en', 'zh-CN']) {
   copy[locale] = await response.json();
 }
 restart();
-guide = createTutorial({ script: presentation.tutorial, strings: copy[lang], onReplay: () => restart() });
+guide = createTutorial({ script: presentation.tutorial, strings: copy[lang], onReplay: () => restart(),
+  keepClear: () => [{ left: layout.x, right: layout.x + layout.bw, top: layout.y, bottom: layout.y + layout.bh }],
+});
 window.__GA_READY__ = true;
 performance.mark('ga:first-playable-frame');
 requestAnimationFrame(frame);

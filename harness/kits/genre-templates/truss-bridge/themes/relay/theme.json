@@ -1,7 +1,7 @@
 {
   "id": "last-relay",
   "world": "A night-shift relay station above service shafts",
-  "setting": "night-relay-yard",
+  "setting": "XXX",
   "pack": "monochrome-dither",
   "art": {
     "backdrop": "relay",
@@ -15,7 +15,7 @@
   },
   "locales": {
     "en": {
-      "title": "Last Relay",
+      "title": "XXX",
       "goal": "Rebuild the spans. Get the battery sled through.",
       "about": "Build truss bridges over relay shafts: pick members for pull and push, then run the battery sled across.",
       "first": "Tap to fit an end brace.",
@@ -41,10 +41,11 @@
         "cells": "Battery sled",
         "relay": "Relay sled"
       },
-      "crewReply": "Battery live. Waiting for a span."
+      "crewReply": "Battery live. Waiting for a span.",
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "末班中继",
+      "title": "XXX",
       "goal": "修好跨段，把电池滑车运过去。",
       "about": "在中继井上搭桁架桥：按受拉、受压选构件，再让电池滑车开过去。",
       "first": "点这里装上端撑。",
@@ -70,7 +71,8 @@
         "cells": "电池滑车",
         "relay": "中继滑车"
       },
-      "crewReply": "电池就绪，等桥接通。"
+      "crewReply": "电池就绪，等桥接通。",
+      "subtitle": "XXX"
     }
   }
 }

@@ -1,0 +1,18 @@
+:root {
+  --look-display: #292137;
+  --look-display-shadow: 2px 2px #fff2b9, 3px 3px #fff2b9;
+  --look-lift: 3px 4px 0 var(--ga-ink);
+  --look-kicker-spacing: .075em;
+}
+#mast h1[data-look-role="mast"] { letter-spacing: -.055em; }
+[data-look-role="plate"], [data-look-role="panel"], [data-look-role="control"] {
+  background-image: radial-gradient(#57324325 .8px, transparent 1px);
+  background-size: 5px 5px;
+}
+[data-look-role="plate"], [data-look-role="panel"] { outline: 2px solid var(--ga-ink); outline-offset: -1px; }
+.target[data-look-variant="footstep"].pivot { background-image: none; }
+.annotation[data-look-state="warning"] { box-shadow: 2px 2px 0 var(--ga-ink); }
+#mast [data-look-role="mast"] {
+  background-color: var(--ga-surface);
+  box-shadow: -4px 0 var(--ga-surface), 4px 0 var(--ga-surface), 6px 3px var(--ga-ink);
+}

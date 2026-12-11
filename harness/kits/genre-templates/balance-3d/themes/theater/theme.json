@@ -24,7 +24,7 @@
       "restart": "Play again",
       "sound": "Sound",
       "mute": "Mute",
-      "title": "Set Balance",
+      "title": "XXX",
       "goal": "Balance {target} loads before handover.",
       "score": "{good}/{target} · Load {shown}/{total}",
       "quota": "Balanced",
@@ -53,7 +53,7 @@
         "Tap the {distance} m socket.",
         "Tap the {distance} m socket."
       ],
-      "subtitle": "A longer arm pulls harder."
+      "subtitle": "XXX"
     },
     "zh-CN": {
       "switchLanguage": "英语",
@@ -62,7 +62,7 @@
       "restart": "再玩一次",
       "sound": "声音",
       "mute": "静音",
-      "title": "布景配重",
+      "title": "XXX",
       "goal": "交班前平衡 {target} 批货物。",
       "score": "{good}/{target} · 第 {shown}/{total} 批",
       "quota": "已平衡",
@@ -91,7 +91,7 @@
         "点选 {distance} 米插槽。",
         "点选 {distance} 米插槽。"
       ],
-      "subtitle": "离支点越远，拉力越见效。"
+      "subtitle": "XXX"
     }
   },
   "firstlook": {

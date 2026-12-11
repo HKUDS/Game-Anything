@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ga-turn="turn" data-ga-turn-budget="1">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,33 +26,40 @@
     </div>
 
     <header class="band top">
-      <h1 data-i18n="title"></h1>
+      <div><h1 data-ga-copy="title" data-i18n="title"></h1><p data-ga-copy="subtitle" data-i18n="subtitle"></p></div>
       <div class="meters">
-        <span class="ga-hud" id="armor" data-ga-hud="critical"></span>
-        <span class="ga-hud" id="clock" data-ga-hud="critical"></span>
+        <span class="ga-hud" id="armor" data-ga-meter="armor" data-ga-min="0" data-ga-threshold="0" data-ga-fail="below">
+          <span data-ga-meter-label data-i18n="hud.armorLabel"></span> <span id="armor-value"></span>
+          <span data-ga-warning data-i18n="hud.armorWarning" hidden></span>
+        </span>
+        <span class="ga-hud" id="clock" data-ga-meter="turn" data-ga-min="0" data-ga-fail="above">
+          <span data-ga-meter-label data-i18n="hud.timeLabel"></span> <span id="clock-value"></span>
+          <span data-ga-warning data-i18n="hud.timeWarning" hidden></span>
+        </span>
       </div>
       <section data-ga-history-container hidden></section>
     </header>
 
     <section class="pad" data-i18n-label="a11y.controls" inert>
       <div class="motion" role="group" data-i18n-label="a11y.motion">
-        <button class="ga-button" data-ga-action="turn-left" aria-keyshortcuts="ArrowLeft" data-i18n-label="action.turnLeft">↶</button>
-        <button class="ga-button" data-ga-action="forward" aria-keyshortcuts="W ArrowUp" data-i18n-label="action.forward">↑</button>
-        <button class="ga-button" data-ga-action="turn-right" aria-keyshortcuts="ArrowRight" data-i18n-label="action.turnRight">↷</button>
-        <button class="ga-button" data-ga-action="strafe-left" aria-keyshortcuts="A" data-i18n-label="action.strafeLeft">←</button>
-        <button class="ga-button" data-ga-action="back" aria-keyshortcuts="S ArrowDown" data-i18n-label="action.back">↓</button>
-        <button class="ga-button" data-ga-action="strafe-right" aria-keyshortcuts="D" data-i18n-label="action.strafeRight">→</button>
+        <button class="ga-button" data-ga-action="turn-left" aria-keyshortcuts="ArrowLeft" data-i18n-label="action.turnLeft"><span class="motion-word" data-i18n="motion.turnLeft"></span></button>
+        <button class="ga-button" data-ga-action="forward" aria-keyshortcuts="W ArrowUp" data-i18n-label="action.forward"><span class="motion-word" data-i18n="motion.forward"></span></button>
+        <button class="ga-button" data-ga-action="turn-right" aria-keyshortcuts="ArrowRight" data-i18n-label="action.turnRight"><span class="motion-word" data-i18n="motion.turnRight"></span></button>
+        <button class="ga-button" data-ga-action="strafe-left" aria-keyshortcuts="A" data-i18n-label="action.strafeLeft"><span class="motion-word" data-i18n="motion.strafeLeft"></span></button>
+        <button class="ga-button" data-ga-action="back" aria-keyshortcuts="S ArrowDown" data-i18n-label="action.back"><span class="motion-word" data-i18n="motion.back"></span></button>
+        <button class="ga-button" data-ga-action="strafe-right" aria-keyshortcuts="D" data-i18n-label="action.strafeRight"><span class="motion-word" data-i18n="motion.strafeRight"></span></button>
       </div>
       <div class="tools" role="group" data-i18n-label="a11y.tools">
         <button class="ga-button" data-ga-action="wait" aria-keyshortcuts="X" data-i18n="action.wait"></button>
-        <button class="ga-button" data-ga-action="fire" aria-keyshortcuts="Space" data-i18n="action.fire"></button>
-        <button class="ga-button" data-ga-action="pulse" aria-keyshortcuts="E" data-i18n="action.pulse"></button>
-        <button class="ga-button" data-ga-action="hatch" aria-keyshortcuts="F" data-i18n="action.hatch" hidden></button>
+        <button class="ga-button" data-ga-action="fire" aria-keyshortcuts="Space" ><span data-i18n="action.fire"></span></button>
+        <button class="ga-button" data-ga-action="pulse" aria-keyshortcuts="E" ><span data-i18n="action.pulse"></span></button>
+        <button class="ga-button" data-ga-action="hatch" aria-keyshortcuts="F" hidden><span data-i18n="action.hatch"></span></button>
       </div>
     </section>
 
     <footer class="band bottom">
-      <p id="brief" role="status" data-ga-feedback></p>
+      <div class="instructions"><p id="brief" role="status" data-ga-feedback data-ga-goal></p>
+        <p id="first-hit" hidden data-ga-confirmed="fire" data-i18n="directive.firstHit"></p></div>
       <div class="utility">
         <button class="ga-button" id="camera" type="button" aria-keyshortcuts="C">◈</button>
         <button class="ga-button" id="lock" type="button" data-i18n="mouse.capture"></button>

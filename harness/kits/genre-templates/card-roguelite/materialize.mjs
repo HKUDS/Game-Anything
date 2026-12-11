@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { productionFiles } from '../production.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { rogueliteShell } from './shell.mjs';
 
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const langs = ['zh-CN', 'en'];
@@ -12,6 +14,46 @@ const schema = (keys) => Object.fromEntries(keys.split(' ').map((key) => [key, i
 const text = (value) => typeof value === 'string' && value.trim() !== '';
 const textList = (list, count) => Array.isArray(list) && list.length === count && list.every(text);
 const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
+const looks = JSON.parse(readFileSync(new URL('template.json', import.meta.url), 'utf8')).looks;
+
+function topicContent(locales, theme) {
+  const entries = ['names', 'objects'].flatMap((field) => locales.en[field].map((_, index) => {
+    const role = (field === 'names' ? 'hazard-' : 'tool-') + index;
+    const noun = Object.fromEntries(langs.map((lang) => [lang, locales[lang][field][index]]));
+    return [role, { noun, visual: { symbol: theme.art.scenery + '-' + role } }];
+  }));
+  return { roles: Object.fromEntries(entries) };
+}
+
+function lookFiles(repo, read, pack, topic, specialized) {
+  const files = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs',
+    '_shared/look/geometry.mjs', '_shared/look/content.mjs', '_shared/look/presentation.mjs', '_shared/look/overlay.css',
+    ...(specialized ? ['look.mjs', 'look.css', 'look/card-roguelite.mjs'].map((file) => pack.id + '/' + file) : [])];
+  return {
+    ...Object.fromEntries(files.map((file) => ['game/look-packs/' + file,
+      readFileSync(path.join(repo, 'harness/kits/style-packs', file), 'utf8')])),
+    'game/look-roles.mjs': read('game/look-roles.mjs'),
+    'game/data/content.json': json(topic),
+    ...(!specialized && { 'game/default-look.mjs': read('game/default-look.mjs') }),
+    'game/art-look.js': `import { createLook, role, methods } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { withRogueliteRoles } from './look-roles.mjs';
+import topic from './data/content.json' with { type: 'json' };
+${specialized
+    ? `import { pack as base } from './look-packs/${pack.id}/look.mjs';
+import { painters } from './look-packs/${pack.id}/look/card-roguelite.mjs';`
+    : `import { painters } from './default-look.mjs';
+const base = Object.fromEntries(methods.map((method) => [method, { fallback: () => {}, roles: {} }]));
+for (const slot of ['panel', 'plate', 'control']) base.surface.roles[slot] = role(() => {});`}
+const pack = withRogueliteRoles(base, painters, role);
+export const content = createContentBindings(topic, { required: ${JSON.stringify(Object.keys(topic.roles))} });
+export const presentation = createPresentation(content, { motion: ${JSON.stringify(pack?.motion ?? { actionMs: 620 })} }, pack.presentation);
+export const newLook = () => createLook(pack, { content });
+export const look = newLook();
+`,
+  };
+}
 
 const def = {
   title: 'Card Roguelite', workflow: 'roguelite-run', dimension: '2d', style: 'woodcut',
@@ -66,7 +108,12 @@ export function cardRogueliteFiles(name, root, options, theme, config, styleFile
   const domain = read('rules/domain.js');
   const common = readShared('environment.js');
   const copy = JSON.parse(readShared('copy.json'));
+  if (options.pack !== undefined && !looks.includes(options.pack)) {
+    throw new Error(`Choose a card-roguelite look: ${looks.join(', ')}`);
+  }
+  if (options.pack !== undefined) theme.pack = options.pack;
   const { css, pack, look } = styleFiles(theme, def);
+  const specialized = options.pack !== undefined;
   const authoredTitles = Object.fromEntries(langs.map((lang) => [lang, theme.locales[lang].title]));
   if (options.title) theme.locales.en.title = options.title;
   if (options.titleZh) theme.locales['zh-CN'].title = options.titleZh;
@@ -74,6 +121,14 @@ export function cardRogueliteFiles(name, root, options, theme, config, styleFile
   const lines = name === 'default'
     ? JSON.parse(readFileSync(path.join(repo, 'harness/skills/ga-narrative/line-sets/card-roguelite.json'), 'utf8')) : null;
   const { locales: lineCopy, ...cues } = lines ?? {};
+  if (lineCopy) {
+    for (const [lang, names] of Object.entries({ en: ['Scout', 'Rope handler', 'Lookout'], 'zh-CN': ['侦察员', '绳索员', '瞭望员'] })) {
+      const originalNames = ['castMara', 'castKit', 'castSol'].map((key) => lineCopy[lang][key]);
+      for (const [key, text] of Object.entries(lineCopy[lang])) {
+        lineCopy[lang][key] = originalNames.reduce((value, name, index) => value.replaceAll(name, names[index]), text);
+      }
+    }
+  }
   const nextIndex = (config.counters[2] + 3) % 4;
   const nextAction = 'card-' + nextIndex;
   const family = parse('locales.json');
@@ -93,6 +148,7 @@ export function cardRogueliteFiles(name, root, options, theme, config, styleFile
   ];
   const manifest = {
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0', engine: 'plain', genre: def.title,
+    ...(langs.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     workflow: def.workflow, entry: 'game/index.html', domain: theme.world, knowledgeGoal: def.goal, minutes: 10,
     viewport: { width: 1280, height: 800 },
     look, art: { line: 'code', staging: { cases: staging } },
@@ -130,18 +186,27 @@ export function cardRogueliteFiles(name, root, options, theme, config, styleFile
       check: { kind: 'play' } },
   ] };
   const rules = compile(config, common, domain);
-  return {
+  const audioPack = pack?.audio?.semantic ? pack
+    : JSON.parse(readFileSync(path.join(repo, 'harness/kits/style-packs/ink-and-paper/pack.json'), 'utf8'));
+  return stagePackAudio(audioPack, {
     ...productionFiles({ config, manifest, theme, levels: levels.beats, knowledge, rules, kernel: readShared('ga-kernel.js') }),
     'ga.json': json(manifest), 'requirements.json': json(requirements), 'env-card.md': env, 'build-rules.mjs': readShared('build-rules.mjs'),
     'theme.json': json(theme),
     'design/levels.json': json(levels),
     'design/knowledge.json': json(knowledge),
-    'game/index.html': readShared('index.html').replace('<html lang="zh-CN">', `<html lang="zh-CN" data-pack="${pack?.id || 'template-default'}">`),
+    'game/index.html': readShared('index.html')
+      .replace('<html lang="zh-CN">', `<html lang="zh-CN" data-pack="${pack?.id || 'template-default'}">`)
+      .replace('<link rel="stylesheet" href="scene.css">', [
+        '<link rel="stylesheet" href="look-packs/_shared/look/overlay.css">',
+        ...(specialized ? [`<link rel="stylesheet" href="look-packs/${pack.id}/look.css">`] : []),
+        '<link rel="stylesheet" href="scene.css">',
+      ].join('\n  ')),
     'game/assets/manifest.json': json({ version: 1, assets: [] }),
     'game/graybox.css': css,
     'game/tutorial.mjs': readFileSync(path.join(uxKit, 'tutorial.mjs'), 'utf8'),
     'game/tutorial.css': readShared('tutorial.css'),
     'game/cast.js': readShared('cast.js'),
+    'game/shell.js': rogueliteShell(readShared('shell.js')),
     'game/presentation.js': `export default ${JSON.stringify({ tutorial, cues: lines ? cues : null })};\n`,
     'game/art-settings.js': `export default ${JSON.stringify({ slots: theme.art, pack: theme.pack })};\n`,
     'game/rules.js': rules,
@@ -149,7 +214,8 @@ export function cardRogueliteFiles(name, root, options, theme, config, styleFile
     'agents/informed.mjs': readShared('informed.mjs'),
     'agents/policy.mjs': readShared('policy.mjs'),
     ...Object.fromEntries(langs.map((lang) => [`game/i18n/${lang}.json`, json(locales[lang])])),
-    ...Object.fromEntries(['ga-kernel.js', 'shell.js', 'shell.css', 'sound.js', 'draw.js'].map((file) => [`game/${file}`, readShared(file)])),
-    ...Object.fromEntries(['scene.js', 'scene.css'].map((file) => [`game/${file}`, read(path.join('game', file))])),
-  };
+    ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'draw.js'].map((file) => [`game/${file}`, readShared(file)])),
+    ...Object.fromEntries(['scene.js', 'scene.css', 'run-audio.mjs'].map((file) => [`game/${file}`, read(path.join('game', file))])),
+    ...lookFiles(repo, read, pack, topicContent(locales, theme), specialized),
+  }, { materials: ['card-seat', 'card-miss', 'card-score'] });
 }

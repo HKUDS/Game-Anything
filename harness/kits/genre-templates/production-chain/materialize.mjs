@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { pickupWitness } from './route-witness.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
 
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
 // Apply each [from, to, all] edit to a shared file, and fail the build if one no longer matches.
@@ -43,7 +45,7 @@ const localeKeys = ('title subtitle feedStart feedStop process0 process1 machine
   'first confirm next openingDone third thirdDone').split(' ');
 
 function validate(config, theme, pack) {
-  if (!pack || pack.dimension !== '2d' || !['quarry', 'orchard', 'print'].includes(theme.art?.site) ||
+  if (!pack || (pack.dimension !== '2d' && pack.id !== 'ink-and-paper') || !['quarry', 'orchard', 'print'].includes(theme.art?.site) ||
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(theme.id) || !text(theme.world) ||
       !languages.every((lang) => localeKeys.every((key) => text(theme.locales?.[lang]?.[key])))) {
     throw new Error('Production Chain needs a 2D pack, a site, a slug and matching en/zh-CN copy');
@@ -82,8 +84,58 @@ function animationCases(config) {
   ];
 }
 
+const looks = ['cozy-pixel', 'ink-and-paper', 'bold-comic'];
+const criticalRoles = ['loader', 'screen', 'truck', 'lot', 'buffer', 'clock'];
+
+function artFiles(repo, pack, topic) {
+  const dir = path.join(repo, 'harness/kits/style-packs');
+  const specific = looks.includes(pack.id);
+  const copies = ['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs', '_shared/look/geometry.mjs',
+    '_shared/look/content.mjs', '_shared/look/presentation.mjs', '_shared/look/overlay.css'];
+  if (specific) copies.push(pack.id + '/look.mjs', pack.id + '/look/production-chain.mjs', pack.id + '/look.css');
+  return {
+    ...Object.fromEntries(copies.map((file) => ['game/look-packs/' + file, read(path.join(dir, file))])),
+    'game/data/content.json': json(topic),
+    'game/art-look.js': [
+      "import { createLook } from './look-packs/_shared/look/index.mjs';",
+      "import { createContentBindings } from './look-packs/_shared/look/content.mjs';",
+      "import { createPresentation } from './look-packs/_shared/look/presentation.mjs';",
+      "import { assembleLook, requirements } from './look-roles.mjs';",
+      "import topic from './data/content.json' with { type: 'json' };",
+      ...(specific ? [
+        "import { pack as base } from './look-packs/" + pack.id + "/look.mjs';",
+        "import { painters } from './look-packs/" + pack.id + "/look/production-chain.mjs';",
+      ] : ['const base = {}, painters = {};']),
+      'const pack = assembleLook(base, painters);',
+      'const content = createContentBindings(topic, { required: ' + JSON.stringify(criticalRoles) + ' });',
+      'export const presentation = createPresentation(content, { motion: ' + JSON.stringify(pack.motion) + ' }, pack.presentation);',
+      'export const look = createLook(pack, { content });',
+      'export const receiptLook = createLook(pack, { content });',
+      'export { requirements };',
+    ].join('\n') + '\n',
+  };
+}
+
+function roleContent(theme, locales) {
+  const bindings = { loader: 'feedStart', screen: 'machine0', truck: 'dock0',
+    lot: 'confirm', buffer: 'stockFull', clock: 'wait' };
+  return { roles: Object.fromEntries(Object.entries(bindings).map(([role, key]) => [role, {
+    noun: Object.fromEntries(languages.map((lang) => [lang, locales[lang][key]])),
+    visual: { symbol: theme.art.site },
+    ...(role === 'truck' && { cues: { dispatch: {
+      text: Object.fromEntries(languages.map((lang) => [lang, locales[lang].shipped])),
+    } } }),
+  }])) };
+}
+
 export function productionChainFiles(root, config, theme, options, styleFiles, { compile, readShared, repo }) {
-  const { css, pack, look } = styleFiles(theme, definition);
+  if (options.pack !== undefined && !looks.includes(options.pack)) {
+    throw new Error('Production Chain looks: ' + looks.join(', '));
+  }
+  const selected = options.pack ? { ...theme, pack: options.pack } : theme;
+  const { css, pack, look } = styleFiles(selected, definition);
+  const packDir = path.join(repo, 'harness/kits/style-packs');
+  const audioPack = pack.audio?.semantic ? pack : JSON.parse(read(path.join(packDir, 'flat-vector/pack.json')));
   validate(config, theme, pack);
   const at = (file) => read(path.join(root, file));
   const sharedCopy = JSON.parse(readShared('copy.json'));
@@ -99,7 +151,7 @@ export function productionChainFiles(root, config, theme, options, styleFiles, {
   const firstlook = Object.fromEntries(languages.map((lang) => {
     const copy = locales[lang];
     return [lang, {
-      about: theme.intent?.[lang] ?? [copy.title, copy.subtitle],
+      about: [].concat(theme.intent?.[lang] ?? [copy.title, copy.subtitle]),
       goal: [copy.goal.replace('{target}', target)],
       firstAction: [copy.feedStart, copy.first],
       confirmed: [copy.confirm],
@@ -108,6 +160,7 @@ export function productionChainFiles(root, config, theme, options, styleFiles, {
   }));
   const document = {
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0',
+    material: { version: 1, kind: 'template' },
     pipeline: 2, genre: definition.title, template: 'production-chain',
     engine: 'plain', entry: 'game/index.html', workflow: 'management-sim',
     domain: theme.world, knowledgeGoal: definition.goal, minutes: 3,
@@ -180,14 +233,60 @@ export function productionChainFiles(root, config, theme, options, styleFiles, {
   ] };
   const environment = readShared('environment.js');
   const domain = at('rules/domain.js');
+  const gameRules = compile(config, environment, domain);
+  const kernel = readShared('ga-kernel.js');
   const template = patch(readShared('index.html'), [
+    ['  <link rel="stylesheet" href="scene.css">', '  <link rel="stylesheet" href="scene.css">\n' +
+      '  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">\n' +
+      (looks.includes(pack.id) ? '  <link rel="stylesheet" href="look-packs/' + pack.id + '/look.css">' : '')],
     ['<html lang="zh-CN">', '<html lang="zh-CN" data-pack="' + pack.id + '">'],
     [/(<section id="end"[^>]*>\s*)<div class="seal" aria-hidden="true"><\/div>/,
       '$1<canvas class="receipt-plot" aria-hidden="true"></canvas>'],
     ['<p class="goal"', '<p class="subtitle" data-ga-copy="subtitle"></p>\n      <p class="goal"'],
   ]);
   const shell = patch(readShared('shell.js'), [
-    ["text($('#mast h1'), t('title'));", "text($('#mast h1'), t('title'));\n    text($('.subtitle'), t('subtitle'));"],
+    ["import { playCue } from './sound.js';",
+      "import { createLineAudio } from './line-audio.js';\nimport { look } from './art-look.js';\nimport witness from './data/pickup-witness.json' with { type: 'json' };\nconst audio = createLineAudio();"],
+    ['const { config } = kernel.def;', `const { config } = kernel.def;
+const shippedBoost = config.boost;
+const resetRules = G.reset;
+Object.assign(G, {
+  reset(seed) {
+    config.boost = shippedBoost;
+    return resetRules(seed);
+  },
+  routeWitness: () => structuredClone(witness),
+  structureParameters: () => ({ K1: { boost: config.boost } }),
+  setStructureParameter(slot, key, value) {
+    if (slot !== 'K1' || key !== 'boost' || !Number.isInteger(value) || value < 0 || value > 10) {
+      throw new TypeError('Invalid Production Chain boost parameter');
+    }
+    config.boost = value;
+  },
+});`],
+    ['  if (!G.step(id)) return;', '  const before = G.state();\n  if (!G.step(id)) return;'],
+    ["  if (sound) playCue(kernel.S.ok ? (G.status() === 'won' ? 'won' : 'good') : 'miss', palette.wave);",
+      '  audio.decision(before, kernel.S, id, G.status());'],
+    ["  if (sound) playCue('good', palette.wave);", "  void audio.enable(sound, flow === 'playing');"],
+    ["        if (sound) playCue('miss', palette.wave);", ''],
+    ["  if (event === 'reset' || event === 'restore') {", "  if (event === 'reset' || event === 'restore') {\n    audio.reset(flow === 'playing');"],
+    ["  flow = 'playing';\n  dirty = true;", "  flow = 'playing';\n  audio.rest(false);\n  dirty = true;"],
+    ["  focusPause.show(paused, true);", "  focusPause.show(paused, true);\n  audio.pause(paused);"],
+    ['ui.start.onclick = start;', `document.addEventListener('visibilitychange', () => audio.pause(document.hidden || paused));
+window.addEventListener('pagehide', ({ persisted }) => { if (!persisted) void audio.dispose(); });
+ui.start.onclick = start;`],
+    ['age: reducedMotion.matches ? 1200 : clockNow - actionTime,', 'age: clockNow - actionTime,'],
+    ["    text(ui.sound, t(sound ? 'mute' : 'sound'));", `    text(ui.sound, t(sound ? 'mute' : 'sound'));
+    for (const el of document.querySelectorAll('#mast h1, #mast .subtitle, #mast .goal, #news')) {
+      look.surface({ role: 'plate', element: el });
+    }
+    for (const el of [ui.ready, ui.menu, ui.end]) look.surface({ role: 'panel', element: el });
+    for (const el of ui.settings.querySelectorAll('button')) look.surface({ role: 'control', element: el, state: 'ready' });`],
+    ['    const tutorial = S.turn', `    for (const el of ui.stats.children) {
+      look.meter({ role: 'shift-meters', element: el, state: el.dataset.gaLevel ?? 'ok' });
+    }
+    const tutorial = S.turn`],
+    ["text($('#mast h1'), t('title'));", "text($('#mast h1'), t('title'));\n    text($('.subtitle'), t('subtitle'));\n    $('.subtitle').hidden = t('subtitle') === t('title');"],
     ['config.rounds * (scene.clock ? 3 : 1)', 'S.target'],
     // The profit meter names the tick counter beside it as its deadline.
     ["stat(t(scene.roundKey, { round, total: config.rounds }), { style: 'round' });",
@@ -201,9 +300,9 @@ export function productionChainFiles(root, config, theme, options, styleFiles, {
       "ui.news.hidden = !notice || status !== 'playing' || ['feed', 'process-0'].includes(guidePending);"],
     ['S.turn < 2 && guideStep < 2', 'guideStep < presentation.tutorial.steps.length'],
     ['S.turn > 2', 'S.turn > presentation.tutorial.steps.length', true],
-    ["if (sound) playCue(kernel.S.ok ?", "if (sound) playCue(G.status() === 'won' || kernel.S.ok ?"],
   ]);
-  return {
+  return stagePackAudio(audioPack, {
+    ...artFiles(repo, pack, roleContent(theme, locales)),
     'ga.json': json(document), 'requirements.json': json(requirements), 'theme.json': json(theme),
     'design/knowledge.json': json(knowledge), 'design/levels.json': json(levels),
     'design/design.md': at('design/design.md'), 'design/art.md': at('design/art.md'),
@@ -213,13 +312,15 @@ export function productionChainFiles(root, config, theme, options, styleFiles, {
     'game/index.html': template, 'game/shell.js': shell, 'game/shell.css': readShared('shell.css'),
     'game/graybox.css': css, 'game/tutorial.css': readShared('tutorial.css'),
     'game/tutorial.mjs': read(path.join(repo, 'harness/skills/ga-ux-flow/kit/tutorial.mjs')),
-    'game/sound.js': readShared('sound.js'), 'game/ga-kernel.js': readShared('ga-kernel.js'),
-    'game/rules.js': compile(config, environment, domain),
+    'game/line-audio.js': at('game/line-audio.js'),
+    'game/look-roles.mjs': at('game/look-roles.mjs'), 'game/ga-kernel.js': kernel,
+    'game/rules.js': gameRules,
+    'game/data/pickup-witness.json': json(pickupWitness(kernel, gameRules, theme.id)),
     'game/presentation.js': 'export default ' + json({ tutorial, cues: null }),
     'game/art-settings.js': 'export default ' + json(theme.art),
     'game/scene.js': at('game/scene.js'), 'game/floor.js': at('game/floor.js'), 'game/scene.css': at('game/scene.css'),
     'game/assets/manifest.json': json({ assets: [] }),
     'game/data/rules.json': json(config), 'game/data/environment.source.txt': environment, 'game/data/domain.source.txt': domain,
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
-  };
+  });
 }

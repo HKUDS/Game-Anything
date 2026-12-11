@@ -5,13 +5,12 @@ play and agents can train in headlessly. Both share the rules, seeds and rewards
 Deciding rules come from the domain or the project's own specification. The installed package includes the playable
 `room-management` template for a first run.
 
-Begin with the
-[entry skill](skills/game-anything/SKILL.md). Choose a template and a compatible
-style pack or project art direction. Preview packs can
-guide the style review, greybox and provisional slice. Record the pack status and the
-owner’s decision on the style. Check pack approval when applying the release contract. A genre template is an
-optional, verified shortcut: start from one when it fits the activity, otherwise build from
-the genre card and an engine template. Every game follows the
+Begin with the [entry skill](skills/ga-start/SKILL.md). The person says one sentence, such as
+“use ga-start to make a game about bubble sort”, and `ga start` and `ga next` walk the rest;
+the [game-anything skill](skills/game-anything/SKILL.md) is the reference for each step. A genre
+template is an optional, verified shortcut added after the person picks a concept: start from one
+when it carries the concept's dynamics, otherwise build from the genre card and an engine
+template. Every game follows the
 [product rules](skills/game-anything/references/product-rules.md); every agent follows the
 [working rules](skills/game-anything/references/working-rules.md).
 
@@ -24,51 +23,50 @@ is unverified.
 
 ## Make the first playable build
 
-1. **Clarify.** Ask one short round in the owner's language. Pick an activity, an original
-   premise, a template that fits the activity and a style pack the owner can inspect. Show the team
-   that fits the game and the tools available on this host. Settle players, scope, devices
-   and language defaults. Keep their exact prompt and reply in
-   `requirements.json.userWords` and map their decisions to stable requirement IDs. Mark
-   delegated defaults `assumed`. Open the governing source for rules that shape the pitch
-   or a safety-sensitive target and record their IDs, scope and limitations.
-   Run `ga spec-check <dir> --lint` when the contract is frozen.
-2. **Approve the style across supported platforms and locales.** Show the title, camera, objects and interface
-   at each platform’s review size and in each shipped language. List the stills in
-   `production/evidence/target-set.json` and run `ga checkpoint <dir> style`. Record the
-   owner's exact verdict in `production/checkpoints.json`. Build the expanded art package
-   during the greybox and slice. [Checkpoint commands](#checkpoint-commands)
-3. **Start from a template.** Use [activity first](skills/ga-game-design/references/activity-first.md).
-   After the owner approves the style, use `ga init <dir> --adopt --id <id> --title "<title>"` with the
-   selected template or engine and style to add the template alongside the existing work.
-   Keep the useful controls, input feedback and reset. Replace the sample's setting, rules and
-   outcomes. Pick the rules that change the player's decisions, record their sources and
-   accuracy boundaries, and give each a stable ID in `design/knowledge.json`.
-4. **Have the owner play the first two minutes.** Run `ga checkpoint <dir> greybox`. Teach
-   the player to act. Show the goal, prompt the first action at the object, show what changed
-   and cue the next move. A short explanation belongs at the decision it helps. Play
-   through a result and retry. Record the first-minute observation and the owner's verdict.
-   [Play-first acceptance](skills/game-anything/references/acceptance.md)
-5. **Finish a complete, clear, replayable slice.** Carry the approved art and input into the
-   opening, mid-play and ending. Give players a worthwhile reason to try another route or
-   run. Watch a newcomer use the normal opening.
-6. **Play and revise with the owner.** Share the slice and plan two or three rounds on revisions
-   they can play. Record exact feedback, requirement IDs, the build, fixes and retests.
-   Accept the release on the build the owner played. Add larger releases as playable data
-   increments. Explicitly authorized unattended work can be provisional, with verdicts pending.
+Run `ga start <dir> "<request>"` for a new game. Run `ga next <dir>` to resume
+and after each step. Read the current row of [What I Need Now](skills/game-anything/SKILL.md#what-i-need-now).
+The owner replies at kickoff, picks the concept, approves one style still, plays
+the first build and receives the handover. To open a new polish round, run
+`ga start <dir> "<the owner’s reply, word for word>"`.
+
+[Preview materials and adopt a template](skills/game-anything/references/materials.md)
+· [Review a playable build](skills/game-anything/references/acceptance.md#shared-play-capture)
+
+For classroom delivery, use the kickoff device question to choose an offline file or a
+link students can reach and record the school network and minimum browser. At first play,
+author `qa/offline-route.json` and run `ga next <dir> --classroom-export zip` (or `html`)
+or `ga next <dir> --classroom-link <student-url>`. After the full verification, hand over
+the verified entry and the two steps, tested devices and languages printed by `ga next`.
+Repeat the classroom trial for each polish round.
 
 ## Checkpoint commands
 
 ```sh
-ga checkpoint <dir> style
-ga checkpoint <dir> style --revision <revision> --verdict approve --note "<owner's exact words>"
-ga init <dir> --adopt --id <id> --title "<title>" --template <family> --style <pack>
+ga checkpoint <dir> style --still <image>
+ga checkpoint <dir> style --still <image> --art-capture <printed-art.json> --revision <revision> --verdict approve --note "<owner's exact words>"
 ga checkpoint <dir> greybox
 ga checkpoint <dir> greybox --revision <revision> --verdict approve --note "<owner's exact words>"
 ```
 
-For the style review, start with `id`, `title` and `version` in `ga.json`. Save
-`production/evidence/target-set.json` with four package-relative paths to PNG, JPEG or
-WebP images at the listed pixel dimensions.
+Before style approval, use `ga shots <dir> --art` to capture the opening and first
+contact on desktop and the target layouts. The frozen style review shows one package-relative
+key-art still beside those live frames. Repeat `--still` and pass the printed
+`--art-capture` when recording the revision and the owner’s exact words. On revision
+requests, pass each supplied screenshot as `--shot <image>` and open a fresh revision after edits.
+
+For greybox, the independent reviewer plays the captured win and loss and explains the
+visible consequence at the object and the cause of each result. Record the capture and
+observations in `design/slice-scores.json`. The guided checkpoint captures one motion
+scenario and both endings on the frozen player link. Open its printed motion evidence first.
+The preview freezes the entry directory and a public projection of `ga.json`. Use a private
+host preview for a separate device and keep it running while the owner plays.
+
+Before asking for greybox approval, run `ga verify <dir> --only launch,render,input,controls,onboarding,readability,ux,outcome,difficulty,groundTruth,i18n`. Use `ga session blind <dir> --host manual` to prepare a separately opened review on the primary device. Import the session and run `ga verify <dir> --only experience`. Record any UX or art signal marked “review required” in `review.signals` with its exact text, where play happens, and the observation. The handover shows individual scene verdicts and reasons. Use `ga next <dir> --preview` for a scoped playable link with the outstanding review gap. After sending a reviewed build, record the exact link or file using `ga next <dir> --delivered <receipt.json>`.
+
+A catalogue game that must be reviewed at every platform and locale can list several stills in
+`production/evidence/target-set.json` instead, with package-relative paths to PNG, JPEG or
+WebP images at the listed pixel dimensions. All of them share one revision. Use
+`--target-set <package-relative JSON>` for a custom set path and repeat the flag when recording.
 
 ```json
 [
@@ -79,93 +77,26 @@ WebP images at the listed pixel dimensions.
 ]
 ```
 
-Open the printed loopback URL and keep the process running during review. All four images
-share one revision. Copy that revision when recording the owner's actual response. The
-first verdict creates `production/checkpoints.json`, and later verdicts append to it.
-When the owner asks for changes, open a new review. Use `--target-set <package-relative JSON>`
-for a custom set path and repeat the flag when recording.
-Use `production/evidence/target.png` or `--still <package-relative image>` for a single-still review.
-
-After approval, use matching `id` and `title` with `ga init --adopt`. It preserves
-requirements, the brief and existing files in `design/` and `production/`, and fills in
-the playable manifest. Resolve any reported file collision before retrying. Greybox needs
-an HTML entry and serves a snapshot in the shipped languages.
-
-### Style review scaffold
-
-From a workspace with Game-Anything installed, choose an ID, title, declared claims,
-platforms and locales. This example uses one English desktop mock-up for an abstract
-puzzle. Replace the settings and sample contract with the approved brief and the
-requester's exact words before asking for a verdict.
-
-```sh
-GAME=turning-tiles
-mkdir "$GAME"
-mkdir -p "$GAME/production/evidence"
-cat > "$GAME/ga.json" <<'JSON'
-{
-  "id": "turning-tiles",
-  "title": "Turning Tiles",
-  "version": "0.1.0",
-  "claims": { "knowledge": false, "agents": false },
-  "platforms": ["desktop"],
-  "i18n": { "locales": ["en"], "default": "en" }
-}
-JSON
-cat > "$GAME/requirements.json" <<'JSON'
-{
-  "version": 1,
-  "frozen": false,
-  "userWords": "",
-  "requirements": [
-    {
-      "id": "R1",
-      "source": "user",
-      "quote": "",
-      "check": { "kind": "visual" }
-    }
-  ]
-}
-JSON
-cat > "$GAME/production/evidence/target-set.json" <<'JSON'
-[
-  { "width": 1280, "height": 800, "locale": "en", "path": "production/evidence/style-en.png" }
-]
-JSON
-```
-
-Put the mock-up of the game screen at the listed path. Supply distinct images and entries for
-every declared platform and locale. Add the brief's requirement and exact quote, fill
-`userWords`, and set `frozen` to `true` after agreement. The CLI should then accept this sequence.
-
-```sh
-npx ga spec-check "$GAME" --lint
-npx ga checkpoint "$GAME" style
-```
-
-Record the real decision against the printed revision using
-`--revision <revision> --verdict approve|revise --note "<verbatim response>"`.
-After approval, run:
-
-```sh
-npx ga init "$GAME" --adopt --id turning-tiles --title "Turning Tiles" --style none
-npx ga spec-check "$GAME" --lint
-npx ga serve "$GAME"
-```
-
-Replace the template's sample mechanics, copy and game art with the approved design. Keep
-the evidence and requirements together with the approved style mock-ups. The adoption command preserves them.
+`ga init --adopt` uses the `id` and `title` in `ga.json`. It preserves requirements, the brief
+and existing files in `design/` and `production/`, and fills in the playable manifest. Resolve
+any reported file collision before retrying. Greybox needs an HTML entry and serves a snapshot
+in the shipped languages.
 
 ## Default verification
 
-Run `ga verify <dir>` for a single game. Its six results cover playability, newcomer
+Run `ga verify <dir>` for a single game. Its six categories cover playability, newcomer
 comprehension, visual quality, fairness, rule fidelity and reproducible training.
-The contract check `spec` also verifies the owner's requirements. Use `--details` to see each
-suite under its headline or `--only <suite>` for one diagnostic.
+The contract check `spec` verifies the owner's requirements. It flags retained starter fields,
+copy and rule files by path. Request wording can highlight a topic for review. Play and visual
+requirements use the independent verdict and evidence for the current build. Missing verdicts
+are `PENDING` in the default run. The catalogue profile and publishing require them. Default verification also reports the imported experience review separately. The guided flow needs the scene observations, with advisory verdicts while calibration is incomplete. See [the guided review workflow](skills/ga-start/SKILL.md) for recording and enabling calibrated scene checks.
+
+At the verify step of `ga next`, a `NOT_RUN` check blocks, except `blind`,
+`firstlook` and `mastery`, which need a newcomer, a model host or a `ga trust` review. Use `--details` to see each suite under its headline or `--only <suite>` for one diagnostic.
 
 | Player check | Evidence measured by the suites |
 | --- | --- |
-| Opens and plays | `launch`, `render`, `input`, `restart`, `coreLoop`, `i18n` and `feel`. Reach a result and retry. Check live input feedback and localized layouts. |
+| Opens and plays | `launch`, `render`, `input`, `controls`, `restart`, `coreLoop`, `i18n`, `feel` and `a11y`. Reach a result and retry. Check live input feedback, localized layouts and measured accessibility. Inspect pending manual accessibility checks in the report. |
 | A newcomer knows what to do | `onboarding`, `readability`, `copy`, `firstlook`, `blind`, `ux` and `notext`. Watch a first run with normal guidance. Check touch targets, consequences and nonverbal cues. |
 | Looks good in the chosen style | `art`, `assets`, `anim`, `world` and `life`. Compare live play with the approved look. Check staging, motion, reduced motion and asset provenance. |
 | Fun and fair | `outcome`, `difficulty`, `blind`, `dominance` and `coverage`. Compare informed and random play, test action-family shortcuts, and exercise the declared rules and content on held-out tasks. |
@@ -173,8 +104,9 @@ suite under its headline or `--only <suite>` for one diagnostic.
 | Replays reliably and agents can train | `determinism`, `env` and `mastery`. Reproduce the build from its seed and actions and compare frozen policies on the same held-out tasks. |
 
 Rules and agent checks apply by default. `claims.knowledge: false` makes `groundTruth`
-and rule coverage inapplicable. `claims.agents: false` makes `determinism`, `env`,
-`mastery` and headless `coverage` inapplicable.
+and rule coverage inapplicable. `claims.agents: false` makes `determinism`,
+`mastery` and headless `coverage` inapplicable. It also makes `env` inapplicable
+for packages without an `env` declaration. Every declared environment is verified.
 The manifest can describe text-driven play, non-spatial play, scripted choices, scene or cast motion,
 and the UX signals that apply to its mechanics. Declared exemptions report `NOT_APPLICABLE`
 with a reason. Missing evidence for an applicable check stays pending or fails.
@@ -197,8 +129,10 @@ one declaration and `--revoke` to remove approvals. The store is `$GA_TRUST_STOR
 package directory and require the recorded SHA-256 hashes to match. Move or copy a package and review
 it at its new location.
 
-Run `ga verify <dir>` locally after approval. The suite details record which policies ran
-and their hashes. Policy subprocesses have your local permissions. For relative ESM imports,
+Run `ga verify <dir>` locally after approval. The suite details record execution receipts
+separately from measured quality.
+Mastery names the runner and policies. A stale approval identifies changed inputs when
+their hashes can still be read. Policy subprocesses have your local permissions. For relative ESM imports,
 review includes the transitive imports. For CommonJS, Python or other loaders whose dependencies
 cannot be enumerated, `--list` includes the package tree, excluding generated verification
 outputs and interpreter caches. Use package-relative paths for policy dependencies. The
@@ -261,23 +195,21 @@ independent model for the same questions and scoring. [Review hosts](../integrat
    the real number or behaviour, citation, accuracy boundary and verification case. Have a
    domain reviewer check the normal case, the boundary and a tempting mistake on the build.
    [Domain sourcing](skills/ga-domain/SKILL.md)
-2. For a learning claim, have the same person play five comparable runs. Choose a score that improves upward and
-   define the domain mistakes before the first run. Record the conditions, traces and scores.
-   In a test copy, randomize the deciding rules. Run informed and comparison policies on the
-   same seed set and measure their score gap with the real and randomized rules. The real rules
-   should give informed play an advantage that disappears in the randomized test. After play,
-   the owner is the first person to take a short transfer quiz outside the game. Ask about a
-   fresh case with the same underlying rule. Keep what the owner answered and how it was assessed.
-3. For the agent claim, follow the environment evidence contract below and keep a
-   [run card](agent-api/docs/RUN_CARD.md). Agent improvement runs are optional.
+2. For a learning claim, have the same person play five comparable runs. Choose a score
+   that improves upward and define the domain mistakes before the first run.
+   Register matched informed and comparison replays and randomize a deciding rule input
+   per pair. The informed acceptance advantage should disappear under randomization.
+   After practice, ask the same player the predeclared transfer question outside the game
+   and record their first answer.
+3. For the agent claim, start with a [task replay](agent-api/docs/RL_QUICK_PATH.md)
+   and keep a [run card](agent-api/docs/RUN_CARD.md). Agent improvement runs are optional.
 
-Save the ground-truth summary in `qa/ground-truth.json`. Set `version` to 1 and use `buildDigest`
-from `ga build-id <dir>`. Include `domainReviewer` and the rule cases. For a learning claim, include the `player` and the evidence below. Record `run1`
-and `run5` with `score`, `mistakes` and an `evidence` path relative to the package in each. Include
-`ablation` with `normalGap`, `randomizedGap` and its reproducible `evidence`.
-Record `transfer` with `owner`, `first: true` and the actual attempt's `evidence`.
-The machine checks the record and measured direction. The domain reviewer checks the cited rules
-and the underlying evidence. Store consented evidence locally.
+Put public rule cases in `design/knowledge.json`. For a learning claim, register the
+assessment before practice and save the five public action traces and first held-out answer
+in a local version 2 `qa/ground-truth.json`. Copy the build and input digests from
+`ga verify <dir> --only groundTruth`. The verifier recomputes scores, mistakes, matched
+ablation and the transfer result. The domain reviewer checks the cited rules and session record.
+[Rule and learning evidence format](kits/schemas/rule-evidence.md)
 
 ## Contracts and release checks
 

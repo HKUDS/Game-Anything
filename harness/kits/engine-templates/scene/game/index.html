@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ga-turn="turn" data-ga-turn-budget="1">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,14 +19,22 @@
     </div>
     <div class="ga-toast" id="stamp" role="status" hidden></div>
   </main>
-  <header class="ga-hud hud" data-ga-hud>
+  <header class="hud" data-ga-hud>
     <div class="ga-hud nameplate">
       <i class="emblem" aria-hidden="true"></i>
-      <h1 data-i18n="title"></h1>
+      <div><h1 data-ga-copy="title" data-i18n="title"></h1>
+        <p data-ga-copy="subtitle" data-i18n="subtitle"></p><p id="goal" data-ga-goal data-i18n="goal.start"></p></div>
     </div>
     <div class="dashboard">
       <div class="ga-hud sector"><span id="counter"></span><div id="sectors" aria-hidden="true"><i></i><i></i><i></i></div></div>
-      <div class="ga-hud" id="charge" data-ga-meter></div>
+      <div class="ga-hud" id="charge" data-ga-meter="turn" data-ga-min="0" data-ga-fail="above">
+        <span data-ga-meter-label data-i18n="hud.chargeLabel"></span> <span id="charge-value"></span>
+        <span data-ga-warning data-i18n="hud.chargeWarning" hidden></span>
+      </div>
+      <div class="ga-hud" id="trips" data-ga-meter="trips" data-ga-min="0" data-ga-fail="above">
+        <span data-ga-meter-label data-i18n="hud.tripLabel"></span> <span id="trip-value"></span>
+        <span data-ga-warning data-i18n="hud.tripWarning" hidden></span>
+      </div>
     </div>
     <section data-ga-history-container hidden></section>
   </header>

@@ -7,9 +7,9 @@ to an alternate or house work, or fall through for a stated cause.
 
 | Theme | Setting | Binding public licence | Style |
 | --- | --- | --- | --- |
-| `default` · The Lantern Edition | Community print shop | CC BY-ND 4.0 | Ink & Paper |
-| `radio` · Six on Air | Railway-neighbourhood radio booth | CC BY-SA 4.0 | Bold Comic |
-| `cinema` · Courtyard Reel | Outdoor film programme | CC BY-NC 4.0 | Cozy Pixel |
+| `default` | Community print shop | CC BY-ND 4.0 | Ink & Paper |
+| `radio` | Railway-neighbourhood radio booth | CC BY-SA 4.0 | Bold Comic |
+| `cinema` | Outdoor film programme | CC BY-NC 4.0 | Cozy Pixel |
 
 The recommended opening action is on the docket itself. After the opening,
 choose a proposal at one of the two clips or let the opportunity pass.
@@ -19,7 +19,7 @@ and on the result. Language switching preserves the episode.
 From the Game-Anything checkout:
 
 ```sh
-node harness/cli/ga.mjs serve harness/kits/genre-templates/branching-story
+node harness/cli/ga.mjs init .ga-tmp/my-story --template branching-story --pack ink-and-papernode harness/cli/ga.mjs serve .ga-tmp/my-story
 node harness/kits/genre-templates/build.mjs branching-story radio .ga-tmp/my-radio
 node harness/kits/genre-templates/build.mjs branching-story cinema .ga-tmp/my-cinema
 node --test harness/kits/genre-templates/branching-story/template.test.mjs

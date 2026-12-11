@@ -1,0 +1,95 @@
+{
+  "fill": "oriented-area-v1",
+  "routes": [
+    {
+      "seed": 1,
+      "actions": [
+        "strike", "dodge", "move-e", "move-n", "move-n", "move-n", "strike", "move-s", "move-s", "move-s", "move-s", "strike", "move-n", "move-n", "move-n", "move-n", "strike",
+        "move-n", "move-n", "move-w", "move-w", "strike", "move-e", "move-e", "move-e", "move-e", "strike", "move-n", "move-n", "move-n", "move-w", "cross-strike", "move-s", "move-s", "move-s", "move-s", "move-w", "cross-strike", "move-n", "move-w", "move-w", "strike",
+        "move-n", "rewind", "rewind", "strike", "move-n", "move-e", "move-n", "move-n", "move-n", "strike", "move-s", "move-s", "move-s", "move-s", "strike", "move-n", "move-n", "move-n", "move-n", "strike", "move-s", "move-s", "move-s", "move-s", "strike", "move-n", "move-n", "move-n", "move-n", "strike",
+        "move-n", "move-n", "move-e", "move-n", "move-n", "move-w", "move-n", "wait", "wait", "wait", "dodge", "move-s", "strike", "move-e", "move-s", "move-s", "move-e", "strike", "move-s", "move-w", "move-w", "move-s", "strike", "move-n", "move-w", "move-n", "move-w", "strike", "move-n", "move-e", "move-e", "move-n", "strike", "move-e", "move-s", "move-s", "move-e", "strike", "move-s", "move-w", "move-w", "move-s", "strike",
+        "move-n", "move-n", "move-e", "move-e", "strike", "move-w", "move-w", "move-w", "move-w", "strike", "move-e", "move-s", "cross-strike", "move-n", "move-n", "move-n", "move-n", "move-e", "move-e", "wait", "wait", "dodge", "move-s", "cross-strike", "move-e", "move-s", "strike", "move-w", "move-w", "move-w", "move-w", "strike", "fit-long",
+        "move-n", "move-n", "move-w", "move-n", "fit-quick", "fit-long", "strike", "move-n", "move-e", "strike", "move-e", "move-s", "move-s", "move-w", "cross-strike", "move-w", "move-n", "cross-strike", "wait", "strike", "move-n", "move-e", "strike",
+        "move-n", "move-n", "move-w", "move-w", "move-n", "move-n", "move-n", "move-e", "strike", "move-s", "move-w", "move-s", "move-s", "move-e", "move-s", "wait", "wait", "strike", "move-n", "move-e", "move-e", "move-e", "cross-strike", "move-w", "move-w", "move-w", "move-w", "move-n", "move-n", "wait", "wait", "cross-strike", "move-n", "move-e", "strike",
+        "move-n", "move-n", "move-e", "move-n", "move-n", "move-n", "preview-strike", "rewind", "strike", "move-s", "move-w", "move-w", "move-w", "strike", "wait", "cross-strike", "move-e", "move-s", "move-s", "move-s", "cross-strike", "move-n", "move-n", "move-n", "move-n", "strike", "move-s", "move-w", "strike",
+        "move-n", "move-n", "move-e", "move-n", "strike", "move-n", "move-w", "move-w", "move-s", "strike", "move-s", "move-e", "cross-strike", "move-e", "move-n", "move-n", "move-n", "strike", "move-e", "move-s", "strike", "move-w", "move-w", "move-w", "move-s", "strike", "move-s", "move-e", "cross-strike",
+        "move-n", "move-n", "move-w", "move-n", "wait", "dodge", "strike", "move-n", "move-e", "move-e", "move-e", "move-e", "dodge", "strike", "move-n", "move-n", "move-w", "strike", "move-s", "move-s", "move-s", "move-s", "wait", "dodge", "move-s", "cross-strike", "move-n", "move-w", "move-w", "move-n", "wait", "dodge", "strike", "move-n", "move-e", "move-e", "move-e", "move-e", "dodge", "strike", "move-n", "move-n", "move-w", "strike"
+      ],
+      "cases": [
+        {"phase":"l01","id":"K1","at":0,"length":1,"misread":["move-n","strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","aim"],"flip":{"key":"scale","value":0}},
+        {"phase":"l02","id":"K1","at":26,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","aim"],"flip":{"key":"scale","value":0},"from":"l01"},
+        {"phase":"l02","id":"K2","at":26,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","rotation"],"flip":{"key":"frameOffset","value":1}},
+        {"phase":"l03","id":"K2","at":45,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","rotation"],"flip":{"key":"frameOffset","value":2},"from":"l02"},
+        {"phase":"l03","id":"K3","at":45,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","visual"],"flip":{"key":"oppositionScale","value":5}},
+        {"phase":"l04","id":"K3","at":84,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","visual"],"flip":{"key":"oppositionScale","value":5}},
+        {"phase":"l04","id":"K4","at":84,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["enemy","left"],"conditionPath":["enemy","load"],"flip":{"key":"limit","value":30}},
+        {"phase":"l05","id":"K4","at":119,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["enemy","left"],"conditionPath":["enemy","load"],"flip":{"key":"limit","value":30},"from":"l04"},
+        {"phase":"l05","id":"K1","at":119,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","blocked"],"flip":{"key":"scale","value":0}},
+        {"phase":"l05","id":"K2","at":119,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","blocked"],"flip":{"key":"frameOffset","value":2}},
+        {"phase":"l06","id":"K3","at":154,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","fit"],"flip":{"key":"fitScale","value":0}},
+        {"phase":"l06","id":"K4","at":154,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["enemy","left"],"conditionPath":["enemy","load"],"flip":{"key":"limit","value":30}},
+        {"phase":"l07","id":"K1","at":193,"length":1,"misread":["strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","visual"],"flip":{"key":"scale","value":0},"from":"l01"},
+        {"phase":"l08","id":"K2","at":221,"length":1,"misread":["strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","rotation"],"flip":{"key":"frameOffset","value":2},"from":"l02"},
+        {"phase":"l09","id":"K3","at":247,"length":1,"misread":["strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","sign"],"flip":{"key":"oppositionScale","value":5},"from":"l04"},
+        {"phase":"l10","id":"K4","at":289,"length":1,"misread":["strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["enemy","left"],"conditionPath":["enemy","load"],"flip":{"key":"limit","value":30},"from":"l04"}
+      ],
+      "elements": {
+        "l01": {"id":"K1","slot":"K1","conditionPath":["enemy","visual"],"present":"test-bay","effectPath":["torque"]},
+        "l02": {"id":"K2","slot":"K2","conditionPath":["enemy","aim"],"present":true,"effectPath":["torque"]},
+        "l03": {"id":"K3","slot":"K3","conditionPath":["enemy","signed"],"present":true,"effectPath":["torque"],"restAt":43,"restPath":["y"]},
+        "l04": {"id":"K4","slot":"K4","conditionPath":["enemy","load"],"present":1.06,"effectPath":["enemy","left"]},
+        "l05": {"id":"n05","slot":"K1","conditionPath":["enemy","blocked"],"present":true,"effectPath":["torque"]},
+        "l06": {"id":"n06","slot":"K3","conditionPath":["enemy","fit"],"present":true,"effectPath":["torque"],"restAt":152,"restPath":["gear"]},
+        "l07": {"id":"n07","slot":"K1","conditionPath":["enemy","attack"],"present":"burst","effectPath":["torque"]},
+        "l08": {"id":"n08","slot":"K2","conditionPath":["enemy","frameAdvance"],"present":1,"effectPath":["torque"],"restAt":212,"restPath":["previewed"]},
+        "l09": {"id":"n09","slot":"K3","conditionPath":["enemy","sign"],"present":-1,"effectPath":["torque"]},
+        "l10": {"id":"n10","slot":"K4","conditionPath":["enemy","load"],"present":1.48,"effectPath":["enemy","left"]}
+      }
+    },
+    {
+      "seed": 2,
+      "actions": [
+        "move-e", "strike", "dodge", "move-n", "move-n", "move-n", "strike", "move-s", "move-s", "move-s", "move-s", "strike", "move-n", "move-n", "move-n", "move-n", "strike",
+        "move-n", "move-n", "move-e", "move-n", "move-n", "move-n", "strike", "move-s", "move-s", "move-s", "move-s", "strike", "move-n", "move-e", "cross-strike", "move-w", "move-w", "move-w", "move-n", "move-w", "cross-strike", "move-n", "move-n", "move-e", "strike",
+        "move-n", "move-w", "rewind", "rewind", "cross-strike", "strike", "move-n", "move-n", "move-n", "move-n", "strike", "move-s", "move-s", "move-s", "move-s", "strike", "move-n", "move-n", "move-n", "move-n", "strike", "move-s", "move-s", "move-s", "move-s", "strike",
+        "move-n", "move-n", "move-w", "move-n", "move-w", "strike", "move-n", "move-e", "move-e", "move-n", "strike", "move-e", "move-s", "move-s", "move-e", "strike", "move-s", "move-w", "move-w", "move-s", "strike", "move-n", "move-w", "move-n", "move-w", "strike", "move-n", "move-e", "move-e", "move-n", "strike", "move-e", "move-s", "move-s", "move-e", "strike",
+        "move-n", "move-n", "move-e", "move-e", "strike", "move-w", "move-w", "move-w", "move-w", "strike", "move-e", "move-s", "cross-strike", "move-n", "move-n", "move-n", "move-n", "move-e", "move-e", "wait", "wait", "dodge", "move-s", "cross-strike", "move-e", "move-s", "strike", "move-w", "move-w", "move-w", "move-w", "strike", "fit-long",
+        "move-n", "move-n", "move-e", "move-n", "fit-quick", "fit-long", "strike", "move-s", "move-w", "strike", "move-e", "move-n", "move-n", "move-w", "cross-strike", "move-e", "move-s", "cross-strike", "wait", "strike", "move-s", "move-w", "strike",
+        "move-n", "strike", "move-n", "move-e", "move-e", "move-n", "move-n", "move-n", "move-w", "wait", "strike", "move-s", "move-w", "move-w", "move-w", "cross-strike", "move-e", "move-e", "move-e", "move-e", "move-s", "move-s", "wait", "wait", "cross-strike", "move-s", "move-w", "strike",
+        "move-n", "move-n", "move-e", "move-n", "move-n", "move-n", "preview-strike", "rewind", "strike", "move-s", "move-w", "move-w", "move-w", "strike", "wait", "cross-strike", "move-e", "move-s", "move-s", "move-s", "cross-strike", "move-n", "move-n", "move-n", "move-n", "strike", "move-s", "move-w", "strike",
+        "move-n", "move-n", "move-e", "move-n", "move-n", "move-n", "wait", "wait", "strike", "move-s", "move-s", "move-s", "move-s", "strike", "move-n", "move-n", "cross-strike", "move-n", "move-w", "move-w", "move-s", "cross-strike", "move-n", "move-n", "strike", "move-s", "move-s", "move-s", "move-e", "strike", "move-e", "move-n", "cross-strike",
+        "move-n", "strike", "move-n", "move-e", "move-n", "move-n", "move-n", "wait", "strike", "move-s", "move-w", "move-w", "move-w", "wait", "dodge", "move-w", "strike", "move-e", "move-e", "move-e", "move-e", "wait", "dodge", "move-w", "cross-strike", "move-s", "move-s", "move-s", "move-w", "wait", "dodge", "move-s", "strike", "move-n", "move-n", "move-n", "move-n", "wait", "dodge", "move-s", "strike", "move-s", "move-w", "move-w", "move-w", "wait", "dodge", "move-w", "strike"
+      ],
+      "cases": [
+        {"phase":"l01","id":"K1","at":1,"length":1,"misread":["move-n","strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","aim"],"flip":{"key":"scale","value":0}},
+        {"phase":"l02","id":"K1","at":23,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","aim"],"flip":{"key":"scale","value":0},"from":"l01"},
+        {"phase":"l02","id":"K2","at":23,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","rotation"],"flip":{"key":"frameOffset","value":1}},
+        {"phase":"l03","id":"K2","at":57,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","rotation"],"flip":{"key":"frameOffset","value":2},"from":"l02"},
+        {"phase":"l03","id":"K3","at":57,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","visual"],"flip":{"key":"oppositionScale","value":5}},
+        {"phase":"l04","id":"K3","at":73,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","visual"],"flip":{"key":"oppositionScale","value":5}},
+        {"phase":"l04","id":"K4","at":73,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["enemy","left"],"conditionPath":["enemy","load"],"flip":{"key":"limit","value":30}},
+        {"phase":"l05","id":"K4","at":108,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["enemy","left"],"conditionPath":["enemy","load"],"flip":{"key":"limit","value":30},"from":"l04"},
+        {"phase":"l05","id":"K1","at":108,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","blocked"],"flip":{"key":"scale","value":0}},
+        {"phase":"l05","id":"K2","at":108,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","blocked"],"flip":{"key":"frameOffset","value":2}},
+        {"phase":"l06","id":"K3","at":143,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","fit"],"flip":{"key":"fitScale","value":0}},
+        {"phase":"l06","id":"K4","at":143,"length":1,"misread":["cross-strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["enemy","left"],"conditionPath":["enemy","load"],"flip":{"key":"limit","value":30}},
+        {"phase":"l07","id":"K1","at":175,"length":1,"misread":["strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","visual"],"flip":{"key":"scale","value":0},"from":"l01"},
+        {"phase":"l08","id":"K2","at":208,"length":1,"misread":["strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","rotation"],"flip":{"key":"frameOffset","value":2},"from":"l02"},
+        {"phase":"l09","id":"K3","at":233,"length":1,"misread":["strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["torque"],"conditionPath":["enemy","sign"],"flip":{"key":"oppositionScale","value":5},"from":"l04"},
+        {"phase":"l10","id":"K4","at":274,"length":1,"misread":["strike"],"control":["wait"],"accept":{"path":["notice"],"equals":"released"},"effectPath":["enemy","left"],"conditionPath":["enemy","load"],"flip":{"key":"limit","value":30},"from":"l04"}
+      ],
+      "elements": {
+        "l01": {"id":"K1","slot":"K1","conditionPath":["enemy","visual"],"present":"test-bay","effectPath":["torque"]},
+        "l02": {"id":"K2","slot":"K2","conditionPath":["enemy","aim"],"present":true,"effectPath":["torque"]},
+        "l03": {"id":"K3","slot":"K3","conditionPath":["enemy","signed"],"present":true,"effectPath":["torque"],"restAt":44,"restPath":["y"]},
+        "l04": {"id":"K4","slot":"K4","conditionPath":["enemy","load"],"present":1.06,"effectPath":["enemy","left"]},
+        "l05": {"id":"n05","slot":"K1","conditionPath":["enemy","blocked"],"present":true,"effectPath":["torque"]},
+        "l06": {"id":"n06","slot":"K3","conditionPath":["enemy","fit"],"present":true,"effectPath":["torque"],"restAt":141,"restPath":["gear"]},
+        "l07": {"id":"n07","slot":"K1","conditionPath":["enemy","attack"],"present":"burst","effectPath":["torque"]},
+        "l08": {"id":"n08","slot":"K2","conditionPath":["enemy","frameAdvance"],"present":1,"effectPath":["torque"],"restAt":194,"restPath":["previewed"]},
+        "l09": {"id":"n09","slot":"K3","conditionPath":["enemy","sign"],"present":-1,"effectPath":["torque"]},
+        "l10": {"id":"n10","slot":"K4","conditionPath":["enemy","load"],"present":1.48,"effectPath":["enemy","left"]}
+      }
+    }
+  ]
+}

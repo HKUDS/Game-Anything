@@ -1,0 +1,526 @@
+{
+  "version": 2,
+  "template": "story-rpg",
+  "genre": {
+    "doc": "story-rpg.md",
+    "match": "exact"
+  },
+  "targetMinutes": 18,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Seat the required participants"
+    },
+    {
+      "id": "act-2",
+      "focus": "Rebuild support after attendance changes"
+    },
+    {
+      "id": "act-3",
+      "focus": "Resolve the final decision"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.13,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show that the eligible count falls short of the K1 minimum"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Secure enough eligible participants before calling the decision"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.31,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Allow participants to give no position under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Win under a rule counting only decisive positions"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.21,
+      "rest": {
+        "active": true,
+        "activity": "Rehearse one count and retract provisional commitments"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Use the same visible positions with a K3 denominator that includes all present"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Secure another affirmative position to pass"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.45,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Apply a higher fraction under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Meet the exact required integer count"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.67,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Have a previously committed participant leave under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Restore participation and sufficient support before the deadline"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.34,
+      "rest": {
+        "active": true,
+        "activity": "Review the provisional count with the decision clock held"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Announce a different count basis and stronger fraction under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Rebuild the set of commitments under the announced rule"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.74,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Introduce observers who do not contribute to K1 participation"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Distinguish eligible attendance and meet the minimum"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.49,
+      "rest": {
+        "active": true,
+        "activity": "Rehearse the revised count before finalizing promises"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Change one decisive commitment into no position for K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Use the count of decisive positions correctly"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.81,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Add a neutral participant under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Determine whether current affirmative support still passes"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.95,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Alter eligibility and require the stronger K4 fraction in the final decision"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Pass the amended decision with no unused round remaining"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "threshold",
+      "parameters": {
+        "eligiblePresent": "number",
+        "required": "number",
+        "comparison": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "yes": "number",
+        "no": "number",
+        "denominatorPolicy": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "yes": "number",
+        "present": "number",
+        "denominatorPolicy": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "yes": "number",
+        "denominator": "number",
+        "fraction": "array"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Have a previously committed participant leave under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Show the lost minimum participation and the affected allies before debate resumes"
+    },
+    {
+      "level": "l10",
+      "description": "Record the final count with its denominator and release condition"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Civics",
+      "topic": "Voting rules",
+      "slots": {
+        "K1": {
+          "claim": "A motion cannot transact business under an attendance quorum until the required number of eligible members are present.",
+          "terms": [
+            "attendance quorum",
+            "eligible members"
+          ],
+          "parameters": {
+            "eligiblePresent": 7,
+            "required": 8,
+            "comparison": ">="
+          }
+        },
+        "K2": {
+          "claim": "With a strict majority of votes cast and abstentions excluded, yes must outnumber no.",
+          "terms": [
+            "votes cast",
+            "strict majority"
+          ],
+          "parameters": {
+            "yes": 5,
+            "no": 4,
+            "denominatorPolicy": "yes plus no; yes > half"
+          }
+        },
+        "K3": {
+          "claim": "Under a majority-of-members-present charter, an abstention increases the denominator relative to counting only votes cast without adding a yes.",
+          "terms": [
+            "members present",
+            "abstention"
+          ],
+          "parameters": {
+            "yes": 5,
+            "present": 10,
+            "denominatorPolicy": "all present; yes > half"
+          }
+        },
+        "K4": {
+          "claim": "At an at-least-two-thirds threshold, the minimum number of yes votes is the ceiling of two thirds of the specified denominator.",
+          "terms": [
+            "two-thirds threshold",
+            "minimum yes count"
+          ],
+          "parameters": {
+            "yes": 7,
+            "denominator": 11,
+            "fraction": [
+              2,
+              3
+            ]
+          }
+        }
+      }
+    },
+    {
+      "subject": "Computing",
+      "topic": "Replica acknowledgements and decision policies",
+      "slots": {
+        "K1": {
+          "claim": "A storage coordinator enforcing a participation minimum will not evaluate write approval until enough eligible replicas respond.",
+          "terms": [
+            "participation minimum",
+            "eligible replicas"
+          ],
+          "parameters": {
+            "eligiblePresent": 3,
+            "required": 4,
+            "comparison": ">="
+          }
+        },
+        "K2": {
+          "claim": "A replica controller configured to require a strict majority of decisive yes/no acknowledgements excludes a report of no position from its denominator.",
+          "terms": [
+            "decisive acknowledgements",
+            "replica controller"
+          ],
+          "parameters": {
+            "yes": 3,
+            "no": 2,
+            "denominatorPolicy": "yes plus no; yes > half"
+          }
+        },
+        "K3": {
+          "claim": "For a controller configured for a strict majority of all responding replicas, neutral responders stay in the denominator but do not acknowledge yes.",
+          "terms": [
+            "responding replicas",
+            "neutral responders"
+          ],
+          "parameters": {
+            "yes": 3,
+            "present": 6,
+            "denominatorPolicy": "all responding; yes > half"
+          }
+        },
+        "K4": {
+          "claim": "A replica policy requiring at least two thirds of eligible acknowledgements needs the corresponding integer ceiling before confirming a write.",
+          "terms": [
+            "eligible acknowledgements",
+            "integer ceiling"
+          ],
+          "parameters": {
+            "yes": 4,
+            "denominator": 7,
+            "fraction": [
+              2,
+              3
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

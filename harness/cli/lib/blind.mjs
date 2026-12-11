@@ -3,6 +3,7 @@ import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirS
 import os from 'node:os';
 import path from 'node:path';
 import { openPackageFile, UsageError } from './runtime.mjs';
+import { previewRuntime, runtimeDigest } from './preview-runtime.mjs';
 
 const MARKER = '.ga-blind.json';
 export const BLIND_REPORT = 'qa/playtest-v2.json';
@@ -57,10 +58,10 @@ export function makeBlindPack(pkg, repo, out) {
     mkdirSync(path.dirname(target), { recursive: true });
     copyFileSync(file, target);
   }
-  const manifest = { id: build.game, version: build.version, entry: build.entry };
+  const manifest = previewRuntime(pkg.manifest);
   if (playableIdentity(root, manifest).digest !== build.digest) throw new UsageError('playable build changed during export');
   writeFileSync(path.join(root, 'ga.json'), json(manifest), { flag: 'wx' });
-  writeFileSync(path.join(root, MARKER), json({ ...build, packId: randomUUID(), pipelineVersion: 2 }), { flag: 'wx' });
+  writeFileSync(path.join(root, MARKER), json({ ...build, runtimeDigest: runtimeDigest(manifest), packId: randomUUID(), pipelineVersion: 2 }), { flag: 'wx' });
   writeFileSync(path.join(root, 'RUN.md'),
     '# Run the blind playtest\n\nOpen the entry URL and follow PLAYTEST.md.\n',
     { flag: 'wx' });
@@ -121,8 +122,11 @@ async function screenshot(root, relative, prefix) {
 export async function importBlindPack(pkg, pack, { reportPath = 'playtest.json', session } = {}) {
   const marker = await packageJSON(pack, MARKER);
   const build = playableIdentity(pkg.root, pkg.manifest);
+  const exported = await packageJSON(pack, 'ga.json');
   if (!text(marker?.packId) || !sameBuild(build, marker) ||
-    !sameBuild(build, playableIdentity(pack, await packageJSON(pack, 'ga.json')))) {
+    !sameBuild(build, playableIdentity(pack, exported)) ||
+    marker.runtimeDigest !== undefined && (marker.runtimeDigest !== runtimeDigest(pkg.manifest) ||
+      marker.runtimeDigest !== runtimeDigest(exported))) {
     throw new UsageError('blind pack does not match the current playable build');
   }
   const report = await packageJSON(pack, reportPath);
@@ -164,7 +168,8 @@ async function judgeBlind(pkg, report) {
   try {
     validateReport(report);
     if (report.isolated !== true || !text(report.pack?.packId) || report.packId !== report.pack.packId ||
-      !sameBuild(playableIdentity(pkg.root, pkg.manifest), report.pack)) {
+      !sameBuild(playableIdentity(pkg.root, pkg.manifest), report.pack) ||
+      report.pack.runtimeDigest !== undefined && report.pack.runtimeDigest !== runtimeDigest(pkg.manifest)) {
       throw new UsageError('no isolated report bound to this playable build');
     }
     for (const [row, key] of evidenceFields(report)) await screenshot(pkg.evidenceRoot ?? pkg.root, row[key], 'qa/blind/');
@@ -192,7 +197,7 @@ export async function blindSuite({ pkg }) {
   try { report = await packageJSON(pkg.evidenceRoot ?? pkg.root, BLIND_REPORT); }
   catch (error) {
     return { status: 'NOT_RUN', summary: error.code === 'ENOENT'
-      ? `Missing ${BLIND_REPORT}. Prepare a newcomer ticket with npx ga session blind <dir> --host manual.` : error.message, details: {} };
+      ? `Missing ${BLIND_REPORT}. Prepare a newcomer ticket with npx --no-install ga session blind <dir> --host manual.` : error.message, details: {} };
   }
   return judgeBlind(pkg, report);
 }

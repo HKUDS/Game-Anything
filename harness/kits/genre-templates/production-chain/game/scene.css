@@ -94,3 +94,116 @@ html:is([data-ga-state="ready"], [data-ga-state="paused"]) .ga-tutorial > * { vi
   .annotation, .target, .ga-tutorial__toggle { font-size: var(--ga-type-small); }
   .order-label { letter-spacing: -.025em; }
 }
+/* The screen-reader copy of the current tip keeps the tip's own ink-on-paper pairing, even over a dark sky. */
+.ga-tutorial__live { color: var(--ga-ink); background: var(--ga-surface); }
+/* On a phone the loader's order is one row, with its profit stamp beside the words, so the
+   button stays a strip under the hopper instead of a block over it. */
+@media (max-width: 679px) {
+  .target.port[data-ga-action="feed"] { padding-block: 0; white-space: nowrap; }
+  .target.port[data-ga-action="feed"] .net { display: inline-block; margin: 0 0 0 .4em; }
+}
+
+/* Leave the loader visible above its button during the opening prompt. */
+.target .net[data-look="meter"] { border: 0; box-shadow: none; background: none; }
+#mast .subtitle[hidden] { display: none; }
+html:is([data-ga-state="ready"], [data-ga-state="ended"]) #mast > :not(#settings),
+html[data-ga-state="ready"] :is(#objects, #scenery) { visibility: hidden; }
+#ready .seal { display: none; }
+#ready { width: min(400px, calc(100% - 34px)); }
+@media (min-width: 680px) and (min-height: 560px) {
+  .ga-tutorial__prompt[data-ga-prompt="feed"] {
+    left: calc(16.6vw + 83px) !important;
+    top: calc(53.5vh + 43px) !important;
+  }
+}
+@media (max-width: 679px) and (min-height: 701px) {
+  .ga-tutorial__prompt[data-ga-prompt="feed"] { top: calc(29.4vh - 77px) !important; }
+}
+@media (max-width: 679px) {
+  #ready, #end { width: min(300px, calc(100% - 34px)); }
+  #ready { padding: 10px; font-size: 15px; }
+  #ready #rules { line-height: 1.28; }
+  #end:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 5px;
+    padding: 7px;
+    font-size: 14px;
+    top: 39%;
+  }
+  #end > :not(button) { grid-column: 1 / -1; margin: 0; }
+  #end h2 { font-size: 25px; }
+  #end :is(.recap,[data-ga-cause]) { line-height: 1.2; }
+  #end #tally, #end #run-history { margin: 0; }
+  #end .history-label { font-size: inherit; }
+  #end #run-history { max-height: 28px; overflow: auto; }
+  #end #run-history li { padding-block: 2px; }
+  #end :is(#restart, #end-reset) { margin: 0; min-height: 44px; padding: 3px 4px; font-size: 16px; }
+}
+@media (max-width: 679px) {
+  .past-tutorial #mast :is(h1,.goal) { display: none; }
+  .target.port { padding: 2px 4px; font-size: 14px; line-height: 1.05; }
+  .target.port .net { margin-block-start: 2px; }
+  .annotation { padding: 3px 5px; font-size: 15px; }
+  #mast .measure { padding: 3px 5px; }
+  #news { font-size: 15px; padding-block: 4px; }
+}
+@media (max-width: 679px) {
+  .line-started #mast :is(h1,.goal) { display: none; }
+  #ready { width: min(308px, calc(100% - 34px)); padding: 7px; }
+  #ready :is(p,h2) { margin-bottom: 4px; }
+  #ready h2 { font-size: 25px; }
+  #ready #rules { line-height: 1.17; }
+  #ready #start { min-height: 44px; padding-block: 0; }
+  #end:not([hidden]) { gap: 2px 4px; }
+  #end .receipt-plot { height: 46px; }
+  #end .history-label { grid-column: 1; text-align: left; white-space: nowrap; }
+  #end #run-history { grid-column: 2; grid-template-columns: 1fr; text-align: right; }
+  #end #run-history li { font-size: 12px; gap: 3px; }
+  #end #run-history .rh-age { display: none; }
+}
+
+/* Keep tutorial feedback off the machine faces during the three linking steps. */
+@media (min-width: 680px) and (min-height: 560px) {
+  .ga-tutorial__confirmed { left: var(--safe) !important; top: calc(var(--safe) + 164px) !important; }
+  .ga-tutorial__prompt[data-ga-prompt="process-0"] {
+    left: calc(44.3vw + 82px) !important;
+    top: calc(39.8vh + 42px) !important;
+  }
+  .ga-tutorial__prompt[data-ga-prompt="ship-0"] {
+    left: auto !important;
+    right: calc(17.2vw + 83px);
+    top: calc(39.8vh + 42px) !important;
+  }
+}
+@media (max-width: 679px) and (min-height: 701px) {
+  .ga-tutorial__confirmed {
+    left: var(--safe) !important;
+    top: calc(var(--safe) + 101px) !important;
+  }
+  .ga-tutorial__prompt[data-ga-prompt="process-0"] {
+    left: var(--safe) !important;
+    top: calc(48.2vh + 79px) !important;
+    max-inline-size: min(145px, 41vw);
+    font-size: 14px;
+  }
+  .ga-tutorial__prompt[data-ga-prompt="ship-0"] {
+    left: calc(25vw + 49px) !important;
+    top: calc(74.3vh - 76px) !important;
+    max-inline-size: min(155px, 43vw);
+    font-size: 14px;
+  }
+}
+@media (max-width: 679px) {
+  .ga-tutorial__toggle[data-tutorial-control="replay"] {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 679px) {
+  body:not(.past-tutorial):has([data-tutorial-control="replay"]) #settings .setting {
+    padding-inline: 5px;
+    min-inline-size: 44px;
+    font-size: 15px;
+  }
+}

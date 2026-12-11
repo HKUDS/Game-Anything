@@ -15,7 +15,7 @@ const CATALOG_PATH = 'game/data/levels.json';
 const kinds = ['teach', 'practise', 'test', 'twist', 'rest', 'climax'];
 const isCatalog = (doc) => doc.id === CATALOG_PATH || parse(doc.text)?.kind === 'level-catalog';
 const documents = new Map();
-let active, table, index = 0, reviewDraft, measurement, measuring = false, saving = false, testing = false, map;
+let active, table, index = 0, reviewDraft, measurement, measuring = false, saving = false, testing = false, map, testedInput, runtimeCheck;
 const source = $('document-text');
 const status = $('status');
 
@@ -69,10 +69,12 @@ function renderTabs() {
 }
 function select(doc) {
   active = doc;
+  $('workspace').dataset.scope = doc.scope;
   table = undefined;
   index = 0;
   source.value = doc.text;
-  $('source').open = !doc.text || !parse(doc.text);
+  source.readOnly = doc.scope === 'unsupported';
+  $('source').open = !doc.text || !parse(doc.text) || ['runtime', 'unsupported'].includes(doc.scope);
   renderFileTitle();
   map.select();
   renderTabs();
@@ -86,6 +88,7 @@ function select(doc) {
 function renderFileTitle() {
   $('file-title').textContent = active.id === LEVELS ? t('levelPlan') : isCatalog(active) ? t('levelSettings') : active.id;
   $('file-title').title = active.id;
+  $('file-scope').textContent = t(active.scope);
 }
 
 function problemItem(problem) {
@@ -100,12 +103,15 @@ function problemItem(problem) {
 }
 
 function renderValidation() {
-  $('review').disabled = !dirty(active) || !active.validation?.ok || active.validation.text !== active.text;
+  $('review').disabled = !dirty(active) || !active.validation?.ok || active.validation.text !== active.text ||
+    active.scope === 'unsupported' || (active.scope === 'runtime' && !matchesTest());
   const list = $('problems');
   const pending = active.validation?.text !== active.text;
   const problems = pending ? [] : active.validation.problems;
   list.dataset.valid = String(!pending && !problems.length);
-  list.replaceChildren(...(pending ? [element('li', t('checking'))] : problems.length ? problems.map(problemItem) : [element('li', t('valid'))]));
+  list.replaceChildren(...(active.scope === 'unsupported' ? [problemItem(active.reason)] :
+    pending ? [element('li', t('checking'))] : problems.length ? problems.map(problemItem) :
+      [element('li', t(active.scope === 'runtime' ? 'validJsonDraft' : 'valid'))]));
   status.textContent = t(dirty(active) ? 'draft' : 'saved');
   renderTest();
 }
@@ -127,9 +133,10 @@ function scheduleValidation() {
   }, 230);
 }
 function update(text, { raw = false, fields = true } = {}) {
-  if (active.text === text) return;
+  if (active.scope === 'unsupported' || active.text === text) return;
   const alreadyDirty = dirty(active);
   active.text = text;
+  active.testProblem = undefined;
   world.noteEdit(active.id, text);
   if (!raw) source.value = text;
   if (fields) renderInspector();
@@ -351,7 +358,45 @@ function renderTest() {
   note.textContent = hasProblems ? t('fixDraft') : unsupported ? t('draftUnavailable') : '';
   $('test-info').hidden = !mapLevel() || !note.textContent;
   $('test-info').querySelector('a').hidden = !hasProblems;
+  const runtime = active?.scope === 'runtime';
+  $('test-runtime').hidden = !runtime;
+  $('test-runtime').disabled = !runtime || !dirty(active) || !valid || testing;
+  const runtimeNote = $('runtime-note');
+  const feedback = matchesTest() ? testedInput.evidence : null;
+  runtimeNote.hidden = !runtime;
+  runtimeNote.textContent = !runtime ? '' : active.testProblem ??
+    (active.rebuild ? t('rebuildRuntime', { compiler: active.rebuild }) : feedback ? t('choiceFeedback', feedback) :
+      runtimeCheck?.problems.length ? runtimeCheck.problems.join(' · ') : t('testRuntime'));
 }
+
+function matchesTest() {
+  return testedInput && active?.id === testedInput.id && active.text === testedInput.text && active.revision === testedInput.revision;
+}
+
+$('test-runtime').addEventListener('click', async () => {
+  const doc = active;
+  const input = draft(doc);
+  const lang = language;
+  testing = true;
+  doc.testProblem = undefined;
+  renderTest();
+  $('world-status').textContent = t('checkingChoice');
+  try {
+    const result = await api('test-draft', input, lang);
+    testedInput = result.ok ? { ...input, evidence: result.evidence } : testedInput;
+    if (doc !== active || doc.text !== input.text || doc.revision !== input.revision || language !== lang) return;
+    if (!result.ok) throw new Error(result.problems.join(' · '));
+    runtimeCheck = null;
+    world.showCompiled({ ...input, previewUrl: result.previewUrl });
+    $('world-status').focus();
+  } catch (error) {
+    doc.testProblem = message(error.message) ?? error.message;
+    world.update();
+  } finally {
+    testing = false;
+    renderValidation();
+  }
+});
 
 $('test-draft').addEventListener('click', async () => {
   const input = { ...draft(), level: mapLevel().id };
@@ -498,6 +543,7 @@ $('save').addEventListener('click', async () => {
     if (!result.ok) throw new Error(result.problems.join(' · '));
     const doc = documents.get(input.id);
     doc.saved = input.text;
+    doc.rebuild = result.rebuild;
     if (input.id !== LEVELS) measurement = undefined;
     doc.revision = result.revision;
     doc.validation = { ok: true, problems: [], text: input.text };
@@ -520,10 +566,11 @@ localize();
 status.textContent = t('opening');
 try {
   const state = await api('workspace');
+  runtimeCheck = state.runtimeCheck;
   $('title').textContent = state.title;
   map = levelMap({ ...state.grid, edit: setFields });
-  for (const { id, text, revision, problems } of state.documents) {
-    documents.set(id, { id, saved: text, text: text ?? '', revision, validation: { text: text ?? '', problems, ok: !problems.length } });
+  for (const { id, text, revision, scope, reason, problems } of state.documents) {
+    documents.set(id, { id, scope, reason, saved: text, text: text ?? '', revision, validation: { text: text ?? '', problems, ok: !problems.length } });
   }
   $('workspace').hidden = false;
   select([...documents.values()].find(isCatalog) ?? documents.get(LEVELS));

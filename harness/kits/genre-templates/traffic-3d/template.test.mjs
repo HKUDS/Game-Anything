@@ -157,3 +157,23 @@ test('each materialized v1 env replays exact train and held-out traces through t
   }
 });
 
+
+test('existing traffic phases have a matched signal-timing decision and measured queue outcome', () => {
+  const { api } = kernel();
+  for (const [index, phase] of ['opening', 'junctions', 'rush'].entries()) {
+    while (api.phase() !== phase && api.status() === 'playing') {
+      step(api, 'main-0', 'run');
+    }
+    assert.equal(api.phase(), phase);
+    const start = snapshot(api);
+    const gate = index;
+    const results = ['main-', 'cross-'].map((route) => {
+      api.restore(start);
+      step(api, route + gate, 'run');
+      const { peaks, queues } = api.state().junctions[gate];
+      return [peaks[0], queues[0]];
+    });
+    assert(results[0][0] < results[1][0] || results[0][1] < results[1][1], phase);
+    api.restore(start);
+  }
+});

@@ -7,10 +7,12 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
+import { playableIdentity } from '../lib/blind.mjs';
 import { buildPack, readBoxes, readStyle, readTitles, readGame } from '../lib/pack.mjs';
 import { dominantShare, logoText, RATIOS } from '../lib/pack-cover.mjs';
 import { judgeMotion, MOTION, motionReport, sampleTimes, seededRandomScript } from '../lib/pack-gif.mjs';
 import { openBrowser } from '../lib/runtime.mjs';
+import { verificationDigest } from '../lib/registry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURE = path.join(HERE, 'fixtures', 'pack-tiny');
@@ -134,6 +136,26 @@ test('ga pack refuses missing, mis-shaped or blank key art', async (t) => {
   await assert.rejects(buildPack(dir, { browser: await browser(t) }), /at least 1280×720/);
   await writeFile(path.join(store, 'keyart-16x9.png'), await sharp({ create: { width: 1600, height: 900, channels: 3, background: '#808080' } }).png().toBuffer());
   await assert.rejects(buildPack(dir, { browser: await browser(t) }), /looks blank/);
+});
+
+test('the official cover changes both verification identities and pack tells the publisher when to verify', async (t) => {
+  const dir = await workspace(t);
+  const manifestPath = path.join(dir, 'ga.json');
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  const args = [GA, 'pack', dir, '--registry-cover', '--json'];
+  await assert.rejects(run(process.execPath, args), /registrySource/);
+  await writeFile(path.join(dir, 'store/cover.json'), JSON.stringify({
+    registrySource: { kind: 'code', license: 'CC0-1.0', author: 'Test artist' },
+  }));
+  const before = { build: playableIdentity(dir, manifest).digest, release: verificationDigest(dir) };
+  const { stdout, stderr } = await run(process.execPath, args);
+  assert.match(stderr, /official registry cover written\. Run release verification with this cover in place/);
+  const { registryCover } = JSON.parse(stdout);
+  assert.equal(registryCover, 'game/assets/cover.webp');
+  const currentManifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  assert.equal(currentManifest.cover, registryCover);
+  assert.notEqual(playableIdentity(dir, currentManifest).digest, before.build);
+  assert.notEqual(verificationDigest(dir), before.release);
 });
 
 test('ga pack --gif records a seeded run into a GIF and WebP under 3 MB', async (t) => {

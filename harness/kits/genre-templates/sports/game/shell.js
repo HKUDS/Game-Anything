@@ -1,9 +1,12 @@
 // Adapted from the shared template shell. The match board replaces the quota HUD.
-import { geometry, paint, controls, annotate, noticeAnchor, shotTime, throwerAt } from './scene.js';
-import { playCue } from './sound.js';
+import { geometry, paint, controls, annotate, noticeAnchor, shotTime, throwerAt, actionObject } from './scene.js';
+import { revealCues } from './sound.js';
+import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
 import { createTutorial } from './tutorial.mjs';
 import { tutorial } from './presentation.js';
-import art from './art-settings.js';
+import { look, settings } from './art-look.js';
+import phaseWitness from './data/phase-witness.json' with { type: 'json' };
 
 const $ = (s) => document.querySelector(s);
 const ui = Object.fromEntries(['stage', 'objects', 'scenery', 'settings', 'stats', 'news', 'end', 'menu',
@@ -11,6 +14,7 @@ const ui = Object.fromEntries(['stage', 'objects', 'scenery', 'settings', 'stats
   'energy', 'rocks'].map((id) => [id, $('#' + id)]));
 const canvas = $('canvas');
 const ctx = canvas.getContext('2d', { alpha: false });
+const audio = createPackAudio(cues);
 const kernel = window.GAKernel(window.GAME_RULES);
 const G = kernel.api;
 const { config } = kernel.def;
@@ -23,18 +27,31 @@ let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
 let paused = false;
 let sound = false;
 let dirty = true;
-let layout, guidance, palette;
+let layout, guidance;
 let effect = null;
 let previousStones = [];
 let previousMode = 'aim';
+let previousEnergy = 0;
 let newsWanted = false;
 let guidePending, guideStep = 0;
 let focusAction = false;
 let pauseStarted = 0, pausedTotal = 0;
+let soundChange = 0, audioPaused = false;
 
-document.documentElement.dataset.pack = art.pack;
+document.documentElement.dataset.pack = settings.pack;
 window.__GA__ = G;
+G.sportsPhaseWitness = () => structuredClone(phaseWitness);
 window.__GA_READY__ = false;
+window.__GA_SPORTS_OBJECT__ = actionObject;
+
+for (const el of document.querySelectorAll('#mast h1, .venue, .goal, .team, .match-line > span, #end, #menu')) {
+  look.surface({ element: el, role: el.matches('#end, #menu') ? 'panel' :
+    el.matches('#mast h1') ? 'mast' : 'plate' });
+}
+for (const el of document.querySelectorAll('#settings button, #end button, #menu button')) {
+  look.hint({ element: el, role: 'control', state: 'ready' });
+}
+look.hint({ element: ui.news, role: 'label', state: 'normal' });
 
 // Animation frames arrive on the run's play clock, which stops while the run is ready or paused.
 // It counts from the first Start rather than from page load, so the same play looks the same however
@@ -42,6 +59,7 @@ window.__GA_READY__ = false;
 let clockBase = 0, clockStarted = false;
 const clock = () => (window.GAPlayTime?.() ?? performance.now()) + clockBase;
 addEventListener('ga:run-state', () => {
+  updateAudio();
   if (clockStarted || !window.GAPlayTime || document.documentElement.dataset.gaState !== 'playing') return;
   clockStarted = true;
   clockBase = performance.now() - window.GAPlayTime();
@@ -49,6 +67,24 @@ addEventListener('ga:run-state', () => {
 });
 const t = (key, values = {}) => (dictionaries[lang][key] ?? key).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
 const strings = () => dictionaries[lang];
+function updateAudio() {
+  const flow = document.documentElement.dataset.gaState;
+  const quiet = document.hidden || paused || flow === 'paused';
+  if (quiet !== audioPaused) {
+    audioPaused = quiet;
+    if (quiet) {
+      if (effect?.audio) effect.audio.audible = false;
+      audio.pause();
+    } else void audio.resume();
+  }
+  if (!kernel.S) return;
+  audio.setVolume(.57 + Math.min(kernel.S.round, 2) * .065);
+  audio.setBed(!quiet && (!flow || flow === 'playing') && G.status() === 'playing' && kernel.S.mode !== 'measure');
+}
+document.addEventListener('visibilitychange', updateAudio);
+addEventListener('pagehide', ({ persisted }) => { if (!persisted) void audio.dispose(); });
+ui.sound.dataset.gaAudio = 'mute';
+
 const node = (tag, className, text, parent) => {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -65,9 +101,6 @@ function position(el, { x, y, w }) {
 function size() {
   const w = innerWidth, h = innerHeight, dpr = Math.min(3, devicePixelRatio || 1);
   if (layout?.w === w && layout?.h === h && layout?.dpr === dpr) return;
-  const css = getComputedStyle(document.documentElement);
-  const roles = ['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground'];
-  palette = Object.fromEntries(roles.map((role) => [role, css.getPropertyValue('--ga-' + role).trim()]));
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   layout = geometry(w, h, dpr);
@@ -78,12 +111,16 @@ function act(id, fromKeyboard) {
   if (paused || G.status() !== 'playing') return;
   focusAction = fromKeyboard;
   if (!G.step(id)) return;
-  if (sound) playCue(G.status() === 'won' ? 'won' : kernel.S.ok ? 'good' : 'miss', 'triangle');
+  const occurrence = 'shot-' + kernel.S.turn;
+  audio.emit({ role: 'ack', occurrence });
+  effect.audio = { occurrence, audible: sound && !audioPaused, cues: revealCues(G.status(), kernel.S, effect) };
+  updateAudio();
   draw(clock());
 }
 
 const preview = (el, attrs, text) => {
   const sub = node('span', 'action-sub', text, el);
+  if (!text) look.hint({ element: sub, role: 'delta', state: 'cost' });
   sub.dataset.gaPreview = '';
   for (const [key, value] of Object.entries(attrs)) sub.setAttribute(key, value);
   return sub;
@@ -99,6 +136,8 @@ function button(action, placement) {
   if (guideStep < 2 && expected === id && (kernel.S.turn === 0 || kernel.S.selected?.id === 'draw-center')) {
     el.dataset.primary = '';
   }
+  look.hint({ element: el, role: 'control', variant: placement.mark,
+    state: el.hasAttribute('data-primary') ? 'primary' : 'ready' });
   const symbol = node('span', 'action-mark ' + placement.mark, null, el);
   symbol.setAttribute('aria-hidden', 'true');
   node('span', 'action-name', t(placement.label ?? id), el);
@@ -117,6 +156,7 @@ function button(action, placement) {
 }
 
 function paintMeter(el, value, max, key) {
+  look.meter({ element: el, role: 'readout', state: value === 0 ? 'warning' : 'normal' });
   const bars = el.querySelector('.pips');
   if (bars.children.length !== max) {
     bars.replaceChildren();
@@ -158,7 +198,8 @@ function draw(now) {
   const status = G.status();
   const live = status === 'playing';
   const time = (paused ? pauseStarted : now) - pausedTotal;
-  const age = !effect || fast || reduced.matches ? Infinity : Math.max(0, time - effect.at);
+  const cueAge = effect && !fast ? Math.max(0, time - effect.at) : Infinity;
+  const age = reduced.matches ? Infinity : cueAge;
   if (dirty) {
     dirty = false;
     document.documentElement.lang = lang;
@@ -185,7 +226,9 @@ function draw(now) {
     ui.scenery.replaceChildren();
     ui.objects.setAttribute('aria-label', t('releaseAria'));
     for (const action of G.legalActions()) button(action, controls(S, action, layout));
-    annotate(S, layout, (key, className, at) => position(node('span', className, t(key), ui.scenery), at));
+    annotate(S, layout, (key, className, at) => position(look.hint({
+      element: node('span', className, t(key), ui.scenery), role: 'label', state: 'normal',
+    }), at));
     ui.objects.inert = paused || !live;
     ui.stage.dataset.status = status;
     ui.stage.dataset.mode = S.mode;
@@ -195,6 +238,7 @@ function draw(now) {
     newsWanted = live && Boolean(S.notice) && !firstGuide && S.mode !== 'brush';
     placeNews(S);
     ui.news.dataset.tone = S.ok ? 'success' : 'danger';
+    look.hint({ element: ui.news, role: 'label', state: S.ok ? 'normal' : 'warning' });
     const outcome = status === 'won' ? 'win' : status === 'draw' ? 'draw' : 'loss';
     $('#end h2').textContent = t(outcome);
     $('#end [data-ga-cause]').textContent = t(outcome + 'Reason');
@@ -216,23 +260,41 @@ function draw(now) {
   const resultReady = !live && age >= shotTime(S, effect) + 150;
   if (ui.end.hidden === resultReady) ui.end.hidden = !resultReady;
   ctx.setTransform(layout.dpr, 0, 0, layout.dpr, 0, 0);
-  paint(ctx, { S, layout, palette, time: reduced.matches ? 0 : time / 1000, age, effect, status });
+  paint(ctx, { S, layout, time: reduced.matches ? 0 : time / 1000, age, cueAge, effect, status,
+    reducedMotion: reduced.matches, locale: lang });
+  const pending = effect?.audio;
+  if (pending) {
+    for (const cue of pending.cues) {
+      if (!cue.played && age >= cue.at) {
+        cue.played = true;
+        const occurrence = pending.occurrence + (cue.suffix ?? '');
+        ui.stage.dataset.gaAudioOccurrence = occurrence;
+        if (pending.audible) audio.emit({ role: cue.role, occurrence });
+      }
+    }
+  }
 }
 
 kernel.on((event, action) => {
   dirty = true;
   if (event === 'reset' || event === 'restore') {
     effect = null;
+    audio.reset();
+    audioPaused = false;
+    delete ui.stage.dataset.gaAudioOccurrence;
     if (event === 'reset') {
       guideStep = 0;
       guidePending = 'reset';
     }
   } else {
     if (tutorial.steps[guideStep]?.action === action.id) guidePending = action.id;
-    effect = { at: clock() - pausedTotal, id: action.id, before: previousStones, from: previousMode, start: throwerAt() };
+    effect = { at: clock() - pausedTotal, id: action.id, before: previousStones, from: previousMode,
+      energy: previousEnergy, start: throwerAt() };
   }
   previousStones = kernel.S.stones;
   previousMode = kernel.S.mode;
+  previousEnergy = kernel.S.energy;
+  if (event !== 'step') updateAudio();
 });
 
 ui.locale.onclick = () => {
@@ -245,7 +307,13 @@ ui.locale.onclick = () => {
 };
 ui.sound.onclick = () => {
   sound = !sound;
-  if (sound) playCue('good', 'triangle');
+  const change = ++soundChange;
+  if (!sound && effect?.audio) effect.audio.audible = false;
+  void audio.setEnabled(sound).then((enabled) => {
+    if (enabled && sound && change === soundChange && !audioPaused) {
+      audio.emit({ role: 'ack', occurrence: 'sound-' + change });
+    }
+  });
   dirty = true;
 };
 function setPause(next) {
@@ -254,6 +322,7 @@ function setPause(next) {
   if (next) pauseStarted = now;
   else pausedTotal += now - pauseStarted;
   paused = next;
+  updateAudio();
   dirty = true;
   draw(now);
   (paused ? ui.resume : ui.pause).focus();
@@ -284,6 +353,9 @@ try {
   guidance = createTutorial({ script: tutorial, strings: strings(), onReplay: restart, keepClear: () => {
     const box = window.__GA_ART_STAGE__?.()?.subjects?.[0]?.bounds;
     const moves = [...ui.objects.querySelectorAll('[data-ga-action]')].map((el) => el.getBoundingClientRect());
+    const rock = actionObject();
+    if (rock) moves.push({ left: rock.x - rock.width / 2, right: rock.x + rock.width / 2,
+      top: rock.y - rock.height / 2, bottom: rock.y + rock.height / 2 });
     return box ? [{ left: box.x, top: box.y, right: box.x + box.width, bottom: box.y + box.height }, ...moves] : moves;
   } });
   draw(clock());

@@ -3,13 +3,28 @@ body { margin: 0; height: 100dvh; overflow: hidden; }
 #hotspots, #bubbles { pointer-events: none; }
 .hotspot { position: absolute; pointer-events: auto; background: transparent; border: 0; border-radius: var(--ga-radius-icon); cursor: pointer; }
 .hotspot:is(:hover,:focus-visible) { outline: var(--ga-border) dashed var(--ga-ink); outline-offset: calc(-1 * var(--ga-space-xs)); }
-.hotspot .tag { position: absolute; left: 50%; bottom: calc(-1 * var(--ga-space-sm)); transform: translateX(-50%); white-space: nowrap; }
-.bubble { position: absolute; transform: translate(-50%, -100%); width: max-content; max-width: min(80vw, 32ch); }
+.hotspot { color: var(--ga-ink); display: grid; place-content: center; justify-items: center; }
+.hotspot .tag { display: inline-block; white-space: nowrap; }
+.hotspot [data-ga-preview], .hotspot [data-ga-limit] {
+  display: block; width: max-content; margin: 2px auto; padding: 0 var(--ga-space-xs);
+  color: var(--ga-ink); background: var(--ga-surface); border-radius: var(--ga-radius-edge);
+  font-size: var(--ga-type-readable); line-height: 1.15;
+}
+.bubble { position: absolute; transform: translate(-50%, -100%); width: max-content; max-width: min(80vw, 32ch);
+  padding: var(--ga-space-xs) var(--ga-space-sm); border-radius: var(--ga-radius-edge);
+  background: var(--ga-surface); color: var(--ga-ink); font-size: var(--ga-type-readable); }
 .band { position: fixed; inset-inline: 0; display: flex; align-items: center; padding: var(--ga-space-sm) var(--ga-space-lg); pointer-events: none; }
-.band.top { top: 0; font-size: var(--ga-type-label); }
+.band.top { top: 0; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start;
+  gap: var(--ga-space-xs); padding: var(--ga-space-sm); font-size: var(--ga-type-readable); }
+.band.top :is(h1, p) { margin: 0; }
+.band.top h1 { font-size: var(--ga-type-fluid-title); overflow-wrap: anywhere; }
+.band.top > :is(.ga-hud:first-child, #result) { line-height: 1.15; }
+.band.top [data-ga-warning] { color: var(--ga-ink); font-weight: var(--ga-weight); }
 .band.bottom { bottom: 0; justify-content: flex-end; }
 .band.bottom:has([data-ga-history-container]:not([hidden])) { justify-content: space-between; }
+.band.bottom [data-ga-history-container] { width: fit-content; padding: var(--ga-space-xs); }
 .band button { pointer-events: auto; }
 #ceremony { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(0); font-size: var(--ga-type-ceremony); pointer-events: none; }
 #ceremony.go { animation: stamp var(--ga-action) var(--ga-ease) both; }
 @keyframes stamp { 0% { transform: translate(-50%,-50%) scale(1.5) rotate(-8deg); opacity: 0; } 30% { transform: translate(-50%,-50%) scale(1); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #ceremony.go { animation: none; } }

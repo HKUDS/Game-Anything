@@ -1,13 +1,15 @@
-#mast h1 { color: var(--ga-ink); text-shadow: var(--ga-space-xs) var(--ga-space-xs) var(--ga-surface); }
+/* The title sits on its own surface plate: dark style-pack skies and a busy scene never sit behind the letters. */
+#mast h1 { width: fit-content; color: var(--ga-ink); background: var(--ga-surface); padding: 0 var(--ga-space-sm); }
 #mast :is(.goal, .run-subtitle) { color: var(--ga-ink); background: var(--ga-surface); padding: 1px var(--ga-space-sm); }
 .run-subtitle { width: fit-content; max-width: 100%; margin-top: var(--ga-space-xs); font-weight: var(--ga-weight); }
-#ready .run-subtitle { margin: 0 auto var(--ga-space-sm); }
 html:not([data-ga-state="playing"]) #mast :is(.goal, .run-subtitle) { visibility: hidden; }
 
 /* The tutorial layer is a positioning frame only: give it no box so it never sits over the HUD or the scene. */
 .ga-tutorial { display: contents; }
 .ga-tutorial > * { z-index: 9; }
-.ga-tutorial__prompt { font-size: var(--ga-type-readable); color: var(--ga-ink); background: var(--ga-surface); }
+.ga-tutorial__prompt, .ga-tutorial__live { font-size: var(--ga-type-readable); color: var(--ga-ink); background: var(--ga-surface); }
+/* The hint is a tight paper slip: its words fill the slip rather than float in padding. */
+.ga-tutorial__prompt { padding: 3px 8px; line-height: 1.2; }
 
 .annotation.intent { width: max-content; white-space: nowrap; border: var(--ga-border) solid var(--ga-ink); box-shadow: var(--ga-shadow); font-weight: var(--ga-weight); }
 .annotation.stack { min-width: 2.2em; border: var(--ga-border) solid var(--ga-ink); border-radius: var(--ga-radius-edge);
@@ -39,17 +41,81 @@ html:not([data-ga-state="playing"]) #mast :is(.goal, .run-subtitle) { visibility
 #end .seal { width: 44px; height: 44px; }
 #end .seal::before { inset: 9px 12px 15px; }
 [data-status="lost"] #end .seal::before { inset: 19px 9px; }
-#end #tally { margin-block: var(--ga-space-xs); }
-#end button { width: 100%; }
-#end-reset { margin-top: var(--ga-space-xs); }
+
+/* Keep the table legible underneath the opening and result dialogs. */
+html[data-ga-state="ready"] :is(#mast h1, #stats, #scenery, #objects, #news) { visibility: hidden; }
+#ready { top: 19%; width: min(440px, calc(100% - 34px)); padding: var(--ga-space-sm) var(--ga-space-md); }
+#ready .seal { display: none; }
+#ready :is(h2, .run-subtitle) { display: inline-block; margin: 0 var(--ga-space-xs) var(--ga-space-xs); vertical-align: baseline; }
+#ready > #rules { line-height: 1.16; }
+#ready > :is(.goal, #rules) { margin-block: var(--ga-space-xs) var(--ga-space-sm); }
+#end { top: auto; bottom: max(16px, var(--safe)); translate: -50% 0; }
+#end[data-look-role="panel"] { background-image: none; outline: 0; }
+#end button { width: auto; }
+#end #end-reset { margin-inline-start: var(--ga-space-xs); }
+#run-history { max-block-size: 9em; overflow: auto; }
+#end :is(.seal, .history-label, #tally) { margin-block: var(--ga-space-xs); }
+
+#mast h1 { display: inline-block; font-size: var(--ga-type-title); }
+#mast .run-subtitle { display: inline-block; margin-inline-start: var(--ga-space-xs); }
+#mast .goal { margin-top: var(--ga-space-xs); }
+#stats .measure { padding-block: 2px; }
+#stats [data-look-variant="round"] { background: var(--ga-surface); }
+#settings button, .ga-tutorial__toggle { padding-inline: var(--ga-space-sm); }
+.annotation.speech { border-width: 1px; }
+.target[data-look-role="card"] { box-shadow: var(--look-lift, var(--ga-shadow)); }
+[data-pack="cozy-pixel"] .target[data-look-role="card"] { border-radius: 0; }
+[data-pack="ink-and-paper"] .target[data-look-role="card"] { border-radius: 2px 4px 2px 3px; }
+[data-pack="bold-comic"] .target[data-look-role="card"] { border-width: 3px; }
 
 @media (max-width: 679px) {
-  :root { --tutorial-top: 198px; }
-  #news { max-width: calc(100% - 172px); }
-  .playing-card { overflow-wrap: anywhere; padding-inline: 2px; }
-  .playing-card :is(span, .action-sub) { font-size: var(--ga-type-body); }
-  .card-figure { height: 27px; }
-  .target.playing-card { min-block-size: 112px; }
+  :root { --tutorial-top: 134px; }
+  #mast { top: 52px; }
+  #settings { top: -48px; gap: 8px; }
+  #mast h1 { font-size: 28px; }
+  #mast .run-subtitle { display: none; }
+  #stats { gap: 4px; }
   .target.trail-sign { min-height: 74px; }
   .annotation.stack { min-width: 1.8em; }
+  .annotation.speech { max-width: min(177px, 46vw); padding: 1px 4px; }
+  .annotation.speech canvas { flex-basis: 19px; width: 19px; height: 19px; }
+  #news { padding: 3px 5px; }
+  body:not(.past-tutorial):has(.ga-tutorial__confirmed:not([hidden])) #news[data-tone="success"] { visibility: hidden; }
+  #news, .ga-tutorial__confirmed { text-transform: none; letter-spacing: normal; transform: none; }
+  .ga-tutorial__confirmed { padding: 3px 6px; }
+
+  /* The text of the three compact controls remains their localized accessible name. */
+  #settings button { inline-size: 44px; padding: 0; font-size: 0; }
+  #settings button::before { font: 600 21px/1 system-ui, sans-serif; }
+  #locale::before { content: "文"; }
+  #sound::before { content: "♪"; }
+  #sound[aria-pressed="false"]::before { text-decoration: line-through; }
+  #pause::before { content: "Ⅱ"; }
+  #mast .goal, #stats, #news, .annotation.speech, .annotation.intent, .annotation.stack,
+  .ga-tutorial__prompt, .ga-tutorial__confirmed, .ga-tutorial__toggle,
+  .target.playing-card :is(span, .action-sub) { font: 500 14px/1.13 system-ui, sans-serif; }
+  #mast .goal { padding-inline: 5px; }
+  #mast .goal, #news { max-inline-size: calc(100% - 8px); }
+  #news { max-inline-size: min(210px, calc(100% - 169px)); }
+  #stats .measure { padding-inline: 4px; }
+  #ready { top: 25%; font: 500 var(--ga-type-body)/1.16 system-ui, sans-serif; padding-block: 6px; }
+  #ready > :is(.goal, #rules) { margin-block: 3px 7px; }
+  #ready h2 { font-family: var(--ga-font); }
+  #end { bottom: 28px; font: 500 var(--ga-type-body)/1.16 system-ui, sans-serif; }
+  #end h2 { font-family: var(--ga-font); }
+  #end .seal { display: none; }
+  #end #run-history { max-block-size: 5rem; }
+  #end #run-history li { padding-block: 2px; }
+  .target.playing-card { min-block-size: 90px; padding: 3px 2px; line-height: 1.04; overflow-wrap: anywhere; }
+  .card-figure { height: 19px; margin-bottom: 2px; }
+  .playing-card .action-sub { margin-top: 2px; }
+  [data-pack="bold-comic"] .target[data-look-role="card"] { border-width: var(--ga-border); }
+  .target.playing-card .action-sub { font-weight: 650; }
+  .ga-tutorial__prompt {
+    inset-block-start: auto !important;
+    inset-block-end: calc(23.5dvh + 78px);
+    inset-inline-start: var(--safe) !important;
+  }
+  .ga-tutorial__confirmed { inset-block-start: auto !important; inset-block-end: 91px; }
+  .ga-tutorial__toggle { padding-inline: 7px; }
 }

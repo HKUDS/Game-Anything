@@ -4,6 +4,7 @@
 }
 body { color: var(--ga-ink); font-size: var(--ga-type-readable); }
 #stage { background: var(--ga-surface); }
+#workpiece { position: absolute; pointer-events: none; }
 #mast { top: clamp(18px, 3.6vh, 34px); }
 #mast h1 {
   font-size: var(--ga-type-display);
@@ -145,4 +146,56 @@ body { color: var(--ga-ink); font-size: var(--ga-type-readable); }
   .docket { min-height: 46px; font-size: var(--ga-type-body); }
   #news { bottom: 5px; font-size: var(--ga-type-small); }
   #objects .idle { min-height: 44px; }
+}
+
+#mast .goal, #subtitle { width: fit-content; }
+#mast .goal { background-color: var(--ga-surface); padding-inline: 4px; }
+#stage .docket::before {
+  content: "";
+  position: absolute;
+  top: calc(50% + var(--art-top));
+  left: 50%;
+  translate: -50% 0;
+  width: var(--art-width);
+  bottom: 0;
+}
+#stage .docket:is(:hover, :focus-visible)::before {
+  outline: 2px solid var(--ga-ink);
+  outline-offset: 2px;
+}
+#stage #mast h1[data-look-role="mast"] {
+  color: var(--ga-ink);
+  background-color: var(--ga-surface);
+  text-shadow: none;
+}
+
+html[data-ga-state="ready"] :is(#mast h1, #subtitle, #mast .goal, #stats, #scenery, #objects, .ga-tutorial) {
+  visibility: hidden;
+}
+html[data-ga-state="ready"] [data-ga-flow-controls] .ga-panel:not([hidden]) {
+  inset: auto var(--safe) max(16px, 4vh) auto;
+  transform: none;
+  width: min(21rem, calc(100vw - 2 * var(--safe)));
+}
+@media (max-width: 679px) {
+  html[data-ga-state="ready"] [data-ga-flow-controls] .ga-panel:not([hidden]) { padding-block: 12px; }
+  body, .docket, .docket .cost, #subtitle, .annotation.speech,
+  .ga-tutorial__prompt, .ga-tutorial__confirmed, .ga-tutorial__toggle {
+    font-family: system-ui, sans-serif;
+    font-size: 16px;
+  }
+  .measure { font-size: 15px; }
+  #mast h1 { font-family: var(--ga-font); }
+  #mast .goal { margin-top: 3px; }
+  #mast #settings .setting { padding-inline: 8px; }
+  .docket .symbol { display: none; }
+  .docket { width: 40vw; height: 54px; min-height: 54px; }
+  .scene-line { max-width: 81vw; }
+  .annotation.speech { max-width: min(208px, 56vw); }
+}
+#end[data-look-role="panel"] {
+  bottom: 14px;
+  background: none;
+  border: 0;
+  box-shadow: none;
 }

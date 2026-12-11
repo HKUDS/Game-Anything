@@ -1,0 +1,543 @@
+{
+  "version": 2,
+  "template": "balance-3d",
+  "genre": {
+    "doc": "system-sandbox.md",
+    "match": "nearest",
+    "rationale": "The player assembles, tests and revises a load-bearing system against a balance contract."
+  },
+  "targetMinutes": 17.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Match one visible load"
+    },
+    {
+      "id": "act-2",
+      "focus": "Rebalance after the reference moves"
+    },
+    {
+      "id": "act-3",
+      "focus": "Certify a new arrangement"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.12,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Expose one adjustable position opposite a fixed item for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Match the single reading within tolerance"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.29,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Let equal readings act in opposite directions for K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Zero the signed reading with an opposite contribution"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.2,
+      "rest": {
+        "active": true,
+        "activity": "Rearrange both items freely and undo before testing"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Place two separately adjustable items on one side for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Balance their combined reading"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.4,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Bind two items to one movable group for K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Match the total using one group adjustment"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.64,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Shift the reference point used by K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Recompute the two signed sides before testing again"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.25,
+      "tension": 0.31,
+      "rest": {
+        "active": true,
+        "activity": "Inspect and reset the arrangement without losing an attempt"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Lock the spacing inside a movable group for K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Verify that grouped and separate readings predict the same side"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.73,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Give K1 a new range of reachable positions"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Match a differently sized item using only the legal stops"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.43,
+      "rest": {
+        "active": true,
+        "activity": "Try either side in the preview and immediately reset"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Place the same K2 contributions on an unfamiliar mounting layout"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Reach tolerance without relying on the visual layout"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.82,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Use three contributions split across the reference for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Pass the residual check with all three items attached"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.93,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Move a grouped item after the first check for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Adjust once more and hold within tolerance through the final check"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "weight": "number",
+        "distance": "number",
+        "scaling": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "additive-combination",
+      "parameters": {
+        "contributions": "array",
+        "target": "number",
+        "tolerance": "number"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "additive-combination",
+      "parameters": {
+        "weights": "array",
+        "positions": "array",
+        "reference": "number"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "totalWeight": "number",
+        "groupCenter": "number",
+        "reference": "number"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Shift the reference point used by K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l01",
+      "description": "Show the reading stabilize after the first successful adjustment"
+    },
+    {
+      "level": "l10",
+      "description": "Hold the final arrangement in tolerance as the last moving item settles"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Static lever balance",
+      "slots": {
+        "K1": {
+          "claim": "A vertical load's torque magnitude about a pivot is its weight times its horizontal distance from that pivot.",
+          "terms": [
+            "load torque",
+            "horizontal lever arm"
+          ],
+          "parameters": {
+            "weight": 10,
+            "distance": 2,
+            "scaling": "product"
+          }
+        },
+        "K2": {
+          "claim": "Opposite moments from vertical loads cancel when their signed sum is zero.",
+          "terms": [
+            "opposite torques",
+            "static equilibrium"
+          ],
+          "parameters": {
+            "contributions": [
+              20,
+              -20
+            ],
+            "target": 0,
+            "tolerance": 0
+          }
+        },
+        "K3": {
+          "claim": "Net gravitational torque about one pivot is the algebraic sum of all individual load moments.",
+          "terms": [
+            "gravitational torque",
+            "separate loads"
+          ],
+          "parameters": {
+            "weights": [
+              10,
+              4,
+              3
+            ],
+            "positions": [
+              -2,
+              2,
+              4
+            ],
+            "reference": 0
+          }
+        },
+        "K4": {
+          "claim": "A group has the same moment as its total weight placed at its center of mass, so shifting that point toward the pivot reduces magnitude.",
+          "terms": [
+            "center of mass",
+            "group moment"
+          ],
+          "parameters": {
+            "totalWeight": 15,
+            "groupCenter": 3,
+            "reference": 0
+          }
+        }
+      }
+    },
+    {
+      "subject": "Mathematics",
+      "topic": "Weighted means on a number line",
+      "slots": {
+        "K1": {
+          "claim": "In a weighted mean, a datum's leverage on deviation is its weight times its distance from the proposed center.",
+          "terms": [
+            "weighted mean",
+            "datum leverage"
+          ],
+          "parameters": {
+            "weight": 3,
+            "distance": 4,
+            "scaling": "product"
+          }
+        },
+        "K2": {
+          "claim": "Weighted deviations from the weighted mean sum to zero, with deviations on either side carrying opposite signs.",
+          "terms": [
+            "weighted deviations",
+            "proposed center"
+          ],
+          "parameters": {
+            "contributions": [
+              12,
+              -12
+            ],
+            "target": 0,
+            "tolerance": 0
+          }
+        },
+        "K3": {
+          "claim": "For a fixed reference, compute the weighted sum of deviations by summing each sample weight times its signed deviation.",
+          "terms": [
+            "weighted sum of deviations",
+            "sample weight"
+          ],
+          "parameters": {
+            "weights": [
+              1,
+              2,
+              4
+            ],
+            "positions": [
+              -4,
+              0,
+              1
+            ],
+            "reference": 0
+          }
+        },
+        "K4": {
+          "claim": "A subgroup's weighted deviation sum equals total weight times the subgroup mean's deviation from the reference.",
+          "terms": [
+            "subgroup mean",
+            "deviation sum"
+          ],
+          "parameters": {
+            "totalWeight": 7,
+            "groupCenter": 2,
+            "reference": 0
+          }
+        }
+      }
+    }
+  ]
+}

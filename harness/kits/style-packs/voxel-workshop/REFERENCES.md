@@ -2,7 +2,7 @@
 
 工坊采用浅木台面、稀疏砖块、敞口窑和抬高的订单架。构图以两台压模的左右对照开场，动作沿走料焦带进入窑口，再转向架子的空格或废料槽。验收时比较微缩尺度下相邻形状的分离度，以及受光顶面和侧面能否读出体积。画面并列待验证 (browser)。
 
-参考：《The Touryst》的微缩块体轮廓与明暗面分离。Shin'en Multimedia 发行资料（2019-11-21）的 `screen_02.jpg` 版权保留，供评审观察。[官方资料](https://www.shinen.com/press/sheet.php?p=The_Touryst%28Switch%29) · [指定画面](https://www.shinen.com/press/The_Touryst%28Switch%29/images/screen_02.jpg)
+参考：Kenney Voxel Pack（CC0-1.0）示例画面的微缩块体轮廓与明暗面分离，供评审观察。[素材发布页](https://kenney.nl/assets/voxel-pack) · [指定画面](https://kenney.nl/media/pages/assets/voxel-pack/4d978bf173-1677662498/sample_3d.png)
 
 ## 资源台账
 

@@ -5,36 +5,59 @@
     "zh-CN": "城市建造"
   },
   "defaultTheme": "default",
+  "contentBinding": {
+    "version": 1,
+    "roles": ["city-building","city-crossing"],
+    "slots": {
+      "K1": {"operators":["scaled-amount"],"units":["water-volume unit","solids-mass unit"]},
+      "K2": {"operators":["overflow"],"units":["water-volume unit","solids-mass unit"]},
+      "K3": {"operators":["upstream-path"],"units":["1"]},
+      "K4": {"operators":["rate-exceeds"],"units":["water-volume unit/model time unit","solids-mass unit/model time unit"]}
+    }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ],
   "themes": [
     {
       "id": "default",
       "title": {
-        "en": "Rainline Borough",
-        "zh-CN": "雨线小镇"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
-      "stylePack": "flat-vector"
+      "stylePack": "cozy-pixel"
     },
     {
       "id": "silt-gate",
       "title": {
-        "en": "Silt Gate Ward",
-        "zh-CN": "泥闸街区"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     },
     {
       "id": "thawlight",
       "title": {
-        "en": "Thawlight Town",
-        "zh-CN": "融雪小镇"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
+    },
+    {
+      "id": "settling",
+      "title": {
+        "en": "XXX",
+        "zh-CN": "XXX"
+      },
+      "stylePack": "ink-and-paper"
     }
   ],
   "readme": [
     "City builder (`city-builder`)",
-    "**Rainline Borough**, Flat Vector. Zone lots, connect roads, and protect deliveries from floods.",
-    "**Silt Gate Ward**, Ink & Paper. **Thawlight Town**, Cozy Pixel."
+    "Ten districts of road building, zoning and peak service planning.",
+    "Cozy Pixel, Ink & Paper, or Bold Comic. Replace the knowledge fill to change the load network."
   ],
   "perf": {
     "laptop": [
@@ -57,7 +80,6 @@
     "export": "cityBuilderFiles",
     "args": [
       "root",
-      "config",
       "theme",
       "options",
       "styleFiles",

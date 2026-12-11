@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { MessageChannel, receiveMessageOnPort, Worker, workerData } from 'node:worker_threads';
 
 import { runtimeSource } from '../../agent-api/js/env-runtime.mjs';
+import { createPixelRenderer } from '../../agent-api/js/env-pixels.mjs';
 export { seededRandom, stateHash } from '../../agent-api/js/env-runtime.mjs';
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -56,6 +57,9 @@ function createBridge() {
         runtime = createRuntime(manifest, identity, window.GAKernel, rules);
         return stringify({ ok: true, value: { mode: runtime.mode, version: runtime.api.version } });
       }
+      if (op.startsWith('pixels.')) {
+        return stringify({ ok: true, value: runtime.pixelView(op.slice(7), ...args) });
+      }
       const receiver = op.startsWith('api.') ? runtime.api : runtime;
       const method = op.startsWith('api.') ? op.slice(4) : op;
       return stringify({ ok: true, value: receiver[method](...args) });
@@ -66,7 +70,7 @@ function createBridge() {
 }
 
 async function startEnvWorker() {
-  const { sources, initial, port, latch } = workerData;
+  const { sources, pixelSource, initial, port, latch } = workerData;
   const context = vm.createContext(Object.create(null), {
     codeGeneration: { strings: false, wasm: false }, microtaskMode: 'afterEvaluate',
   });
@@ -84,6 +88,32 @@ async function startEnvWorker() {
   const run = (code, filename) => runScript(new vm.Script(code, { filename }));
   const dispatch = new vm.Script('__gaDispatch(__gaInput, globalThis.__gaModule)', { filename: 'ga-env-operation' });
   const fail = (message) => JSON.stringify({ ok: false, fatal: true, message });
+  let renderer;
+  function frameReply(input) {
+    // Compile before a mutating operation. Rendering failures after a successful
+    // step are reported beside the committed response, so callers never retry it blindly.
+    try {
+      check(pixelSource !== undefined, 'Package has no authorized pixel-v1 renderer');
+      renderer ??= createPixelRenderer(pixelSource, VM_WALL_LIMIT_MS);
+    } catch {
+      return JSON.stringify({ ok: false, message: pixelSource === undefined
+        ? 'Package has no authorized pixel-v1 renderer' : 'Invalid pixel-v1 renderer source' });
+    }
+    const packet = JSON.parse(invoke(input));
+    if (!packet.ok) return JSON.stringify(packet);
+    try {
+      const start = process.threadCpuUsage?.();
+      packet.value.frame = packet.value.frameError ? null : renderer(packet.value);
+      checkCpu(start);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Pixel renderer failed';
+      if (input.startsWith('["pixels.observe"')) return JSON.stringify({ ok: false, message });
+      packet.value.frame = null;
+      packet.value.frameError = { message };
+    }
+    const output = JSON.stringify(packet);
+    return Buffer.byteLength(output) > MAX_MESSAGE_BYTES ? fail('Environment response exceeds 8 MiB') : output;
+  }
   const invoke = (input) => {
     let output;
     try {
@@ -137,7 +167,7 @@ async function startEnvWorker() {
   }
   port.on('message', (input) => {
     // Publish the reply before marking this request complete.
-    port.postMessage(invoke(input));
+    port.postMessage(input.startsWith('["pixels.') ? frameReply(input) : invoke(input));
     Atomics.store(latch, 0, 1);
     Atomics.notify(latch, 0);
   });
@@ -145,11 +175,12 @@ async function startEnvWorker() {
 
 if (workerData?.gaHeadlessEnv === true) await startEnvWorker();
 
-async function openEnvWorker(sources, manifest, identity) {
+async function openEnvWorker(sources, manifest, identity, pixelSource) {
   const { port1, port2 } = new MessageChannel();
   const latch = new Int32Array(new SharedArrayBuffer(4));
   const worker = new Worker(new URL(import.meta.url), {
-    workerData: { gaHeadlessEnv: true, sources, port: port2, latch, initial: JSON.stringify(['init', [manifest, identity]]) },
+    workerData: { gaHeadlessEnv: true, sources, pixelSource, port: port2, latch,
+      initial: JSON.stringify(['init', [manifest, identity]]) },
     transferList: [port2], env: {}, execArgv: vm.SourceTextModule ? ['--experimental-vm-modules'] : [],
     resourceLimits: { maxOldGenerationSizeMb: 128, maxYoungGenerationSizeMb: 16, stackSizeMb: 4 },
   });
@@ -189,36 +220,42 @@ async function openEnvWorker(sources, manifest, identity) {
   worker.unref();
   port1.unref();
 
-  function call(op, args) {
+  function enqueue(op, args) {
     if (fault) throw fault;
     const wire = JSON.stringify([op, args]);
     check(Buffer.byteLength(wire) <= MAX_MESSAGE_BYTES, 'Environment request exceeds 8 MiB');
     Atomics.store(latch, 0, 0);
     port1.postMessage(wire);
-    const reply = waitForWorkerReply(port1, latch, WORKER_TIMEOUT);
-    if (reply === undefined) {
-      fault = new Error('Environment worker exceeded its time or memory budget');
-      close();
-      throw fault;
-    }
-    return decode(reply);
+    const deadline = performance.now() + WORKER_TIMEOUT;
+    return () => {
+      const reply = waitForWorkerReply(port1, latch, deadline - performance.now());
+      if (reply === undefined) {
+        fault = new Error('Environment worker exceeded its time or memory budget');
+        close();
+        throw fault;
+      }
+      return decode(reply);
+    };
   }
+  const call = (op, args) => enqueue(op, args)();
   idleWorkers.register(call, worker, call);
   const methods = (names, prefix = '') => Object.fromEntries(names.map((name) => [name, (...args) => call(prefix + name, args)]));
   return {
     manifest, identity, mode: meta.mode, api: { version: meta.version, ...methods(API_METHODS, 'api.') },
-    ...methods(ENV_METHODS), close: () => { idleWorkers.unregister(call); close(); },
+    ...methods(ENV_METHODS), enqueue, failed: () => Boolean(fault),
+    close: () => { idleWorkers.unregister(call); close(); },
   };
 }
 
 export async function loadEnv(dir) {
   const root = await realpath(dir);
   const { openPackageFile } = await import('./runtime.mjs');
-  async function read(parts) {
+  async function read(parts, optional = false) {
     let opened;
     try { opened = await openPackageFile(root, parts); }
     catch (error) {
       if (error.code !== 'ENOENT') throw error;
+      if (optional) return undefined;
       throw new Error(`Headless environments require ${parts.join('/')} in ${dir}`);
     }
     const { handle, size, file } = opened;
@@ -239,15 +276,69 @@ export async function loadEnv(dir) {
     read(['ga.json']), read(['game', 'ga-kernel.js']), read(['game', 'rules.js']),
   ]);
   const manifest = JSON.parse(manifestText);
-  const digest = createHash('sha256').update(JSON.stringify([sources, manifest.env ?? null])).digest('hex');
+  const pixelSource = manifest.env?.pixels?.version === 1 ? await read(['game', 'ga-pixels.js'], true) : undefined;
+  const digest = createHash('sha256')
+    .update(JSON.stringify([sources, manifest.env ?? null, ...(pixelSource === undefined ? [] : [pixelSource])])).digest('hex');
   const identity = Object.freeze({ id: manifest.id, version: manifest.version, digest });
-  return openEnvWorker(sources, manifest, identity);
+  const openPeer = () => openEnvWorker(sources, manifest, identity, pixelSource);
+  const env = await openPeer();
+  return { ...env, openPeer };
 }
 
 const MAX_REQUEST = 4 * 1024 * 1024;
+const MAX_BATCH_ENVS = 16;
+const batchOps = new Map([['reset-batch', 'reset'], ['step-batch', 'step'], ['observe-batch', 'observe']]);
+const errorResult = (error) => ({ message: error.message });
+const validEnv = (env) => Number.isInteger(env) && env >= 0 && env < MAX_BATCH_ENVS;
+
+function transportCall(op, params) {
+  if (op === 'observe' && params.view === 'pixels-v1') return ['pixels.observe', [params.seat]];
+  if (op !== 'observe' && Object.hasOwn(params, 'pixels')) {
+    const { pixels, ...options } = params;
+    check(isRecord(pixels) && pixels.version === 1 && typeof pixels.seat === 'string',
+      'Pixels need version 1 and an explicit seat');
+    return ['pixels.' + op, [pixels.seat, options]];
+  }
+  return [op, op === 'observe' ? [params.seat, params.view] : [params]];
+}
+
+async function runBatch(slots, openPeer, op, items) {
+  check(Array.isArray(items) && items.length >= 1 && items.length <= MAX_BATCH_ENVS,
+    'Batch needs 1 to 16 items');
+  const counts = new Map();
+  for (const { env } of items.filter(isRecord)) counts.set(env, (counts.get(env) ?? 0) + 1);
+  const pending = await Promise.all(items.map(async (item) => {
+    const env = validEnv(item?.env) ? item.env : null;
+    try {
+      check(isRecord(item) && env !== null, 'Batch item needs an env index from 0 to 15');
+      check(counts.get(env) === 1, 'Duplicate env index in batch');
+      const params = item.params ?? {};
+      check(isRecord(params), 'Expected object params');
+      let peer = slots.get(env);
+      if (!peer || peer.failed()) {
+        check(op === 'reset', 'Reset this batch environment first');
+        peer?.close();
+        slots.delete(env);
+        peer = await openPeer();
+        slots.set(env, peer);
+      }
+      return { env, receive: peer.enqueue(...transportCall(op, params)) };
+    } catch (error) { return { env, error: errorResult(error) }; }
+  }));
+  return pending.map(({ env, receive, error }) => {
+    if (error) return { env, error };
+    try { return { env, result: receive() }; }
+    catch (failure) { return { env, error: errorResult(failure) }; }
+  });
+}
+
 function protocol(env) {
   let closed = false;
-  return function request(message) {
+  const slots = new Map();
+  // HTTP requests can overlap while a batch starts its workers. Queue requests so
+  // every worker has at most one outstanding operation and close follows prior work.
+  let pending = Promise.resolve();
+  async function handle(message) {
     const id = message?.id ?? null;
     try {
       check(isRecord(message) && !closed, 'Expected a request on an open environment');
@@ -256,51 +347,82 @@ function protocol(env) {
       let result;
       switch (message.op) {
         case 'describe': result = { ...env.identity, ...(env.manifest.env ?? {}) }; break;
-        case 'reset': result = env.reset(p); break;
-        case 'observe': result = env.observe(p.seat, p.view); break;
+        case 'describe-batch':
+          check(env.openPeer, 'Batch operations require a native environment');
+          result = { version: 1, maxEnvs: MAX_BATCH_ENVS };
+          break;
+        case 'reset':
+        case 'observe':
+        case 'step': {
+          const [op, args] = transportCall(message.op, p);
+          if (op.startsWith('pixels.')) {
+            check(env.enqueue, 'Pixel-v1 requires a native environment');
+            result = env.enqueue(op, args)();
+          } else result = env[op](...args);
+          break;
+        }
         case 'legal': result = env.legal(p.seat); break;
         case 'seats': result = env.seats(); break;
         case 'tools': result = env.tools(p.seat, p.legal !== false); break;
-        case 'step': result = env.step(p); break;
         case 'snapshot': result = env.snapshot(); break;
         case 'restore': result = env.restore(p.snapshot); break;
         case 'verify': result = env.verify(p.seat); break;
         case 'leak-check': result = env.leakCheck(); break;
         case 'close': result = null; closed = true; break;
-        default: throw new Error('Unknown operation');
+        default: {
+          const op = batchOps.get(message.op);
+          check(op, 'Unknown operation');
+          check(env.openPeer, 'Batch operations require a native environment');
+          result = await runBatch(slots, env.openPeer, op, p.items);
+        }
       }
       return { id, result };
     } catch (error) {
-      return { id, error: { message: error.message } };
+      return { id, error: errorResult(error) };
     }
+  }
+  return {
+    request(message) {
+      const response = pending.then(() => handle(message));
+      pending = response.then(() => {}, () => {});
+      return response;
+    },
+    close() {
+      closed = true;
+      for (const peer of slots.values()) peer.close();
+      slots.clear();
+    },
   };
 }
 
-function parseRequest(body, request) {
+async function exchange(body, transport) {
   try {
     check(Buffer.byteLength(body) <= MAX_REQUEST, 'Request exceeds 4 MiB');
-    return request(JSON.parse(body));
-  } catch (error) { return { id: null, error: { message: error.message } }; }
+    const message = JSON.parse(body);
+    const response = await transport.request(message);
+    return { response, closed: message?.op === 'close' && !response.error };
+  } catch (error) {
+    return { response: { id: null, error: errorResult(error) }, closed: false };
+  }
 }
 
 export async function serveStdio(env, input = process.stdin, output = process.stdout) {
   const lines = createInterface({ input, crlfDelay: Infinity });
-  const request = protocol(env);
-  for await (const line of lines) {
-    let closed = false;
-    const response = parseRequest(line, (message) => {
-      const result = request(message);
-      closed = message?.op === 'close' && !result.error;
-      return result;
-    });
-    await new Promise((resolve, reject) => output.write(JSON.stringify(response) + '\n',
-      (error) => error ? reject(error) : resolve()));
-    if (closed) { lines.close(); break; }
+  const transport = protocol(env);
+  try {
+    for await (const line of lines) {
+      const { response, closed } = await exchange(line, transport);
+      await new Promise((resolve, reject) => output.write(JSON.stringify(response) + '\n',
+        (error) => error ? reject(error) : resolve()));
+      if (closed) { lines.close(); break; }
+    }
+  } finally {
+    transport.close();
   }
 }
 
 export async function serveHTTP(env, port = 0) {
-  const request = protocol(env);
+  const transport = protocol(env);
   const server = createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Cache-Control', 'no-store');
@@ -308,7 +430,7 @@ export async function serveHTTP(env, port = 0) {
       res.writeHead(400).end(JSON.stringify({ id: null, error: { message: 'POST JSON to /' } }));
       return;
     }
-    let body = '', size = 0, closed = false;
+    let body = '', size = 0;
     req.setEncoding('utf8');
     try {
       for await (const chunk of req) {
@@ -319,14 +441,11 @@ export async function serveHTTP(env, port = 0) {
         res.writeHead(413).end(JSON.stringify({ id: null, error: { message: 'Request exceeds 4 MiB' } }));
         return;
       }
-      const response = parseRequest(body, (message) => {
-        const result = request(message);
-        closed = message?.op === 'close' && !result.error;
-        return result;
-      });
+      const { response, closed } = await exchange(body, transport);
       res.end(JSON.stringify(response), () => { if (closed) server.close(); });
     } catch { res.destroy(); }
   });
+  server.once('close', () => transport.close());
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, '127.0.0.1', resolve);

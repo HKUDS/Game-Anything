@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -49,6 +50,25 @@ const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const catalog = async (out) => (await import(pathToFileURL(path.join(out, 'site/hub/catalog-data.mjs')))).catalog;
 const connect = (csp) => csp.split('; ').find((rule) => rule.startsWith('connect-src '));
 
+const playControls = '<button id="cast">Cast</button><button id="land">Land</button><p id="result" hidden>Done</p><button id="retry" hidden>Retry</button>';
+const playRoute = {
+  version: 1, first: [{ kind: 'click', target: '#cast' }], finish: [{ kind: 'click', target: '#land' }],
+  firstState: { source: 'state', path: ['turn'], equals: 1 },
+  result: { target: '#result', text: 'Done' }, restart: [{ kind: 'click', target: '#retry' }],
+};
+const playScript = `{
+  const get = (id) => document.getElementById(id);
+  document.documentElement.lang = new URLSearchParams(location.search).get('lang') || 'en';
+  let turn = 0;
+  window.__GA__ = { version: 1, state: () => ({ turn }) };
+  get('cast').onclick = () => { turn++; };
+  get('land').onclick = () => {
+    if (!turn) throw new Error('Cast first');
+    turn++; get('result').hidden = false; get('retry').hidden = false;
+  };
+  get('retry').onclick = () => { turn = 0; get('result').hidden = true; get('retry').hidden = true; };
+}`;
+
 function addGame(root, { privateTable = false, gameFiles = {} } = {}) {
   const entry = {
     id: 'hub-fixture', title: 'Hub fixture', subject: 'Fishing', genre: 'Timing', engine: 'canvas',
@@ -69,10 +89,12 @@ function addGame(root, { privateTable = false, gameFiles = {} } = {}) {
     env: { capabilities: [{ id: 'timing' }] },
   };
   write('ga.json', manifest);
-  write('game/index.html', '<!doctype html><title>Hub test fixture</title><button>Cast</button><script src="main.js"></script>');
+  mkdirSync(evidenceDir, { recursive: true });
+  writeFileSync(path.join(evidenceDir, 'offline-route.json'), JSON.stringify(playRoute));
+  write('game/index.html', `<!doctype html><title>Hub test fixture</title>${playControls}<script src="main.js"></script>`);
   write('game/main.js', `fetch('i18n/' + (new URLSearchParams(location.search).get('lang') || 'en') + '.json')
     .then((response) => response.json()).then((data) => {
-      window.__GA__ = { version: 1, state: () => data, step: () => {} };
+      ${playScript}
     });`);
   write('game/i18n/en.json', { title: 'Hub fixture' });
   write('game/i18n/zh-CN.json', { ui: { title: '大厅测试' } });
@@ -112,7 +134,7 @@ const downloadOrigins = { GA_HUB_ORIGIN: 'https://hub.example.com', GA_GAME_DOMA
 
 test('publishes a module graph with an import map, static JSON imports and top-level await', async (t) => {
   const root = workspace(t);
-  const html = `<!doctype html><title>Module graph</title><button>Cast</button>
+  const html = `<!doctype html><title>Module graph</title>${playControls}
     <script defer src="boot.js"></script>
     <script type="importmap">{"imports":{"scene/":"./scene/"}}</script>
     <script type="module" src="scene/main.js"></script>`;
@@ -124,7 +146,7 @@ test('publishes a module graph with an import map, static JSON imports and top-l
       export function title() { return 'Hub fixture'; }
       const { value } = await import('./late.js');
       if (!window.booted || marker !== table.title || value !== 42) throw new Error('incomplete module graph');
-      window.__GA__ = { version: 1, state: () => value, step() {} };`,
+      ${playScript}`,
     'scene/marker.js': `import { title } from './main.js'; export const marker = title();`,
     'scene/late.js': `const here = new URL('.', import.meta.url);
       if (!here.pathname.endsWith('/game/scene/')) throw new Error('module-relative URL changed');
@@ -133,26 +155,30 @@ test('publishes a module graph with an import map, static JSON imports and top-l
   const output = path.join(root, 'out');
   const result = build(output, root, downloadOrigins);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /hub-fixture: offline check passed \(\d+ bytes, bundled modules\)/);
+  assert.match(result.stdout, /hub-fixture: offline zip check passed \(\d+ bytes, 4 device\/locale combinations\)/);
   const [game] = await catalog(output);
   assert.ok(game.download);
-  assert.equal(readFileSync(path.join(output, 'game-origins/hub-fixture/game/index.html'), 'utf8'), html);
+  const served = readFileSync(path.join(output, 'game-origins/hub-fixture/game/index.html'), 'utf8');
+  assert.ok(served.startsWith(html));
+  assert.match(served, /gamehub:ready/);
+  const archivedEntry = execFileSync('unzip', ['-p', path.join(output, 'site/hub', game.download.url), 'game/index.html'], { encoding: 'utf8' });
+  assert.doesNotMatch(archivedEntry, /gamehub:ready/);
 });
 
 test('publishes a classic boot script with a dynamic module import', async (t) => {
   const root = workspace(t);
   addGame(root, { gameFiles: {
-    'index.html': '<!doctype html><script defer src="boot.js"></script><script defer src="prepare.js"></script>',
+    'index.html': `<!doctype html>${playControls}<script defer src="boot.js"></script><script defer src="prepare.js"></script>`,
     'boot.js': `document.addEventListener('DOMContentLoaded', () => import('./main.js'));`,
     'prepare.js': 'window.prepared = true;',
     'main.js': `if (!window.prepared) throw new Error('classic boot ran too early');
       const value = await Promise.resolve(7);
-      window.__GA__ = { version: 1, state: () => value, step() {} };`,
+      ${playScript}`,
   } });
   const output = path.join(root, 'out');
   const result = build(output, root, downloadOrigins);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /hub-fixture: offline check passed \(\d+ bytes, bundled modules\)/);
+  assert.match(result.stdout, /hub-fixture: offline zip check passed \(\d+ bytes, 4 device\/locale combinations\)/);
   assert.ok((await catalog(output))[0].download);
 });
 
@@ -173,13 +199,14 @@ test('publishes a canvas readback game that also fetches local JSON', async (t) 
       canvas.drawImage(img, 0, 0);
       const pixel = canvas.getImageData(0, 0, 1, 1).data;
       if (pixel.join(',') !== '49,114,201,255') throw new Error('wrong canvas pixels');
-      window.__GA__ = { version: 1, state: () => data, step() {} };
+      if (data.title !== 'Hub fixture') throw new Error('wrong local data');
+      ${playScript}
     })();`,
   } });
   const output = path.join(root, 'out');
   const result = build(output, root, downloadOrigins);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /hub-fixture: offline check passed \(\d+ bytes, bundled local data, embedded canvas images\)/);
+  assert.match(result.stdout, /hub-fixture: offline zip check passed \(\d+ bytes, 4 device\/locale combinations\)/);
   assert.ok((await catalog(output))[0].download);
 });
 
@@ -229,13 +256,26 @@ test('builds a validated listing, cover and isolated launcher together', async (
   const result = build(output, root, settings);
   assert.equal(result.status, 0, result.stderr);
   const [game] = await catalog(output);
-  assert.deepEqual(game, {
+  const { download, downloadHtml, buildDigest, version, ...listing } = game;
+  assert.equal(version, '1.0.0');
+  assert.match(buildDigest, /^sha256:[a-f0-9]{64}$/);
+  for (const [format, delivered] of [['zip', download], ['html', downloadHtml]]) {
+    assert.equal(delivered.url, './downloads/hub-fixture.' + format);
+    const bytes = readFileSync(path.join(output, 'site/hub', delivered.url));
+    assert.equal(delivered.receipt.game, game.id);
+    assert.equal(delivered.receipt.gameVersion, version);
+    assert.equal(delivered.receipt.buildDigest, buildDigest);
+    assert.equal(delivered.receipt.format, format);
+    assert.equal(delivered.receipt.bytes, bytes.length);
+    assert.equal(delivered.receipt.sha256, createHash('sha256').update(bytes).digest('hex'));
+    assert.equal(delivered.receipt.tested.length, 4);
+  }
+  assert.deepEqual(listing, {
     id: 'hub-fixture', titles: { en: 'Hub fixture', 'zh-CN': '大厅测试' }, defaultLocale: 'en',
     cover: './catalog/hub-fixture/game/assets/cover.png', preview: false,
     contributors: [{ name: 'Test' }], community: true, updated: null, genre: { en: 'Timing' },
     domain: { en: 'Fishing', 'zh-CN': null }, pitch: { en: null, 'zh-CN': null },
     clip: null, documents: [], playable: true,
-    download: { url: './downloads/hub-fixture.zip', bytes: statSync(path.join(output, 'site/hub/downloads/hub-fixture.zip')).size },
     covers: Object.fromEntries(['en', 'zh-CN'].map((locale) => [locale, {
       wide: { url: './catalog/hub-fixture/game/assets/cover.png', titled: false }, portrait: null,
     }])),
@@ -243,9 +283,9 @@ test('builds a validated listing, cover and isolated launcher together', async (
   const hub = path.join(output, 'site/hub');
   const archive = path.join(hub, game.download.url);
   const member = (file) => execFileSync('unzip', ['-p', archive, file], { encoding: 'utf8' });
-  assert.match(result.stdout, /hub-fixture: offline check passed \(\d+ bytes, bundled local data\)/);
+  assert.match(result.stdout, /hub-fixture: offline zip check passed \(\d+ bytes, 4 device\/locale combinations\)/);
   assert.match(member('README.txt'), /https:\/\/hub\.example\.com\/project\/hub\//);
-  assert.match(member('README.txt'), /双击 index\.html/);
+  assert.match(member('README.txt'), /双击[^\n]*index\.html/);
   assert.match(member('index.html'), /game\/index\.html/);
   assert.match(member('game/index.html'), /ga-offline-data\.js/);
   assert.equal(member('LICENSE'), 'Test fixture notice');
@@ -261,6 +301,7 @@ test('builds a validated listing, cover and isolated launcher together', async (
   assert.equal(existsSync(path.join(output, 'game-origins/hub-fixture/game/index.html')), true);
   assert.equal(json(path.join(hub, 'play/hub-fixture/launch.json')).entry, 'https://hub-fixture.play.example.net/game/index.html');
   assert.equal(json(path.join(hub, 'play/hub-fixture/launch.json')).stats, settings.GA_HUB_STATS);
+  assert.equal(json(path.join(hub, 'play/hub-fixture/launch.json')).buildDigest, buildDigest);
   const headers = json(path.join(output, 'response-headers/hub.json'));
   assert.match(headers['/hub/play/hub-fixture/']['Content-Security-Policy'],
     /frame-ancestors 'none'; frame-src https:\/\/hub-fixture\.play\.example\.net$/);
@@ -385,9 +426,10 @@ test('ships launch packages, AI play guides and media, and withholds an erroring
   write('games/private-launch/requirements.json', JSON.stringify({ ruleSources: [
     { id: 'source', publisher: 'Owner', file: 'design/private.json', version: '1', summary: 'Private', scope: 'private' },
   ] }));
+  write('games/objection/qa/offline-route.json', JSON.stringify(playRoute));
   write('games/objection/game/i18n/zh-CN.json', '{"title":"异议！"}');
   write('games/objection/game/main.js', `window.__GA__ = { version: 1, state: () => ({}), step: () => {} };
-    console.error('offline fixture error');`);
+    document.documentElement.lang = new URLSearchParams(location.search).get('lang') || 'en'; console.error('offline fixture error');`);
   write('games/objection/store/hub-cover.en.webp', 'Packed cover fixture');
   write('games/objection/store/cover-3x4.zh-CN.webp', 'Packed portrait fixture');
   write('games/objection/store/keyart-16x9.webp', 'Untitled wide art fixture');
@@ -433,8 +475,13 @@ test('ships launch packages, AI play guides and media, and withholds an erroring
   for (const file of [objection.clip, objection.covers.en.wide.url, ...objection.documents.map(({ url }) => url)]) {
     assert.ok(existsSync(path.join(site, file)), file);
   }
-  assert.match(json(path.join(output, 'response-headers/objection.json'))['/game/*']['Content-Security-Policy'],
-    /script-src 'self' 'sha256-[^']+';/);
+  const objectionCsp = json(path.join(output, 'response-headers/objection.json'))['/game/*']['Content-Security-Policy'];
+  const objectionHtml = readFileSync(path.join(output, 'game-origins/objection/game/index.html'), 'utf8');
+  const readyScript = [...objectionHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map(([, script]) => script).find((script) => script.includes('gamehub:ready'));
+  for (const script of ['{}', readyScript]) {
+    assert.ok(objectionCsp.includes(`'sha256-${createHash('sha256').update(script).digest('base64')}'`));
+  }
 
   const galleryOnly = path.join(root, 'gallery-only');
   const galleryResult = build(galleryOnly, root);
@@ -452,7 +499,10 @@ test('ships launch packages, AI play guides and media, and withholds an erroring
     assert.match(await page.text(), /<meta name="gamehub-catalog-fallback" content="\.\/catalog-fallback\.json">/);
     const data = await response.json();
     assert.equal(data.meta.stats, stats);
-    assert.deepEqual(data.games, [incoming, objection]);
+    const { version, buildDigest, ...localObjection } = objection;
+    assert.equal(version, manifest.version);
+    assert.match(buildDigest, /^sha256:[a-f0-9]{64}$/);
+    assert.deepEqual(data.games, [incoming, localObjection]);
     assert.deepEqual(await get('catalog-fallback.json').then((res) => res.json()), data);
     const config = await get('play/objection/launch.json').then((res) => res.json());
     assert.equal(config.id, 'objection');

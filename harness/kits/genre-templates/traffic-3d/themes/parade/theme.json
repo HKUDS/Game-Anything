@@ -27,8 +27,8 @@
   },
   "locales": {
     "en": {
-      "title": "Lantern Marshal",
-      "subtitle": "Send the lanterns through together.",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "Finish with average waits of {limit} s or less. Two blocked windows in a row halt the parade.",
       "main": "Parade",
       "cross": "Crew",
@@ -48,8 +48,8 @@
       "intro": "Give the parade more green."
     },
     "zh-CN": {
-      "title": "灯游巡场",
-      "subtitle": "让灯车一串串驶过。",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "散场时平均等待不超过 {limit} 秒。连续两轮堵住，灯游暂停。",
       "main": "灯车道",
       "cross": "支队",

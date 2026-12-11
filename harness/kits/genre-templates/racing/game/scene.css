@@ -1,8 +1,6 @@
 :root {
   --tutorial-top: clamp(76px, 12vh, 122px);
-  --cue-wave: triangle;
 }
-[data-pack="monochrome-dither"] { --cue-wave: square; }
 body { color: var(--ga-ink); }
 #mast h1 {
   padding-bottom: var(--ga-space-xs);
@@ -68,7 +66,8 @@ body { color: var(--ga-ink); }
 .target .symbol { margin-inline-end: .23em; }
 .target .split {
   display: block;
-  margin-top: 2px;
+  /* Clear of the name line's text box even where the font's ascent and descent run tall (Linux metrics). */
+  margin-top: 7px;
   font-variant-numeric: tabular-nums;
 }
 .target .split.slide {
@@ -105,26 +104,53 @@ body { color: var(--ga-ink); }
   bottom: auto;
   translate: -50% -50%;
 }
-#news[data-tone="danger"] { border-inline-start: 6px solid var(--ga-danger); }
+#news[data-tone="danger"] { outline: 2px solid var(--ga-danger); }
 #menu button + button { margin-inline-start: var(--ga-space-xs); }
-#end {
-  width: min(390px, calc(100% - 34px));
-  background: color-mix(in srgb, var(--ga-surface) 97%, transparent);
+html[data-ga-state="ready"] :is(#objects,#scenery),
+html:is([data-ga-state="ready"], [data-ga-state="ended"]) #mast > :not(#settings) { visibility: hidden; }
+#ready, #end {
+  top: auto;
+  bottom: max(var(--safe), env(safe-area-inset-bottom));
+  translate: -50% 0;
+  box-sizing: border-box;
+  width: min(336px, calc(100% - 34px));
+  padding: 12px;
+  background: var(--ga-surface);
 }
-#end [data-ga-cause] { font-size: var(--ga-type-label); }
-#end .recap { font-size: var(--ga-type-title); font-weight: var(--ga-weight); font-variant-numeric: tabular-nums; }
-#end #restart { width: 100%; }
-/* The result card rises from the bottom, so the lap, time and charge stay readable above it. */
-#end { top: auto; bottom: max(var(--safe), env(safe-area-inset-bottom)); translate: -50% 0; }
+#ready::before, #end::before { box-shadow: none; }
+:is(#ready,#end) .seal { display: none; }
+#end { width: min(300px, calc(100% - 34px)); padding: 10px; }
+#end:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+#end > :not(button) { grid-column: 1 / -1; }
+#ready :is(h2,p) { margin: 0 auto 6px; }
+#end :is(h2,p,#tally,#run-history) { margin: 0; }
+#end :is([data-ga-cause],.recap,#tally,#run-history) {
+  font-size: var(--ga-type-body);
+  font-variant-numeric: tabular-nums;
+}
+#end :is(h2,.recap) { font-weight: var(--ga-weight); }
+#end h2 { font-size: clamp(18px, 4.6vw, 24px); }
+#end :is(#tally .measure,button) { font-size: var(--ga-type-body); }
+#end button { min-width: 0; min-height: 44px; padding-inline: 4px; letter-spacing: .015em; }
+#end #run-history { max-height: 26px; overflow: auto; font-size: min(var(--ga-type-body), 13px); }
 [data-pack="monochrome-dither"] #mast :is(h1,.site,.goal) {
   color: var(--ga-surface);
   background: var(--ga-ink);
 }
 [data-pack="bold-comic"] #mast :is(h1,.site,.goal) { background: var(--ga-sky); }
 [data-pack="bold-comic"] #mast h1 { text-transform: uppercase; }
+#mast [data-look-role="mast"] {
+  color: var(--ga-ink);
+  background: var(--ga-surface);
+  text-shadow: none;
+}
+[data-pack="monochrome-dither"] #mast [data-look-role="mast"] {
+  color: var(--ga-surface);
+  background: var(--ga-ink);
+}
 
 @media (max-width: 679px) {
-  :root { --tutorial-top: 8px; --safe: 11px; }
+  :root { --tutorial-top: 57px; --safe: 11px; }
   #mast { top: 58px; }
   #settings {
     inset: -51px 0 auto 0;
@@ -135,6 +161,8 @@ body { color: var(--ga-ink); }
     padding: var(--ga-space-xs) var(--ga-space-sm);
     font-size: var(--ga-type-body);
   }
+  .setting { padding-inline: var(--ga-space-xs); }
+  .ga-tutorial .ga-tutorial__toggle { padding: var(--ga-space-xs); }
   #mast h1 { font-size: var(--ga-type-title); }
   .site { font-size: var(--ga-type-body); }
   .goal { line-height: 1.15; }
@@ -144,14 +172,14 @@ body { color: var(--ga-ink); }
     font-size: var(--ga-type-body);
   }
   .annotation, .lane-label { font-size: var(--ga-type-body); }
-  .target { font-size: var(--ga-type-body); }
+  .target { font-size: min(var(--ga-type-body), 13px); }
   .target .symbol { margin-inline-end: .13em; }
   .ga-tutorial__prompt, .ga-tutorial__confirmed {
     max-width: min(330px, calc(100vw - 16px));
     font-size: var(--ga-type-body);
   }
   #news { font-size: var(--ga-type-body); padding: var(--ga-space-xs) var(--ga-space-sm); }
-  #end .recap { font-size: var(--ga-type-label); white-space: nowrap; }
+  #ready :is(.goal,#rules), #end :is(#tally .measure,button) { font-size: min(var(--ga-type-body), 13px); }
 }
 
 @media (max-width: 340px) {

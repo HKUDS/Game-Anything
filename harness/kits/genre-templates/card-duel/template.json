@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Bench Current",
-        "zh-CN": "电桥对决"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "heatline",
       "title": {
-        "en": "Heatline",
-        "zh-CN": "一线温差"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     },
     {
       "id": "spring-fair",
       "title": {
-        "en": "Spring Fair",
-        "zh-CN": "弹簧擂台"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     }
   ],
   "readme": [
     "Card duel (`card-duel`)",
-    "**Bench Current**, Flat Vector. Sequence two connections to hit a shared target and outscore the rival bench.",
-    "**Heatline**, Ink & Paper. **Spring Fair**, Bold Comic."
+    "Sequence cards to match a moving target across ten levels.",
+    "Looks: Flat Vector, Cozy Pixel, Ink & Paper, Bold Comic."
   ],
   "perf": {
     "laptop": [
@@ -55,5 +55,20 @@
   "materializer": {
     "module": "./materialize.mjs",
     "export": "cardDuelFiles"
-  }
+  },
+  "contentBinding": {
+    "version": 1,
+    "roles": ["duel-card","duel-card-k2","duel-card-k3","duel-card-k4","duel-terminal"],
+    "slots": {
+      "K1": {"operators":["sum"],"units":["Ω","u²"]},
+      "K2": {"operators":["reciprocal-sum"],"units":["Ω","u²"]},
+      "K3": {"operators":["divide-by-count"],"units":["Ω","u²"]},
+      "K4": {"operators":["scoped-zero"],"units":["Ω","u²"]}
+    }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

@@ -1,6 +1,5 @@
 {
   "title": "道岔场",
-  "hud.score": "火花 {count} / {target}",
   "a11y.yard": "三条车道上的火花和条纹路障正接近道口。",
   "a11y.controls": "驾驶控制",
   "control.restart": "重来",
@@ -8,13 +7,23 @@
   "control.wait": "保持",
   "control.right": "向右 →",
   "control.keys": "方向键或 A / D 转向，空格键保持车道。",
-  "goal.training": "收集火花。条纹练习障碍不会撞坏车辆。",
+  "goal.training": "收集四颗火花。条纹练习路障不会撞坏小车。",
   "goal.traffic": "避开实障，收集火花。",
   "goal.narrow": "每个道口只留一条通道。",
-  "message.collision": "撞上路障了。",
+  "message.collision": "撞上路障了。车身损坏。",
   "message.trainingBarrier": "练习路障挡住了车道。",
   "message.collected": "收到了火花。",
   "message.missed": "车道畅通，火花错过了。",
   "message.won": "驶过了道岔场。",
-  "message.lost": "火花还不够。"
+  "message.lost": "火花还不够。",
+  "subtitle": "三条车道，一处道口",
+  "goal.next": "对准下一颗火花。",
+  "hud.sparks": "火花",
+  "hud.track": "路程 {turn}/{due}",
+  "hud.last": "终点 {due}",
+  "hud.hull": "车身",
+  "hud.barrier": "实障接近",
+  "hud.sparkWarning": "火花不足",
+  "hud.lane": "车道 {lane}",
+  "message.steer": "已换车道。"
 }

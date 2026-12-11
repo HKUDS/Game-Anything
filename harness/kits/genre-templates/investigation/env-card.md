@@ -1,4 +1,4 @@
-# Last Bell at Alder
+# XXX
 
 An investigator uses partially revealed traces to solve six seeded incidents. The action mask exposes one idle action, available exhibits, log ties, accusation targets and advance through the hearing. Each wrong accusation spends scarce actions. The browser and the headless runner use the same shared deterministic kernel.
 

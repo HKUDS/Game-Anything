@@ -72,5 +72,60 @@
     "palette": "warm copper, patinated teal and signal mint",
     "camera": "shoulder follow, orthographic cutaway and isometric",
     "conceit": "a working relay room with a timed-core instrument and a maintenance route"
+  },
+  "onboarding": {
+    "firstAction": "fire"
+  },
+  "firstlook": {
+    "en": {
+      "about": "A runner must secure a guarded relay.",
+      "goal": "Disable the scout, then capture the relay before time runs out.",
+      "firstAction": "Fire a bolt at the scout.",
+      "confirmed": "The bolt hit the scout.",
+      "nextAction": "Keep the scout lined up and fire again."
+    },
+    "zh-CN": {
+      "about": "操控突击手占领有守卫的中继站。",
+      "goal": "击落巡逻机，并在时间耗尽前占领中继站。",
+      "firstAction": "朝巡逻机发射电矢。",
+      "confirmed": "电矢击中了巡逻机。",
+      "nextAction": "继续瞄准巡逻机，再射一发。"
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "entry-forward",
+        "seed": 1,
+        "prefix": [],
+        "action": "forward"
+      },
+      {
+        "id": "entry-back",
+        "seed": 1,
+        "prefix": [],
+        "action": "back"
+      },
+      {
+        "id": "entry-fire",
+        "seed": 1,
+        "prefix": [],
+        "action": "fire"
+      }
+    ]
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-bolt",
+          "actor": "runner",
+          "seed": 1,
+          "prefix": [],
+          "action": "fire"
+        }
+      ]
+    }
   }
 }

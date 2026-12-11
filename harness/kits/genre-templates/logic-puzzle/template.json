@@ -5,36 +5,41 @@
     "zh-CN": "逻辑谜题"
   },
   "defaultTheme": "default",
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ],
   "themes": [
     {
       "id": "default",
       "title": {
-        "en": "Lantern Exchange",
-        "zh-CN": "街灯配线台"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     },
     {
       "id": "curtain",
       "title": {
-        "en": "Curtain Callboard",
-        "zh-CN": "开场信号台"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "ink-and-paper"
     },
     {
       "id": "snowline",
       "title": {
-        "en": "Snowline Relay",
-        "zh-CN": "雪线信号站"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "cozy-pixel"
     }
   ],
   "readme": [
     "Logic puzzle (`logic-puzzle`)",
-    "**Lantern Exchange**, Flat Vector. Route three signals through a workbench of crossed plugs.",
-    "**Curtain Callboard**, Ink & Paper. **Snowline Relay**, Cozy Pixel."
+    "**Flat Vector.** Route three signals through a workbench of crossed plugs.",
+    "Backstage cue lights in Ink & Paper. Ridge beacons in Cozy Pixel."
   ],
   "perf": {
     "laptop": [

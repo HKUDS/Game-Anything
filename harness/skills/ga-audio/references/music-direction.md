@@ -1,11 +1,19 @@
 # Music direction
 
-Write the music brief in `design/audio.md` and the linked cue sheet in
-`design/music-cues.json` at stage 6. Spot the vertical slice in play. Mark the opening,
+Write the local music brief and its linked `qa/audio/music-cues.json` probe sheet at stage 6.
+Spot the vertical slice in play. Mark the opening,
 first unhurried action, a sustained pressure change and both endings. Decide where the
 score makes room for the world, which moment earns the fullest arrangement, and which
 immediate sound should cut through it. In fishing, the reel and line carry the warning.
 The score can build with visible strain and leave room for the fish breaking the water.
+
+Take the phase order from `ga-game-design/structures/<genre>.json`. Use each level's
+`tension` to spot the opening, escalation and climax, and use `rest.active` and
+`rest.activity` to plan audible recovery. Record the source level ID, visible pressure
+trigger, arrangement and exit. During a rest, thin the pulse or bass and keep room for
+the player's recovery action. As pressure returns, build layers from the same motif.
+Measure an authored minute that includes the actual busiest mix and a rest. Walk the
+same phase changes in A9 and listen through repeated actions and decoded loop joins.
 
 ## Brief and reference board
 
@@ -83,7 +91,7 @@ For sparse ambience, start with a sustained bed and arrange related layers aroun
 
 ### Code
 
-Stage a mood with the [audio pack installer](../packs/README.md) to copy the pinned the pinned synth library
+Stage a mood with the [audio pack installer](../packs/README.md) to copy the pinned synth library
 bundle, runtime and full set of licence files. Add the composer when authoring original stems.
 Load the local `Tone.js` and `ga-audio.js` as classic scripts before the view module. The
 installer records the bundle and notice files in `game/assets/manifest.json`.
@@ -153,8 +161,8 @@ release and record the rights and date. Use the [generated manifest workflow](au
 ## Verify in play
 
 The [A9 probe](automated-checks.md#music-cue-sheet-and-routes) verifies existence, decoded
-alignment and timing with seeded clicks. A8 checks the declared stingers against the
-visual impact. A timing pass still needs an audition for clashing harmony, buried action
+alignment and timing with seeded clicks. The [live route](live-route.md) matches each
+registered stinger against the observed visual reveal. A timing pass still needs an audition for clashing harmony, buried action
 sounds, jarring mix changes and motifs that disappear in their variations. Listen through
 wait → pressure → release, both endings, a quick reversal and several wraps, on headphones
 and a phone speaker. Save the scene and transition timestamps alongside the A7–A9 evidence.

@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { productionFiles } from './production.mjs';
 import { compileRules } from './_shared/build-rules.mjs';
 import { discoverTemplates, syncTemplateReadme, templateRoot as here, templateSlug as slug } from './registry.mjs';
@@ -78,8 +80,143 @@ async function loadMaterializer(manifest) {
 
 const discovered = new Map(await Promise.all(discoverTemplates().map(async (manifest) =>
   [manifest.id, { ...manifest, files: await loadMaterializer(manifest) }])));
+const contentLook = [...discovered.values()].some(({ contentBinding }) => contentBinding?.version === 1)
+  ? await import('../style-packs/_shared/look/content.mjs') : undefined;
 const standard = Object.keys(definitions).filter((id) => discovered.has(id));
 export const templates = Object.freeze([...standard, ...[...discovered.keys()].filter((id) => !standard.includes(id))]);
+
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const nonblank = (value) => typeof value === 'string' && value.trim().length > 0;
+const knownFields = (value, fields) => record(value) && Object.keys(value).every((key) => fields.includes(key));
+const parameterTypes = { array: Array.isArray, number: Number.isFinite, integer: Number.isSafeInteger,
+  string: nonblank, boolean: (value) => typeof value === 'boolean', object: record };
+const sum = (values) => values.reduce((total, n) => total + n, 0);
+const numericList = (values, valid = Number.isFinite) => Array.isArray(values) && values.length > 0 && values.every(valid);
+const positive = (value) => Number.isFinite(value) && value > 0;
+const cross = (frame, direction) => numericList(frame) && numericList(direction) && frame.length === 2 && direction.length === 2
+  ? frame[0] * direction[1] - frame[1] * direction[0] : NaN;
+
+// An operator evaluates the installed slot's authored parameter names. Returning undefined rejects its domain.
+const operators = {
+  sum: ['additive-combination', ({ inputs, reducer }) => reducer === 'sum' && numericList(inputs) ? sum(inputs) : undefined],
+  'signed-sum': ['additive-combination', ({ contributions, aggregation, zeroResult }) =>
+    aggregation === 'sum signed' && zeroResult === 0 && numericList(contributions) ? sum(contributions) : undefined],
+  'reciprocal-sum': ['ratio-trade-off', ({ inputs, reducer }) =>
+    reducer === 'reciprocal sum' && numericList(inputs, positive) ? 1 / sum(inputs.map((n) => 1 / n)) : undefined],
+  'divide-by-count': ['ratio-trade-off', ({ repeatedValue, count, reducer }) =>
+    reducer === 'divide by count' && Number.isSafeInteger(count) && count > 0 ? repeatedValue / count : undefined],
+  'scoped-zero': ['classification', ({ specialInput, scope, output }) =>
+    specialInput === 0 && nonblank(scope) && output === 0 ? output : undefined],
+  multiply: ['ratio-trade-off', ({ input, scale, multiplier }) => multiplier === 'multiply' ? input * scale : undefined],
+  'half-product': ['ratio-trade-off', ({ input, scale, multiplier }) => multiplier === 'half-product' ? input * scale / 2 : undefined],
+  'cross-product': ['spatial-constraint', ({ frame, direction, projection }) =>
+    projection === 'signed cross-product' ? cross(frame, direction) : undefined],
+  'half-cross-product': ['spatial-constraint', ({ frame, direction, projection }) =>
+    projection === 'half signed cross-product' ? cross(frame, direction) / 2 : undefined],
+  'greater-than': ['threshold', ({ input, limit, comparison }) => comparison === '>' ? input > limit : undefined],
+  'scaled-amount': ['ratio-trade-off', ({ input, area, coefficient }) =>
+    [input, area, coefficient].every(positive) ? input * area * coefficient : undefined],
+  overflow: ['conservation', ({ incoming, freeCapacity, excessRoute }) =>
+    [incoming, freeCapacity].every(positive) && nonblank(excessRoute) ? Math.max(0, incoming - freeCapacity) : undefined],
+  'upstream-path': ['spatial-constraint', ({ directedLinks, position, test }) => {
+    if (directedLinks?.length !== 2 || !directedLinks.every((edge) => Array.isArray(edge) && edge.length === 2 && edge.every(nonblank))) return;
+    const [[source, junction], [start, outlet]] = directedLinks;
+    if (test === `on path before ${outlet}` && new Set([source, position, outlet]).size === 3) return junction === position && start === position;
+  }],
+  'rate-exceeds': ['threshold', ({ volume, duration, rateLimit }) =>
+    [volume, duration, rateLimit].every(positive) ? volume / duration > rateLimit : undefined],
+};
+
+/** Compile one package-relative authored binding against the installed template and look declarations. */
+function compileContent(manifest, pack, source) {
+  const { id, contentBinding: contract } = manifest;
+  if (contract?.version !== 1) throw new Error(`${id} has no version 1 content materializer`);
+  if (!Array.isArray(contract.roles) || !record(contract.slots)) throw new Error(`${id} has an incomplete content materializer declaration`);
+  if (!manifest.looks?.includes(pack)) throw new Error(`${id} does not support pack ${pack}; choose ${manifest.looks?.join(', ')}`);
+  const look = parse(path.join(repo, 'harness/kits/style-packs', pack, 'pack.json'));
+  if (look.id !== pack || !look.engines?.includes('plain')) throw new Error(`${pack} is incompatible with ${id}'s browser engine`);
+
+  let binding;
+  try { binding = JSON.parse(source.bytes); }
+  catch (error) { throw new Error(`Content binding is not JSON: ${error.message}`); }
+  if (!knownFields(binding, ['version', 'structure', 'domain', 'knowledgeGoal', 'model', 'slots', 'roles']) || binding.version !== 1 ||
+      !nonblank(binding.domain) || !nonblank(binding.knowledgeGoal) || !record(binding.slots) || !record(binding.roles) ||
+      (binding.model !== undefined && (!nonblank(binding.model) || !slug.test(binding.model)))) {
+    throw new Error('Content binding needs version 1, structure, domain, knowledgeGoal, slots and roles');
+  }
+  const bytes = readFileSync(path.join(repo, 'harness/skills/ga-game-design/structures', id + '.json'));
+  const structure = JSON.parse(bytes);
+  const identity = { id, version: structure.version, sha256: sha256(bytes) };
+  if (structure.template !== id || !isDeepStrictEqual(binding.structure, identity)) {
+    throw new Error(`Content structure is incompatible; expected ${id} version ${identity.version} sha256 ${identity.sha256}`);
+  }
+  const extras = Object.keys(binding.slots).filter((key) => !structure.slots.some(({ id }) => id === key));
+  if (extras.length) throw new Error(`Content has unsupported slot ${extras[0]}`);
+  const slots = Object.fromEntries(structure.slots.map(({ id, shape, parameters }) => {
+    const authored = binding.slots[id];
+    if (!knownFields(authored, ['operator', 'unit', 'parameters'])) throw new Error(`Content slot ${id} needs an operator, unit and parameters`);
+    const support = contract.slots?.[id];
+    const operation = Object.hasOwn(operators, authored.operator) && operators[authored.operator];
+    if (!operation || operation[0] !== shape || !support?.operators?.includes(authored.operator)) {
+      throw new Error(`Content slot ${id} has unsupported operator ${authored.operator} for ${shape}`);
+    }
+    if (!nonblank(authored.unit) || !support.units?.includes(authored.unit)) {
+      throw new Error(`Content slot ${id} has incompatible unit ${authored.unit}; expected ${support.units?.join(', ')}`);
+    }
+    if (!knownFields(authored.parameters, Object.keys(parameters))) throw new Error(`Content slot ${id} has incompatible parameters`);
+    for (const [key, type] of Object.entries(parameters)) {
+      if (!parameterTypes[type]?.(authored.parameters[key])) throw new Error(`Content slot ${id}.${key}: expected ${type}`);
+    }
+    const result = operation[1](authored.parameters);
+    if (typeof result !== 'boolean' && !Number.isFinite(result)) throw new Error(`Content slot ${id} has invalid inputs for ${authored.operator}`);
+    return [id, { ...authored, shape, result }];
+  }));
+  for (const [id, role] of Object.entries(binding.roles)) {
+    if (!contract.roles?.includes(id)) throw new Error(`Content has unsupported role ${id}`);
+    if (!knownFields(role, ['noun', 'visual', 'cues']) || Object.values(role.cues ?? {}).some((cue) => !knownFields(cue, ['text', 'unit']))) {
+      throw new Error(`Content role ${id} has incompatible fields`);
+    }
+  }
+  contentLook.createContentBindings(binding, { required: contract.roles });
+  return { content: { ...binding, slots, pack, locale: source.locale, concept: source.concept, sha256: sha256(source.bytes),
+    phases: structure.levels.map(({ id, rules }) => ({ id, rules })) }, climax: structure.climax };
+}
+
+function completeBoundPackage(files, manifest, { content, climax }) {
+  const { entry, i18n, templateStyle } = manifest;
+  if (!/\.html?$/i.test(entry) || !String(files[entry]).replace(/<!--[\s\S]*?-->/g, '').trim()) {
+    throw new Error('Content materializer emitted a blank or non-HTML browser entry');
+  }
+  if (templateStyle?.pack !== content.pack) throw new Error(`Content materializer must emit pack ${content.pack}`);
+  if (!Array.isArray(i18n?.locales) || !i18n.locales.includes(content.locale) || !i18n.dir) {
+    throw new Error(`Content materializer must ship locale ${content.locale}`);
+  }
+  for (const lang of i18n.locales) {
+    if (!files[`${i18n.dir}/${lang}.json`]) throw new Error(`Content materializer is missing the ${lang} locale table`);
+    for (const [id, { noun, cues = {} }] of Object.entries(content.roles)) {
+      if (!nonblank(noun[lang]) || Object.values(cues).some(({ text, unit }) => !nonblank(text[lang]) || unit && !nonblank(unit[lang]))) {
+        throw new Error(`Content role ${id} is missing copy for locale ${lang}`);
+      }
+    }
+  }
+  const plan = JSON.parse(files['design/levels.json'] ?? 'null');
+  if (!isDeepStrictEqual(plan?.structure, content.structure) || plan?.beats?.at(-1)?.id !== climax ||
+      !isDeepStrictEqual(plan?.beats?.map(({ id, rules }) => ({ id, rules: [...(rules ?? [])].sort() })),
+        content.phases.map(({ id, rules }) => ({ id, rules: rules.map(({ id }) => id).sort() })))) {
+    throw new Error('Content materializer must emit design/levels.json with the pinned phases and scheduled slots');
+  }
+  const knowledge = JSON.parse(files['design/knowledge.json'] ?? 'null');
+  const rules = knowledge?.rules;
+  if (!Array.isArray(rules) || !rules.every((rule) => nonblank(rule?.statement)) ||
+      !isDeepStrictEqual(rules.map(({ id }) => id).sort(), Object.keys(content.slots).sort())) {
+    throw new Error('Content materializer must emit one design/knowledge.json rule for each bound slot');
+  }
+  Object.assign(manifest, { template: content.structure.id, contentBindingVersion: 1, domain: content.domain,
+    knowledgeGoal: content.knowledgeGoal, i18n: { ...i18n, default: content.locale } });
+  files['ga.json'] = json(manifest);
+  files['game/data/content-binding.json'] = json(content);
+}
 
 function firstLookKey(family, name, authoredTitles, config, locales, nextAction) {
   const hints = {
@@ -186,6 +323,11 @@ function packageFiles(family, name, options) {
   if (options.id !== undefined && !slug.test(options.id)) throw new Error('Game id must be a lowercase slug');
   if ([options.title, options.titleZh].some((value) => value !== undefined &&
       (typeof value !== 'string' || !value.trim()))) throw new Error('Title must be nonempty');
+  const binding = options.contentSource && compileContent(manifest, options.pack, options.contentSource);
+  if (binding) {
+    const { contentSource, ...publicOptions } = options;
+    options = { ...publicOptions, content: structuredClone(binding.content) };
+  }
   const root = path.join(here, family);
   const args = {
     family, name, root, options, styleFiles, repo, dependencies: { compile: compileRules, readShared, repo },
@@ -210,6 +352,7 @@ function packageFiles(family, name, options) {
       throw new Error(`${family}/${name}: invalid package output ${file}`);
     }
   }
+  if (binding) completeBoundPackage(files, manifestData, binding);
   return files;
 }
 
@@ -223,7 +366,8 @@ export function legacyPackageFiles(family, name, root, config, theme, options) {
   const langs = ['zh-CN', 'en'];
   const authoredTitles = Object.fromEntries(langs.map((lang) => [lang, theme.locales[lang].title]));
   if (options.title) theme.locales.en.title = options.title;
-  if (options.titleZh) theme.locales['zh-CN'].title = options.titleZh;
+  // A new title never leaves the template's own name in the other locale.
+  if (options.titleZh || options.title) theme.locales['zh-CN'].title = options.titleZh || options.title;
   const uxKit = path.join(repo, 'harness/skills/ga-ux-flow/kit');
   const lines = name === 'default' ? parse(path.join(repo, 'harness/skills/ga-narrative/line-sets', family + '.json')) : null;
   const { locales: lineCopy, ...cues } = lines ?? {};
@@ -352,6 +496,13 @@ export function materializeTemplate(family, target, options = {}) {
     publishDirectory(staging, target);
   } finally { rmSync(staging, { recursive: true, force: true }); }
   return target;
+}
+
+// Each theme's untouched package files, in memory, for comparing a game against the template it came from.
+export function templateThemeFiles(family) {
+  const manifest = discovered.get(family);
+  if (!manifest) return [];
+  return manifest.themes.map(({ id }) => ({ theme: id, files: packageFiles(family, id, {}) }));
 }
 
 export function templateFromSourceDirectory(dir) {

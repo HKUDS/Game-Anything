@@ -1,0 +1,555 @@
+{
+  "version": 2,
+  "template": "policy-turns",
+  "genre": {
+    "doc": "turn-strategy.md",
+    "match": "nearest",
+    "rationale": "The player reads the reply to queued actions and commits one coordinated control decision per turn."
+  },
+  "targetMinutes": 18.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Read the first system response"
+    },
+    {
+      "id": "act-2",
+      "focus": "Recover when queued actions collide"
+    },
+    {
+      "id": "act-3",
+      "focus": "Hand over a stable state"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.16,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Show a control command with a visible due turn under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Issue a command and wait for its first actual effect"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.75,
+      "tension": 0.34,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Permit two commands to mature together under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Keep their combined effect inside the acceptable band"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.23,
+      "rest": {
+        "active": true,
+        "activity": "Run a stoppable forecast without consuming a turn"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Contrast a short disturbance with a persistent one for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Respond to the remaining effect rather than the first spike"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Expose pending correction when the reading is already in range under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Stop sending corrections before the projected boundary is crossed"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.69,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Make the queued commands arrive during the reversal under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Adjust the remaining input to recover the controlled state"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.36,
+      "rest": {
+        "active": true,
+        "activity": "Review the queue with the clock paused"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Introduce a long disturbance and a later unsafe queued response under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Use the forecast to protect both early and late readings"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.77,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Change the delayed arrival schedule for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Reach target when the new command actually matures"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": true,
+        "activity": "Preview one turn of both controls without committing either"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Require two controls sharing a delivery window for K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Allocate their combined effect before settlement"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.83,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Introduce a differently signed persistent disturbance for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Hold the target through the remaining operating interval"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.75,
+      "tension": 0.96,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Require both current and forecast values in bounds for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Hand over with enough capacity to handle the outstanding queue"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "delayed-cause",
+      "parameters": {
+        "command": "number",
+        "delay": "number",
+        "effect": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "additive-combination",
+      "parameters": {
+        "pending": "array",
+        "dueTurn": "number",
+        "combination": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "delayed-cause",
+      "parameters": {
+        "pulse": "array",
+        "persistent": "array",
+        "response": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "parameters": {
+        "current": "number",
+        "queued": "array",
+        "safeInterval": "array"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Make the queued commands arrive during the reversal under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Expose pending actions when the reading first reverses despite continued input"
+    },
+    {
+      "level": "l10",
+      "description": "Run the final forecast with the queue visible and the controlled state in range"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Delayed temperature control",
+      "slots": {
+        "K1": {
+          "claim": "In a pure temperature-control delay model the plant responds only after the stated lag.",
+          "terms": [
+            "temperature-control delay",
+            "plant response"
+          ],
+          "parameters": {
+            "command": -3,
+            "delay": 2,
+            "effect": "apply cooling at due turn"
+          }
+        },
+        "K2": {
+          "claim": "In an additive response model, cooling commands arriving on the same turn add their cooling effects.",
+          "terms": [
+            "cooling commands",
+            "additive response model"
+          ],
+          "parameters": {
+            "pending": [
+              -2,
+              -3
+            ],
+            "dueTurn": 5,
+            "combination": "sum due effects"
+          }
+        },
+        "K3": {
+          "claim": "A one-off heating pulse ends; a persistent extra heat load requires continued removal at a steady setpoint.",
+          "terms": [
+            "heating pulse",
+            "steady setpoint"
+          ],
+          "parameters": {
+            "pulse": [
+              2,
+              0,
+              0
+            ],
+            "persistent": [
+              2,
+              2,
+              2
+            ],
+            "response": "counter continuing load"
+          }
+        },
+        "K4": {
+          "claim": "Pending cooling can carry a temperature below the lower limit after it has already entered its target band.",
+          "terms": [
+            "pending cooling",
+            "lower temperature limit"
+          ],
+          "parameters": {
+            "current": 20,
+            "queued": [
+              -4,
+              -3
+            ],
+            "safeInterval": [
+              18,
+              22
+            ]
+          }
+        }
+      }
+    },
+    {
+      "subject": "Economics",
+      "topic": "Inventory replenishment with lead times",
+      "slots": {
+        "K1": {
+          "claim": "With deterministic supplier lead time and no partial deliveries, a stock order enters inventory only at the due time.",
+          "terms": [
+            "supplier lead time",
+            "stock order"
+          ],
+          "parameters": {
+            "command": 8,
+            "delay": 2,
+            "effect": "add stock at due turn"
+          }
+        },
+        "K2": {
+          "claim": "Under the stated inventory ledger, deliveries arriving at the same time add independently to the stock on hand.",
+          "terms": [
+            "stock on hand",
+            "simultaneous deliveries"
+          ],
+          "parameters": {
+            "pending": [
+              4,
+              7
+            ],
+            "dueTurn": 5,
+            "combination": "sum due effects"
+          }
+        },
+        "K3": {
+          "claim": "A one-period sales spike ends on its own, whereas sustained extra demand requires continued higher replenishment to hold target stock.",
+          "terms": [
+            "sales spike",
+            "extra demand"
+          ],
+          "parameters": {
+            "pulse": [
+              -3,
+              0,
+              0
+            ],
+            "persistent": [
+              -3,
+              -3,
+              -3
+            ],
+            "response": "counter continuing draw"
+          }
+        },
+        "K4": {
+          "claim": "Pending replenishment can push inventory over storage capacity despite an acceptable current quantity.",
+          "terms": [
+            "storage capacity",
+            "pending replenishment"
+          ],
+          "parameters": {
+            "current": 18,
+            "queued": [
+              4,
+              5
+            ],
+            "safeInterval": [
+              12,
+              22
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

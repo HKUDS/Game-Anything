@@ -14,6 +14,10 @@ Use this kit at the greybox, playable slice or release with a fresh player and t
 
 The telemetry summary always asks for human review. A scripted run verifies instrumentation. Silence, a slow action, or a cluster of clicks can also mean deliberation, a normal repeated control, or an accessibility issue. Read the footage or notes before assigning a cause. Leave unobserved evidence pending.
 
+Hand off the [shared play capture](../game-anything/references/acceptance.md#shared-play-capture) with the
+first purposeful action, meaningful alternative, first result and voluntary retry.
+Keep the evidence for what changed on retry, or mark it pending when the player stopped.
+
 ## Include the recorder
 
 Copy `harness/cli/lib/telemetry.mjs` into the game or its local QA build and import it from the normal browser input layer. Use authored IDs for a build label, locale, steps, action families and screenshot markers. Keep telemetry out of rules, observations and agent policies. In real-time games record meaningful attempts from intentional input handlers, including keyboard, touch and controllers. Keep timer ticks and continuous movement samples out of `action()`.

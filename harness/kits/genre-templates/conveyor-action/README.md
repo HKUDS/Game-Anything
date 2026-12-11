@@ -4,15 +4,15 @@ A realtime sorting template. Items ride a belt toward a three-way gate. Each ite
 
 | Theme | Domain and rule | Look |
 | --- | --- | --- |
-| `default` — **Orchard Apple Sort** (sample) | Apples by diameter: under 60 mm, 60–71 mm, 72 mm and up (the agricultural standard machine sizing) | Flat Vector, golden-hour packing shed |
-| `cider` — **Cider Apple Sort** | Cider apples by diameter on a faster belt | Cozy Pixel, lantern-lit cider mill |
-| `mail` — **Night Mail** | Mail by weight band: Letter up to 100 g, Large Letter to 750 g, Small Parcel above (the cited postal carrier formats, weight only) | Monochrome Dither, travelling post-office carriage |
-| `airport` — **Bag Drop Rush** | Checked bags: standard up to 23 kg, excess 24–32 kg, cargo from 33 kg (the cited airline Economy) | Bold Comic, airport baggage hall |
+| `default` | Apples by diameter, under 60 mm, 60–71 mm, 72 mm and up | Warm packing shed |
+| `cider` | Cider apples by diameter on a faster belt | Cozy Pixel, lantern-lit mill |
+| `mail` | Mail by weight band, with cuts at 101 g and 751 g | Travelling post-office carriage |
+| `airport` | Checked bags, with cuts at 24 kg and 33 kg | Bold Comic, baggage hall |
 
 ```sh
-node harness/cli/ga.mjs init .ga-tmp/apple-sort --id apple-sort --title "Orchard Apple Sort" --template conveyor-action
-node harness/cli/ga.mjs init .ga-tmp/night-mail --id night-mail --title "Night Mail" --template conveyor-action --theme mail
-node harness/cli/ga.mjs init .ga-tmp/bag-drop --id bag-drop --title "Bag Drop Rush" --template conveyor-action --theme airport
+node harness/cli/ga.mjs init .ga-tmp/apple-sort --template conveyor-action --pack cozy-pixel
+node harness/cli/ga.mjs init .ga-tmp/mail-sort --template conveyor-action --theme mail --pack ink-and-paper
+node harness/cli/ga.mjs init .ga-tmp/bag-sort --template conveyor-action --theme airport --pack bold-comic
 node harness/cli/ga.mjs serve .ga-tmp/apple-sort
 node harness/cli/ga.mjs arena .ga-tmp/apple-sort --split heldout --n 64 --policies informed,random
 ```
@@ -21,13 +21,15 @@ Tap a bin or press keys 1–3. The latest press is sampled at the next fixed tic
 
 ## What the scene shows
 
-A feed hopper drops stock onto the belt. A dial above the belt reads the current item's value, with the three bands painted in the bin colours and ticks at both boundaries; the exact number sits in the dial window. The gate lamp shows whether the route is set, switching or locked. Items slide down the active chute and pile up in their bin; a badge counts correct items per bin. Three workers react to every landing: they cheer a correct sort, wince at a wrong bin and scramble when an item falls off a closed gate. The belt speeds up and a beacon turns in the second half. The signboard tally is the quota meter: it warns when the items left leave little or no room for a miss, and a short result card names the missed quota.
+A dial above the belt reads the current item's value and matches the three bands to the bins. The gate lamp shows whether the route is set, switching or locked. Items slide down the active chute and pile up in the bins. Three workers react to each landing. The belt speeds up in the second half, and the quota meter warns when the items left leave little room for a miss.
+
+The three named looks share scene positions and timing. Cozy Pixel uses stepped silhouettes and slatted wood, Ink and Paper uses paper grain and rounded woven containers, and Bold Comic uses faceted shapes, halftone and inked bursts. The template stages the selected pack's audio and sends separate input, contact, pressure, sorting and result events.
 
 ## Make a theme
 
 1. Copy `rules/default.json` to `rules/<theme>.json`. Set two ascending `cuts` (inclusive lower bounds of bins 2 and 3), the seeded `sizes` (include both sides of each boundary), two `opening` values that fall in bins 1 and 2, the tick, settle and travel times and the three tier quotas.
 2. Copy `theme.json` to `themes/<theme>/theme.json`. Give it a slug `id`, a `domain`, a 2D style `pack`, both locale tables, the first-look answer key and a `knowledge` block (goal, misconception, source URL, verification, boundary, camera) for the new domain.
-3. Fill `art`: `render` (`vector`, `pixel`, `dither` or `comic`), `item` (`apple`, `letter` or `bag`), `bin` (`crate`, `hamper` or `cart`) and the colours (`fruit` is the item colour, `tags` the three band colours, plus belt, metal, chute and bin colours).
-4. Put `wide.webp` (16:9 backdrop, floor from about 44% down, centre clear), `tall.webp` (9:16 backdrop, floor from about 36% down) and `cast.webp` (three workers × idle, cheer, wince, scramble on a 4×3 grid of equal bottom-anchored cells) in `art/<theme id>/` with a `provenance.json` holding each prompt. The materializer copies them to `game/assets/art/` and records them in the asset manifest.
+3. Set `art.item` to `apple`, `letter` or `bag`. The materializer binds that symbol and the localized noun and cues to the payload role in `game/data/content.json`. Keep the existing art fields when authoring a theme for the shared action materializer.
+4. For a theme backdrop, add `wide.webp` and `tall.webp` to `art/<theme id>/`, with both prompts in `provenance.json`. The implicit theme route ships these backdrops. An explicit `--pack` draws its own scene and cast.
 
 The verifier scores correct sorts and checks the tier quota. [Visual and rule references](references.md).

@@ -1,6 +1,6 @@
 {
   "id": "lamplight-hatchery",
-  "world": "Maple Street lantern loft",
+  "world": "XXX",
   "pack": "ink-and-paper",
   "art": {
     "scene": "lantern",
@@ -19,7 +19,7 @@
   },
   "locales": {
     "en": {
-      "title": "Lamplight Hatchery",
+      "title": "XXX",
       "about": "Breeding lanternlings to fill customer orders",
       "goal": "Fill {orders} orders: pair lanternlings to hatch what each customer wants.",
       "creature": "Lanternling",
@@ -47,25 +47,26 @@
       "winReason": "Every customer got the traits they asked for.",
       "orders": {
         "blend": {
-          "name": "Ann · Baker",
+          "name": "Baker",
           "bark": "Honey light for my bread window."
         },
         "recessive": {
-          "name": "Bo · Clockkeeper",
+          "name": "Clockkeeper",
           "bark": "A low flame for the clock face."
         },
         "linked": {
-          "name": "Lin · Tailor",
+          "name": "Tailor",
           "bark": "Fringes, please. Look at their ribbons."
         },
         "line": {
-          "name": "Ren · Lampkeeper",
+          "name": "Lampkeeper",
           "bark": "My stairwell needs a high flame that repeats."
         }
-      }
+      },
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "灯灵孵坊",
+      "title": "XXX",
       "about": "培育灯灵，按客人的订单孵出想要的样子",
       "goal": "完成 {orders} 单：配对灯灵，孵出客人要的样子。",
       "creature": "灯灵",
@@ -93,22 +94,23 @@
       "winReason": "每位客人都拿到了想要的那件。",
       "orders": {
         "blend": {
-          "name": "阿安｜面包师",
+          "name": "面包师",
           "bark": "店窗想挂一盏蜜黄色的灯。"
         },
         "recessive": {
-          "name": "小博｜守钟人",
+          "name": "守钟人",
           "bark": "钟面配矮一点的火苗。"
         },
         "linked": {
-          "name": "阿琳｜裁缝",
+          "name": "裁缝",
           "bark": "我要流苏边。看看灯灵的系带。"
         },
         "line": {
-          "name": "阿任｜守灯人",
+          "name": "守灯人",
           "bark": "楼梯间要高火苗，还得盏盏一样。"
         }
-      }
+      },
+      "subtitle": "XXX"
     }
   }
 }

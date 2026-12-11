@@ -313,10 +313,12 @@
         api.duck(-8, 0.03, end - t, 0.6, t);
       }
       if (bus === 'voice') duckGain(nodes.voiceDuck.gain, -7, 0.04, end - t, 0.32, t);
-      if (ceremonyId !== undefined) root.__GA_AUDIO_PROBE__?.observeStinger?.(ceremonyId, g, t, end);
+      if (ceremonyId !== undefined || o.event) {
+        root.__GA_AUDIO_PROBE__?.observeStinger?.(ceremonyId ?? name, g, t, end, o.event);
+      }
       return true;
     }
-    // play(name, {bus, gainDb, pitchCents, at, buffer}) -> caption string
+    // play(name, {bus, gainDb, pitchCents, at, buffer, event: {role, occurrence}}) -> caption string
     api.play = (name, o = {}) => playCue(name, o).caption;
     // duck amb+music by `dbAmount` with attack / hold / release in seconds
     const ducks = new WeakMap();

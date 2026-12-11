@@ -1,0 +1,549 @@
+{
+  "version": 2,
+  "template": "courtroom-reaction",
+  "genre": {
+    "doc": "investigation.md",
+    "match": "nearest",
+    "rationale": "The decisive loop corroborates a live statement against source evidence, then stages the reconstruction and release."
+  },
+  "targetMinutes": 17,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Read the first record"
+    },
+    {
+      "id": "act-2",
+      "focus": "Resolve competing copies"
+    },
+    {
+      "id": "act-3",
+      "focus": "Act only on the real discrepancy"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1,
+      "tension": 0.18,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Read two fields whose K1 strings differ only in one place"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Act when the conflicting field is actually presented"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.36,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Introduce an exact K2 boundary that remains valid"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Wait through a valid reading and act on the first true deviation"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.24,
+      "rest": {
+        "active": true,
+        "activity": "Read the reference record ahead of a reversible practice decision"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "State the same quantity in different scales for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Convert before deciding whether the objection is justified"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.48,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Present a second copy with a controlling K4 property"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Choose the source that governs the active comparison"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.7,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Present conflicting readings with an earlier copy still in view for K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Act on the first unsupported field in the effective record"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.39,
+      "rest": {
+        "active": true,
+        "activity": "Review both records with the timing meter stopped"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Allow K3 normalization and K4 review from the same evidence tray"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Resolve both before the decision window expires"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.78,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Transmit a similar K1 label through an unfamiliar cue sequence"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Catch the one mismatched field without reacting to valid ones"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.25,
+      "tension": 0.51,
+      "rest": {
+        "active": true,
+        "activity": "Replay the two edge values without counting the attempts"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Move the center and widen the valid band for the K2 transfer"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Use the current inclusive comparator at both edges"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.85,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Omit one conversion label while another is documented for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Object only where the record supports a comparable disagreement"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.97,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Release a valid superseding copy after a draft for K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Use the accepted revision and hold only the real discrepancy"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "classification",
+      "parameters": {
+        "sourceValue": "string",
+        "observedValue": "string",
+        "comparator": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "threshold",
+      "parameters": {
+        "nominal": "number",
+        "reported": "number",
+        "tolerance": "number"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "transformation",
+      "parameters": {
+        "reported": "array",
+        "conversion": "array",
+        "comparisonUnit": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "ordering-constraint",
+      "parameters": {
+        "candidates": "array",
+        "eligibility": "array",
+        "selection": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Present conflicting readings with an earlier copy still in view for K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Reveal the accepted source and its binding comparison after the disputed decision"
+    },
+    {
+      "level": "l10",
+      "description": "Stamp the closing record with the decision and the revision that controlled it"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Mathematics",
+      "topic": "Measurement ranges",
+      "slots": {
+        "K1": {
+          "claim": "A sample identifier is matched as an exact categorical label; near spelling does not mean equal.",
+          "terms": [
+            "sample identifier",
+            "categorical label"
+          ],
+          "parameters": {
+            "sourceValue": "A-112",
+            "observedValue": "A-121",
+            "comparator": "case-sensitive exact"
+          }
+        },
+        "K2": {
+          "claim": "A reading is accepted within inclusive absolute tolerance t if its distance from the nominal value is at most t.",
+          "terms": [
+            "absolute tolerance",
+            "nominal value"
+          ],
+          "parameters": {
+            "nominal": 20,
+            "reported": 22,
+            "tolerance": 2
+          }
+        },
+        "K3": {
+          "claim": "Quantities of the same dimension can be compared by first converting both to the same unit.",
+          "terms": [
+            "common unit",
+            "measurement dimension"
+          ],
+          "parameters": {
+            "reported": [
+              2,
+              205
+            ],
+            "conversion": [
+              "m to cm ×100",
+              "identity"
+            ],
+            "comparisonUnit": "cm"
+          }
+        },
+        "K4": {
+          "claim": "Under a specification that recognizes only approved revisions, compare the reading against the latest approved specification.",
+          "terms": [
+            "approved specification",
+            "revision control"
+          ],
+          "parameters": {
+            "candidates": [
+              1,
+              2,
+              3
+            ],
+            "eligibility": [
+              true,
+              true,
+              false
+            ],
+            "selection": "max eligible revision"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Computing",
+      "topic": "Versioned inventory records",
+      "slots": {
+        "K1": {
+          "claim": "If stock keeping codes are exact keys, transposed digits refer to a different key and cannot be silently corrected.",
+          "terms": [
+            "stock keeping code",
+            "transposed digits"
+          ],
+          "parameters": {
+            "sourceValue": "PK-112",
+            "observedValue": "PK-121",
+            "comparator": "case-sensitive exact"
+          }
+        },
+        "K2": {
+          "claim": "With an audit tolerance of two units inclusive, a reported quantity of 102 is compatible with an expected count of 100.",
+          "terms": [
+            "audit tolerance",
+            "reported quantity"
+          ],
+          "parameters": {
+            "nominal": 100,
+            "reported": 102,
+            "tolerance": 2
+          }
+        },
+        "K3": {
+          "claim": "If the packing record states 12 items per case, convert cases to individual items before comparing counts and tolerance.",
+          "terms": [
+            "case count",
+            "packing record"
+          ],
+          "parameters": {
+            "reported": [
+              2,
+              25
+            ],
+            "conversion": [
+              "case to each ×12",
+              "identity"
+            ],
+            "comparisonUnit": "each"
+          }
+        },
+        "K4": {
+          "claim": "In the stated warehouse control, the newest signed superseding ledger determines expected stock and unsigned drafts have no effect.",
+          "terms": [
+            "superseding ledger",
+            "unsigned draft"
+          ],
+          "parameters": {
+            "candidates": [
+              1,
+              2,
+              3
+            ],
+            "eligibility": [
+              true,
+              true,
+              false
+            ],
+            "selection": "max eligible revision"
+          }
+        }
+      }
+    }
+  ]
+}

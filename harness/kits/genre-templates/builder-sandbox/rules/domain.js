@@ -3,11 +3,15 @@
   const undo = { id: 'undo', type: 'undo' };
   const test = { id: 'test', type: 'test' };
   const cell = (S, row) => S.board[S.path.length][row];
+  const shippedParameters = { K1: { markedStrength: 1 }, K2: { budgetAdjustment: 0 } };
+  const parameters = clone(shippedParameters);
+  const weakAt = (marked, kind) => Boolean(marked && kind < parameters.K1.markedStrength);
+  const budget = (S) => S.budget + parameters.K2.budgetAdjustment;
   const grade = (S) => {
     if (S.path.length !== config.length) return { pass: false, why: 'notConnected', stars: 0 };
     if (S.weak > S.tolerance) return { pass: false, why: 'tooWeak', stars: 0 };
-    if (S.cost > S.budget) return { pass: false, why: 'overBudget', stars: 0 };
-    const spare = S.budget - S.cost;
+    if (S.cost > budget(S)) return { pass: false, why: 'overBudget', stars: 0 };
+    const spare = budget(S) - S.cost;
     return { pass: true, why: 'networkLive', stars: S.weak ? 1 : spare >= config.reserve ? 3 : 2 };
   };
   function startBoard(S, board) {
@@ -25,15 +29,18 @@
   }
   function rebuild(S) {
     S.cost = S.path.reduce((total, { kind }) => total + config.cost[kind], 0);
-    S.weak = S.path.reduce((total, { row, kind }, col) => total + Number(S.board[col][row] && !kind), 0);
+    S.weak = S.path.reduce((total, { row, kind }, col) => total + Number(weakAt(S.board[col][row], kind)), 0);
   }
   function leastRemainingCost(S, from = S.path.length, previous = S.path.at(-1)?.row) {
     // Work backward through compatible joins. Pressure on marked cells makes the
     // strong piece the cheapest safe option there.
     let suffix = [0, 0, 0];
     for (let col = config.length - 1; col >= from; col--) {
-      suffix = S.board[col].map((rough, row) => config.cost[Number(rough)] +
-        Math.min(...suffix.slice(Math.max(0, row - 1), row + 2)));
+      suffix = S.board[col].map((rough, row) => {
+        const kind = Number(weakAt(rough, 0));
+        return weakAt(rough, kind) ? Infinity : config.cost[kind] +
+          Math.min(...suffix.slice(Math.max(0, row - 1), row + 2));
+      });
     }
     return Math.min(...(previous === undefined ? suffix : suffix.slice(Math.max(0, previous - 1), previous + 2)));
   }
@@ -50,9 +57,17 @@
   }
   register({
     start(S, random) {
+      Object.assign(parameters, clone(shippedParameters));
       const future = Array.from({ length: config.rounds - 1 }, (_, index) => boardAt(random, index + 1));
       return startBoard({ ...S, future, target: config.targets[S.tier], stars: 0, review: false,
         lastGrade: { stars: 0, cost: 0, weak: 0, length: 0, path: [] } }, boardAt(random, 0));
+    },
+    structureParameters: () => clone(parameters),
+    setStructureParameter(slot, key, value) {
+      if (!Object.hasOwn(parameters, slot) || !Object.hasOwn(parameters[slot], key) || !Number.isSafeInteger(value)) {
+        throw new TypeError('Unknown builder rule parameter or non-integer value');
+      }
+      parameters[slot][key] = value;
     },
     alternate(board) { return board.map((column) => [...column].reverse()); },
     phase(S) { return S.round === 0 ? 'opening' : S.round < 4 ? 'commission' : 'handover'; },
@@ -63,16 +78,16 @@
       return [...open, ...(S.path.length ? [undo, test] : []), wait];
     },
     tags(S, a) {
-      if (a.id === 'test') return [S.path.length === config.length && S.cost <= S.budget ? 'K2:follow' : 'K2:violate'];
+      if (a.id === 'test') return [S.path.length === config.length && S.cost <= budget(S) ? 'K2:follow' : 'K2:violate'];
       if (a.row === undefined) return [];
       const next = S.path.length + 1;
       const remainder = S.tolerance === 0 ? leastRemainingCost(S, next, a.row) : (config.length - next) * config.cost[0];
-      const withinBudget = S.cost + config.cost[a.kind] + remainder <= S.budget;
-      return [...tags(!cell(S, a.row) || a.kind === 1), withinBudget ? 'K2:follow' : 'K2:violate'];
+      const withinBudget = S.cost + config.cost[a.kind] + remainder <= budget(S);
+      return [...tags(!weakAt(cell(S, a.row), a.kind)), withinBudget ? 'K2:follow' : 'K2:violate'];
     },
     advantage(S) {
       if (S.review || S.weak > S.tolerance) return 0;
-      const margin = S.budget - S.cost - leastRemainingCost(S);
+      const margin = budget(S) - S.cost - leastRemainingCost(S);
       if (margin < 0) return 0;
       return Math.max(0, (S.path.length + 1) * .17 + Math.min(5, margin) * .009 - S.moves * .019);
     },
@@ -95,7 +110,7 @@
         result(S, a.id, 'removed', true);
       } else if (a.id === 'wait') result(S, a.id, 'timeSpent', false);
       else {
-        const safe = !cell(S, a.row) || a.kind === 1;
+        const safe = !weakAt(cell(S, a.row), a.kind);
         S.path.push({ row: a.row, kind: a.kind });
         rebuild(S);
         result(S, a.id, safe ? 'placed' : 'weakPlaced', safe);

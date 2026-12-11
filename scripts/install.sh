@@ -52,12 +52,13 @@ if [ -n "$source_archive" ] || [ "$REPO" != "$PACKAGE" ] ||
 fi
 
 node "$PACKAGE/scripts/install-skills.mjs" "$WS"
-# Without a browser the agent cannot see its own game: every screen, layout and art check is skipped.
-# GA_SKIP_BROWSER=1 skips the download (CI and tests that bring their own browser).
-if [ "${GA_SKIP_BROWSER:-}" != 1 ]; then
-  if ! (cd -- "$WS" && npx --no-install playwright install chromium); then
-    echo "warning: Chromium did not install, so screenshots and visual checks will not run." >&2
-    echo "         Retry in $WS with: npx --no-install playwright install chromium" >&2
-  fi
+echo "installed: package, workspace instructions and skill setup at $WS (entry: ga-start)"
+if [ "${GA_SKIP_BROWSER:-}" = 1 ]; then
+  echo "browser: download skipped (GA_SKIP_BROWSER=1); check an existing browser with npx --no-install ga doctor --require-browser in the workspace."
+elif (cd -- "$WS" && npx --no-install playwright install chromium); then
+  echo "browser: Chromium installed. Check that it launches with npx --no-install ga doctor --require-browser in the workspace."
+else
+  echo "browser: Chromium download failed; browser checks are still pending." >&2
+  echo "From the workspace, retry with: npx --no-install playwright install chromium" >&2
 fi
-echo "ready: open $WS in your agent and describe the game in one sentence (entry: ga-start)"
+echo "Open the workspace in your coding assistant and use ga-start to describe your game."

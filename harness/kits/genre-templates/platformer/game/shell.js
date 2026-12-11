@@ -1,7 +1,9 @@
 import * as scene from './scene.js';
-import { playCue } from './sound.js';
+import { audio, revealAudio } from './sound.js';
+import { look, effects } from './art-look.js';
 import { createTutorial } from './tutorial.mjs';
 import presentation from './presentation.js';
+import witness from './structure-witness.json' with { type: 'json' };
 
 const playTime = () => performance.now();
 const $ = (selector) => document.querySelector(selector);
@@ -11,26 +13,32 @@ const ui = Object.fromEntries(['stage', 'objects', 'stats', 'news', 'end', 'menu
   'ready', 'rules', 'start', 'resume', 'reset', 'restart', 'back', 'locale', 'sound'].map((id) => [id, $('#' + id)]));
 const ctx = $('canvas').getContext('2d', { alpha: false });
 const kernel = window.GAKernel(window.GAME_RULES);
+const pauseFocus = kernel.pauseFocus(ui.menu, ui.resume, () => ui.stage);
 const G = kernel.api;
 const config = kernel.def.config;
 const query = new URLSearchParams(location.search);
 const seed = (Number(query.get('seed')) >>> 0) || 1;
 const fast = query.has('fast');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const roles = ['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground'];
 const frameMs = config.stride / 32 * 1000;
 // Let the eye follow the arc before cutting to the landing room.
 const flightFrameMs = frameMs * 1.7;
 const keys = { ArrowRight: 'run', KeyD: 'run', Space: 'jump', ArrowUp: 'jump', ArrowDown: 'wait' };
 const controls = {};
-let layout, palette, guidance, dictionary, before;
+let layout, guidance, dictionary, before;
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
 let ready = true, paused = false, sound = false, started = 0, pauseAt = 0, pausedFor = 0;
 let effect = null, shown = null, lastState = null, tutorialStage = 0;
 let live = false, nextAdvance = Infinity, heldKey = null, pointer = null, holdStarted = Infinity;
 let flight, jumpQueued = false, painted;
+let episode = 0, soundToggle = 0, deferredAudio;
 
 window.__GA__ = G;
+Object.assign(G, {
+  structureWitness: () => structuredClone(witness),
+  structureParameters: () => kernel.def.structureParameters(kernel.S),
+  setStructureParameter: kernel.def.setStructureParameter,
+});
 window.__GA_READY__ = false;
 window.__GA_ART_STAGE__ = () => painted?.stage;
 window.__GA_LIFE__ = () => painted?.life;
@@ -46,7 +54,10 @@ const create = (tag, parent, className) => {
   return el;
 };
 
-const roomName = create('span', ui.stats, 'room-name');
+look.surface({ element: $('#mast h1'), role: 'mast' });
+for (const element of document.querySelectorAll('.subtitle, .goal, .input-hint')) look.surface({ element, role: 'plate' });
+for (const element of [ui.ready, ui.end, ui.menu, $('#end .seal')]) look.surface({ element, role: 'panel' });
+const roomName = look.surface({ element: create('span', ui.stats, 'room-name'), role: 'plate' });
 const meters = create('div', ui.stats, 'meters');
 const meter = (key, max, name, glyph) => {
   const row = create('div', meters, 'meter');
@@ -68,12 +79,12 @@ const bell = meter('remaining', Math.max(config.openingBudget, ...config.tiers.m
 const score = meter('good', config.rounds, 'cargo', '◆');
 const readouts = [speed, bell, score];
 Object.assign(bell.row.dataset, { gaThreshold: '0', gaFail: 'below' });
-const warning = create('strong', bell.readout, 'move-warning');
+const warning = look.hint({ element: create('strong', bell.readout, 'move-warning'), role: 'label', state: 'warning' });
 Object.assign(warning.dataset, { gaWarning: '', icon: 'low-moves' });
 warning.textContent = '!';
 const instruction = $('.input-hint');
-const delivered = create('span', $('#tally'), 'measure');
-const falls = create('span', $('#tally'), 'measure');
+const delivered = look.meter({ element: create('span', $('#tally'), 'measure'), role: 'readout', state: 'normal' });
+const falls = look.meter({ element: create('span', $('#tally'), 'measure'), role: 'readout', state: 'normal' });
 const decimal = (n) => Math.round(n * 10) / 10;
 
 // A button shows what its next command changes, using the same rules as a live move.
@@ -90,6 +101,7 @@ function previewMoves() {
           const node = changes[index];
           const amount = delta < 0 ? '−' + Math.abs(delta) : '+' + delta;
           node.hidden = delta === 0;
+          look.hint({ element: node, role: 'delta', state: delta < 0 ? 'cost' : 'gain' });
           node.dataset.gaValue = String(delta);
           node.title = t(name) + ' ' + amount;
           value(node, glyph + ' ' + amount);
@@ -102,9 +114,6 @@ function previewMoves() {
 function size() {
   const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1;
   if (layout?.w === w && layout.h === h && layout.dpr === dpr) return;
-  const style = getComputedStyle(root);
-  palette = Object.fromEntries(roles.map((key) => [key, style.getPropertyValue('--ga-' + key).trim()]));
-  palette.pack = presentation.pack;
   ctx.canvas.width = Math.round(w * dpr);
   ctx.canvas.height = Math.round(h * dpr);
   layout = scene.layoutFor(w, h, dpr);
@@ -147,6 +156,8 @@ function paintHud(S, status) {
   bell.fill.style.width = Math.round(S.remaining / room.budget * 100) + '%';
   warning.hidden = S.remaining >= 8;
   bell.row.dataset.gaLevel = warning.hidden ? 'ok' : 'danger';
+  for (const { row } of readouts) look.meter({ element: row, role: 'readout',
+    state: row === bell.row && !warning.hidden ? 'warning' : 'normal' });
   score.fill.style.width = S.good / S.target * 100 + '%';
   value(instruction, t('keys'));
   instruction.hidden = !playing || layout.phone;
@@ -165,9 +176,11 @@ function paintHud(S, status) {
   value(ui.news, notice);
   ui.news.hidden = !notice || !playing;
   ui.news.dataset.tone = S.events.includes('fall') ? 'danger' : 'success';
+  look.hint({ element: ui.news, role: 'label', state: S.events.includes('fall') ? 'warning' : 'normal' });
   for (const [id, el] of Object.entries(controls)) {
     const hot = tutorialVisible && id === (tutorialStage === 0 ? 'run' : 'jump');
     el.toggleAttribute('data-primary', hot);
+    look.hint({ element: el, role: 'control', state: hot ? 'primary' : 'ready' });
     value(el.querySelector('.verb'), t(id));
   }
   if (status !== 'playing') {
@@ -212,8 +225,9 @@ function draw(now) {
   const age = inFlight?.age ?? (!effect ? Infinity : motion ? Math.max(0, now - effect.at) : 100);
   const visualEffect = inFlight ? { id: 'jump', events: inFlight.current.events } : effect;
   ctx.setTransform(layout.dpr, 0, 0, layout.dpr, 0, 0);
-  const { actor, pickup, position } = scene.paint(ctx, { state: S, before: inFlight?.previous ?? before, config, layout, palette, time: motion ? time : 0,
-    effect: visualEffect, age, motion, status, setting: presentation.art.setting, frameMs: inFlight ? flightFrameMs : frameMs });
+  const { actor, pickup, position } = scene.paint(ctx, { look, effects, state: S, before: inFlight?.previous ?? before,
+    config, layout, time: motion ? time : 0, lang, effect: visualEffect, age, motion, status,
+    setting: presentation.art.setting, frameMs: inFlight ? flightFrameMs : frameMs });
   const subject = { ...actor, id: 'courier', kind: 'actor', layer: ctx.canvas };
   painted = {
     position,
@@ -223,11 +237,9 @@ function draw(now) {
   };
 }
 
-function soundFor(signals) {
-  if (!sound) return;
-  if (G.status() === 'won') playCue('won', 'triangle');
-  else if (signals.some((cue) => cue === 'fall' || cue === 'expired')) playCue('miss', 'triangle');
-  else if (signals.some((cue) => cue === 'sample' || cue === 'land' || cue === 'takeoff')) playCue('good', 'triangle');
+function reveal(event) {
+  const status = G.status();
+  revealAudio(status === 'playing' ? ui.stage : $('#end h2'), { ...event, status });
 }
 
 function settleJump(opening, now) {
@@ -241,7 +253,7 @@ function settleJump(opening, now) {
     if (S.round !== opening.round) {
       // Keep the launch room in view until the actual dock contact that changes rooms.
       const contact = S.samples.at(-1);
-      Object.assign(point, { x: contact.x, y: opening.rooms[opening.round].rise, round: opening.round,
+      Object.assign(point, { x: contact.x, y: opening.rooms[opening.round].rise, round: opening.round, ground: 2,
         remaining: opening.remaining - (point.turn - opening.turn) });
     } else if (S.events.includes('fall')) {
       Object.assign(point, { x: frames.at(-1).x, y: -23, ground: 0 });
@@ -255,6 +267,7 @@ function settleJump(opening, now) {
   effect = { at: now, id: 'jump', events: [...kernel.S.events] };
   before = pose(kernel.S);
   shown = null;
+  return [...new Set(frames.slice(1).flatMap(({ events }) => events))];
 }
 
 function stepLive(id, now, gesture) {
@@ -265,17 +278,25 @@ function stepLive(id, now, gesture) {
   }
   if (G.status() !== 'playing') return;
   if (gesture) live = !fast;
+  const remaining = kernel.S.remaining;
   const opening = id === 'jump' && live ? G.state() : null;
   if (!G.step(id)) return;
-  if (opening && kernel.S.events.includes('takeoff') && !kernel.S.ground) settleJump(opening, now);
+  const occurrence = episode + '/turn-' + kernel.S.turn;
+  if (gesture || heldKey) {
+    controls[id].dataset.gaAudioOccurrence = occurrence;
+    audio.emit({ role: 'ack', occurrence });
+  }
+  const signals = opening && kernel.S.events.includes('takeoff') && !kernel.S.ground
+    ? settleJump(opening, now) : kernel.S.events;
+  const event = { occurrence, signals, lowMoves: remaining >= 8 && kernel.S.remaining < 8 };
   nextAdvance = now + frameMs;
   if (!flight) {
-    soundFor(kernel.S.events);
+    draw(now);
+    reveal(event);
     if (G.status() !== 'playing') {
-      draw(now);
       ui.restart.focus({ preventScroll: true });
     }
-  } else if (sound) playCue('good', 'triangle');
+  } else deferredAudio = event;
 }
 
 function clearInputs() {
@@ -289,6 +310,10 @@ kernel.on((event, action) => {
   const S = kernel.S, now = playTime();
   shown = null;
   if (event !== 'step') {
+    audio.reset();
+    audio.setBed(!ready && !paused && G.status() === 'playing');
+    episode++;
+    deferredAudio = null;
     lastState = { x: S.x, y: S.y, round: S.round, ground: S.ground };
     before = lastState;
     live = false;
@@ -355,6 +380,9 @@ for (const [id, symbol] of Object.entries(actions)) {
   });
   controls[id] = el;
 }
+for (const el of [ui.locale, ui.sound, ui.start, ui.pause, ui.resume, ui.reset, ui.restart, ui.back]) {
+  look.hint({ element: el, role: 'control', state: el.hasAttribute('data-primary') ? 'primary' : 'ready' });
+}
 
 function releasePointer(event) {
   if (event.pointerId !== pointer) return;
@@ -365,16 +393,24 @@ document.addEventListener('pointerup', releasePointer);
 document.addEventListener('pointercancel', releasePointer);
 controls.run.addEventListener('lostpointercapture', releasePointer);
 window.addEventListener('blur', clearInputs);
-document.addEventListener('visibilitychange', clearInputs);
+document.addEventListener('visibilitychange', () => {
+  clearInputs();
+  if (document.hidden) audio.pause();
+  else if (!paused) void audio.resume();
+});
+window.addEventListener('pagehide', (event) => { if (!event.persisted) void audio.dispose(); });
 
 function pause(next) {
   if (ready || (G.status() !== 'playing' && !flight) || paused === next) return;
   const now = playTime();
   paused = next;
   if (next) {
+    pauseFocus.remember();
     pauseAt = now;
     clearInputs();
+    audio.pause();
   } else {
+    if (!document.hidden) void audio.resume();
     pausedFor += now - pauseAt;
     if (effect) effect.at += now - pauseAt;
     if (flight) {
@@ -385,7 +421,7 @@ function pause(next) {
   }
   shown = null;
   draw(now);
-  (paused ? ui.resume : ui.stage).focus({ preventScroll: true });
+  pauseFocus.show(paused, true);
 }
 function start() {
   if (!ready || ui.start.disabled) return;
@@ -393,11 +429,17 @@ function start() {
   started = playTime();
   shown = null;
   draw(started);
+  const occurrence = episode + '/start';
+  ui.stage.dataset.gaAudioOccurrence = occurrence;
+  audio.emit({ role: 'ack', occurrence });
+  audio.setBed(true);
   ui.stage.focus({ preventScroll: true });
 }
 function restart(toReady = false) {
   ready = toReady;
   paused = false;
+  pauseFocus.show(false, false);
+  $('#end details').open = false;
   G.reset(seed);
   draw(playTime());
   (ready ? ui.start : ui.stage).focus({ preventScroll: true });
@@ -407,9 +449,12 @@ ui.pause.onclick = () => pause(true);
 ui.resume.onclick = () => pause(false);
 ui.restart.onclick = () => restart();
 ui.reset.onclick = ui.back.onclick = () => restart(true);
+ui.sound.dataset.gaAudio = 'mute';
 ui.sound.onclick = () => {
   sound = !sound;
-  if (sound) playCue('good', 'triangle');
+  const occurrence = episode + '/sound-' + ++soundToggle;
+  ui.sound.dataset.gaAudioOccurrence = occurrence;
+  void audio.setEnabled(sound).then((enabled) => { if (enabled && sound) audio.emit({ role: 'ack', occurrence }); });
   shown = null;
 };
 ui.locale.onclick = () => {
@@ -455,9 +500,10 @@ function frame(now) {
       flight = null;
       shown = null;
       if (!reducedMotion.matches) effect.at = now;
-      soundFor(kernel.S.events);
+      draw(now);
+      if (deferredAudio) reveal(deferredAudio);
+      deferredAudio = null;
       if (G.status() !== 'playing') {
-        draw(now);
         ui.restart.focus({ preventScroll: true });
       } else if (jumpQueued) stepLive('jump', now, false);
       jumpQueued = false;

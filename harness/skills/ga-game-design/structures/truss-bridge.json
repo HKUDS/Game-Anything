@@ -1,0 +1,631 @@
+{
+  "version": 2,
+  "template": "truss-bridge",
+  "genre": {
+    "doc": "system-sandbox.md",
+    "match": "nearest",
+    "rationale": "The core loop assembles a structure, applies live loads, traces failure and retests against an explicit contract."
+  },
+  "targetMinutes": 17.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Carry the first test load"
+    },
+    {
+      "id": "act-2",
+      "focus": "Rebuild when a member changes role"
+    },
+    {
+      "id": "act-3",
+      "focus": "Certify a wider layout"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.12,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Expose a movable four-sided panel for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Lock its shape with one extra connection"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.29,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Apply a load at an unsupported joint under K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Place connections whose net directions balance that joint"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.2,
+      "rest": {
+        "active": true,
+        "activity": "Test both placements with the load stopped at a safe point"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Allow an inexpensive element with only one valid sign for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use it where the test uses the supported sign"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.4,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Give two elements with different lengths a K4 strength limit"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Choose the one that passes the long-element test"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.64,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Move the load to a position that changes the useful K1 and K2 support path"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Rebuild so the previously unstable area holds"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.25,
+      "tension": 0.31,
+      "rest": {
+        "active": true,
+        "activity": "Run a reversible static test before committing more materials"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Reverse one element's sign under K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Replace the directional element while fitting the new capacity demand"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.73,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Reshape the panel so the previous diagonal will not fit under K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Choose a valid connection that locks the changed geometry"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.5,
+      "tension": 0.43,
+      "rest": {
+        "active": true,
+        "activity": "Inspect the two joint resultants on a resettable test"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Offset the loaded point under K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Distribute effort across both available joints"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2.5,
+      "tension": 0.82,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Reverse the tested load direction for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Keep directional elements active or replace the invalid ones"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.25,
+      "tension": 0.93,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Extend the unsupported layout under K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Pass the test at every load position with no element over limit"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "spatial-constraint",
+      "parameters": {
+        "nodes": "array",
+        "members": "array",
+        "stabilityCriterion": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "additive-combination",
+      "parameters": {
+        "edgeVectors": "array",
+        "externalVector": "array",
+        "target": "array"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "classification",
+      "parameters": {
+        "requestedSign": "number",
+        "allowedSigns": "array",
+        "onInvalid": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "length": "number",
+        "coefficient": "number",
+        "limitModel": "string"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Move the load to a position that changes the useful K1 and K2 support path"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l01",
+      "description": "Show the failing component at the first new load position and allow a structural replacement"
+    },
+    {
+      "level": "l10",
+      "description": "Run the final load across every test position and report the minimum accepted margin"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Physics",
+      "topic": "Pin-jointed trusses",
+      "slots": {
+        "K1": {
+          "claim": "A pin-jointed quadrilateral of fixed lengths can rack without a diagonal; a nondegenerate triangle of fixed side lengths cannot change shape.",
+          "terms": [
+            "pin-jointed quadrilateral",
+            "diagonal bracing"
+          ],
+          "parameters": {
+            "nodes": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "members": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "stabilityCriterion": "remove continuous flex"
+          }
+        },
+        "K2": {
+          "claim": "At a free joint in a static ideal truss, the vector sum of axial member forces and the applied load must vanish.",
+          "terms": [
+            "axial member forces",
+            "free truss joint"
+          ],
+          "parameters": {
+            "edgeVectors": [
+              [
+                3,
+                4
+              ],
+              [
+                -3,
+                4
+              ]
+            ],
+            "externalVector": [
+              0,
+              -8
+            ],
+            "target": [
+              0,
+              0
+            ]
+          }
+        },
+        "K3": {
+          "claim": "A flexible tie can resist pull but goes slack when a force solution requires it to push.",
+          "terms": [
+            "flexible tie",
+            "compressive force"
+          ],
+          "parameters": {
+            "requestedSign": -1,
+            "allowedSigns": [
+              1
+            ],
+            "onInvalid": "remove from active set"
+          }
+        },
+        "K4": {
+          "claim": "For a slender elastic column with fixed end conditions, Euler critical load varies as flexural rigidity divided by effective length squared.",
+          "terms": [
+            "Euler critical load",
+            "flexural rigidity"
+          ],
+          "parameters": {
+            "length": 2,
+            "coefficient": 40,
+            "limitModel": "coefficient / length squared"
+          }
+        }
+      }
+    },
+    {
+      "subject": "Mathematics",
+      "topic": "Constrained networks of vectors",
+      "slots": {
+        "K1": {
+          "claim": "Four cyclic distances do not generally fix a planar quadrilateral; a diagonal divides a convex nondegenerate layout into two triangles constrained by their side lengths.",
+          "terms": [
+            "cyclic distances",
+            "nondegenerate layout"
+          ],
+          "parameters": {
+            "nodes": [
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "members": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "stabilityCriterion": "remove continuous flex"
+          }
+        },
+        "K2": {
+          "claim": "For a planar vector puzzle requiring a zero resultant, the available directed vectors must sum to the negative of the assigned external vector.",
+          "terms": [
+            "zero resultant",
+            "directed vectors"
+          ],
+          "parameters": {
+            "edgeVectors": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                -1
+              ]
+            ],
+            "externalVector": [
+              -4,
+              -1
+            ],
+            "target": [
+              0,
+              0
+            ]
+          }
+        },
+        "K3": {
+          "claim": "A vector edge with a nonnegative coefficient cannot supply a negative multiple of its registered direction; such a candidate must be excluded.",
+          "terms": [
+            "nonnegative coefficient",
+            "registered direction"
+          ],
+          "parameters": {
+            "requestedSign": -1,
+            "allowedSigns": [
+              1
+            ],
+            "onInvalid": "remove from active set"
+          }
+        },
+        "K4": {
+          "claim": "In the inverse-square constraint problem a doubling of edge length quarters its allowed magnitude when the coefficient is held fixed.",
+          "terms": [
+            "inverse-square constraint",
+            "allowed magnitude"
+          ],
+          "parameters": {
+            "length": 4,
+            "coefficient": 40,
+            "limitModel": "coefficient / length squared"
+          }
+        }
+      }
+    }
+  ]
+}

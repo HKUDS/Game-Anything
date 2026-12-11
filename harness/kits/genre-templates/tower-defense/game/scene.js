@@ -1,6 +1,6 @@
 import { sampleRoute } from './flow.mjs';
-import { drawYard, makeProjector, drawCargo, crewAnchor, benchSpot } from './art.js';
-import settings from './art-settings.js';
+import { benchSpot, cargoRole, crewAnchor, drawCargo, drawYard, fixedYard, footprint, machineRole, makeProjector, receiverAt } from './art.js';
+import { content, events, look, portraitLook, settings } from './art-look.js';
 
 export const quotaKey = 'quota';
 export const roundKey = 'shift';
@@ -8,8 +8,6 @@ export const winKey = 'millWin';
 export const lossKey = 'millMiss';
 export const opening = () => '';
 
-const toolKey = (kind) => 'tool' + kind;
-const unique = document.createElement('canvas');
 let lastLayers;
 let preview;
 let shownPlayback = '';
@@ -31,7 +29,7 @@ portrait.width = portrait.height = 25;
 const spoken = document.createElement('span');
 spoken.dataset.gaLifeLine = '';
 bubble.append(portrait, spoken);
-stage.append(bubble);
+stage.append(look.hint({ element: bubble, role: 'label' }));
 
 // Who speaks now: a two-line hand-off at the start of the shift, then one bark per move and wave verdict.
 function crewCue({ S, config, time, effect, age, motion, status }) {
@@ -56,7 +54,7 @@ function crewCue({ S, config, time, effect, age, motion, status }) {
   return { speaker, line, kind: 'bark', key: effect.id + '-' + S.turn, mood: speaker ? 'fail' : 'work', action: effect.id };
 }
 
-function speak(cue, hands, p, t, layout) {
+function speak(cue, hands, t, layout, receiverBounds) {
   bubble.hidden = !cue;
   if (!cue) return;
   const actor = hands[cue.speaker];
@@ -66,25 +64,21 @@ function speak(cue, hands, p, t, layout) {
   if (bubble.dataset.gaLifeSpeech !== id) {
     Object.assign(bubble.dataset, { gaLifeSpeech: id, speaker: crewIds[cue.speaker], kind: cue.kind,
       recipient: cue.to === undefined ? '' : crewIds[cue.to], exchange: cue.kind === 'exchange' ? 'shift-start' : '' });
-    const c = portrait.getContext('2d');
-    c.fillStyle = p.mid;
-    c.fillRect(0, 0, 25, 25);
-    c.fillStyle = p.surface;
-    c.beginPath();
-    c.ellipse(12.5, 15, 7, 7.5, 0, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = cue.speaker ? p.accent : p.success;
-    c.fillRect(4, 6, 17, 5);
-    c.fillStyle = p.ink;
-    c.fillRect(14, 14, 2, 2);
+    portraitLook.frame(portrait.getContext('2d'), { viewport: { w: 25, h: 25 }, time: 0, reducedMotion: true },
+      cue.speaker, () => portraitLook.entity({ role: 'portrait', at: { x: 11, y: 25 }, size: 9,
+        state: 'idle', facing: 1, variant: cue.speaker }), () => {});
   }
   const half = bubble.offsetWidth / 2;
-  const center = Math.min(layout.w - half - 5, Math.max(half + 5, actor.x));
+  const y = actor.y - 4;
+  const clearsReceiver = y < receiverBounds.top || y - bubble.offsetHeight > receiverBounds.bottom;
+  const desired = cue.speaker && !clearsReceiver && actor.x + half > receiverBounds.left
+    ? receiverBounds.left - half - 10 : actor.x;
+  const center = Math.min(layout.w - half - 5, Math.max(half + 5, desired));
   const left = Math.round(center) + 'px';
-  const top = Math.round(actor.y - 4) + 'px';
+  const top = Math.round(y) + 'px';
   if (bubble.style.left !== left) bubble.style.left = left;
   if (bubble.style.top !== top) bubble.style.top = top;
-  bubble.style.setProperty('--tail', Math.round(actor.x - center) + 'px');
+  bubble.style.setProperty('--tail', Math.round(Math.min(half - 8, Math.max(8 - half, actor.x - center))) + 'px');
 }
 
 function buttonName(config, S, id, t) {
@@ -94,7 +88,7 @@ function buttonName(config, S, id, t) {
   const kind = isUpgrade ? S.stations[site][0] : Number(role);
   const tool = config.tools[kind];
   const n = isUpgrade ? tool.upgrade : tool.price + config.surcharges[site];
-  const name = t(toolKey(kind));
+  const name = content.require(machineRole(kind)).noun[document.documentElement.lang];
   return { label: t(isUpgrade ? 'upgradeLabel' : 'fitLabel', { name, n }), n, name };
 }
 
@@ -116,14 +110,15 @@ function forecast(ledger, S, t) {
   for (let lane = 0; lane < 2; lane++) {
     const row = document.createElement('div');
     row.className = 'arrival-track';
+    look.meter({ element: row, role: 'readout', variant: 'arrival' });
     row.dataset.lane = t(lane ? 'lowerShort' : 'upperShort');
     for (const [at, from, kind] of S.wave) {
       if (from !== lane) continue;
       const token = document.createElement('i');
       token.className = 'chip kind-' + kind;
       token.style.left = (4 + at / Math.max(1, last) * 91) + '%';
-      token.title = t('item' + kind);
-      row.append(token);
+      token.title = content.require(cargoRole(kind)).noun[document.documentElement.lang];
+      row.append(look.hint({ element: token, role: 'label', variant: 'cargo' }));
     }
     box.append(row);
   }
@@ -155,7 +150,7 @@ function candidates({ nodes, point: { x, y }, beside }) {
   }));
 }
 
-function arrange(groups, fixed, yard, phone) {
+function arrange(groups, fixed, yard, phone, protectedObjects) {
   const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left) + GAP) *
     Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) + GAP);
   const outside = (r) => (r.right - r.left) * (r.bottom - r.top) - Math.max(0, Math.min(r.right, yard.right) - Math.max(r.left, yard.left)) *
@@ -168,7 +163,8 @@ function arrange(groups, fixed, yard, phone) {
   const pick = (g) => {
     let best;
     for (const [index, rects] of options[g].entries()) {
-      const score = clash(rects, g) * 100 + index * (phone ? 1 : 5);
+      const occlusion = rects.reduce((sum, r) => sum + protectedObjects.reduce((area, object) => area + overlap(r, object), 0), 0);
+      const score = clash(rects, g) * 100 + occlusion * 8 + index * (phone ? 1 : 5);
       if (!best || score < best.score) best = { score, rects };
     }
     chosen[g] = best.rects;
@@ -200,6 +196,7 @@ function arrange(groups, fixed, yard, phone) {
 function withPreview(el, delta) {
   const sub = el.querySelector('.action-sub');
   sub.dataset.gaPreview = '';
+  look.hint({ element: sub, role: 'delta', state: delta ? 'gain' : 'cost' });
   if (delta) {
     const claim = document.createElement('span');
     Object.assign(claim.dataset, delta);
@@ -245,7 +242,8 @@ export function view({ S, config, layout, status, t, button, label, stat, legal 
     row.className = 'machine-guide-row';
     const icon = document.createElement('i');
     icon.className = 'chip kind-' + kind;
-    row.append(icon, t(toolKey(kind)) + ' / ' + t('item' + kind));
+    row.append(look.hint({ element: icon, role: 'label', variant: 'cargo' }), content.require(machineRole(kind)).noun[document.documentElement.lang] + ' / ' +
+      content.require(cargoRole(kind)).noun[document.documentElement.lang]);
     legend.append(row);
   }
   ledger.append(legend);
@@ -257,7 +255,11 @@ export function view({ S, config, layout, status, t, button, label, stat, legal 
   const center = Math.min(layout.w - half, Math.max(half, voice.x));
   const taken = [{ left: center - half, right: center + half, top: voice.y - 52, bottom: voice.y }];
   // A phone or short landscape yard has no spare floor beside the outlet; its drawn silo and crew carry the name there.
-  if (!layout.phone && !project.compact) taken.push(rectOf(label(t('outlet'), project.at(88, lanes[0].at(-1)[1] - 13), { style: 'site-tag outlet' })));
+  if (!layout.phone && !project.compact) {
+    const receiver = receiverAt(project, lanes);
+    taken.push(rectOf(label(t('outlet'), { x: receiver.x, y: receiver.y - project.scale * 9 },
+      { style: 'site-tag outlet' })));
+  }
   if (legal.has('launch')) {
     const pieces = S.wave.length;
     taken.push(rectOf(withPreview(button('launch', t('launch'), action,
@@ -293,25 +295,26 @@ export function view({ S, config, layout, status, t, button, label, stat, legal 
     }
     if (nodes.length) groups.push({ nodes, point, beside: kind >= 0 });
   }
-  arrange(groups, taken, yard, layout.phone);
+  arrange(groups, taken, yard, layout.phone, objectBounds(S, config, project));
 }
 
-function cover(ctx, project, route, x, y, range, color, alpha) {
-  ctx.save();
-  ctx.lineWidth = Math.max(4, project.scale * .28);
-  ctx.strokeStyle = color;
-  ctx.lineCap = 'round';
-  ctx.globalAlpha = alpha;
+function objectBounds(S, config, project) {
+  const lanes = config.layouts[S.layoutId];
+  return [footprint(receiverAt(project, lanes), project.scale, 4.5, 6.3, 3.2),
+    ...config.sites.flatMap((site, i) => (S.stations[i][0] >= 0 || (S.turn === 0 && i === 0))
+      ? [footprint(project.at(...site), project.targetScale, 2.65, 3.4, 1.8)] : [])];
+}
+
+export function tutorialClear(S, config, layout) {
+  return layout ? objectBounds(S, config, makeProjector(layout)) : [];
+}
+
+function cover(project, route, x, y, range, state, variant) {
   for (let i = 0; i < route.length - 1; i++) {
     if ((x - route[i][0]) ** 2 + (y - route[i][1]) ** 2 > range ** 2) continue;
-    const a = project.at(...route[i]);
-    const b = project.at(...route[i + 1]);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
+    look.link({ role: 'coverage', points: [project.at(...route[i]), project.at(...route[i + 1])],
+      width: Math.max(4, project.scale * .28), state, variant });
   }
-  ctx.restore();
 }
 
 function interpolate(route, tick) {
@@ -321,17 +324,23 @@ function interpolate(route, tick) {
   return route[lo].map((from, i) => from + (route[hi][i] - from) * part);
 }
 
-function render(ctx, data, project, routes, tick) {
-  const { S, config, p, time, motion, layout, status, effect, age } = data;
+function present(input, age, motion) {
+  const cue = events.sample(events.event(input), age, !motion);
+  if (cue) look.effect(cue);
+}
+
+function render(data, project, routes, tick) {
+  const { S, config, time, motion, layout, status, effect, age } = data;
   const { stations, playback, wave } = S;
   const reacted = Boolean(effect && age >= 0 && (!motion || age < 950));
   const gesture = reacted ? motion ? Math.max(.2, 1 - age / 950) : .65 : 0;
   const cue = crewCue(data);
   const crew = [0, 1].map((i) => cue?.speaker === i ? cue.mood ?? 'work' : 'idle');
-  const { actor, hands } = drawYard(ctx, project, { p, settings, layout, lanes: config.layouts[S.layoutId],
+  const lanes = config.layouts[S.layoutId];
+  const { actor, hands } = drawYard(project, { settings, lanes,
     sites: config.sites, stations, time, gesture, running: !!playback && tick < playback.end,
-    initial: S.turn === 0, finished: status !== 'playing', won: status === 'won', crew });
-  speak(cue, hands, p, data.t, layout);
+    initial: S.turn === 0, status, crew });
+  speak(cue, hands, data.t, layout, footprint(receiverAt(project, lanes), project.scale, 4.5, 6.3, 3.2));
   const [bx, by] = benchSpot(project.phone);
   painted = {
     subject: { ...actor, id: 'shift-lead', kind: 'actor', layer },
@@ -345,45 +354,36 @@ function render(ctx, data, project, routes, tick) {
   };
 
   if (!S.review && status === 'playing') {
-    for (let site = 0; site < stations.length; site++) {
-      const [kind, level] = stations[site];
-      if (kind < 0) continue;
+    stations.forEach(([kind, level], site) => {
+      if (kind < 0) return;
       const [x, y] = config.sites[site];
       const tool = config.tools[kind];
-      for (const route of routes) cover(ctx, project, route, x, y, tool.range + (level ? tool.boost : 0),
-        kind ? p.accent : p.success, .56);
-    }
+      for (const route of routes) cover(project, route, x, y, tool.range + (level ? tool.boost : 0), 'installed', kind);
+    });
     const hint = preview ?? (S.turn === 0 ? { site: 0, kind: 0, level: 0 } : null);
     if (hint) {
       const [x, y] = config.sites[hint.site];
       const tool = config.tools[hint.kind];
-      for (const route of routes) cover(ctx, project, route, x, y,
-        tool.range + (hint.level ? tool.boost : 0), p['on-accent'], .94);
+      for (const route of routes) cover(project, route, x, y,
+        tool.range + (hint.level ? tool.boost : 0), 'guide', hint.kind);
     }
   }
 
   if (S.turn === 0 && motion) {
-    const position = project.at(...interpolate(routes[0], .2 + (time % 2) * .48));
-    drawCargo(ctx, position, 0, p, project, settings.look);
+    drawCargo(project.at(...interpolate(routes[0], .2 + (time % 2) * .48)), 0, project.scale, 'moving');
   }
 
   const changedSite = effect && /^(place|upgrade)-(\d+)/.exec(effect.id);
-  if (changedSite && motion && age >= 0 && age < 1200) {
-    const { x, y } = project.at(...config.sites[Number(changedSite[2])]);
-    const fraction = age / 1200;
-    const spin = fraction * 2;
-    const radius = project.scale * (1.8 + fraction * 3.8);
-    ctx.save();
-    ctx.globalAlpha = .92 * (1 - fraction);
-    ctx.strokeStyle = p['on-accent'];
-    ctx.lineWidth = project.scale * .30;
-    for (let i = 0; i < 6; i++) {
-      const a = i * Math.PI / 3 + spin;
-      ctx.beginPath();
-      ctx.ellipse(x, y, radius, radius * .71, 0, a, a + .62);
-      ctx.stroke();
-    }
-    ctx.restore();
+  if (changedSite) {
+    const site = Number(changedSite[2]);
+    const kind = stations[site][0];
+    present({ id: effect.id, kind: changedSite[1] === 'upgrade' ? 'state-change' : 'contact', state: 'accepted',
+      at: project.at(...config.sites[site]), objectRole: machineRole(kind), cueId: 'fit' }, age, motion);
+  }
+
+  if (status !== 'playing') {
+    present({ id: 'dispatch-result', kind: 'terminal-payoff', state: status,
+      at: receiverAt(project, lanes), objectRole: 'receiver' }, age, motion);
   }
   if (!playback) return;
   const results = new Map(playback.events.map((event) => [event[1], event]));
@@ -393,47 +393,30 @@ function render(ctx, data, project, routes, tick) {
     const [intercept, , site] = event;
     const position = project.at(...interpolate(routes[lane], Math.min(tick, intercept) - start));
     if (tick < intercept) {
-      drawCargo(ctx, position, kind, p, project, settings.look);
+      drawCargo(position, kind, project.scale, 'moving');
       continue;
     }
-    const age = tick - intercept;
-    if (site === -1 && (age < 1.6 || tick >= playback.end)) {
+    const since = tick - intercept;
+    if (site === -1 && (since < 1.6 || tick >= playback.end)) {
       const spread = project.scale * .64;
-      const crossX = position.x + (id % 4 - 1.5) * spread;
-      const crossY = position.y + (lane ? 1 : -1) * spread * 1.5;
-      ctx.strokeStyle = p.danger;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(crossX - 4, crossY - 4);
-      ctx.lineTo(crossX + 4, crossY + 4);
-      ctx.moveTo(crossX + 4, crossY - 4);
-      ctx.lineTo(crossX - 4, crossY + 4);
-      ctx.stroke();
+      look.effect({ role: 'spill', state: 'leaked', size: project.scale, at: {
+        x: position.x + (id % 4 - 1.5) * spread, y: position.y + (lane ? 1 : -1) * spread * 1.5,
+      } });
     }
-    if (site >= 0 && age < 1.3) {
+    if (site >= 0 && since < 1.3) {
       const tower = project.at(...config.sites[site]);
-      const fraction = Math.min(1, age / 1.3);
-      const x = position.x + (tower.x - position.x) * fraction;
-      const y = position.y + (tower.y - position.y) * fraction;
-      ctx.save();
-      ctx.globalAlpha = 1 - fraction;
-      ctx.strokeStyle = p['on-accent'];
-      ctx.lineWidth = settings.look === 'quarry' ? 5 : 2.5;
-      ctx.beginPath();
-      ctx.moveTo(position.x, position.y);
-      ctx.lineTo(x, y);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(tower.x, tower.y, (7 + fraction * 13) * project.scale / 9, 0, Math.PI * 2);
-      ctx.stroke();
-      drawCargo(ctx, { x, y }, kind, p, project, settings.look);
-      ctx.restore();
+      const fraction = since / 1.3;
+      const to = { x: position.x + (tower.x - position.x) * fraction, y: position.y + (tower.y - position.y) * fraction };
+      look.effect({ role: 'trace', state: 'caught', points: [position, to], width: project.scale * .27, phase: fraction });
+      drawCargo(to, kind, project.scale, 'caught', 1 - fraction);
+      present({ id: 'intercept-' + id, kind: 'transfer', state: 'accepted', at: tower, anchors: { from: position },
+        objectRole: machineRole(stations[site][0]), sourceRole: cargoRole(kind) }, since * config.tickMs, motion);
     }
   }
 }
 
 export function paint(ctx, data) {
-  const { layout, S, config, age, fast, motion, status } = data;
+  const { layout, S, config, age, fast, motion, status, time, lang } = data;
   const project = makeProjector(layout);
   if (lastLayers?.id !== S.layoutId) {
     lastLayers = { id: S.layoutId, routes: config.layouts[S.layoutId].map((route) => sampleRoute(route, config.travel)) };
@@ -447,20 +430,7 @@ export function paint(ctx, data) {
     shownPlayback = playbackState;
     stage.dataset.playback = playbackState;
   }
-  if (settings.look !== 'parcel') {
-    render(ctx, data, project, lastLayers.routes, tick);
-  } else {
-    const fixed = 3;
-    const width = Math.ceil(layout.w / fixed);
-    const height = Math.ceil(layout.h / fixed);
-    if (unique.width !== width || unique.height !== height) {
-      unique.width = width;
-      unique.height = height;
-    }
-    const low = unique.getContext('2d', { alpha: false });
-    low.setTransform(width / layout.w, 0, 0, height / layout.h, 0, 0);
-    render(low, data, project, lastLayers.routes, tick);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(unique, 0, 0, layout.w, layout.h);
-  }
+  look.frame(ctx, { viewport: layout, time, locale: lang, reducedMotion: !motion }, 'yard',
+    () => fixedYard(project, layout), () => render(data, project, lastLayers.routes, tick));
+  return tick;
 }

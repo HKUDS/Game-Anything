@@ -256,13 +256,21 @@ test('command hosts score semantic answers, reject a permissive judge and leave 
         same: mode === 'permissive' || !answer.includes('restarts the game'), reason: 'Fixture verdict' }));
       console.log(JSON.stringify({ verdicts }));
     } else {
+      const schema = JSON.parse(fs.readFileSync(process.env.GA_REVIEW_SCHEMA, 'utf8'));
       const answers = ${JSON.stringify(weather)};
       const locale = input.includes('Chinese') ? 'zh-CN' : 'en';
-      console.log(JSON.stringify(answers[locale][input.includes("first screen") ? 'opening' : 'after']));
+      const screen = answers[locale][input.includes("first screen") ? 'opening' : 'after'];
+      const [field] = schema.required;
+      if (schema.required.length !== 1 || Object.keys(screen).some((key) => key !== field && input.includes(key + ':'))) {
+        throw new Error('another question could prime the answer');
+      }
+      const answer = mode === 'primed' && field === 'goal' ? '?' : screen[field];
+      console.log(JSON.stringify({ [field]: answer }));
     }
   `);
   for (const [mode, expected, message] of [
     ['calibrated', 'PASS', /independent screenshot reviews/],
+    ['primed', 'FAIL', /goal was/],
     ['permissive', 'NOT_RUN', /wrong-answer probe/],
     ['broken', 'NOT_RUN', /answer|JSON|not run/i],
   ]) {

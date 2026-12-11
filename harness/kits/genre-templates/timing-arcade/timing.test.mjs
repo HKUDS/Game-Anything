@@ -17,6 +17,35 @@ function machine(files, seed) {
 
 for (const name of ['default', 'exposure', 'zero-cross']) {
   const files = namedTimingArcadeFiles(name);
+  test(name + ' witnesses K1 in every round from a common stock prefix', () => {
+    const [{ seed, actions, cases }] = JSON.parse(files['game/structure-witness.json']).routes;
+    const { api, def } = machine(files, seed);
+    const replay = (moves) => moves.forEach((id) => assert.equal(api.step(id), true, id));
+    assert.equal(cases.length, def.config.rounds);
+    for (const [round, row] of cases.entries()) {
+      assert.equal(api.state().round, round);
+      assert.deepEqual([row.round, row.phase, row.id], [round, api.phase(), 'K1']);
+      const start = api.snapshot();
+      replay(row.misread);
+      assert.equal(api.state().good, start.good);
+      assert.equal(api.state().history[round].ok, false);
+      api.restore(start);
+      replay(actions.slice(row.at, row.at + row.length));
+      assert.equal(api.state().good, start.good + 1);
+      assert.equal(api.state().history[round].ok, true);
+    }
+    assert.equal(api.status(), 'won');
+
+    // Taking the first legal tick of each window also wins, with fewer centered hits.
+    const centered = api.state().perfect;
+    api.reset(seed);
+    while (api.status() === 'playing') replay([chooseAction({
+      observation: def.observe(api.state()), legal: api.legalActions(),
+    })]);
+    assert.equal(api.status(), 'won');
+    assert.ok(api.state().perfect < centered);
+  });
+
   test(name + ' grades both edges and preserves signed misses', () => {
     const { api, def } = machine(files, 7);
     assert.equal(api.step('act'), true);
@@ -81,3 +110,21 @@ for (const name of ['default', 'exposure', 'zero-cross']) {
     assert.equal(def.env.reward(api.state()), -1);
   });
 }
+
+test('pack selection keeps the rules, policies, level plan, locales and stock witness identical', () => {
+  const packs = ['cozy-pixel', 'ink-and-paper', 'bold-comic'];
+  for (const theme of ['default', 'exposure', 'zero-cross']) {
+    const stock = namedTimingArcadeFiles(theme);
+    for (const pack of packs) {
+      const built = namedTimingArcadeFiles(theme, { pack });
+      assert.equal(JSON.parse(built['ga.json']).templateStyle.pack, pack);
+      assert.equal(JSON.parse(built['theme.json']).pack, pack);
+      assert.ok(built['game/look-packs/' + pack + '/look/timing-arcade.mjs']);
+      for (const file of ['game/rules.js', 'game/data/rules.json', 'agents/policy.mjs', 'agents/informed.mjs',
+        'design/levels.json', 'design/knowledge.json', 'game/structure-witness.json', 'game/i18n/zh-CN.json', 'game/i18n/en.json']) {
+        assert.equal(built[file], stock[file], theme + '/' + pack + ': ' + file);
+      }
+    }
+  }
+  assert.throws(() => namedTimingArcadeFiles('default', { pack: 'flat-vector' }), /Choose a timing arcade look/);
+});

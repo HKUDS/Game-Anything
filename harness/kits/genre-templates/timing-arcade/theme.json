@@ -48,8 +48,8 @@
   },
   "locales": {
     "en": {
-      "title": "Lantern Swing",
-      "subtitle": "Orchard at dusk",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "A timing game: nudge a swinging lantern as it passes the center to light an orchard at dusk.",
       "goal": "Light {target} lanterns before the shift ends.",
       "score": "Lamps {good}/{target}",
@@ -65,8 +65,8 @@
       "gain": "+{n} lamp"
     },
     "zh-CN": {
-      "title": "摇灯入夜",
-      "subtitle": "黄昏果园",
+      "title": "XXX",
+      "subtitle": "XXX",
       "about": "时机游戏：灯摆经过中央时推一下，点亮黄昏的果园。",
       "goal": "收工前点亮 {target} 盏灯。",
       "score": "亮灯 {good}/{target}",

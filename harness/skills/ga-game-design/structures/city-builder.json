@@ -1,0 +1,538 @@
+{
+  "version": 2,
+  "template": "city-builder",
+  "genre": {
+    "doc": "city-builder.md",
+    "match": "exact"
+  },
+  "targetMinutes": 18.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Connect the first district"
+    },
+    {
+      "id": "act-2",
+      "focus": "Rebuild when supply paths change"
+    },
+    {
+      "id": "act-3",
+      "focus": "Keep both districts viable at peak demand"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.16,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Connect one district and show different source coefficients for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Provide service without exceeding the first load limit"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.75,
+      "tension": 0.34,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Offer a store with a visible K2 capacity"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Keep the connection open through the next burst"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.23,
+      "rest": {
+        "active": true,
+        "activity": "Preview routing and undo placement at no cost"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Give two directions different connectivity to the store for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Place the intervention on the effective upstream path"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Introduce a short pulse with the same total demand under K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Place storage on a second branch and protect the critical connection through the high-rate interval"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.69,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Require new construction that raises the K1 input against finite K2 capacity"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Serve the added residents while a former connection closes"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.36,
+      "rest": {
+        "active": true,
+        "activity": "Inspect the pulse replay and revise one plan without cost"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Provide an overflow junction linking K3 and K4 choices"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Route the excess while keeping the busiest connection open"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.77,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Offer a new mix of site coefficients for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Serve the new district with the smallest added peak input"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": true,
+        "activity": "Run one reversible forecast of the release"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Allow advance release from the K2 store before the window"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Make enough room while retaining service"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.83,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Change the direction of one branch under K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Reposition the intervention to reach the newly connected area"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.75,
+      "tension": 0.96,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Send two high-rate bursts within the service window under K4"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Finish both releases on time while keeping both connections open"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "input": "number",
+        "area": "number",
+        "coefficient": "number"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "conservation",
+      "parameters": {
+        "incoming": "number",
+        "freeCapacity": "number",
+        "excessRoute": "string"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "spatial-constraint",
+      "parameters": {
+        "directedLinks": "array",
+        "position": "string",
+        "test": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "parameters": {
+        "volume": "number",
+        "duration": "number",
+        "rateLimit": "number"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Require new construction that raises the K1 input against finite K2 capacity"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l02",
+      "description": "Show the first blocked connection and the still-open alternative"
+    },
+    {
+      "level": "l05",
+      "description": "Run a visible before-and-after service tally when the expansion changes the flow"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Geography",
+      "topic": "Stormwater catchments",
+      "slots": {
+        "K1": {
+          "claim": "For the same rainfall depth and area, a surface with a larger runoff coefficient contributes greater modeled runoff volume.",
+          "terms": [
+            "runoff coefficient",
+            "rainfall depth"
+          ],
+          "parameters": {
+            "input": 12,
+            "area": 30,
+            "coefficient": 0.8
+          }
+        },
+        "K2": {
+          "claim": "A detention basin not discharging during the modeled interval retains incoming water up to its available storage, then spills.",
+          "terms": [
+            "detention basin",
+            "available storage volume"
+          ],
+          "parameters": {
+            "incoming": 50,
+            "freeCapacity": 30,
+            "excessRoute": "overflow channel"
+          }
+        },
+        "K3": {
+          "claim": "A basin can intercept a given source's flow only if the upstream drainage paths connect that source to it before the crossing.",
+          "terms": [
+            "upstream drainage path",
+            "hydraulic catchment"
+          ],
+          "parameters": {
+            "directedLinks": [
+              [
+                "lot",
+                "basin"
+              ],
+              [
+                "basin",
+                "crossing"
+              ]
+            ],
+            "position": "basin",
+            "test": "on path before crossing"
+          }
+        },
+        "K4": {
+          "claim": "For equal event volume, shorter duration gives larger mean inflow; a crossing closes when flow exceeds its declared safe capacity in the model.",
+          "terms": [
+            "mean inflow rate",
+            "crossing capacity"
+          ],
+          "parameters": {
+            "volume": 60,
+            "duration": 5,
+            "rateLimit": 10
+          }
+        }
+      }
+    },
+    {
+      "subject": "Environmental Science",
+      "topic": "Interconnected settling basins",
+      "slots": {
+        "K1": {
+          "claim": "For equal throughput per square metre and exposure area, a higher measured solids loading fraction delivers more suspended material to settling units.",
+          "terms": [
+            "solids loading fraction",
+            "suspended material"
+          ],
+          "parameters": {
+            "input": 9,
+            "area": 30,
+            "coefficient": 0.2
+          }
+        },
+        "K2": {
+          "claim": "A settling unit's sludge compartment can retain material only up to its remaining capacity; surplus travels to the next unit under the stated design.",
+          "terms": [
+            "sludge compartment",
+            "surplus sludge"
+          ],
+          "parameters": {
+            "incoming": 50,
+            "freeCapacity": 30,
+            "excessRoute": "next settling unit"
+          }
+        },
+        "K3": {
+          "claim": "An upstream settling unit treats an inflow only if that stream enters it; a bypass reaches the next unit untreated.",
+          "terms": [
+            "upstream settling unit",
+            "untreated bypass"
+          ],
+          "parameters": {
+            "directedLinks": [
+              [
+                "inlet",
+                "unit"
+              ],
+              [
+                "unit",
+                "outlet"
+              ]
+            ],
+            "position": "unit",
+            "test": "on path before outlet"
+          }
+        },
+        "K4": {
+          "claim": "For equal net material delivered, a shorter batch can exceed the rated processing flux even when the full ledger fits total daily capacity.",
+          "terms": [
+            "rated processing flux",
+            "daily capacity"
+          ],
+          "parameters": {
+            "volume": 60,
+            "duration": 5,
+            "rateLimit": 10
+          }
+        }
+      }
+    }
+  ]
+}

@@ -16,6 +16,13 @@ body { background: var(--ga-sky); overflow: hidden; }
   text-wrap: balance;
   text-shadow: 0 1px 0 var(--ga-surface);
 }
+#mast .subtitle {
+  margin: 0;
+  padding-inline: var(--ga-space-xs);
+  background: var(--ga-surface);
+  color: var(--ga-ink);
+  font-size: var(--ga-type-readable);
+}
 #mast .goal {
   font-size: var(--ga-type-readable);
   max-width: min(510px, calc(100vw - 310px));
@@ -125,15 +132,15 @@ body { background: var(--ga-sky); overflow: hidden; }
 .grip:disabled { opacity: .82; background: var(--ga-sky); }
 #end, #menu { padding: var(--ga-space-lg); border-radius: var(--ga-radius-edge); }
 /* A compact result sheet: seal and verdict on one line, the course stays in view around it. */
-#end { width: min(300px, calc(100% - 28px)); padding: 8px var(--ga-space-md); text-align: start; }
-#end:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; }
+#end { width: min(300px, calc(100% - 28px)); padding: var(--ga-space-sm) var(--ga-space-md); text-align: start; }
+#end:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--ga-space-sm); }
 #end > * { grid-column: 1 / -1; }
 #end .seal { grid-column: 1; width: 36px; height: 36px; margin: 0; }
 #end .seal::before { inset: 5px 12px 10px 12px; }
 [data-status="lost"] #end .seal::before { inset: 15px 8px; }
 #end h2 { grid-column: 2; margin: 0; }
 #end p { margin-bottom: var(--ga-space-xs); }
-#end #tally { display: flex; flex-wrap: wrap; gap: 2px var(--ga-space-md); margin-block: var(--ga-space-xs); font-size: var(--ga-type-label); }
+#end #tally { display: flex; flex-wrap: wrap; gap: 0 var(--ga-space-md); margin-block: var(--ga-space-xs); font-size: var(--ga-type-label); }
 #end #tally .measure { padding: 0; background: none; }
 #end #tally .rival-result { flex-basis: 100%; font-size: var(--ga-type-readable); }
 #end .history-label { margin-block: var(--ga-space-xs) 2px; }
@@ -174,22 +181,27 @@ body:has(#end:not([hidden])) .ga-tutorial__controls { visibility: hidden; }
   #settings { top: -50px; left: 0; right: auto; }
   #settings .setting, .ga-tutorial__toggle { padding-inline: var(--ga-space-xs); }
   #mast .goal { max-width: 100%; line-height: 1.15; }
-  /* Once the wing is flying, the phone gives the subtitle's line back to the course. */
+  /* Once the wing is flying, the opening goal gives its line back to the course. */
   .flying #mast .goal { display: none; }
-  #track { min-width: 0; width: 100%; padding-block: var(--ga-space-xs); }
+  #track { min-width: 0; width: min(100%, 250px); padding-block: var(--ga-space-xs); }
+  body:not(.flying) .rival-meter,
+  body:not(.flying) #stats :is([data-ga-meter="netto"], [data-ga-meter="margin"]) { display: none; }
   .race-track { margin-block: 9px; }
   #stats {
     position: static; width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   /* Name, value and unit share a row; a long name wraps instead of pushing the unit out. */
-  .instrument { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--ga-space-xs); padding: 2px var(--ga-space-xs); }
+  .instrument { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--ga-space-xs); padding: 0 var(--ga-space-xs); }
   .instrument-name { grid-column: auto; }
   .instrument-value { justify-self: end; font-size: var(--ga-type-readable); }
   .instrument-detail { font-size: var(--ga-type-small); white-space: nowrap; }
   #news {
     bottom: calc(var(--deck-bottom) + 135px);
     max-width: calc(100% - 2 * var(--safe));
+  }
+  body:not(.past-tutorial):has(.ga-tutorial__confirmed:not([hidden])) #news {
+    bottom: calc(var(--deck-bottom) + 184px);
   }
   body:has(.ga-tutorial__prompt:not([hidden])) #news { display: none; }
   .ga-tutorial__prompt, .ga-tutorial__confirmed {
@@ -199,17 +211,13 @@ body:has(#end:not([hidden])) .ga-tutorial__controls { visibility: hidden; }
     max-inline-size: calc(100% - 2 * var(--safe));
   }
   .ga-tutorial__prompt, .ga-tutorial__confirmed { padding: var(--ga-space-xs) var(--ga-space-sm); }
-  .ga-tutorial__prompt { bottom: calc(var(--deck-bottom) + 135px); }
-  .ga-tutorial__confirmed { bottom: calc(var(--deck-bottom) + 182px); }
-  .grips { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: var(--ga-space-xs); }
-  .grip { grid-column: span 2; min-height: 45px; }
-  .grip:nth-last-child(2) { grid-column: 1 / 4; }
-  .grip:last-child { grid-column: 4 / 7; }
+  .ga-tutorial__prompt { bottom: calc(var(--deck-bottom) + 83px); }
+  .ga-tutorial__confirmed { bottom: calc(var(--deck-bottom) + 131px); }
+  .grips { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: var(--ga-space-xs); }
+  .grip { min-height: 51px; padding: 2px; font-size: var(--ga-type-small); white-space: normal; }
   .ga-tutorial__controls { top: calc(var(--safe) + env(safe-area-inset-top)); }
 }
 @media (max-height: 670px) and (max-width: 679px) {
-  /* A short phone keeps the goal on the ready card and gives its lines to the sky above the wing. */
-  #mast .goal { display: none; }
   .instrument { gap: 0 var(--ga-space-xs); padding-block: 0; }
   .instrument-name { font-size: var(--ga-type-readable); }
   #track { margin-top: 0; }
@@ -227,5 +235,5 @@ body:has(#end:not([hidden])) .ga-tutorial__controls { visibility: hidden; }
   .instrument { grid-template-columns: auto 1fr; }
   .instrument-name { grid-column: 1 / -1; font-size: var(--ga-type-small); }
   .instrument-value { justify-self: start; }
-  .grip { font-size: var(--ga-type-small); padding-inline: 2px; }
+  .grip { font-size: var(--ga-type-small); padding-inline: var(--ga-space-xs); }
 }

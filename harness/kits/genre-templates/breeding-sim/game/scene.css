@@ -6,25 +6,19 @@
   --hint-h: 30px;
   --pad-bottom: max(12px, env(safe-area-inset-bottom));
   --bench-h: calc(2 * var(--tile-h) + var(--tile-gap) + var(--hint-h));
-  --counter-top: clamp(176px, 24vh, 214px);
+  --counter-top: clamp(160px, 22vh, 198px);
   --counter-h: clamp(128px, calc(100vh - var(--counter-top) - var(--bench-h) - var(--tool-h) - 46px), 210px);
-  --stage-ink: var(--ga-surface);
-  --stage-shadow: color-mix(in srgb, var(--ga-ink) 90%, transparent);
 }
-#stage { background: var(--ga-night); }
 #mast h1 {
   font-family: var(--ga-font-display, var(--ga-font));
-  font-size: clamp(36px, 5vw, 64px);
+  font-size: clamp(32px, 4vw, 53px);
   font-weight: 600;
-  color: var(--stage-ink);
-  text-shadow: 0 3px 0 var(--stage-shadow);
 }
-.goal {
+.goal[data-look-role="plate"] {
   max-width: min(46rem, 62vw);
-  color: var(--stage-ink);
+  padding: 3px 7px;
   font-size: clamp(15px, 1.5vw, 19px);
   font-weight: 650;
-  text-shadow: 0 2px 1px var(--stage-shadow);
 }
 #settings .setting { min-height: 44px; padding: 4px 11px; }
 #stats { margin-top: 10px; gap: 6px; }
@@ -72,7 +66,7 @@
 .order-line {
   width: fit-content;
   color: var(--ga-ink);
-  background: var(--ga-surface);
+  background: color-mix(in srgb, var(--ga-surface) 92%, transparent);
   font-size: clamp(15px, 1.45vw, 19px);
   font-weight: 700;
   line-height: 1.3;
@@ -88,10 +82,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--stage-ink);
+  width: fit-content;
+  margin-inline: auto;
+  padding-inline: 9px;
+  background: var(--ga-surface);
+  color: var(--ga-ink);
   font-size: clamp(14px, 1.3vw, 17px);
   font-weight: 750;
-  text-shadow: 0 1px 1px var(--stage-shadow);
 }
 .breeding-track {
   display: grid;
@@ -99,12 +96,12 @@
   grid-auto-rows: var(--tile-h);
   gap: var(--tile-gap);
 }
-.slot {
+.slot[data-look] {
   position: relative;
   min-width: 0;
   min-height: 0;
   padding: 0;
-  background: transparent;
+  background: none;
   border: 0;
   box-shadow: none;
   border-radius: var(--ga-radius-action);
@@ -115,7 +112,6 @@ button.ga-button.slot:not(:disabled):is(:hover, :focus-visible, [data-recommende
   background: color-mix(in srgb, var(--ga-surface) 12%, transparent);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ga-surface) 70%, transparent);
 }
-.slot[data-chosen="true"] { box-shadow: inset 0 0 0 3px var(--ga-accent); }
 .match-mark, .lineage-mark {
   position: absolute;
   top: 4px;
@@ -188,7 +184,8 @@ button.ga-button.slot:not(:disabled):is(:hover, :focus-visible, [data-recommende
   box-shadow: none;
   padding: 0;
 }
-#end::before { inset: -100vmax; background: var(--veil-local); box-shadow: none; z-index: -1; }
+#end { top: 53%; outline: none; background-image: none; }
+#end::before { inset: -100vmax; background: color-mix(in srgb, var(--ga-night) 23%, transparent); box-shadow: none; z-index: -1; }
 #end :is(h2, p) {
   width: fit-content;
   max-width: 100%;
@@ -208,12 +205,18 @@ button.ga-button.slot:not(:disabled):is(:hover, :focus-visible, [data-recommende
 .copy-marks .good { background: var(--ga-success); }
 .copy-marks .bad { background: var(--ga-danger); }
 #stage:is([data-status="won"], [data-status="lost"]) :is(#objects, #scenery, #stats, #mast h1, #mast .goal) { visibility: hidden; }
+html[data-ga-state="ready"] :is(#objects, #stats, #mast h1, #mast .goal) { visibility: hidden; }
+#ready .seal, #end .seal { display: none; }
 
 .ga-tutorial { display: contents; }
 .ga-tutorial > * { position: fixed; z-index: 9; }
 .ga-tutorial__controls { inset: auto var(--safe) calc(var(--pad-bottom) + var(--tool-h) + var(--bench-h) + 12px) auto; }
 .ga-tutorial__toggle { padding: 3px 9px; font-size: 14px; }
 .ga-tutorial__prompt, .ga-tutorial__confirmed { font-size: 15px; padding: 5px 9px; }
+.ga-tutorial :is(.ga-tutorial__prompt, .ga-tutorial__confirmed) {
+  color: var(--ga-ink);
+  background: var(--ga-surface);
+}
 
 @media (max-width: 679px) {
   :root {
@@ -221,14 +224,15 @@ button.ga-button.slot:not(:disabled):is(:hover, :focus-visible, [data-recommende
     --tile-h: clamp(76px, 13.5vh, 118px);
     --tile-gap: 8px;
     --tool-h: 58px;
-    --counter-top: 192px;
-    --counter-h: clamp(200px, calc(100vh - 192px - var(--bench-h) - var(--tool-h) - 46px), 330px);
+    --counter-top: 174px;
+    --counter-h: clamp(180px, calc(100vh - 174px - var(--bench-h) - var(--tool-h) - 46px), 330px);
   }
   #mast { top: 54px; }
   #mast h1 { font-size: clamp(31px, 9vw, 46px); }
+  .past-tutorial #mast h1 { display: none; }
   #settings { inset: -49px 0 auto auto; }
   #settings .setting { padding: 3px 8px; font-size: 13px; }
-  .goal { max-width: 100%; font-size: 15px; line-height: 1.2; }
+  .goal[data-look-role="plate"] { max-width: 100%; font-size: 15px; line-height: 1.2; }
   #stats { margin-top: 6px; }
   #stats .measure { font-size: 14px; padding: 3px 8px; }
   .counter { left: var(--safe); right: var(--safe); translate: none; flex-direction: column; align-items: flex-end; gap: 14px; }
@@ -240,6 +244,19 @@ button.ga-button.slot:not(:disabled):is(:hover, :focus-visible, [data-recommende
   .tool-symbol { display: none; }
   .tool-preview { font-size: 12px; }
   .ga-tutorial__controls { bottom: calc(var(--pad-bottom) + var(--tool-h) + var(--bench-h) + 14px); }
+  #ready { top: 46%; max-width: 326px; }
+  #ready :is(.goal, #rules) { margin-bottom: 4px; }
+  #end { top: 49%; width: min(302px, calc(100% - 24px)); }
+  #end:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 4px; }
+  #end :is(h2, [data-ga-cause], .copy-marks, .history-label, #run-history) { grid-column: 1 / -1; }
+  #end :is(h2, p) { margin: 0; padding: 2px 6px; font-size: 16px; line-height: 1.2; }
+  #end h2 { font-size: clamp(20px, 5vw, 25px); }
+  #end button { min-height: 44px; margin: 0; }
+  #tally { display: contents; }
+  .copy-marks { gap: 3px; }
+  .copy-marks span { width: 15px; height: 18px; }
+  #run-history { width: min(100%, 276px); max-height: 27px; margin: 0; gap: 2px; overflow: auto; }
+  #run-history li { font-size: 13px; padding: 2px 5px; }
 }
 @media (max-height: 610px) and (min-width: 680px) {
   :root { --tile-h: clamp(58px, 12vh, 74px); --counter-top: 150px; --hint-h: 24px; }

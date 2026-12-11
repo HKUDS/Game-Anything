@@ -4,10 +4,12 @@ import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { frameMetrics, artViewport } from './art.mjs';
 import { canvasTextSkipped, declaredLocaleProblems, gamePlatforms, inspectCanvasSurface, isCanvasOnly,
-  localeConfig, orient, platformSkipped, platformViewport, portfolioLocaleProblems, VIEWPORTS, wordSegments } from './presentation.mjs';
+  localeConfig, orient, platformSkipped, platformViewport, portfolioLocaleProblems, tabletViewports, VIEWPORTS, wordSegments } from './presentation.mjs';
 import { gameReady, openGame } from './runtime.mjs';
 
 export const PSEUDO_LOCALE = 'en-XA';
+class ReplayError extends Error {}
+class LocaleError extends Error {}
 const CJK = /[㐀-鿿豈-﫿]/g;
 const LETTER = /\p{L}/u;
 const PSEUDO_START = '⟦';
@@ -20,6 +22,8 @@ const folded = (text) => clean(text).toLowerCase();
 const prose = (text) => clean(text.replace(placeholder, ' '));
 const language = (locale) => locale.toLowerCase().split('-')[0];
 const object = (value) => value && typeof value === 'object' && !Array.isArray(value);
+const conceptId = (value) => typeof value === 'string' && /^\S+$/u.test(value);
+const literalPattern = (text) => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 const pointerPart = (key) => key.replace(/~/gu, '~0').replace(/\//gu, '~1');
 const relative = (file) => typeof file === 'string' &&
   file.split('/').every((part) => part && part !== '.' && part !== '..' && !/[\\:\0]/u.test(part));
@@ -175,18 +179,24 @@ function readingHints(strings, lang) {
 
 function matchesTerm(text, term) {
   const normalized = folded(term);
-  const pattern = normalized.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  const pattern = literalPattern(normalized);
   const edge = '[\\p{L}\\p{M}\\p{N}]';
   const bounded = /^[\p{Script=Latin}\p{M}\d]/u.test(normalized) && /[\p{Script=Latin}\p{M}\d]$/u.test(normalized);
   return new RegExp(bounded ? `(?<!${edge})${pattern}(?!${edge})` : pattern, 'u').test(prose(text).toLowerCase());
 }
 
-function checkGlossary(pkg, strings) {
+function checkGlossary(pkg, strings, deciding) {
   const file = pkg.manifest.i18n?.glossary;
   const shared = new Map(), findings = [];
   const result = { file: typeof file === 'string' ? file : null, findings };
-  if (file === undefined) return { result, shared };
   const issue = (message, fields = {}) => findings.push({ ...fields, message });
+  const selected = pkg.manifest.i18n?.decidingTerms;
+  const active = selected !== undefined;
+  const ids = new Set((Array.isArray(selected) ? selected : []).filter(conceptId));
+  if (active && (!ids.size || ids.size !== selected.length)) {
+    issue('i18n.decidingTerms must list distinct concept IDs without spaces.', { hard: true });
+  }
+  if (file === undefined && !active) return { result, shared };
   let glossary;
   try {
     if (!relative(file)) throw new Error('expected a package-relative file');
@@ -197,34 +207,56 @@ function checkGlossary(pkg, strings) {
     glossary = JSON.parse(readFileSync(absolute, 'utf8'));
     if (!object(glossary)) throw new Error('expected a JSON object');
   } catch (error) {
-    issue(`Cannot read i18n.glossary: ${error.code || error.message}`);
+    issue(`Cannot read i18n.glossary: ${error.code || error.message}`, active ? { hard: true } : {});
     return { result, shared };
   }
-  const forms = (list) => Array.isArray(list) && list.every((item) => typeof item === 'string' && LETTER.test(item));
+  const form = (item) => typeof item === 'string' && /[\p{L}\p{N}\p{S}]/u.test(item);
+  const forms = (list, valid = form) => Array.isArray(list) && list.every(valid);
+  const word = (item) => typeof item === 'string' && LETTER.test(item);
   const termEntries = glossary.terms ?? {};
   if (!object(termEntries)) issue('Glossary terms must be an object keyed by concept ID.');
+  for (const term of ids) {
+    if (!object(termEntries) || !Object.hasOwn(termEntries, term)) {
+      issue('Register this deciding concept in the glossary.', { term, hard: true });
+    }
+  }
   for (const [term, entry] of Object.entries(object(termEntries) ? termEntries : {})) {
+    const required = ids.has(term);
+    const termIssue = (message, fields) => issue(message, { term, ...fields, ...(required && { hard: true }) });
     if (!Array.isArray(entry?.keys) || !entry.keys.length ||
         !entry.keys.every((key) => typeof key === 'string' && key.startsWith('/')) || !object(entry.locales)) {
-      issue('Give this concept string keys (JSON Pointers) and locale forms.', { term });
+      termIssue('Give this concept string keys (JSON Pointers) and locale forms.');
       continue;
     }
-    for (const [lang, lines] of strings) {
-      const { preferred, variants = [], avoid = [] } = entry.locales[lang] ?? {};
-      if (typeof preferred !== 'string' || !LETTER.test(preferred) || !forms(variants) || !forms(avoid)) {
-        issue('Give this locale a preferred form and valid variant and avoid lists.', { term, lang });
+    const { object: target, variable } = entry.replay ?? {};
+    if (required && (!conceptId(target) || (variable !== undefined && !/^[\w.-]+$/u.test(typeof variable === 'string' ? variable : '')))) {
+      termIssue('Bind replay.object to the first affected object and use a stable replay.variable name for a quantity.');
+      continue;
+    }
+    const locales = required ? pkg.languages?.locales ?? [...strings.keys()] : strings.keys();
+    for (const lang of locales) {
+      const lines = strings.get(lang);
+      const { preferred, variants = [], avoid = [], short = [], accessible = [], units = [] } = entry.locales[lang] ?? {};
+      const valid = required ? form : word;
+      if (!valid(preferred) || !forms(variants, valid) || !forms(avoid, valid) ||
+          (required && (!forms(short) || !forms(accessible) || !forms(units) || Boolean(variable) !== Boolean(units.length)))) {
+        termIssue('Give this locale valid glossary forms and unit spellings for any replay variable.', { lang });
         continue;
       }
       for (const key of entry.keys) {
-        const value = lines.get(key);
+        const value = lines?.get(key);
         if (value === undefined) {
-          issue('Glossary key does not point to a string.', { term, lang, key });
+          termIssue('Glossary key does not point to a string.', { lang, key });
           continue;
         }
         const forbidden = avoid.find((form) => matchesTerm(value, form));
         if (forbidden || ![preferred, ...variants].some((form) => matchesTerm(value, form))) {
-          issue(forbidden ? `Found “${forbidden}”. Use “${preferred}”.` : `Use “${preferred}” or an approved variant here.`, { term, lang, key });
+          termIssue(forbidden ? `Found “${forbidden}”. Use “${preferred}”.` : `Use “${preferred}” or an approved variant here.`, { lang, key });
         }
+      }
+      if (required) {
+        if (!deciding.has(lang)) deciding.set(lang, []);
+        deciding.get(lang).push({ id: term, target, variable, preferred, variants, accessible, short, avoid, units });
       }
     }
   }
@@ -246,10 +278,10 @@ function checkGlossary(pkg, strings) {
   return { result, shared };
 }
 
-function copyDiagnostics(pkg, tables) {
+function copyDiagnostics(pkg, tables, deciding = new Map()) {
   const strings = new Map([...tables].map(([lang, table]) =>
     [lang, new Map([...table.values()].filter(({ type }) => type === 'string').map(({ pointer, value }) => [pointer, value]))]));
-  const { result: glossary, shared } = checkGlossary(pkg, strings);
+  const { result: glossary, shared } = checkGlossary(pkg, strings, deciding);
   const untranslated = [];
   const locales = [...strings.keys()];
   for (const [index, lang] of locales.entries()) {
@@ -288,16 +320,16 @@ function viewportPlan(pkg) {
       views.landscape = landscape === true ? orient(VIEWPORTS.phone, 'landscape') : landscape;
     }
   }
-  return views;
+  return { ...views, ...tabletViewports(pkg.manifest) };
 }
 
 async function inLocale(ctx, lang, viewport, seed, run) {
   const { width, height, dpr = 1 } = viewport;
   const game = await openGame(ctx.browser, ctx.pkg, ctx.base, {
-    lang, seed, viewport: { width, height }, deviceScaleFactor: dpr,
+    lang, seed, viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: dpr > 1,
   });
   try {
-    if (!game.agentReady) throw new Error(`HTTP ${game.httpStatus}: ${[game.readinessError, ...game.errors].filter(Boolean).join('; ')}`);
+    if (!game.agentReady) throw new ReplayError(`HTTP ${game.httpStatus}: ${[game.readinessError, ...game.errors].filter(Boolean).join('; ')}`);
     const result = await run(game.page);
     return { ...result, errors: game.errors };
   } finally { await game.context.close(); }
@@ -384,6 +416,150 @@ function stepState() {
     status: api.status(), legal: api.legalActions().map(({ id }) => id).sort() };
 }
 
+async function termEvidence(page, terms) {
+  const marks = page.locator('[data-ga-term], [data-ga-term-value]');
+  const byId = Object.fromEntries(terms.map(({ id, variable }) => [id, variable ?? null]));
+  const evidence = await marks.evaluateAll((nodes, variables) => {
+    function displayed(el) {
+      for (let parent = el; parent; parent = parent.parentElement) {
+        const style = getComputedStyle(parent);
+        if (parent.hasAttribute('hidden') || Number(style.opacity) <= 0.05 ||
+          style.display === 'none' || style.contentVisibility === 'hidden') return false;
+      }
+      return getComputedStyle(el).visibility === 'visible';
+    }
+    const onScreen = ({ width, height, top, bottom, left, right }) =>
+      width > 0 && height > 0 && bottom > 0 && top < innerHeight && right > 0 && left < innerWidth;
+    function paintedText(el, labelOnly) {
+      let text = '';
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement;
+        if (parent.closest('script,style,template') || !displayed(parent)) continue;
+        const enclosing = parent.closest('[data-ga-term], [data-ga-term-value]');
+        if (labelOnly && enclosing !== el) continue;
+        if (!node.data.trim()) {
+          text += node.data;
+          continue;
+        }
+        const style = getComputedStyle(parent);
+        if (parseFloat(style.fontSize) === 0 || /^(transparent|rgba\(.*[,/]\s*0\s*\))$/u.test(style.webkitTextFillColor || style.color)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        // A covered or clipped fragment does not introduce a term. Screen-reader
+        // copy is collected separately from the accessible tree.
+        const rects = [...range.getClientRects()].filter(({ width, height }) => width > 0 && height > 0);
+        if (rects.length && rects.every((rect) => {
+          if (!onScreen(rect) || rect.left < -1 || rect.right > innerWidth + 1 ||
+              rect.top < -1 || rect.bottom > innerHeight + 1) return false;
+          const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          return top && parent.contains(top);
+        })) text += node.data;
+      }
+      return text.trim();
+    }
+    // As in the layout probe, make painted text hit-testable even on pointer-transparent HUDs.
+    const hitTest = document.createElement('style');
+    hitTest.textContent = '* { pointer-events: auto !important }';
+    document.head.append(hitTest);
+    try {
+      return nodes.flatMap((el, index) => {
+        const owner = el.closest('[data-ga-term]');
+        const id = owner?.getAttribute('data-ga-term');
+        if (!Object.hasOwn(variables, id) || !displayed(el)) return [];
+        const quantity = el.hasAttribute('data-ga-term-value') &&
+          el.getAttribute('data-ga-term-value') === variables[id];
+        const label = el === owner;
+        if (!label && !quantity) return [];
+        const text = paintedText(el, label && !quantity);
+        const named = !el.closest('[inert], [aria-hidden="true"]') &&
+          (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby'));
+        if (!text && !named && ![...el.getClientRects()].some(onScreen)) return [];
+        return [{ id, index, quantity, label, text, named, target: el.getAttribute('data-ga-world-object'),
+          disabled: !!el.closest(':disabled, [aria-disabled="true"], [inert]') }];
+      });
+    } finally { hitTest.remove(); }
+  }, byId);
+  for (const row of evidence) {
+    if (!row.named) continue;
+    const mark = marks.nth(row.index);
+    const snapshot = await mark.ariaSnapshot();
+    // Read the role from the snapshot and require the name on the marked
+    // element itself. A labelled descendant cannot vouch for its container.
+    const role = /^- ([a-zA-Z]+) "/u.exec(snapshot)?.[1];
+    const name = await mark.evaluate((el) => {
+      const refs = (el.getAttribute('aria-labelledby') || '').trim().split(/\s+/u)
+        .map((id) => document.getElementById(id)).filter(Boolean);
+      return refs.length ? refs.map(({ textContent }) => textContent).join(' ') : el.getAttribute('aria-label');
+    });
+    if (role && name?.trim() && await mark.and(page.getByRole(role, { name, exact: true })).count()) row.name = name;
+  }
+  return evidence;
+}
+
+function hasUnit(text, units) {
+  const number = '[+−-]?\\p{Nd}+(?:[.,’\' ]\\p{Nd}+)*';
+  return units.some((unit) => {
+    const symbol = literalPattern(clean(unit));
+    return new RegExp(`^(?:${number} *${symbol}|${symbol} *${number})$`, 'u')
+      .test(clean(text.replace(/\p{Bidi_Control}/gu, '')));
+  });
+}
+
+function termReplay(terms) {
+  const introduced = new Map(), measured = new Map(), abbreviated = new Map(), findings = new Map();
+  const issue = (term, step, message) => {
+    const key = `${term}/${message}`;
+    if (!findings.has(key)) findings.set(key, { term, step, message });
+  };
+  return {
+    record(step, rows) {
+      for (const { id, target, variable, preferred, variants, accessible, short, avoid, units } of terms) {
+        const prior = introduced.has(id);
+        const long = [preferred, ...variants];
+        const has = (value, forms) => value && forms.some((form) => matchesTerm(value, form));
+        for (const { label, quantity, text, name, disabled, target: objectId } of rows.filter((row) => row.id === id)) {
+          if (disabled) {
+            issue(id, step, 'the bound term or value is disabled');
+            continue;
+          }
+          if (quantity) {
+            const readings = [text, name].filter(Boolean);
+            if (!readings.length || readings.some((value) => !hasUnit(value, units))) {
+              issue(id, step, `variable “${variable}” must render with its unit (${units.join(', ')})`);
+            } else if (!measured.has(id)) measured.set(id, { step, text, name });
+          }
+          if (!label) continue;
+          const allowedName = has(name, [...long, ...accessible]);
+          const full = has(text, long) || (!text && allowedName);
+          if (has(text, avoid) || has(name, avoid)) {
+            issue(id, step, `the bound term uses a forbidden form (${avoid.join(', ')})`);
+          } else if (has(text, short) && !full) {
+            if (!prior || !allowedName) {
+              issue(id, step, `a short form needs an earlier introduction on “${target}” and a full accessible name`);
+            } else if (!abbreviated.has(id)) abbreviated.set(id, { step, text, name });
+          } else if (!full || (name && !allowedName)) {
+            issue(id, step, `the bound term must show “${preferred}” or an allowed form`);
+          } else if (objectId === target && !prior) {
+            introduced.set(id, { step, object: target, text, name });
+          }
+        }
+      }
+    },
+    finish(required) {
+      if (required) {
+        for (const { id, target, variable } of terms) {
+          if (!introduced.has(id)) issue(id, null, `missing full introduction on world object “${target}” in the replay`);
+          if (variable && !measured.has(id)) issue(id, null, `missing rendered value with unit for “${variable}” in the replay`);
+        }
+      }
+      return { findings: [...findings.values()], concepts: Object.fromEntries(terms.map(({ id }) => [id, {
+        introduction: introduced.get(id), shortForm: abbreviated.get(id), quantity: measured.get(id),
+      }])) };
+    },
+  };
+}
+
 async function advance(page, id, step) {
   const allowed = await page.evaluate((action) => {
     const api = window.__GA__;
@@ -391,20 +567,22 @@ async function advance(page, id, step) {
     api.step(action);
     return true;
   }, id);
-  if (!allowed) throw new Error(`replay action "${id}" is illegal at step ${step}`);
+  if (!allowed) throw new ReplayError(`action "${id}" is illegal at step ${step}`);
 }
 
 async function makeRoutes(ctx, seed) {
   const expected = ctx.pkg.languages.default;
   return inLocale(ctx, undefined, Object.values(viewportPlan(ctx.pkg))[0], seed, async (page) => {
     const actual = await page.evaluate(() => document.documentElement.lang);
-    if (actual.toLowerCase() !== expected.toLowerCase()) throw new Error(`default document language must be ${expected}`);
+    if (actual.toLowerCase() !== expected.toLowerCase()) throw new LocaleError(`default document language must be ${expected}`);
     const routes = await page.evaluate(([seed, playtest]) => ['informed', 'idle'].map((policy) => {
       const result = window.__GA_AGENTS__.episode(policy, seed, { ...playtest, keepTrace: true });
       return { policy, ...result };
     }), [seed, ctx.pkg.playtest]);
     const informed = routes[0];
-    if (informed.error || !informed.trace.length || informed.status === 'playing') throw new Error('informed route did not reach an ending');
+    if (informed.error || !informed.trace.length || informed.status === 'playing') {
+      throw new ReplayError(`informed route did not reach an ending (${informed.trace.length} actions${informed.error ? `, ${informed.error}` : ''})`);
+    }
     return { routes: routes.filter((route, i) => i === 0 ||
       (!route.error && route.trace.length && route.status !== 'playing' && route.status !== informed.status)) };
   });
@@ -464,15 +642,46 @@ async function switchLanguage(page, before, lang, locales) {
     translated: clean(afterText) !== clean(initialText) && scriptMatches(target, afterText) };
 }
 
+const decidingReceipts = new WeakMap();
+
+function termMessage({ term, lang, key, sample, step, message }) {
+  const where = sample ? `${sample}${step === null ? '' : ` step ${step}`}` : [lang, key].filter(Boolean).join(' ');
+  return [where, term && `deciding term “${term}”`, message].filter(Boolean).join(': ');
+}
+
+export async function decidingTermReceipt(ctx) {
+  if (ctx.pkg.manifest.i18n?.decidingTerms === undefined) return null;
+  const cached = decidingReceipts.get(ctx);
+  const receipt = cached && cached.browser === ctx.browser
+    ? cached.receipt : (await i18nSuite(ctx)).details.decidingTerms;
+  return { ...receipt, messages: receipt.problems.map(termMessage) };
+}
+
 export async function i18nSuite(ctx) {
   const { problems, tables, switchLabels } = inspectTables(ctx.pkg, { deferSwitchLabels: true });
   const { pkg } = ctx;
   const canvas = isCanvasOnly(pkg.manifest);
-  const diagnostics = canvas ? { text: canvasTextSkipped() } : copyDiagnostics(pkg, tables);
+  const deciding = new Map();
+  const diagnostics = canvas ? { text: canvasTextSkipped() } : copyDiagnostics(pkg, tables, deciding);
+  const receipt = pkg.manifest.i18n?.decidingTerms === undefined ? null : {
+    problems: (diagnostics.glossary?.findings ?? []).filter(({ hard }) => hard),
+    samples: {},
+  };
+  if (receipt && canvas) receipt.problems.push({ message: 'Deciding terms require rendered DOM or accessible labels in the browser.' });
+  function termDetails() {
+    if (!receipt) return {};
+    decidingReceipts.set(ctx, { browser: ctx.browser, receipt });
+    return { decidingTerms: receipt };
+  }
+  if (receipt) problems.push(...receipt.problems.map(termMessage));
+  const replayProblems = [];
+  const replayProblem = (scope, message, profile) => replayProblems.push({ scope, profile, message });
   if (ctx.portfolio) problems.push(...portfolioLocaleProblems(pkg.languages));
-  const profiles = Object.fromEntries(['desktop', 'phone'].map((platform) =>
-    [platform, gamePlatforms(pkg.manifest).includes(platform) ? { status: 'NOT_RUN' } : platformSkipped(platform)]));
-  if (problems.length) return { status: 'FAIL', summary: problems.slice(0, 2).join('; '), details: { problems, diagnostics, profiles } };
+  const views = viewportPlan(ctx.pkg);
+  const profiles = Object.fromEntries([...new Set(['desktop', 'phone', ...Object.keys(views)])].map((platform) =>
+    [platform, Object.hasOwn(views, platform) ? { status: 'NOT_RUN', viewport: views[platform] } : platformSkipped(platform)]));
+  if (problems.length) return { status: 'FAIL', summary: problems.slice(0, 2).join('; '),
+    details: { problems, translationProblems: problems, replayProblems, diagnostics, profiles, ...termDetails() } };
   const samples = {};
   const locales = [pkg.languages.default, ...pkg.languages.locales.filter((lang) => lang !== pkg.languages.default)];
   const pseudo = !canvas && pkg.languages.pseudo === true ? { locale: PSEUDO_LOCALE, problems: [], samples: {} } : null;
@@ -484,9 +693,10 @@ export async function i18nSuite(ctx) {
   if (shotsDir) mkdirSync(shotsDir, { recursive: true });
   const seeds = pkg.languages.seeds ?? [1001];
   if (!Array.isArray(seeds) || !seeds.length || seeds.some((seed) => !Number.isSafeInteger(seed) || seed < 1 || seed > 0xffffffff)) {
-    return { status: 'FAIL', summary: 'i18n.seeds must contain integer replay seeds', details: { diagnostics } };
+    const message = 'i18n.seeds must contain integer replay seeds';
+    replayProblem('seed configuration', message);
+    return { status: 'FAIL', summary: message, details: { problems: [message], translationProblems: [], replayProblems, diagnostics, profiles, ...termDetails() } };
   }
-  const views = viewportPlan(ctx.pkg);
   // Full Chrome is used for GPU-heavy exports. Two rendering contexts can
   // compete enough to outweigh overlapping their settle waits.
   const replayLimit = ctx.browserChannel === 'chrome' ? 1 : 2;
@@ -494,7 +704,12 @@ export async function i18nSuite(ctx) {
   for (const seed of seeds) {
     let routes;
     try { ({ routes } = await makeRoutes(ctx, seed)); }
-    catch (error) { problems.push(`seed ${seed}: ${error.message}`); continue; }
+    catch (error) {
+      const message = error.message.split('\n')[0];
+      if (error instanceof LocaleError) problems.push(`seed ${seed}: ${message}`);
+      else replayProblem(`seed ${seed}`, message);
+      continue;
+    }
     for (const route of routes) {
       let reference;
       const jobs = Object.entries(views).flatMap(([size, viewport]) => {
@@ -506,19 +721,24 @@ export async function i18nSuite(ctx) {
       });
       const captureReplay = ({ lang, viewport, size, allowedLabels }) => {
         const isPseudo = lang === PSEUDO_LOCALE;
+        const terms = deciding.get(lang);
         return inLocale(ctx, lang, viewport, seed, async (page) => {
           const shots = [], states = [], texts = [];
           const stops = new Set([0, Math.min(8, route.trace.length), Math.floor(route.trace.length / 2), route.trace.length]);
           const sampledPhases = new Set();
+          const terminology = terms && termReplay(terms);
           for (let step = 0; step <= route.trace.length; step++) {
             if (step) await advance(page, route.trace[step - 1], step);
             const state = await page.evaluate(stepState);
             states.push(state);
             if (reference && !isDeepStrictEqual(state, reference[step])) {
-              throw new Error(`state, phase or legal actions differ at replay step ${step}`);
+              throw new ReplayError(`state, phase or legal actions differ at step ${step}`);
             }
-            if (stops.has(step) || !sampledPhases.has(state.phase) || state.status !== 'playing') {
-              await page.waitForTimeout(300);
+            const takeShot = stops.has(step) || !sampledPhases.has(state.phase) || state.status !== 'playing';
+            if (takeShot) await page.waitForTimeout(300);
+            else if (terminology) await page.evaluate(() => new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted))));
+            if (terminology) terminology.record(step, await termEvidence(page, terms));
+            if (takeShot) {
               const frame = await page.evaluate(layoutEvidence, allowedLabels);
               if (canvas) {
                 const problem = await page.evaluate(inspectCanvasSurface);
@@ -540,7 +760,8 @@ export async function i18nSuite(ctx) {
               sampledPhases.add(state.phase);
             }
           }
-          if (states.at(-1).status !== route.status) throw new Error('replay did not reach the planned ending');
+          if (states.at(-1).status !== route.status) throw new ReplayError('did not reach the planned ending');
+          const termSample = terminology?.finish(route.policy === 'informed');
           let languageSwitch = null;
           if (!canvas && !isPseudo && pkg.languages.locales.length > 1 && route.policy === 'informed' && route.trace.length > 1) {
             await page.evaluate((seed) => window.__GA__.reset(seed), seed);
@@ -553,7 +774,7 @@ export async function i18nSuite(ctx) {
             });
             languageSwitch = await switchLanguage(page, before, lang, pkg.languages.locales);
           }
-          return { states, shots, languageSwitch, texts };
+          return { states, shots, languageSwitch, texts, termSample };
         });
       };
 
@@ -564,14 +785,22 @@ export async function i18nSuite(ctx) {
         const batch = jobs.slice(index, index + (reference ? replayLimit : 1));
         const results = await Promise.allSettled(batch.map(captureReplay));
         for (const [i, result] of results.entries()) {
-          const { lang, viewport, key, baseText } = batch[i];
+          const { lang, viewport, key, baseText, size } = batch[i];
           const isPseudo = lang === PSEUDO_LOCALE;
           const layoutProblems = isPseudo ? pseudo.problems : problems;
           try {
             if (result.status === 'rejected') throw result.reason;
             const sample = result.value;
             reference ||= sample.states;
-            const { shots, languageSwitch, errors, texts } = sample;
+            const { shots, languageSwitch, errors, texts, termSample } = sample;
+            if (termSample) {
+              receipt.samples[key] = termSample.concepts;
+              for (const finding of termSample.findings) {
+                const issue = { ...finding, lang, sample: key };
+                receipt.problems.push(issue);
+                problems.push(termMessage(issue));
+              }
+            }
             const seen = seenSwitches.get(lang);
             for (const shot of shots) {
               for (const label of shot.switchLabels ?? []) seen?.add(label);
@@ -599,9 +828,14 @@ export async function i18nSuite(ctx) {
               baseText.set(lang, texts);
             }
             if (isPseudo && !shots.some(({ pseudoText }) => pseudoText)) layoutProblems.push(`${key}: no expanded text from the pseudo table was visible`);
-            if (languageSwitch && (!languageSwitch.preserved || !languageSwitch.translated)) problems.push(`${key}: in-game switch did not preserve the run or translate the screen`);
+            if (languageSwitch && !languageSwitch.preserved) replayProblem(key, 'in-game language switch did not preserve the run', size);
+            if (languageSwitch && !languageSwitch.translated) problems.push(`${key}: in-game switch did not translate the screen`);
             if (errors.length) layoutProblems.push(`${key}: ${errors[0]}`);
-          } catch (error) { layoutProblems.push(`${key}: ${error.message.split('\n')[0]}`); }
+          } catch (error) {
+            const message = error.message.split('\n')[0];
+            if (error instanceof ReplayError && !isPseudo) replayProblem(key, message, size);
+            else layoutProblems.push(`${key}: ${error instanceof ReplayError ? 'replay prerequisite: ' : ''}${message}`);
+          }
         }
         index += batch.length;
       }
@@ -617,10 +851,15 @@ export async function i18nSuite(ctx) {
   for (const [profile, viewport] of Object.entries(views)) {
     const ran = Object.keys(samples).some((key) => key.includes('/' + profile + '/'));
     const failed = problems.some((problem) => problem.split(' ')[0].includes('/' + profile + '/'));
-    profiles[profile] = { status: failed ? 'FAIL' : ran ? 'PASS' : 'NOT_RUN', viewport };
+    const replayFailed = replayProblems.some((problem) => problem.profile === profile);
+    const blocked = replayProblems.some((problem) => !problem.profile);
+    profiles[profile] = { status: failed || replayFailed ? 'FAIL' : ran && !blocked ? 'PASS' : 'NOT_RUN', viewport };
   }
   if (pseudo) pseudo.status = pseudo.problems.length ? 'FAIL' : Object.keys(pseudo.samples).length ? 'PASS' : 'NOT_RUN';
-  return { status: problems.length ? 'FAIL' : 'PASS',
-    summary: problems.length ? problems.slice(0, 2).join('; ') : `${new Intl.ListFormat('en').format(locales.filter((lang) => lang !== PSEUDO_LOCALE))} replay the same runs across supported viewports`,
-    details: { problems, samples, diagnostics, profiles } };
+  const allProblems = [...problems, ...replayProblems.map(({ scope, message }) => `${scope}: replay prerequisite: ${message}`)];
+  if (receipt) receipt.complete = !replayProblems.length && seeds.every((seed) => Object.keys(views).every((size) =>
+    pkg.languages.locales.every((lang) => Object.hasOwn(receipt.samples, `${seed}/informed/${size}/${lang}`))));
+  return { status: allProblems.length ? 'FAIL' : 'PASS',
+    summary: allProblems.length ? allProblems.slice(0, 2).join('; ') : `${new Intl.ListFormat('en').format(locales.filter((lang) => lang !== PSEUDO_LOCALE))} replay the same runs across supported viewports`,
+    details: { problems: allProblems, translationProblems: problems, replayProblems, samples, diagnostics, profiles, ...termDetails() } };
 }

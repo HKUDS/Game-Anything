@@ -294,7 +294,7 @@ function cueArena(cast, dialogue, s, change) {
 }
 
 export function makeView(canvas, { t, dialogue: showDialogue, cameraPreset, low, inspect }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, preserveDrawingBuffer: true });
   const scene = new THREE.Scene();
   const dusk = new THREE.Color(tone('sky', 0x282722));
   const bench = new THREE.Color(tone('ground', 0x332e28));
@@ -305,6 +305,12 @@ export function makeView(canvas, { t, dialogue: showDialogue, cameraPreset, low,
   lightDiorama(THREE, scene, { sky: 0xffe1bd, ground: 0x496157, fill: 1.86, strength: 2.15 });
 
   const relay = makeArena(scene);
+  const guideLights = group(scene);
+  const guideMaterial = new THREE.MeshBasicMaterial({ color: palette.light, transparent: true, depthWrite: false });
+  for (const side of [-1, 1]) {
+    const guide = box(guideLights, palette.light, side * 2.50, 0.031, 0.4, 0.17, 0.012, 17.6, true);
+    guide.material = guideMaterial;
+  }
   const workshop = makeWorkshop(THREE, scene, layout);
   const player = makeCharacter(THREE);
   const technician = makeCharacter(THREE, { coat: 0x4b8c81, helmet: 0xc4c6a6, accent: 0xffcc88 });
@@ -320,9 +326,17 @@ export function makeView(canvas, { t, dialogue: showDialogue, cameraPreset, low,
   ]);
   const dialogue = new Dialogue();
   const speech = document.querySelector('#speech');
+  const controls = document.querySelector('.pad');
   const bubble = makeBubble(speech, { t, portrait });
   bubble.bind(dialogue);
   const projection = threeStage(THREE, camera, canvas);
+  const screenPoint = new THREE.Vector3();
+  let stagedActors = [];
+  window.__GA_ART_STAGE__ = () => ({ scene: 'relay-room', subjects: stagedActors });
+  const screen = (x, y, z) => {
+    screenPoint.set(x, y, z).project(camera);
+    return { x: (screenPoint.x + 1) * canvas.clientWidth / 2, y: (1 - screenPoint.y) * canvas.clientHeight / 2 };
+  };
   const witness = lifeWitness();
   window.__GA_LIFE__ = witness.read;
   const hotspotIds = ['fire', 'pulse', 'hatch'];
@@ -343,24 +357,26 @@ export function makeView(canvas, { t, dialogue: showDialogue, cameraPreset, low,
     const width = canvas.clientWidth;
     const height = Math.max(1, canvas.clientHeight);
     aspect = width / height;
-    renderer.setPixelRatio(low ? 0.75 : Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(low ? 0.75 : window.devicePixelRatio || 1);
     renderer.setSize(width, height, false);
     resizePending = false;
   }
 
-  function placeHotspots(anchors, blocked) {
+  const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+  function placeHotspots(anchors, blocked, runnerBox) {
     const placed = [];
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
-    const padTop = document.querySelector('.pad').offsetTop;
     const speechBox = speech.hidden ? null : speech.getBoundingClientRect();
+    const footerBox = document.querySelector('.band.bottom').getBoundingClientRect();
     for (const [i, button] of hotspots.entries()) {
       const [x, y, z, active] = anchors[i];
       point.set(x, y, z).project(camera);
       const left = (1 + point.x) * width / 2;
       const top = (1 - point.y) * height / 2;
       const canPlace = active && !button.disabled && point.z > -1 && point.z < 1
-        && left >= 24 && left <= width - 24 && top >= 72 && top <= padTop - 25
+        && left >= 24 && left <= width - 24 && top >= 72 && top < height
         && !blocked(x, y, z) && !placed.some(([px, py]) => Math.hypot(px - left, py - top) < 50);
       if (canPlace) {
         button.style.setProperty('--anchor-x', `${left}px`);
@@ -368,14 +384,13 @@ export function makeView(canvas, { t, dialogue: showDialogue, cameraPreset, low,
       }
       button.toggleAttribute('data-ga-world-object', canPlace);
       if (!canPlace) continue;
-      if (speechBox) {
-        const box = button.getBoundingClientRect();
-        if (box.left < speechBox.right && box.right > speechBox.left &&
-            box.top < speechBox.bottom && box.bottom > speechBox.top) {
-          // Keep the action in the control pad while dialogue occupies its world position.
-          button.removeAttribute('data-ga-world-object');
-          continue;
-        }
+      const box = button.getBoundingClientRect();
+      const fixedControls = controls.querySelectorAll('button:not([hidden]):not([data-ga-world-object])');
+      if (box.left < 0 || box.right > width || box.top < 72 || box.bottom > height
+          || overlaps(box, footerBox) || (speechBox && overlaps(box, speechBox)) || (runnerBox && overlaps(box, runnerBox))
+          || Array.from(fixedControls).some((control) => overlaps(box, control.getBoundingClientRect()))) {
+        button.removeAttribute('data-ga-world-object');
+        continue;
       }
       placed.push([left, top]);
     }
@@ -404,6 +419,7 @@ export function makeView(canvas, { t, dialogue: showDialogue, cameraPreset, low,
       }
       const age = animate ? now - eventStart : event?.turn === s.turn ? 80 : Infinity;
       const time = animate ? now / 1000 : s.turn * 0.125;
+      guideMaterial.opacity = .55 + .28 * Math.sin(time * 4.5);
       const x = THREE.MathUtils.lerp(previous.x, current.x, alpha);
       const z = THREE.MathUtils.lerp(previous.z, current.z, alpha);
       const y = layout.floor(x, z);
@@ -486,12 +502,32 @@ export function makeView(canvas, { t, dialogue: showDialogue, cameraPreset, low,
       const speaker = actors.find((actor) => actor?.id === line?.speaker);
       bubble.draw(line, speaker, { width: canvas.clientWidth, height: canvas.clientHeight, top: 103, bottom: 112 });
       witness.publish(actors, projection.depth([x + dx * 5, z + dz * 5]));
+      const frame = actors.find((actor) => actor?.id === 'runner');
+      let runnerBox = null;
+      if (frame) {
+        const { x, y, z } = player.root.position;
+        const foot = screen(x, y, z);
+        const floor = screen(x, layout.floor(x, z), z);
+        const { height } = frame;
+        const bounds = { x: frame.x - height * .24, y: frame.y, width: height * .48, height };
+        runnerBox = { left: bounds.x, top: bounds.y, right: bounds.x + bounds.width, bottom: bounds.y + height };
+        if (!speech.hidden && overlaps(speech.getBoundingClientRect(), runnerBox)) {
+          speech.style.top = Math.max(speech.offsetHeight + 78, runnerBox.top) + 'px';
+        }
+        stagedActors = [{ id: frame.id, kind: 'actor', layer: canvas, root: foot, height,
+          bounds,
+          face: { x: frame.x - height * .14, y: frame.y, width: height * .28, height: height * .23 },
+          contact: { point: foot, surface: floor } }];
+      } else stagedActors = [];
+      if (!speech.hidden && speech.getBoundingClientRect().bottom >= controls.offsetTop) {
+        speech.style.top = controls.offsetTop + 'px';
+      }
       const hatchFace = Math.sign(z - layout.door.z) || 1;
       placeHotspots([
         [scout.rig.position.x, 0.96, scout.rig.position.z + 0.35, !!s.scout.hp],
         [SHIELD.x, 0.91, SHIELD.z + 0.57, s.keeper],
         [layout.door.x - 0.52, 1.18, layout.door.z + hatchFace * 0.24, true],
-      ], blocked);
+      ], blocked, runnerBox);
       if (inspect) lastFrame = {
         now, drawMs: performance.now() - begin, preset: rig.preset, blend: cutaway,
         blocker: rig.blocker, camera: camera.position.toArray(), baffleOpacity: workshop.opacity('baffle'),

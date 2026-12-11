@@ -60,6 +60,11 @@ function actionPosition(id) {
 function renderSpeech() {
   const lines = game.S.story.lines;
   const line = lines[lineIndex];
+  const { intent, events } = game.S.lifeDecisions;
+  const text = q('[data-ga-life-line]');
+  delete text.dataset.gaDecisionIntent;
+  delete text.dataset.gaActor;
+  delete text.dataset.gaDecisionBlock;
   bubble.hidden = !line;
   if (!line) return;
   const actor = g.actors[line.speaker];
@@ -71,7 +76,15 @@ function renderSpeech() {
   bubble.dataset.speaker = line.speaker;
   bubble.dataset.expression = line.expression;
   q('#speaker').textContent = t(`actor.${line.speaker}`);
-  q('[data-ga-life-line]').textContent = t(line.key);
+  text.textContent = t(line.key);
+  if (intent?.key === line.key && intent.actor === line.speaker) {
+    text.dataset.gaDecisionIntent = line.key;
+    text.dataset.gaActor = line.speaker;
+  }
+  const latest = events.at(-1);
+  if (latest?.type === 'block' && latest.at === game.S.turn && latest.key === line.key) {
+    text.dataset.gaDecisionBlock = line.key;
+  }
   next.hidden = lineIndex + 1 >= lines.length;
   next.setAttribute('aria-label', t('dialogue.next'));
   skip.setAttribute('aria-label', t('life.skip'));
@@ -109,6 +122,10 @@ function render() {
   result.hidden = !story.ended;
   if (story.ended) {
     result.querySelector('strong').textContent = t(api.status());
+    const recap = result.querySelector('p');
+    const key = game.S.lifeDecisions.outcomeKey;
+    recap.dataset.gaDecisionOutcome = key;
+    recap.textContent = t(key);
     result.querySelector('button').textContent = t('retry');
   }
 }

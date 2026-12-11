@@ -1,9 +1,11 @@
 // Shared across the forecast themes. Uses the Game-Anything shell's kernel, run flow and tutorial contracts.
 // Every move is made on a thing in the yard: a flag on the pennant pole files the trend, a bowl on the plank
 // publishes the glaze, and the instrument tags sit on the instruments they read.
-import { playCue } from './sound.js';
+import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
+import { content as lookContent, newLook } from './art-look.js';
 import { createTutorial } from './tutorial.mjs';
-import { flagIcon, glazeIcon, layoutFor, paintRecord, paintScene, paintTrace } from './scene.js';
+import { layoutFor, paintGlyph, paintRecord, paintScene, paintTrace } from './scene.js';
 import presentation from './presentation.js';
 
 const playTime = window.GAPlayTime ?? (() => performance.now());
@@ -19,13 +21,17 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const fast = params.has('fast');
 const dictionaries = {};
 const langCode = () => params.get('lang') === 'en' ? 'en' : 'zh-CN';
-const scene = presentation.art.scene;
+const scene = lookContent.require('forecast-instrument').visual.symbol;
+const overlay = newLook();
+const audio = createPackAudio(cues);
 let lang = langCode();
 let sound = false;
 let tutorial;
-let shownReveal;
-let impactAt = -10000;
 let pennantAt = -10000;
+let responses = [];
+let occurrence = 0;
+let warned = false;
+let doubleStakes = false;
 let paintData;
 let palette;
 let layout;
@@ -45,7 +51,7 @@ const paused = () => root.dataset.gaState === 'paused';
 // The two keepers are painted by the scene; their pose follows the last move.
 const cast = [
   { id: 'keeper', role: 'player', at: [222, 291], face: 1, coat: 'accent', revision: 0, state: 'idle', action: null, since: -10000 },
-  { id: 'ren', role: 'npc', at: [472, 291], face: -1, coat: 'success', revision: 0, state: 'idle', action: null, since: -10000 },
+  { id: 'rival', role: 'npc', at: [472, 291], face: -1, coat: 'success', revision: 0, state: 'idle', action: null, since: -10000 },
 ];
 
 function node(tag, text, className) {
@@ -53,6 +59,16 @@ function node(tag, text, className) {
   if (className) element.className = className;
   if (text) element.textContent = text;
   return element;
+}
+
+function glyph(holder, index, move) {
+  holder.replaceChildren();
+  if (index === -1) return;
+  const canvas = node('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  holder.append(canvas);
+  paintGlyph(canvas, { kind: move ? 'flag' : 'sample', variant: scene, index,
+    symbol: presentation.art.symbols[index], move, palette });
 }
 
 // Pixel boxes round their edges, not their sizes, so neighbours keep the exact gap the layout gives them.
@@ -109,41 +125,43 @@ function bindAction(button, id) {
 
 function showFlags(o, legal) {
   const temp = o.stage === 'temp';
+  const flagsRoot = at('flags');
+  flagsRoot.replaceChildren();
+  if (!temp || G.status() !== 'playing') return;
   const S = kernel.S;
-  const flags = flagOrder.map((move, i) => {
+  for (const [i, move] of flagOrder.entries()) {
     const id = move === 'same' ? 'wait' : 'temp-' + move;
     const button = node('button', '', 'ga-button flag');
     button.type = 'button';
     button.dataset.move = move;
     const icon = node('span', '', 'flag-icon');
-    icon.innerHTML = flagIcon(move);
     const label = node('span', t(direction[move]), 'flag-name');
     button.append(icon, label);
-    if (temp && legal.has(id)) {
+    if (legal.has(id)) {
       const [lo, hi] = trendSpan(S, move);
       const preview = node('span', span(lo, hi), 'preview');
       preview.dataset.gaPreview = '';
       button.append(preview);
       bindAction(button, id);
       if (id !== 'wait') button.dataset.gaWorldObject = id;
-    } else {
-      button.disabled = true;
-      // Once the trend is filed only its flag stays on the pole.
-      if (o.pennant === move) button.dataset.filed = '';
-      else button.hidden = true;
-    }
+    } else button.disabled = true;
     place(button, layout.flags[i]);
-    return button;
-  });
-  at('flags').replaceChildren(...flags);
+    overlay.surface({ role: 'forecast-decision', element: button, variant: 'flag', state: 'ready' });
+    flagsRoot.append(button);
+    glyph(icon, undefined, move);
+  }
 }
 
-function showBowls(o, legal, copy, reveal) {
+function showBowls(o, legal, copy) {
+  const bowlsRoot = at('bowls');
   const sky = o.stage === 'sky';
+  bowlsRoot.replaceChildren();
+  bowlsRoot.dataset.stage = o.stage;
+  if (!sky || G.status() !== 'playing') return;
   const S = kernel.S;
   const today = meta.CATS.indexOf(o.todayOutcome);
   // "Like today" leads the plank, beside today's slip; the five glazes follow in kiln order.
-  const bowls = ['same', ...meta.CATS.map((_, i) => i)].map((entry, i) => {
+  for (const [i, entry] of ['same', ...meta.CATS.keys()].entries()) {
     const idle = entry === 'same';
     const pick = idle ? today : entry;
     const id = idle ? 'wait' : 'fly-' + meta.CATS[pick];
@@ -151,11 +169,10 @@ function showBowls(o, legal, copy, reveal) {
     button.type = 'button';
     button.dataset.glaze = String(pick);
     const icon = node('span', '', 'bowl-icon');
-    icon.innerHTML = glazeIcon(pick, scene, presentation.art.symbols[pick]);
     const label = node('span', idle ? t('sameAsToday') : copy.outcomes[pick], 'bowl-name');
     button.append(icon, label);
     if (idle) button.classList.add('persistence');
-    if (sky && legal.has(id)) {
+    if (legal.has(id)) {
       const [lo, hi] = trustSpan(S, pick);
       const preview = node('span', '', 'preview');
       preview.dataset.gaPreview = '';
@@ -166,24 +183,12 @@ function showBowls(o, legal, copy, reveal) {
       button.append(preview);
       bindAction(button, id);
       if (!idle) button.dataset.gaWorldObject = id;
-    } else {
-      button.disabled = true;
-      // The last settlement stays on the plank: the published bowl is stamped, the fired glaze is ringed.
-      if (reveal && !idle) {
-        if (meta.CATS.indexOf(reveal.fc) === pick) {
-          button.dataset.stamp = reveal.fc === reveal.act ? 'hit' : 'miss';
-          const stamp = node('span', reveal.fc === reveal.act ? '✓' : '×', 'stamp');
-          stamp.setAttribute('aria-hidden', 'true');
-          button.append(stamp);
-        }
-        if (meta.CATS.indexOf(reveal.act) === pick) button.dataset.fired = '';
-      }
-    }
+    } else button.disabled = true;
     place(button, layout.bowls[i]);
-    return button;
-  });
-  at('bowls').replaceChildren(...bowls);
-  at('bowls').dataset.stage = o.stage;
+    overlay.surface({ role: 'forecast-decision', element: button, variant: 'sample', state: 'ready' });
+    bowlsRoot.append(button);
+    glyph(icon, pick);
+  }
 }
 
 function showReadings(o, copy) {
@@ -197,7 +202,6 @@ function showReadings(o, copy) {
     const item = node('p', '', 'tag');
     const choice = config.channels[i].codes.indexOf(code);
     const icon = node('span', '', 'tag-icon');
-    if (code !== -1) icon.innerHTML = glazeIcon(choice, scene, presentation.art.symbols[choice]);
     // The tag hangs on its instrument (a leader line in the scene), so the reading alone is enough.
     const words = node('span', copy.clues[i][code] ?? t('offline'), 'tag-words');
     item.title = copy.channels[i];
@@ -207,6 +211,9 @@ function showReadings(o, copy) {
     // Tags shrink to their reading; the cord is tied at the tag's icon.
     const box = layout.tags[i];
     place(item, { x: box.x, y: box.y });
+    overlay.hint({ role: 'label', element: item, variant: 'signal', state: item.dataset.availability });
+    at('signals').append(item);
+    glyph(icon, choice);
     return item;
   });
   at('signals').replaceChildren(...tags);
@@ -216,16 +223,17 @@ function showReadings(o, copy) {
 function showLast(reveal, copy, o) {
   // The slip by the plank always names the last firing: today's at the start, then each settled day.
   const fired = meta.CATS.indexOf(reveal ? reveal.act : o.todayOutcome);
-  at('slip-icon').innerHTML = glazeIcon(fired, scene, presentation.art.symbols[fired]);
+  glyph(at('slip-icon'), fired);
+  const tone = reveal ? (reveal.delta >= 0 ? 'success' : 'danger') : 'neutral';
+  overlay.hint({ role: 'plate', element: at('reveal'), variant: 'settlement', state: tone });
+  at('reveal').dataset.tone = tone;
   if (!reveal) {
     content('reveal-title', t('todayFired', { outcome: copy.outcomes[fired] }));
     content('change', '');
-    at('reveal').dataset.tone = 'neutral';
     return;
   }
   content('reveal-title', t('reveal', { outcome: copy.outcomes[fired], trend: t(direction[reveal.tact]) }));
   content('change', t('change', { points: signed(reveal.delta) }) + (reveal.halved ? ' · ' + t('halved') : ''));
-  at('reveal').dataset.tone = reveal.delta >= 0 ? 'success' : 'danger';
 }
 
 function showEnd(status, o, state) {
@@ -240,8 +248,14 @@ function showEnd(status, o, state) {
   content('result-count', t('played', { done: state.history.length, days: o.days }) +
     ' · ' + t('you') + ' ' + o.playerHits + ' / ' + dictionaries[lang].rivalName + ' ' + o.rivalHits);
   const record = state.history.map(({ fc, act }) => ({ pick: meta.CATS.indexOf(fc), hit: fc === act }));
-  paintRecord(at('record'), palette, scene, record, o.days);
+  paintRecord(at('record'), palette, scene, record, o.days, presentation.art.symbols);
   at('record').setAttribute('aria-label', record.map(({ hit }) => t(hit ? 'hit' : 'miss')).join(', '));
+}
+
+function trustAtRisk(o, S) {
+  const stakes = S.briefs[Math.min(S.day - 1, S.days - 1)].bigDay ? 2 : 1;
+  const worst = -Math.min(...config.outcomeScore.flat()) + -Math.min(...config.trendScore.flat());
+  return o.trust <= worst * stakes + 1 || (o.day >= o.days && o.trust < o.target);
 }
 
 function showMeter(o, S) {
@@ -250,9 +264,8 @@ function showMeter(o, S) {
   place(bar.querySelector('b'), { w: (o.trust * 100 / config.trustCap).toFixed(1) + '%' });
   place(bar.querySelector('i'), { x: (o.target * 100 / config.trustCap).toFixed(1) + '%' });
   // Danger: one wrong call today can empty trust, or the last day ends short of the target.
-  const stakes = S.briefs[Math.min(S.day - 1, S.days - 1)].bigDay ? 2 : 1;
-  const worst = -Math.min(...config.outcomeScore.flat()) + -Math.min(...config.trendScore.flat());
-  const danger = o.trust <= worst * stakes + 1 || (o.day >= o.days && o.trust < o.target);
+  const danger = trustAtRisk(o, S);
+  overlay.meter({ role: 'forecast-trust', element: meter, state: danger ? 'danger' : 'ok' });
   Object.assign(meter.dataset, { gaMin: 0, gaMax: config.trustCap, gaThreshold: 0, gaFail: 'below',
     gaLevel: danger ? 'danger' : 'ok', gaDeadline: 'day', gaDue: o.days + 1, gaTarget: o.target,
     gaDeadlineDisplay: 'last-turn' });
@@ -268,21 +281,21 @@ function updateCast(now) {
   const S = kernel.S;
   const reveal = S.history.at(-1);
   const sinceKeeper = now - cast[0].since;
-  const sinceRen = now - cast[1].since;
+  const sinceRival = now - cast[1].since;
   const still = motion.matches || fast;
   const ease = (age, span) => still ? (age < 1e9 ? 1 : 0) : Math.max(0, 1 - age / span);
-  const [keeper, ren] = cast;
+  const [keeper, rival] = cast;
   if (cast[0].state !== 'idle' && sinceKeeper > 900 && !still) cast[0].state = 'idle';
-  if (cast[1].state !== 'idle' && sinceRen > 1400 && !still) cast[1].state = 'idle';
+  if (rival.state !== 'idle' && sinceRival > 1400 && !still) rival.state = 'idle';
   const work = keeper.state === 'idle' ? 0 : ease(sinceKeeper, 900);
   const holding = keeper.state !== 'idle' && keeper.action?.startsWith('fly-') ? meta.CATS.indexOf(keeper.action.slice(4)) : undefined;
   const breath = still ? 0 : Math.sin(now / 700) * .15;
   const p = palette;
   const views = [
     { ...keeper, coat: p.accent, pose: { arm: Math.max(.15 + breath, work), lean: -.2 * work, holding } },
-    { ...ren, coat: p.success, pose: {
-      arm: ren.state === 'celebrate' ? Math.max(.2, ease(sinceRen, 1400)) : .1 + breath * .5,
-      lean: ren.state === 'fail' ? .5 * Math.max(.3, ease(sinceRen, 1400)) : 0,
+    { ...rival, coat: p.success, pose: {
+      arm: rival.state === 'celebrate' ? Math.max(.2, ease(sinceRival, 1400)) : .1 + breath * .5,
+      lean: rival.state === 'fail' ? .5 * Math.max(.3, ease(sinceRival, 1400)) : 0,
       holding: reveal && S.turn >= 2 ? meta.CATS.indexOf(reveal.grandpa) : undefined } },
   ];
   return views;
@@ -296,8 +309,9 @@ function draw() {
   const reveal = S.history.at(-1);
   const displayedOutcome = status === 'playing' ? o.todayOutcome : reveal?.act ?? o.todayOutcome;
   const leads = o.signals.map((code, i) => config.channels[i].codes.indexOf(code));
-  paintData = { outcome: meta.CATS.indexOf(displayedOutcome), pennant: o.pennant, settled: Boolean(reveal),
-    signals: o.signals, leads, ended: status !== 'playing' };
+  paintData = { outcome: meta.CATS.indexOf(displayedOutcome), pennant: o.pennant, status, stage: o.stage,
+    leads, symbols: presentation.art.symbols, ended: status !== 'playing',
+    called: reveal ? meta.CATS.indexOf(reveal.fc) : -1, hit: reveal?.fc === reveal?.act };
   root.lang = lang;
   document.title = copy.title;
   content('subtitle', copy.subtitle);
@@ -312,15 +326,17 @@ function draw() {
   showMeter(o, S);
   content('player-hits', t('you') + ' ' + o.playerHits);
   content('rival-hits', copy.rivalName + ' ' + o.rivalHits);
-  const renLine = S.turn < 2 || !reveal ? copy.bark
+  // The HUD line can wrap (a longer name, a wider font, a new warning): the board then moves below it.
+  if (layout && hudBottom() !== layout.hud) arrange();
+  const rivalLine = S.turn < 2 || !reveal ? copy.bark
     : t('renCall', { name: copy.rivalName, outcome: copy.outcomes[meta.CATS.indexOf(reveal.grandpa)],
       mark: reveal.grandpa === reveal.act ? '✓' : '×' });
-  content('bark', renLine);
+  content('bark', rivalLine);
   showReadings(o, copy);
   showLast(reveal, copy, o);
   const legal = new Set(G.legalActions().map(({ id }) => id));
   showFlags(o, legal);
-  showBowls(o, legal, copy, reveal);
+  showBowls(o, legal, copy);
   at('flags').inert = at('bowls').inert = status !== 'playing';
   stage.dataset.status = status;
   stage.dataset.stage = o.stage;
@@ -328,11 +344,26 @@ function draw() {
   paint();
 }
 
+// On a phone portrait the stats card sits under the title card, however many lines the title takes.
+function hudBottom() {
+  const stats = at('stats');
+  const top = stage.getBoundingClientRect().top;
+  stats.style.top = '';
+  if (stage.clientWidth < 740 && stage.clientHeight >= 700) {
+    const below = Math.ceil(at('mast').getBoundingClientRect().bottom - top) + 6;
+    if (below > stats.offsetTop) stats.style.top = below + 'px';
+  }
+  return stats.getBoundingClientRect().bottom - top;
+}
+
 function arrange() {
-  layout = layoutFor(stage.clientWidth, stage.clientHeight);
+  layout = layoutFor(stage.clientWidth, stage.clientHeight, hudBottom());
+  layout.hud = hudBottom();
   stage.dataset.layout = layout.phone ? 'phone' : 'wide';
   place(at('board'), layout.board);
   place(at('reveal'), { x: layout.slip.x, y: layout.slip.y });
+  // On a phone held upright the slip wraps inside its own column instead of running under the flags.
+  at('reveal').style.maxWidth = layout.single ? layout.slip.w + 'px' : '';
   at('bark').hidden = !layout.bark;
   if (layout.bark) place(at('bark'), { x: layout.bark.x, y: layout.bark.y, w: layout.bark.w });
   stage.dataset.compact = String(layout.compact);
@@ -345,37 +376,43 @@ function paint() {
   if (!paintData || !layout) return;
   const still = motion.matches || fast;
   const now = playTime();
+  responses = responses.filter(({ since }) => now - since < 730);
   paintScene(at('world'), palette, scene, {
-    ...paintData, cast: updateCast(now), time: still ? 0 : performance.now() / 1000,
-    age: still ? 1000 : now - impactAt,
+    ...paintData, cast: updateCast(now), time: performance.now() / 1000, reducedMotion: still, locale: lang,
     pennantAge: still ? 1000 : now - pennantAt,
-    tone: at('reveal').dataset.tone,
+    showSignals: root.dataset.gaState === 'playing' && !paintData.ended,
+    responses: fast ? [] : responses.map((entry) => ({ ...entry, age: now - entry.since })),
   }, layout);
 }
 
 // Every frame repaints, so the picture depends only on the clocks and never on which frames were skipped.
 function animate() {
-  if (!document.hidden && !paused() && !motion.matches && !fast) paint();
+  if (!document.hidden && !paused() && !fast && (!motion.matches || responses.length)) paint();
   requestAnimationFrame(animate);
 }
 
 function react(action) {
   const { S } = kernel;
   const now = playTime();
-  const [keeper, ren] = cast;
+  const [keeper, rival] = cast;
   Object.assign(keeper, { revision: S.turn, state: 'work', action: action.id, since: now });
   const reveal = S.events[0]?.kind === 'reveal' ? S.events[0] : null;
   if (reveal) {
-    Object.assign(ren, { revision: S.turn, state: reveal.grandpa === reveal.act ? 'celebrate' : 'fail',
+    Object.assign(rival, { revision: S.turn, state: reveal.grandpa === reveal.act ? 'celebrate' : 'fail',
       action: action.id, since: now });
   }
 }
 
 kernel.on((kind, action) => {
   if (kind !== 'step') {
-    shownReveal = null;
-    impactAt = -10000;
     pennantAt = -10000;
+    responses = [];
+    occurrence = 0;
+    const view = env.observe(kernel.S);
+    warned = trustAtRisk(view, kernel.S);
+    doubleStakes = view.bigDay;
+    audio.reset();
+    syncAudio();
     for (const actor of cast) Object.assign(actor, { revision: kernel.S.turn, state: 'idle', action: null, since: -10000 });
     draw();
     if (kind === 'reset') tutorial?.start();
@@ -384,11 +421,26 @@ kernel.on((kind, action) => {
     return;
   }
   const { S } = kernel;
-  const last = S.history.at(-1);
-  if (S.events[0]?.kind === 'pennant') pennantAt = playTime();
-  if (last && last !== shownReveal) {
-    impactAt = playTime();
-    shownReveal = last;
+  const event = S.events[0];
+  const view = env.observe(S);
+  const status = G.status();
+  const since = playTime();
+  const id = 'call-' + ++occurrence;
+  const danger = trustAtRisk(view, S);
+  const escalating = (danger && !warned) || (view.bigDay && !doubleStakes);
+  warned = danger;
+  doubleStakes = view.bigDay;
+  audio.emit({ role: 'ack', occurrence: id });
+  if (event.kind === 'pennant') {
+    pennantAt = since;
+    responses = [{ id, kind: 'contact', pick: flagOrder.indexOf(event.temp), since, state: 'filed' }];
+  } else {
+    const tone = event.delta < 0 || event.fc !== event.act ? 'danger' : 'success';
+    const index = meta.CATS.indexOf(event.fc);
+    const pick = event.lazy ? 0 : index + 1;
+    responses = [{ id, kind: 'transfer', since, pick, state: tone, delta: event.delta, index }];
+    if (status !== 'playing') responses.push({ id: id + '-result', kind: 'terminal-payoff', since, pick, state: status });
+    else if (escalating) responses.push({ id: id + '-pressure', kind: 'state-change', since, pick, state: 'danger' });
   }
   react(action);
   draw();
@@ -399,9 +451,22 @@ kernel.on((kind, action) => {
   // Once the first day settles the lesson is over: the goal line and tips step aside at once, never on a timer,
   // so a still screen stays still.
   if (S.turn >= 2) document.body.classList.add('past-tutorial');
-  if (sound) playCue(G.status() === 'won' ? 'won' : S.events[0]?.delta < 0 ? 'miss' : 'good',
-    scene === 'print-room' ? 'square' : 'triangle');
+  const cue = { won: 'win', lost: 'loss', draw: 'draw' }[status];
+  if (cue) audio.emit({ role: cue, occurrence: id });
+  else if (event.kind === 'pennant') audio.emit({ role: 'contact', occurrence: id });
+  else {
+    if (escalating) audio.emit({ role: 'pressure', occurrence: id + '-pressure' });
+    const hit = event.fc === event.act && event.delta >= 0;
+    audio.emit({ role: hit ? 'success' : 'mistake', occurrence: id });
+  }
 });
+
+function syncAudio() {
+  const active = !document.hidden && root.dataset.gaState === 'playing' && G.status() === 'playing';
+  audio.setBed(active);
+  if (active) void audio.resume();
+  else if (document.hidden || paused()) audio.pause();
+}
 
 function restart() {
   G.reset(seed);
@@ -415,11 +480,13 @@ at('locale').onclick = () => {
   draw();
   tutorial?.setStrings(tutorialStrings());
 };
-at('sound').onclick = () => {
-  sound = !sound;
-  if (sound) playCue('good', 'triangle');
+at('sound').onclick = async () => {
+  sound = await audio.setEnabled(!sound);
   draw();
 };
+window.addEventListener('ga:run-state', () => { syncAudio(); paint(); });
+document.addEventListener('visibilitychange', syncAudio);
+window.addEventListener('pagehide', (event) => { if (!event.persisted) void audio.dispose(); });
 at('restart').onclick = restart;
 window.addEventListener('resize', () => {
   if (!palette) return;
@@ -436,6 +503,10 @@ try {
   const tokens = getComputedStyle(root);
   palette = Object.fromEntries(['sky', 'surface', 'ink', 'accent', 'on-accent', 'danger', 'success', 'mid', 'night', 'ground']
     .map((role) => [role, tokens.getPropertyValue('--ga-' + role).trim()]));
+  root.dataset.pack = tokens.getPropertyValue('--ga-pack').trim();
+  overlay.surface({ role: 'mast', element: at('mast').querySelector('h1') });
+  overlay.surface({ role: 'panel', element: at('board') });
+  overlay.surface({ role: 'panel', element: at('end').querySelector('.end-card') });
   stage.dataset.scene = scene;
   arrange();
   G.reset(seed);

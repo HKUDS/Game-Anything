@@ -11,7 +11,7 @@
 ## Review
 
 - At five seconds, a fresh observer names the activity, goal and first action.
-- After first input, the observer names the change and next action.
+- After first input, the observer names the change and what they now want to try; the screen never marks the single correct move.
 - Verify retry, escape and guidance in context on each target input.
 
 ## Tool paths

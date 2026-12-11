@@ -334,7 +334,7 @@ const statOf = (file) => lstatSync(file, { throwIfNoEntry: false });
 
 // The notices file assetAttribution reads: the nearest enclosing THIRD_PARTY_NOTICES.md, else a new
 // one at the package root.
-function noticesFile(pkg) {
+export function noticesFile(pkg) {
   const root = path.resolve(pkg.path());
   for (let dir = root; ; dir = path.dirname(dir)) {
     const file = path.join(dir, 'THIRD_PARTY_NOTICES.md');

@@ -7,24 +7,24 @@
   },
   "locales": {
     "en": {
-      "title": "Index of Echoes",
+      "title": "XXX",
       "goal": "Win the last vote and release the lost recordings.",
       "first": "Unseal the reel on the reading stand.",
       "confirm": "The reel is unsealed.",
-      "next": "Ask Neri to testify or walk Ada below.",
+      "next": "Ask the collector to testify or walk the night archivist below.",
       "roles": [
         [
-          "Kei",
+          "Indexer",
           "Indexer",
           "Produce the catalog"
         ],
         [
-          "Lio",
+          "Restorer",
           "Restorer",
           "Vouch for the transfer"
         ],
         [
-          "Moss",
+          "Liaison",
           "Liaison",
           "Offer a listening slot"
         ]
@@ -35,14 +35,14 @@
         "The Release"
       ],
       "people": [
-        "Neri · Collector",
-        "Ada · Night archivist",
-        "Ivo · Registrar"
+        "Collector",
+        "Night archivist",
+        "Registrar"
       ],
       "choices": [
         "Unseal the reel",
-        "Ask Neri to testify",
-        "Escort Ada below",
+        "Ask the collector to testify",
+        "Escort the night archivist below",
         "Seal the release",
         "Recall the archivists",
         "Wait"
@@ -70,17 +70,17 @@
         ]
       ],
       "went": [
-        "Neri will testify. If the vault votes yes, she stays with you.",
-        "Ada will take the late stair. She can bring both archivists back.",
+        "The collector will testify. If the vault votes yes, she stays with you.",
+        "The night archivist will take the late stair. She can bring both archivists back.",
         "You enter the vault without a promise.",
         "One archivist backs the release.",
         "The archivist keeps the objection on file.",
         "The vault bell called two abstaining archivists downstairs.",
-        "Neri set her signed inventory on the table.",
-        "The inventory held up. Neri votes with you.",
-        "Ada is waiting at the stair.",
+        "The collector set her signed inventory on the table.",
+        "The inventory held up. the collector votes with you.",
+        "The night archivist is waiting at the stair.",
         "One archivist came back upstairs.",
-        "Ada brought both archivists back.",
+        "The night archivist brought both archivists back.",
         "Your transfer plan cleared the hearing.",
         "The transfer plan stalled. You can still make the case for release."
       ],
@@ -97,32 +97,33 @@
         "Release seal"
       ],
       "names": [
-        "Kei",
-        "Lio",
-        "Moss"
-      ]
+        "Indexer",
+        "Restorer",
+        "Liaison"
+      ],
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "回声索引",
+      "title": "XXX",
       "goal": "赢得最终表决，把遗失的录音带回人群。",
       "first": "拆开阅览台上的录音盘封签。",
       "confirm": "封签拆开了。",
-      "next": "邀请奈莉作证，或护送阿妲下楼。",
+      "next": "邀请收藏者作证，或护送夜班档案员下楼。",
       "roles": [
         [
-          "小圭",
+          "编目员",
           "编目员",
           "出示目录"
         ],
         [
-          "里欧",
+          "修复员",
           "修复员",
           "为转录担保"
         ],
         [
-          "阿默",
           "联络员",
-          "让出试听场次"
+          "联络员",
+          "留出试听"
         ]
       ],
       "chapter": [
@@ -131,22 +132,22 @@
         "公开录音"
       ],
       "people": [
-        "奈莉 · 收藏者",
-        "阿妲 · 夜班档案员",
-        "伊沃 · 登记官"
+        "收藏者",
+        "夜班档案员",
+        "登记官"
       ],
       "choices": [
         "拆开盘封",
-        "请奈莉作证",
-        "护送阿妲下楼",
+        "请收藏者作证",
+        "护送夜班档案员下楼",
         "表决公开",
         "请档案员回来",
         "等一等"
       ],
       "concerns": [
-        "录音来源",
-        "转录质量",
-        "试听场次"
+        "来源",
+        "转录",
+        "试听"
       ],
       "lines": [
         [
@@ -166,17 +167,17 @@
         ]
       ],
       "went": [
-        "奈莉同意作证。库房表决通过，她就继续支持你们。",
-        "阿妲要走夜间楼梯。她能把两位档案员请回来。",
+        "收藏者同意作证。库房表决通过，她就继续支持你们。",
+        "夜班档案员要走夜间楼梯。她能把两位档案员请回来。",
         "你们没许下承诺，直接走进库房。",
-        "一位档案员转而支持公开录音。",
+        "一位档案员改投赞成。",
         "档案员把异议留在卷宗里。",
         "库房的铃响了。两位弃权的档案员下了楼。",
-        "奈莉把签字清单放在桌上。",
-        "清单经得起核对。奈莉继续支持你。",
-        "阿妲在楼梯口等着。",
+        "收藏者把签字清单放在桌上。",
+        "清单经得起核对。收藏者继续支持你。",
+        "夜班档案员在楼梯口等着。",
         "一位档案员回到了楼上。",
-        "阿妲请回了两位档案员。",
+        "夜班档案员请回了两位档案员。",
         "转录方案通过了听证。",
         "转录方案受阻。还可以再争取公开录音。"
       ],
@@ -193,10 +194,11 @@
         "公开封签"
       ],
       "names": [
-        "小圭",
-        "里欧",
-        "阿默"
-      ]
+        "编目员",
+        "修复员",
+        "联络员"
+      ],
+      "subtitle": "XXX"
     }
   }
 }

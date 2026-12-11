@@ -34,8 +34,14 @@ const copy = {
     play: 'Play',
     open: (title) => `Play ${title}`,
     playUnavailable: 'Not playable yet',
-    download: 'Download',
-    downloadLabel: (title, size) => `Download ${title} (${size})`,
+    downloadZip: 'Desktop ZIP',
+    downloadHtml: 'Single HTML file',
+    downloadLabel: (format, title) => `Download ${title} · ${format}`,
+    unzip: 'Extract the entire ZIP, then open index.html in a desktop browser.',
+    openHtml: (devices) => `Open in a browser. Tested on ${devices}.`,
+    downloadDevices: { desktop: 'desktop computers', phone: 'phones', tablet: 'tablets' },
+    noDownload: 'No download available.',
+    browserOnly: 'Play in your browser. No download available.',
     local: 'Local preview',
     preview: 'Preview',
     stopPreview: 'Stop',
@@ -69,7 +75,8 @@ const copy = {
     back: 'Back to GameHub',
     gameLanguage: 'Game language',
     playerLoading: 'Opening game…',
-    playerError: 'This game could not open. Go back to GameHub and try again.',
+    playerError: 'This game could not open.',
+    retry: 'Retry',
     locales: { en: 'English', 'zh-CN': '简体中文' },
   },
   'zh-CN': {
@@ -107,8 +114,14 @@ const copy = {
     play: '开始玩',
     open: (title) => `开始玩《${title}》`,
     playUnavailable: '暂时还不能玩',
-    download: '下载',
-    downloadLabel: (title, size) => `下载《${title}》（${size}）`,
+    downloadZip: '桌面版 ZIP',
+    downloadHtml: '单文件 HTML',
+    downloadLabel: (format, title) => `下载《${title}》· ${format}`,
+    unzip: '完整解压 ZIP，然后在电脑浏览器中打开 index.html。',
+    openHtml: (devices) => `用浏览器打开文件。已测试${devices}。`,
+    downloadDevices: { desktop: '电脑', phone: '手机', tablet: '平板' },
+    noDownload: '暂时没有可下载的文件。',
+    browserOnly: '可在浏览器中游玩，暂时没有可下载的文件。',
     local: '本地预览',
     preview: '预览',
     stopPreview: '停止',
@@ -142,13 +155,26 @@ const copy = {
     back: '返回 GameHub',
     gameLanguage: '游戏语言',
     playerLoading: '正在打开游戏…',
-    playerError: '这款游戏没能打开。请返回 GameHub 再试一次。',
+    playerError: '这款游戏没能打开。',
+    retry: '重试',
     locales: { en: 'English', 'zh-CN': '简体中文' },
   },
 };
 
 export const brand = 'GameHub';
-export const lang = new URLSearchParams(location.search).get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
+export const buildDigestPattern = /^sha256:[a-f0-9]{64}$/;
+
+export function matchesDownloadReceipt(receipt, format, game) {
+  return receipt?.format === format && receipt.game === game.id && typeof game.version === 'string'
+    && receipt.gameVersion === game.version && buildDigestPattern.test(game.buildDigest)
+    && receipt.buildDigest === game.buildDigest && /^[a-f0-9]{64}$/.test(receipt.sha256)
+    && Number.isSafeInteger(receipt.bytes) && receipt.bytes > 0
+    && Array.isArray(receipt.tested) && receipt.tested.length > 0
+    && receipt.tested.every((target) => typeof target?.device === 'string' && target.device.trim()
+      && typeof target.locale === 'string' && target.locale.trim());
+}
+
+export const lang = new URLSearchParams(globalThis.location?.search).get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
 export const t = copy[lang];
 
 export function localized(url, locale = lang) {

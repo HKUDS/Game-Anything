@@ -1,25 +1,7 @@
 # Card Duel
 
-## Overview and player fantasy
+A player meets a visible rival across a shared table. Cards take effect in named sockets and spend the work printed on their faces. In a two-card hand, the first placement can change what the second sees. Each heat ends when both readings are locked.
 
-Two bench operators compete in a small inland trials hall. Read the judge's target, hook a part into the rig, and choose whether to lock the reading or spend the last unit of work to recover an overshoot. Each bench carries its own deck. The closest reading wins precision points for the match.
+The first act teaches a direct contribution, opens a second combination socket and gives the player an undo table. The second act introduces a local override and a target switch between otherwise identical hands. It ends with a narrower work budget relative to the available choices. The last act deals assembled groups, mixed candidate bundles and a final with two legal override sockets. The final reveal displays both locked readings and their error margin.
 
-## Timing and rules
-
-Card slots are stable for a heat. Installing a card changes the public assembly immediately, and a lock turns the reading into a score. The workshop displays the next target so a player can hold a part back. Unused cards stay in hand. A used part can return only after a reshuffle. [Tournament rules](trials-v1.md)
-
-## Opening and payoff
-
-The first action adds a series part and pushes the reading over the target. The second part wraps around both pieces in parallel. The two lanes meet and the gauge returns to the target. Playing those exact parts in reverse yields a different reading because the bypass spans the assembly present at the time. A player can lock early, preserve a card, or take the best available score.
-
-## Tuning
-
-The three data files author the base and target pairs, part values and costs, deck composition, tolerances, and qualifying score. Each bench starts from the same base. Mismatched cards consume real work, and no random bonus can rescue a missed measurement.
-
-## Acceptance
-
-Reverse the first two cards on the same seed. Verify the actual reading and point difference. Test the last affordable card and the first unaffordable move. Complete the match from visible controls, retry the same seed, and replay the same two-seat sequence in Node and in the browser.
-
-## Game feel
-
-The chosen part travels toward the rig before contact. The struck connection lights, pulses into the gauge, and settles. The result preserves both scores and gives the decisive reason. Reduced motion shows the installed circuit and contact highlight immediately.
+The level plan records introductions, rule stages, pressure and active rests. The knowledge fill supplies inputs, reducers, domain labels and sources. Both seats and the informed policy evaluate placements with the same reducer. [Tournament rules](trials-v1.md)

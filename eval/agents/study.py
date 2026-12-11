@@ -14,6 +14,10 @@ import subprocess
 import sys
 from tempfile import mkdtemp
 
+if __name__ == "__main__" and __package__ is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    __package__ = "eval.agents"
+
 from eval.harness_ab.io import REPO, compact, hash_file, read, require, write
 from .render_results import render
 from .policies.reviser import model_table, random_move, revise, seeded_random
@@ -340,11 +344,28 @@ class Study:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", nargs="?", type=Path)
+    parser.add_argument("--suite", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--exports", type=Path)
+    parser.add_argument("--gate-dir", type=Path)
+    parser.add_argument("--diagnostic", action="store_true")
+    parser.add_argument("--model-config", type=Path)
     parser.add_argument("--staged", type=Path)
     parser.add_argument("--only")
     for option in ("live", "resume", "window-tier"):
         parser.add_argument(f"--{option}", action="store_true")
     args = parser.parse_args()
+    if args.suite:
+        from .benchmark import main
+        if args.output or args.staged or args.only or args.live or args.resume or args.window_tier:
+            parser.error("Legacy study options cannot be combined with --suite")
+        if args.out is None:
+            parser.error("--suite requires --out")
+        args.exports = args.exports or args.suite.parent / "exports"
+        args.gate_dir = args.gate_dir or args.exports.parent / "gates"
+        sys.exit(main(args))
+    if args.out or args.exports or args.gate_dir or args.diagnostic or args.model_config:
+        parser.error("These options require --suite")
     os.chdir(REPO)
     if args.output is None:
         Path(".ga-tmp").mkdir(exist_ok=True)

@@ -1,5 +1,5 @@
 import { createScene } from './scene.js';
-import { playCue } from './sound.js';
+import { makeAudio, overlay } from './art-look.js';
 import { createTutorial } from './tutorial.mjs';
 
 const $ = (selector) => document.querySelector(selector);
@@ -37,14 +37,17 @@ const tutorialScript = { version: 1, goal: 'goal', steps: [
 const languages = ['en', 'zh-CN'];
 const table = {};
 let lang = query.get('lang') === 'en' ? 'en' : 'zh-CN';
-let audio = false;
+let sound = false;
+const audio = makeAudio(() => document.documentElement.dataset.gaState === 'playing' && G.status() === 'playing');
+let dispatching;
+let clearanceWarning = false;
 let started = false;
 let dirty = true;
 let nextTick = Infinity;
 let stepTime = -Infinity;
 let lastAction = null;
-let lastFrame = 0;
-let sceneTime = 0;
+let sceneStart = window.GAPlayTime();
+let sceneHiddenAt;
 let prev;
 let sample;
 let tutorial;
@@ -121,11 +124,11 @@ const measures = [['speed', 'v'], ['lift', 'netto'], ['margin', 'margin'], ['hei
 function input(id) {
   if (G.status() !== 'playing') return false;
   const now = window.GAPlayTime();
-  if (!G.step(id)) return false;
+  dispatching = audio.occurrence();
+  try { if (!G.step(id)) return false; } finally { dispatching = undefined; }
   started = true;
   renderOne = true;
   nextTick = now + R.TICK_MS;
-  if (audio && id !== 'wait') playCue('good', id === 'steeper' ? 'sine' : 'triangle');
   return true;
 }
 
@@ -151,8 +154,8 @@ ui.locale.onclick = () => {
   show();
 };
 ui.sound.onclick = () => {
-  audio = !audio;
-  if (audio) playCue('good', 'sine');
+  sound = !sound;
+  void audio.enable(sound);
   dirty = true;
   show();
 };
@@ -186,17 +189,27 @@ kernel.on((event, action) => {
       revision++;
     }
     if (lastAction === 'faster' || lastAction === 'steeper') tutorialCue = lastAction;
-    if (audio) {
-      const cue = S.events.find(({ k }) => ['home', 'stall', 'landout', 'sunset', 'lift', 'final-glide'].includes(k));
-      if (cue) playCue(cue.k === 'home' ? 'won' : ['lift', 'final-glide'].includes(cue.k) ? 'good' : 'miss', 'sine');
+    if (dispatching || ticking) {
+      const occurrence = dispatching ?? audio.occurrence();
+      if (dispatching) audio.emit('ack', occurrence);
+      const terminal = { won: 'win', lost: 'loss' }[S.status];
+      const low = S.agl < LOW_CLEARANCE;
+      if (terminal) audio.emit(terminal, occurrence);
+      else if (S.events.some(({ k }) => k === 'stall')) audio.emit('mistake', occurrence);
+      else if (low && !clearanceWarning) audio.emit('pressure', occurrence);
+      else if (S.events.some(({ k }) => k === 'lift' || k === 'final-glide')) audio.emit('success', occurrence);
+      clearanceWarning = low;
     }
   } else {
+    clearanceWarning = false;
+    audio.reset();
     prev = sample = flight(S);
     lastAction = move = null;
     stepTime = moveTime = -Infinity;
     nextTick = Infinity;
     started = false;
-    sceneTime = 0;
+    sceneStart = window.GAPlayTime();
+    sceneHiddenAt = document.hidden ? sceneStart : undefined;
     tutorialCue = null;
     newRun = event === 'reset' || S.turn === 0;
   }
@@ -225,13 +238,12 @@ function show() {
   document.documentElement.lang = lang;
   document.title = L.title;
   $('#mast h1').textContent = L.title;
-  const subtitle = $('#mast .goal');
-  subtitle.dataset.gaCopy = 'subtitle';
-  subtitle.textContent = L.subtitle;
+  $('#mast .subtitle').textContent = L.subtitle;
+  $('#mast .goal').textContent = L.goalShort;
   ui.locale.textContent = L.language;
   ui.pause.textContent = L.pause;
-  ui.sound.textContent = audio ? L.mute : L.sound;
-  ui.sound.setAttribute('aria-pressed', String(audio));
+  ui.sound.textContent = sound ? L.mute : L.sound;
+  ui.sound.setAttribute('aria-pressed', String(sound));
   ui.resume.textContent = L.resume;
   ui.restart.textContent = ui.reset.textContent = L.restart;
   $('#menu h2').textContent = L.paused;
@@ -319,16 +331,21 @@ function show() {
 }
 
 window.addEventListener('ga:run-state', () => { dirty = renderOne = true; });
+document.addEventListener('visibilitychange', () => {
+  const now = window.GAPlayTime();
+  if (document.hidden) sceneHiddenAt = now;
+  else if (sceneHiddenAt !== undefined) {
+    sceneStart += now - sceneHiddenAt;
+    sceneHiddenAt = undefined;
+  }
+});
 
 function frame(now) {
-  const dt = lastFrame ? Math.min(80, now - lastFrame) : 0;
-  lastFrame = now;
   const runState = document.documentElement.dataset.gaState;
   const playing = runState === 'playing';
   // The course keeps breathing (plumes, light) behind the result card; only pause freezes it.
   const live = (playing || G.status() !== 'playing') && runState !== 'paused';
   if (live && !document.hidden) {
-    sceneTime += dt;
     if (!fast && started && now >= nextTick && G.status() === 'playing') {
       ticking = true;
       try { G.step('wait'); } finally { ticking = false; }
@@ -338,7 +355,8 @@ function frame(now) {
   if (reduced.matches && playing && started && now - reducedAt >= REDUCED_REFRESH_MS) dirty = renderOne = true;
   show();
   if (renderOne || live && !reduced.matches && !document.hidden) {
-    scene.draw({ S: kernel.S, prev, age: now - stepTime, motion: !reduced.matches, elapsed: sceneTime,
+    const elapsed = Math.max(0, (sceneHiddenAt ?? now) - sceneStart);
+    scene.draw({ S: kernel.S, prev, age: now - stepTime, motion: !reduced.matches, elapsed,
       move, moveAge: now - moveTime, revision });
     renderOne = false;
     reducedAt = now;
@@ -358,6 +376,7 @@ try {
   tutorial = createTutorial({ script: tutorialScript, strings: local(), onReplay: () => restart(true) });
   show();
   scene.draw({ S: kernel.S, prev, age: Infinity, motion: false, elapsed: 0, move: null, moveAge: Infinity });
+  overlay();
   window.__GA_READY__ = true;
   addEventListener('resize', () => { renderOne = true; });
   reduced.addEventListener('change', () => { renderOne = true; });

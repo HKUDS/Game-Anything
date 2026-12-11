@@ -1,4 +1,8 @@
-# Automated audio checks (proposed `audio` suite)
+# Automated audio checks
+
+Run `ga verify <dir> --only audio` for the [live route and build-bound report](live-route.md).
+Use the standalone commands below for generic action diagnostics, explicit unmute and hidden-tab
+checks, and authored score transitions.
 
 Install the [Python tools](../../../py/README.md#setup-and-tests), then run from the checkout root.
 

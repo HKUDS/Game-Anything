@@ -1,7 +1,8 @@
 // Live staging regressions. The art suite retains its independent review and
 // frame checks; this probe watches the actor and the decision at input speed.
+import sharp from 'sharp';
 import { artViewport } from './art.mjs';
-import { gamePlatforms, orient, platformSkipped, platformViewport, VIEWPORTS } from './presentation.mjs';
+import { gamePlatforms, orient, platformSkipped, platformViewport, tabletViewports, VIEWPORTS } from './presentation.mjs';
 import { openGame } from './runtime.mjs';
 
 const LIMITS = {
@@ -25,7 +26,8 @@ function configurations(pkg) {
     if (landscape && orientation !== 'portrait') devices.landscape = landscape === true ? orient(VIEWPORTS.phone, 'landscape') : landscape;
   }
   const locales = languages?.locales?.length ? languages.locales : [undefined];
-  return Object.entries(devices).flatMap(([viewport, size]) => locales.map((lang) => ({ viewport, size, lang })));
+  return Object.entries({ ...devices, ...tabletViewports(pkg.manifest) }).flatMap(([viewport, size]) =>
+    locales.map((lang) => ({ viewport, size, lang })));
 }
 
 const label = (value) => typeof value === 'string' && value.trim().length > 0;
@@ -308,6 +310,93 @@ function armStagingProbe({ scenario, limits }) {
   });
 }
 
+async function decisionTarget(page, { action, target, object }) {
+  return page.evaluate(({ action, target, object }) => {
+    if (!window.__GA__.legalActions().some(({ id }) => id === action)) return null;
+    const marked = target && window.__GA_ART_STAGE__?.()?.subjects?.find((row) => row.id === target);
+    if (target && marked?.kind !== 'target') return null;
+    const objects = object && [...document.querySelectorAll(object)].filter((el) =>
+      el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+    if (objects && objects.length !== 1) return null;
+    for (const el of document.querySelectorAll('[data-ga-action]')) {
+      if (el.dataset.gaAction !== action || el.matches(':disabled,[aria-disabled="true"]')) continue;
+      const { x, y, width, height } = el.getBoundingClientRect();
+      const bounds = marked ? marked.bounds : objects ? objects[0].getBoundingClientRect().toJSON() : { x, y, width, height };
+      for (const [u, v] of [[.5, .5], [.25, .5], [.75, .5], [.5, .25], [.5, .75]]) {
+        const point = { x: x + u * width, y: y + v * height };
+        if (el.contains(document.elementFromPoint(point.x, point.y))) {
+          return { bounds, input: { x, y, width, height }, point };
+        }
+      }
+    }
+    return null;
+  }, { action, target, object });
+}
+
+export async function captureDecision(page, scenario) {
+  const trace = await page.evaluate(({ seed, prefix }) => {
+    const game = window.__GA__;
+    const snapshot = () => structuredClone({ state: game.state(), status: game.status(), legal: game.legalActions() });
+    game.reset(seed);
+    const states = [snapshot()];
+    for (const id of prefix) {
+      const action = game.legalActions().find((candidate) => candidate.id === id);
+      if (!action || game.step(action) === false) throw new Error(`illegal prefix action "${id}"`);
+      states.push(snapshot());
+    }
+    return states;
+  }, scenario);
+  await page.evaluate(async () => {
+    await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 500))]);
+  });
+  await page.waitForTimeout(scenario.prefix.length ? 720 : 180);
+  const hit = await decisionTarget(page, scenario);
+  if (!hit) throw new Error(`decisive target for "${scenario.action}" is missing, covered, or unreachable`);
+  const { x, y, width, height } = hit.bounds;
+  const viewport = page.viewportSize();
+  if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0 ||
+      x < 0 || y < 0 || x + width > viewport.width || y + height > viewport.height) {
+    throw new Error(`decisive target for "${scenario.action}" is outside the viewport`);
+  }
+  const margin = Math.ceil(Math.max(width, height) / 4);
+  const left = Math.max(0, Math.floor(x) - margin), top = Math.max(0, Math.floor(y) - margin);
+  const region = { left, top, width: Math.min(viewport.width, Math.ceil(x + width) + margin) - left,
+    height: Math.min(viewport.height, Math.ceil(y + height) + margin) - top };
+  const images = {};
+  const missingOverlays = [];
+  const capture = async (phase) => {
+    const frame = await page.screenshot({ scale: 'css' });
+    images[phase] = { frame, crop: await sharp(frame).extract(region).png().toBuffer() };
+    const required = scenario.overlays?.filter((overlay) => overlay.phase === phase) ?? [];
+    const missing = await page.evaluate((required) => {
+      const overlays = [...document.querySelectorAll('[data-look]:not([data-look-fallback])')];
+      return required.filter(({ method, role, state }) => !overlays.some((el) => {
+        const { width, height, right, bottom, top, left } = el.getBoundingClientRect();
+        return el.dataset.look === method && el.dataset.lookRole === role && el.dataset.lookState === state &&
+          el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+          width > 0 && height > 0 && right > 0 && bottom > 0 && top < innerHeight && left < innerWidth;
+      }));
+    }, required);
+    missingOverlays.push(...missing);
+  };
+  await capture('start');
+  if (scenario.touch) await page.touchscreen.tap(hit.point.x, hit.point.y);
+  else await page.mouse.click(hit.point.x, hit.point.y);
+  if (scenario.contactMs) await page.waitForTimeout(scenario.contactMs);
+  await capture('contact');
+  await page.waitForTimeout(scenario.settleMs ?? LIMITS.watchMs);
+  await capture('end');
+  const state = await page.evaluate(() => {
+    const game = window.__GA__;
+    return { state: game.state(), status: game.status(), legal: game.legalActions() };
+  });
+  if (JSON.stringify(trace.at(-1).state) === JSON.stringify(state.state) && trace.at(-1).status === state.status) {
+    throw new Error(`trusted input "${scenario.action}" did not change the game state`);
+  }
+  if (state.status !== scenario.expect) throw new Error(`"${scenario.action}" ended ${state.status}, expected ${scenario.expect}`);
+  return { images, region, hit, trace: [...trace, state], missingOverlays };
+}
+
 async function playCase(page, scenario) {
   try {
     await page.evaluate(async ({ seed, prefix }) => {
@@ -321,20 +410,9 @@ async function playCase(page, scenario) {
     }, scenario);
     // Let responsive placement and the last prefix action settle before measuring.
     await page.waitForTimeout(scenario.prefix.length ? 720 : 180);
-    const target = await page.evaluate((action) => {
-      if (!window.__GA__.legalActions().some(({ id }) => id === action)) return null;
-      for (const el of document.querySelectorAll('[data-ga-action]')) {
-        if (el.dataset.gaAction !== action || el.matches(':disabled,[aria-disabled="true"]')) continue;
-        const r = el.getBoundingClientRect();
-        for (const [u, v] of [[.5, .5], [.25, .5], [.75, .5], [.5, .25], [.5, .75]]) {
-          const x = r.x + u * r.width, y = r.y + v * r.height;
-          if (el.contains(document.elementFromPoint(x, y))) return { x, y };
-        }
-      }
-      return null;
-    }, scenario.action);
+    const target = await decisionTarget(page, { action: scenario.action });
     await page.evaluate(armStagingProbe, { scenario, limits: LIMITS });
-    if (target) await page.mouse.click(target.x, target.y);
+    if (target) await page.mouse.click(target.point.x, target.point.y);
     // Keep the decision-frame occlusion even if its action cannot be reached.
     return await page.evaluate((clickable) => {
       if (!clickable) window.dispatchEvent(new Event('ga-art-no-target'));

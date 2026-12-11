@@ -919,6 +919,7 @@
       const b = el('button', 'hotspot');
       b.type = 'button';
       b.setAttribute('data-ga-action', a.id);
+      b.setAttribute('data-ga-world-object', a.id);
       if (verb === 'hang' || verb === 'chain') {
         const sp = P2[`socket-${lid}`];
         const w = Math.min(sp.slot, G.slot) * 0.8 * cam.s;

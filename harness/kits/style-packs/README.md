@@ -12,8 +12,10 @@ node harness/cli/ga.mjs init .ga-tmp/my-slice --id my-slice --title "My Slice" -
 node harness/cli/ga.mjs art-check .ga-tmp/my-slice --only style --json
 ```
 
-The kickoff asks about the look once. Preserve the exact answer and the resulting ID
-in the requirements. A suggestion or an explicit option stays fixed. “Surprise me”
+Packs are a catalogue for trying looks and for `ga init` outside the making flow. A game
+started with `ga start` gets its look from the kickoff answer and its own art bible and route,
+and its template is added without `--style`. When you do pick a pack, preserve the exact answer
+and the resulting ID in the requirements. A suggestion or an explicit option stays fixed. `--deal`
 draws from compatible packs and records the deal in `.ga-tmp/style-history.json` so a
 subsequent deal prefers a pack used less recently. With one eligible pack, the draw
 repeats. An explicit choice uses the pack ID directly and leaves the draw history alone.

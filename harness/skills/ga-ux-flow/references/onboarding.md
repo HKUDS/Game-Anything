@@ -15,13 +15,20 @@ DOM, `phaser` or 3D renderer objects.
    rendered beside the control, link it with `data-ga-label-for="<action ID>"`.
 3. A real click changes the game state. Name the consequence next to the object and make
    it visible in the world. Mark the live line with `data-ga-confirmed="<first action ID>"`.
-4. Replace the first prompt with a prompt at the next available action. Keep the consequence
-   visible alongside it long enough to read both. Complete the sequence within 60 seconds
+4. Replace the first prompt with one follow-up cue that names the next goal, not the next
+   correct click. Either change the `data-ga-goal` line to the next goal (“Now light the
+   lane-2 mark.”), or put a `data-ga-prompt` at a choice: its value may be an action type
+   (`data-ga-prompt="probe"`) placed near any action of that type. Keep the consequence
+   visible alongside the cue long enough to read both. Complete the sequence within 60 seconds
    and use the same action IDs in both locales. Record the first ID in
    `ga.json.onboarding.firstAction`.
+5. After the teach beat, stop guiding moves. No permanent marker on the next correct target,
+   and no free hint that names the next move. A hint costs something the player can see (a
+   move, time, score) and a setting turns it off.
 
 The browser checks the opening at the game's declared viewport in both locales. It follows the
-first two prompts, samples the first minute of that path and compares an idle run. It checks visible
+first prompt and the follow-up cue, samples the first minute of that path and compares an idle
+run: neither the confirmation nor the follow-up cue may appear without the player's action. It checks visible
 text of at least 12 CSS px and verifies that each prompt is within 96 CSS px of an on-screen
 click point. Use the `readability` and `i18n` checks for contrast and responsive layouts.
 The `notext` suite temporarily hides text as a separate pressure test. Normal play still
@@ -32,7 +39,7 @@ requires readable labels on sampled non-idle controls, including controls with i
 Run `ga verify <dir> --only onboarding,copy,firstlook`. A fresh model CLI session gets just
 one screenshot and a short question sheet. The first screenshot asks what the game is about,
 what the goal is and what to click first. A separate session gets the screenshot after the
-click and answers what just happened and what to click next. Repeat in both languages. The
+click and answers what just happened and what to do next. Repeat in both languages. The
 five seconds describe the intended glance. The model's wall-clock response time can include
 service latency. A human check uses a five-second glance, then asks the same questions without
 naming the controls or showing the second screenshot first.

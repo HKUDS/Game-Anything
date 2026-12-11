@@ -1,34 +1,25 @@
 # Card Duel
 
-Install parts from a private deck to match a shared target. Each bench spends work, locks its reading, and earns points for precision. A parallel connection goes around the entire rig as it stands, so adding a part and then putting a branch around it can hit a reading that neither card can reach alone.
-
-| Theme | Domain | Style pack |
-| --- | --- | --- |
-| `default` — Bench Current | Equivalent resistance of a resistor network | Flat Vector |
-| `heatline` — Heatline | Steady-state thermal resistance of wall specimens | Ink & Paper |
-| `spring-fair` — Spring Fair | Compliance of ideal spring rigs | Bold Comic |
+Deal a hand, play cards into the table sockets and lock closer to the target than the rival. Two affordable cards can reach a reading neither can reach by itself. Some hands reward playing them in a particular order.
 
 ## Play and build
 
-Run these commands from the repository root.
-
 ```sh
-node harness/cli/ga.mjs serve harness/kits/genre-templates/card-duel
-node harness/kits/genre-templates/card-duel/materialize.mjs heatline .ga-tmp/my-heatline
-node harness/cli/ga.mjs serve .ga-tmp/my-heatline
+node harness/cli/ga.mjs init .ga-tmp/duel --template card-duel --pack cozy-pixel
+node harness/cli/ga.mjs serve .ga-tmp/duel
 ```
 
-Start with Enter, Space or the Start button. Click a card or press 1–4. Each card shows the new reading and its work cost. Choose **Lock reading** to judge the heat. Unused cards carry over and both benches recover all work for the next heat. Escape pauses. Retry restores the original deal. Use the language button to switch during a match, or set `?lang=en` or `?lang=zh-CN` when opening the game. Set `?seed=17` to replay a seed.
+Choose `cozy-pixel`, `ink-and-paper` or `bold-comic` with `--pack`. Older theme selectors still choose a style. Start with Enter, Space or the Start button. Click a card or press 1–4. Lock to settle the table. Practice heats allow two undos, and Continue advances after a shared reveal. Escape opens or closes Pause. Press R in Pause to return to the starting screen. Retry restores the original deal. Use the language button or `?lang=en` and `?lang=zh-CN`. Set `?seed=17` to select a deal.
 
-## Make a variant
+## Supply a knowledge fill
 
-Copy `theme.json` to `themes/<slug>/theme.json` and `rules/default.json` to `rules/<slug>.json`. The theme provides a physical domain, its source and bilingual board copy. The rules provide the part values, work costs, supplies, tolerance bands and heats. Keep the same four slot IDs and lock action. Start with a three-card hand whose first two cards overshoot and restore the first target.
-
-Build a fresh default under workspace scratch with `node harness/kits/genre-templates/card-duel/materialize.mjs --sync-default`. Use `--check` to validate all themes. An exported package is self-contained. It recompiles its embedded rules with `node build-rules.mjs`.
+`design/knowledge.json` supplies the default equivalent-resistance fill and `design/pooling.json` supplies the variance fill. Each K1–K4 slot selects an operator and declares its operands and unit. `design/operators.json` defines each operator's claim, labels, versioned boundary and source derivation. The materializer generates the published rule list and evidence sections from those declarations. `design/levels.json` declares the ten-level campaign and the recipe used to deal each heat.
 
 ```sh
-node --test harness/kits/genre-templates/card-duel/test/rules.test.mjs
-node harness/cli/ga.mjs arena .ga-tmp/my-heatline --n 8
+node harness/kits/genre-templates/card-duel/materialize.mjs heatline .ga-tmp/duel-pooling \
+  --knowledge harness/kits/genre-templates/card-duel/design/pooling.json
+node harness/cli/ga.mjs serve .ga-tmp/duel-pooling
+node --test harness/kits/genre-templates/card-duel/test/*.test.mjs
 ```
 
-See the environment card (`env-card.md` in the built package) for the two-seat API, capability, reward and seed ranges. [Tournament rules](design/trials-v1.md) specify scoring and ties.
+The package stores the input as `game/data/knowledge-input.json` and generates `design/knowledge.json` and `design/rulebook.md`. Run `node build-rules.mjs --check` from the package to check the generated rules and evidence. Materialize edited inputs again to refresh the rules, labels, requirements, presentation bindings and playable campaign witness together. The package contains `env-card.md` for its two-seat API and seed splits. [Tournament rules](design/trials-v1.md)

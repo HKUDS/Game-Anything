@@ -7,10 +7,11 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildCatalog, hubCatalog, loadTemplate, readHosts } from '../lib/mod/catalog.mjs';
 import { match, requestProblems } from '../lib/mod/match.mjs';
-import { hostCheckStatus, HOST_STEPS } from '../lib/mod/verify.mjs';
+import { hostCheckStatus, hostCheckTemplate, HOST_SPEC_FILE, HOST_STEPS } from '../lib/mod/verify.mjs';
 import { decodeNbt, encodeNbt, lintFunctions, nbt } from '../lib/mod/adapters/minecraft-java.mjs';
 import { modBuild } from '../lib/mod/commands.mjs';
 import { ADAPTERS } from '../lib/mod/adapters/index.mjs';
+import { syntheticReview } from './fixtures/mod-host-review.mjs';
 
 const ga = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const run = (args, cwd) => spawnSync(process.execPath, [ga, ...args], { cwd, encoding: 'utf8' });
@@ -23,10 +24,11 @@ function workspace(request) {
   return dir;
 }
 
-test('no match, planned hosts, wrong edition, not owned and untested versions each say so', () => {
-  assert.deepEqual(match(req({ entry: 'topic', topic: '量子场论重整化' }), catalog), { candidates: [], reason: 'no-match', nextAction: 'ask-agent' });
+test('no match, planned hosts, wrong edition, not owned and unsupported versions each say so', () => {
+  assert.deepEqual(match(req({ entry: 'topic', topic: '量子场论重整化' }), catalog),
+    { candidates: [], reason: 'no-match', nextAction: 'ask-agent', topic: '量子场论重整化' });
   const planned = { ...catalog.templates[0], id: 'later', gameId: 'later-game', stage: 'planned' };
-  const withPlanned = { ...catalog, hosts: [...catalog.hosts, { ...catalog.hosts[0], gameId: 'later-game', adapter: false }],
+  const withPlanned = { ...catalog, hosts: [...catalog.hosts, { ...catalog.hosts[0], gameId: 'later-game', edition: planned.edition, adapter: false }],
     templates: [...catalog.templates, planned] };
   const later = match(req({ entry: 'game', gameId: 'later-game' }), withPlanned);
   assert.equal(later.nextAction, 'save-request');
@@ -34,7 +36,9 @@ test('no match, planned hosts, wrong edition, not owned and untested versions ea
   assert.equal(match(req({ entry: 'game', gameId: 'minecraft', edition: 'bedrock' }), catalog).reason, 'edition-unsupported');
   assert.equal(match(req({ entry: 'game', gameId: 'minecraft', ownedGames: ['terraria'] }), catalog).reason, 'game-not-owned');
   assert.equal(match(req({ entry: 'game', gameId: 'minecraft', topic: '烹饪' }), catalog).reason, 'topic-not-covered');
-  assert.ok(match(req({ entry: 'game', gameId: 'minecraft', gameVersion: '1.20.4' }), catalog).candidates[0].untestedVersion);
+  const version = match(req({ entry: 'game', gameId: 'minecraft', gameVersion: '1.20.4' }), catalog);
+  assert.equal(version.reason, 'version-unsupported');
+  assert.deepEqual(version.candidates, []);
 });
 
 test('request checks reject bad shapes and path-like template IDs', () => {
@@ -152,16 +156,6 @@ test('plan rejects invalid parameters and rules, and verify detects a swapped ZI
   assert.match(cli(dir, ['verify', 'ore'], 1).checks[1].problems[0], /build digest/);
 });
 
-function confirmHostRun(record) {
-  // Synthetic records exercise the verification gate in temporary release fixtures.
-  const run = record.runs[0];
-  run.testedAt = '2026-12-09';
-  for (const step of run.steps) {
-    Object.assign(step, { status: 'pass', observed: 'fixture observation', evidence: `fixture/${step.id}.png` });
-  }
-  return record;
-}
-
 function stageRelease(dir, built) {
   const root = path.join(dir, 'releases');
   const manifest = jsonFile(path.join(path.dirname(built.zip), 'release.json'));
@@ -195,7 +189,9 @@ for (const [gameId, templateId, en, zh, removed, diagnosis] of MODS) {
       cli(dir, ['plan', 'first']);
       const first = cli(dir, ['build', 'first']);
       const record = jsonFile(first.hostCheck);
-      assert.deepEqual(Object.fromEntries(record.runs[0].steps.map(({ id, expected }) => [id, expected])), template.hostCheck[locale]);
+      const spec = JSON.parse(unzipText(first.zip, HOST_SPEC_FILE));
+      assert.deepEqual(Object.fromEntries(record.runs[0].steps.map(({ id, expected }) => [id, expected])), spec.steps);
+      for (const id of HOST_STEPS) assert.ok(spec.steps[id].startsWith(template.hostCheck[locale][id]));
       assert.deepEqual(cli(dir, ['verify', 'first'], 1).checks.map(({ status }) => status), ['pass', 'pass', 'not_run']);
 
       if (locale === 'en') {
@@ -207,10 +203,11 @@ for (const [gameId, templateId, en, zh, removed, diagnosis] of MODS) {
         const { root, manifest, recordPath } = stageRelease(dir, first);
         const published = () => buildCatalog({ releasesRoot: root }).catalog;
         assert.equal(published().releases.length, 0);
-        const finished = confirmHostRun(record);
+        const finished = syntheticReview(first.hostCheck);
+        cpSync(path.join(path.dirname(first.hostCheck), 'evidence'), path.join(path.dirname(recordPath), 'qa', 'evidence'), { recursive: true });
         writeFileSync(recordPath, JSON.stringify(finished));
-        if (gameId === 'stardew-valley') {
-          assert.equal(published().releases.length, 0, 'tester source cannot be released');
+        if (gameId === 'stardew-valley' || gameId === 'cities-skylines') {
+          assert.equal(published().releases.length, 0, 'source-only or incomplete measured review cannot be released');
         } else {
           assert.equal(match(request, published()).candidates[0].releaseId, manifest.id);
           assert.equal(match(request, published()).nextAction, 'download');
@@ -284,13 +281,15 @@ test('Stardew releases require host evidence for the exact packaged DLL', async 
   dll.writeUInt32LE(0x2000, 296);
   dll.writeUInt32LE(72, 300);
   writeFileSync(dllPath, dll);
+  cpSync(source.sourceReceipt, dllPath + '.source.json');
   const built = await modBuild(workspaceDir, dllPath);
   assert.equal(built.status, 'pass', built.problems.join('\n'));
   assert.notEqual(built.sha256, source.sha256);
   assert.doesNotMatch(unzipText(built.zip, 'INSTALL.md'), /SDK|dotnet/);
   assert.deepEqual(readFileSync((await modBuild(workspaceDir, dllPath)).zip), readFileSync(built.zip));
   const { root, manifest, recordPath } = stageRelease(dir, built);
-  const record = confirmHostRun(jsonFile(built.hostCheck));
+  const record = syntheticReview(built.hostCheck);
+  cpSync(path.join(path.dirname(built.hostCheck), 'evidence'), path.join(path.dirname(recordPath), 'qa', 'evidence'), { recursive: true });
   assert.deepEqual(record.compiledDll, manifest.compiledDll);
   assert.deepEqual(execFileSync('unzip', ['-p', built.zip, manifest.compiledDll.path]), dll);
   assert.equal(buildCatalog({ releasesRoot: root }).catalog.releases.length, 0);
@@ -309,22 +308,52 @@ test('Stardew releases require host evidence for the exact packaged DLL', async 
   assert.notEqual((await modBuild(workspaceDir, dllPath)).sha256, built.sha256);
   assert.equal(cli(dir, ['verify', 'soil'], 1).status, 'not_run');
 });
-test('the in-game record must cover every step for the exact ZIP', () => {
+test('the exact versioned host run passes with reviewed case evidence and no legacy positive can promote', (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), 'ga-host-record-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
   const sha = 'a'.repeat(64);
-  const steps = HOST_STEPS.map((id) => ({ id, status: 'pass', observed: 'seen', evidence: `qa/${id}.png` }));
-  const record = { schemaVersion: 1, sha256: sha, runs: [{ target: { gameVersion: '1.21.1' }, testedAt: '2026-12-07', steps }] };
-  assert.equal(hostCheckStatus(record, sha).status, 'pass');
-  assert.equal(hostCheckStatus(record, 'b'.repeat(64)).status, 'not_run');
-  assert.equal(hostCheckStatus(null, sha).status, 'not_run');
+  const host = readHosts()[0];
+  const target = { gameId: host.gameId, edition: host.edition, ...host.target };
+  const spec = { steps: Object.fromEntries(HOST_STEPS.map((id) => [id, `Required: ${id}`])) };
+  const context = { target, spec, evidenceRoot: root };
+  const template = hostCheckTemplate(sha, target, spec);
+  const file = path.join(root, 'host-check.json');
+  writeFileSync(file, JSON.stringify(template));
+  const record = syntheticReview(file);
+  const evaluate = (value) => hostCheckStatus(value, sha, context);
+  assert.equal(evaluate(record).status, 'pass');
+  assert.equal(evaluate(null).status, 'not_run');
+  assert.equal(evaluate(template).status, 'not_run');
+  assert.equal(evaluate({ ...record, sha256: 'b'.repeat(64) }).status, 'not_run');
+  assert.equal(evaluate({ ...record, schemaVersion: 1 }).status, 'not_run');
   const partial = structuredClone(record);
   partial.runs[0].steps.pop();
-  assert.equal(hostCheckStatus(partial, sha).status, 'not_run');
-  const failed = structuredClone(record);
-  failed.runs[0].steps[2].status = 'fail';
-  assert.equal(hostCheckStatus(failed, sha).status, 'fail');
-  const noEvidence = structuredClone(record);
-  noEvidence.runs[0].steps[0].evidence = null;
-  assert.equal(hostCheckStatus(noEvidence, sha).status, 'fail');
+  assert.equal(evaluate(partial).status, 'not_run');
+  for (const [change, expected] of [
+    [(run) => { run.target.platform = 'phone'; }, /target must match/],
+    [(run) => { run.target.gameVersion = '1.21.4'; }, /target must match/],
+    [(run) => { run.target.loader = 'other'; }, /target must match/],
+    [(run) => { run.testedAt = '2026-02-30T00:00:00Z'; }, /timestamp/],
+    [(run) => { run.testedAt = 'not a date'; }, /timestamp/],
+    [(run) => { run.tester = ' '; }, /reviewer/],
+    [(run) => { run.steps[0].scenario = ''; }, /save\/scenario/],
+    [(run) => { run.steps[0].action = ''; }, /action/],
+    [(run) => { run.steps[0].expected = 'Different promise'; }, /required observation/],
+    [(run) => { run.steps[0].evidence = null; }, /evidence path/],
+    [(run) => { run.steps[0].evidence.path = 'evidence/missing.txt'; }, /file missing/],
+    [(run) => { run.steps[0].evidence.path = 'evidence/../../missing.txt'; }, /relative evidence path/],
+    [(run) => { run.steps[1].evidence = run.steps[0].evidence; }, /distinct case evidence/],
+    [(run) => { run.steps.push(run.steps[0]); }, /duplicate case/],
+    [(run) => { run.steps[2].comparison = 'opposite'; }, /expected comparison/],
+  ]) {
+    const invalid = structuredClone(record);
+    change(invalid.runs[0]);
+    const review = evaluate(invalid);
+    assert.equal(review.status, 'fail');
+    assert.match(review.problems.join('\n'), expected);
+  }
+  writeFileSync(path.join(root, record.runs[0].steps[0].evidence.path), 'different bytes');
+  assert.match(evaluate(record).problems.join('\n'), /bytes do not match/);
 });
 
 test('ga mod release lists an untested build as a preview and moves it to releases once its in-game run passes', (t) => {
@@ -346,19 +375,20 @@ test('ga mod release lists an untested build as a preview and moves it to releas
   const found = match(request, listed().catalog);
   assert.equal(found.candidates[0].previewId, preview.id);
   assert.equal(found.candidates[0].canDownload, false);
-  assert.equal(found.nextAction, 'generate');
+  assert.equal(found.nextAction, 'download-preview');
+  assert.equal(found.candidates[0].delivery, 'available-untested-zip');
 
   // A recorded failure takes the preview down.
   const record = jsonFile(built.hostCheck);
   const failed = structuredClone(record);
-  Object.assign(failed.runs[0], { testedAt: '2026-12-09', target: { ...failed.runs[0].target } });
+  failed.runs[0].target.loaderVersion = '2024.6';
   Object.assign(failed.runs[0].steps[0], { status: 'fail', observed: 'did not load' });
   writeFileSync(path.join(preview.dir, 'host-check.json'), JSON.stringify(failed));
   assert.deepEqual(listed().catalog.previews, []);
   assert.match(listed().problems.join('\n'), /did not load/);
 
   // A passing run turns the same build into a verified release, which a later preview cannot replace.
-  writeFileSync(built.hostCheck, JSON.stringify(confirmHostRun(record)));
+  writeFileSync(built.hostCheck, JSON.stringify(syntheticReview(built.hostCheck)));
   const verified = cli(dir, ['release', 'tides', '--into', into]);
   assert.equal(verified.channel, 'verified');
   assert.deepEqual(listed().catalog.releases.map(({ id }) => id), [preview.id]);

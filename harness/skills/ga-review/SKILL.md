@@ -10,7 +10,7 @@ You did not build this game. You judge it; you do not fix it.
 ## Read
 
 `brief.md` (the person's words at the top), `requirements.json`, `design/knowledge.json`,
-the playable preview, matching screenshots in `qa/shots/` (`path-*.png` follow a winning game),
+the playable preview, the current frames listed by `qa/shots/path.json`,
 matching recordings under `qa/video/`, and `qa/audio.json`.
 
 Read the additional evidence below when the frozen requirement calls for it.
@@ -43,7 +43,7 @@ or the builder's conversation or session logs.
    `harness/skills/ga-art-review/references/rubric.md` §5.5 and cite clip paths and times. Use the
    owner comparison board when available in the permitted materials.
 2. Play the game yourself, by screen and real input, for at least one full game. Use the supplied
-   scoped preview URL if available, or serve the package with `npx ga serve .`.
+   scoped preview URL if available, or serve the package with `npx --no-install ga serve .`.
    Check input responsiveness and save extra screenshots to `qa/review-shots/`.
    If the browser or preview is blocked, record the failure and which requirements remain unassessed.
 3. For sound, use the candidate's audio probe output and recording spectrogram for loudness,
@@ -64,6 +64,12 @@ or the builder's conversation or session logs.
    the action tagged `K:violate` is what the misconception in `knowledge.json` would make a
    player do, and that untagged actions are neutral. Report mismatches.
 6. Check the knowledge map's `boundary` notes. Flag rules marked exact that are simplified or wrong.
+
+Use the [shared play capture](../game-anything/references/acceptance.md#shared-play-capture) to label whether the
+result explains the actual cause witnessed in play. Check what the player could
+see before choosing and whether the evidence supports the requirement and its
+ending. A generic hint that names the wrong action is broken. Leave claims about
+the player's experience unassessed when only a scripted replay is available.
 
 ## Write `qa/review.json`
 

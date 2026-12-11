@@ -1,13 +1,318 @@
-import { mkdir, readFile, readdir } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
+import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { readRounds, roundDir, shotPlan, artViewport } from './art.mjs';
-import { artStagingChecks } from './artstaging.mjs';
-import { BROWSER_READY_MS, gameReady, openGame, pressStart } from './runtime.mjs';
+import { artStagingChecks, captureDecision } from './artstaging.mjs';
+import { playableIdentity } from './blind.mjs';
+import { escapeHTML, sha256 } from './encoding.mjs';
+import { BROWSER_READY_MS, gameReady, loadPackage, openBrowser, openGame, pressStart, serve, UsageError } from './runtime.mjs';
+import { packReviewGroups, packRuleDigest, shufflePackTrials, stylePackDigest } from './styles.mjs';
 
 const BOARD_FACTOR = 0.75;
 const IMAGE_FILE = /\.(?:jpe?g|png)$/i;
 
 const result = (status, summary, details = {}) => ({ status, summary, details });
+
+export const cuePhases = ['start', 'contact', 'end'];
+
+export async function cueBuildDigest(pkg) {
+  const { digest } = playableIdentity(pkg.root, pkg.manifest);
+  return sha256(digest + sha256(await readFile(pkg.path('ga.json'))));
+}
+
+export async function collectCueTrial({ browser, pkg, base, scenario, board }) {
+  const { view, locale, motion = 'no-preference', width, height } = scenario;
+  const id = randomUUID();
+  const receipt = { id, scenario, images: {} };
+  const game = await openGame({
+    newContext: (options) => browser.newContext({ ...options, reducedMotion: motion, isMobile: view === 'phone' }),
+  }, pkg, base, { seed: scenario.seed, lang: locale, viewport: { width, height }, fast: false,
+    hasTouch: view === 'phone', injectAgent: false });
+  try {
+    if (!game.apiReady || game.readinessError) throw new Error(game.readinessError);
+    const { images, ...evidence } = await captureDecision(game.page, { ...scenario, touch: view === 'phone' });
+    if (game.errors.length) throw new Error(game.errors[0]);
+    for (const phase of cuePhases) {
+      receipt.images[phase] = {};
+      for (const kind of ['frame', 'crop']) {
+        const file = `${id}-${phase}-${kind}.png`;
+        await writeFile(path.join(board, file), images[phase][kind], { flag: 'wx' });
+        receipt.images[phase][kind] = { file, sha256: sha256(images[phase][kind]) };
+      }
+    }
+    return { ...receipt, ...evidence };
+  } catch (error) {
+    if (game.apiReady) {
+      const screenshot = await game.page.screenshot({ scale: 'css' }).catch(() => null);
+      if (screenshot) {
+        const file = `${id}-diagnostic.png`;
+        await writeFile(path.join(board, file), screenshot, { flag: 'wx' });
+        receipt.diagnostic = { file, sha256: sha256(screenshot) };
+      }
+    }
+    return { ...receipt, error: error.message.split('\n')[0] };
+  } finally { await game.context.close(); }
+}
+
+export function validateCueScenes(scenes) {
+  if (!Array.isArray(scenes) || !scenes.length || new Set(scenes.map((row) => row?.id)).size !== scenes.length ||
+      !scenes.every((row) => typeof row?.id === 'string' && row.id.trim() &&
+        Number.isSafeInteger(row.seed) && Array.isArray(row.prefix) && row.prefix.every((id) => typeof id === 'string' && id.trim()) &&
+        typeof row.action === 'string' && row.action.trim() && ['playing', 'won', 'lost', 'draw'].includes(row.expect) &&
+        !(row.target && row.object) && [row.target, row.object].every((part) =>
+          part === undefined || typeof part === 'string' && part.trim()) &&
+        ['desktop', 'phone'].includes(row.view) && typeof row.locale === 'string' && row.locale.trim() &&
+        [row.width, row.height].every((size) => Number.isSafeInteger(size) && size > 0) &&
+        [row.settleMs, row.contactMs].every((ms) => ms === undefined || Number.isSafeInteger(ms) && ms >= 0) &&
+        [undefined, 'reduce', 'no-preference'].includes(row.motion) &&
+        (row.overlays === undefined || Array.isArray(row.overlays) && row.overlays.every((overlay) =>
+          cuePhases.includes(overlay?.phase) && ['surface', 'meter', 'hint'].includes(overlay.method) &&
+          typeof overlay.role === 'string' && overlay.role.trim() && typeof overlay.state === 'string')) &&
+        Array.isArray(row.choices) && row.choices.length >= 2 && new Set(row.choices).size === row.choices.length &&
+        row.choices.every((choice) => typeof choice === 'string' && choice.trim() && choice !== 'unclear') &&
+        row.choices.includes(row.changed))) {
+    throw new Error('Cue scenes need unique IDs, seed, prefix, action, expected status, size, view, locale and distinct changed-state choices');
+  }
+}
+
+export async function writeCueBoard(board, trials, { packs = [], reviewDigest }) {
+  const html = trials.filter(({ error }) => !error).map(({ id, images, scenario }) => {
+    const options = [...scenario.choices].sort().map((choice) => `<li>${escapeHTML(choice)}</li>`).join('');
+    const columns = cuePhases.map((phase) => {
+      const { frame, crop } = images[phase];
+      return `<div><h3>${phase}</h3><a href="${frame.file}"><img alt="${phase} frame" src="${frame.file}"></a>
+<a href="${crop.file}"><img alt="${phase} matched region" src="${crop.file}"></a></div>`;
+    }).join('');
+    return `<section><h2>${id}</h2><div class="frames">${columns}</div><p>Which state changed at the live object?</p><ul>${options}</ul></section>`;
+  }).join('\n');
+  await writeFile(path.join(board, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><title>Visual evidence</title>
+<style>body{font:1rem system-ui;max-width:95rem;margin:auto;padding:1rem}section{border-top:1px solid #999}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}img{display:block;max-width:100%;margin-bottom:.5rem}</style>
+<h1>Visual evidence</h1><p>Review digest <code>${reviewDigest}</code></p>
+${packs.length ? `<p>Identify the style by its drawing treatment. Choices include ${packs.map(escapeHTML).join(', ')} and indistinguishable.</p>` : ''}
+<p>Check that the decisive target, the response at contact and the resulting state are visible with the sound off. Inspect cue contrast at full size.</p>
+${html}</html>`, { flag: 'wx' });
+}
+
+export function judgeCueTrial(trial, ballot) {
+  if (trial.error) return result('FAIL', trial.error);
+  if (trial.missingOverlays?.length) return result('FAIL', 'A demanded visible overlay state is missing', { overlays: trial.missingOverlays });
+  if (!ballot || typeof ballot.cueVisible !== 'boolean' || typeof ballot.contrastReadable !== 'boolean' ||
+      typeof ballot.notes !== 'string' || !ballot.notes.trim() ||
+      ![...trial.scenario.choices, 'unclear'].includes(ballot.changed)) {
+    return result('NOT_RUN', 'Need an independent state, cue, contrast and written judgment');
+  }
+  const matches = ballot.changed === trial.scenario.changed;
+  return matches && ballot.cueVisible && ballot.contrastReadable
+    ? result('PASS', 'Reviewer recovered the visible state change')
+    : result('FAIL', 'State change, visible cue or contrast failed review', { matches, ...ballot });
+}
+
+export async function verifyCueImages(board, trials) {
+  for (const trial of trials.filter(({ error }) => !error)) {
+    for (const phase of Object.values(trial.images)) {
+      for (const { file, sha256: expected } of Object.values(phase)) {
+        if (sha256(await readFile(path.join(board, file)).catch(() => Buffer.alloc(0))) !== expected) {
+          throw new Error('Capture is missing or changed; render and review a fresh board');
+        }
+      }
+    }
+  }
+}
+
+export async function captureObjectReview({ pkg, browser, base, scenarios, board }) {
+  validateCueScenes(scenarios);
+  await mkdir(board);
+  const build = await cueBuildDigest(pkg);
+  const trials = [];
+  for (const scenario of scenarios) trials.push(await collectCueTrial({ pkg, browser, base, scenario, board }));
+  if (build !== await cueBuildDigest(pkg)) throw new Error('Build changed during capture');
+  const reviewDigest = sha256(JSON.stringify({ build, trials }));
+  await writeCueBoard(board, trials, { reviewDigest });
+  return { build, reviewDigest, trials };
+}
+
+export async function judgeObjectReview({ pkg, board, receipt, ballots, builder }) {
+  if (!receipt.trials?.length || receipt.build !== await cueBuildDigest(pkg) ||
+      receipt.reviewDigest !== sha256(JSON.stringify({ build: receipt.build, trials: receipt.trials }))) {
+    return result('FAIL', 'Build or capture receipt changed; render a fresh board');
+  }
+  await verifyCueImages(board, receipt.trials);
+  const current = ballots?.reviewDigest === receipt.reviewDigest && typeof builder === 'string' &&
+    builder.trim() && typeof ballots?.reviewer === 'string' && ballots.reviewer.trim() && ballots.reviewer !== builder;
+  const trials = receipt.trials.map((trial) => ({ id: trial.id, ...judgeCueTrial(trial, current ? ballots.responses?.[trial.id] : null) }));
+  const status = trials.some((trial) => trial.status === 'FAIL') ? 'FAIL'
+    : trials.every((trial) => trial.status === 'PASS') ? 'PASS' : 'NOT_RUN';
+  return { status, trials };
+}
+
+async function packBuilds(repo, entries) {
+  return Promise.all(entries.map(async ({ pkg, pack, control, original, template, ruleFiles, scenarios }) => ({
+    template, pack, ...(control && { control, original }), build: await cueBuildDigest(pkg),
+    rules: await packRuleDigest(pkg, ruleFiles),
+    scenarios: sha256(JSON.stringify(scenarios)),
+    ...(control !== 'recolor' && { sample: stylePackDigest(repo, pack) }),
+  })));
+}
+
+export async function capturePackReview({ repo, browser, groups, board }) {
+  const entries = packReviewGroups(groups);
+  for (const { scenarios } of groups) validateCueScenes(scenarios);
+  const builds = await packBuilds(repo, entries);
+  await mkdir(board);
+  const rows = [];
+  for (const [index, { pkg, scenarios }] of entries.entries()) {
+    const server = await serve(pkg.root);
+    try {
+      for (const scenario of scenarios) {
+        rows.push({ ...builds[index], ...await collectCueTrial({ pkg, browser, base: server.base, scenario, board }) });
+      }
+    } finally { await server.close(); }
+  }
+  if (!isDeepStrictEqual(builds, await packBuilds(repo, packReviewGroups(groups)))) {
+    throw new Error('Pack or build changed during capture');
+  }
+  const trials = shufflePackTrials(rows);
+  const packs = [...new Set(entries.map(({ pack }) => pack))].sort();
+  const reviewDigest = sha256(JSON.stringify({ builds, trials }));
+  await writeCueBoard(board, trials, { packs, reviewDigest });
+  return { builds, reviewDigest, trials };
+}
+
+async function writePackOwnerBoard(file, board, { reviewDigest, trials }) {
+  const scenes = new Map();
+  for (const trial of trials.filter(({ control }) => !control)) {
+    const key = `${trial.template} / ${trial.scenario.id}`;
+    if (!scenes.has(key)) scenes.set(key, []);
+    scenes.get(key).push(trial);
+  }
+  const sections = [...scenes].map(([name, rows]) => {
+    const columns = rows.sort((a, b) => a.pack.localeCompare(b.pack)).map((row) => {
+      const images = row.error ? escapeHTML(row.error) : cuePhases.map((phase) => {
+        const href = escapeHTML(pathToFileURL(path.resolve(board, row.images[phase].frame.file)).href);
+        return `<h4>${phase}</h4><a href="${href}"><img alt="${phase}" src="${href}"></a>`;
+      }).join('');
+      return `<div><h3>${escapeHTML(row.pack)}</h3>${images}</div>`;
+    }).join('');
+    return `<section><h2>${escapeHTML(name)}</h2><div class="comparison">${columns}</div></section>`;
+  }).join('\n');
+  await writeFile(file, `<!doctype html><html lang="en"><meta charset="utf-8"><title>Owner pack comparison</title>
+<style>body{font:1rem system-ui;margin:1rem}.comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}img{max-width:100%}</style>
+<h1>Owner pack comparison</h1><p>Review digest <code>${reviewDigest}</code></p>${sections}</html>`, { flag: 'wx', mode: 0o600 });
+}
+
+export async function judgePackReview({ repo, groups, board, receipt, ballots, builder, owner }) {
+  const builds = await packBuilds(repo, packReviewGroups(groups));
+  if (!isDeepStrictEqual(builds, receipt.builds) ||
+      receipt.reviewDigest !== sha256(JSON.stringify({ builds, trials: receipt.trials }))) {
+    return result('FAIL', 'Pack, build or capture receipt changed; render a fresh board');
+  }
+  await verifyCueImages(board, receipt.trials);
+  const trialChoices = new Set([...builds.map(({ pack }) => pack), 'indistinguishable']);
+  const problems = [];
+  const matched = new Map();
+  for (const trial of receipt.trials) {
+    if (trial.error) problems.push({ id: trial.id, reason: trial.error });
+    const key = JSON.stringify([trial.template, trial.scenario.id]);
+    if (!matched.has(key)) matched.set(key, []);
+    matched.get(key).push(trial);
+  }
+  for (const trials of matched.values()) {
+    const reference = trials.find(({ control }) => !control);
+    for (const trial of trials) {
+      if (!reference || trial.rules !== reference.rules ||
+          !isDeepStrictEqual(reference.hit, trial.hit) || !isDeepStrictEqual(reference.trace, trial.trace)) {
+        problems.push({ id: trial.id, reason: 'Rules, decision geometry or replay state differ in the same scene' });
+      }
+    }
+  }
+  if (problems.length) return result('FAIL', 'Same-scene captures failed', { problems });
+  if (ballots?.reviewDigest !== receipt.reviewDigest || typeof ballots?.reviewer !== 'string' ||
+      !ballots.reviewer.trim() || typeof builder !== 'string' || !builder.trim() || ballots.reviewer === builder) {
+    return result('NOT_RUN', 'Need an independent blind ballot for this capture set');
+  }
+  const scores = receipt.trials.map((trial) => {
+    const ballot = ballots.responses?.[trial.id];
+    const cue = judgeCueTrial(trial, ballot);
+    return { id: trial.id, pack: trial.pack, control: trial.control, cue: cue.status,
+      template: trial.template, terminal: trial.scenario.expect !== 'playing', named: ballot?.pack,
+      original: trial.original, complete: cue.status !== 'NOT_RUN' && trialChoices.has(ballot?.pack),
+      stateMissing: !!trial.missingOverlays?.length || ballot?.cueVisible === false || ballot?.changed !== trial.scenario.changed };
+  });
+  if (scores.some(({ complete }) => !complete)) return result('NOT_RUN', 'Need a ballot for every capture', { scores });
+  const positives = scores.filter(({ control }) => !control);
+  const correct = positives.filter(({ named, pack }) => named === pack).length;
+  const total = positives.length;
+  const recolors = builds.filter(({ control }) => control === 'recolor');
+  const missingStates = builds.filter(({ control }) => control === 'missing-state');
+  const controls = {
+    recolor: recolors.every(({ template, pack, original }) => {
+      const rows = scores.filter((row) => row.control === 'recolor' && row.template === template && row.pack === pack);
+      return rows.filter(({ named }) => named === pack).length * 10 < rows.length * 9 &&
+        rows.some(({ named }) => named === original || named === 'indistinguishable');
+    }),
+    missingState: missingStates.every(({ template, pack }) => scores.some((row) =>
+      row.control === 'missing-state' && row.template === template && row.pack === pack && row.terminal && row.stateMissing)),
+  };
+  const details = { correct, total, identification: correct / total, controls, scores };
+  if (correct * 10 < total * 9 || positives.some(({ cue }) => cue !== 'PASS') ||
+      !controls.recolor || !controls.missingState) {
+    return result('FAIL', 'Blind identification, visible cue review or a negative control failed', details);
+  }
+  if (owner?.reviewDigest !== receipt.reviewDigest || typeof owner?.reviewer !== 'string' || !owner.reviewer.trim() ||
+      typeof owner?.notes !== 'string' || !owner.notes.trim() || typeof owner?.approve !== 'boolean') {
+    return result('NOT_RUN', 'Blind review passed; owner comparison is pending', details);
+  }
+  return owner.approve ? result('PASS', 'Blind identification and owner comparison passed', details)
+    : result('FAIL', 'Owner comparison rejected the captures', details);
+}
+
+export async function runCueReview({ repo, planFile, ballotsFile, ownerFile }) {
+  const load = async (file) => JSON.parse(await readFile(file, 'utf8'));
+  const { mode, board, receipt: receiptFile, builder, groups, root, scenarios } = await load(planFile);
+  if (!['pack', 'game'].includes(mode) || ![board, receiptFile, builder].every((part) => typeof part === 'string' && part.trim()) ||
+      mode === 'game' && (typeof root !== 'string' || !root.trim())) {
+    throw new UsageError('Cue review plan needs mode, board, receipt, builder and either a game root or pack groups');
+  }
+  const relative = path.relative(path.resolve(board), path.resolve(receiptFile));
+  if (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) {
+    throw new UsageError('Store the private receipt outside the blind board directory');
+  }
+  if (ownerFile && (!ballotsFile || mode !== 'pack')) throw new UsageError('Owner review applies to scored pack captures');
+  const pkg = mode === 'game' ? loadPackage(root) : null;
+  if (ballotsFile) {
+    const receipt = await load(receiptFile);
+    const ballots = await load(ballotsFile);
+    if (mode === 'pack') {
+      const owner = ownerFile && await load(ownerFile);
+      return judgePackReview({ repo, groups, board, receipt, builder, ballots, owner });
+    }
+    validateCueScenes(scenarios);
+    if (!isDeepStrictEqual(scenarios, receipt.trials.map(({ scenario }) => scenario))) {
+      return result('FAIL', 'The game review scenarios changed; render a fresh board');
+    }
+    return judgeObjectReview({ pkg, board, receipt, builder, ballots });
+  }
+  const browser = await openBrowser();
+  let receipt;
+  try {
+    if (mode === 'pack') receipt = await capturePackReview({ repo, browser, groups, board });
+    else {
+      const server = await serve(pkg.root);
+      try { receipt = await captureObjectReview({ pkg, browser, base: server.base, scenarios, board }); }
+      finally { await server.close(); }
+    }
+  } finally { await browser.close(); }
+  await writeFile(receiptFile, JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  const ownerBoard = mode === 'pack' ? path.resolve(receiptFile + '.html') : undefined;
+  if (ownerBoard) await writePackOwnerBoard(ownerBoard, board, receipt);
+  const readiness = mode === 'pack' ? await judgePackReview({ repo, groups, board, receipt })
+    : await judgeObjectReview({ pkg, board, receipt });
+  return { ...readiness, board: path.resolve(board, 'index.html'), receipt: path.resolve(receiptFile), ownerBoard,
+    reviewDigest: receipt.reviewDigest };
+}
 
 async function optionalRead(file) {
   try {

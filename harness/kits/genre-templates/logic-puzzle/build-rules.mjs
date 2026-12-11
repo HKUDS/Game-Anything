@@ -1,7 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { IDENTITY, OPTIONS, planner } from './rules/solver.mjs';
+import { IDENTITY, OPTIONS, planner } from './game/data/solver.mjs';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
@@ -39,12 +38,12 @@ export function validateRules(config) {
 }
 
 export function solverSource(readSource = read) {
-  return readSource('./rules/solver.mjs').replace(/^export \{[^\n]+\};\n$/m, '');
+  return readSource('./game/data/solver.mjs').replace(/^export \{[^\n]+\};\n$/m, '');
 }
 
 export function expectedRules(config, compile = defaultCompile) {
   validateRules(config);
-  return compile(config, solverSource(), read('./rules/domain.js'));
+  return compile(config, solverSource(), read('./game/data/domain.js'));
 }
 
 function defaultCompile(config, solver, domain) {
@@ -52,12 +51,13 @@ function defaultCompile(config, solver, domain) {
     JSON.stringify(config) + ';\n' + solver + domain + '})();\n';
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && existsSync(process.argv[1]) &&
+    realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const config = JSON.parse(read('./game/data/rules.json'));
   const expected = expectedRules(config);
   if (process.argv.includes('--check')) {
     if (read('./game/rules.js') !== expected) {
-      console.error('game/rules.js differs from the authored rule inputs');
+      console.error('game/rules.js differs from the inputs in game/data/. Run node build-rules.mjs to rebuild.');
       process.exitCode = 1;
     } else console.log('Wire-map inputs and generated rules.js match');
   } else writeFileSync(new URL('./game/rules.js', import.meta.url), expected);

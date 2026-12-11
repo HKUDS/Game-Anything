@@ -11,10 +11,14 @@ window.__GA__ = {
   reset(seed),          // start a fresh episode with this integer seed; also used by restart
   state(),              // full observable state, JSON-serialisable, no functions, no NaN/Infinity
   status(),             // 'playing' | 'won' | 'lost'
-  legalActions(),       // array of actions available now; each is { id: string, label?: string, idle?: true, type?: string }
+  legalActions(),       // array of actions available now; each is { id: string, label?: string, idle?: true, type?: string, input?: object }
                         // `type` groups same-function actions (approve-3, approve-7 → 'approve'); default: id minus a trailing -number
                         // never empty while status() === 'playing'; exactly one action has idle: true
                         // and means "do nothing / let time pass" (end the day, wait a tick, ...)
+                        // the idle action needs no visible button when it declares how the player drives it:
+                        // input: { kind: 'time', everyMs }  — the game takes it by itself every everyMs (≤ 10000)
+                        //        { kind: 'key', key }      — a key press, e.g. { kind: 'key', key: 'Space' }
+                        //        { kind: 'axis', x, y, toX, toY } — a drag between viewport CSS px points
   step(action),         // apply one action (object from legalActions or its id)
   progress(),           // 0..1 heuristic of how close the player is to winning (for search agents)
   snapshot(),           // JSON copy of everything needed to resume
@@ -23,6 +27,9 @@ window.__GA__ = {
   phase(),              // id of the beat being played now, matching design/levels.json beats[].id
 };
 ```
+
+Games that bind a built-in campaign structure also expose the
+[campaign witness hooks](structure-witness.md).
 
 ## Package metadata
 
@@ -43,6 +50,10 @@ and replays intact when changing metadata.
   the state. `step` applies the transition without waiting for the view.
 - **Real input goes through the same rules.** For the v1 input witness, expose DOM controls
   carrying `data-ga-action="<id>"` for every legal action. `ga` clicks them to test the input path.
+  The idle action is the exception when it declares `input`: the `input` suite presses the key,
+  performs the drag, or waits `everyMs`, and requires the state to change within 1.5 s after that.
+  Soak and recording drive it the same way. An idle action with neither a control nor a valid
+  declaration fails the check.
   Use the live input witness below for controls such as pointer lock, timed keys and text entry.
 - **Knowledge tags are honest.** An action is tagged `K:violate` when choosing it acts out the
   misconception recorded for rule `K` in `design/knowledge.json`, and `K:follow` when it applies
@@ -62,10 +73,22 @@ manifest reason. Required evidence that cannot be measured stays pending or fail
 | --- | --- |
 | `feel` | The p95 visible acknowledgement must be at most 100 ms, with three trials per sampled action family in each of three rounds. Verify real clicks and taps. A DOM game without click targets can supply `inputWitness` cases that time the final gesture in each case. Use visible control changes, tagged feedback, semantic status or output elements, or an inspectable world canvas. Canvas-only exports still verify live input and bypass this DOM latency probe. |
 | `ux` | Test viewport fit, unobstructed controls, 44×44 CSS px touch targets and 8 px spacing. Phone geometry applies on supported phones. Annotate previewable outcomes (`data-ga-preview`), numeric deltas, turn limits, and loss warnings and causes. For a localized qualitative preview, pair visible copy with `data-ga-impact="low"`, `medium` or `high`. |
+
+Give actions that share a verb the same `legalActions().type` and retain each target's own ID.
+`data-ga-prompt` can use that verb when the opening cue introduces the whole family.
+For a visible preview, put `data-ga-preview` inside the action or reference it with
+`aria-describedby`. Keep the visible delta inside that preview:
+
+```html
+<button data-ga-action="water-east" aria-describedby="water-preview">Water east</button>
+<p id="water-preview" data-ga-preview>Water <span data-ga-delta="water" data-ga-value="2">+2</span></p>
+<!-- Put this inside the button when one of two uses remains. -->
+<span data-ga-limit="1/2">1/2</span>
+```
 | `notext` | Hide text and compare visible action marks, 300 ms response and distinct win/loss frames. Set `notext.textDriven: true` if manipulating or reading text is the game mechanic. Use `notext.endings: "single"` when one terminal outcome class exists. The ending comparison is inapplicable when sampling finds that single class. |
 | `world` | Check a spatial scene, board or field. Mark a CSS-painted DOM play surface with `data-ga-world-surface`. Set `world.layout: "non-spatial"` if play has no spatial surface. A text-driven game retains the spatial checks where applicable and has no world copy budget. Canvas-only exports use the live input witness for controls and retain the scene coverage check. |
 | `life` | Check idle compositor motion for `life.cast: "scene"`. Set `"solo"` or `"ensemble"` to check a visible cast and its reactions. Existing games that publish `__GA_LIFE__` without a cast declaration keep ensemble checks. Declare `life.dialogue` (`none`, `barks` or `npc-exchange`) and `life.depth` (`flat` or `spatial`) to match the scene. Solo defaults to no dialogue and flat composition. Ensemble defaults to reciprocal NPC dialogue and spatial depth. |
-| `dominance` | Bias play toward each observed action family while retaining the legal random fallback. A family that wins at least 50% of at least 40 sampled episodes fails. Set `balance.strategy: "scripted"` for a forced sequence. Surviving alternatives in the sampled decisions contradict that declaration. |
+| `dominance` | Bias play toward each observed action family while retaining the legal random fallback. A family that wins at least 50% of at least 40 sampled episodes fails. A forced sequence, where each turn offers one real move, has no exemption: give the player choices. |
 | `coverage` | Require each knowledge rule and declared content ID to appear in completed episodes over four held-out seeds per scenario and difficulty for each sampled policy. For levels, branches or encounters, list `coverage.content` IDs and tag their executed transitions as `content:<id>`. `claims.knowledge: false` exempts rule coverage and keeps separately declared content applicable. `claims.agents: false` exempts headless coverage. |
 | `mastery` | Compare two to five frozen `mastery.checkpoints` on 64 paired held-out seeds, with the same task and seating at each checkpoint. The lower bound of the paired 95% success-difference interval must exceed zero. The default compares random with a trusted informed baseline or the harness's train-only policy. This measures policies' ability to succeed on the tasks. `claims.agents: false` exempts the suite. |
 | `production` | Use `--profile portfolio` for artifact and milestone checks. A named `workflow` or `production/milestones.json` opts into the contract. The milestone table requires its workflow ID even if all other artifacts are present. |
@@ -184,7 +207,7 @@ saved PNG/JPEG files directly under `design/refs/`. Find the analyzed files in
 `details.shots.details.board[].file` of the art suite or `details.board[].file` of the
 standalone screenshot comparison.
 
-<a id="headless-environment-required-for-verified-packages-version-1"></a>
+<a id="headless-environment-for-agent-support-version-1"></a>
 
 ## Headless environment for agent support (version 1)
 
@@ -346,7 +369,7 @@ headless runtime. Browser performance profiling uses the default engine’s CDP 
 
 ## Local protocol and clients
 
-Use `npx ga env <package>` from the installed workspace for one session over JSON Lines.
+Use `npx --no-install ga env <package>` from the installed workspace for one session over JSON Lines.
 Use `--http 0` to print the address of a dedicated loopback HTTP session. The requests below use
 `harness/agent-api/examples/market`. Send the same JSON request as the body of `POST /` with `Content-Type: application/json`.
 
@@ -387,6 +410,60 @@ Turn-based multi-seat games use the AEC interface. Simultaneous games use Parall
 AEC conversion. They commit one round after every active seat supplies a move.
 See the [RL standard](../../agent-api/docs/RL_STANDARD.md) for space encoding, task splits and training.
 
+### Native batches
+
+Use `describe-batch` to discover `{version:1,maxEnvs:16}`. On the same JSON Lines or
+loopback HTTP connection, send `reset-batch`, `step-batch`, or `observe-batch`
+with `params.items`. Each item has an integer `env` from 0 to 15 and a `params`
+object using the corresponding scalar operation's arguments.
+
+```json
+{"id":10,"op":"reset-batch","params":{"items":[{"env":0,"params":{"seed":17}},{"env":1,"params":{"seed":19}}]}}
+{"id":11,"op":"step-batch","params":{"items":[{"env":1,"params":{"action":"crate-half"}}]}}
+```
+
+The result contains one `{env,result}` or `{env,error:{message}}` per input, in input
+order. Send each index at most once per request. Malformed items and duplicate
+indices produce row errors. Reset each slot before stepping and reset it explicitly
+after a terminal result. Reset also replaces a failed worker. An illegal action
+changes neither that slot's turn nor the results of valid sibling items. Batch slots
+have independent state and are separate from the scalar session. Closing the
+connection's environment disposes of its batch slots. The JS client provides
+`describeBatch()`, `resetBatch(items)`, `stepBatch(items)`, and `observeBatch(items)`.
+
+### Native pixel observations v1
+
+A package with a declared structured observation can authorize pixels by setting
+`env.pixels` to `{"version":1}` and shipping `game/ga-pixels.js`. The file defines
+`renderPixels({observation, seat, decisionIndex, tick, version, width, height})`.
+It returns an object repeating the same frame metadata, except for `observation`,
+with `rects` containing up to 4,096 ordered
+`[x,y,width,height,red,green,blue]` integer rectangles. The upper-left origin is
+`(0,0)`. The raster starts black. Rectangles must fit within the 160×120 viewport
+and color channels must be in 0–255. The isolated renderer receives only the
+requested seat's schema-validated observation and frame metadata. Its realm is
+fresh for each frame. The package is responsible for keeping the structured seat
+projection free of hidden data.
+
+Opt in per request with `observe` params `{"seat":"player","view":"pixels-v1"}`,
+or include `"pixels":{"version":1,"seat":"player"}` in reset or step params, including
+batch items. The observation and legal actions in the reset or step result refer
+to that seat. The result includes `decisionIndex` (zero after reset) and `frame`,
+which repeats `version`, `seat`, `decisionIndex`, `width`, `height` and, for clocked
+environments, `tick`. `frame.format` is `"rgb8"`. Decode `frame.data` from base64
+as 57,600 row-major, interleaved RGB bytes. A renderer error on read-only observe
+is a request error. After a committed reset or step, a renderer error is signaled
+by `frame:null` and `frameError.message` on the result. A declared seat absent from
+the reset episode gets that error with a null observation and an empty legal list.
+
+Browser-free structured observations stay the default. Benchmark the pixel path
+separately with `node harness/agent-api/js/benchmark-env.mjs <package> <replay.json>
+--pixels <seat>`. The replay contains `[{params,steps}]` with reset and step argument
+objects. The optional pixel mode runs alongside structured scalar IPC and structured
+batches at 1, 4 and 16 instances. The output contains throughput quantiles,
+response latency, peak sampled process-tree RSS, terminal outcomes and
+trajectory hashes including action masks.
+
 ### Policy evaluation
 
 A JS policy exports `act({observation, legal})` and optional `reset(policySeed)`.
@@ -407,12 +484,12 @@ Resume with the same `GA_HOST_ADAPTER` file. The local arena executes trusted po
 subprocesses. Its process boundary keeps inputs separate and gives no filesystem isolation.
 
 ```sh
-root=$(npx ga where)
+root=$(npx --no-install ga where)
 market="$root/harness/agent-api/examples/market"
-npx ga arena "$market" --split heldout --n 128 --policies informed,random
-npx ga arena "$market" --scenario rival --n 64 --checkpoints idle
-npx ga window "$market" --n 64 --rating 1000
-npx ga evolve "$market" --reviser "$market/agents/reviser.mjs" --out .ga-tmp/market-evolution
+npx --no-install ga arena "$market" --split heldout --n 128 --policies informed,random
+npx --no-install ga arena "$market" --scenario rival --n 64 --checkpoints idle
+npx --no-install ga window "$market" --n 64 --rating 1000
+npx --no-install ga evolve "$market" --reviser "$market/agents/reviser.mjs" --out .ga-tmp/market-evolution
 PYTHONPATH="$root/harness/agent-api/python" python3 -B "$market/train_market.py"
 ```
 

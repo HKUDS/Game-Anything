@@ -7,8 +7,8 @@
   },
   "locales": {
     "en": {
-      "title": "Glasshouse Fix",
-      "site": "Nursery survey",
+      "title": "XXX",
+      "site": "XXX",
       "marker": "Row marker",
       "record": "Map this marker",
       "goal": "Map {target} row markers before closing.",
@@ -19,11 +19,12 @@
       "win": "Rows mapped",
       "loss": "Rows left unmapped",
       "surveyWon": "The nursery has its new layout.",
-      "surveyMiss": "The glasshouse has closed."
+      "surveyMiss": "The glasshouse has closed.",
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "温室双测",
-      "site": "苗圃测绘",
+      "title": "XXX",
+      "site": "XXX",
       "marker": "苗床标记",
       "record": "记录标记",
       "goal": "闭馆前测定 {target} 个苗床标记。",
@@ -34,7 +35,8 @@
       "win": "苗床测绘完成",
       "loss": "苗床尚未测完",
       "surveyWon": "苗圃的新布局图已绘成。",
-      "surveyMiss": "温室已关门。"
+      "surveyMiss": "温室已关门。",
+      "subtitle": "XXX"
     }
   }
 }

@@ -10,16 +10,16 @@
   },
   "locales": {
     "en": {
-      "title": "Floodlight Trial",
+      "title": "XXX",
       "surfaceDry": "Dry asphalt",
       "surfaceWet": "Dew on asphalt",
-      "subtitle": "Technical College Test Loop"
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "夜灯计时赛",
+      "title": "XXX",
       "surfaceDry": "干燥沥青",
       "surfaceWet": "沥青结露",
-      "subtitle": "技术学院试车环道"
+      "subtitle": "XXX"
     }
   }
 }

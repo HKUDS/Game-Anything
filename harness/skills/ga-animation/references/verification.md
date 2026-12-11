@@ -41,6 +41,9 @@ missing, malformed or empty plan fails. Declare replay cases in `ga.json` using 
 Choose opening, later and busy rule states, and explicitly include the major outcome
 ceremonies. The prefix uses legal Game API steps with fixed time to settle between turns.
 At the target state the probe clicks a hit-tested `[data-ga-action]` on the actual page.
+For an ending triggered by the turn's idle action, set `"terminal": "won"` or `"terminal": "lost"`
+on that case. The visible action must trigger the named ending while the no-input run stays
+in play. Normal input, motion, and reduced-motion checks still apply.
 Each non-idle phase and action ID exposed at prefixes and observed endpoints needs a case.
 A package with ten different destination IDs in one sampled state should exercise all ten.
 Review any branch the authored cases never visit in a playable session.
@@ -66,7 +69,24 @@ Review any branch the authored cases never visit in a playable session.
   largest gap ≤ 100 ms. Confirm one budget miss with a fresh run and retain both samples
   in the report. The numbers are a headless smoke budget. Use the device profile for release.
 
-The visual probe samples elapsed-time game animations and can miss motion between samples.
-Pure CSS/compositor animations, embedded video, essential realtime traversal, live settings
-changes, sound, and authored stages beyond the first second need separate review and profiling.
+Full verification also needs a target on a playing beat and on the named win and loss
+where those endings exist. Use a stable visible selector. For a canvas or shared stage,
+use a normalized `target.region` of `[x, y, width, height]` to describe the affected region in
+the stage. Give a playing beat a legal `nextAction` and a result beat its `terminal`.
+For example:
+
+```json
+{ "id": "lower-sluice", "seed": 7, "prefix": [], "action": "lower",
+  "target": { "selector": "[data-ga-world]", "region": [0.42, 0.3, 0.16, 0.36] },
+  "nextAction": "raise" }
+```
+
+For these beats the real compositor replay checks a local response against the no-input
+control. Tag unrelated prompts and HUD so the harness can exclude those pixels. The
+reduced and live preference-change replays need the same persistent world answer, and
+the next action must still work while play continues. Evidence includes the seed and
+input sequence, the sampled region and elapsed browser time under QA shots.
+
+The probes can miss motion between samples. Embedded video, essential realtime traversal,
+sound, and authored stages beyond the first second need separate review and profiling.
 Judge acting, readable causality and the quality of the alternative through play and recordings.

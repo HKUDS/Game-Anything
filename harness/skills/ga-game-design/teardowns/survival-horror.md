@@ -29,7 +29,7 @@
 
 - 沿用[求生卡](../genres/survival-crafting.md)的环境成本和庇护所回程，以及[求生拆解](survival-crafting.md)把预算记到路线出发前的方法。此处只算芯和停留，物资按同种子固定。
 - [Life kit](../../ga-build/kit/life/README.md#cast-and-dialogue)只负责递灯、门边回应与关门姿势。威胁、占据拍和耗芯是规则状态。展示可淡入，判定按拍，不靠音效结束回调。
-- [环境观测](../../../kits/schemas/game-api.md#headless-environment-required-for-verified-packages-version-1)给可见门、灯匣、邻室方向迹象、已知扶手和拓印。藏起威胁未来占据表；给出本拍能合理感知的预兆。留出气闸布局与新占据表，三档可分别改前兆提前量、灯芯和扶手位置。用回气闸与是否带拓印验收，并记录余芯和时间以区分打法。
+- [环境观测](../../../kits/schemas/game-api.md#headless-environment-for-agent-support-version-1)给可见门、灯匣、邻室方向迹象、已知扶手和拓印。藏起威胁未来占据表；给出本拍能合理感知的预兆。留出气闸布局与新占据表，三档可分别改前兆提前量、灯芯和扶手位置。用回气闸与是否带拓印验收，并记录余芯和时间以区分打法。
 
 ## 退路与威胁预兆
 

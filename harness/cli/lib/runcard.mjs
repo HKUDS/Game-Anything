@@ -1,19 +1,26 @@
-import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { readCommand } from './command-meta.mjs';
 import { connectStdio } from '../../agent-api/js/ga-env.mjs';
-import { pairedInterval, runArena, winInterval } from './arena.mjs';
+import { describeTasks, pairedInterval, policyIdentity, runArena, sampleTasks, winInterval } from './arena.mjs';
 import { packageJSON } from './blind.mjs';
+import { sha256 } from './encoding.mjs';
+import { loadEnv } from './env.mjs';
 import { runWindow } from './window.mjs';
+import { isWrappedPackage, replayWrappedCard } from './wrap-env.mjs';
 import { materializeTemplatePreview, templateFromSourceDirectory } from '../../kits/genre-templates/build.mjs';
 
 const DEMO = 'room-management';
 const OUTPUT = '.ga-tmp/run-card';
 const SPLIT = 'showcase';
 const CONFIDENCE = 0.95;
+const EVIDENCE_FORMAT = 'ga.benchmark-evidence.v1';
+const MAKING_FILE = 'production/making.json';
+const RUN_CARD_SCHEMA = JSON.parse(readFileSync(new URL('../../kits/schemas/run-card.schema.json', import.meta.url)));
+const MAKING_SCHEMA = RUN_CARD_SCHEMA.properties.making;
 const EXCLUSIONS = ['held-out evaluation', 'human improvement', 'agent training or self-play over time', 'other difficulty levels or scenarios'];
 const requireThat = (condition, message) => { if (!condition) throw new Error(message); };
 const relative = (file) => path.relative(process.cwd(), path.resolve(file)) || '.';
@@ -26,7 +33,7 @@ function successOnSeeds(entry, tasks) {
   return entry.episodes.map(({ task, outcomes, truncated }, index) => {
     const results = Object.values(outcomes);
     requireThat(!truncated && results.length === 1 && typeof results[0]?.success === 'boolean'
-      && ['seed', 'split', 'difficulty', 'scenario'].every((key) => task[key] === tasks[index][key]),
+      && isDeepStrictEqual(task, tasks[index]),
     'Arena episode does not match its public task or has no terminal result');
     return Number(results[0].success);
   });
@@ -51,7 +58,8 @@ function seatEpisode(episode, seat) {
 const difficultyBand = (rate) => rate < 0.2 ? 'below-window' : rate > 0.8 ? 'above-window' : 'in-window';
 
 export function buildRunCard({ description, arena, packagePath, title, capabilityId, policies,
-  split = SPLIT, privateCard = false, measuredWindow, evidence = {}, copy }) {
+  split = SPLIT, privateCard = false, measuredWindow, evidence = {}, copy, making }) {
+  if (making !== undefined) validateMaking(making, MAKING_SCHEMA, 'making');
   const { game, seats, tasks, n, table } = arena;
   // `describe` calls its environment API version `version`; arena owns the package version.
   requireThat(description.id === game.id && description.digest === game.digest,
@@ -132,16 +140,24 @@ export function buildRunCard({ description, arena, packagePath, title, capabilit
   return {
     format: 'ga.run-card.v1',
     game: { ...game, title },
-    capability: { id: capability.id, description: capability.description, evaluationSplit: capability.eval?.split },
+    capability: { id: capability.id, description: capability.description, evaluationSplit: capability.eval?.split,
+      evidenceLevel: evidence.replay ? 'replayed-family-holdout' : 'native-policy-evaluation' },
     policies,
     ...(copy && { copy }),
+    ...(making && Object.keys(making).length > 0 && { making }),
     sample: { split, scenario: scenario ?? null, difficulty, seeds, n, episodes: episodeCount, seats },
     result,
     benchmark: {
       format: 'ga.rl-benchmark.v1',
       visibility: privateCard ? 'private' : 'showcase',
+      status: evidence.replay ? 'verified-benchmark' : 'evaluation-only',
+      ...(evidence.replay && { evidence: evidence.replay }),
       availableSplits: Object.keys(description.tasks.splits),
       metrics: summaries,
+      verifiedSuccess: Object.fromEntries(Object.entries(summaries).map(([role, { meanReturn, ...success }]) => [role, success])),
+      shapedReturn: Object.fromEntries(Object.entries(summaries).map(([role, { n, meanReturn }]) => [role, { n, meanReturn }])),
+      sampleEfficiency: { status: 'not-measured', reason: 'No training-budget series was evaluated' },
+      transfer: { status: 'not-measured', reason: 'No matched source and target runs were evaluated' },
       difficultyWindow: measuredWindow ? {
         policy: measuredWindow.policy, split: measuredWindow.split, selected: measuredWindow.selected,
         ...(measuredWindow.opponent ? { opponent: measuredWindow.opponent } : {}),
@@ -152,7 +168,7 @@ export function buildRunCard({ description, arena, packagePath, title, capabilit
       humanLadder: evidence.humanLadder ?? { status: 'not-measured', ratingAnchors: arena.ratingAnchors ?? [] },
     },
     reproduce: {
-      command: shellCommand(['npx', 'ga', 'arena', packagePath, '--split', split, '--difficulty', difficulty,
+      command: shellCommand(['npx', '--no-install', 'ga', 'arena', packagePath, '--split', split, '--difficulty', difficulty,
         ...(scenario === undefined ? [] : ['--scenario', scenario]), '--seeds', seeds.join(','), '--policies', `${baseline.id},${candidate.id}`]),
       node: process.version,
     },
@@ -258,14 +274,51 @@ ${sections}
 </html>\n`;
 }
 
-async function policyEntry(dir, manifest, id) {
-  requireThat(!id.startsWith('llm:') && !id.startsWith('llm+provider:'), 'Use a built-in or a local JS or .py policy');
-  const file = ['random', 'idle', 'informed'].includes(id)
-    ? (id === 'informed' && manifest.baselines?.informed ? path.resolve(dir, manifest.baselines.informed) : new URL('./arena.mjs', import.meta.url))
-    : id;
-  requireThat(file instanceof URL || /\.(?:cjs|mjs|js|py)$/.test(file), 'Use a built-in or a local JS or .py policy');
-  const bytes = await readFile(file);
-  return { id, entrySha256: createHash('sha256').update(bytes).digest('hex') };
+// Check the schema rules used by the making block and identify the failing field.
+function validateMaking(value, rule, field) {
+  if (rule.$ref) rule = RUN_CARD_SCHEMA.$defs[rule.$ref.slice('#/$defs/'.length)];
+  const matchesType = {
+    object: value !== null && typeof value === 'object' && !Array.isArray(value),
+    array: Array.isArray(value),
+    integer: Number.isInteger(value),
+    number: Number.isFinite(value),
+    string: typeof value === 'string',
+  };
+  requireThat(matchesType[rule.type], `${field} must be ${rule.type}`);
+  if (rule.enum) requireThat(rule.enum.includes(value), `${field} must be one of ${rule.enum.join(', ')}`);
+  if (rule.minimum !== undefined) requireThat(value >= rule.minimum, `${field} must be at least ${rule.minimum}`);
+  if (rule.maximum !== undefined) requireThat(value <= rule.maximum, `${field} must be at most ${rule.maximum}`);
+  if (rule.minLength !== undefined) requireThat(value.length >= rule.minLength, `${field} must be nonempty`);
+  if (rule.items) value.forEach((item, index) => validateMaking(item, rule.items, `${field}[${index}]`));
+  if (rule.properties) {
+    for (const [key, entry] of Object.entries(value)) {
+      requireThat(Object.hasOwn(rule.properties, key), `${field}.${key} is not a supported field`);
+      validateMaking(entry, rule.properties[key], `${field}.${key}`);
+    }
+  }
+}
+
+async function readMaking(dir, options) {
+  const fromFile = dir === undefined ? {} : await packageJSON(path.resolve(dir), MAKING_FILE).catch((error) => {
+    if (error.code === 'ENOENT') return {};
+    if (error instanceof SyntaxError) throw new Error(`${MAKING_FILE} must contain valid JSON`);
+    throw error;
+  });
+  validateMaking(fromFile, MAKING_SCHEMA, MAKING_FILE);
+
+  const making = { ...fromFile };
+  for (const [key, rule] of Object.entries(MAKING_SCHEMA.properties)) {
+    const flag = 'making-' + key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+    const value = options[flag];
+    if (value === undefined) continue;
+    if (rule.type === 'string') making[key] = value;
+    else {
+      try { making[key] = JSON.parse(value); }
+      catch { throw new Error(`--${flag} must contain valid JSON`); }
+    }
+  }
+  validateMaking(making, MAKING_SCHEMA, 'making');
+  return making;
 }
 
 export async function runCard(dir, options = {}) {
@@ -276,37 +329,63 @@ export async function runCard(dir, options = {}) {
     'Use --private for non-showcase splits or private evidence');
   requireThat(options['window-n'] === undefined || options['window-policy'], '--window-n requires --window-policy');
   requireThat(!existsSync(out), 'Run card output already exists: ' + out);
+  if (dir && await isWrappedPackage(dir)) {
+    requireThat(['split', 'capability', 'evidence', 'difficulty', 'scenario', 'policies', 'seeds', 'n', 'window-policy']
+      .every((key) => options[key] === undefined), 'Wrapped games have no authored difficulty scale or task splits');
+    const card = await replayWrappedCard(dir);
+    return writeCard(out, card, false);
+  }
   const ids = (options.policies ?? 'random,informed').split(',');
   requireThat(ids.length === 2 && ids.every(Boolean) && ids[0] !== ids[1], 'Use --policies baseline,candidate');
   const seeds = options.seeds?.split(',').map(Number);
   requireThat(seeds === undefined || options.n === undefined, 'Use either --seeds or --n');
 
   const template = dir === undefined ? DEMO : templateFromSourceDirectory(dir);
+  const making = await readMaking(dir, options);
   if (template) dir = materializeTemplatePreview(template);
   const packagePath = relative(dir);
   const client = connectStdio(packagePath);
   let description;
   try { description = await client.describe(); }
   finally { await client.close(); }
-  requireThat(description.tasks?.splits?.[split], `The game does not declare env.tasks.splits.${split}. Add a disjoint showcase range, or run ${shellCommand(['npx', 'ga', 'runcard', packagePath, '--private', '--split', 'heldout'])}.`);
+  requireThat(description.tasks?.splits?.[split], `The game does not declare env.tasks.splits.${split}. Add a disjoint showcase range, or run ${shellCommand(['npx', '--no-install', 'ga', 'runcard', packagePath, '--private', '--split', 'heldout'])}.`);
   const capabilityId = options.capability ?? description.capabilities?.[0]?.id;
-  requireThat(description.capabilities?.some(({ id }) => id === capabilityId), 'Unknown capability: ' + capabilityId);
+  const capability = description.capabilities?.find(({ id }) => id === capabilityId);
+  requireThat(capability, 'Unknown capability: ' + capabilityId);
   const manifest = JSON.parse(await readFile(path.join(dir, 'ga.json'), 'utf8'));
-  const [baseline, candidate] = await Promise.all(ids.map((id) => policyEntry(dir, manifest, id)));
+  const [baseline, candidate] = await Promise.all(ids.map((id) => policyIdentity(id, dir, manifest)));
+  requireThat(baseline.policyId && candidate.policyId, 'Use a built-in or a frozen local policy');
+  const evidenceBytes = options.evidence && await readFile(options.evidence);
+  const source = evidenceBytes && JSON.parse(evidenceBytes);
+  const benchmark = source?.format === EVIDENCE_FORMAT;
+  const submitted = benchmark ? await readEvidenceLink(options.evidence, source.arena) : null;
+  if (benchmark) {
+    requireThat(manifest.env?.benchmark?.familyFolds?.heldout?.includes(split),
+      'Benchmark cards need a declared family holdout');
+    requireThat(source.capabilityId === capability.id, 'Benchmark evidence must name the selected capability');
+  }
   const scenario = options.scenario ?? description.tasks.scenarios?.[0];
+  if (benchmark) {
+    const difficulty = options.difficulty === undefined ? description.tasks.defaultDifficulty : Number(options.difficulty);
+    requireThat((capability.eval?.scenario === undefined || capability.eval.scenario === scenario)
+      && (capability.eval?.difficulties === undefined || capability.eval.difficulties.includes(difficulty)),
+    'Benchmark settings do not match the capability evaluation');
+  }
   const arena = await runArena(packagePath, {
     policies: ids, split, seeds, n: Number(options.n ?? 32),
     difficulty: options.difficulty === undefined ? undefined : Number(options.difficulty),
-    scenario,
+    scenario, keepTrace: benchmark,
   }).catch((error) => {
     if (!error.message.includes('Declare baselines.informed')) throw error;
-    throw new Error(`${error.message}. Set baselines.informed to a package-relative policy module, or run ${shellCommand(['npx', 'ga', 'runcard', packagePath, '--policies', 'random,./your-policy.mjs'])} after creating the policy file.`);
+    throw new Error(`${error.message}. Set baselines.informed to a package-relative policy module, or run ${shellCommand(['npx', '--no-install', 'ga', 'runcard', packagePath, '--policies', 'random,./your-policy.mjs'])} after creating the policy file.`);
   });
+  requireThat(isDeepStrictEqual(arena.policies, [baseline, candidate]), 'Policy changed before card evaluation');
   const measuredWindow = options['window-policy'] && await runWindow(packagePath, {
     policy: options['window-policy'], n: Number(options['window-n'] ?? 32), scenario, serveCount: 0,
   });
-  const evidence = options.evidence
-    ? await readBenchmarkEvidence(options.evidence, arena, { baseline, candidate }) : undefined;
+  const evidence = benchmark
+    ? { replay: await verifyBenchmarkReplay(dir, options.evidence, evidenceBytes, source, submitted, arena, measuredWindow) }
+    : source ? readSuppliedEvidence(source, arena, { baseline, candidate }) : undefined;
   const copy = Object.fromEntries(await Promise.all(Object.keys(COPY).map(async (lang) => {
     const strings = await packageJSON(path.resolve(dir), `${manifest.i18n?.dir ?? 'game/i18n'}/${lang}.json`)
       .catch(() => null);
@@ -314,17 +393,94 @@ export async function runCard(dir, options = {}) {
     return [lang, { title, ...manifest.runCard?.copy?.[lang] }];
   })));
   const card = buildRunCard({ description, arena, packagePath, title: manifest.title ?? arena.game.id,
-    capabilityId, policies: { baseline, candidate }, split, privateCard, measuredWindow, evidence, copy });
+    capabilityId, policies: { baseline, candidate }, split, privateCard, measuredWindow, evidence, copy, making });
+  return writeCard(out, card, !privateCard);
+}
+
+async function writeCard(out, card, html) {
   await mkdir(path.dirname(out), { recursive: true });
   await mkdir(out);
   await writeFile(path.join(out, 'run-card.json'), JSON.stringify(card, null, 2) + '\n', { flag: 'wx' });
-  if (!privateCard) await writeFile(path.join(out, 'index.html'), renderRunCard(card), { flag: 'wx' });
-  console.log([path.join(out, 'run-card.json'), ...(!privateCard ? [path.join(out, 'index.html')] : [])].join('\n'));
+  if (html) await writeFile(path.join(out, 'index.html'), renderRunCard(card), { flag: 'wx' });
+  console.log([path.join(out, 'run-card.json'), ...(html ? [path.join(out, 'index.html')] : [])].join('\n'));
   return 0;
 }
 
-async function readBenchmarkEvidence(file, arena, { baseline, candidate }) {
-  const source = JSON.parse(await readFile(file, 'utf8'));
+async function readEvidenceLink(indexFile, link) {
+  requireThat(typeof link?.path === 'string' && link.path.trim() && /^[a-f0-9]{64}$/.test(link.sha256 ?? ''),
+    'Benchmark evidence links require a path and SHA-256');
+  const file = path.resolve(path.dirname(indexFile), link.path);
+  const bytes = await readFile(file);
+  requireThat(sha256(bytes) === link.sha256, 'Benchmark evidence digest mismatch: ' + file);
+  return { file, bytes, sha256: link.sha256 };
+}
+
+async function verifyBenchmarkReplay(dir, indexFile, indexBytes, source, submitted, arena, measuredWindow) {
+  // Compare JSON wire values so optional undefined fields cannot affect replay.
+  requireThat(isDeepStrictEqual(JSON.parse(submitted.bytes), JSON.parse(JSON.stringify(arena))),
+    'Benchmark arena replay mismatch in build, policies, ordered tasks or episode traces');
+  requireThat(Array.isArray(source.foldUsage), 'Benchmark evidence needs the list of fit and selection logs');
+  const logs = await Promise.all(source.foldUsage.map((link) => readEvidenceLink(indexFile, link)));
+  const test = arena.tasks[0];
+  const env = await loadEnv(dir);
+  try {
+    requireThat(isDeepStrictEqual(env.identity, arena.game), 'Benchmark package changed during replay');
+    const { splits } = env.manifest.env.tasks;
+    const { familyFolds } = env.manifest.env.benchmark;
+    requireThat([familyFolds.train, familyFolds.heldout].every((group) => Array.isArray(group) && group.length),
+      'Invalid declared family folds');
+    const names = [...familyFolds.train, ...familyFolds.heldout];
+    requireThat(new Set(names).size === names.length &&
+      names.every((name) => Object.hasOwn(splits, name) && !['train', 'heldout', 'validation', 'showcase'].includes(name)),
+    'Invalid declared family folds');
+    requireThat(test.familyId === test.split && test.familySignature &&
+      arena.tasks.every(({ familyId, familySignature }) => familyId === test.familyId && familySignature === test.familySignature),
+    'Benchmark test split needs one stable family signature');
+    const testRange = splits[test.split];
+    const compared = [];
+    const assertDisjoint = (tasks) => {
+      requireThat(tasks.every(({ seed, split, familyId, familySignature }) => split !== test.split &&
+        familyId !== test.familyId && familySignature !== test.familySignature &&
+        (seed < testRange.from || seed > testRange.to)),
+      'Benchmark test family overlaps fitting or selection');
+    };
+    for (const [split, range] of Object.entries(splits)) {
+      if (split === test.split) continue;
+      requireThat(range.to < testRange.from || testRange.to < range.from, 'Benchmark family seed ranges overlap');
+      const n = Math.min(48, range.to - range.from + 1);
+      const tasks = describeTasks(env, sampleTasks(env, { split, n, difficulty: test.difficulty, scenario: test.scenario }));
+      assertDisjoint(tasks);
+      compared.push({ split, n });
+    }
+    const uses = [...(measuredWindow?.foldUsage ?? [])];
+    for (const { file, bytes } of logs) {
+      const rows = file.endsWith('.jsonl')
+        ? bytes.toString('utf8').trim().split('\n').map((line) => JSON.parse(line)) : [JSON.parse(bytes)];
+      requireThat(isDeepStrictEqual(rows[0]?.game, arena.game) && Array.isArray(rows[0]?.foldUsage),
+        'Benchmark fold log is missing current-build usage: ' + file);
+      for (const row of rows) {
+        requireThat(Array.isArray(row.foldUsage) || row.status === 'error', 'Benchmark fold log is missing usage: ' + file);
+        uses.push(...(row.foldUsage ?? []));
+      }
+    }
+    for (const use of uses) {
+      requireThat(Array.isArray(use?.tasks) && use.tasks.length && use.tasks.every((task) => task.split === use.split),
+        'Invalid fit or selection usage');
+      // Recompute mechanics for every consumed descriptor. Logs alone cannot attest disjointness.
+      assertDisjoint(use.tasks);
+      assertDisjoint(describeTasks(env, use.tasks));
+    }
+    return {
+      format: EVIDENCE_FORMAT, manifest: { path: path.resolve(indexFile), sha256: sha256(indexBytes) },
+      arena: { path: submitted.file, sha256: submitted.sha256 },
+      foldUsage: logs.map(({ file, sha256 }) => ({ path: file, sha256 })),
+      family: { id: test.familyId, signature: test.familySignature, compared, consumedTaskEntries: uses.reduce(
+        (count, { tasks }) => count + tasks.length, 0) },
+    };
+  } finally { env.close(); }
+}
+
+function readSuppliedEvidence(source, arena, { baseline, candidate }) {
   const match = (entry) => arena.tasks.every((task, index) =>
     ['seed', 'split', 'difficulty', 'scenario'].every((key) => task[key] === entry[index]?.[key]));
   const hasSource = (value) => typeof value?.evidence === 'string' && value.evidence.trim();

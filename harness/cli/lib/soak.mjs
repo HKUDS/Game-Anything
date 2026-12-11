@@ -7,6 +7,7 @@ import { performanceBudget } from './perf.mjs';
 import { BROWSER_READY_MS, gameReady, pressStart, UsageError } from './runtime.mjs';
 import { gamePlatforms, isCanvasOnly, platformSkipped, platformViewport } from './presentation.mjs';
 import { scriptMatches } from './i18n.mjs';
+import { driveIdle, validIdleInput } from './live-input.mjs';
 
 const MINUTE = 60_000;
 const CHECK = 'opens-and-plays';
@@ -152,10 +153,21 @@ async function applyInput(page, profile, id, before) {
       ready = await page.waitForFunction(visibleActionIndices, id, { polling: 50, timeout: INPUT_MS });
       indices = await ready.jsonValue();
     } catch (error) {
-      throw error.name === 'TimeoutError' ? unavailable() : error;
+      if (error.name !== 'TimeoutError') throw error;
     } finally {
       await ready?.dispose();
     }
+  }
+  if (!indices) {
+    // An idle action may be driven by its declared time, key or drag input instead of a control.
+    const declared = await page.evaluate((wanted) =>
+      window.__GA__.legalActions().find((action) => action.id === wanted && action.idle)?.input, id);
+    if (!validIdleInput(declared)) throw unavailable();
+    try { await driveIdle(page, declared, JSON.stringify(before.state)); }
+    catch (error) {
+      throw error.name === 'TimeoutError' ? new Error(`The declared ${declared.kind} input for “${id}” left the game unchanged.`) : error;
+    }
+    return page.evaluate(readGame);
   }
   for (const index of indices) {
     try {

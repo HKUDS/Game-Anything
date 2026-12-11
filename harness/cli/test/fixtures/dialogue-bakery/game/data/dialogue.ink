@@ -3,6 +3,7 @@ VAR mixed = false
 VAR tried_oven = false
 VAR stayed_quiet = false
 VAR hold_hatch = false
+VAR hatch_held = false
 VAR ticket_owner = "nell"
 VAR loaf_owner = ""
 VAR outcome = 0
@@ -74,6 +75,7 @@ scene.hatch
 === hatch_wait ===
 { hold_hatch:
     ~ hold_hatch = false
+    ~ hatch_held = true
     dialogue.line.mia_grace # speaker:mia # to:nell # expression:steady
     -> hatch
 }

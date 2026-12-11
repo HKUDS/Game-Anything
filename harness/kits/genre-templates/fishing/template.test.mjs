@@ -125,3 +125,58 @@ test('shared builder options keep the loaded theme and apply title overrides', (
   assert.equal(manifest.style.pack, 'cozy-pixel');
   assert.equal(JSON.parse(files['game/i18n/zh-CN.json']).title, '新调查');
 });
+
+test('ports select the requested look and leave the compiled fishing environment byte-identical', () => {
+  const defaults = filesForFishing('default');
+  for (const pack of ['cozy-pixel', 'ink-and-paper', 'bold-comic']) {
+    const files = filesForFishing('default', { pack });
+    const manifest = JSON.parse(files['ga.json']);
+    assert.equal(manifest.style.pack, pack);
+    assert.deepEqual(manifest.material, { version: 1, kind: 'template' });
+    for (const locale of ['en', 'zh-CN']) {
+      const copy = JSON.parse(files['game/i18n/' + locale + '.json']);
+      assert.deepEqual([copy.title, copy.subtitle], ['XXX', 'XXX']);
+    }
+    for (const file of ['game/rules.js', 'game/data/rules.json', 'design/levels.json', 'design/knowledge.json', 'agents/informed.mjs']) {
+      assert.equal(files[file], defaults[file], file);
+    }
+    assert.ok(files['game/look-packs/' + pack + '/look/fishing.mjs']);
+    assert.equal(JSON.parse(files['game/audio/cues.mjs'].slice('export default '.length, -2)).pack, pack);
+  }
+  assert.throws(() => filesForFishing('default', { pack: 'flat-vector' }), /Unsupported Fishing look/);
+});
+
+test('each existing beat has paired decisions for the rules it promises', () => {
+  const files = filesForFishing('default');
+  const { G, act, rules } = boot(files);
+  const plan = JSON.parse(files['design/levels.json']);
+  const rounds = [0, ...rules.config.beats];
+  const wait = (count) => Array(count).fill('wait');
+  const witness = {
+    K1: { setup: ['cast', 'recast'], follow: ['cast', 'mend'], violate: ['bait-1', 'cast', 'mend'],
+      decisions: [1, 2], expected: ['nibble', 'noContact'] },
+    K2: { setup: ['cast', 'mend', 'wait'], follow: ['strike'], violate: ['wait'],
+      decisions: [1, 1], expected: ['hooked', 'pulledLate'] },
+    K3: { setup: entry, follow: ['yield'], violate: ['reel'],
+      decisions: [1, 1], expected: ['gaveLine', 'snapped'] },
+  };
+  for (const [index, beat] of plan.beats.entries()) {
+    for (const id of beat.rules) {
+      const { setup, follow, violate, decisions, expected } = witness[id];
+      G.reset(8);
+      act(...wait(rounds[index]), ...setup);
+      assert.equal(G.phase(), beat.id);
+      const start = G.snapshot();
+      for (const [n, route] of [follow, violate].entries()) {
+        G.restore(start);
+        const branch = n === 0 ? 'follow' : 'violate';
+        const pivot = decisions[n] - 1;
+        act(...route.slice(0, pivot));
+        assert.ok(G.actionTags(route[pivot]).includes(id + ':' + branch), beat.id + ' ' + id + ' ' + branch);
+        act(...route.slice(pivot));
+        if (id === 'K1' && G.state().mode === 'drift') act('wait');
+        assert.equal(G.state().notice, expected[n]);
+      }
+    }
+  }
+});

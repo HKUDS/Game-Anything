@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "fill": "settling",
+  "subject": "Environmental Science",
+  "topic": "Interconnected settling basins",
+  "source": {
+    "id": "settling-solids-model",
+    "publisher": "City-builder template maintainers",
+    "version": "3.0",
+    "file": "design/domain.md",
+    "scope": "public",
+    "summary": "Local settling and routed solids ledger in normalized solids-mass units."
+  },
+  "units": {
+    "input": "throughput per area unit",
+    "area": "model area unit",
+    "coefficient": "dimensionless solids loading fraction",
+    "amount": "solids-mass unit",
+    "time": "model time unit"
+  },
+  "slots": {
+    "K1": {
+      "claim": "For equal throughput per square metre and exposure area, a higher measured solids loading fraction delivers more suspended material to settling units.",
+      "terms": [
+        "solids loading fraction",
+        "suspended material"
+      ],
+      "parameters": {
+        "input": 9,
+        "area": 30,
+        "coefficient": 0.2
+      }
+    },
+    "K2": {
+      "claim": "A settling unit's sludge compartment can retain material only up to its remaining capacity; surplus travels to the next unit under the stated design.",
+      "terms": [
+        "sludge compartment",
+        "surplus sludge"
+      ],
+      "parameters": {
+        "incoming": 50,
+        "freeCapacity": 30,
+        "excessRoute": "next settling unit"
+      }
+    },
+    "K3": {
+      "claim": "An upstream settling unit treats an inflow only if that stream enters it; a bypass reaches the next unit untreated.",
+      "terms": [
+        "upstream settling unit",
+        "untreated bypass"
+      ],
+      "parameters": {
+        "directedLinks": [
+          [
+            "inlet",
+            "unit"
+          ],
+          [
+            "unit",
+            "outlet"
+          ]
+        ],
+        "position": "unit",
+        "test": "on path before outlet"
+      }
+    },
+    "K4": {
+      "claim": "For equal net material delivered, a shorter batch can exceed the rated processing flux even when the full ledger fits total daily capacity.",
+      "terms": [
+        "rated processing flux",
+        "daily capacity"
+      ],
+      "parameters": {
+        "volume": 60,
+        "duration": 5,
+        "rateLimit": 10
+      }
+    }
+  },
+  "exposureScale": 5,
+  "display": {
+    "en": [
+      "Solids load",
+      "Sludge compartment",
+      "Upstream unit",
+      "Outfall flux",
+      "Next settling unit"
+    ],
+    "zh-CN": [
+      "固体负荷",
+      "污泥仓",
+      "上游沉降单元",
+      "排口通量",
+      "下一沉降单元"
+    ]
+  },
+  "rules": [
+    {
+      "id": "K1",
+      "shape": "ratio-trade-off",
+      "kind": "skill",
+      "misconception": "Choose the high-loading surface where the lower-loading option is needed.",
+      "section": "K1 · Source loading",
+      "boundary": "simplified",
+      "boundaryNote": "Throughput per area, exposed area and a measured solids fraction give a relative solids load for each modeled batch.",
+      "dependsOn": [],
+      "verification": "Matched legal decisions and one-variable counterfactuals in rules/check.mjs."
+    },
+    {
+      "id": "K2",
+      "shape": "conservation",
+      "kind": "skill",
+      "misconception": "Treat a full or absent store as enough to absorb the next inflow.",
+      "section": "K2 · Storage ledger",
+      "boundary": "simplified",
+      "boundaryNote": "Zero available capacity captures zero solids. Occupancy carries forward; surplus follows the path to the next settling unit. A scheduled purge happens before the batch.",
+      "dependsOn": [],
+      "verification": "Matched legal decisions and one-variable counterfactuals in rules/check.mjs."
+    },
+    {
+      "id": "K3",
+      "shape": "spatial-constraint",
+      "kind": "skill",
+      "misconception": "Put storage on a bypass and expect it to intercept the connected source.",
+      "section": "K3 · Directed paths",
+      "boundary": "simplified",
+      "boundaryNote": "Follow the inlet → unit → outlet links. A unit intercepts only solids routed through it upstream of the outlet.",
+      "dependsOn": [],
+      "verification": "Matched legal decisions and one-variable counterfactuals in rules/check.mjs."
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "kind": "skill",
+      "misconception": "Use a short release because it carries the same total load.",
+      "section": "K4 · Peak limits",
+      "boundary": "simplified",
+      "boundaryNote": "Surplus solids load per model time unit is compared with each route’s processing cutoff. Equality leaves the route open.",
+      "dependsOn": [],
+      "verification": "Matched legal decisions and one-variable counterfactuals in rules/check.mjs."
+    }
+  ]
+}

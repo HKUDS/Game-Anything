@@ -104,3 +104,18 @@ async function driveGesture(page, event, arm) {
     }
   }
 }
+
+// An idle action without a visible control declares how the player drives it (game-api.md, "idle").
+// `time` advances on its own every `everyMs`; `key` and `axis` reuse the input witness gestures.
+export const IDLE_TIME_LIMIT_MS = 10000;
+export function validIdleInput(input) {
+  if (input?.kind === 'time') return Number.isFinite(input.everyMs) && input.everyMs > 0 && input.everyMs <= IDLE_TIME_LIMIT_MS;
+  return (input?.kind === 'key' || input?.kind === 'axis') && Boolean(validGesture(input));
+}
+
+/** Drives a declared idle input and resolves once the game state changed, or throws on timeout. */
+export async function driveIdle(page, input, previousState) {
+  if (input.kind !== 'time') await driveGesture(page, input);
+  await (await page.waitForFunction((previous) => JSON.stringify(window.__GA__.state()) !== previous,
+    previousState, { polling: 50, timeout: (input.kind === 'time' ? input.everyMs : 0) + 1500 })).dispose();
+}

@@ -9,32 +9,32 @@
     {
       "id": "default",
       "title": {
-        "en": "Light the Park",
-        "zh-CN": "点亮公园"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": null
     },
     {
       "id": "bridge",
       "title": {
-        "en": "Ridge Bridges",
-        "zh-CN": "山径搭桥"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "bold-comic"
     },
     {
       "id": "water",
       "title": {
-        "en": "Water the Park",
-        "zh-CN": "公园灌溉"
+        "en": "XXX",
+        "zh-CN": "XXX"
       },
       "stylePack": "flat-vector"
     }
   ],
   "readme": [
     "Builder sandbox",
-    "**Light the Park**. Build a safe route between the source and the goal, then test it.",
-    "**Water the Park**, Flat Vector. **Ridge Bridges**, Bold Comic."
+    "Build a safe route between the source and the goal, then test it.",
+    "Wires, bridge spans and irrigation pipes."
   ],
   "perf": {
     "laptop": [
@@ -65,5 +65,10 @@
       "styleFiles",
       "dependencies"
     ]
-  }
+  },
+  "looks": [
+    "cozy-pixel",
+    "ink-and-paper",
+    "bold-comic"
+  ]
 }

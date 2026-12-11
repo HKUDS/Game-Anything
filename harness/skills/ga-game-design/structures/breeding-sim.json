@@ -1,0 +1,560 @@
+{
+  "version": 2,
+  "template": "breeding-sim",
+  "genre": {
+    "doc": "management-sim.md",
+    "match": "nearest",
+    "rationale": "The repeated choice allocates limited space and source inventory against orders while outcomes resolve."
+  },
+  "targetMinutes": 18.5,
+  "acts": [
+    {
+      "id": "act-1",
+      "focus": "Establish known parent stock"
+    },
+    {
+      "id": "act-2",
+      "focus": "Reserve useful candidates from incomplete evidence"
+    },
+    {
+      "id": "act-3",
+      "focus": "Fill orders using unfamiliar origins"
+    }
+  ],
+  "levels": [
+    {
+      "id": "l01",
+      "act": "act-1",
+      "minutes": 1.25,
+      "tension": 0.16,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K1",
+        "slots": [
+          "K1"
+        ],
+        "description": "Give K1 a pair of known sources and one drawable result at a time"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Choose a pairing that can produce the requested outcome"
+    },
+    {
+      "id": "l02",
+      "act": "act-1",
+      "minutes": 1.75,
+      "tension": 0.34,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K2",
+        "slots": [
+          "K2"
+        ],
+        "description": "Present different origins with the same visible result for K2"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "practise"
+        },
+        {
+          "id": "K2",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Keep a viable candidate even though its display matches another"
+    },
+    {
+      "id": "l03",
+      "act": "act-1",
+      "minutes": 1.5,
+      "tension": 0.23,
+      "rest": {
+        "active": true,
+        "activity": "Inspect several seeded sample draws without using stock"
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K3",
+        "slots": [
+          "K3"
+        ],
+        "description": "Make one pairing produce multiple weighted results for K3"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "practise"
+        },
+        {
+          "id": "K3",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Choose a pairing suited to the order rather than to one lucky draw"
+    },
+    {
+      "id": "l04",
+      "act": "act-2",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "knowledge-rule",
+        "id": "K4",
+        "slots": [
+          "K4"
+        ],
+        "description": "Offer a known comparison source to disambiguate K4 evidence"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "practise"
+        },
+        {
+          "id": "K4",
+          "stage": "meet"
+        }
+      ],
+      "objective": "Use an observed result to rule out an incompatible hidden state"
+    },
+    {
+      "id": "l05",
+      "act": "act-2",
+      "minutes": 2.25,
+      "tension": 0.69,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n05",
+        "slots": [
+          "K1",
+          "K2"
+        ],
+        "description": "Introduce a reserve order that requires keeping an uncertain candidate under K1 and K2"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "practise"
+        },
+        {
+          "id": "K1",
+          "stage": "combine"
+        },
+        {
+          "id": "K2",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Reserve viable sources while fulfilling the immediate order"
+    },
+    {
+      "id": "l06",
+      "act": "act-2",
+      "minutes": 1.5,
+      "tension": 0.36,
+      "rest": {
+        "active": true,
+        "activity": "Review candidate records and retract uncommitted assignments"
+      },
+      "newElement": {
+        "kind": "combination",
+        "id": "n06",
+        "slots": [
+          "K3",
+          "K4"
+        ],
+        "description": "Cap the number of available diagnostic draws for K3 and K4"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "combine"
+        },
+        {
+          "id": "K4",
+          "stage": "combine"
+        }
+      ],
+      "objective": "Allocate draws and keep a legal fallback after inconclusive results"
+    },
+    {
+      "id": "l07",
+      "act": "act-2",
+      "minutes": 2,
+      "tension": 0.77,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n07",
+        "slots": [
+          "K1"
+        ],
+        "description": "Remove one source label for K1"
+      },
+      "rules": [
+        {
+          "id": "K1",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Honor the order using provenance rather than a supplied pairing recipe"
+    },
+    {
+      "id": "l08",
+      "act": "act-3",
+      "minutes": 1.75,
+      "tension": 0.47,
+      "rest": {
+        "active": true,
+        "activity": "Rearrange the candidate bench and inspect past results for free"
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n08",
+        "slots": [
+          "K2"
+        ],
+        "description": "Show indistinguishable candidates from a new pool for K2"
+      },
+      "rules": [
+        {
+          "id": "K2",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Sort them by what the display can establish"
+    },
+    {
+      "id": "l09",
+      "act": "act-3",
+      "minutes": 2,
+      "tension": 0.83,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "mechanic",
+        "id": "n09",
+        "slots": [
+          "K3"
+        ],
+        "description": "Give two possible pairings scarce holding space for K3"
+      },
+      "rules": [
+        {
+          "id": "K3",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Allocate space using the outcome frequencies and the new order mix"
+    },
+    {
+      "id": "l10",
+      "act": "act-3",
+      "minutes": 2.75,
+      "tension": 0.96,
+      "rest": {
+        "active": false,
+        "activity": null
+      },
+      "newElement": {
+        "kind": "pressure",
+        "id": "n10",
+        "slots": [
+          "K4"
+        ],
+        "description": "Demand a final disposition from a previously unseen K4 observation pattern"
+      },
+      "rules": [
+        {
+          "id": "K4",
+          "stage": "transfer"
+        }
+      ],
+      "objective": "Commit only what the evidence justifies and fulfill the remaining order"
+    }
+  ],
+  "slots": [
+    {
+      "id": "K1",
+      "shape": "classification",
+      "parameters": {
+        "sources": "array",
+        "drawsPerSource": "number",
+        "drawRule": "string"
+      },
+      "progression": {
+        "meet": [
+          "l01"
+        ],
+        "practise": [
+          "l02"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l07"
+        ]
+      }
+    },
+    {
+      "id": "K2",
+      "shape": "classification",
+      "parameters": {
+        "inputOutputMap": "object",
+        "hiddenStates": "array"
+      },
+      "progression": {
+        "meet": [
+          "l02"
+        ],
+        "practise": [
+          "l03"
+        ],
+        "combine": [
+          "l05"
+        ],
+        "transfer": [
+          "l08"
+        ]
+      }
+    },
+    {
+      "id": "K3",
+      "shape": "ratio-trade-off",
+      "parameters": {
+        "sources": "array",
+        "outcomeWeights": "array",
+        "normalization": "string"
+      },
+      "progression": {
+        "meet": [
+          "l03"
+        ],
+        "practise": [
+          "l04"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l09"
+        ]
+      }
+    },
+    {
+      "id": "K4",
+      "shape": "evidence-update",
+      "parameters": {
+        "knownSource": "string",
+        "decisiveObservation": "string",
+        "remainingIfAbsent": "array"
+      },
+      "progression": {
+        "meet": [
+          "l04"
+        ],
+        "practise": [
+          "l05"
+        ],
+        "combine": [
+          "l06"
+        ],
+        "transfer": [
+          "l10"
+        ]
+      }
+    }
+  ],
+  "midgameTurn": {
+    "level": "l05",
+    "description": "Introduce a reserve order that requires keeping an uncertain candidate under K1 and K2"
+  },
+  "climax": "l10",
+  "ceremonies": [
+    {
+      "level": "l05",
+      "description": "Reveal which candidates can meet the newly restricted order while keeping the reserve visible"
+    },
+    {
+      "level": "l10",
+      "description": "Reveal the final test samples beside the delivery and the remaining uncertainty"
+    }
+  ],
+  "examples": [
+    {
+      "subject": "Biology",
+      "topic": "Pea seed shape",
+      "slots": {
+        "K1": {
+          "claim": "Each offspring receives one allele from each parent; a heterozygote contributes either with equal probability in the simple model.",
+          "terms": [
+            "heterozygote",
+            "seed-shape allele"
+          ],
+          "parameters": {
+            "sources": [
+              "Rr",
+              "rr"
+            ],
+            "drawsPerSource": 1,
+            "drawRule": "uniform within parent"
+          }
+        },
+        "K2": {
+          "claim": "At the seed-shape locus, RR and Rr give round seeds and rr gives wrinkled seeds in the simple complete-dominance model.",
+          "terms": [
+            "wrinkled seeds",
+            "complete dominance"
+          ],
+          "parameters": {
+            "inputOutputMap": {
+              "RR": "round",
+              "Rr": "round",
+              "rr": "wrinkled"
+            },
+            "hiddenStates": [
+              "RR",
+              "Rr",
+              "rr"
+            ]
+          }
+        },
+        "K3": {
+          "claim": "Independent Rr × Rr crosses have expected genotype proportions 1 RR to 2 Rr to 1 rr.",
+          "terms": [
+            "genotype proportion",
+            "carrier cross"
+          ],
+          "parameters": {
+            "sources": [
+              "Rr",
+              "Rr"
+            ],
+            "outcomeWeights": [
+              1,
+              2,
+              1
+            ],
+            "normalization": "sum weights"
+          }
+        },
+        "K4": {
+          "claim": "A wrinkled offspring with an rr tester reveals that a round parent carries r; repeated round offspring alone do not prove that it lacks r.",
+          "terms": [
+            "recessive tester",
+            "round parent"
+          ],
+          "parameters": {
+            "knownSource": "rr",
+            "decisiveObservation": "wrinkled",
+            "remainingIfAbsent": [
+              "RR",
+              "Rr"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "subject": "Mathematics",
+      "topic": "Identifying a hidden token bag",
+      "slots": {
+        "K1": {
+          "claim": "Drawing one ticket uniformly from each independent two-ticket bag gives either ticket in a mixed bag equal probability.",
+          "terms": [
+            "two-ticket bag",
+            "uniform draw"
+          ],
+          "parameters": {
+            "sources": [
+              "AB",
+              "BB"
+            ],
+            "drawsPerSource": 1,
+            "drawRule": "uniform within bag"
+          }
+        },
+        "K2": {
+          "claim": "In a two-bag experiment, the recorded signal 'A appeared' maps AA and AB to yes and BB to no, so the yes signal hides which pair was drawn.",
+          "terms": [
+            "recorded signal",
+            "ticket pair"
+          ],
+          "parameters": {
+            "inputOutputMap": {
+              "AA": "yes",
+              "AB": "yes",
+              "BB": "no"
+            },
+            "hiddenStates": [
+              "AA",
+              "AB",
+              "BB"
+            ]
+          }
+        },
+        "K3": {
+          "claim": "One independent pick from each of two equal A/B bags yields AA, one of each, and BB with probabilities 1/4, 1/2 and 1/4.",
+          "terms": [
+            "equal A/B bags",
+            "unordered draw pair"
+          ],
+          "parameters": {
+            "sources": [
+              "AB",
+              "AB"
+            ],
+            "outcomeWeights": [
+              1,
+              2,
+              1
+            ],
+            "normalization": "sum weights"
+          }
+        },
+        "K4": {
+          "claim": "With a known all-B comparison bag, observing no A proves the candidate bag contains B; repeated A-present results cannot distinguish AA from AB with certainty.",
+          "terms": [
+            "comparison bag",
+            "A-present result"
+          ],
+          "parameters": {
+            "knownSource": "BB",
+            "decisiveObservation": "no A",
+            "remainingIfAbsent": [
+              "AA",
+              "AB"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

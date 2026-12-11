@@ -2,8 +2,10 @@
 
 `ga wrap` copies a playable HTML5 export and gives agents a seeded reset, discrete moves,
 observations, reward and episode endings. The original entry stays available under
-`game/source/`. The wrapper **adds no domain ground truth**. It reads the game's controls and
-score from the adapter you supply. Each output includes an `env-card.md` with its replay scope.
+`game/source/`. The adapter reads the supplied controls, observation and score.
+Each output includes an `env-card.md` with its replay scope. For authored domain
+rules or native held-out tasks, use the [native task workflow](RL_QUICK_PATH.md).
+Human learning claims have their own [measurement record](../../README.md#learning-and-agent-evidence).
 
 ## Try it
 
@@ -13,7 +15,7 @@ Run these commands from the Game-Anything checkout with the verification browser
 ga='harness/cli/ga.mjs'
 node "$ga" wrap --probe ./my-html5-export
 node "$ga" wrap ./my-html5-export --out ./wrapped-game --adapter ./adapter.json
-node "$ga" validate ./wrapped-game --only determinism
+node "$ga" verify ./wrapped-game --only determinism
 ```
 
 Use a new output directory whose parent exists. Probe prints JSON with a draft `adapter`, candidate
@@ -85,6 +87,24 @@ node "$ga" arena ./wrapped-game --policies random --seeds 7,11,23
 ```
 
 Imported games have no authored difficulty scale, so `ga window` and task splits are unavailable.
+
+## Replay the browser-adapter card
+
+A new wrap writes `env-card.json` beside the human-readable environment card.
+It records the adapter checksum, observation sources, seed, action list,
+per-step observation digests and the observed ending and score. Use
+`node harness/cli/ga.mjs runcard ./wrapped-game --out ./browser-card` to replay
+that evidence and export the browser-adapter card. An import has no authored
+task distribution, so benchmark status is unavailable.
+
+For a known terminal route, add a `witness` object to the adapter. Use an
+integer `seed`, a nonempty list of `actions` by ID within `maxSteps`, a
+boolean `win`, and the expected numeric `score`. Define all three readers
+`done`, `win` and `score`. Build replay checks that the original browser
+page reaches that ending at the last action and reads the expected score.
+Without an authored witness the card records the sampled smoke route.
+A horizon uses the browser observation evidence level. Terminal replay
+evidence requires a game ending and explicit done, win and score readers.
 
 ## Compatibility and limits
 

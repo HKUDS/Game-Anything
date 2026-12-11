@@ -1,7 +1,7 @@
 {
   "id": "last-car-down",
   "pack": "bold-comic",
-  "world": "Juniper Hill Funicular",
+  "world": "XXX",
   "domain": "Dispatch checks for a fictional hill funicular",
   "art": {
     "machine": "rail",
@@ -17,8 +17,8 @@
   },
   "locales": {
     "en": {
-      "title": "Last Car Down",
-      "room": "Juniper Hill Funicular",
+      "title": "XXX",
+      "room": "XXX",
       "speaker": "Platform guard",
       "sheet": "Signed departure card",
       "wire": "Platform telephone",
@@ -65,15 +65,15 @@
         "Arch": "Arch",
         "Free": "Free",
         "Work": "Work",
-        "Deng": "Deng",
-        "Luo": "Luo",
-        "Mo": "Mo"
+        "Deng": "Operator",
+        "Luo": "Dispatcher",
+        "Mo": "Inspector"
       },
-      "subtitle": "The control desk at Juniper Hill Funicular."
+      "subtitle": "XXX"
     },
     "zh-CN": {
-      "title": "末班下山",
-      "room": "杜松山缆车",
+      "title": "XXX",
+      "room": "XXX",
       "speaker": "站台值守",
       "sheet": "签字发车卡",
       "wire": "站台电话",
@@ -120,11 +120,11 @@
         "Arch": "拱门站",
         "Free": "通行",
         "Work": "施工",
-        "Deng": "邓",
-        "Luo": "罗",
-        "Mo": "莫"
+        "Deng": "操作员",
+        "Luo": "调度员",
+        "Mo": "检验员"
       },
-      "subtitle": "杜松山缆车的调度室。"
+      "subtitle": "XXX"
     }
   },
   "firstlook": {

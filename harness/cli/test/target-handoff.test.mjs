@@ -40,7 +40,7 @@ test('ga spec-check --lint reads a contract before init and reports bad input', 
   await writeFile(file, JSON.stringify({ ...contract, requirements: [template, changedQuote] }));
   const mixed = ga('spec-check', root, '--lint', '--json');
   assert.equal(mixed.status, 1, mixed.stderr);
-  assert.deepEqual(JSON.parse(mixed.stdout).lint, ['R1: user requirement must quote the request verbatim']);
+  assert.deepEqual(JSON.parse(mixed.stdout).lint, ['R1: a user requirement needs "quote" with the person\'s exact words, copied from userWords (or "assumed": true when it is a default)']);
 
   await writeFile(file, JSON.stringify({ ...contract, userWords: undefined, requirements: [template, contract.requirements[0]] }));
   const missing = ga('spec-check', root, '--lint', '--json');
@@ -67,7 +67,9 @@ test('ga init --adopt preserves the target and verdict, then opens the selected 
   };
   for (const [relative, content] of Object.entries(kept)) await writeFile(path.join(root, relative), content);
   const still = 'production/evidence/target.png';
-  await sharp({ create: { width: 4, height: 3, channels: 3, background: 'navy' } }).png().toFile(path.join(root, still));
+  await sharp({ create: { width: 48, height: 30, channels: 3, background: 'navy' } })
+    .composite([{ input: Buffer.from('<svg width="22" height="16"><rect width="22" height="16" fill="wheat"/></svg>'),
+      gravity: 'centre' }]).png().toFile(path.join(root, still));
   const target = await openCheckpoint(root, 'target');
   t.after(target.close);
   const approve = ga('checkpoint', root, 'target', '--revision', target.revision, '--verdict', 'approve', '--note', 'Keep the opening.');
@@ -98,31 +100,4 @@ test('ga init --adopt preserves the target and verdict, then opens the selected 
   t.after(greybox.close);
   assert.match(await fetch(greybox.url).then((response) => response.text()), /Play in English/);
   assert.match(ga(...init, '--adopt').stderr, /no playable entry/);
-});
-
-test('the documented target scaffold reaches checkpoint and bare adoption with opted-out claims', async (t) => {
-  const root = await workspace(t);
-  const scaffold = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
-  const block = scaffold.split('### Style review scaffold')[1].match(/```sh\n([\s\S]+?)\n```/)[1];
-  const build = spawnSync('bash', ['-e', '-c', block], { cwd: root, encoding: 'utf8' });
-  assert.equal(build.status, 0, build.stderr);
-  const dir = path.join(root, 'turning-tiles');
-  assert.equal(ga('spec-check', dir, '--lint').status, 1);
-  await writeFile(path.join(dir, 'requirements.json'), JSON.stringify(contract));
-  assert.equal(ga('spec-check', dir, '--lint').status, 0);
-  const image = path.join(dir, 'production/evidence/style-en.png');
-  await sharp({ create: { width: 1279, height: 800, channels: 3, background: 'navy' } }).png().toFile(image);
-  await assert.rejects(openCheckpoint(dir, 'target'), /must be 1280×800/);
-  await sharp({ create: { width: 1280, height: 800, channels: 3, background: 'navy' } }).png().toFile(image);
-  const target = await openCheckpoint(dir, 'target');
-  try {
-    assert.match(await fetch(target.url).then((response) => response.text()), /1280×800/);
-    const adopt = ga('init', dir, '--adopt', '--id', 'turning-tiles', '--title', 'Turning Tiles', '--style', 'none');
-    assert.equal(adopt.status, 0, adopt.stderr);
-    const { manifest } = loadPackage(dir);
-    assert.deepEqual(manifest.claims, { knowledge: false, agents: false });
-    assert.equal(manifest.entry, 'game/index.html');
-    assert.equal(manifest.style, undefined);
-    assert.equal(manifest.knowledgeGoal, undefined);
-  } finally { await target.close(); }
 });

@@ -10,8 +10,8 @@
     "zh-CN": "层叠田野、忙碌村落和清晰的手绘道路。"
   },
   "sampleTitle": {
-    "en": "Mail Routes",
-    "zh-CN": "山间邮路"
+    "en": "XXX",
+    "zh-CN": "XXX"
   },
   "dimension": "2d",
   "style": "motion-graphics",
@@ -23,7 +23,6 @@
   "references": [
     {
       "title": "Clear route hierarchy",
-      "page": "https://store.steampowered.com/app/1127500/Mini_Motorways/",
       "screenshot": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1127500/ss_605e3ca3cea0ce5dd5d784e51afd7a1b681f9443.1920x1080.jpg",
       "observation": "Route hierarchy and quiet coastline make the moving token readable at a glance."
     }
@@ -84,7 +83,23 @@
     "moodId": "calm-focus",
     "alternateMoodIds": [
       "playful"
-    ]
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": { "recipe": "ack" },
+        "contact": { "recipe": "contact", "clip": "contact.ogg" },
+        "mistake": { "recipe": "mistake" },
+        "pressure": { "recipe": "pressure" },
+        "success": { "recipe": "success" },
+        "loss": { "recipe": "loss" },
+        "win": { "recipe": "win" },
+        "draw": { "recipe": "draw" },
+        "bed": { "recipe": "bed" }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

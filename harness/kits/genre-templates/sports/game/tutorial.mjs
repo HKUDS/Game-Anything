@@ -48,6 +48,11 @@ function place(node, anchor, keepClear, width, height, preferAbove = false) {
     [x, anchor.top - h - gap], [x, anchor.bottom + gap],
     [anchor.right + gap, y], [anchor.left - w - gap, y],
   ];
+  for (const rect of keepClear) {
+    if (x < rect.right && x + w > rect.left && rect.top < anchor.top) {
+      candidates.push([x, rect.top - h - gap]);
+    }
+  }
   let best;
   for (const [index, [rawX, rawY]] of candidates.entries()) {
     const left = Math.min(Math.max(margin, rawX), Math.max(margin, width - w - margin));

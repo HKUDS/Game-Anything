@@ -1,29 +1,50 @@
 {
   "version": 1,
-  "rules": [
-    {
-      "id": "K1",
-      "kind": "skill",
-      "statement": "Series raises the reading. Parallel lowers it. The order determines the final reading.",
-      "misconception": "Spend parts in any order, or stop when the first card overshoots.",
-      "sourceId": "resistor-networks",
-      "section": "10.2, Equations 10.3 and 10.4",
-      "accuracy": "simplified",
-      "boundary": "simplified",
-      "boundaryNote": "The bench uses positive ideal resistances with negligible leads and contact resistance. No source, power, transients or component tolerances are modeled.",
-      "verification": "Same seed and opening cards in opposite orders produce different readings and heat scores.",
-      "dependsOn": []
+  "subject": "Physics",
+  "topic": "Equivalent resistance",
+  "model": "resistance",
+  "boundaryVersion": 1,
+  "slots": {
+    "K1": {
+      "operator": "series",
+      "unit": "Ω",
+      "parameters": {
+        "inputs": [
+          6,
+          3
+        ],
+        "reducer": "sum"
+      }
     },
-    {
-      "id": "K2",
-      "kind": "fact",
-      "statement": "Work limits each heat. Precision points and the qualifying score decide the final result.",
-      "sourceId": "trials-v1",
-      "section": "Bench, scoring and result",
-      "accuracy": "exact",
-      "boundary": "exact",
-      "verification": "Check locked readings against the tolerance bands and apply qualification to both benches.",
-      "dependsOn": []
+    "K2": {
+      "operator": "parallel",
+      "unit": "Ω",
+      "parameters": {
+        "inputs": [
+          6,
+          3
+        ],
+        "reducer": "reciprocal sum",
+        "domain": "positive resistance"
+      }
+    },
+    "K3": {
+      "operator": "equal-parallel",
+      "unit": "Ω",
+      "parameters": {
+        "repeatedValue": 8,
+        "count": 4,
+        "reducer": "divide by count"
+      }
+    },
+    "K4": {
+      "operator": "ideal-shunt",
+      "unit": "Ω",
+      "parameters": {
+        "specialInput": 0,
+        "scope": "selected subnetwork",
+        "output": 0
+      }
     }
-  ]
+  }
 }

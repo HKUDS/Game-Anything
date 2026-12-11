@@ -42,7 +42,7 @@ with `t` in ms since the first interactive frame, into `window.__GA_LOG__`; neve
 | ID | Check | Threshold | How |
 |----|-------|-----------|-----|
 | G1 | meaningful non-idle action at t0 | ≥ 1 | after `reset(seed)` and first frame: `legalActions().some(a => !a.idle)` **and** that action's element is visible, in viewport, enabled (`!el.disabled && el.getAttribute('aria-disabled') !== 'true'`), unobstructed, on every viewport. The DOM part matters: an action in the API but under a modal fails |
-| G2 | actions visible at start | ≤ 4 | count visible, in-viewport `[data-ga-action]` plus visible `button[disabled]` (disabled options are still read) at t0, per viewport; include the idle action |
+| G2 | kinds of action at start | ≤ 4 | count distinct `type` values (default: ID minus a trailing `-number`) of the non-idle `legalActions()` after `reset(1)`; many targets of one verb are one kind |
 | G3 | blind time to first purposeful action | median ≤ 30 s; any > 60 s = P1 | from `playtest.json` `firstPurposefulActionSeconds`, cross-checked with `__GA_LOG__` first non-idle click; definition in onboarding.md |
 | G4 | text overlap | 0 | `frameMetrics` in `harness/cli/lib/art.mjs`, run on every sampled state × viewport (today: art shots only) and at text scale 2 (U14) |
 | G5 | readability | text ≥ 18 px @1080p, contrast ≥ 4.5:1, nothing off screen | `readability` suite; extend to `phoneP` with ≥ 16 CSS px and to sampled states, not only the first 6 steps |
@@ -219,7 +219,7 @@ tiles. Use the tile check as a proxy for visual grouping, then confirm by eye.
 | ID | Threshold | Severity | Source |
 |----|-----------|----------|--------|
 | G1 | ≥ 1 non-idle action visible, enabled, unobstructed at t0 | FAIL | baseline check |
-| G2 | ≤ 4 visible actions at t0 | FAIL | baseline check; Cowan 2001 (~4 chunks) |
+| G2 | ≤ 4 kinds of non-idle action at t0 | FAIL | baseline check; Cowan 2001 (~4 chunks) |
 | G3 | median TTFPA ≤ 30 s | FAIL | baseline check; ga-game-design |
 | G4 | 0 overlaps | FAIL | baseline check |
 | G5 | ≥ 18 px @1080p, ≥ 4.5:1 | FAIL | harness; web accessibility criterion 1.4.3; platform criterion 101 |

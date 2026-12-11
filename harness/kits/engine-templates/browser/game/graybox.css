@@ -2,6 +2,7 @@
 :root {
   --ga-surface: #fbf1d5; --ga-sky: #d6d5ba; --ga-ink: #242a23; --ga-accent: #416651;
   --ga-ground: #9b9879; --ga-on-accent: #fff8d9; --ga-night: #515244; --ga-success: #416651;
+  --ga-mid: #728982; --ga-weight: 600; --ga-type-readable: 18px; --ga-radius-edge: 4px;
   --ga-type-label: 18px; --ga-type-title: 30px; --ga-type-display: 56px;
   --ga-space-xs: 4px; --ga-space-sm: 8px; --ga-space-md: 12px; --ga-space-lg: 20px; --ga-space-xl: 28px;
   --ga-radius-icon: 50%;

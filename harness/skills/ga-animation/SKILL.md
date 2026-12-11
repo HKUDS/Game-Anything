@@ -5,13 +5,15 @@ description: Produce character animation, world VFX and staged sequences for a G
 
 # Animation and VFX
 
-At art planning, pick one frequent verb, one world warning, and one consequential outcome from
-the actual loop. For each, identify who acts, what gets touched, what the player reads, and where
-the camera can see it. Block one of each with placeholder art before buying or generating sheets.
-Keep actor feet, contact marks, dialogue anchors and effects in the same world space.
+At art planning, pick one real decision, a common mistake in that decision, and the decisive
+ending from the chosen loop. Identify who acts, the object that answers, what the player sees
+before and after, and the static equivalent when motion is reduced. Block them with placeholder
+art before buying or generating sheets. Keep actor feet, contact marks, dialogue anchors and
+effects in the same world space.
 
-1. In `design/animation.md`, record the state and transition table, elapsed-time charts and
-   motion alternatives. In `design/assets.json`, give each clip its facing, view size, pivots,
+1. In `design/animation.md`, put the three scenes in the
+   [feedback table](references/planning.md#feedback-for-the-first-playable), then record the state and transition
+   table and elapsed-time charts. In `design/assets.json`, give each clip its facing, view size, pivots,
    source and licence. List sound IDs against the same contact times. [Planning and timing](references/planning.md)
 2. Play the core verb from input through first acknowledgement, contact and recovery, then play
    it again during recovery. Let the rules commit synchronously. Read events into the view and use
@@ -19,11 +21,14 @@ Keep actor feet, contact marks, dialogue anchors and effects in the same world s
 3. Stage the result at the prop. Give the principal silhouette and contact effect priority over
    ambient motion. Run the largest ceremony with the controls still reachable and with motion
    reduction enabled. [VFX recipes](references/vfx.md) · [Staged sequences](references/sequences.md)
-4. Save short captures at normal speed for the vertical slice and for changed milestone clips.
-   Include the busy scene, repeated input, one win and one loss, and both motion settings. Log
-   actual frame-time distributions with device and viewport. Declare `anim.cases` and run
-   `npx ga verify <game-dir> --only anim`. Judge anticipation, material and
-   timing in motion during art polish. [Motion gate and performance](references/verification.md)
+4. At Stage 7, open `ga checkpoint <dir> greybox`. Inspect the representative feedback
+   and the short win and loss clips it captures on the same frozen play link the owner will use.
+   Use the [existing art replays](references/planning.md#feedback-for-the-first-playable)
+   to drive the probe. Share the link after checking the actual object and its visible response.
+5. For full verification, declare `anim.cases`, including the busy scene, repeated input
+   and both endings. Run `ga verify <dir>` for broad motion and feel checks. Keep local captures
+   and frame-time distributions with device and viewport for changed milestone clips in both
+   motion settings. [Motion gate and performance](references/verification.md)
 
 Tie motion to rule consequences such as a taut line, a slipping clutch or rising water. Keep
 presentation clocks and cue RNG outside the headless engine and keep player-facing copy in the

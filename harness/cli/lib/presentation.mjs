@@ -4,6 +4,7 @@ import path from 'node:path';
 export const VIEWPORTS = Object.freeze({
   desktop: Object.freeze({ width: 1280, height: 800, dpr: 1 }),
   phone: Object.freeze({ width: 390, height: 844, dpr: 3 }),
+  tablet: Object.freeze({ width: 820, height: 1180, dpr: 2 }),
   art: Object.freeze({ width: 1600, height: 900, dpr: 2 }),
   capture: Object.freeze({ width: 1280, height: 720, dpr: 1 }),
   narrow: Object.freeze({ width: 320, height: 568, dpr: 2 }),
@@ -11,8 +12,9 @@ export const VIEWPORTS = Object.freeze({
 });
 
 export const PORTFOLIO_LOCALES = Object.freeze(['en', 'zh-CN']);
-const PLATFORM_NAMES = Object.freeze(['desktop', 'phone']);
-export const gamePlatforms = (manifest) => manifest.platforms ?? PLATFORM_NAMES;
+const DEFAULT_PLATFORMS = Object.freeze(['desktop', 'phone']);
+const PLATFORM_NAMES = [...DEFAULT_PLATFORMS, 'tablet'];
+export const gamePlatforms = (manifest) => manifest.platforms ?? DEFAULT_PLATFORMS;
 
 export function orient(viewport, orientation) {
   const { width, height } = viewport;
@@ -26,8 +28,18 @@ export function platformViewport(manifest, platform) {
   return orient(VIEWPORTS[platform], manifest.orientation);
 }
 
+export function tabletViewports(manifest) {
+  if (!gamePlatforms(manifest).includes('tablet')) return {};
+  const { orientation } = manifest;
+  return {
+    ...(orientation !== 'landscape' && { tablet: orient(VIEWPORTS.tablet, 'portrait') }),
+    ...(orientation !== 'portrait' && { 'tablet-landscape': orient(VIEWPORTS.tablet, 'landscape') }),
+  };
+}
+
 export function captureViewport(manifest) {
-  const base = gamePlatforms(manifest).includes('desktop') ? VIEWPORTS.capture : VIEWPORTS.phone;
+  const platform = gamePlatforms(manifest)[0];
+  const base = gamePlatforms(manifest).includes('desktop') ? VIEWPORTS.capture : VIEWPORTS[platform];
   const { width, height } = orient({ ...base, ...manifest.viewport }, manifest.orientation);
   return { width, height };
 }
@@ -104,7 +116,7 @@ export function manifestOptionsProblems(manifest) {
   }
   if (platforms !== undefined && (!Array.isArray(platforms) || !platforms.length ||
       new Set(platforms).size !== platforms.length || platforms.some((p) => !PLATFORM_NAMES.includes(p)))) {
-    problems.push('ga.json platforms must list desktop, phone, or both without duplicates');
+    problems.push('ga.json platforms must list desktop, phone or tablet without duplicates');
   }
   if (orientation !== undefined && !['any', 'landscape', 'portrait'].includes(orientation)) {
     problems.push('ga.json orientation must be any, landscape or portrait');
@@ -122,7 +134,6 @@ export function manifestOptionsProblems(manifest) {
       problems.push(`ga.json ${group}.${key} must be one of ${values.join(', ')}`);
     }
   };
-  option('balance', 'strategy', ['choice', 'scripted']);
   option('notext', 'textDriven', [true, false]);
   option('notext', 'endings', ['win-loss', 'single']);
   option('world', 'layout', ['spatial', 'non-spatial']);

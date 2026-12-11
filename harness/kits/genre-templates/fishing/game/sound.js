@@ -1,21 +1,30 @@
-let audio;
-export function playCue(kind, wave) {
-  if (!window.AudioContext) return;
-  audio ??= new AudioContext();
-  audio.resume().catch(() => {});
-  const notes = { won: [392, 523, 659, 784], good: [523, 659], miss: [294, 196], cast: [262, 196], bite: [440, 660, 880] }[kind];
-  for (const [i, hz] of notes.entries()) {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    const at = audio.currentTime + i * .052;
-    osc.type = ['triangle', 'sine', 'square'].includes(wave) ? wave : 'triangle';
-    osc.frequency.value = hz;
-    gain.gain.setValueAtTime(.001, at);
-    gain.gain.exponentialRampToValueAtTime(.075, at + .016);
-    gain.gain.exponentialRampToValueAtTime(.001, at + .15);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(at);
-    osc.stop(at + .16);
-    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+import cues from './audio/cues.mjs';
+import { createPackAudio } from './audio/mixer.mjs';
+
+export const audio = createPackAudio(cues);
+const ending = { won: 'win', lost: 'loss', draw: 'draw' };
+const contacts = new Set(['castIn', 'nibble', 'firmBite', 'hooked', 'retrieved']);
+const failures = new Set(['noContact', 'pulledEarly', 'pulledLate', 'snapped', 'slackEscape']);
+const surge = (state) => state.mode === 'fight' &&
+  (state.pull >= 20 || state.tension + state.pull + 16 >= state.lineLimit);
+
+export function actionSound(occurrence, before, after, status) {
+  audio.emit({ role: 'ack', occurrence });
+  const role = ending[status] ?? (after.notice === 'landed' ? 'success' :
+    failures.has(after.notice) ? 'mistake' : contacts.has(after.notice) ? 'contact' : undefined);
+  if (role) audio.emit({ role, occurrence });
+  if (status === 'playing') {
+    const surged = !surge(before) && surge(after);
+    const fading = before.light !== 'fading' && after.light === 'fading';
+    if (surged || fading) audio.emit({ role: 'pressure', occurrence });
   }
+}
+
+export function presentationKind(id, notice, status) {
+  if (ending[status]) return 'terminal-payoff';
+  if (notice === 'landed' || notice === 'retrieved') return 'transfer';
+  if (failures.has(notice)) return 'rejected-action';
+  if (contacts.has(notice)) return 'contact';
+  if (id.includes('-') || ['gainedLine', 'gaveLine'].includes(notice)) return 'state-change';
+  return undefined;
 }

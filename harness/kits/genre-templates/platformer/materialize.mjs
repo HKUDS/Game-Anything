@@ -4,8 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
 import { compileRules } from './build-rules.mjs';
-import { chooseAction } from './agents/policy.mjs';
 import { publishDirectory } from '../_shared/publish-dir.mjs';
+import { stagePackAudio } from '../../style-packs/_shared/audio/stage.mjs';
+import { courseWitness } from './witness.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const sourceRepo = fileURLToPath(new URL('../../../..', import.meta.url));
@@ -21,6 +22,40 @@ const tutorial = { version: 1, goal: 'goal', steps: [
   { action: 'jump', prompt: 'next', confirm: 'openingDone' },
 ] };
 const camera = 'Side-on cutaway with both ledges, the drop and checkpoint in the same view.';
+const looks = JSON.parse(read(path.join(here, 'template.json'))).looks;
+
+function lookFiles(repo, pack, theme) {
+  const supported = looks.includes(pack.id);
+  const adapter = supported ? pack.id : 'ink-and-paper';
+  const packPath = path.join(repo, 'harness/kits/style-packs');
+  const symbol = { greenhouse: 'seed', quarry: 'mineral', pressworks: 'sheet' }[theme.art.setting];
+  const names = { greenhouse: ['Seed capsule', '种子样本'], quarry: ['Stone sample', '岩石样本'],
+    pressworks: ['Printed sheet', '印样'] };
+  return {
+    ...Object.fromEntries(['_shared/draw.mjs', '_shared/recipes.mjs', '_shared/look/index.mjs',
+      '_shared/look/geometry.mjs', '_shared/look/content.mjs', '_shared/look/presentation.mjs',
+      '_shared/look/overlay.css', adapter + '/look.mjs', adapter + '/look/platformer.mjs',
+      ...(supported ? [adapter + '/look.css'] : [])].map((file) =>
+      ['game/look-packs/' + file, read(path.join(packPath, file))])),
+    'game/data/content.json': json({ roles: {
+      courier: { noun: { en: 'Courier', 'zh-CN': '递送员' }, visual: { symbol: 'courier' } },
+      'pickup-dock': { noun: { en: names[theme.art.setting][0], 'zh-CN': names[theme.art.setting][1] },
+        visual: { symbol } },
+    } }),
+    'game/art-look.js': `import { createLook, role } from './look-packs/_shared/look/index.mjs';
+import { createContentBindings } from './look-packs/_shared/look/content.mjs';
+import { createPresentation } from './look-packs/_shared/look/presentation.mjs';
+import { withPlatformerRoles } from './look-roles.mjs';
+import { pack as base } from './look-packs/${adapter}/look.mjs';
+import { painters } from './look-packs/${adapter}/look/platformer.mjs';
+import topic from './data/content.json' with { type: 'json' };
+const pack = withPlatformerRoles(base, painters, role);
+const content = createContentBindings(topic, { required: ['courier', 'pickup-dock'] });
+export const look = createLook(pack, { content });
+export const effects = createPresentation(content, { motion: ${JSON.stringify(pack.motion)} }, pack.presentation);
+`,
+  };
+}
 
 function previewCss(pack, repo) {
   const { palette, type, spacing, radii, border, shadow } = pack.tokens;
@@ -45,6 +80,7 @@ function manifest(theme, config, pack, locales, options, actionCases) {
     ...observations.map((name) => [name, { type: 'integer' }])];
   return {
     id: options.id ?? theme.id, title: locales.en.title, version: '0.1.0', pipeline: 2, template: 'platformer',
+    ...(languages.every((lang) => locales[lang].title === 'XXX') && { material: { version: 1, kind: 'template' } }),
     genre: '2D Platformer', engine: 'plain', workflow: 'platformer-metroidvania', entry: 'game/index.html',
     domain: theme.world, knowledgeGoal: goal, minutes: 2, viewport: { width: 1280, height: 800 },
     look: { style: pack.style, dimension: '2d', stylisation: pack.description.en, camera,
@@ -61,7 +97,7 @@ function manifest(theme, config, pack, locales, options, actionCases) {
     // A one-character button label is too short to count as a newcomer answer on its own.
     firstlook: Object.fromEntries(languages.map((lang) => {
       const copy = locales[lang];
-      return [lang, { about: copy.about, goal: [copy.goal], firstAction: phrases(copy.first, copy.run),
+      return [lang, { about: [copy.about], goal: [copy.goal], firstAction: phrases(copy.first, copy.run),
         confirmed: [copy.confirm], nextAction: phrases(copy.next, copy.jump) }];
     })),
     anim: { cases: actionCases },
@@ -91,36 +127,39 @@ function manifest(theme, config, pack, locales, options, actionCases) {
   };
 }
 
-function animationCases(kernel, rules) {
+function routeEvidence(kernel, rules, fill) {
   const context = createContext({ window: {} });
   runInContext(kernel + '\n' + rules, context);
   const engine = context.window.GAKernel(context.window.GAME_RULES);
+  const witness = courseWitness(engine, fill);
+  const [{ seed, actions }] = witness.routes;
   const api = engine.api;
   const prefix = [], cases = [], observed = new Set();
-  api.reset(1);
-  while (api.status() === 'playing' && prefix.length < 120) {
-    const legal = api.legalActions();
-    const action = chooseAction({ observation: engine.def.env.observe(engine.S), legal });
+  api.reset(seed);
+  for (const action of actions) {
     const id = api.phase() + '-' + action;
     if (action !== 'wait' && !observed.has(id)) {
       observed.add(id);
-      cases.push({ id, seed: 1, prefix: [...prefix], action });
+      cases.push({ id, seed, prefix: [...prefix], action });
     }
     api.step(action);
     prefix.push(action);
   }
   if (api.status() !== 'won' || cases.length !== 6) throw new Error('Seed 1 must show running and jumping throughout the route');
-  return cases;
+  return { cases, witness };
 }
 
 export function platformerFiles(root, config, theme, options = {}, repo = sourceRepo) {
   const readSource = (file) => read(path.join(root, file));
   if (!slug.test(theme.id) || typeof theme.world !== 'string' ||
       !['greenhouse', 'quarry', 'pressworks'].includes(theme.art?.setting)) throw new Error('Invalid platformer theme');
-  const packId = options.style || theme.pack;
+  if (options.pack !== undefined && !looks.includes(options.pack)) {
+    throw new Error('Choose a platformer look pack: ' + looks.join(', '));
+  }
+  const packId = options.pack ?? (options.style || theme.pack);
   if (!slug.test(packId)) throw new Error('Style must be a pack slug');
   const pack = JSON.parse(read(path.join(repo, 'harness/kits/style-packs', packId, 'pack.json')));
-  if (pack.dimension !== '2d') throw new Error('Platformer requires a 2D style pack');
+  if (pack.dimension !== '2d' && !looks.includes(pack.id)) throw new Error('Platformer requires a Canvas look pack');
   const locales = Object.fromEntries(languages.map((lang) => {
     const table = theme.locales?.[lang];
     if (!table?.title || !table.subtitle || !table.about || !table.goal || !table.first || !table.next || table.rooms?.length !== config.rounds) {
@@ -132,25 +171,30 @@ export function platformerFiles(root, config, theme, options = {}, repo = source
   const { family, ...authoredConfig } = config;
   const kernel = read(path.join(repo, 'harness/kits/genre-templates', '_shared', 'ga-kernel.js'));
   const rules = compileRules(authoredConfig, authoredSource);
+  const { cases, witness } = routeEvidence(kernel, rules, theme.art.setting);
   const shipped = [
     'requirements.json', 'env-card.md', 'build-rules.mjs', 'game/assets/manifest.json',
     'design/knowledge.json', 'design/levels.json', 'design/design.md', 'design/references.md',
-    'agents/informed.mjs', 'agents/policy.mjs', 'game/draw.js', 'game/sound.js',
+    'agents/informed.mjs', 'agents/policy.mjs', 'game/look-roles.mjs', 'game/sound.js',
     'game/shell.js', 'game/shell.css', 'game/scene.js', 'game/scene.css', 'game/tutorial.css', 'game/tutorial.mjs',
   ];
-  return {
+  return stagePackAudio(pack, {
     ...Object.fromEntries(shipped.map((file) => [file, readSource(file)])),
-    'ga.json': json(manifest(theme, authoredConfig, pack, locales, options, animationCases(kernel, rules))),
+    ...lookFiles(repo, pack, theme),
+    'ga.json': json(manifest(theme, authoredConfig, pack, locales, options, cases)),
     'theme.json': json(theme),
-    'game/index.html': readSource('game/index.html').replace('data-pack="flat-vector"', `data-pack="${pack.id}"`),
+    'game/index.html': readSource('game/index.html').replace('data-pack="flat-vector"', `data-pack="${pack.id}"`)
+      .replace('</head>', '  <link rel="stylesheet" href="look-packs/_shared/look/overlay.css">\n' +
+        (looks.includes(pack.id) ? `  <link rel="stylesheet" href="look-packs/${pack.id}/look.css">\n` : '') + '</head>'),
     'game/graybox.css': previewCss(pack, repo),
     'game/ga-kernel.js': kernel,
     'game/data/rules.json': json(authoredConfig),
     'game/data/domain.source.txt': authoredSource,
     'game/rules.js': rules,
+    'game/structure-witness.json': json(witness),
     'game/presentation.js': 'export default ' + json({ tutorial, art: theme.art, pack: pack.id }),
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),
-  };
+  });
 }
 
 function defaultInput(theme) {

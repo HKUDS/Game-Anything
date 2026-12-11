@@ -1,35 +1,144 @@
 {
   "version": 1,
+  "subject": "Physics",
+  "topic": "Turning moments",
+  "goal": "Read the marked frame and release each target before the approach closes.",
   "rules": [
     {
       "id": "K1",
+      "shape": "ratio-trade-off",
+      "claim": "At equal perpendicular force, doubling distance from pivot doubles the turning moment.",
+      "terms": [
+        "turning moment",
+        "pivot distance"
+      ],
+      "parameters": {
+        "input": 10,
+        "scale": 2,
+        "multiplier": "multiply"
+      },
       "kind": "skill",
-      "statement": "A perpendicular strike delivers the full turning effect. An angled strike can drop below the torque needed to release the latch.",
-      "misconception": "When in reach of an open latch, a bar with enough rated torque will always release it, regardless of strike angle.",
-      "sourceId": "openstax-torque",
-      "section": "10.6, equations 10.22–10.23 and Figure 10.31",
+      "statement": "At equal perpendicular force, doubling distance from pivot doubles the turning moment.",
+      "misconception": "The same swing carries the same output from any distance.",
+      "sourceId": "turning-moments",
       "source": "https://openstax.org/books/university-physics-volume-1/pages/10-6-torque",
+      "section": "University Physics Volume 1 §10.6",
       "accuracy": "simplified",
       "boundary": "simplified",
-      "boundaryNote": "Two planar orientations, integer grid positions, fixed force per fitting and torque rounded down to units. The fictional latch releases at its set load and accepts either direction of rotation. This models static leverage, without friction curves, time-resolved impacts, damage to real hardware or mechanical repair procedures.",
-      "verification": "On the same opening fixture with the short bar, strike from (0,1) for 18 units and release a latch. Move to (1,1) and strike for 12 units; the same latch stays shut. A threshold equal to the resolved torque releases exactly one latch.",
+      "boundaryNote": "A planar, grid-sampled example. The fictional target, guard and acceptance deadline apply only inside the campaign.",
+      "verification": "Compare short and long contacts using the same input; doubling the span doubles the magnitude.",
       "dependsOn": []
     },
     {
       "id": "K2",
-      "kind": "fact",
-      "statement": "A drive covers its latches during windup, marks the swept floor cells and opens for a bounded recovery window. Fitting a longer bar increases reach and rated torque and costs a recovery beat.",
-      "sourceId": "service-fixture-v1",
-      "section": "Drive cycles, fittings and scoring",
+      "shape": "spatial-constraint",
+      "claim": "Only the component perpendicular to the radius contributes to torque; a perpendicular force gives the greatest magnitude at fixed radius.",
+      "terms": [
+        "perpendicular force",
+        "radius vector"
+      ],
+      "parameters": {
+        "frame": [
+          2,
+          0
+        ],
+        "direction": [
+          0,
+          10
+        ],
+        "projection": "signed cross-product"
+      },
+      "kind": "skill",
+      "statement": "Only the component perpendicular to the radius contributes to torque; a perpendicular force gives the greatest magnitude at fixed radius.",
+      "misconception": "Every line through a reachable contact is equally effective.",
+      "sourceId": "turning-moments",
+      "source": "https://openstax.org/books/university-physics-volume-1/pages/10-6-torque",
+      "section": "University Physics Volume 1 §10.6",
+      "accuracy": "simplified",
+      "boundary": "simplified",
+      "boundaryNote": "A planar, grid-sampled example. The fictional target, guard and acceptance deadline apply only inside the campaign.",
+      "verification": "Compare head-on and sideways lines from one contact; the parallel line contributes zero.",
+      "dependsOn": [
+        "K1"
+      ]
+    },
+    {
+      "id": "K3",
+      "shape": "additive-combination",
+      "claim": "Equal clockwise and counterclockwise moments cancel about the same axis.",
+      "terms": [
+        "clockwise moment",
+        "counterclockwise moment"
+      ],
+      "parameters": {
+        "contributions": [
+          6,
+          -6
+        ],
+        "aggregation": "sum signed",
+        "zeroResult": 0
+      },
+      "kind": "skill",
+      "statement": "Equal clockwise and counterclockwise moments cancel about the same axis.",
+      "misconception": "Opposed contributions always reinforce each other.",
+      "sourceId": "turning-moments",
+      "source": "https://openstax.org/books/university-physics-volume-1/pages/10-6-torque",
+      "section": "University Physics Volume 1 §10.6",
+      "accuracy": "simplified",
+      "boundary": "simplified",
+      "boundaryNote": "A planar, grid-sampled example. The fictional target, guard and acceptance deadline apply only inside the campaign.",
+      "verification": "Compare equal opposed inputs with an unopposed input; repeat on either side of the frame.",
+      "dependsOn": [
+        "K1",
+        "K2"
+      ]
+    },
+    {
+      "id": "K4",
+      "shape": "threshold",
+      "claim": "An ideal friction latch releases clockwise only if applied clockwise moment exceeds the resisting moment.",
+      "terms": [
+        "friction latch",
+        "resisting moment"
+      ],
+      "parameters": {
+        "input": 7,
+        "limit": 6,
+        "comparison": ">"
+      },
+      "kind": "skill",
+      "statement": "An ideal friction latch releases clockwise only if applied clockwise moment exceeds the resisting moment.",
+      "misconception": "Touching the boundary, or exceeding it in the wrong direction, is sufficient.",
+      "sourceId": "campaign-rule-fill",
       "source": "design/fixture-spec.md",
-      "accuracy": "fictionalised",
-      "boundary": "fictionalised",
-      "boundaryNote": "Attack footprints, recovery, reach, stamina, door timers and release thresholds are authored game rules.",
-      "verification": "Replay the warning with a wait and a dodge, then replay the same perpendicular hit with both fittings on a 19-unit drive.",
-      "misconception": "The guard keeps the same opening and attack footprint in every bay.",
-      "dependsOn": []
+      "section": "Turning moments",
+      "accuracy": "simplified",
+      "boundary": "simplified",
+      "boundaryNote": "A planar, grid-sampled example. The fictional target, guard and acceptance deadline apply only inside the campaign.",
+      "verification": "Try below, on and above the stated boundary and replay the reversed sign.",
+      "dependsOn": [
+        "K1",
+        "K2",
+        "K3"
+      ]
     }
   ],
-  "goal": "Read an open drive, strike from a useful angle and choose a bar whose torque clears the next latch.",
-  "player": "A new action-RPG player with no prior service-fixture training."
+  "sources": [
+    {
+      "id": "turning-moments",
+      "publisher": "OpenStax",
+      "url": "https://openstax.org/books/university-physics-volume-1/pages/10-6-torque",
+      "version": "University Physics Volume 1 §10.6",
+      "summary": "The cross product gives signed turning moment. Moments about one axis sum.",
+      "scope": "public"
+    },
+    {
+      "id": "campaign-rule-fill",
+      "publisher": "Template authors",
+      "file": "design/fixture-spec.md",
+      "version": "2",
+      "summary": "Defines the fixture, guard, fitting and release condition used in the campaign.",
+      "scope": "public"
+    }
+  ]
 }

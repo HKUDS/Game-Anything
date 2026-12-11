@@ -4,7 +4,7 @@
 
 **When.** The chosen style needs one accountable visual lead. Pipeline checkpoints: style review, `first-assets`, `greybox`, `slice`.
 
-**Inputs.** Pack sample, owner references, camera, style mock-up and current build.
+**Inputs.** Pack sample, owner references, camera, approved style still and current build.
 
 **Output and hand-off.** One-page art brief and four revision-bound verdicts for UI, art and technical art.
 

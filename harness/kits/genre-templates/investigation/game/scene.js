@@ -1,4 +1,5 @@
-import { line, oval, poly, rect, seeded } from './draw.js';
+import { content, look, presentation } from './art-look.js';
+import { evidenceRoles, triggerRoles } from './look-roles.mjs';
 import art from './art-settings.js';
 
 export const quotaKey = 'quota';
@@ -35,6 +36,7 @@ const chars = (node, text, cls) => {
 };
 
 export const opening = () => '';
+let guidedExhibit = -1;
 
 function describe(button, note) {
   button.setAttribute('aria-describedby', note.id);
@@ -52,11 +54,27 @@ function lastUse(button, t) {
   chars(button, t('lastUse'), 'last-use').dataset.gaLimit = '1/1';
 }
 
-export function view({ S, config, layout, status, t, locale, tutorial, button, label, stat, legal }) {
+const noun = (role, lang) => content.require(role).noun[lang];
+
+for (const node of document.querySelectorAll('#ready, #menu, #end')) {
+  look.surface({ role: 'dialog', element: node });
+}
+for (const node of document.querySelectorAll('#settings button, #ready button, #menu button, #end button')) {
+  look.hint({ role: 'control', element: node });
+}
+
+export function view({ S, config, layout, status, t, locale, tutorial, button, label: addLabel, stat: addStat, legal }) {
+  const lang = document.documentElement.lang;
+  guidedExhibit = tutorial && S.turn < 2 ? S.turn : -1;
+  const label = (text, where, opts = {}) => look.hint({ role: 'annotation',
+    state: opts.style === 'objection' ? 'warning' : 'neutral', element: addLabel(text, where, opts) });
+  const stat = (text, opts) => look.meter({ role: 'readout', element: addStat(text, opts) });
+  look.meter({ role: 'readout', element: document.querySelector('#stats .round') });
+  look.meter({ role: 'readout', element: document.querySelector('#stats .score') });
   const g = geometry(layout);
   const { w, h, phone, x, y, pin, tray, footer, widthOfCard } = g;
   const incidentX = phone ? w * .30 : w * .238;
-  if (S.turn < 3) {
+  if (S.turn < 3 && t('subtitle') !== 'XXX') {
     label(t('subtitle'), place(incidentX, phone ? h * (g.compact ? .299 : .253) : h * .242),
       { style: 'incident', attrs: { 'data-ga-copy': 'subtitle' } });
   }
@@ -72,13 +90,15 @@ export function view({ S, config, layout, status, t, locale, tutorial, button, l
   if (S.review) {
     const solved = S.verdict !== -1;
     const plaque = label('', place(w / 2, h * (phone ? .578 : .60), Math.min(w - 36, 460)), { style: 'ruling' });
+    look.surface({ role: 'case-docket', state: solved ? 'solved' : 'unsolved', element: plaque });
     chars(plaque, t(solved ? 'caseSolved' : 'unsolved'), 'ruling-head');
     if (solved) {
       const delta = S.record.event - (S.record.field[S.verdict] - S.record.offset);
-      chars(plaque, t('proved', { name: locale.names[S.verdict], delta }), 'ruling-text');
+      chars(plaque, t('proved', { name: noun(triggerRoles[S.verdict], lang), delta }), 'ruling-text');
     } else chars(plaque, t('missingProof'), 'ruling-text');
     const next = button('next', t(S.round === config.rounds - 1 ? 'finalFile' : 'nextFile'), place(w / 2, tray),
       { style: 'next-file', hot: true });
+    look.hint({ role: 'control', element: next });
     chars(next, `${Math.min(S.round + 2, config.rounds)}/${config.rounds}`, 'file-tab').dataset.gaPreview = '';
   } else {
     stat(t('movesLeft', S), { style: 'move-meter', meter: { max: S.budget, threshold: 3, now: S.time,
@@ -95,14 +115,17 @@ export function view({ S, config, layout, status, t, locale, tutorial, button, l
     if (evidenceFee) delta(evidenceFee, 'time', -1, -1, t('moveUnit'));
     for (const i of ids) {
       const id = 'inspect-' + i;
-      const name = locale.objects[i];
+      const name = noun(evidenceRoles[i], lang);
       const where = place(x(i), y(i), widthOfCard);
       const shape = 'evidence evidence-' + i;
       const hot = tutorial && S.turn === i && i < 2;
       const actionable = legal.has(id);
       const card = actionable
         ? button(id, name, where, { hot, style: shape, label: t('inspectLabel', { name }) })
-        : label(name, where, { style: shape + ' opened' });
+        : label('', where, { style: shape + ' opened' });
+      if (!actionable) chars(card, name, 'exhibit-name');
+      look.surface({ role: evidenceRoles[i], element: card,
+        state: exhibitState(S, i, hot) });
       if (actionable) {
         describe(card, evidenceFee);
         if (inspections === 1) lastUse(card, t);
@@ -124,6 +147,7 @@ export function view({ S, config, layout, status, t, locale, tutorial, button, l
       const where = place(x(i), pin, Math.min(widthOfCard, 154));
       if (legal.has(id)) {
         const pin = button(id, t(i === 1 ? 'pinA' : 'pinB'), where, { style: 'pin-control' });
+        look.hint({ role: 'control', element: pin });
         describe(pin, evidenceFee);
         lastUse(pin, t);
       } else if (i === S.pinned) label(t('pinned'), where, { style: 'pinned' });
@@ -141,17 +165,19 @@ export function view({ S, config, layout, status, t, locale, tutorial, button, l
     }
     for (const [i, mark] of suspects.entries()) {
       const id = 'accuse-' + i;
-      const name = locale.names[i];
+      const name = noun(triggerRoles[i], lang);
       const where = place(g.left + g.width * (i + .5) / 3, tray,
         g.width / 3 - (phone ? 9 : 28));
       if (legal.has(id)) {
         const card = button(id, name, where, { style: 'suspect', label: t('chargeLabel', { name }) });
+        look.surface({ role: triggerRoles[i], state: 'available', element: card });
         chars(card, mark, 'mark');
         describe(card, verdictFee);
         if (copied) lastUse(card, t);
       } else {
         const card = label(S.seen[1] || S.seen[2] ? name : '', where,
           { style: 'suspect suspect-locked' + (S.blamed.includes(i) ? ' crossed' : '') });
+        look.surface({ role: triggerRoles[i], state: S.blamed.includes(i) ? 'rejected' : 'locked', element: card });
         chars(card, mark, 'mark');
       }
     }
@@ -160,222 +186,23 @@ export function view({ S, config, layout, status, t, locale, tutorial, button, l
         phone ? w * .69 : 380), { style: 'objection' });
     }
   }
-  if (legal.has('wait') && !S.review) button('wait', t('passTime'), place(w - (phone ? 41 : 34), footer),
-    { object: false, style: 'idle' });
+  if (legal.has('wait') && !S.review) look.hint({ role: 'control', element:
+    button('wait', t('passTime'), place(w - (phone ? 41 : 34), footer), { object: false, style: 'idle' }) });
 }
 
-const setting = art.slots.setting;
-const cache = document.createElement('canvas');
-
-function hills(c, w, top, edge, p, wash) {
-  const depth = edge - top;
-  for (let layer = 0; layer < 3; layer++) {
-    const ridge = Array.from({ length: 15 }, (_, i) => [
-      (i - 1) * w / 12,
-      top + depth * (.38 + layer * .21) + depth * .23 * seeded(i + layer * 20),
-    ]);
-    poly(c, [...ridge, [w, edge + 3], [0, edge + 3]], wash
-      ? [p.mid + '45', p.ground + 'aa', p.accent + '52'][layer]
-      : [p.surface, p.mid, p.ink][layer]);
-  }
-}
-
-function belfry(c, g, p) {
-  const { w, h, top, phone } = g;
-  const x = w * (phone ? .76 : .68);
-  const base = top * 1.019;
-  const b = Math.min(top * .265, w * .23);
-  rect(c, 0, h * .145, w, top - h * .145 + 10, p.ink);
-  const moon = b * .47;
-  oval(c, x + b * .88, base - b * 2.04, moon, moon, p.surface);
-  hills(c, w, h * .216, base, p, false);
-  rect(c, 0, base - 17, w, 21, p.ink);
-  for (let i = 0; i < 20; i++) {
-    const tx = w * (.055 + i * .056);
-    if (Math.abs(tx - x) < b * .66 || Math.abs(tx - w*.453) < b*.43) continue;
-    const height = b * (seeded(i+21)*.36+.19);
-    const ty = base - 8 - seeded(i+45)*12;
-    poly(c, [[tx-height*.29,ty],[tx-height*.19,ty-height*.37],[tx-height*.23,ty-height*.37],
-      [tx,ty-height],[tx+height*.23,ty-height*.37],[tx+height*.19,ty-height*.37],[tx+height*.29,ty]], p.ink);
-    line(c, [[tx,ty-height*.13],[tx,ty+3]],p.ink,2);
-  }
-  for (let i = 0; i < 22; i++) {
-    const sx = (w * .8 + seeded(i+125)*w*.54) % w;
-    const sy = h*.149 + seeded(i+146)*top*.28;
-    if (Math.abs(sx - x) > b) rect(c,sx,sy,1.7,1.7,p.surface);
-  }
-  poly(c, [[x-b*.72,base],[x-b*.57,base-b*1.6],[x-b*.4,base-b*1.79],
-    [x+b*.40,base-b*1.79],[x+b*.57,base-b*1.6],[x+b*.72,base]],
-  p.ink, p.surface, 2);
-  poly(c, [[x-b*.66,base-b*1.79],[x,base-b*2.62],[x+b*.66,base-b*1.79]],
-    p.ink, p.surface, 2);
-  line(c, [[x,base-b*2.59],[x,base-b*2.74]], p.surface, 2);
-  for (let i = 0; i < 6; i++) {
-    const yy = base - b * (.08 + i * .115);
-    line(c, [[x-b*.59,yy],[x+b*.59,yy]], p.surface + '62', 1);
-    line(c, [[x+(i%2 ? .12 : -.19)*b,yy],[x+(i%2 ? .12 : -.19)*b,yy-b*.1]], p.surface + '62', 1);
-  }
-  rect(c, x - b*.42, base-b*1.62, b*.84, b*.86, p.ink, b*.32);
-  rect(c, x-b*.35, base-b*1.55, b*.70, b*.73, p.surface, b*.27);
-  for (let i = 0; i < 8; i++) {
-    const angle = Math.PI + Math.PI*i/7;
-    const f = base-b*1.22;
-    line(c, [[x+Math.cos(angle)*b*.43,f+Math.sin(angle)*b*.43],
-      [x+Math.cos(angle)*b*.47,f+Math.sin(angle)*b*.47]],p.surface,1.5);
-  }
-  for (let row = 0; row < 6; row++) for (let col = 0; col < 11; col++) {
-    if ((row + col) % 2 === 0) rect(c, x - b*.321 + col*b*.058, base-b*1.22 + row*b*.059, 2, 2, p.ink);
-  }
-  return { x, y: base-b*1.22, b };
-}
-
-function glasshouse(c, g, p) {
-  const { w, h, top, phone } = g;
-  const x = w * (phone ? .73 : .70);
-  const b = Math.min(top * .37, w * .25);
-  const base = top + 9;
-  const peak = base-b*1.56;
-  rect(c, 0, h * .143, w, top - h * .143 + 12, p.sky);
-  hills(c, w, h * .15, base, p, true);
-  for (let i = 0; i < 65; i++) {
-    const dx = seeded(i + 60) * w;
-    const dy = h*.155 + seeded(i+160)*(top-h*.155);
-    oval(c, dx, dy, 5 + seeded(i+260)*24, 1+seeded(i+360)*5, p.ink+'11');
-  }
-  poly(c, [[x-b*1.5,base],[x-b*1.5,base-b*.87],[x-b*.57,peak],[x+b*.57,peak],
-    [x+b*1.5,base-b*.87],[x+b*1.5,base]], p.surface+'b9', p.ink, 2);
-  for (let i = -3; i <= 3; i++) {
-    const xx = x + i*b*.42;
-    line(c, [[xx,base],[xx,Math.abs(i) < 2 ? peak : base-b*1.02]], p.ink+'9e', 2);
-    oval(c, xx, base-b*.18, b*.26, b*.19, p.success+'85');
-    oval(c, xx+b*.12, base-b*.21, b*.26, b*.12, p.ground+'a7');
-  }
-  line(c, [[x-b*1.5,base-b*.86],[x+b*1.5,base-b*.86]], p.ink, 3);
-  line(c, [[x-b*1.45,base-b*.42],[x+b*1.45,base-b*.42]], p.accent, 4);
-  return { x, y: base-b*.42, b };
-}
-
-function coldroom(c, g, p) {
-  const { w, h, top, phone } = g;
-  const x = w * (phone ? .72 : .71);
-  const b = Math.min(top * .38, w * .22);
-  const base = top + 11;
-  rect(c, 0, h*.145, w, top - h*.145 + 14, p.night);
-  for (let i = 0; i < 7; i++) {
-    const xx = x + (i - 3) * b * .45;
-    rect(c, xx-b*.16, base-b*1.45, b*.32, b*1.45, p.mid);
-    for (let j = 0; j < 4; j++) {
-      rect(c, xx-b*.14, base-b*(.15+j*.33), b*.28, b*.105, i % 2 ? p.ground : p.surface);
-    }
-  }
-  for (let i = 0; i < 3; i++) {
-    const sx = x + b*(.36 + i*.19);
-    const by = base-b*(1.75+i*.14);
-    line(c, [[0,by],[sx-b*.27,by],[sx,by+b*.27],[sx,base]], [p.mid,p.ground,p.surface][i], 3+i);
-  }
-  return { x, y: base-b*1.1, b };
-}
-
-let cachedKey;
-let focal;
-function paintBase(c, g, p) {
-  const { w, h, left, width, top, tray } = g;
-  rect(c, 0, 0, w, h, p.surface);
-  focal = (setting === 'belfry' ? belfry : setting === 'glasshouse' ? glasshouse : coldroom)(c, g, p);
-  rect(c, 0, top, w, h - top, p.ink);
-  rect(c, left - 2, top, width + 4, h - top, p.mid);
-  rect(c, left + 4, top + 5, width - 8, h - top - 9, p.surface);
-  rect(c, left + 7, tray - (g.compact ? 18 : 25), width - 14, g.compact ? 38 : 53, p.mid);
-  const tint = p.ink + (setting === 'glasshouse' ? '28' : '1a');
-  for (let i = 0; i < 15; i++) {
-    const xx = left + 10 + (width - 20) * i / 14;
-    line(c, [[xx, top + 9], [xx, h - 12]], tint);
-  }
-  for (let i = 0; i < 6; i++) {
-    const yy = top + (h - top) * (i + .5) / 6;
-    line(c, [[left + 7, yy], [left + width - 7, yy]], tint);
-  }
-}
-
-function signal(c, p, time) {
-  const { x, y, b } = focal;
-  if (setting === 'belfry') {
-    c.save();
-    c.translate(x, y-b*.22);
-    c.rotate(Math.sin(time*2.4) * .19);
-    poly(c, [[-b*.16,0],[-b*.14,b*.28],[-b*.27,b*.39],[b*.27,b*.39],[b*.14,b*.28],[b*.16,0]], p.ink);
-    oval(c, 0, b*.47, b*.047, b*.06, p.ink);
-    line(c, [[0,-b*.13],[0,0]], p.ink, 3);
-    c.restore();
-  } else if (setting === 'glasshouse') {
-    for (let i = 0; i < 21; i++) {
-      const u = (time*.48 + seeded(i+7)) % 1;
-      const xx = x + (i - 10) * b*.106 + u*9;
-      oval(c, xx, y + u*b*.46, 2 + u*3, 1.2, p.surface);
-    }
-  } else {
-    rect(c, x-b*.36, y-b*.23, b*.5, b*.59, p.surface, 4);
-    oval(c, x-b*.11, y+b*.005, b*.158, b*.158, p.night);
-    for (let blade = 0; blade < 3; blade++) {
-      const theta = time*5.8 + blade*Math.PI*2/3;
-      const origin = [x-b*.11,y+b*.005];
-      const radius = b*.124;
-      poly(c, [origin, [origin[0]+Math.cos(theta)*radius,origin[1]+Math.sin(theta)*radius],
-        [origin[0]+Math.cos(theta+.52)*radius,origin[1]+Math.sin(theta+.52)*radius]], p.surface);
-    }
-    oval(c, x-b*.11, y+b*.005, b*.045, b*.045, p.danger);
-    line(c, [[x-b*.31,y+b*.23],[x+b*.09,y+b*.23]], p.ink, 3);
-  }
-}
-
-// The keeper's boots stay on the sill while the hand lifts a slip in response to input.
-let keeperFrame;
 const world = document.querySelector('#stage > canvas');
+const setting = art.slots.setting;
 const point = (x, y) => ({ x, y });
 const box = (x, y, width, height) => ({ x, y, width, height });
+const centered = (x, y, w, h) => box(x - w / 2, y - h / 2, w, h);
+const exhibitState = (S, i, hot) => S.seen[i] ? 'opened'
+  : i === 3 && !S.seen[1] && !S.seen[2] ? 'locked' : hot ? 'coached' : 'available';
+const exhibitBox = (g, i) => centered(g.x(i), g.y(i), g.widthOfCard, g.phone ? (g.compact ? 60 : 88) : 118);
+const triggerBox = (g, i) => centered(g.left + g.width * (i + .5) / 3, g.tray, g.width / 3 - (g.phone ? 9 : 28), 45);
+const traceBox = (g, playing) => centered(g.w / 2, g.h * (playing ? (g.phone ? .469 : .497) : .449),
+  Math.min(g.width * .74, 440), 44);
 
-function keeper(c, g, p, time, effect, age, revision) {
-  const x = g.w * (g.phone ? (g.compact ? .62 : .48) : .453), feet = g.top - 5;
-  const h = Math.min(g.top * (g.phone ? .166 : .27), 96);
-  const k = h / 100;
-  const responding = effect && age >= 0 && age < 740;
-  const state = !responding ? 'idle' : !effect.good ? 'fail' : effect.id.startsWith('accuse-') ? 'celebrate'
-    : effect.id.startsWith('inspect-') ? 'work' : 'react';
-  const lift = responding ? Math.sin(Math.PI * Math.min((age + 100) / 840, 1)) : 0;
-  const handX = 28 + (state === 'react' ? 17 * lift : 0);
-  const handY = -49 + (state === 'fail' ? 17 : state === 'celebrate' ? -57 : -32)*lift + Math.sin(time*4)*2;
-  c.save();
-  c.translate(x, feet);
-  c.scale(k, k);
-  oval(c, 0, -1, 20, 3, p.ink);
-  line(c, [[-9,-34],[-10,-17],[-13,-3]], p.ink, 9);
-  line(c, [[8,-34],[10,-18],[13,-3]], p.ink, 9);
-  rect(c, -19, -77, 39, 47, p.ink, 8);
-  rect(c, -15, -73, 31, 38, p.success, 6);
-  line(c, [[-10,-65],[-4,-46],[10,-51]], p.surface, 2);
-  line(c, [[10,-64],[20,-53],[handX,handY]], p.ink, 8);
-  rect(c, handX-3, handY-8, 17, 13, p.surface, 1);
-  if (state === 'fail') {
-    line(c, [[28,handY-5],[39,handY+2]], p.danger, 2);
-    line(c, [[28,handY+2],[39,handY-5]], p.danger, 2);
-  } else if (state === 'celebrate') {
-    line(c, [[27,handY-1],[32,handY+2],[40,handY-5]], p.success, 2);
-  } else line(c, [[handX,handY-2],[handX+11,handY-2]], p.ink, 1.5);
-  oval(c, 1, -86, 14, 12, p.ink);
-  oval(c, 3, -85, 12, 9, p.surface);
-  line(c, [[-12,-91],[-6,-98],[9,-98],[18,-90]], p.night, 6);
-  oval(c, 9, -85, 1.5, 1.5, p.ink);
-  c.restore();
-  const head = Math.min(-100, handY - 8);
-  keeperFrame = {
-    subject: { id: 'keeper', kind: 'actor', layer: world, root: point(0,0), height: 1,
-      bounds: box(x-20*k, feet+head*k, (handX+34)*k, -head*k), face: box(x-10*k, feet-94*k, 25*k, 20*k),
-      contact: { point: point(x-13*k,feet), surface: point(x-13*k,feet) } },
-    pose: { id: 'keeper', role: 'npc', x, y: feet-h, height: h, revision, state,
-      action: responding ? effect.id : null },
-  };
-}
-
+let keeperFrame;
 window.__GA_ART_STAGE__ = () => {
   const subjects = keeperFrame ? [keeperFrame.subject] : [];
   const target = document.querySelector('#objects [data-ga-action]:not(.idle)');
@@ -387,162 +214,110 @@ window.__GA_ART_STAGE__ = () => {
 };
 window.__GA_LIFE__ = () => ({ actors: keeperFrame ? [keeperFrame.pose] : [] });
 
-function stripFeed(c, g, p, time, y = g.h * (g.phone ? .749 : .732)) {
-  const x = g.left + 13;
-  const width = g.width - 26, height = g.phone ? 19 : 27;
-  rect(c, x, y, width, height, p.ink + '20', 3);
-  const pad = g.phone ? 9 : 13;
-  const beat = (time % 1) * pad * 2;
-  c.save();
-  c.beginPath();
-  c.rect(x+5, y+2, width-10, height-4);
-  c.clip();
-  for (let left = x - beat; left <= x+width; left += pad*2) {
-    rect(c, left, y+4, pad, 4, p.ink + '69', 1);
-    rect(c, left+pad, y+height-8, pad, 4, p.ink + '69', 1);
-    rect(c, left+pad/2, y+height/2-1.5, pad, 3, p.ink + '42', 1);
-  }
-  c.restore();
+function keeper(g, effect, age, revision, time) {
+  const x = g.w * (g.phone ? (g.compact ? .43 : .46) : .46);
+  const y = g.top - 6;
+  const size = Math.min(g.top * (g.phone ? .32 : .35), g.phone ? 91 : 118);
+  const replying = effect && age >= 0 && age < 740;
+  const state = !replying ? 'idle' : !effect.good ? 'fail' : effect.id.startsWith('accuse-') ? 'celebrate'
+    : effect.id.startsWith('inspect-') ? 'work' : 'react';
+  const lift = replying ? Math.sin(Math.PI * Math.min((age + 100) / 840, 1)) : 0;
+  const hand = point(.30 + (state === 'react' ? .17 * lift : 0),
+    -.50 + (state === 'fail' ? .17 : state === 'celebrate' ? -.48 : -.29) * lift + Math.sin(time * 4) * .02);
+  look.entity({ role: 'keeper', at: point(x, y), size, state, pose: state, anchors: { hand } });
+  keeperFrame = {
+    subject: { id: 'keeper', kind: 'actor', layer: world, root: point(0, 0), height: 1,
+      bounds: box(x - size * .37, y - size, size * .99, size),
+      face: box(x - size * .22, y - size * .96, size * .44, size * .27),
+      contact: { point: point(x, y), surface: point(x, y) } },
+    pose: { id: 'keeper', role: 'npc', x, y: y - size, height: size, revision, state,
+      action: replying ? effect.id : null },
+  };
 }
 
-function openPlates(c, g, p, S) {
-  for (const i of ids) {
-    const ready = S.seen[1] || S.seen[2];
-    if (!S.seen[i] && (i !== 3 || ready)) continue;
-    const x = g.x(i) - g.widthOfCard/2;
-    const h = g.phone ? (g.compact ? 68 : 90) : 116;
-    rect(c, x+3, g.y(i)-h/2+4, g.widthOfCard, h, p.ink);
-    rect(c, x, g.y(i)-h/2, g.widthOfCard, h, p.surface);
-    rect(c, x+2, g.y(i)-h/2+2, g.widthOfCard-4, 3, p.mid);
-    for (const edge of [x+6, x+g.widthOfCard-10]) {
-      rect(c, edge, g.y(i)+h/2-10, 4, 4, p.ink);
+function cord(g, pinned, phase) {
+  const [a, b] = [exhibitBox(g, 0), exhibitBox(g, pinned)];
+  const bottom = (card) => card.y + card.height - 7;
+  let points, curve;
+  if (!g.phone) {
+    points = [[g.x(0), bottom(a)], [g.x(pinned), bottom(b)]];
+    curve = [g.x(0) + (g.x(pinned) - g.x(0)) / 2, Math.min(g.pin - 8, bottom(a) + g.h * .073)];
+  } else if (pinned === 2) {
+    points = [[a.x + 9, bottom(a)], [a.x - 4, bottom(a)], [a.x - 4, bottom(b)], [b.x + 9, bottom(b)]];
+  } else {
+    const inner = a.x + a.width;
+    points = [[inner - 9, bottom(a)], [inner + 2, bottom(a) + 6], [b.x - 2, bottom(b) + 6], [b.x + 9, bottom(b)]];
+  }
+  if (!curve && phase < 1) {
+    const lengths = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
+    let remaining = lengths.reduce((sum, value) => sum + value, 0) * phase;
+    for (let i = 0; i < lengths.length; i++) {
+      if (remaining < lengths[i]) {
+        const [x, y] = points[i], [nx, ny] = points[i + 1];
+        const fraction = remaining / lengths[i];
+        points.splice(i + 1, points.length, [x + (nx - x) * fraction, y + (ny - y) * fraction]);
+        break;
+      }
+      remaining -= lengths[i];
     }
+    phase = 1;
   }
+  look.link({ role: 'evidence-cord', points, curve, phase });
 }
 
-function resultSheet(c, g, p, won, time) {
-  const width = Math.min(476, g.w - 28);
-  const height = g.phone ? 310 : 296;
-  const x = (g.w-width)/2, y = g.h * (g.h < 500 ? .5 : .64) - height / 2;
-  rect(c, x+4, y+6, width, height, p.ink);
-  rect(c, x, y, width, height, p.surface);
-  if (won) rect(c, x+12, y+10, width-24, 19, p.success);
-  else {
-    const segment = (width - 24) / 8;
-    for (let i = 0; i < 8; i++) rect(c, x+12+i*segment, y+10, segment-5, 19, p.danger);
-  }
-  line(c, [[x+12,y+height-9],[x+width-12,y+height-9]], p.ink, 2);
-  stripFeed(c, g, p, time, Math.min(y + height + 16, g.h - (g.phone ? 25 : 33)));
-}
-
-function layCord(c, points, color, fraction) {
-  const lengths = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
-  let remaining = lengths.reduce((sum, length) => sum + length, 0) * fraction;
-  const traced = [points[0]];
-  for (const [i, length] of lengths.entries()) {
-    const [x, y] = points[i], [nx, ny] = points[i + 1];
-    const along = Math.min(1, remaining / length);
-    traced.push([x + (nx-x)*along, y + (ny-y)*along]);
-    remaining -= length;
-    if (remaining <= 0) break;
-  }
-  line(c, traced, color, 3.5);
-  oval(c, ...traced[0], 4.5, 4.5, color);
-  oval(c, ...traced.at(-1), 4.5, 4.5, color);
-}
-
-function cord(c, g, p, pin, fraction = 1) {
-  if (g.phone) {
-    const edge = g.x(0) - g.widthOfCard / 2;
-    const depth = g.compact ? 26 : 36;
-    if (pin === 2) {
-      // Keep the thread against the rail so it does not cross either exhibit's print.
-      const start = g.y(0)+depth, end = g.y(2)+depth;
-      layCord(c, [[edge+9,start],[edge-4,start],[edge-4,end],[edge+9,end]], p.ink, fraction);
-    } else {
-      const inner = g.x(0)+g.widthOfCard/2;
-      const outer = g.x(1)-g.widthOfCard/2;
-      const row = g.y(0)+depth;
-      layCord(c, [[inner-9,row],[inner+2,row+6],[outer-2,row+6],[outer+9,row]], p.ink, fraction);
-    }
-    return;
-  }
-  const ax = g.x(0), bx = g.x(pin);
-  const y = g.y(0)+54;
-  const ex = ax + (bx-ax)*fraction;
-  const bend = Math.min(g.pin - 10, y + g.h*.047*Math.sin(Math.PI*fraction*.5));
-  c.beginPath();
-  c.moveTo(ax, y);
-  c.quadraticCurveTo((ax+ex)/2, bend, ex, y);
-  c.strokeStyle = p.ink;
-  c.lineWidth = 4;
-  c.stroke();
-  oval(c, ax, y, 5, 5, p.ink);
-  oval(c, ex, y, 5, 5, p.ink);
-}
-
-function scenePulse(c, g, p, effect, age, S) {
+function feedback(g, S, effect, age, reducedMotion, status) {
   if (!effect || age < 0 || age > 900) return;
-  const row = Number(effect.id.at(-1));
-  const scan = effect.id.startsWith('inspect-'), pin = effect.id.startsWith('link-');
-  const x = scan || pin ? g.x(row) : g.w/2;
-  const y = scan || pin ? g.y(row) + (g.phone ? 49 : 65) : g.h*.58;
-  const u = age / 900;
-  c.save();
-  c.globalAlpha = 1 - u;
-  const reach = 12 + 76 * Math.sqrt(u);
-  for (const sign of [-1, 1]) {
-    const side = x + sign * reach;
-    poly(c, [[side,y-8],[side+sign*19,y-3+u*9],[side+sign*11,y+11+u*11],
-      [side-sign*7,y+9]], effect.good ? p.success : p.danger);
-  }
-  if (!scan && !pin) {
-    const a = 34 + g.width*.40*u;
-    line(c, [[x-a,y-52],[x+a,y-52]], S.ok ? p.success : p.danger, 8);
-    line(c, [[x-a,y+58],[x+a,y+58]], S.ok ? p.success : p.danger, 8);
-  }
-  c.restore();
+  const [verb, slot] = effect.id.split('-');
+  const index = Number(slot);
+  if (!['inspect', 'link', 'accuse', 'next'].includes(verb) && S.ruling !== 'fileExpired') return;
+  const terminal = status !== 'playing';
+  const kind = terminal ? 'terminal-payoff' : !effect.good ? 'rejected-action' : verb === 'link' ? 'transfer'
+    : verb === 'inspect' ? 'contact' : 'state-change';
+  const evidence = verb === 'inspect' || verb === 'link';
+  const target = terminal ? traceBox(g, false) : evidence ? exhibitBox(g, index) : verb === 'accuse' ? triggerBox(g, index)
+    : centered(g.w / 2, g.h * .58, g.width * .65, 72);
+  const source = verb === 'link' ? exhibitBox(g, 0) : null;
+  const at = (r) => point(r.x + r.width / 2, r.y + r.height - 5);
+  const event = presentation.event({ id: effect.id, kind, at: at(target),
+    objectRole: evidence ? evidenceRoles[index] : triggerRoles[index] ?? evidenceRoles[0],
+    ...(source && { sourceRole: evidenceRoles[0], anchors: { from: at(source) } }),
+    state: terminal ? status : effect.good ? 'accepted' : 'rejected' });
+  const cue = presentation.sample(event, age, reducedMotion);
+  if (cue) look.effect({ ...cue, role: 'presentation-event', area: target, tone: effect.good && status !== 'lost' ? 'success' : 'danger' });
 }
 
-function trace(c, g, p, S, amount = 1) {
-  const { w, h, width } = g;
-  const yy = h * (g.phone ? .469 : .497);
-  const measured = S.verdict !== -1;
-  const color = measured ? p.success : p.danger;
-  const half = Math.min(width * .37, 220);
-  const x = w/2-half;
-  line(c, [[x,yy],[x+2*half*amount,yy]], color, 5);
-  for (let i = 0; i <= 12; i++) {
-    const u = i / 12;
-    if (u > amount) break;
-    const xx = x + 2*half*u;
-    line(c, [[xx,yy-4],[xx,yy+4]], color);
-  }
-  oval(c, x, yy, 11, 11, color);
-  oval(c, x + 2*half*amount, yy, 11, 11, color);
-  if (!measured) line(c, [[w/2-7,yy-10],[w/2+7,yy+10]], p.surface, 5);
-}
-
-export function paint(c, { S, layout, p, time, effect, age, motion, status }) {
+export function paint(ctx, { S, layout, time, effect, age, motion, status }) {
   const g = geometry(layout);
-  const key = g.w + '/' + g.h + '/' + p.pack;
-  if (key !== cachedKey) {
-    cachedKey = key;
-    cache.width = g.w;
-    cache.height = g.h;
-    paintBase(cache.getContext('2d'), g, p);
-  }
-  c.drawImage(cache, 0, 0);
-  signal(c, p, time);
-  keeper(c, g, p, time, effect, age, S.turn);
-  if (status === 'playing') stripFeed(c, g, p, time);
-  if (!S.review) openPlates(c, g, p, S);
-  const moving = motion && effect && age >= 0;
-  if (S.pinned && !S.review) {
-    const linking = moving && effect.id.startsWith('link-');
-    cord(c, g, p, S.pinned, linking ? Math.min(1, age/470) : 1);
-  }
-  if (S.review) trace(c, g, p, S, moving && effect.id.startsWith('accuse-') ? Math.min(1, age/500) : 1);
-  if (moving) scenePulse(c, g, p, effect, age, S);
-  if (status !== 'playing') resultSheet(c, g, p, status === 'won', time);
+  const bounds = box(0, 0, g.w, g.h);
+  const focal = point(g.w * (g.phone ? .77 : .72), g.top - 8);
+  const size = Math.min(g.top * .78, g.w * (g.phone ? .40 : .225));
+  const frame = { viewport: layout, time, reducedMotion: !motion, locale: document.documentElement.lang };
+  const playing = status === 'playing';
+  look.frame(ctx, frame, setting, () => {
+    look.background({ role: 'inquiry-site', bounds, horizon: g.top, variant: setting, state: setting, at: focal, size });
+    look.tile({ role: 'evidence-bench', footprint: box(g.left, g.top, g.width, g.h - g.top),
+      polygon: [[g.left + g.width * .054, g.top], [g.left + g.width * .946, g.top],
+        [g.w - 3, g.h], [3, g.h]] });
+  }, () => {
+    look.entity({ role: 'incident-signal', at: focal, variant: setting, state: setting, size });
+    keeper(g, effect, motion ? age : 1200, S.turn, time);
+    if (playing) look.surface({ role: 'paper-feed', box: box(g.left + 13, g.h * (g.phone ? .749 : .732),
+      g.width - 26, g.phone ? 19 : 27) });
+    if (!S.review) {
+      for (const i of ids) look.surface({ role: evidenceRoles[i], box: exhibitBox(g, i),
+        state: exhibitState(S, i, i === guidedExhibit) });
+      if (S.pinned) cord(g, S.pinned, motion && effect?.id.startsWith('link-') ? Math.max(0, Math.min(1, age / 470)) : 1);
+      for (const i of ids.slice(0, 3)) look.surface({ role: triggerRoles[i], box: triggerBox(g, i),
+        state: S.blamed.includes(i) ? 'rejected' : S.pinned ? 'available' : 'locked' });
+    } else {
+      const state = S.verdict !== -1 ? 'solved' : 'unsolved';
+      const value = motion && effect?.id.startsWith('accuse-') ? Math.max(0, Math.min(1, age / 500)) : 1;
+      look.meter({ role: 'case-trace', box: traceBox(g, playing), state, value });
+      if (playing) look.surface({ role: 'case-docket', box: centered(g.w / 2, g.h * (g.phone ? .578 : .60),
+        Math.min(g.w - 36, 460), g.phone ? 103 : 112), state });
+    }
+    if (!playing) look.surface({ role: 'case-docket', state: status,
+      box: centered(g.w / 2, g.h * (g.h < 500 ? .5 : .68), Math.min(g.phone ? 302 : 476, g.w - 28), g.phone ? 230 : 296) });
+    feedback(g, S, effect, age, !motion, status);
+  });
 }

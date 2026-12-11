@@ -9,24 +9,24 @@
   "accuracy": "The simulated redrawn montage is Adapted Material. The intact print is unchanged. The signed release covers this montage and this edition only.",
   "locales": {
     "en": {
-      "title": "The Lantern Edition",
-      "subtitle": "A print-room story · clear a photo’s rights",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "Get the night edition out with rights cleared.",
       "names": [
-        "Lin",
-        "Mara",
+        "Photographer",
+        "Editor",
         "You"
       ],
-      "licence": "BY-ND 4.0 · Edits need Lin’s signature.",
+      "licence": "BY-ND 4.0 · Edits need the photographer’s signature.",
       "first": "Open the envelope.",
-      "next": "Read Lin’s rights slip.",
+      "next": "Read the photographer’s rights slip.",
       "feature": "Off the press",
       "alternate": "A different cover",
       "house": "House edition",
-      "reasonRights": "The montage needed Lin’s signed permission.",
+      "reasonRights": "The montage needed the photographer’s signed permission.",
       "beats": {
         "packet": {
-          "cue": "Lin brought a photograph from the day the lanterns went up.",
+          "cue": "The photographer brought a photograph from the day the lanterns went up.",
           "left": "Open envelope",
           "right": "Leave sealed"
         },
@@ -36,18 +36,18 @@
           "right": "Look away"
         },
         "promise": {
-          "cue": "Mara wants a collage. Lin wants to see the proof.",
-          "left": "Promise Lin a proof",
-          "right": "Promise Mara the slot"
+          "cue": "The editor wants a collage. The photographer wants to see the proof.",
+          "left": "Promise the photographer a proof",
+          "right": "Promise the editor the slot"
         },
         "call": {
-          "cue": "Lin’s bicycle is still outside. The runner wants a slot.",
-          "left": "Call Lin",
+          "cue": "The photographer’s bicycle is still outside. The runner wants a slot.",
+          "left": "Call the photographer",
           "right": "Book the runner"
         },
         "copy": {
           "cue": "One portrait fills the page. The street sketch can replace it.",
-          "left": "Take Lin’s photo",
+          "left": "Take the photographer’s photo",
           "right": "Take the street sketch"
         },
         "file": {
@@ -56,8 +56,8 @@
           "right": "Pitch the cover"
         },
         "carry": {
-          "cue": "Mara holds out a mock-up. Lin is watching from the door.",
-          "left": "Show Lin the layout",
+          "cue": "The editor holds out a mock-up. The photographer is watching from the door.",
+          "left": "Show the photographer the layout",
           "right": "Hang a teaser"
         },
         "shape": {
@@ -66,7 +66,7 @@
           "right": "Make a collage"
         },
         "credit": {
-          "cue": "The credit strip carries Lin’s name, source and terms.",
+          "cue": "The credit strip carries the photographer’s name, source and terms.",
           "left": "Set credit strip",
           "right": "Use the space"
         },
@@ -81,14 +81,14 @@
           "right": "Sell at the kiosk"
         },
         "proof": {
-          "cue": "The proof is wet. Lin said to bring it back before dark.",
-          "left": "Bring Lin the proof",
-          "right": "Show Mara first"
+          "cue": "The proof is wet. The photographer said to bring it back before dark.",
+          "left": "Bring the photographer the proof",
+          "right": "Show the editor first"
         },
         "side-room": {
-          "cue": "Lin waited. There’s a signed release in the drawer.",
+          "cue": "The photographer waited. There’s a signed release in the drawer.",
           "left": "Take signed release",
-          "right": "Bring Lin as runner"
+          "right": "Bring the photographer as runner"
         },
         "front-desk": {
           "cue": "Only the dispatch desk is open now.",
@@ -121,7 +121,7 @@
           "right": "Print more"
         },
         "sign": {
-          "cue": "Mara has both cover proofs. Which one goes to the runner?",
+          "cue": "The editor has both cover proofs. Which one goes to the runner?",
           "left": "Sign intact proof",
           "right": "Sign montage proof"
         },
@@ -131,7 +131,7 @@
           "right": "Send by the side lane"
         },
         "release": {
-          "cue": "Mara puts a hand on the press switch.",
+          "cue": "The editor puts a hand on the press switch.",
           "left": "Run with credit",
           "right": "Drop credit & run"
         }
@@ -143,24 +143,24 @@
       ]
     },
     "zh-CN": {
-      "title": "灯巷夜刊",
-      "subtitle": "印刷间里的照片授权",
+      "title": "XXX",
+      "subtitle": "XXX",
       "goal": "清好授权，把夜刊印出来。",
       "names": [
-        "阿林",
-        "玛拉",
+        "摄影师",
+        "编辑",
         "你"
       ],
-      "licence": "BY-ND 4.0 · 改编需阿林签字。",
+      "licence": "BY-ND 4.0 · 改编需摄影师签字。",
       "first": "打开信封。",
-      "next": "读阿林的授权单。",
+      "next": "读摄影师的授权单。",
       "feature": "夜刊出炉",
       "alternate": "换封面刊发",
       "house": "自制版刊发",
-      "reasonRights": "拼贴封面缺少阿林的书面许可。",
+      "reasonRights": "拼贴封面缺少摄影师的书面许可。",
       "beats": {
         "packet": {
-          "cue": "阿林带来了挂灯那天拍的照片。",
+          "cue": "摄影师带来了挂灯那天拍的照片。",
           "left": "拆开信封",
           "right": "先放着"
         },
@@ -170,18 +170,18 @@
           "right": "先放着"
         },
         "promise": {
-          "cue": "玛拉想做拼贴。阿林想先看校样。",
-          "left": "答应给阿林看",
-          "right": "答应玛拉留档"
+          "cue": "编辑想做拼贴。摄影师想先看校样。",
+          "left": "答应给摄影师看",
+          "right": "答应编辑留档"
         },
         "call": {
-          "cue": "阿林的车还在门外。跑腿的来问档期。",
-          "left": "叫住阿林",
+          "cue": "摄影师的车还在门外。跑腿的来问档期。",
+          "left": "叫住摄影师",
           "right": "预订跑腿"
         },
         "copy": {
           "cue": "人像正好铺满一页。街景速写也能顶上。",
-          "left": "取阿林的照片",
+          "left": "取摄影师的照片",
           "right": "取街景速写"
         },
         "file": {
@@ -190,8 +190,8 @@
           "right": "先推封面"
         },
         "carry": {
-          "cue": "玛拉递出草稿，阿林在门边看着。",
-          "left": "给阿林看排版",
+          "cue": "编辑递出草稿，摄影师在门边看着。",
+          "left": "给摄影师看排版",
           "right": "挂出预告"
         },
         "shape": {
@@ -215,14 +215,14 @@
           "right": "在报摊出售"
         },
         "proof": {
-          "cue": "油墨还没干。阿林说天黑前来取样。",
-          "left": "把校样交给阿林",
-          "right": "先给玛拉看"
+          "cue": "油墨还没干。摄影师说天黑前来取样。",
+          "left": "把校样交给摄影师",
+          "right": "先给编辑看"
         },
         "side-room": {
-          "cue": "阿林还在等，抽屉里是签好的许可。",
+          "cue": "摄影师还在等，抽屉里是签好的许可。",
           "left": "取签字许可",
-          "right": "请阿林来送刊"
+          "right": "请摄影师来送刊"
         },
         "front-desk": {
           "cue": "现在只剩发货台有人。",
@@ -255,7 +255,7 @@
           "right": "加印"
         },
         "sign": {
-          "cue": "玛拉拿着两份封面清样。要把哪份交给跑腿？",
+          "cue": "编辑拿着两份封面清样。要把哪份交给跑腿？",
           "left": "签原照清样",
           "right": "签拼贴清样"
         },
@@ -265,7 +265,7 @@
           "right": "从侧巷送去"
         },
         "release": {
-          "cue": "玛拉把手放到印刷机的开关上。",
+          "cue": "编辑把手放到印刷机的开关上。",
           "left": "保留署名开印",
           "right": "去掉署名开印"
         }

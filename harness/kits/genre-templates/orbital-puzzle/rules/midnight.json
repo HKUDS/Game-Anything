@@ -58,8 +58,10 @@
           650
         ],
         "margin": 1.55,
-        "slack": 90,
-        "lock": "pro"
+        "slack": 20,
+        "lock": "pro",
+        "tows": 8,
+        "ceiling": 1
       },
       {
         "id": "catchup",
@@ -109,18 +111,19 @@
           205
         ],
         "along": [
-          -305,
-          500
+          400,
+          460
         ],
         "cargo": [
           480,
           650
         ],
-        "budget": 135,
+        "budget": 240,
         "deadlineTicks": [
-          10,
-          32
-        ]
+          40,
+          80
+        ],
+        "ceiling": 1
       },
       {
         "radius": [

@@ -19,9 +19,9 @@ Read [spatial design](references/spatial.md) for routes and sightlines, [difficu
 ## Edit and test
 
 From the repo root, try the [Ridge Dispatch demo](examples/ridge-dispatch/) with
-`npx ga edit "$(npx ga where)/skills/ga-level-design/examples/ridge-dispatch"`. Open the printed
+`npx --no-install ga edit "$(npx --no-install ga where)/skills/ga-level-design/examples/ridge-dispatch"`. Open the printed
 address, choose **Playable levels**, then use **Test draft** to walk the route in the preview.
 
-Run `npx ga edit <game-dir>` and open its loopback URL. In **Playable levels**, select a level and place points on the route map. Select a point and choose **Connect path** to create a one-way link. Select the points that mark the start and finish. The editor shows how to repair broken routes and early difficulty steps. **Test draft** runs the working copy in a game that supports draft play. Move through the actual game to the result before using **Review changes** and **Save file**. The language menu changes the editor and game preview while preserving your edits.
+Run `npx --no-install ga edit <game-dir>` and open its loopback URL. In **Playable levels**, select a level and place points on the route map. Select a point and choose **Connect path** to create a one-way link. Select the points that mark the start and finish. The editor shows how to repair broken routes and early difficulty steps. **Test draft** runs the working copy in a game that supports draft play. Move through the actual game to the result before using **Review changes** and **Save file**. The language menu changes the editor and game preview while preserving your edits.
 
-In **Level plan**, edit beats and turn-pressure checkpoints. **Measure draft** runs the existing difficulty check against the draft plan and the current playable build. After saving content compiled into the game, run the game's data build and reload the preview. `npx ga content check <game-dir>` checks the same documents without opening the editor.
+In **Level plan**, edit beats and turn-pressure checkpoints. **Measure draft** runs the existing difficulty check against the draft plan and the current playable build. After saving content compiled into the game, run the game's data build and reload the preview. `npx --no-install ga content check <game-dir>` checks the same documents without opening the editor.

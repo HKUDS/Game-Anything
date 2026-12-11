@@ -217,3 +217,60 @@ test('all three standalone packages replay and restore exactly through the headl
     }
   } finally { rmSync(scratch, { recursive: true, force: true }); }
 });
+
+test('existing phases replay legal rule forks and two winning routes per theme', () => {
+  for (const [name, config] of Object.entries(configs)) {
+    const { G, rules } = machine(config);
+    const { cases, wins } = JSON.parse(policyFiles(name)['game/data/phase-witnesses.json']);
+    assert.deepEqual([...new Set(cases.map(({ phase }) => phase))].sort(), [...config.phases].sort());
+    for (const { phase, rule, seed, prefix, metric, correct, misconception } of cases) {
+      G.reset(seed);
+      if (prefix.length) take(G, ...prefix);
+      assert.equal(G.phase(), phase);
+      const fork = G.snapshot();
+      for (const [{ actions, value }, tag] of [[correct, 'follow'], [misconception, 'violate']]) {
+        G.restore(fork);
+        assert.ok(G.actionTags(actions[0]).includes(rule + ':' + tag));
+        const after = take(G, ...actions);
+        assert.equal(metric === 'projected' ? rules.forecast(after).reading : after[metric], value);
+      }
+      assert.ok(metric === 'credibility' ? correct.value > misconception.value
+        : Math.abs(correct.value - config.dynamics.target) < Math.abs(misconception.value - config.dynamics.target));
+    }
+    assert.equal(wins.length, 2);
+    assert.notDeepEqual(wins[0].actions.slice(0, 2), wins[1].actions.slice(0, 2));
+    for (const { seed, actions } of wins) {
+      G.reset(seed);
+      take(G, ...actions);
+      assert.equal(G.status(), 'won');
+    }
+  }
+});
+
+test('named looks resolve every registered policy painter without changing the rules', async () => {
+  const { lookRoles } = await import('./game/look-roles.mjs');
+  const looks = JSON.parse(source('template.json')).looks;
+  const scratch = mkdtempSync(path.join(tmpdir(), 'ga-policy-look-'));
+  try {
+    const baseline = policyFiles();
+    for (const pack of looks) {
+      const output = materialize('default', path.join(scratch, pack), { pack });
+      const { newLook } = await import(path.join(output, 'game/art-look.js'));
+      const { coverage, packForLook } = await import(path.join(output, 'game/look-packs/_shared/look/index.mjs'));
+      const requested = Object.entries(lookRoles).flatMap(([method, entries]) =>
+        Object.entries(entries).map(([role, states]) => ({ method, role, states })));
+      requested.push(
+        { method: 'hint', role: 'control', states: ['ready', 'primary'] },
+        { method: 'hint', role: 'label', states: ['normal', 'warning'] },
+        { method: 'hint', role: 'policy-label' },
+        { method: 'meter', role: 'readout', states: ['normal', 'warning'] },
+        { method: 'surface', role: 'panel' },
+      );
+      assert.deepEqual(coverage(packForLook(newLook()), requested),
+        { covered: requested.length, total: requested.length, missing: [] });
+      for (const file of ['game/rules.js', 'game/data/rules.json', 'design/levels.json', 'game/i18n/en.json', 'game/i18n/zh-CN.json']) {
+        assert.equal(readFileSync(path.join(output, file), 'utf8'), baseline[file], file);
+      }
+    }
+  } finally { rmSync(scratch, { recursive: true, force: true }); }
+});

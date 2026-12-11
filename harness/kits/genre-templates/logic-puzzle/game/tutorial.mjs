@@ -77,7 +77,7 @@ function put(node, x, y) {
   if (node.style.top !== top) node.style.top = top;
 }
 
-export function createTutorial({ mount = document.body, script, strings, targetFor, onReplay }) {
+export function createTutorial({ mount = document.body, script, strings, targetFor, keepClear = () => [], onReplay }) {
   validateScript(script, strings);
   if (!script.steps.length) return null;
   const resolveTarget = targetFor ?? domTarget(mount.ownerDocument);
@@ -125,7 +125,7 @@ export function createTutorial({ mount = document.body, script, strings, targetF
     const active = current(), done = previous();
     const activeRect = active ? visibleRect(resolveTarget(targetId(active)), width, height) : null;
     spot.hidden = prompt.hidden = !activeRect;
-    const header = [controls, goal].filter((node) => !node.hidden).map((node) => node.getBoundingClientRect());
+    const header = [...keepClear(), ...[controls, goal].filter((node) => !node.hidden).map((node) => node.getBoundingClientRect())];
     let promptRect;
     if (activeRect) {
       lastTarget = activeRect;

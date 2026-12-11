@@ -15,7 +15,7 @@
     <header id="mast">
       <div id="titling">
         <h1 data-ga-copy="title"></h1>
-        <p class="goal" data-ga-goal data-ga-copy="subtitle"></p>
+        <p class="goal" data-ga-goal data-ga-copy="goal"></p>
       </div>
       <div id="stats" data-ga-hud="critical">
         <div id="clock" class="gauge" data-ga-meter="done" data-ga-min="0" data-ga-deadline="min">
@@ -58,7 +58,7 @@
       <div id="helm"></div>
     </footer>
     <section id="ready" class="ga-menu" data-ga-run-ready role="dialog" aria-modal="true" aria-labelledby="ready-title" hidden>
-      <h2 id="ready-title"></h2>
+      <h2 id="ready-title" data-ga-copy="title"></h2>
       <p class="goal" data-ga-goal></p>
       <p id="rules"></p>
       <button type="button" class="ga-button" data-primary data-ga-ui="start" id="start"></button>
@@ -70,8 +70,10 @@
       <p id="tally"></p>
       <p class="history-label" data-ga-history-label></p>
       <ol id="run-history" data-ga-history></ol>
-      <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
-      <button type="button" class="ga-button" data-ga-ui="reset" id="end-reset" hidden></button>
+      <div class="result-actions">
+        <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
+        <button type="button" class="ga-button" data-ga-ui="reset" id="end-reset" hidden></button>
+      </div>
     </section>
     <section id="menu" class="ga-menu" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
       <h2 id="pause-title"></h2>

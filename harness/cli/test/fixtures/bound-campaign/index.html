@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>XXX</title>
+<style>
+  body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 16px system-ui; }
+  section { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  button { min-height: 48px; border-radius: 8px; }
+</style>
+<h1>XXX</h1>
+<p data-ga-goal>Match the target with a contribution, then lock the reading.</p>
+<p id="target"></p>
+<section id="controls" data-ga-world-surface aria-label="Controls"></section>
+<p id="feedback" aria-live="polite"></p>
+<script src="rules.js"></script>
+<script src="ga-kernel.js"></script>
+<script>
+  const kernel = window.GAKernel(window.GAME_RULES);
+  const api = kernel.api;
+  const hooks = window.fixtureHooks;
+  window.__GA__ = { ...api,
+    reset(seed) { hooks.resetParameters(); api.reset(seed); },
+    env: { verify: () => window.GAME_RULES.env.verify(api.state()) },
+    structureWitness: hooks.structureWitness,
+    structureParameters: hooks.structureParameters,
+    setStructureParameter: hooks.setStructureParameter
+  };
+  const controls = document.getElementById('controls');
+  const target = document.getElementById('target');
+  const feedback = document.getElementById('feedback');
+  const names = { low: 'Lower plate', high: 'Higher plate', 'low-alt': 'Lower socket',
+    'high-alt': 'Higher socket', inspect: 'Inspect gauge', wait: 'Rest', commit: 'Lock reading' };
+  function render(_, action) {
+    const { condition, readout, accepted } = api.state();
+    target.textContent = 'Target ' + condition;
+    feedback.textContent = api.status() === 'lost' ? 'The clock or error allowance expired.' :
+      api.status() === 'won' ? 'All readings matched.' : accepted ? 'Reading matched.' : 'Reading ' + readout;
+    feedback.toggleAttribute('data-ga-cause', api.status() === 'lost');
+    controls.replaceChildren(...api.legalActions().map(({ id }) => {
+      const button = document.createElement('button');
+      button.dataset.gaAction = id;
+      button.dataset.gaWorldObject = id;
+      button.textContent = names[id];
+      button.onclick = () => api.step(id);
+      return button;
+    }));
+  }
+  kernel.on(render);
+  window.__GA__.reset(Number(new URLSearchParams(location.search).get('seed')) || 1);
+</script>
+</html>

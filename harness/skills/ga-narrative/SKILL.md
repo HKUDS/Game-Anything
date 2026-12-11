@@ -1,6 +1,6 @@
 ---
 name: ga-narrative
-description: Write the world, cast and words of a Game-Anything game. Develop world laws, character voices, dialogue that acts on game state, environmental storytelling, localized copy and subtitles, portrait and voice direction, readable failure and endings that reflect play. Writes design/narrative.md and supports Ink dialogue production. Use at stages 4–6 and whenever player-facing text is written. Not for game rules (ga-game-design) or visuals (ga-art-direction).
+description: Write the world, cast and words of a Game-Anything game. Develop world laws, character voices, dialogue that acts on game state, environmental storytelling, localized copy and subtitles, portrait and voice direction, readable failure and endings that reflect play. Writes design/narrative.md and supports Ink dialogue production. Use after concept approval and whenever player-facing text is written. Not for game rules (ga-game-design) or visuals (ga-art-direction).
 ---
 
 # Narrative
@@ -8,7 +8,7 @@ description: Write the world, cast and words of a Game-Anything game. Develop wo
 Inputs: `brief.md`, `requirements.json`, `design/knowledge.json`, `design/concept.md`,
 `design/design.md`. Output: `design/narrative.md` (format in
 `references/narrative-md-template.md`), then localized player-facing copy in `game/i18n/`.
-Runs at stages 4–6, after the concept is picked and alongside `ga-art-direction`.
+Outline the world and voice after the concept pick. Write the lines for the live first move at style review. Expand dialogue, captions and causal endings during the first playable, once the rules and action event map exist.
 
 Start with what the player does in the world. Give people something they want from that activity
 and put the domain's rules between them and the result. Let the bowl, rope or lamp show what their
@@ -17,7 +17,7 @@ choices cost. Use a line when it gives a person a voice or helps the player act 
 
 For a template slice, start with the [cast and dialogue kit](line-sets/README.md). It has named
 casts, mood-based reactions and playable exchanges for Corner Bakery, Trail Rescue and Light the
-Park. Read the lines over the action in both locales before writing more.
+Park. Read the lines over the action in each shipped locale before writing more.
 
 ## 1. Build the world from the rules
 
@@ -154,9 +154,9 @@ result lines with people who have never heard the project's vocabulary.
 
 Add top-level `title` and `subtitle` strings to each locale table. Display both on the opening
 scene with `data-ga-copy="title"` and `data-ga-copy="subtitle"`. Run
-`npx ga validate <dir> --only copy` to check both locales for length, reading difficulty, known or
+`npx --no-install ga validate <dir> --only copy` to check each shipped locale for length, reading difficulty, known or
 declared jargon and early uses before their introduction. The automated vocabulary is finite.
-Read both opening scenes aloud and check actual comprehension in the
+Read each localized opening aloud and check actual comprehension in the
 [first-look test](../ga-ux-flow/references/onboarding.md#first-look-test).
 
 ### Say what is happening in the HUD banner
@@ -193,7 +193,7 @@ stereotyped villains; dialect and humour reviewed by a native reader of the targ
 ## 10. Review
 
 Use the [Narrative Designer & Writer pass](references/checklist.md#narrative-designer--writer-pass)
-over a playable scene in both locales. Run `references/checklist.md` and the
+over a playable scene in each shipped locale. Run `references/checklist.md` and the
 automatable text checks: `node harness/skills/ga-narrative/probe/text-audit.mjs games/<id>` measures
 T1 per-block budget, T2 text per screen, T3 auto-dismiss timing against the reading budget and
 T4 Chinese punctuation lint in a headless browser. On the bank-run prototype (since archived) it reported T1 FAIL (end
@@ -208,7 +208,7 @@ The short version of the review, all must be yes:
    the budget; all narrative can be replayed.
 6. Every loss shows its world cause and lever within one second of happening.
 7. The ending names what this player actually did.
-8. Every factual claim is sourced, and the copy has been reviewed in both required locales.
+8. Every factual claim is sourced, and the copy has been reviewed in each shipped locale.
 
 ## Anti-patterns
 

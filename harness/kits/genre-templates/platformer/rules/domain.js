@@ -7,6 +7,9 @@
   const status = (S) => S.outcome;
   const statusPlaying = (S) => S.outcome === 'playing';
   const rounded = (n) => Math.round(n * 1e6) / 1e6;
+  const shippedJump = config.physics.jump;
+  let brakeOverride;
+  const brakeFor = (room) => brakeOverride ?? room.brake;
 
   function course(tier, random) {
     const ladder = config.tiers[tier];
@@ -80,7 +83,7 @@
     }
     const oldX = S.x, oldY = S.y;
     if (S.ground) {
-      const acceleration = command === 'run' ? p.run : -room.brake;
+      const acceleration = command === 'run' ? p.run : -brakeFor(room);
       S.vx = rounded(cap(S.vx + acceleration, p.speed));
       S.x = rounded(S.x + S.vx);
       const lip = S.ground === 1 ? room.edge : room.to;
@@ -131,16 +134,29 @@
   }
 
   function observe(S) {
-    const { edge, from, to, rise, brake } = current(S);
+    const room = current(S);
+    const { edge, from, to, rise } = room;
     const { x, y, vx, vy, ground, coyote, buffer, remaining, round, good, bad, target } = S;
     return { x, y, vx, vy, ground, coyote, buffer, remaining, round, good, bad, target,
-      edge, from, to, rise, brake, gravity: config.physics.gravity, jump: config.physics.jump,
+      edge, from, to, rise, brake: brakeFor(room), gravity: config.physics.gravity, jump: config.physics.jump,
       run: config.physics.run, speed: config.physics.speed, stride: config.stride };
   }
 
   window.GAME_RULES = {
     config,
-    init(_seed, tools) { return start(config.browserTier, tools.rand); },
+    init(_seed, tools) {
+      config.physics.jump = shippedJump;
+      brakeOverride = undefined;
+      return start(config.browserTier, tools.rand);
+    },
+    structureParameters: (S) => ({ K1: { jump: config.physics.jump }, K2: { brake: brakeFor(current(S)) } }),
+    setStructureParameter(slot, key, value) {
+      if (!Number.isFinite(value) || value < 0) return false;
+      if (slot === 'K1' && key === 'jump') config.physics.jump = value;
+      else if (slot === 'K2' && key === 'brake') brakeOverride = value;
+      else return false;
+      return true;
+    },
     actions: () => actions,
     status,
     phase: (S) => phases[S.round],
@@ -153,7 +169,7 @@
       return (S.good + distance + S.remaining / room.budget * .02) / config.rounds;
     },
     tags(S, action) {
-      if (action.id === 'wait' && S.ground && S.vx > 0 && !S.buffer && current(S).brake > 0) return ['K2:follow'];
+      if (action.id === 'wait' && S.ground && S.vx > 0 && !S.buffer && brakeFor(current(S)) > 0) return ['K2:follow'];
       if (action.id !== 'jump' || S.ground === 2 || !S.ground && !S.coyote) return [];
       const room = current(S);
       return [canLand(S, room) ? 'K1:follow' : 'K1:violate'];
