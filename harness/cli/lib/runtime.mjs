@@ -164,18 +164,20 @@ function webExportEncodings(accept = '') {
     .sort(([a], [b]) => qualityOf(b) - qualityOf(a));
 }
 
-export async function serve(root, { scope, responseHeaders = {}, port: requestedPort = 0 } = {}) {
+export async function serve(root, { scope, responseHeaders = {}, port: requestedPort = 0,
+  handleRequest, htmlInjection } = {}) {
   root = await realpath(root);
   const server = createServer(async (req, res) => {
     if (req.headers.host !== `127.0.0.1:${req.socket.localPort}`) {
       res.writeHead(400).end();
       return;
     }
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.writeHead(405, { allow: 'GET, HEAD' }).end();
-      return;
-    }
     try {
+      if (handleRequest && await handleRequest(req, res)) return;
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.writeHead(405, { allow: 'GET, HEAD' }).end();
+        return;
+      }
       const target = req.url.split('?')[0];
       if (!target.startsWith('/') || target.startsWith('//')) throw new Error('Invalid request target');
       const parts = target.split('/').slice(1);
@@ -201,16 +203,23 @@ export async function serve(root, { scope, responseHeaders = {}, port: requested
             await compressed.handle.close();
           }
         }
-        const body = req.method === 'HEAD' ? undefined : await selected.handle.readFile();
+        let size = selected.size;
+        let body;
+        if (htmlInjection && decoded.join('/') === htmlInjection.entry) {
+          body = Buffer.from(htmlInjection.transform(await selected.handle.readFile('utf8')));
+          size = body.length;
+        } else if (req.method !== 'HEAD') {
+          body = await selected.handle.readFile();
+        }
         res.writeHead(200, {
           ...responseHeaders,
           'content-type': TYPES.get(ext) || 'application/octet-stream',
-          'content-length': selected.size,
+          'content-length': size,
           'x-content-type-options': 'nosniff',
           ...(webExport && { vary: 'Accept-Encoding' }),
           ...(encoding && { 'content-encoding': encoding }),
         });
-        res.end(body);
+        res.end(req.method === 'HEAD' ? undefined : body);
       } finally {
         if (selected !== raw) await selected.handle.close();
         await raw.handle.close();

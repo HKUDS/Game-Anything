@@ -88,13 +88,13 @@ test('exports a standalone archive that can be played offline and over HTTP', as
   }
 });
 
-test('uploads the verified ZIP as a draft and returns its URL only after it is ready', (t) => {
+test('deploys a playable site whose button downloads the exact verified ZIP', async (t) => {
   const { write, zip, root, command } = fixture(t);
   const out = path.join(root, 'for-friends.zip');
   const shareUrl = 'https://deploy123--fixture.netlify.app/';
   write('netlify.mjs', `
     import assert from 'node:assert/strict';
-    import { readFileSync } from 'node:fs';
+    import { writeFileSync } from 'node:fs';
     const api = 'https://api.netlify.com/api/v1/sites/test-project/deploys';
     let calls = 0;
     globalThis.fetch = async (url, options) => {
@@ -104,7 +104,7 @@ test('uploads the verified ZIP as a draft and returns its URL only after it is r
         assert.equal(url, api + '?draft=true');
         assert.equal(options.method, 'POST');
         assert.equal(options.headers['Content-Type'], 'application/zip');
-        assert.deepEqual(Buffer.from(await options.body.arrayBuffer()), readFileSync('for-friends.zip'));
+        writeFileSync('sent-site.zip', Buffer.from(await options.body.arrayBuffer()));
         return Response.json({ id: 'deploy123', draft: true, state: 'processing' });
       }
       assert.equal(calls, 2);
@@ -118,6 +118,22 @@ test('uploads the verified ZIP as a draft and returns its URL only after it is r
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.deepEqual(JSON.parse(result.stdout), { zip: out, bytes: readFileSync(out).length, shareUrl });
   assert.equal(existsSync(zip), false);
+
+  const extracted = path.join(root, 'site');
+  execFileSync('unzip', ['-q', path.join(root, 'sent-site.zip'), '-d', extracted]);
+  const server = await serve(extracted);
+  t.after(() => server.close());
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(server.base);
+  await page.getByRole('button', { name: 'Move', exact: true }).click();
+  assert.equal(await page.locator('output').textContent(), 'Moved');
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export ZIP' }).click();
+  const file = await downloaded;
+  assert.equal(file.suggestedFilename(), 'export-fixture.zip');
+  assert.deepEqual(readFileSync(await file.path()), readFileSync(out));
 });
 
 test('preserves the ZIP and reports failure when the share provider rejects the deploy', (t) => {

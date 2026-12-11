@@ -125,6 +125,11 @@ async function verifyDownload(browser, archive, extracted, entry, languages) {
   return null;
 }
 
+export function zipDirectory(staged, archive) {
+  rmSync(archive, { force: true });
+  execFileSync('zip', ['-qr', archive, ...readdirSync(staged)], { cwd: staged });
+}
+
 // Work on a staged copy. Test the extracted archive with network access disabled.
 export async function buildOfflineArchive(browser, { staged, archive, entry, languages, canvasImages }) {
   const game = path.join(staged, 'game');
@@ -138,8 +143,7 @@ export async function buildOfflineArchive(browser, { staged, archive, entry, lan
     return { failure: 'bundling', reason: error.message };
   }
   const check = () => {
-    rmSync(archive, { force: true });
-    execFileSync('zip', ['-qr', archive, ...readdirSync(staged)], { cwd: staged });
+    zipDirectory(staged, archive);
     return verifyDownload(browser, archive, extracted, entryUrlPath(entry), languages);
   };
   let failure = await check();

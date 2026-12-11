@@ -1,7 +1,8 @@
-import { copyFileSync, cpSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync,
+import { copyFileSync, cpSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync,
   rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { buildOfflineArchive, writeOfflineLauncher } from '../../../gamehub/offline/archive.mjs';
+import { buildOfflineArchive, writeOfflineLauncher, zipDirectory } from '../../../gamehub/offline/archive.mjs';
+import { addExportControl, exportControlDir, exportControlSource } from './export-control.mjs';
 import { isPackageBodyPath } from './package-layout.mjs';
 import { openBrowser, UsageError } from './runtime.mjs';
 import { shareOnNetlify } from './share-netlify.mjs';
@@ -42,6 +43,22 @@ function stageGame(root, staged) {
     const file = path.join(root, name);
     if (lstatSync(file).isFile()) copyFileSync(file, path.join(staged, name));
   }
+}
+
+function shareGame(staged, archive, entry, id) {
+  const assets = path.join(staged, exportControlDir);
+  const filename = `${id}.zip`;
+  mkdirSync(assets);
+  writeFileSync(path.join(assets, 'control.js'), exportControlSource);
+  linkSync(archive, path.join(assets, filename));
+  const html = path.join(staged, entry);
+  writeFileSync(html, addExportControl(readFileSync(html, 'utf8'), {
+    download: `/${exportControlDir}/${filename}`, filename,
+  }));
+
+  const deployment = path.join(path.dirname(archive), 'site.zip');
+  zipDirectory(staged, deployment);
+  return shareOnNetlify(deployment);
 }
 
 export async function exportGame(pkg, { out, share } = {}) {
@@ -92,7 +109,7 @@ export async function exportGame(pkg, { out, share } = {}) {
     }
     const exported = { zip, bytes: result.bytes };
     if (share) {
-      try { exported.shareUrl = await shareOnNetlify(archive); }
+      try { exported.shareUrl = await shareGame(staged, archive, entry, id); }
       catch (error) { exported.shareError = error.message; }
     }
     return exported;

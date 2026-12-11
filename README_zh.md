@@ -308,7 +308,7 @@ Game-Anything 是装进 AI 编程工具里用的一套制作框架，分五层�
 | --- | --- |
 | `ga init <dir>` | 带模板、风格和清单的游戏目录。要给 `--id` 和 `--title`。 |
 | `ga styles --serve` | 能亲手试玩的风格包预览。 |
-| `ga serve <dir>` | 一个能在浏览器里打开的试玩地址。 |
+| `ga serve <dir>` | 本地试玩地址，游戏内有 **导出 ZIP** 按钮。 |
 | `ga checkpoint <dir> style\|greybox` | 定风格或玩前两分钟的评审页。 |
 | `ga verify <dir>` | 六项结果和 `qa/verification.json` 报告。 |
 | `ga pack <dir>` | 商店封面。加 `--gif` 可做实机片段。 |
@@ -323,9 +323,11 @@ Game-Anything 是装进 AI 编程工具里用的一套制作框架，分五层�
 ga export my-game --share
 ```
 
-分享前，将 Netlify 项目 ID 和个人访问令牌分别设为环境变量 `NETLIFY_SITE_ID` 和 `NETLIFY_AUTH_TOKEN`。请使用允许公开访问草稿部署的项目。命令会把通过检查的 ZIP 上传为草稿部署，并在部署就绪后输出该版本的 HTTPS 试玩链接。拿到链接的人即可在线玩。 [Netlify API 配置](https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api/)
+分享前，将 Netlify 项目 ID 和个人访问令牌分别设为环境变量 `NETLIFY_SITE_ID` 和 `NETLIFY_AUTH_TOKEN`。请使用允许公开访问草稿部署的项目。命令会创建草稿部署，并在部署就绪后输出该版本的 HTTPS 试玩链接。拿到链接的人可以直接在线玩，也可以点击右下角的 **导出 ZIP** 下载通过检查的离线包。 [Netlify API 配置](https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api/)
 
-省略 `--share` 即可只导出本地 ZIP。在游戏目录里可以直接运行 `ga export`。ZIP 默认写到当前目录，文件名为 `<game-id>.zip`。可用 `--out <path.zip>` 指定已有目录中的另一个文件名或位置。已有 ZIP 会保留。
+用 `ga serve <dir>` 本地试玩时，打开命令输出的地址，点击游戏右下角的 **导出 ZIP** 即可打包并下载。
+
+在命令行省略 `--share` 即可只导出本地 ZIP。在游戏目录里可以直接运行 `ga export`。ZIP 默认写到当前目录，文件名为 `<game-id>.zip`。可用 `--out <path.zip>` 指定已有目录中的另一个文件名或位置。已有 ZIP 会保留。
 
 导出需要 `zip`、`unzip` 和 Playwright Chromium（`npx playwright install chromium`）。命令会在断网环境下解压 ZIP，检查各发布语言能否正常启动。玩家完整解压后，用桌面版 Chrome 或 Chromium 打开 `index.html` 即可游玩。依赖服务器或外部资源的游戏可能无法通过检查。上传失败时，本地 ZIP 仍会保留。脚本可用 `--json` 读取 ZIP 路径和分享链接。
 

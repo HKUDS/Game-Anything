@@ -147,7 +147,51 @@ test('serve prints a working URL for entry names with URL-reserved characters', 
   assert.equal(url.pathname, '/game/index%20%23play%25.html');
   const response = await fetch(url);
   assert.equal(response.status, 200);
-  assert.equal(await response.text(), '<title>Playable entry</title>');
+  const html = await response.text();
+  assert.match(html, /<script src="\/_ga-export\/control\.js"/);
+  assert.ok(html.includes('<title>Playable entry</title>'));
+  const head = await fetch(url, { method: 'HEAD' });
+  assert.equal(Number(head.headers.get('content-length')), Buffer.byteLength(html));
+});
+
+test('the generated game can export from its start menu with the keyboard', async (t) => {
+  const root = scratch(t);
+  const game = path.join(root, 'game');
+  const initialized = spawnSync(process.execPath, [cli, 'init', game, '--id', 'corner-export',
+    '--title', 'Corner Export', '--style', 'none'], { encoding: 'utf8' });
+  assert.equal(initialized.status, 0, initialized.stderr);
+  const { ready } = startServer(t, game, cli, 'serve', '.');
+  const url = await ready;
+  const route = new URL('/_ga-export/download', url);
+  assert.equal((await fetch(route)).status, 405);
+  assert.equal((await fetch(route, { method: 'POST', headers: { origin: 'https://other.example' } })).status, 403);
+  url.searchParams.set('lang', 'zh-CN');
+
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(url.href);
+  await page.waitForFunction(() => window.__GA__?.version === 1);
+  const exportButton = page.getByRole('button', { name: '导出 ZIP', exact: true });
+  const bounds = await exportButton.boundingBox();
+  assert.ok(bounds && bounds.x + bounds.width > 370 && bounds.y + bounds.height > 824);
+  const downloaded = page.waitForEvent('download');
+  await exportButton.press('Enter');
+  const file = await downloaded;
+  assert.equal(file.suggestedFilename(), 'corner-export.zip');
+  assert.equal(await page.locator('html').getAttribute('data-ga-state'), 'ready');
+
+  const extracted = path.join(root, 'offline');
+  execFileSync('unzip', ['-q', await file.path(), '-d', extracted]);
+  const offline = await browser.newContext({ offline: true });
+  try {
+    const offlinePage = await offline.newPage();
+    await offlinePage.goto(pathToFileURL(path.join(extracted, 'index.html')).href);
+    await offlinePage.getByRole('button', { name: 'Start', exact: true }).click();
+    assert.equal(await offlinePage.locator('html').getAttribute('data-ga-state'), 'playing');
+  } finally {
+    await offline.close();
+  }
 });
 
 test('a packed newcomer can verify, pack, export, preview and play a fresh game; a bad entry is rejected at both boundaries', { timeout: 480000 }, async (t) => {

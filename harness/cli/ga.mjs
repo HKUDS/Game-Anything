@@ -582,7 +582,8 @@ async function main() {
     } finally { await server.close(); }
   }
   if (cmd === 'serve') {
-    const server = await servePreview(pkg.root, dir);
+    const { previewExport } = await import('./lib/preview-export.mjs');
+    const server = await servePreview(pkg.root, dir, previewExport(pkg));
     const entry = pkg.manifest.entry.split('/').map(encodeURIComponent).join('/');
     console.log(`${server.base}/${entry}`);
     await new Promise(() => {});
