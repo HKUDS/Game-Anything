@@ -276,6 +276,62 @@ test('arena uses fixed seeds, holds out tasks, and swaps rival seats against che
   assert.throws(() => makeLadder(fixed), /showcase/);
 });
 
+test('arena rejects fixed seeds with the same effective initial state', async (t) => {
+  const dir = await scratch(t);
+  const game = path.join(dir, 'game');
+  await mkdir(game);
+  const kernelPath = path.join(game, 'ga-kernel.js');
+  const kernel = await readFile(new URL('../../kits/genre-templates/_shared/ga-kernel.js', import.meta.url), 'utf8');
+  await writeFile(kernelPath, kernel);
+  await writeFile(path.join(dir, 'ga.json'), JSON.stringify({ id: 'seed-witness', version: '1' }));
+  const rulesPath = path.join(game, 'rules.js');
+  const rules = `window.GAME_RULES = {
+    init: (seed) => ({ win: seed === 1 }),
+    actions: () => [{ id: 'finish', idle: true }],
+    apply: () => {},
+    status: ({ turn, win }) => turn === 0 ? 'playing' : win ? 'won' : 'lost',
+    progress: ({ turn }) => turn,
+  };`;
+  await writeFile(rulesPath, rules);
+  async function run(seeds, trace) {
+    await exec(process.execPath, [cli, 'arena', dir, '--policies', 'idle', '--seeds', seeds, '--trace', trace]);
+    return JSON.parse(await readFile(trace, 'utf8'));
+  }
+
+  const rejected = path.join(dir, 'rejected.json');
+  await assert.rejects(run('0,1', rejected), { code: 2, stderr: /Arena seeds 0 and 1 reset to the same state/ });
+  await assert.rejects(run('1,4294967297', rejected), {
+    code: 2, stderr: /Arena seeds 1 and 4294967297 reset to the same state/,
+  });
+  await assert.rejects(readFile(rejected), { code: 'ENOENT' });
+
+  const distinct = await run('1,2', path.join(dir, 'distinct.json'));
+  assert.deepEqual(distinct.tasks.map(({ seed }) => seed), [1, 2]);
+  assert.equal(distinct.table[0].wins, 1);
+  assert.equal(distinct.table[0].n, 2);
+  for (const seed of [0, 4294967297]) {
+    const single = await run(String(seed), path.join(dir, seed + '.json'));
+    const { task, trace } = single.table[0].episodes[0];
+    assert.equal(task.seed, seed);
+    assert.equal(trace.initial.state.seed, 1);
+  }
+
+  // A legacy kernel can preserve both inputs. Here only the order of the nested keys differs.
+  await writeFile(kernelPath, kernel.replace('seed = (seed >>> 0) || 1;', ''));
+  const legacyRules = `window.GAME_RULES = {
+    ...window.GAME_RULES,
+    init: (seed) => ({ seed: 1, choices: seed === 1 ? { a: 1, b: 1 } : { b: 1, a: 1 } }),
+    status: ({ turn, choices }) => turn === 0 ? 'playing' : Object.keys(choices)[0] === 'a' ? 'won' : 'lost',
+  };`;
+  await writeFile(rulesPath, rules + '\n' + legacyRules);
+  const legacy = await run('1,4294967297', path.join(dir, 'legacy.json'));
+  const initial = legacy.table[0].episodes.map(({ trace }) => trace.initial.state);
+  assert.deepEqual(initial.map(({ seed }) => seed), [1, 1]);
+  assert.deepEqual(initial.map(({ choices }) => Object.keys(choices)), [['a', 'b'], ['b', 'a']]);
+  assert.equal(legacy.table[0].wins, 1);
+  assert.equal(legacy.table[0].n, 2);
+});
+
 test('the .py client policy runs via arena, with an observation-only protocol', async (t) => {
   const dir = await scratch(t);
   const policy = path.join(dir, 'policy.py');
