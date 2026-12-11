@@ -4,6 +4,7 @@
   "tagline": "Fill every order with exact amounts before the rent is due.",
   "knowledgeGoal": "Balance a recipe, pour reagents in the mole ratio and plan for the percent yield so the limiting reagent delivers the order without waste.",
   "genre": "turn-based shop management",
+  "playerModes": ["single"],
   "minutes": 8,
   "entry": "game/index.html",
   "viewport": {

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { stageSiblings } from '../../../.github/verify-games.mjs';
-import { catalogHistory } from '../../../gamehub/launch-catalog.mjs';
+import { catalogFacets, catalogHistory } from '../../../gamehub/launch-catalog.mjs';
 import { serveHub } from '../../../gamehub/serve.mjs';
 import { playableIdentity } from '../lib/blind.mjs';
 import { detachedEvidenceDigest, evidenceSet, packageDigest, portfolioPeers, verificationPlan } from '../lib/registry.mjs';
@@ -273,7 +273,7 @@ test('builds a validated listing, cover and isolated launcher together', async (
   assert.deepEqual(listing, {
     id: 'hub-fixture', titles: { en: 'Hub fixture', 'zh-CN': '大厅测试' }, defaultLocale: 'en',
     cover: './catalog/hub-fixture/game/assets/cover.png', preview: false,
-    contributors: [{ name: 'Test' }], community: true, updated: null, genre: { en: 'Timing' },
+    contributors: [{ name: 'Test' }], community: true, updated: null, listedAt: null, minutes: null, playerModes: [], genre: { en: 'Timing' },
     domain: { en: 'Fishing', 'zh-CN': null }, pitch: { en: null, 'zh-CN': null },
     clip: null, documents: [], playable: true,
     covers: Object.fromEntries(['en', 'zh-CN'].map((locale) => [locale, {
@@ -351,6 +351,23 @@ test('dates each community row using its own Git history and preserves package d
   assert.equal(catalogHistory('/scratch', [pond], git).gameUpdated('pond'), null);
 });
 
+test('publishes the first catalog date independently of edits and preserves unknown metadata', () => {
+  const git = (command, ...args) => {
+    if (command === 'rev-parse') return args.includes('--show-toplevel') ? '/repo' : 'false';
+    if (command === 'log' && args.at(-1) === 'gamehub/catalog.config.json') return '2026-12-01 a\n2026-12-04 b';
+    if (command === 'show') return JSON.stringify({firstParty: args[0][0] === 'a' ? ['pond'] : ['pond','lake']});
+    return '';
+  };
+  const history = catalogHistory('/repo', [], git);
+  assert.equal(history.gameListed('pond'), '2026-12-01');
+  assert.equal(history.gameListed('lake'), '2026-12-04');
+  assert.equal(history.gameListed('unknown'), null);
+  assert.equal(catalogHistory('/build', [], git).gameListed('pond'), null);
+  assert.deepEqual(catalogFacets({playerModes: ['single','multi','invalid','single'], minutes: 12}, history.gameListed('pond')),
+    {listedAt: '2026-12-01', playerModes: ['single','multi'], minutes: 12});
+  assert.deepEqual(catalogFacets({minutes: -2}), {listedAt: null, playerModes: [], minutes: null});
+});
+
 test('trusted workspace serves arbitrary valid ID and all declared locales on an isolated origin', async (t) => {
   const root = workspace(t);
   const dir = path.join(root, 'prototypes', 'courtyard');
@@ -363,7 +380,7 @@ test('trusted workspace serves arbitrary valid ID and all declared locales on an
   writeFileSync(path.join(dir, 'game/index.html'), '<!doctype html><title>Courtyard</title>');
   writeFileSync(path.join(dir, 'game/i18n/ar.json'), JSON.stringify({ title: 'الفناء' }));
   writeFileSync(path.join(dir, 'game/i18n/en.json'), JSON.stringify({ title: 'Courtyard' }));
-  symlinkSync(dir, path.join(root, 'symlink'));
+  symlinkSync(dir, path.join(root, 'symlink'), 'junction');
   const record = { id: manifest.id, title: manifest.title, version: '1', entry: manifest.entry, preview: true };
   writeFileSync(path.join(root, 'registry.preview.json'), JSON.stringify({ version: 1, games: [
     { ...record, path: 'prototypes/courtyard' },

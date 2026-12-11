@@ -4,6 +4,7 @@
   "tagline": "Run a calligraphy stall on an old market street: snap a meaning part onto a sound part, brush the character, stamp it, before the queue walks off.",
   "knowledgeGoal": "Build the right character from its parts: pick the meaning component by what the word is about and the sound component by how it sounds, and recognise meaning compounds that have no sound part.",
   "genre": "order-rush shop sim",
+  "playerModes": ["single"],
   "minutes": 8,
   "entry": "game/index.html",
   "viewport": {

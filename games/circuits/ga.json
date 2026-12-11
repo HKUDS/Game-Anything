@@ -7,6 +7,7 @@
   "knowledgeGoal": "Choose which line and which connection (side by side or in a chain) each new load gets, and which fuse each wire may carry, so the town stays lit through the evening peak.",
   "playerCapability": "Plan circuit topology and protection under rising, partly unknown loads.",
   "genre": "wiring puzzle / town management",
+  "playerModes": ["single"],
   "minutes": 8,
   "entry": "game/index.html",
   "viewport": {

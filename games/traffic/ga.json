@@ -5,6 +5,7 @@
   "genre": "traffic management sim",
   "entry": "game/index.html",
   "version": "0.1.1",
+  "playerModes": ["single"],
   "minutes": 8,
   "i18n": {
     "locales": [

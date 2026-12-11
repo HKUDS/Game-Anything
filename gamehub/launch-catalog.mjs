@@ -54,7 +54,8 @@ export function catalogHistory(root, registry = [], git = (...args) => {
   return result.status === 0 ? result.stdout.trim() : '';
 }) {
   // A package or fixture nested in another repository is not its own catalog checkout.
-  const inGit = git('rev-parse', '--show-toplevel') === root;
+  const gitRoot = git('rev-parse', '--show-toplevel');
+  const inGit = Boolean(gitRoot) && path.resolve(gitRoot) === path.resolve(root);
   const history = inGit ? git('log', '--first-parent', '--format=%cs %H', '--', 'registry.json') : '';
   const rows = history ? history.split('\n') : [];
   const registered = new Map();
@@ -71,7 +72,22 @@ export function catalogHistory(root, registry = [], git = (...args) => {
       snapshot = previous;
     }
   }
+  // First publication is membership in the public catalogue, independent of later package edits.
+  const listed = new Map();
+  if (inGit && git('rev-parse', '--is-shallow-repository') !== 'true') {
+    for (const file of ['gamehub/catalog.config.json','registry.json']) {
+      const commits = git('log','--first-parent','--reverse','--format=%cs %H','--',file);
+      for (const line of commits.split('\n').filter(Boolean)) {
+        const [day,sha] = line.split(' ');
+        let data;
+        try { data = JSON.parse(git('show',sha + ':' + file)); } catch { continue; }
+        const ids = file === 'registry.json' ? (data.games ?? []).map(entry => entry.id) : data.firstParty ?? [];
+        for (const id of ids) if (!listed.has(id) || day < listed.get(id)) listed.set(id,day);
+      }
+    }
+  }
   return {
+    gameListed: id => listed.get(id) ?? null,
     registryUpdated: date(rows[0]?.split(' ')[0]),
     gameUpdated(id, source) {
       const packageDate = inGit && source?.kind !== 'standalone' ?
@@ -113,7 +129,16 @@ function gameGenre(manifest, languages) {
   return en && zh ? { en, 'zh-CN': zh } : null;
 }
 
-export function catalogCard(manifest, table, languages, { entry = manifest, registration, repo, updated,
+export function catalogFacets(manifest, listedAt) {
+  const modes = Array.isArray(manifest.playerModes) ? manifest.playerModes : [];
+  return {
+    listedAt: listedAt ?? null,
+    playerModes: [...new Set(modes.filter(mode => mode === 'single' || mode === 'multi'))],
+    minutes: Number.isFinite(manifest.minutes) && manifest.minutes > 0 ? manifest.minutes : null,
+  };
+}
+
+export function catalogCard(manifest, table, languages, { entry = manifest, registration, repo, updated, listedAt = null,
   cover = null, playable = false } = {}) {
   return {
     ...listing(entry, table, cover, languages),
@@ -129,6 +154,7 @@ export function catalogCard(manifest, table, languages, { entry = manifest, regi
     community: Boolean(registration),
     updated,
     genre: gameGenre(manifest, languages),
+    ...catalogFacets(manifest, listedAt),
   };
 }
 
@@ -275,7 +301,7 @@ async function launchPackage(directory, id, { publicRelease, warn, repo, history
     }
   }
   if (!artwork.covers.en.wide && !artwork.covers['zh-CN'].wide) warn(`${id}: no landscape cover yet`);
-  const card = { ...catalogCard(manifest, table, languages, { repo, updated: history.gameUpdated(id) }), ...artwork, documents };
+  const card = { ...catalogCard(manifest, table, languages, { repo, updated: history.gameUpdated(id), listedAt: history.gameListed?.(id) }), ...artwork, documents };
   return { game: manifest, directory, card, table, languages, publicFiles, html };
 }
 

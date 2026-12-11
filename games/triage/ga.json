@@ -6,6 +6,7 @@
   "domain": "Five-level emergency department triage for adult patients, algorithm version 5",
   "knowledgeGoal": "Assign the ESI v5 level from lifesaving need, high-risk signs, resource types and adult high-risk vital signs, under time pressure.",
   "genre": "time-pressure management (front-desk triage)",
+  "playerModes": ["single"],
   "minutes": 7,
   "entry": "game/index.html",
   "viewport": {

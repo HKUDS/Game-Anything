@@ -225,6 +225,7 @@ export async function serveHub(port = 0, { root: workspace = process.cwd(), stan
         game, origin, config: launch(game, table, origin, languages, meta.stats),
         card: catalogCard(manifest, table, languages, {
           entry: game, registration: game.preview ? null : game, repo: meta.repo,
+          listedAt: game.preview ? null : history.gameListed(game.id),
           updated: game.preview ? null : history.gameUpdated(game.id, game.source), cover: coverUrl, playable: true,
         }),
         directory, publicFiles,
