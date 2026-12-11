@@ -329,7 +329,7 @@ During local play with `ga serve <dir>`, use **Export ZIP** in the lower-right c
 
 Omit `--share` to export locally from the command line. Run `ga export` inside the game directory or supply the directory explicitly. The default output is `<game-id>.zip` in the current directory. Use `--out <path.zip>` to write to an existing directory under a different filename or location. Existing ZIPs are preserved.
 
-Export needs `zip`, `unzip` and Playwright Chromium (`npx playwright install chromium`). The CLI checks startup in the extracted ZIP for each shipped locale with networking disabled. Players can extract the entire ZIP and open `index.html` in desktop Chrome or Chromium. Games that require a server or external resources may fail the offline check. The ZIP stays on disk if the upload fails. Use `--json` to read the ZIP path and share URL from a script.
+Export needs `zip`, `unzip` and Playwright Chromium (`npx playwright install chromium`). The CLI checks startup in the extracted ZIP for each shipped locale with networking disabled. Players can extract the entire ZIP and open `index.html` in desktop Chrome or Chromium. Games that require a server or external resources may fail the offline check. Online sharing blocks declared private rule sources and private owner-authorized assets. The local ZIP stays on disk if sharing fails. Choose a new `--out` path to retry. Use `--json` to read the ZIP path and share URL from a script.
 
 <details>
 <summary>Agent, review and maintenance commands</summary>

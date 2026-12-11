@@ -1,7 +1,8 @@
-import { copyFileSync, cpSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync,
+import { copyFileSync, cpSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync,
   rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildOfflineArchive, writeOfflineLauncher, zipDirectory } from '../../../gamehub/offline/archive.mjs';
+import { isPrivateAssetSource } from './assets.mjs';
 import { addExportControl, exportControlDir, exportControlSource } from './export-control.mjs';
 import { isPackageBodyPath } from './package-layout.mjs';
 import { openBrowser, UsageError } from './runtime.mjs';
@@ -45,7 +46,21 @@ function stageGame(root, staged) {
   }
 }
 
-function shareGame(staged, archive, entry, id) {
+function shareGame(pkg, staged, archive) {
+  const { id, entry } = pkg.manifest;
+  const sources = pkg.requirements?.ruleSources;
+  const privateRule = Array.isArray(sources) ? sources.findIndex((source) => source?.scope === 'private') : -1;
+  if (privateRule >= 0) throw new Error(`ruleSources[${privateRule}] is private and cannot be shared online`);
+
+  const ledger = path.join(staged, 'game/assets/manifest.json');
+  if (existsSync(ledger)) {
+    let rows;
+    try { rows = JSON.parse(readFileSync(ledger, 'utf8'))?.assets; }
+    catch { throw new Error('game/assets/manifest.json must be readable JSON before sharing'); }
+    const privateAsset = Array.isArray(rows) && rows.find((row) => isPrivateAssetSource(row?.source));
+    if (privateAsset) throw new Error(`game/assets/${privateAsset.path}: private owner-authorized assets cannot be shared online`);
+  }
+
   const assets = path.join(staged, exportControlDir);
   const filename = `${id}.zip`;
   mkdirSync(assets);
@@ -109,7 +124,7 @@ export async function exportGame(pkg, { out, share } = {}) {
     }
     const exported = { zip, bytes: result.bytes };
     if (share) {
-      try { exported.shareUrl = await shareGame(staged, archive, entry, id); }
+      try { exported.shareUrl = await shareGame(pkg, staged, archive); }
       catch (error) { exported.shareError = error.message; }
     }
     return exported;

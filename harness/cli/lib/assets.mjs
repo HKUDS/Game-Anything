@@ -19,6 +19,7 @@ export const OPEN_ASSET_LICENSE = /^(?:CC0(?:-1\.0)?|CC-BY(?:-SA)?(?:-(?:1\.0|2\
 const pixelAsset = ({ path: file, kind }) => /\.(png|webp)$/i.test(file) && ['sprite', 'icon'].includes(kind);
 const CREDIT_LICENSES = /^CC-BY/i;
 const KINDS = ['sprite', 'background', 'ui', 'icon', 'tile', 'texture', 'model', 'animation', 'video', 'audio', 'font', 'reference'];
+export const isPrivateAssetSource = (source) => source?.kind === 'owner-authorized' && source.scope !== 'public';
 export const ledgerPath = (base, file, paths = path) => paths.relative(base, file).split(paths.sep).join('/');
 
 function walk(dir, base = dir, out = []) {

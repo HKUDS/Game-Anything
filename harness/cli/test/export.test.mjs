@@ -147,6 +147,37 @@ test('preserves the ZIP and reports failure when the share provider rejects the 
   });
 });
 
+test('keeps a local ZIP and blocks online sharing of declared private inputs', async (t) => {
+  for (const kind of ['asset', 'rule source']) {
+    await t.test(kind, (subtest) => {
+      const { root, write, zip, command } = fixture(subtest);
+      if (kind === 'asset') {
+        write('game/assets/private.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+        write('game/assets/manifest.json', JSON.stringify({
+          assets: [{ path: 'private.svg', source: { kind: 'owner-authorized', scope: 'private' } }],
+        }));
+      } else {
+        write('requirements.json', JSON.stringify({ ruleSources: [{ scope: 'private' }] }));
+      }
+      write('observe-upload.mjs', `
+        import { writeFileSync } from 'node:fs';
+        globalThis.fetch = async () => {
+          writeFileSync('unexpected-upload', '');
+          return new Response('', { status: 500 });
+        };
+      `);
+      const result = command(['--share'], { mock: 'observe-upload.mjs',
+        env: { NETLIFY_SITE_ID: 'test-project', NETLIFY_AUTH_TOKEN: 'fake-test-token' } });
+      assert.equal(result.status, 1, result.stderr);
+      const exported = JSON.parse(result.stdout);
+      assert.equal(exported.zip, zip);
+      assert.ok(readFileSync(zip).length > 0);
+      assert.match(exported.shareError, kind === 'asset' ? /private owner-authorized assets/ : /ruleSources\[0\] is private/);
+      assert.equal(existsSync(path.join(root, 'unexpected-upload')), false);
+    });
+  }
+});
+
 test('a locale that fails offline leaves no archive to share', (t) => {
   const { write, zip, command } = fixture(t, { script: `
     if (new URL(location.href).searchParams.get('lang') === 'zh-CN') console.error('offline startup broken');
