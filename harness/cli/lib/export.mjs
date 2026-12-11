@@ -1,5 +1,6 @@
-import { copyFileSync, cpSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync,
-  rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { constants, copyFileSync, cpSync, createReadStream, existsSync, linkSync, lstatSync,
+  mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildOfflineArchive, writeOfflineLauncher, zipDirectory } from '../../../gamehub/offline/archive.mjs';
 import { isPrivateAssetSource } from './assets.mjs';
@@ -8,15 +9,38 @@ import { isPackageBodyPath } from './package-layout.mjs';
 import { openBrowser, UsageError } from './runtime.mjs';
 import { shareOnNetlify } from './share-netlify.mjs';
 
-function exportPath(out, root) {
+function exportPath(out, root, share) {
   const requested = path.resolve(out);
   if (path.extname(requested).toLowerCase() !== '.zip') throw new UsageError('--out needs a .zip file path');
   const parent = realpathSync(path.dirname(requested));
   const relative = path.relative(root, parent).split(path.sep);
   if (relative[0] === 'game') throw new UsageError('export output must be outside game/');
   const zip = path.join(parent, path.basename(requested));
-  if (lstatSync(zip, { throwIfNoEntry: false })) throw new UsageError(`export already exists: ${zip}`);
+  const existing = lstatSync(zip, { throwIfNoEntry: false });
+  if (existing && !(share && existing.isFile())) throw new UsageError(`export already exists: ${zip}`);
   return zip;
+}
+
+async function zipDigest(file) {
+  const hash = createHash('sha256');
+  const flags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
+  for await (const chunk of createReadStream(file, { flags })) hash.update(chunk);
+  return hash.digest('hex');
+}
+
+async function saveExport(archive, zip, bytes, share) {
+  try {
+    linkSync(archive, zip);
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    if (!share) throw new UsageError(`export already exists: ${zip}`);
+    const existing = lstatSync(zip, { throwIfNoEntry: false });
+    if (existing?.isFile() && existing.size === bytes) {
+      const previous = await zipDigest(zip).catch(() => null);
+      if (previous && previous === await zipDigest(archive)) return;
+    }
+    throw new UsageError(`existing ZIP differs from this export: ${zip}. Use --out to keep both builds.`);
+  }
 }
 
 function stageGame(root, staged) {
@@ -85,7 +109,7 @@ export async function exportGame(pkg, { out, share } = {}) {
       !entry.split('/').every((part) => part && !part.startsWith('.') && !/[\\:\x00-\x1f]/.test(part)) ||
       !isPackageBodyPath(entry)) throw new UsageError('export entry must be an HTML file inside game/');
   const root = realpathSync(pkg.root);
-  const zip = exportPath(out ?? `${id}.zip`, root);
+  const zip = exportPath(out ?? `${id}.zip`, root, share);
   const work = mkdtempSync(path.join(path.dirname(zip), '.ga-export-'));
   try {
     const staged = path.join(work, 'package');
@@ -102,7 +126,7 @@ export async function exportGame(pkg, { out, share } = {}) {
     const browser = await openBrowser('chromium');
     let result;
     try {
-      result = await buildOfflineArchive(browser, { staged, archive, entry,
+      result = await buildOfflineArchive(browser, { staged, archive, entry, reproducible: true,
         languages: { locales: pkg.languages.locales, defaultLocale: pkg.languages.default } });
     } catch (error) {
       if (error.code === 'ENOENT' && ['zip', 'unzip'].includes(error.path)) {
@@ -116,12 +140,7 @@ export async function exportGame(pkg, { out, share } = {}) {
       const step = result.failure === 'bundling' ? 'Offline bundling' : 'Offline launch check';
       return { error: `${step} failed: ${result.reason}` };
     }
-    try {
-      linkSync(archive, zip);
-    } catch (error) {
-      if (error.code === 'EEXIST') throw new UsageError(`export already exists: ${zip}`);
-      throw error;
-    }
+    await saveExport(archive, zip, result.bytes, share);
     const exported = { zip, bytes: result.bytes };
     if (share) {
       try { exported.shareUrl = await shareGame(pkg, staged, archive); }

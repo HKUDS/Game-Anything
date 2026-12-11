@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -136,15 +136,48 @@ test('deploys a playable site whose button downloads the exact verified ZIP', as
   assert.deepEqual(readFileSync(await file.path()), readFileSync(out));
 });
 
-test('preserves the ZIP and reports failure when the share provider rejects the deploy', (t) => {
-  const { write, zip, command } = fixture(t);
-  write('netlify-fail.mjs', 'globalThis.fetch = async () => new Response("forbidden", { status: 403 });');
-  const result = command(['--share'], { mock: 'netlify-fail.mjs',
-    env: { NETLIFY_SITE_ID: 'test-project', NETLIFY_AUTH_TOKEN: 'fake-test-token' } });
-  assert.equal(result.status, 1, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout), {
-    zip, bytes: readFileSync(zip).length, shareError: 'Netlify deploy API returned HTTP 403',
+test('retries a failed share at the same path and preserves the verified ZIP', (t) => {
+  const { root, write, command } = fixture(t);
+  const zip = path.join(root, 'retry.zip');
+  const deploy = path.join(root, 'sent-site.zip');
+  const shareUrl = 'https://deploy123--fixture.netlify.app/';
+  write('retry-provider.mjs', `
+    import { appendFileSync, writeFileSync } from 'node:fs';
+    globalThis.fetch = async (url, options) => {
+      appendFileSync('upload-log', 'POST\\n');
+      if (options.headers.Authorization !== 'Bearer fake-test-token') {
+        return new Response("forbidden", { status: 403 });
+      }
+      writeFileSync('sent-site.zip', Buffer.from(await options.body.arrayBuffer()));
+      return Response.json({ id: 'deploy123', draft: true, state: 'ready', deploy_ssl_url: ${JSON.stringify(shareUrl)} });
+    };
+  `);
+  const attempt = (token) => command(['--share', '--out', 'retry.zip'], {
+    mock: 'retry-provider.mjs', env: { NETLIFY_SITE_ID: 'test-project', NETLIFY_AUTH_TOKEN: token },
   });
+
+  const failure = attempt('fake-rejected-token');
+  assert.equal(failure.status, 1, failure.stderr);
+  const bytes = readFileSync(zip);
+  const previous = statSync(zip);
+  assert.deepEqual(JSON.parse(failure.stdout), { zip, bytes: bytes.length, shareError: 'Netlify deploy API returned HTTP 403' });
+
+  // File modification times alone should not create a new build.
+  utimesSync(path.join(root, entry), new Date(2025, 1, 1), new Date(2025, 1, 1));
+  const retry = attempt('fake-test-token');
+  assert.equal(retry.status, 0, retry.stderr + retry.stdout);
+  assert.deepEqual(JSON.parse(retry.stdout), { zip, bytes: bytes.length, shareUrl });
+  assert.deepEqual(readFileSync(zip), bytes);
+  assert.equal(statSync(zip).ino, previous.ino);
+  assert.equal(statSync(zip).mtimeMs, previous.mtimeMs);
+  assert.deepEqual(execFileSync('unzip', ['-p', deploy, '_ga-export/export-fixture.zip']), bytes);
+
+  write('game/i18n/en.json', '{"label":"New move"}');
+  const changed = attempt('fake-test-token');
+  assert.equal(changed.status, 2, changed.stdout + changed.stderr);
+  assert.match(changed.stderr, /existing ZIP differs.*Use --out/);
+  assert.deepEqual(readFileSync(zip), bytes);
+  assert.equal(readFileSync(path.join(root, 'upload-log'), 'utf8'), 'POST\nPOST\n');
 });
 
 test('keeps a local ZIP and blocks online sharing of declared private inputs', async (t) => {

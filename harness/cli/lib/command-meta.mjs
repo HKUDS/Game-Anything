@@ -50,7 +50,7 @@ export const commands = {
     'Prepare store/keyart-{16x9,3x4}.png. Outputs include store/cover-16x9.<locale>.webp, portrait covers and an optional GIF. Install the package’s browser before composing or recording.'],
   export: ['[<dir>]', 'Export a playable ZIP. With --share, deploy to Netlify and print a public play URL with a ZIP download button.',
     'out= share json',
-    'Defaults to the current game and writes <game-id>.zip in the current directory. Requires zip, unzip and Playwright Chromium. For --share, set NETLIFY_SITE_ID and NETLIFY_AUTH_TOKEN.'],
+    'Defaults to the current game and writes <game-id>.zip in the current directory. Requires zip, unzip and Playwright Chromium. For --share, set NETLIFY_SITE_ID and NETLIFY_AUTH_TOKEN. Rerun --share with the same output path to retry sharing an identical build.'],
   showcase: ['<plan.json>', 'Build a storefront page and media.', 'out= game= ffmpeg= browser-only',
     'Install `ffmpeg` for encoded video or pass --browser-only.'],
   doctor: ['[<dir>]', 'Check the current workspace, package browser and installed host entries.', 'host= require-browser json'],

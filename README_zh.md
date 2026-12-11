@@ -329,7 +329,7 @@ ga export my-game --share
 
 在命令行省略 `--share` 即可只导出本地 ZIP。在游戏目录里可以直接运行 `ga export`。ZIP 默认写到当前目录，文件名为 `<game-id>.zip`。可用 `--out <path.zip>` 指定已有目录中的另一个文件名或位置。已有 ZIP 会保留。
 
-导出需要 `zip`、`unzip` 和 Playwright Chromium（`npx playwright install chromium`）。命令会在断网环境下解压 ZIP，检查各发布语言能否正常启动。玩家完整解压后，用桌面版 Chrome 或 Chromium 打开 `index.html` 即可游玩。依赖服务器或外部资源的游戏可能无法通过检查。在线分享会拦截已声明的私有规则来源和私用授权素材。分享失败时，本地 ZIP 仍会保留。重试时请用 `--out` 指定新的输出路径。脚本可用 `--json` 读取 ZIP 路径和分享链接。
+导出需要 `zip`、`unzip` 和 Playwright Chromium（`npx playwright install chromium`）。命令会在断网环境下解压 ZIP，检查各发布语言能否正常启动。玩家完整解压后，用桌面版 Chrome 或 Chromium 打开 `index.html` 即可游玩。依赖服务器或外部资源的游戏可能无法通过检查。在线分享会拦截已声明的私有规则来源和私用授权素材。分享失败时，本地 ZIP 仍会保留。重试时直接再运行同一条 `--share` 命令。如果重新打包的 ZIP 与原文件逐字节一致，命令会沿用原路径并保留原文件。构建内容有变化时，用 `--out` 指定新路径。脚本可用 `--json` 读取 ZIP 路径和分享链接。
 
 <details>
 <summary>智能体、评审和维护命令</summary>

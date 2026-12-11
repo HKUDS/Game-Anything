@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
@@ -23,7 +23,7 @@ function offlineData(gameDir, entry, { images, previous, insertBeforeScripts }) 
   const imageTypes = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
     '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif', '.svg': 'image/svg+xml' };
   const base = pathToFileURL(gameDir + path.sep).pathname;
-  for (const file of readdirSync(gameDir, { recursive: true })) {
+  for (const file of readdirSync(gameDir, { recursive: true }).sort()) {
     const ext = path.extname(file).toLowerCase();
     const relative = file.split(path.sep).join('/');
     const embedImage = images === true || (Array.isArray(images) && images.includes(relative));
@@ -125,13 +125,21 @@ async function verifyDownload(browser, archive, extracted, entry, languages) {
   return null;
 }
 
-export function zipDirectory(staged, archive) {
+export function zipDirectory(staged, archive, { reproducible = false } = {}) {
   rmSync(archive, { force: true });
-  execFileSync('zip', ['-qr', archive, ...readdirSync(staged)], { cwd: staged });
+  if (reproducible) {
+    // Use a fixed local DOS timestamp and omit extra attributes so retries can compare ZIP bytes.
+    const timestamp = new Date(2000, 0, 1);
+    const entries = readdirSync(staged, { recursive: true }).sort();
+    for (const entry of entries) utimesSync(path.join(staged, entry), timestamp, timestamp);
+    execFileSync('zip', ['-qX', archive, '-@'], { cwd: staged, input: entries.join('\n') + '\n' });
+  } else {
+    execFileSync('zip', ['-qr', archive, ...readdirSync(staged)], { cwd: staged });
+  }
 }
 
 // Work on a staged copy. Test the extracted archive with network access disabled.
-export async function buildOfflineArchive(browser, { staged, archive, entry, languages, canvasImages }) {
+export async function buildOfflineArchive(browser, { staged, archive, entry, languages, canvasImages, reproducible }) {
   const game = path.join(staged, 'game');
   const stagedEntry = path.join(staged, entry);
   const extracted = path.join(path.dirname(archive), 'extracted');
@@ -143,7 +151,7 @@ export async function buildOfflineArchive(browser, { staged, archive, entry, lan
     return { failure: 'bundling', reason: error.message };
   }
   const check = () => {
-    zipDirectory(staged, archive);
+    zipDirectory(staged, archive, { reproducible });
     return verifyDownload(browser, archive, extracted, entryUrlPath(entry), languages);
   };
   let failure = await check();
