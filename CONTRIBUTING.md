@@ -34,7 +34,7 @@ npx --no-install playwright install chromium
 ```
 
 如需打包安装，在仓库根目录运行 `npm run pack:archive -- --pack-destination .`。
-此命令会调整压缩包中两份 README 的链接。发布到 npm 时，在 `site.json` 中填写仓库并加上 `--release`。
+此命令会调整压缩包中各份 README 的链接。发布到 npm 时，在 `site.json` 中填写仓库并加上 `--release`。
 
 ### 提交流程
 
@@ -91,7 +91,7 @@ npx --no-install playwright install chromium
 ```
 
 Build an installable tarball with `npm run pack:archive -- --pack-destination .` from
-the checkout root. This prepares both READMEs for the archive. For a registry release,
+the checkout root. This prepares the READMEs for the archive. For a registry release,
 set the repository in `site.json` and add `--release`.
 
 ### Submission steps

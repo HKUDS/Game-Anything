@@ -51,11 +51,13 @@ test('handbook routes through the current CLI stages, commands and links', () =>
       assert.ok(slugs.includes(match[2]), `${target.pathname}#${match[2]}`);
     }
   }
-  const publicDocs = [doc('README.md'), doc('README_zh.md')];
+  const publicDocs = [doc('README.md'), doc('README_zh.md'), doc('README_tr.md')];
   assert.equal(publicDocs[0].split('\n').length, publicDocs[1].split('\n').length);
+  assert.equal(publicDocs[0].split('\n').length, publicDocs[2].split('\n').length);
   // The workflow image and its alt text belong to the owner's 12-06 README layout; only parity is checked here.
   const workflowAlt = (text) => text.match(/<img[^>]+workflow(?:\.zh-CN)?\.webp[^>]+alt="([^"]+)"/)?.[1];
   assert.equal(Boolean(workflowAlt(publicDocs[0])), Boolean(workflowAlt(publicDocs[1])));
+  assert.equal(Boolean(workflowAlt(publicDocs[0])), Boolean(workflowAlt(publicDocs[2])));
 });
 
 function oldInstructions(text) {

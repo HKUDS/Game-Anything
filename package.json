@@ -45,7 +45,7 @@
     "harness/kits/style-packs",
     "harness/kits/engine-templates",
     "harness/README.md",
-    "{README_zh,CONTRIBUTING,CHANGELOG,SECURITY,THIRD_PARTY_NOTICES}.md",
+    "{README_zh,README_tr,CONTRIBUTING,CHANGELOG,SECURITY,THIRD_PARTY_NOTICES}.md",
     "CITATION.cff",
     "site.json",
     ".github/ISSUE_TEMPLATE",
