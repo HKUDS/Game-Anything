@@ -31,7 +31,7 @@
   // finishes inside the harness's episode budget.
   const ROUNDS = { 1: 8, 2: 8, 3: 8 };
   const PASS_RATE = 0.6;          // you must get at least 60% right to win
-  const CANDIDATES = 6;
+  const CANDIDATES = 4;   // no more than four choices at the very start
 
   const pct = (n, d = 100) => ({ n, d });
   const asDecimal = (p) => p.n / p.d;

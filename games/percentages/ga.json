@@ -151,11 +151,7 @@
         },
         "leakCheck": "Vary the base amount, both rates and their order for questions not yet issued, and the reset seed, while keeping the questions the learner has already seen fixed. The candidates are regenerated from the new numbers, so a policy that has memorised the offered figures cannot score."
       }
-    ],
-    "counterfactual": {
-      "status": "declared",
-      "note": "The leak and mastery suites need a counterfactual baseline: what would happen with a different seed. env.counterfactual declares it."
-    }
+    ]
   },
   "engine": "plain",
   "style": {
@@ -213,6 +209,12 @@
         "working out a percentage of a price",
         "a discount and a tax chained in order",
         "decimals that do not come out whole"
+      ],
+      "firstAction": [
+        "pick the price that is right",
+        "choose the amount",
+        "tap the answer",
+        "check the amount"
       ]
     },
     "zh-CN": {
@@ -225,6 +227,11 @@
         "算出一个价格的百分之几",
         "折扣与税费按顺序连算",
         "结果不是整数的小数"
+      ],
+      "firstAction": [
+        "选出正确的价格",
+        "点击答案",
+        "确认金额"
       ]
     }
   },
@@ -236,11 +243,12 @@
     "seeds": [
       1001,
       1002,
-      3
+      7
     ],
     "steps": [
       0,
       3,
+      10,
       "end"
     ],
     "policy": "informed"
