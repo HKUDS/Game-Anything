@@ -2,7 +2,7 @@ import { ruleSourceProblems } from '../../skills/ga-domain/rule-sources.mjs';
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { checkManifest } from './assets.mjs';
+import { checkManifest, isPrivateAssetSource } from './assets.mjs';
 import { BLIND_REPORT, playableIdentity } from './blind.mjs';
 import { catalogueProblems } from './art.mjs';
 import { stylePackDigest, styleReview } from './styles.mjs';
@@ -356,7 +356,7 @@ export function checkAssetLicenses(root, manifest, { files } = packageInventory(
       problems.push(`invalid or duplicate asset path: ${name}`);
     }
     listed.add(file);
-    if (row.source?.kind === 'owner-authorized' && row.source.scope !== 'public') {
+    if (isPrivateAssetSource(row.source)) {
       problems.push(`${file}: private owner-authorized assets cannot be distributed`);
     }
     if (!registryAssetLicense(row.source?.license)) problems.push(`${file}: community submissions need an approved SPDX asset licence`);

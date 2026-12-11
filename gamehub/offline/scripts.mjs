@@ -45,6 +45,11 @@ function importMapTarget(imports, specifier) {
 
 async function bundle(root, entry, script, imports) {
   const entryUrl = pathToFileURL(entry);
+  // Relative module IDs keep esbuild's source labels independent of the staging directory.
+  const moduleId = (file) => path.relative(root, file).split(path.sep).join('/');
+  const inlineModule = '/inline';
+  const entryModule = script.file ? moduleId(script.file) : inlineModule;
+  const moduleUrl = (id) => id === inlineModule ? script.url : pathToFileURL(path.join(root, id));
   const result = await build({
     absWorkingDir: root,
     stdin: { contents: 'import "ga:entry";' },
@@ -59,20 +64,20 @@ async function bundle(root, entry, script, imports) {
       setup(bundler) {
         bundler.onResolve({ filter: /.*/ }, ({ path: specifier, importer, namespace }) => {
           if (namespace !== 'ga-offline' && specifier === 'ga:entry') {
-            return { path: script.file ?? 'entry', namespace: 'ga-offline' };
+            return { path: entryModule, namespace: 'ga-offline' };
           }
-          const importerUrl = importer === 'entry' ? script.url : pathToFileURL(importer);
+          const importerUrl = moduleUrl(importer);
           const target = importMapTarget(imports, specifier);
           if (target === null || (target === undefined && !/^(?:\.{1,2}\/|\/|[a-z][a-z0-9+.-]*:)/i.test(specifier))) {
             throw new Error(`unmapped offline module: ${specifier}`);
           }
           const url = target === undefined ? new URL(specifier, importerUrl) : new URL(target, entryUrl);
-          return { path: localFile(root, url), namespace: 'ga-offline' };
+          return { path: moduleId(localFile(root, url)), namespace: 'ga-offline' };
         });
-        bundler.onLoad({ filter: /.*/, namespace: 'ga-offline' }, ({ path: file }) => {
-          const source = file === 'entry' || file === script.file ? script.source : readFileSync(file, 'utf8');
-          if (file.endsWith('.json')) return { contents: source, loader: 'json' };
-          const url = file === 'entry' ? script.url : pathToFileURL(file);
+        bundler.onLoad({ filter: /.*/, namespace: 'ga-offline' }, ({ path: id }) => {
+          const url = moduleUrl(id);
+          const source = id === entryModule ? script.source : readFileSync(url, 'utf8');
+          if (id.endsWith('.json')) return { contents: source, loader: 'json' };
           const relative = documentRelative(entry, fileURLToPath(url));
           const meta = `({url: new URL(${JSON.stringify(relative)}, document.baseURI).href})`;
           let contents = source;

@@ -74,6 +74,6 @@ export async function bindPreviewOrigin(source, listen, { scope, env = process.e
   throw new UsageError('No free loopback port for a persistent game preview');
 }
 
-export function servePreview(root, source = root) {
-  return bindPreviewOrigin(source, (port) => serve(root, { port }));
+export function servePreview(root, source = root, options) {
+  return bindPreviewOrigin(source, (port) => serve(root, { ...options, port }));
 }

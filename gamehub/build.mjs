@@ -1,14 +1,12 @@
-import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync,
   rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { packagePath, readCatalogConfig, readRegistry, registryAdmission, registryShapeProblems } from '../harness/cli/lib/registry.mjs';
-import { gameReady } from '../harness/cli/lib/runtime.mjs';
+import { buildOfflineArchive, writeOfflineLauncher } from './offline/archive.mjs';
 import { buildCatalog as buildModCatalog, hubCatalog } from '../harness/cli/lib/mod/catalog.mjs';
 import { fetchStandalone } from '../.github/verify-games.mjs';
 import { GIF_BUDGET } from '../harness/cli/lib/pack-gif.mjs';
@@ -91,115 +89,6 @@ function documentPolicy(html, headers) {
   return html.replace('<head>', `<head>\n  <meta http-equiv="Content-Security-Policy" content="${csp}">`);
 }
 
-function offlineData(gameDir, entry, { images, previous, insertBeforeScripts }) {
-  const html = readFileSync(entry, 'utf8');
-  const data = Object.create(null);
-  const types = { '.json': 'application/json', '.ogg': 'audio/ogg' };
-  const imageTypes = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-    '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif', '.svg': 'image/svg+xml' };
-  const base = pathToFileURL(gameDir + path.sep).pathname;
-  for (const file of readdirSync(gameDir, { recursive: true })) {
-    const ext = path.extname(file).toLowerCase();
-    const relative = file.split(path.sep).join('/');
-    const embedImage = images === true || (Array.isArray(images) && images.includes(relative));
-    const type = types[ext] || (embedImage && imageTypes[ext]);
-    if (!type || !lstatSync(path.join(gameDir, file)).isFile()) continue;
-    const url = pathToFileURL(path.join(gameDir, file));
-    const name = url.pathname.slice(base.length);
-    data[name] = [type, readFileSync(url).toString('base64')];
-  }
-  if (!Object.keys(data).length) return false;
-  const script = path.join(gameDir, 'ga-offline-data.js');
-  const src = path.relative(path.dirname(entry), script).split(path.sep).join('/');
-  const tag = `<script src="${src}"></script>`;
-  const updated = previous ? html : insertBeforeScripts(html, tag);
-  if (!previous && (html === updated || existsSync(script))) return false;
-  writeFileSync(script, `(() => {
-  const data = ${JSON.stringify(data)};
-  const base = new URL('.', document.currentScript.src).href;
-  const lookup = (url) => {
-    url.search = url.hash = '';
-    const key = url.href.slice(base.length);
-    if (url.href.startsWith(base) && Object.hasOwn(data, key)) return data[key];
-  };
-  const fetch = window.fetch.bind(window);
-  window.fetch = async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
-    const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
-    const match = method.toUpperCase() === 'GET' && lookup(url);
-    if (!match) return fetch(input, init);
-    const [type, bytes] = match;
-    return new Response(Uint8Array.from(atob(bytes), (char) => char.charCodeAt(0)),
-      { headers: { 'Content-Type': type } });
-  };
-  ${images ? `
-  // Local file URLs taint a canvas. Use the identical image bytes via data:.
-  const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
-  Object.defineProperty(HTMLImageElement.prototype, 'src', {
-    ...src,
-    set(value) {
-      const match = lookup(new URL(value, document.baseURI));
-      src.set.call(this, match?.[0].startsWith('image/') ? 'data:' + match[0] + ';base64,' + match[1] : value);
-    },
-  });
-  ` : ''}
-})();\n`);
-  if (!previous) writeFileSync(entry, updated);
-  return true;
-}
-
-async function verifyDownload(browser, archive, extracted, entry, languages) {
-  rmSync(extracted, { recursive: true, force: true });
-  execFileSync('unzip', ['-q', archive, '-d', extracted]);
-  const archiveBase = pathToFileURL(realpathSync(extracted) + path.sep).href;
-  const index = new URL('index.html', archiveBase);
-  const entryUrl = new URL(entry, archiveBase);
-  const locales = [null, ...languages.locales.filter((locale) => locale !== languages.defaultLocale)];
-  for (const locale of locales) {
-    const context = await browser.newContext({ offline: true, serviceWorkers: 'block', locale: locale ?? languages.defaultLocale });
-    const errors = [];
-    const failedRequests = [];
-    let page;
-    try {
-      page = await context.newPage();
-      page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-      page.on('pageerror', (error) => errors.push(error.message));
-      page.on('request', (request) => {
-        const url = new URL(request.url());
-        if (url.protocol === 'file:' && !url.href.startsWith(archiveBase)) {
-          errors.push('requested a local file outside the archive');
-        }
-      });
-      page.on('requestfailed', (request) => failedRequests.push(request.url()));
-      index.search = locale ? new URLSearchParams({ lang: locale }).toString() : '';
-      await page.goto(index.href, { waitUntil: 'commit', timeout: 10000 });
-      await page.waitForURL((url) => url.protocol === 'file:' && url.pathname === entryUrl.pathname,
-        { timeout: 10000 });
-      if (!errors.length && !failedRequests.length) {
-        await page.waitForFunction(gameReady, null, { timeout: 10000 });
-        await delay(250);
-      }
-    } catch (error) {
-      errors.push(error.message.split('\n')[0]);
-    } finally {
-      page?.removeAllListeners();
-      await context.close();
-    }
-    if (errors.length || failedRequests.length) {
-      return {
-        reason: `${locale ?? languages.defaultLocale}: ${(errors[0] ?? `failed request ${failedRequests[0]}`)
-          .replaceAll(archiveBase, 'file://<archive>/').replace(/\s+/g, ' ')}`,
-        localData: failedRequests.some((request) => {
-          const url = new URL(request);
-          return url.protocol === 'file:' && /\.(?:json|ogg)$/i.test(url.pathname);
-        }) || errors.some((message) => /^Fetch API cannot load file:\/\/\S+\.(?:json|ogg)\b/i.test(message)),
-        taintedCanvas: errors.some((message) => /canvas has been tainted by cross-origin data/i.test(message)),
-      };
-    }
-  }
-  return null;
-}
-
 async function writeDownload(browser, { entry, packageDir, gameRoot, languages, registration }, hub) {
   const folder = mkdtempSync(path.join(tmpdir(), 'ga-hub-download-'));
   try {
@@ -213,11 +102,7 @@ async function writeDownload(browser, { entry, packageDir, gameRoot, languages, 
     const packageNotices = path.join(packageDir, 'THIRD_PARTY_NOTICES.md');
     const notices = lstatSync(packageNotices, { throwIfNoEntry: false })?.isFile() ? packageNotices :
       registration ? null : path.join(root, 'THIRD_PARTY_NOTICES.md');
-    const items = ['game', 'index.html', 'README.txt', 'LICENSE'];
-    if (notices) {
-      copy(notices, path.join(staged, 'THIRD_PARTY_NOTICES.md'));
-      items.push('THIRD_PARTY_NOTICES.md');
-    }
+    if (notices) copy(notices, path.join(staged, 'THIRD_PARTY_NOTICES.md'));
     const noticeFiles = [notices && 'THIRD_PARTY_NOTICES.md', 'game/assets/manifest.json', 'game/']
       .filter((name) => name && existsSync(path.join(staged, name))).join(', ');
     writeFileSync(path.join(staged, 'README.txt'), `GameHub · ${entry.id}
@@ -230,54 +115,21 @@ Back to GameHub: ${hubUrl}
 许可证见 LICENSE。素材署名和第三方声明请查阅 ${noticeFiles}。
 返回游戏大厅：${hubUrl}
 `);
-    writeFileSync(path.join(staged, 'index.html'), `<!doctype html>
-<meta charset="utf-8">
-<title>${entry.id} · GameHub</title>
-<script>location.replace(${JSON.stringify(entry.entry)} + location.search + location.hash);</script>
-`);
+    writeOfflineLauncher(staged, entry.entry, `${entry.id} · GameHub`);
 
     const archive = path.join(folder, 'game.zip');
-    const extracted = path.join(folder, 'extracted');
-    const stagedEntry = path.join(staged, entry.entry);
-    const { bundleOfflineScripts, insertBeforeScripts } = await import('./offline/scripts.mjs');
-    let bundled;
-    try {
-      bundled = await bundleOfflineScripts(game, stagedEntry);
-    } catch (error) {
-      console.warn(`${entry.id}: download unavailable (offline bundling failed) ${error.message}`);
+    const result = await buildOfflineArchive(browser, { staged, archive, entry: entry.entry, languages,
+      canvasImages: canvasReadbackImages.get(entry.id) });
+    if (result.failure) {
+      const stage = result.failure === 'bundling' ? 'offline bundling failed' :
+        `offline check failed, ${result.bytes} candidate bytes`;
+      console.warn(`${entry.id}: download unavailable (${stage}) ${result.reason}`);
       return null;
     }
-    const check = () => {
-      rmSync(archive, { force: true });
-      execFileSync('zip', ['-qr', archive, ...items], { cwd: staged });
-      return verifyDownload(browser, archive, extracted, entry.entry, languages);
-    };
-    let failure = await check();
-    let usesOfflineData = false;
-    let usesOfflineImages = false;
-    if (failure?.localData || failure?.taintedCanvas) {
-      const images = canvasReadbackImages.get(entry.id) || failure.taintedCanvas;
-      usesOfflineData = offlineData(game, stagedEntry, { images, insertBeforeScripts });
-      usesOfflineImages = usesOfflineData && Boolean(images);
-      if (usesOfflineData) failure = await check();
-    }
-    if (failure?.taintedCanvas && !usesOfflineImages) {
-      usesOfflineImages = offlineData(game, stagedEntry, { images: true, previous: usesOfflineData, insertBeforeScripts });
-      if (usesOfflineImages) {
-        usesOfflineData = true;
-        failure = await check();
-      }
-    }
-    if (failure) {
-      console.warn(`${entry.id}: download unavailable (offline check failed, ${statSync(archive).size} candidate bytes) ${failure.reason}`);
-      return null;
-    }
-    const bytes = statSync(archive).size;
+    const { bytes, changes } = result;
     const downloads = path.join(hub, 'downloads');
     mkdirSync(downloads, { recursive: true });
     copyFileSync(archive, path.join(downloads, `${entry.id}.zip`));
-    const changes = [bundled && 'bundled modules', usesOfflineData && 'bundled local data',
-      usesOfflineImages && 'embedded canvas images'].filter(Boolean);
     console.log(`${entry.id}: offline check passed (${[bytes + ' bytes', ...changes].join(', ')})`);
     return { url: `./downloads/${entry.id}.zip`, bytes };
   } finally {

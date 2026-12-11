@@ -329,6 +329,17 @@ async function main() {
     await packCommand(dir, args);
     return 0;
   }
+  if (cmd === 'export') {
+    const { exportGame } = await import('./lib/export.mjs');
+    const result = await exportGame(loadPackage(dir ?? '.'), args);
+    if (args.json) console.log(JSON.stringify(result));
+    else {
+      if (result.zip) console.log(`Playable ZIP: ${result.zip}`);
+      if (result.shareUrl) console.log(`Play online: ${result.shareUrl}`);
+      if (result.shareError || result.error) console.error(`ga export: ${result.shareError || result.error}`);
+    }
+    return result.error || result.shareError ? 1 : 0;
+  }
   if (cmd === 'style') {
     const pkg = loadPackage(dir2);
     refreshStylePack(REPO, pkg);
@@ -571,7 +582,8 @@ async function main() {
     } finally { await server.close(); }
   }
   if (cmd === 'serve') {
-    const server = await servePreview(pkg.root, dir);
+    const { previewExport } = await import('./lib/preview-export.mjs');
+    const server = await servePreview(pkg.root, dir, previewExport(pkg));
     const entry = pkg.manifest.entry.split('/').map(encodeURIComponent).join('/');
     console.log(`${server.base}/${entry}`);
     await new Promise(() => {});
