@@ -8,7 +8,7 @@
       :host {
         position: fixed !important;
         right: max(12px, env(safe-area-inset-right)) !important;
-        bottom: max(12px, env(safe-area-inset-bottom)) !important;
+        bottom: max(12px, env(safe-area-inset-bottom), var(--ga-export-hud-clearance, 0px)) !important;
         z-index: 2147483647 !important;
         display: grid !important;
         justify-items: end;
@@ -88,9 +88,31 @@
   for (const type of ['click', 'pointerdown', 'pointerup', 'keydown', 'keyup']) {
     addEventListener(type, handleInput, true);
   }
+  function stayAboveGameHud() {
+    const bars = [...document.querySelectorAll('footer, [data-ga-hud]')];
+    function position() {
+      const { left, right } = button.getBoundingClientRect();
+      let clearance = 0;
+      for (const bar of bars) {
+        const bounds = bar.getBoundingClientRect();
+        if (bounds.top > innerHeight / 2 && bounds.top < innerHeight &&
+            bounds.bottom >= innerHeight - 80 && bounds.left < right && bounds.right > left) {
+          clearance = Math.max(clearance, innerHeight - bounds.top + 8);
+        }
+      }
+      host.style.setProperty('--ga-export-hud-clearance', `${clearance}px`);
+    }
+    const observer = new ResizeObserver(position);
+    observer.observe(button);
+    bars.forEach((bar) => observer.observe(bar));
+    addEventListener('resize', position);
+    position();
+  }
+
   function mount() {
     document.body.append(host);
     button.textContent = copy().export;
+    stayAboveGameHud();
     new MutationObserver(() => {
       button.textContent = button.disabled ? copy().building : copy().export;
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

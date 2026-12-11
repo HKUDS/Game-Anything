@@ -174,12 +174,18 @@ test('the generated game can export from its start menu with the keyboard', asyn
   await page.waitForFunction(() => window.__GA__?.version === 1);
   const exportButton = page.getByRole('button', { name: '导出 ZIP', exact: true });
   const bounds = await exportButton.boundingBox();
-  assert.ok(bounds && bounds.x + bounds.width > 370 && bounds.y + bounds.height > 824);
+  assert.ok(bounds && bounds.x + bounds.width > 370 && bounds.y + bounds.height > 700);
   const downloaded = page.waitForEvent('download');
   await exportButton.press('Enter');
   const file = await downloaded;
   assert.equal(file.suggestedFilename(), 'corner-export.zip');
   assert.equal(await page.locator('html').getAttribute('data-ga-state'), 'ready');
+  await page.getByRole('button', { name: '开始', exact: true }).click();
+  const endDay = page.getByRole('button', { name: '结束一天', exact: true });
+  const [gameBounds, exportBounds] = await Promise.all([endDay.boundingBox(), exportButton.boundingBox()]);
+  assert.ok(gameBounds && exportBounds && exportBounds.y + exportBounds.height <= gameBounds.y);
+  await endDay.click({ timeout: 2000 });
+  assert.match(await page.getByRole('banner').textContent(), /第 2\/10 天/);
 
   const extracted = path.join(root, 'offline');
   execFileSync('unzip', ['-q', await file.path(), '-d', extracted]);
