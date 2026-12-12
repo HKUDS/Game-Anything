@@ -46,7 +46,7 @@
     }
 
     const task = S.task || {};
-    const money = (x) => (x === null || x === undefined ? '—' : '$' + Number(x).toFixed(2));
+    const money = (x) => (x === null || x === undefined ? '—' : '£' + Number(x).toFixed(2));
     const pad = Math.max(24, Math.round(w * 0.06));
     let y = pad + 40;
 
@@ -74,9 +74,11 @@
       rows.push(['DISCOUNT', task.rate ? (task.rate.n / task.rate.d * 100) + '%' : '—']);
       rows.push(['YOU PAY', S.answered ? money(S.lastAnswer) : '____']);
     } else if (task.kind === 'chain' && task.base !== undefined) {
+      const first = task.taxFirst ? task.tax : task.disc;
+      const second = task.taxFirst ? task.disc : task.tax;
       rows.push(['ORIGINAL', money(task.base)]);
-      rows.push(['FIRST', task.disc ? (task.disc.n / task.disc.d * 100) + '%' : '—']);
-      rows.push(['SECOND', task.tax ? (task.tax.n / task.tax.d * 100) + '%' : '—']);
+      rows.push(['FIRST', first ? (first.n / first.d * 100) + '%' : '—']);
+      rows.push(['SECOND', second ? (second.n / second.d * 100) + '%' : '—']);
       rows.push(['TOTAL', S.answered ? money(S.lastAnswer) : '____']);
     }
 

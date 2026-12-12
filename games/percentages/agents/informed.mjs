@@ -7,14 +7,14 @@
 // never the task spec, and not which candidate is the right one.
 //
 // It parses the prompt's shape rather than any hidden state:
-//   "25% of $80.00 is how much?"                       -> percent of a base
-//   "A jacket costs $60.00. It is 20% off. What do you pay?"  -> discount
-//   "25% off, then 10% tax, on $100.00. Total?"        -> chained, in order
+//   "25% of £80.00 is how much?"                       -> percent of a base
+//   "A jacket costs £60.00. It is 20% off. What do you pay?"  -> discount
+//   "25% off, then 10% tax, on £100.00. Total?"        -> chained, in order
 //
 // Tags: K1 percent-as-decimal, K2 percent-of-base, K3 chained base,
 // K4 discount base, K5 tax base.
 
-const MONEY = /\$\s*(-?[\d,]+(?:\.\d+)?)/g;
+const MONEY = /[$£]\s*(-?[\d,]+(?:\.\d+)?)/g;
 const RATE = /(-?[\d.]+)\s*%/g;
 
 function amountsIn(text) {

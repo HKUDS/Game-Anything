@@ -134,7 +134,7 @@ test('the informed agent handles each question kind', () => {
 });
 
 test('the informed agent still advances the round', () => {
-  const observation = { prompt: '25% of $80.00 is how much?', answered: true, round: 0, rounds: 3, kind: 'of', streak: 0, correctCount: 1, wrongCount: 0, candidates: [] };
+  const observation = { prompt: '25% of £80.00 is how much?', answered: true, round: 0, rounds: 3, kind: 'of', streak: 0, correctCount: 1, wrongCount: 0, candidates: [] };
   const choice = informed.act({ observation, legal: [{ id: 'next' }] });
   assert.equal(typeof choice === 'string' ? choice : choice.id, 'next');
 });

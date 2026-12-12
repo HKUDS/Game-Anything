@@ -45,7 +45,7 @@
     feedback.textContent = text || '';
   }
 
-  const money = (x) => (x === null || x === undefined ? '—' : '$' + Number(x).toFixed(2));
+  const money = (x) => (x === null || x === undefined ? '—' : '£' + Number(x).toFixed(2));
 
   function setMeter(id, label, value, max) {
     const el = $(id);
@@ -229,7 +229,7 @@
       return;
     }
     let value = raw;
-    if (value.startsWith('$')) value = value.slice(1);
+    if (value.startsWith('£') || value.startsWith('$')) value = value.slice(1);
     if (value.endsWith('%')) {
       // A trailing % means the learner answered a percentage question with
       // a percentage, which is NOT what is asked — reject it rather than
@@ -279,6 +279,16 @@
   });
 
   // ---------- boot ----------
+
+  // The nameplate. The i18n script only fills [data-i18n] elements, and the
+  // header uses data-ga-copy, so the title and subtitle are set here -- the
+  // same place the sibling games set them.
+  $('t-title').textContent = t('title');
+  $('t-sub').textContent = t('subtitle');
+  $('lang').textContent = t('lang');
+  $('lang').setAttribute('aria-label', t('lang.label'));
+  $('answer-label').textContent = t('answer.label');
+  $('submit').textContent = t('submit');
 
   // The Game-Anything readiness handshake: the harness waits for
   // window.__GA__ with a legalActions() method before it will drive the

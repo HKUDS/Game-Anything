@@ -10,9 +10,9 @@ world to explore, no avatar, no timer. The learning IS the interaction.
 
 | kind | difficulty | what it asks | what it teaches |
 |---|---|---|---|
-| `of` | 1 | "25% of $80 is how much?" | percent-as-decimal; percent-of-base |
-| `discount` | 2 | "A jacket costs $60. It is 20% off. What do you pay?" | the discount base is the ORIGINAL price (K4) |
-| `chain` | 3 | "25% off, then 10% tax, on $100. Total?" | the second rate applies to the price as it stands after the first (K3/K5) |
+| `of` | 1 | "25% of £80 is how much?" | percent-as-decimal; percent-of-base |
+| `discount` | 2 | "A jacket costs £60. It is 20% off. What do you pay?" | the discount base is the ORIGINAL price (K4) |
+| `chain` | 3 | "25% off, then 10% tax, on £100. Total?" | the second rate applies to the price as it stands after the first (K3/K5) |
 
 ## The skill ids
 
@@ -29,8 +29,8 @@ world to explore, no avatar, no timer. The learning IS the interaction.
 1. **Name the base before you compute.** "What is this percentage a percentage
    OF?" is the whole game.
 2. **The order of a discount and a tax is stated, and it matters.** 25% off
-   then 10% tax on $100 is $82.50, because the tax is 10% of $75. If the tax
-   were on $100 it would be $85 — and that is the mistake the chain round is
+   then 10% tax on £100 is £82.50, because the tax is 10% of £75. If the tax
+   were on £100 it would be £85 — and that is the mistake the chain round is
    built to catch.
 3. **Rounding to the cent is not a wrong method.** A half-cent difference is
    accepted; two cents is not.

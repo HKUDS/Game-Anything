@@ -9,7 +9,7 @@
       "statement": "A percent IS a decimal: 20% is 0.2, 12.5% is 0.125, 40% is 0.4. Every later rule is applied by first turning the percent into the decimal it stands for.",
       "boundary": "exact",
       "boundaryNote": "Rates are held as exact fractions of a hundred, so 12.5% is 5/40 and not a float approximation.",
-      "misconception": "Reading the percent number as the answer ('20% of $80 is 20') or moving the decimal one place the wrong way (20% of 80 = 160).",
+      "misconception": "Reading the percent number as the answer ('20% of £80 is 20') or moving the decimal one place the wrong way (20% of 80 = 160).",
       "source": "NCTM / Core Connections: percent as a fraction of 100. https://www.nctm.org/",
       "dependsOn": [],
       "mechanic": "rules.js tags(): a wrong pick whose error is 'the rate as an amount of money' or 'the decimal moved one place' is K1:violate.",
@@ -37,7 +37,7 @@
       "statement": "When a discount and a tax are chained, the SECOND rate applies to the price as it stands AFTER the first. 25% off then 10% tax on 100 is 82.50, not 85.",
       "boundary": "exact",
       "boundaryNote": "The two multiplications commute, so the order does not change the total -- what order changes is the BASE the second rate is taken of.",
-      "misconception": "Applying both rates to the ORIGINAL price and adding them (25% off then 10% tax on $100 = $65 instead of $82.50).",
+      "misconception": "Applying both rates to the ORIGINAL price and adding them (25% off then 10% tax on £100 = £65 instead of £82.50).",
       "source": "Successive percentage change: the second percentage always acts on the new amount.",
       "dependsOn": [
         "K1",

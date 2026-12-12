@@ -9,11 +9,11 @@ asks for an amount; you type the number and check it. There are three kinds of
 question, and the third is the one that catches people:
 
 1. **A percentage of an amount** — 25% of 80 is 20.
-2. **A discount** — a jacket at $60, 20% off, so you pay $48. The discount is a
+2. **A discount** — a jacket at £60, 20% off, so you pay £48. The discount is a
    percentage of the ORIGINAL price, not of a price you have already reduced.
-3. **A discount and a tax, in the order given** — 25% off then 10% tax on $100
+3. **A discount and a tax, in the order given** — 25% off then 10% tax on £100
    is 82.50, because the tax applies to the price as it stands after the
-   discount ($75), not to the original $100. Getting the ORDER right means
+   discount (£75), not to the original £100. Getting the ORDER right means
    asking "what is this percentage a percentage OF?" every time.
 
 You need 60% correct to clear the shop, so guessing does not pass. A wrong

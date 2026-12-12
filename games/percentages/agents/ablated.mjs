@@ -1,7 +1,7 @@
 // Knowledge ablation of the informed baseline: identical, EXCEPT it does not
 // know the CHAINED base (K3/K5).
 //
-// For a chained question ("25% off, then 10% tax, on $100") it takes BOTH
+// For a chained question ("25% off, then 10% tax, on £100") it takes BOTH
 // rates off the ORIGINAL price — the discount subtracted from the original,
 // the tax added to the original — instead of applying the second rate to the
 // price as it stands after the first:
@@ -17,7 +17,7 @@
 
 import * as informed from './informed.mjs';
 
-const MONEY = /\$\s*(-?[\d,]+(?:\.\d+)?)/g;
+const MONEY = /[$£]\s*(-?[\d,]+(?:\.\d+)?)/g;
 const RATE = /(-?[\d.]+)\s*%/g;
 
 function moneyOf(text) {

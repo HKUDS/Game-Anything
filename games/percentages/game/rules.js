@@ -41,7 +41,7 @@
     const v = asDecimal(p) * 100;
     return (Number.isInteger(v) ? String(v) : String(round2(v))) + '%';
   }
-  const fmtMoney = (x) => '$' + round2(x).toFixed(2);
+  const fmtMoney = (x) => '£' + round2(x).toFixed(2);
 
   // ---- candidate generation -------------------------------------------------
   // Each candidate is { value, error } where `error` names the misconception
@@ -189,6 +189,16 @@
     return chainTask(random);
   }
 
+  // Browser campaign progression: percent-of first, then discounts, then
+  // chained discount+tax, so one human run reaches the tax questions.
+  // Episode mode (env.setup) sets total=1 and replaces the task wholesale,
+  // so this never affects harness episodes, which pin one difficulty.
+  function campaignDifficulty(round) {
+    if (round < 3) return 1;
+    if (round < 5) return 2;
+    return 3;
+  }
+
   // ---- state ----------------------------------------------------------------
   function freshState(difficulty, tools) {
     const random = tools && tools.rand ? tools.rand : Math.random;
@@ -266,6 +276,9 @@
     init(seed, tools, difficulty) {
       const S = freshState(difficulty || 1, tools);
       S.seed = seed;
+      // The browser boot passes no difficulty and gets the progressing
+      // campaign; an explicit difficulty pins it (harness/test episodes).
+      if (difficulty !== undefined && difficulty !== null) S._pinnedDifficulty = true;
       return S;
     },
 
@@ -304,7 +317,11 @@
       }
       if (a.id === 'next') {
         S.round += 1;
-        S.task = buildTask(S.difficulty, rnd);
+        const nextDifficulty = S.mode === 'campaign' && !S._pinnedDifficulty
+          ? campaignDifficulty(S.round)
+          : S.difficulty;
+        S.difficulty = nextDifficulty;
+        S.task = buildTask(nextDifficulty, rnd);
         S.candidates = S.task.candidates;
         S.answered = false;
         S.lastAnswer = null;
