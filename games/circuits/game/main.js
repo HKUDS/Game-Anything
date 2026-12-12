@@ -896,6 +896,7 @@
     c.dataset.gaConfirmed = confirmed.key;
     pr.append(c);
   }
+  const TOUCH = 44, TOUCH_GAP = 8; // CSS px, whatever the scene's scale
   function layout() {
     const st = S();
     const P2 = places();
@@ -922,25 +923,27 @@
       b.setAttribute('data-ga-world-object', a.id);
       if (verb === 'hang' || verb === 'chain') {
         const sp = P2[`socket-${lid}`];
-        const w = Math.min(sp.slot, G.slot) * 0.8 * cam.s;
+        const w = Math.max(TOUCH, Math.min(sp.slot, G.slot) * 0.8 * cam.s);
         const h = G.bh * 0.82 * cam.s;
         const c = toScreen(sp.x, sp.ground);
-        // On a phone the Chain choice lives inside the top of the dashed slot (Hang keeps the lower
-        // part and its label), so nothing pokes up into the customer's card above the street.
+        // On a phone Chain sits right above Hang, each a full touch target with a gap between them;
+        // the pair ends at the wire, below the customer's card.
         const split = G.portrait && legal.some((x) => x.id === `chain-${lid}`);
-        const hh = split ? h * 0.56 : h;
+        const hh = split ? Math.max(TOUCH, h * 0.56) : Math.max(TOUCH, h);
         if (verb === 'hang') {
           place(b, c.x - w / 2, c.y - hh, w, hh);
           b.append(el('span', 'tag socket-tag', t('act.hang')));
         } else {
           b.classList.add('small');
-          const ch = Math.max(30, 34 * cam.s);
-          if (split) place(b, c.x - w / 2, c.y - h, w, h * 0.44);
-          else place(b, c.x - w / 2, c.y - h - ch - 6, w, ch);
-          const tag = el('span', 'tag socket-tag chain', t('act.chain'));
-          // on a phone the Chain label rides the top edge of the slot, clear of the Hang label below
-          if (split) tag.style.bottom = '100%';
-          b.append(tag);
+          const ch = split ? Math.max(TOUCH, h * 0.44 - TOUCH_GAP) : Math.max(TOUCH, 34 * cam.s);
+          // A short landscape screen has no height for both between two wires, so there Chain sits
+          // to the left, on the shop it would hang from.
+          const pitch = (G.rows[1].ground - G.rows[0].ground) * cam.s;
+          if (hh + ch + 2 * TOUCH_GAP > pitch) {
+            place(b, Math.round(c.x - w / 2) - TOUCH_GAP - TOUCH, c.y - hh, TOUCH, hh);
+            b.classList.add('beside');
+          } else place(b, c.x - w / 2, c.y - hh - TOUCH_GAP - ch, w, ch);
+          b.append(el('span', 'tag socket-tag chain', t('act.chain')));
         }
         if (pk === a.id) {
           // The prompt sits beside the socket's Hang label (centred in its dashed slot) and points
@@ -960,7 +963,8 @@
       } else {
         const li = lineIndex(lid);
         const f = toScreen(fusePos(li).x, fusePos(li).y);
-        const w = 100 * Math.max(cam.s, 0.55), h = 44 * Math.max(cam.s, 0.55);
+        // the fuse shrinks with the scene on a phone; its button stays a full touch target
+        const w = 100 * Math.max(cam.s, 0.55), h = TOUCH * Math.max(cam.s, 1);
         place(b, f.x - w / 2, f.y - h / 2, w, h);
         b.classList.add('small');
         if (!G.portrait) b.classList.add('below');

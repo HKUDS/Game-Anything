@@ -41,6 +41,7 @@
 - Auntie Chen's Pills names the patient in the new language on the coach line after a language switch, instead of keeping the name from the old language.
 - Truss Me! no longer stops drawing when an agent finishes a site and starts the next within one task: steps from a site that has been left are skipped. Its cast witness publishes the actor shape the life check reads, so the check sees all four characters.
 - `ga verify` no longer reports readouts in a template's scenery layer as covered when nothing is over them, and replaying a recorded trace no longer runs the game clock between moves, which used to end some runs one move early.
+- Light the Town's Hang, Chain and fuse buttons are full 44 px touch targets at least 8 px apart on phones. They used to shrink with the scene, down to 56 by 25 px, and Chain touched Hang.
 - `ga arena` refuses fixed seeds that reset to the same starting state, such as `1,0`, so the reported interval does not count one environment twice.
 - The Verifiers adapter reports the reward collected so far when a trace stops before the game ends, instead of 0.
 - `VecEnv.step_selected` checks every worker index before stepping any worker, so a bad index no longer leaves the other workers already stepped.

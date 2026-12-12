@@ -11,6 +11,7 @@ body { touch-action: manipulation; user-select: none; -webkit-user-select: none;
 .hotspot .tag { position: absolute; left: 50%; bottom: 50%; transform: translate(-50%, 50%); white-space: nowrap; pointer-events: auto; cursor: pointer; }
 .hotspot.small .tag { bottom: 50%; transform: translate(-50%, 50%); }
 .hotspot.small.below .tag { top: 100%; bottom: auto; transform: translate(-50%, 0); }
+.hotspot.beside .tag { left: auto; right: 0; transform: translate(0, 50%); }
 .socket-tag { color: var(--ga-on-accent); background: var(--ga-accent); border-radius: var(--ga-radius-action); padding: var(--ga-space-xs) var(--ga-space-md); font-size: var(--ga-type-readable); box-shadow: 0 0 14px var(--ga-accent); }
 .socket-tag.chain { color: var(--ga-ink); background: var(--ga-night); border: 2px solid var(--ga-mid); box-shadow: 0 0 10px var(--ga-mid); }
 .fuse-tag { color: var(--ga-ink); background: var(--ga-night); border: 2px solid var(--ga-success); border-radius: var(--ga-radius-action); padding: var(--ga-space-xs) var(--ga-space-sm); font-size: var(--ga-type-readable); }
