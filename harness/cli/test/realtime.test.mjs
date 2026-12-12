@@ -99,6 +99,7 @@ test('real-time play accepts keyboard and touch, and hands off the clock to agen
   await page.clock.install({ time: start });
   await page.clock.pauseAt(start + 60000);
   await page.goto(url);
+  await page.waitForFunction(() => window.__GA__?.version === 1, null, { polling: 100 });
   await page.clock.runFor(450);
   assert.deepEqual(await state(), { turn: 0, lane: 1 });
   await page.keyboard.press('Enter');
@@ -128,6 +129,7 @@ test('real-time play accepts keyboard and touch, and hands off the clock to agen
   assert.deepEqual(await state(), { turn: 8, lane: 2 });
 
   await page.goto(`${url}?fast=1`);
+  await page.waitForFunction(() => window.__GA__?.version === 1, null, { polling: 100 });
   await page.clock.runFor(1500);
   assert.deepEqual(await state(), { turn: 0, lane: 1 });
   await page.evaluate(() => window.__GA__.step('wait'));
@@ -160,7 +162,7 @@ test('the realtime starter stages rule cues during keyboard and touch play', asy
   await page.clock.install({ time: start });
   await page.clock.pauseAt(start + 60000);
   await page.goto(`${server.base}/game/index.html`);
-  await page.evaluate(() => window.GAI18n);
+  await page.waitForFunction(() => window.__GA__?.version === 1, null, { polling: 100 });
   await page.keyboard.press('Enter');
 
   const state = () => page.evaluate(() => window.__GA__.state());
