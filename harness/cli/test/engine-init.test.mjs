@@ -163,6 +163,18 @@ test('ga init retains the existing engines and rejects unsupported names', (t) =
   assert.equal(existsSync(target), false);
 });
 
+test('ga init rejects a game id that is not a lowercase slug', (t) => {
+  const workspace = mkdtempSync(path.join(os.tmpdir(), 'ga-engine-id-'));
+  t.after(() => rmSync(workspace, { recursive: true, force: true }));
+  for (const id of ['Bad ID', '../escape', 'trailing-']) {
+    const target = path.join(workspace, 'game');
+    const result = spawnSync(process.execPath, [cli, 'init', target, '--id', id, '--title', 'Test'], { encoding: 'utf8' });
+    assert.equal(result.status, 2, result.stdout + result.stderr);
+    assert.match(result.stderr, /^ga: Game id must be a lowercase slug$/m);
+    assert.equal(existsSync(target), false, id);
+  }
+});
+
 test('fresh engine starters and standalone Bell Relay run both default Arena policies', (t) => {
   const workspace = mkdtempSync(path.join(os.tmpdir(), 'ga-engine-arena-'));
   t.after(() => rmSync(workspace, { recursive: true, force: true }));

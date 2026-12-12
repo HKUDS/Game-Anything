@@ -35,6 +35,7 @@
 - Space Courier keeps the run in progress when the player switches between Chinese and English. The switch used to reload the page and start the run over.
 - Not One Atom's brass balance sits level only when every element balances. An unbalanced recipe whose two sides nearly match in mass, such as ethane at 1, 1, 1, 1, used to leave the beam looking level.
 - The 3D engine template's runner keeps its round ground shadow flat on the ramp whichever way it faces. The shadow used to tilt the opposite way to the slope, so half of it sank into the ramp and the other half hung above it.
+- `ga init` without `--template` rejects a game id that is not a lowercase slug, as template builds already did, instead of creating a package that later steps refuse.
 
 ## 0.1.1 (2026-12-06)
 

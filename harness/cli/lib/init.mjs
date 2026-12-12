@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { loadPackage, openBrowser, openGame, serve, UsageError } from './runtime.mjs';
 import { materializeTemplate, templates } from '../../kits/genre-templates/build.mjs';
 import { engineInventory } from './doctor-engines.mjs';
+import { templateSlug } from '../../kits/genre-templates/registry.mjs';
 import { isPackageBodyPath } from './package-layout.mjs';
 
 const exportEngines = ['unity', 'godot'];
@@ -311,6 +312,7 @@ export function initGame(repo, dir, {
   if (!dir || (!pack && knowledgeFile === undefined && (!id || !title))) {
     throw new UsageError('ga init <dir> --id <id> --title <title> [--engine <name>]');
   }
+  if (id !== undefined && !templateSlug.test(id)) throw new UsageError('Game id must be a lowercase slug');
   const target = path.resolve(dir);
   if (existsSync(target)) throw new UsageError(`${target} already exists`);
   if (template) {
