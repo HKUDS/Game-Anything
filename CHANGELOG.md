@@ -38,6 +38,7 @@
 - `ga init` without `--template` rejects a game id that is not a lowercase slug, as template builds already did, instead of creating a package that later steps refuse.
 - Street Band's Play again starts with no result chip, as a fresh load does. It used to keep the last bar's ✕ or ✓.
 - Twelve Months at the Bank redraws its feedback toast when you switch language, instead of leaving it in the previous language.
+- Auntie Chen's Pills names the patient in the new language on the coach line after a language switch, instead of keeping the name from the old language.
 
 ## 0.1.1 (2026-12-06)
 
