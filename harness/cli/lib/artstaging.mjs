@@ -444,7 +444,8 @@ export async function artStagingChecks({ pkg, browser, base }) {
     const where = { viewport, width, height, locale: lang ?? 'default' };
     const game = await openGame(browser, pkg, base, {
       seed: plan?.[0]?.seed ?? pkg.manifest.shots?.seeds?.[0] ?? 1001,
-      fast: false, viewport: { width, height }, lang,
+      // Trace replay must not let the game clock run: see notext.mjs endEvidence.
+      fast: true, viewport: { width, height }, lang,
     });
     try {
       if (!game.agentReady) {

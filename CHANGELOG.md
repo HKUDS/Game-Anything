@@ -34,6 +34,16 @@
 - Piece by Piece, Street Band and Truss Me! leave Space and Enter to a focused button, so the keyboard switches language or starts a new run without also playing a move. Street Band's chord pads keep the shortcuts.
 - Space Courier keeps the run in progress when the player switches between Chinese and English. The switch used to reload the page and start the run over.
 - Not One Atom's brass balance sits level only when every element balances. An unbalanced recipe whose two sides nearly match in mass, such as ethane at 1, 1, 1, 1, used to leave the beam looking level.
+- The 3D engine template's runner keeps its round ground shadow flat on the ramp whichever way it faces. The shadow used to tilt the opposite way to the slope, so half of it sank into the ramp and the other half hung above it.
+- `ga init` without `--template` rejects a game id that is not a lowercase slug, as template builds already did, instead of creating a package that later steps refuse.
+- Street Band's Play again starts with no result chip, as a fresh load does. It used to keep the last bar's ✕ or ✓.
+- Twelve Months at the Bank redraws its feedback toast when you switch language, instead of leaving it in the previous language.
+- Auntie Chen's Pills names the patient in the new language on the coach line after a language switch, instead of keeping the name from the old language.
+- Truss Me! no longer stops drawing when an agent finishes a site and starts the next within one task: steps from a site that has been left are skipped. Its cast witness publishes the actor shape the life check reads, so the check sees all four characters.
+- `ga verify` no longer reports readouts in a template's scenery layer as covered when nothing is over them, and replaying a recorded trace no longer runs the game clock between moves, which used to end some runs one move early.
+- `ga arena` refuses fixed seeds that reset to the same starting state, such as `1,0`, so the reported interval does not count one environment twice.
+- The Verifiers adapter reports the reward collected so far when a trace stops before the game ends, instead of 0.
+- `VecEnv.step_selected` checks every worker index before stepping any worker, so a bad index no longer leaves the other workers already stepped.
 
 ## 0.1.1 (2026-12-06)
 

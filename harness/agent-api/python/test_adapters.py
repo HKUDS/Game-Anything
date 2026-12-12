@@ -7,13 +7,14 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import gymnasium as gym
 import numpy as np
 from gymnasium.utils.env_checker import check_env
 from pettingzoo.test import api_test, parallel_api_test
 
-from ga_env import Env, GymEnv, aec_env, parallel_env, register_game
+from ga_env import Env, GymEnv, VecEnv, aec_env, parallel_env, register_game
 from ga_gymnasium import _schema_codec
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -75,6 +76,32 @@ def limit_fixture(package, simultaneous, *, solo=False, limit=2):
             "    observe:", "    seatStatus: (s, seat) => seat === 'left' && s.turn > 0 ? 'lost' : window.GAME_RULES.status(s),\n"
             "    observe:",
         ).replace("success: true, outcome: 'won'", "success: seat === 'right', outcome: seat === 'left' ? 'lost' : 'won'"))
+
+
+class VecEnvTests(unittest.TestCase):
+    def test_step_selected_rejects_out_of_range_index_before_stepping(self):
+        with VecEnv(MARKET, 2) as env:
+            env.reset(seeds=[100001, 100002], options={"split": "train", "difficulty": 3})
+            before = [worker.snapshot() for worker in env.workers]
+
+            submit = env._pool.submit
+
+            def submit_and_wait(step, action):
+                # Let any accidentally submitted step finish before comparing snapshots.
+                future = submit(step, action)
+                future.result()
+                return future
+
+            with patch.object(env._pool, "submit", side_effect=submit_and_wait):
+                with self.assertRaises(IndexError):
+                    env.step_selected({0: "crate-half", 2: "crate-half"})
+            self.assertEqual([worker.snapshot() for worker in env.workers], before)
+
+            futures = env.step_selected({0: "crate-half"})
+            self.assertEqual(list(futures), [0])
+            self.assertEqual(futures[0].result()[1], -30.0)
+            self.assertNotEqual(env.workers[0].snapshot(), before[0])
+            self.assertEqual(env.workers[1].snapshot(), before[1])
 
 
 class GymnasiumTests(unittest.TestCase):
@@ -290,6 +317,8 @@ class VerifiersTests(unittest.TestCase):
                         turn = result["turn"]
                         result = toolset.act(turn, action)
                         self.assertEqual(toolset.act(turn, action), result)
+                        if not result["done"]:
+                            self.assertEqual(toolset.state.episode_return, total)
                     self.assertEqual(result["verdict"]["success"], info["outcome"]["success"])
                     self.assertTrue(info["outcome"]["success"])
                     self.assertEqual(toolset.state.episode_return, total)

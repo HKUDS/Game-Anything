@@ -517,9 +517,27 @@ async function evaluateArena(dir, env, { policies, checkpoints, seeds, keepTrace
     }) }))
     : sampleTasks(env, sampling));
   requireThat(new Set(tasks.map(({ seed }) => seed)).size === tasks.length, 'Arena seeds must be distinct');
+  const possibleAliases = new Map();
+  if (seeds?.length && sampling.split === undefined) {
+    const seen = new Set();
+    for (const seed of seeds) {
+      const sharedSeed = (seed >>> 0) || 1;
+      if (seen.has(sharedSeed)) possibleAliases.set(sharedSeed, new Map());
+      seen.add(sharedSeed);
+    }
+  }
   const groups = new Map();
   for (const task of tasks) {
     env.reset(task);
+    const peers = possibleAliases.get((task.seed >>> 0) || 1);
+    if (peers) {
+      // Compare the full snapshot, including key order, because legacy rules can preserve both seeds.
+      const initial = JSON.stringify(env.api.snapshot());
+      if (peers.has(initial)) {
+        throw new UsageError('Arena seeds ' + peers.get(initial) + ' and ' + task.seed + ' reset to the same state');
+      }
+      peers.set(initial, task.seed);
+    }
     const count = env.seats().length;
     if (!groups.has(count)) groups.set(count, []);
     groups.get(count).push(task);
