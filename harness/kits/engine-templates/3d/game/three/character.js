@@ -45,7 +45,8 @@ export function makeCharacter(THREE, { coat = 0xc55a33, helmet = 0xefc06d, accen
   }
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.47, 18),
     new THREE.MeshBasicMaterial({ color: 0x221b19, transparent: true, opacity: 0.25, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2;
+  // Yaw is applied last, so draw() can undo the root's turn and keep only the floor's tilt.
+  shadow.rotation.set(-Math.PI / 2, 0, 0, 'YXZ');
   shadow.position.y = 0.024;
   root.add(shadow);
 
@@ -54,7 +55,8 @@ export function makeCharacter(THREE, { coat = 0xc55a33, helmet = 0xefc06d, accen
     const blend = snap ? 1 : 1 - Math.exp(-20 * dt);
     const headingDelta = Math.atan2(Math.sin(-heading - root.rotation.y), Math.cos(-heading - root.rotation.y));
     root.rotation.y += headingDelta * blend;
-    shadow.rotation.x = -Math.PI / 2 + inclination;
+    // inclination is the floor's climb toward -z in world space, whichever way the character faces.
+    shadow.rotation.set(-Math.PI / 2 + inclination, -root.rotation.y, 0);
     const { state, age } = actor;
     const gait = state === 'walk' ? Math.sin(time * 17) : 0;
     const emphasis = snap ? 1 : Math.max(0, 1 - age / 500);

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import * as THREE from '../../kits/engine-templates/3d/game/assets/three/three.module.js';
 import { boxEntry, makeCameraRig } from '../../skills/ga-build/kit/three/camera.js';
+import { makeCharacter } from '../../skills/ga-build/kit/three/character.js';
 import { loadEnv } from '../lib/env.mjs';
 import { AGENT_SCRIPT, openBrowser, pressStart, serve } from '../lib/runtime.mjs';
 
@@ -25,6 +26,29 @@ test('3D starter ships the synchronized kit and fixed-step controller resolves a
   assert.equal(rise.y, layout.ramp.rise);
   assert.ok(layout.move(rise, 3, 0).x <= layout.ramp.x + layout.ramp.w / 2);
   assert.ok(layout.move(rise, 0, 4.6).y < 0.01);
+});
+
+test('the character shadow lies on the floor under it, on the ramp and off it, at any heading', async () => {
+  const { ramp, floor } = vm.runInNewContext(await readFile(new URL('room-rules.js', kit), 'utf8') + '\nRoom3D');
+  const rim = new THREE.Vector3();
+  for (const [place, x, z] of [['ramp', ramp.x, (ramp.near + ramp.top) / 2], ['hall floor', 0, 2]]) {
+    // The slope sample the starter's scene takes under the runner.
+    const inclination = Math.atan2(floor(x, z - 0.04) - floor(x, z + 0.04), 0.08);
+    for (const heading of [0, 0.7, Math.PI / 2, Math.PI, 4]) {
+      const character = makeCharacter(THREE);
+      character.draw({ x, y: floor(x, z), z, heading }, { state: 'idle', age: 0 },
+        { time: 0, dt: 0, snap: true, inclination });
+      character.root.updateMatrixWorld(true);
+      const shadow = character.root.children.find((part) => part.geometry?.type === 'CircleGeometry');
+      for (const quarter of [0, 1, 2, 3]) {
+        rim.set(0.47 * Math.cos(quarter * Math.PI / 2), 0.47 * Math.sin(quarter * Math.PI / 2), 0)
+          .applyMatrix4(shadow.matrixWorld);
+        const lift = rim.y - floor(rim.x, rim.z);
+        assert.ok(Math.abs(lift - shadow.position.y) < 1e-9,
+          `${place}, heading ${heading}: the shadow's rim is ${lift.toFixed(3)} m above the floor`);
+      }
+    }
+  }
 });
 
 test('camera retracts in front of solid cover and eases across both orthographic presets', () => {

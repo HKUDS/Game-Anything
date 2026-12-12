@@ -457,7 +457,7 @@ export function makeView(canvas, { t, dialogue: showDialogue, cameraPreset, low,
       const runner = cast.get('runner');
       const worker = cast.get('tech');
       const incline = Math.atan2(layout.floor(x, z - 0.04) - layout.floor(x, z + 0.04), 0.08);
-      player.draw({ x, y, z, heading: yaw }, runner, { time, dt, snap, inclination: -incline * Math.cos(yaw) });
+      player.draw({ x, y, z, heading: yaw }, runner, { time, dt, snap, inclination: incline });
       technician.draw({ x: techX, y: layout.floor(techX, techZ), z: techZ, heading: current.tech.heading },
         worker, { time, dt, snap });
       const envelope = (actor, duration) => animate ? Math.max(0, 1 - actor.age / duration) : 1;
