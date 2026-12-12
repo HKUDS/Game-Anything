@@ -11,7 +11,7 @@ import { readSite } from '../../../scripts/sync-readme-links.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const markdown = /\.(?:md|mdx|markdown)$/iu;
-const readmes = new Set(['README.md', 'README_zh.md']);
+const readmes = new Set(['README.md', 'README_zh.md', 'README_tr.md']);
 const readSource = (file) => readFileSync(join(fileURLToPath(root), file), 'utf8');
 const legacyGitHub = 'https://github.com/warren618/game-anything';
 const sourceGitHub = readSite(JSON.parse(readSource('site.json'))).github;
@@ -117,7 +117,7 @@ async function openArchive(t, options) {
 const trackedFiles = () => execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
   .split('\0').filter(Boolean);
 
-test('npm run pack:archive ships both READMEs with valid local links', async (t) => {
+test('npm run pack:archive ships every README with valid local links', async (t) => {
   const { paths, docs, read } = await openArchive(t);
   const packed = checkLinks(paths, docs.filter((file) => !readmes.has(file)), { read });
   // With site.json repo set, README links point into the repository, so they must name tracked files.
@@ -163,7 +163,7 @@ test('packed Markdown uses valid relative links and README file links use absolu
 test('public guide links and README source URLs resolve to tracked files', (t) => {
   const files = trackedFiles();
   const docs = files.filter((file) => markdown.test(file)
-    && /^(?:README(?:_zh)?\.md$|harness\/README\.md$|guide\/|harness\/skills\/|harness\/kits\/schemas\/)/u.test(file));
+    && /^(?:README(?:_(?:zh|tr))?\.md$|harness\/README\.md$|guide\/|harness\/skills\/|harness\/kits\/schemas\/)/u.test(file));
   const { checked, problems } = checkLinks(files, docs);
   t.diagnostic(`Checked ${checked} source links in ${docs.length} tracked Markdown files`);
   assert.equal(problems.join('\n'), '');
