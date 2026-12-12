@@ -694,7 +694,7 @@
       fx.parts = []; fx.burst = 0; fx.stamp = null;
       shown.hype = S().hype; shown.tips = S().tips;
       for (const a of [...Object.values(cast), ...fans]) { a.pose = 'idle'; a.revision += 1; a.until = 0; }
-      resultEl.hidden = true; delete html.dataset.ended;
+      resultEl.hidden = true; delete html.dataset.ended; feedback.textContent = '';
       lastPadIds = ''; placePads(); renderHud();
       if (ev === 'reset' && S().bar === 0) say([{ speaker: 'otis', to: 'mina', key: 'coach.first', vars: { note: `${noteName(S().bars[0].sop, keyOf(S().bars[0]))} (${letter(S().bars[0].sop, keyOf(S().bars[0]))})` }, duration: Infinity }], { replace: true });
       return;
