@@ -1313,17 +1313,21 @@
   // The kernel may be stepped and restored thousands of times in one synchronous burst (look-ahead
   // agents). Record what happened and present it once, in a microtask, before the browser paints:
   // a reset or restore discards the steps recorded before it, since those states no longer exist.
+  // Each step keeps its own state snapshot: a synchronous driver can cross a site change before the
+  // microtask runs, so replaying every step against the final state would look up slots the final
+  // site does not have.
   let pending = null;
   K.on((ev, a) => {
     if (!pending) { pending = { reset: false, steps: [] }; queueMicrotask(present); }
     if (ev === 'reset' || ev === 'restore') { pending.reset = true; pending.steps = []; return; }
-    pending.steps.push({ a, events: (K.S.events || []).slice() });
+    const S = K.api.snapshot();
+    pending.steps.push({ a, S, events: (S.events || []).slice() });
   });
   function present() {
     const p = pending;
     pending = null;
     if (p.reset) presentReset(K.S);
-    for (const s of p.steps) presentStep(K.S, s.a, s.events);
+    for (const s of p.steps) presentStep(s.S, s.a, s.events);
   }
   function presentReset(S) {
     anim = null; particles = []; debris = []; fx = []; confirmInfo = null;
