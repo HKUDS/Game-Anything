@@ -26,7 +26,9 @@ const liveCi = 'https://img.shields.io/github/actions/workflow/status/example/ga
 const staticCi = 'https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat&logo=githubactions&logoColor=white';
 const optionalBadge = /img\.shields\.io\/(?:npm\/v|pypi\/v)|<!-- (?:Package badges|Community badges|npm 和 PyPI|社区链接)/;
 
-for (const [file, locale, label] of [['README.md', 'en', 'Play'], ['README_zh.md', 'zh-CN', '试玩']]) {
+for (const [file, locale, label] of [['README.md', 'en', 'Play'], ['README_zh.md', 'zh-CN', '试玩'], ['README_pt-BR.md', 'pt-BR', 'Jogar']]) {
+  // GameHub has no Portuguese yet, so its links ask for English explicitly.
+  const linkLang = locale === 'pt-BR' ? 'en' : locale;
   const options = { locale, node: '>=20', python: '>=3.10' };
 
   test(`${file} points to existing game folders with an empty site config`, async () => {
@@ -76,15 +78,15 @@ for (const [file, locale, label] of [['README.md', 'en', 'Play'], ['README_zh.md
     const site = readSite({ hubBaseUrl: 'https://games.example.org/project/', repo: 'example/game-anything' });
     assert.deepEqual(readSite({ hubBaseUrl: 'https://games.example.org/project/hub/', repo: 'example/game-anything' }), site);
     const hosted = syncReadme(readme, { ...options, ...site });
-    assert.ok(hosted.includes(`[gamehub]: https://games.example.org/project/hub/?lang=${locale}`));
-    assert.equal([...hosted.matchAll(new RegExp(`\\[play-[^\\]]+\\]: https://games\\.example\\.org/project/hub/play/[^/]+/\\?lang=${locale}\\n`, 'g'))].length, 16);
+    assert.ok(hosted.includes(`[gamehub]: https://games.example.org/project/hub/?lang=${linkLang}`));
+    assert.equal([...hosted.matchAll(new RegExp(`\\[play-[^\\]]+\\]: https://games\\.example\\.org/project/hub/play/[^/]+/\\?lang=${linkLang}\\n`, 'g'))].length, 16);
     assert.ok(hosted.includes(`(${liveCi})][ci-workflow]`));
     assert.equal(syncReadme(hosted, { ...options, ...site }), hosted);
     assert.equal(syncReadme(hosted, { ...options, ...local }), syncReadme(readme, { ...options, ...local }));
     const live = readSite({ hubBaseUrl: '', lobbyUrl: 'https://lobby.example.org/#/hub', playUrl: 'https://{id}.example.org/game/index.html', repo: '' });
     const linked = syncReadme(readme, { ...options, ...live });
     assert.ok(linked.includes('[gamehub]: https://lobby.example.org/#/hub\n'));
-    assert.equal([...linked.matchAll(new RegExp(`\\[play-([a-z]+)\\]: https://\\1\\.example\\.org/game/index\\.html\\?lang=${locale}\\n`, 'g'))].length, 16);
+    assert.equal([...linked.matchAll(new RegExp(`\\[play-([a-z]+)\\]: https://\\1\\.example\\.org/game/index\\.html\\?lang=${linkLang}\\n`, 'g'))].length, 16);
     assert.throws(() => readSite({ hubBaseUrl: '', playUrl: 'https://example.org/game/', repo: '' }), /playUrl must contain \{id\}/);
     assert.throws(() => readSite({ hubBaseUrl: '', lobbyUrl: 'http://example.org/', repo: '' }), /must be empty or HTTPS/);
     assert.throws(() => syncReadme(readme.replace(`[${label}][play-bridge]`, `[${label}](games/bridge/)`), { ...options, ...site }), {
@@ -116,7 +118,7 @@ test('--check detects stale badges without rewriting the READMEs', async (t) => 
   const fixture = await mkdtemp(join(await realpath(tmpdir()), 'ga-readme-badges-'));
   t.after(() => rm(fixture, { recursive: true, force: true }));
   const script = 'scripts/sync-readme-links.mjs';
-  const readmes = ['README.md', 'README_zh.md'];
+  const readmes = ['README.md', 'README_zh.md', 'README_pt-BR.md'];
   for (const file of [script, ...readmes, 'package.json', 'harness/agent-api/python/pyproject.toml']) {
     const target = join(fixture, file);
     await mkdir(dirname(target), { recursive: true });

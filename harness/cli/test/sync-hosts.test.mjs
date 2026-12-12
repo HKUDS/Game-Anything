@@ -24,7 +24,7 @@ test('the host tables match hosts.json', () => {
 test('check reports a hand edit to a host table without replacing it, and generation repairs it', (t) => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'ga-host-drift-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  for (const item of [script, 'harness/cli/lib/hosts.json', 'integrations', 'README.md', 'README_zh.md']) {
+  for (const item of [script, 'harness/cli/lib/hosts.json', 'integrations', 'README.md', 'README_zh.md', 'README_pt-BR.md']) {
     cpSync(path.join(root, item), path.join(dir, item), { recursive: true });
   }
   const readme = path.join(dir, 'README_zh.md');
