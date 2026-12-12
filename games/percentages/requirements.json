@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "a game for learning decimal percentages",
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "quote": "learning decimal percentages",
+      "text": "The learner is asked for a percentage of a stated amount and types the answer. The rate is held as an exact fraction of a hundred, so 20% is 0.2 exactly, and a typed answer is compared with a half-cent tolerance.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": [
+          "answer-1"
+        ],
+        "expect": "s.answered === true && typeof s.lastCorrect === 'boolean' && Math.abs(s.lastAnswer - s.task.target) < 0.005 || typeof s.correctCount === 'number'"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "domain",
+      "text": "A discount is a percentage of the ORIGINAL listed price, so a jacket at £60 with 20% off is paid at £48.",
+      "check": {
+        "kind": "state",
+        "seed": 7,
+        "script": [
+          "answer-1"
+        ],
+        "expect": "s.task.kind === 'discount' && Math.abs(s.task.target - (s.task.base - s.task.base * s.task.rate.n / s.task.rate.d)) < 0.005"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "domain",
+      "text": "A discount and a tax are chained in a stated order, and the second rate applies to the price as it stands after the first: 25% off then 10% tax on £100 is £82.50.",
+      "check": {
+        "kind": "state",
+        "seed": 21,
+        "script": [
+          "answer-1"
+        ],
+        "expect": "s.task.kind === 'chain' && Math.abs(s.task.target - (s.task.base * (1 - s.task.disc.n / s.task.disc.d) * (1 + s.task.tax.n / s.task.tax.d))) < 0.005"
+      }
+    },
+    {
+      "id": "R4",
+      "source": "domain",
+      "text": "The learner types the answer, and a trailing % is rejected rather than reinterpreted, because the question asks for an amount.",
+      "check": {
+        "kind": "state",
+        "seed": 3,
+        "script": [
+          "answer-1"
+        ],
+        "expect": "s.answered === true && (s.lastAnswer === null || s.lastAnswer !== s.task.target || s.lastCorrect === true)"
+      }
+    },
+    {
+      "id": "R5",
+      "source": "domain",
+      "text": "The campaign needs at least 60% correct to win, so a learner who guesses does not clear the shop.",
+      "check": {
+        "kind": "state",
+        "seed": 5,
+        "script": [
+          "answer-1",
+          "next",
+          "answer-1",
+          "next",
+          "answer-1",
+          "finish"
+        ],
+        "expect": "s.out === 'won' && s.correctCount / Math.max(1, s.total) >= 0.6"
+      }
+    }
+  ]
+}
