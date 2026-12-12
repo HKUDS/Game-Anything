@@ -66,7 +66,7 @@ export function textOcclusions() {
   }
 
   const forceHitTest = document.createElement('style');
-  forceHitTest.textContent = '* { pointer-events: auto !important }';
+  forceHitTest.textContent = '* { pointer-events: auto !important } #stage > :is(#scenery, #objects) { pointer-events: none !important }';
   document.head.append(forceHitTest);
   const viewportPoints = [0.01, .5, .99].flatMap((x) =>
     [0.01, .5, .99].map((y) => [x * innerWidth, y * innerHeight]));
