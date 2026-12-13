@@ -180,6 +180,17 @@ h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; line-heig
 :root[lang="zh-CN"] .shelf-title h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
 .game-count { font-size: .9rem; font-weight: 600; color: var(--faint); white-space: nowrap; }
 .shelf-tools { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: .6rem 1.4rem; }
+.game-search {
+  width: min(100%, 17rem);
+  min-height: 2.75rem;
+  padding: .4rem .95rem;
+  border: 1px solid var(--rule);
+  border-radius: 2rem;
+  background: var(--card);
+  color: var(--ink);
+  font: 1rem/1.2 var(--sans);
+}
+.game-search::placeholder { color: var(--soft); opacity: 1; }
 .chips, .sorter { display: flex; flex-wrap: wrap; gap: .4rem; }
 .sorter { padding: .25rem; border-radius: 2rem; background: var(--paper-deep); }
 .chip {
@@ -522,6 +533,7 @@ a.person:hover { text-decoration: underline; }
   :root[lang="zh-CN"] .featured .game-title { font-size: 2.5rem; }
   .shelf-head { align-items: start; flex-direction: column; gap: .8rem; }
   .shelf-tools { justify-content: start; width: 100%; }
+  .game-search { width: 100%; }
   .sorter { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .sorter .chip { padding-inline: .7rem; white-space: nowrap; }
   .featured .play { padding-inline: 1.1rem; font-size: .95rem; }
