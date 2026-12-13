@@ -1,9 +1,38 @@
+import { threeSurface } from '../../textures/textures.js';
 import { createDiorama } from '../diorama.js';
 
 const q = new URLSearchParams(location.search);
-const d = createDiorama(document.querySelector('#stage'), { look: q.get('look') || 'toon' });
+const sky = q.get('scene') === 'observatory';
+const d = createDiorama(document.querySelector('#stage'), {
+  look: q.get('look') || (sky ? 'clay' : 'toon'),
+  palette: sky ? { grass: '#689798', grassDark: '#486977', leaf: '#27706c', leafLight: '#438879' } : {},
+});
+for (const link of document.querySelectorAll('nav a[href^="?look"]')) {
+  const params = new URLSearchParams(q);
+  params.set('look', link.textContent);
+  link.search = params;
+}
 let speaker;
-if (q.get('scene') === 'yard') {
+if (sky) {
+  d.yard({ w: 18, d: 14, path: false });
+  d.frame({ landscape: { cam: [3.6, 6.6, 12], look: [0, 1.91, -0.3], fov: 33 } });
+  const T = d.THREE;
+  const paving = threeSurface(T, 'stone', { seed: 37, repeat: [3, 3], palette: { base: '#968da5', dark: '#534762', light: '#d1cddd' } });
+  const pad = new T.Mesh(new T.CylinderGeometry(1.43, 1.51, 0.12, 48), paving);
+  pad.position.set(1.4, 0.035, 1.65);
+  pad.receiveShadow = true;
+  d.scene.add(pad);
+  d.prop('observatory', { id: 'dome', x: -2.35, z: -2.1, ry: -0.28 });
+  d.prop('telescope', { id: 'scope', x: 2.52, z: -1.22, ry: 1.23, scale: 1.24 });
+  d.prop('orrery', { id: 'planets', y: 0.095, x: 1.4, z: 1.65 });
+  for (const [x, z, scale] of [[-5.1,-2.6,1.1], [-4.8,0,0.62], [0,-5,1.1], [1.3,-4.4,0.75], [4.5,-3.6,1.2], [5.7,-2.7,0.7]]) {
+    d.prop('pine', { x, z, scale });
+  }
+  for (const [x, z] of [[-3.5,1.2], [3.5,1], [-0.6,-1.6]]) d.prop('lantern', { x, z, scale: 0.65 });
+  for (let i = 0; i < 8; i++) d.prop('flower', { x: -3.6 + i * 0.35, z: 2.3 + Math.sin(i * 2) * 0.33, color: i % 2 ? '#ff9888' : '#ffda70' });
+  speaker = d.person('observer', { x: -0.8, z: 0.7, ry: 0.46, outfit: '#2d6175', glasses: true, hat: 'beanie', hairStyle: 'none', face: 'smile' });
+  speaker.setPose('point');
+} else if (q.get('scene') === 'yard') {
   d.yard({ w: 22, d: 16 });
   d.prop('house', { x: -5, z: -5, id: 'house' });
   d.prop('house', { x: 4.5, z: -6, color: '#e8f0f2', roof: '#2a8c86' });
@@ -41,12 +70,23 @@ if (q.get('scene') === 'yard') {
   d.react('kid', 'shocked', { emote: '!' });
 }
 d.bake();
-if (q.get('mood')) d.mood(q.get('mood'));
-d.talk(speaker, 1e9);
+if (sky) {
+  const mood = q.get('mood') || 'dusk';
+  d.mood(mood);
+  if (['dusk', 'night'].includes(mood)) {
+    const warm = new d.THREE.PointLight('#ffb45f', 9, 8);
+    warm.position.set(-2.3, 2.9, 1.5);
+    const rim = new d.THREE.PointLight('#adcfff', 21, 11);
+    rim.position.set(3.8, 5, 1.8);
+    d.scene.add(warm, rim);
+  }
+} else if (q.get('mood')) d.mood(q.get('mood'));
+if (!sky) d.talk(speaker, 1e9);
 const say = document.querySelector('#say');
+if (sky) say.hidden = true;
 const stage = document.querySelector('#stage');
 stage.addEventListener('pointermove', (e) => d.highlight(d.pick(e.clientX, e.clientY)));
-stage.addEventListener('click', (e) => { const id = d.pick(e.clientX, e.clientY); if (id && d.people[id]) d.react(id, 'happy', { emote: '♥' }); });
+stage.addEventListener('click', (e) => { const id = d.pick(e.clientX, e.clientY); if (sky && id) d.sparkle(id); if (id && d.people[id]) d.react(id, 'happy', { emote: '♥' }); });
 function resize() { d.view(innerWidth, innerHeight, Math.min(2, devicePixelRatio)); }
 addEventListener('resize', resize); resize();
 let last = null;

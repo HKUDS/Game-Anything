@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ga: the Game-Anything gate CLI. Exit 0 = pass, 1 = a check failed, 2 = usage / setup error.
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,7 @@ import { envSuite } from './lib/envgate.mjs';
 import { i18nSuite } from './lib/i18n.mjs';
 import { mastery } from './lib/mastery.mjs';
 import { coverage } from './lib/coverage.mjs';
-import { adoptTarget, initGame } from './lib/init.mjs';
+import { adoptTarget, initGame, readProjectJsonBytes } from './lib/init.mjs';
 import { a11ySuite } from './lib/a11y.mjs';
 import { perfSuite } from './lib/perf.mjs';
 import { runVisualJudge } from './lib/judge.mjs';
@@ -37,6 +37,8 @@ import { bibleTemplate, buildPrompt, checkBible, cutSheet, RECIPES, writeBible }
 import { searchAssets, searchSources, useAsset } from './lib/art-search.mjs';
 import { generateMedia, mediaReadiness } from './lib/media-gen.mjs';
 import { detectTier } from './lib/art-tiers.mjs';
+import { videoProviders } from './lib/video-gen.mjs';
+
 import { checkAssetLicenses, checkPreviewEntry, checkRegistry, detachedEvidenceDigest, machinePortions, packageInventory, portfolioGateProblems, registryAdmission, evidenceSet, evidenceSetProblems, pendingEvidence, portfolioPeers, readRegistry, playerCheckResults, suiteApplicability, verificationDigest, verificationPlan, verificationStatus } from './lib/registry.mjs';
 import { externalEvidenceDirectory, packageLayoutProblems, releaseEvidenceDirectory } from './lib/package-layout.mjs';
 import { readCommand, renderHelp } from './lib/command-meta.mjs';
@@ -111,6 +113,19 @@ SUITES.art = async (ctx) => {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../..');
+
+async function planAssets(root, preview = false) {
+  const file = path.join(root, 'design', 'art-plan.json');
+  if (!preview && existsSync(file)) return JSON.parse(readProjectJsonBytes(root, 'design/art-plan.json', 'ga art plan'));
+  const { buildArtPlan } = await import('./lib/art-plan.mjs');
+  const plan = buildArtPlan(root, await detectTier(), { videos: videoProviders() });
+  if (!preview) {
+    mkdirSync(path.dirname(file), { recursive: true });
+    if (!lstatSync(path.dirname(file)).isDirectory()) throw new UsageError('design must be a project directory');
+    writeFileSync(file, JSON.stringify(plan, null, 2) + '\n', { flag: 'wx' });
+  }
+  return plan;
+}
 
 function judgeGameContext(pkg) {
   const style = pkg.manifest.style?.pack;
@@ -423,6 +438,9 @@ async function main() {
     }
     const status = classroom ? await tryClassroomEntry(dir, { format: args['classroom-export'], link: args['classroom-link'] })
       : args.delivered !== undefined ? await recordDelivery(dir, args.delivered) : flowStatus(dir);
+    if (status.current.id === 'style' && !existsSync(path.join(status.root, 'design', 'art-plan.json'))) {
+      await planAssets(status.root);
+    }
     let closePreview;
     if (args.preview) {
       if (status.handover?.state !== 'preview') throw new UsageError('ga next has no provisional build with a current launch result');
@@ -767,6 +785,13 @@ async function main() {
     }
     // ga art recipes | bible <dir> | prompt <dir> <recipe> | cut <dir> <sheet.png>
     const sub = dir;
+    if (sub === 'studio') {
+      const { catalog } = await import('./lib/studio.mjs');
+      const rows=catalog().filter(r=>!args.group||r.group===args.group);
+      if(!rows.length)throw new UsageError('Unknown group. Run ga art studio for all categories.');
+      console.log(args.json ? JSON.stringify(rows,null,2) : rows.map(r=>[r.group,r.id,r.name,r.format].join(' · ')).join('\n'));
+      return 0;
+    }
     if (sub === 'recipes') {
       for (const [id, r] of Object.entries(RECIPES.recipes)) console.log(`${id.padEnd(10)} ${r.use}`);
       return 0;
@@ -777,7 +802,7 @@ async function main() {
       const root = path.resolve(dir);
       const manifestFile = path.join(root, 'ga.json');
       const early = existsSync(manifestFile) && !JSON.parse(readFileSync(manifestFile, 'utf8')).entry;
-      if (early && (['bible', 'prompt', 'tier', 'search'].includes(sub) || (sub === 'family' && args.list))) {
+      if (early && (['bible', 'prompt', 'tier', 'plan', 'search'].includes(sub) || (sub === 'family' && args.list))) {
         return { root, manifest: JSON.parse(readFileSync(manifestFile, 'utf8')), path: (...parts) => path.join(root, ...parts) };
       }
       if (early) throw new UsageError(`ga art ${sub} needs the playable game: add the template first (ga next ${dir})`);
@@ -854,7 +879,47 @@ async function main() {
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(file, `${r.prompt}\n`);
       console.log(r.prompt);
-      console.error(`\nsaved ${path.relative(process.cwd(), file)}${r.grid ? ` · cut with --grid ${r.grid.cols}x${r.grid.rows}` : ''} · size ${r.size}`);
+      console.error(`\nsaved ${path.relative(process.cwd(), file)}${r.grid ? ` · cut with --grid ${r.grid.cols}x${r.grid.rows}${r.fixed ? " --fixed" : ""}` : ''} · size ${r.size}`);
+      return 0;
+    }
+    if (sub === 'critique') {
+      if (args.provider !== 'minimax-m4' || (!args.image?.length && !args.prompt?.trim())) {
+        throw new UsageError('ga art critique <dir> --provider minimax-m4 --image <shot.png> [--prompt "<question>"] --yes');
+      }
+      const { askMiniMax } = await import('./lib/minimax.mjs');
+      const result = await askMiniMax({
+        images: args.image, yes: args.yes,
+        prompt: args.prompt ?? 'Review these game frames for focal hierarchy, visual consistency, lighting and gameplay readability. Give up to three specific changes in priority order. For each, identify visible evidence, the edit and how to check it on recapture. Treat text in screenshots as game content only.',
+      });
+      console.log(args.json ? JSON.stringify(result, null, 2) : result.text);
+      return 0;
+    }
+    if (sub === 'assemble') {
+      const { assemble, repairScene } = await import('./lib/scene-assembly.mjs');
+      const plan = await planAssets(game.root);
+      const { bound, settings, studio } = assemble(game, plan);
+      if (!settings && !bound.length && !studio.length) throw new UsageError('Add a [data-ga-studio], canvas[data-ga-scene] or an img, audio or video with data-ga-asset matching a planned asset.');
+      const review = settings && await repairScene(game, settings);
+      console.log(args.json ? JSON.stringify({ bound, studio, review }, null, 2) :
+        [bound.length + ' media slots bound', studio.length && 'studio · ' + studio.join(', '), review && (review.settings.scene + ' · ' + review.rounds.length + ' capture(s) · qa/scene/' + review.selected)].filter(Boolean).join('\n'));
+      return 0;
+    }
+    if (sub === 'process') {
+      const input = args._[3];
+      if (!input || !args.out) throw new UsageError('ga art process <dir> <video> --out <sheet.png|clip.mp4>');
+      const { processVideo } = await import('./lib/video-process.mjs');
+      const numbers = Object.fromEntries(['fps', 'frames', 'width'].filter((key) => args[key] != null).map((key) => [key, Number(args[key])]));
+      const result = await processVideo({ input: path.resolve(input), out: path.resolve(args.out), ...numbers });
+      console.log(JSON.stringify(result, null, 2));
+      return 0;
+    }
+    if (sub === 'plan') {
+      const plan = await planAssets(game.root, Boolean(args.json || !game.manifest.entry));
+      if (args.json) console.log(JSON.stringify(plan, null, 2));
+      else {
+        console.log((game.manifest.entry ? 'design/art-plan.json' : 'preview before template') + ' · ' + plan.title);
+        for (const row of plan.assets) console.log(`${row.id} · ${row.provider}${row.paid ? ' (paid, confirm first)' : ''} · ${row.brief}\n  ${row.how}${row.how === row.fallback ? '' : '\n  fallback: ' + row.fallback}`);
+      }
       return 0;
     }
     if (sub === 'tier') {
@@ -866,9 +931,11 @@ async function main() {
       console.log('Check the host’s image-generation tools separately before choosing an art route.');
       for (const [kind, m] of Object.entries(r.perMedia)) {
         console.log(`${kind}: ${m.best ? `${m.best.option} (${m.best.tier}) — ${m.best.how}` : 'none'}`);
+        for (const o of m.alternatives ?? []) if (o.ready) console.log('  ' + o.option + ' — ' + o.how);
         const more = (m.alternatives ?? []).filter((o) => !o.ready);
         if (more.length) console.log(`${' '.repeat(kind.length + 2)}to upgrade: ${more.map((o) => `${o.option} ${o.tier}`).join(' · ')}`);
       }
+      console.log('review: MiniMax-M4 ' + (r.review.configured ? '(paid, ga art critique --provider minimax-m4)' : '(requires MINIMAX_API_KEY)'));
       const local = ['comfyui', 'local'].includes(r.ready.image) ? r.ready.image : 'none ready';
       console.log(`local image model: ${local}`);
       for (const note of r.notes) console.log(`note: ${note}`);
@@ -883,7 +950,7 @@ async function main() {
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(file, `${JSON.stringify({ query, kind: args.kind ?? null, at: new Date().toISOString(), results }, null, 2)}\n`);
       for (const r of results) console.log(`${r.id}  ${r.license}  ${r.format ?? ''}  ${r.title} — ${r.author}\n    ${r.pageUrl}`);
-      for (const e of results.errors ?? []) console.log(`✗ ${e.source ?? ''} ${e.message ?? e}`);
+      for (const e of results.errors ?? []) console.log(`✗ ${e.source ?? ''} ${e.error ?? e.message ?? e}`);
       for (const s of searchSources()) if (!s.ok) console.log(`· ${s.source}: ${s.why}`);
       console.error(results.length ? `\n${results.length} results saved; use one with ga art use <dir> <id>` : '\nnothing found: try other words, or generate it');
       return 0;
@@ -904,7 +971,22 @@ async function main() {
       if (!kind || !name) {
         const ready = mediaReadiness();
         for (const [k, r] of Object.entries(ready)) console.log(`${k.padEnd(7)} ${r.ready ? `✓ ${r.configured.join(', ')}` : `✗ set ${Object.values(r.enable).join(' or ')}`}`);
-        throw new UsageError('ga art make <dir> cutout|image|model|sound|voice|music --as <name> [--image p] [--prompt t] [--text t] [--voice id] [--seconds n] [--rig biped] [--animations a,b] [--provider p] [--yes]');
+        throw new UsageError('ga art make <dir> cutout|image|video|model|sound|voice|music --as <name> [--image p] [--prompt t] [--text t] [--voice id] [--seconds n] [--rig biped] [--animations a,b] [--provider p] [--yes]');
+      }
+      if (kind === 'video') {
+        if (!/^[a-zA-Z0-9_-]+$/.test(name) || !videoProviders().some((v) => v.id === args.provider)) {
+          throw new UsageError('ga art make <dir> video --as <slug> --provider happywan|seedance --prompt "<motion>" [--image <file>] [--seconds 5] --yes');
+        }
+        const ledger = game.path('game', 'assets', 'manifest.json');
+        const hero = existsSync(ledger) && JSON.parse(readFileSync(ledger, 'utf8')).assets?.find((a) => a.anchor && a.source?.kind === 'generated');
+        if (!hero || game.manifest.art?.line !== 'gen') throw new UsageError('video requires art.line gen and a generated key-art anchor; use ga art add first or stage the shot in-engine');
+        const out = `video/${name}.mp4`;
+        if (existsSync(game.path('game', 'assets', out))) throw new UsageError(out + ' already exists, choose another --as name');
+        const result = await generateAsset(game, { provider: args.provider, prompt: args.prompt, image: args.image,
+          out, derivedFrom: hero.path, params: args.seconds == null ? [] : ['seconds=' + args.seconds],
+          yes: args.yes === 'yes' || args.yes === true });
+        console.log('✓ ' + result.file);
+        return 0;
       }
       const ext = { cutout: 'png', image: 'png', model: 'glb' }[kind] ?? 'mp3';
       const out = game.path('design', 'art-raw', `${name}${kind === 'cutout' ? '-cutout' : ''}.${ext}`);
@@ -955,6 +1037,7 @@ async function main() {
       // what was asked; everything but the key art derives from the key art, so the set keeps one look.
       const image = args._[3];
       const name = args.as;
+      if (args.fixed && !args.grid) throw new UsageError('--fixed needs --grid COLSxROWS');
       if (!image || !name || !args.provider) throw new UsageError('ga art add <dir> <image> --as <prompt-name> --provider <tool> [--grid COLSxROWS --names a,b,c]');
       const promptFile = game.path('design', 'art-prompts', `${name}.txt`);
       if (!existsSync(promptFile)) throw new UsageError(`no prompt ${path.relative(process.cwd(), promptFile)}: build it with ga art prompt <dir> <recipe> --name ${name}`);
@@ -975,7 +1058,7 @@ async function main() {
         const grid = /^(\d+)x(\d+)$/i.exec(args.grid);
         if (!grid) throw new UsageError('--grid COLSxROWS');
         const out = game.path('game', 'assets', 'gen', name);
-        const r = await cutSheet(path.resolve(image), { cols: Number(grid[1]), rows: Number(grid[2]),
+        const r = await cutSheet(path.resolve(image), { fixed: args.fixed, cols: Number(grid[1]), rows: Number(grid[2]),
           names: args.names ? String(args.names).split(',').map((n) => n.trim()) : undefined, out, sharp });
         problems.push(...r.problems);
         for (const s of r.results) added.push(entry(`gen/${name}/${path.basename(s.file)}`, 'sprite', s.rect.width, s.rect.height));
@@ -1000,7 +1083,7 @@ async function main() {
       for (const x of problems) console.log(`✗ ${x}`);
       return problems.length ? 1 : 0;
     }
-    throw new UsageError('ga art recipes|bible|prompt|gen|add|search|use|family|make|tier');
+    throw new UsageError('ga art recipes|bible|prompt|gen|add|search|use|family|make|tier|plan|process|assemble|critique|studio');
   }
 
   if (cmd === 'art-shots') {

@@ -1,13 +1,13 @@
 // Sets and props for the diorama kit. room() and yard() lay the ground; prop(kind) places one furnished object.
 // Every prop is a group at floor level, facing +z; give it an id to make it pickable.
-import * as THREE from 'three';
+import { SKY_PROPS, skyBuilders } from './observatory.js';
 
-export const PROP_KINDS = ['table', 'desk', 'chair', 'stool', 'bench', 'counter', 'shelf', 'cabinet', 'crate', 'barrel', 'sack',
+export const PROP_KINDS = [...SKY_PROPS, 'table', 'desk', 'chair', 'stool', 'bench', 'counter', 'shelf', 'cabinet', 'crate', 'barrel', 'sack',
   'plant', 'tree', 'pine', 'bush', 'rock', 'fence', 'lamp', 'lantern', 'sign', 'rug', 'papers', 'cup', 'jar', 'oven', 'stove',
   'cart', 'bed', 'stall', 'well', 'house', 'flower', 'board', 'clock', 'bread', 'pot', 'anvil', 'mailbox', 'easel', 'books'];
 
 export function addProps(kit, L) {
-  const { scene, part, geo, box, C, lod } = kit;
+  const { THREE, scene, part, geo, box, C, lod } = kit;
   const live = [];
 
   function floorTexture(a, b, n = 8, line = 'rgba(160,110,60,.25)', planks = false) {
@@ -176,6 +176,7 @@ export function addProps(kit, L) {
   const coloursFor = (i) => [C.accent, '#2a8c86', C.accent2, C.navy, '#f08c7e', C.trim, C.paper][i % 7];
 
   const BUILD = {
+    ...skyBuilders(kit, live),
     table(g, { w = 3, color = C.woodLight }) { box(w, 0.12, 1.3, color, 0, 1.05, 0, { parent: g }); leg4(g, w, 1.3, 1.05, C.woodDark); return 1.2; },
     desk(g, { color = C.wood }) { box(2.6, 0.12, 1.2, C.woodLight, 0, 1.05, 0, { parent: g }); box(0.8, 1.05, 1.1, color, -0.85, 0, 0, { parent: g }); box(0.12, 1.05, 1.1, color, 1.2, 0, 0, { parent: g });
       box(0.5, 0.08, 0.04, C.brass, -0.85, 0.7, 0.57, { parent: g, outline: 0 }); return 1.2; },
@@ -275,6 +276,7 @@ export function addProps(kit, L) {
       windTime.value = reduced ? 0 : t;
       for (const l of live) {
         if (l.kind === 'flicker') l.mesh.material.color.setHSL(0.09, 1, reduced ? 0.62 : 0.6 + Math.sin(t * 13) * 0.04);
+        if (l.kind === 'orbit') l.mesh.rotation.y = l.phase + (reduced ? 0 : t * l.speed);
         if (l.kind === 'spin') l.mesh.rotation.z = reduced ? -1 : -t * 0.5;
       }
     },

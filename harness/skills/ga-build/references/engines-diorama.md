@@ -34,7 +34,14 @@ person.setPose('idle' | 'point' | 'cheer' | 'slump' | 'think' | 'carry' | 'shrug
 
 Prop kinds: table, desk, chair, stool, bench, counter, shelf, cabinet, crate, barrel, sack,
 plant, tree, pine, bush, rock, fence, lamp, lantern, sign, rug, papers, cup, jar, oven, stove,
-cart, bed, stall, well, house, flower, board, clock, bread, pot, anvil, mailbox, easel, books.
+cart, bed, stall, well, house, flower, board, clock, bread, pot, anvil, mailbox, easel, books, observatory, telescope, orrery.
+
+For a sky-watching scene, put the observatory in a yard's `back` slot and the tripod telescope on
+the `floor`. The orrery fits on a large table at `scale: 0.5`. All three accept `color` for the enamel
+finish. The orrery's two planets move with `d.update` and pause for reduced motion. Their orbits
+are decorative. Drive any assessed orbital mechanics with the game's own simulation.
+In a repository checkout, preview `harness/kits/art-kits/diorama/gallery/index.html?scene=observatory&look=clay`.
+
 Faces: neutral, happy, smile, angry, worried, shocked, sad, thinking. Hair: short, bun, bob, long,
 ponytail, spiky, bald, cap, curls, none. Hats: chef, straw, beanie, helmet, crown. Looks
 (`createDiorama(host, { look })`): toon (default), lowpoly, clay, voxel.

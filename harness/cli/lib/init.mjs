@@ -347,6 +347,9 @@ export function initGame(repo, dir, {
   mkdirSync(path.dirname(target), { recursive: true });
   mkdirSync(target);
   copyStarter(source, target, manifest);
+  if (engine === '3d' || engine === 'diorama') {
+    copyFileSync(path.join(repo, 'harness/kits/art-kits/textures/textures.js'), path.join(target, 'game/textures.js'));
+  }
   if (engine === 'diorama') {
     // One source for the kit: every diorama game gets its own copy, without the gallery.
     const kit = path.join(repo, 'harness/kits/art-kits/diorama');

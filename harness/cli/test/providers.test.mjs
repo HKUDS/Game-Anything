@@ -40,9 +40,9 @@ function gamePackage() {
 test('the built-in providers load, each named after its file', async () => {
   const providers = await loadProviders({});
   assert.deepEqual(providers.map(({ id, media, env }) => [id, media, env]),
-    [['atlascloud', 'image', 'ATLASCLOUD_API_KEY'], ['meshy', 'mesh', 'MESHY_API_KEY'], ['openai', 'image', 'OPENAI_API_KEY']]);
-  assert.deepEqual(await mediaKeys({}), { image: ['ATLASCLOUD_API_KEY', 'OPENAI_API_KEY'], mesh: ['MESHY_API_KEY'], audio: [], video: [] });
-  const row = describeProvider(providers[1], { MESHY_API_KEY: 'synthetic-secret' });
+    [['atlascloud', 'image', 'ATLASCLOUD_API_KEY'], ['happywan', 'video', 'DASHSCOPE_API_KEY'], ['meshy', 'mesh', 'MESHY_API_KEY'], ['nano-banana-3', 'image', 'GEMINI_API_KEY'], ['openai', 'image', 'OPENAI_API_KEY'], ['seedance', 'video', 'ARK_API_KEY']]);
+  assert.deepEqual(await mediaKeys({}), { image: ['ATLASCLOUD_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY'], mesh: ['MESHY_API_KEY'], audio: [], video: ['DASHSCOPE_API_KEY', 'ARK_API_KEY'] });
+  const row = describeProvider(providers.find((p) => p.id === 'meshy'), { MESHY_API_KEY: 'synthetic-secret' });
   assert.equal(row.configured, true);
   assert.equal(row.builtIn, true);
   assert.deepEqual(row.params.polycount, { type: 'integer', min: 100, max: 300000, default: 30000, help: 'faces after remeshing' });
@@ -52,8 +52,8 @@ test('the built-in providers load, each named after its file', async () => {
 test('a provider file in GA_PROVIDER_PATH plugs a new media kind into gen, readiness and capabilities', async (t) => {
   const env = { GA_PROVIDER_PATH: pluginDir({ 'chime.mjs': audioProvider, '_draft.mjs': 'throw new Error("skipped")' }), CHIME_API_KEY: 'k3y' };
   const providers = await loadProviders(env);
-  assert.deepEqual(providers.map(({ id }) => id), ['atlascloud', 'meshy', 'openai', 'chime']);
-  assert.equal(describeProvider(providers[3], env).builtIn, false);
+  assert.deepEqual(providers.map(({ id }) => id), ['atlascloud', 'happywan', 'meshy', 'nano-banana-3', 'openai', 'seedance', 'chime']);
+  assert.equal(describeProvider(providers.at(-1), env).builtIn, false);
   assert.deepEqual((await mediaKeys(env)).audio, ['CHIME_API_KEY']);
   const report = await detectCapabilities({ env, probes: {
     tool: async () => ({ available: false, version: null }), browser: async () => ({ available: false, version: null }),
@@ -99,7 +99,7 @@ test('a broken or clashing provider file is refused with the file named', async 
 });
 
 test('--param values are typed by the provider and checked before any call', async () => {
-  const [, meshy, openai] = await loadProviders({});
+  const { meshy, openai } = Object.fromEntries((await loadProviders({})).map((p) => [p.id, p]));
   assert.deepEqual(resolveParams(meshy, ['polycount=8000']), { model: 'latest', 'texture-model': 'meshy-7', polycount: 8000 });
   assert.throws(() => resolveParams(meshy, ['polycount=8000.5']), /polycount is a whole number/);
   assert.throws(() => resolveParams(meshy, ['polycount=1', 'polycount=2']), /polycount is from 100/);

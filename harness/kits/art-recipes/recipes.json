@@ -90,6 +90,52 @@
       ],
       "items": "One line per state."
     },
+    "texture": {
+      "use": "A tileable albedo source to preview on a real surface.",
+      "size": "1536x1024",
+      "keyed": false,
+      "layout": [
+        "A single seamless material swatch covering every pixel. Match opposite edges for repeat tiling.",
+        "Override the scene camera and light below. Use an orthographic front view, even diffuse albedo, no perspective, cast shadows or baked highlights. Follow the palette and surface treatment."
+      ],
+      "items": "Specify material, wear, scale and grain direction."
+    },
+    "storyboard": {
+      "use": "Three reference frames for a camera move, to guide the in-engine rig.",
+      "size": "1536x1024",
+      "keyed": false,
+      "layout": [
+        "Three equal panels from left to right showing start, turning point and landing of the same shot with the requested camera movement.",
+        "Match the subject and world geometry across panels. Leave clear space for gameplay and preserve the direction of travel."
+      ],
+      "items": "Specify the camera movement, target, duration and destination."
+    },
+    "motion": {
+      "use": "Animation frames of a character, creature or moving prop with a fixed pivot.",
+      "size": "1536x1024",
+      "keyed": true,
+      "fixed": true,
+      "grid": [4, 3],
+      "layout": [
+        "Exactly {count} successive frames on an invisible uniform grid of {rows} rows by {cols} columns, in reading order. Leave any unused cells empty.",
+        "Keep the identical character design, costume, facing, camera, scale and light. Animate in place. Hold the ground line at 85% cell height and the root at 50% cell width.",
+        "Preserve contact points through weight transfer. Leave a clear margin around every pose, including hair, held items and trailing fabric."
+      ],
+      "items": "One line per frame, describing the pose and contact points."
+    },
+    "vfx": {
+      "use": "Transparent effect frames such as splashes, wind trails, sparks or a pickup burst.",
+      "size": "1536x1024",
+      "keyed": true,
+      "fixed": true,
+      "grid": [4, 3],
+      "layout": [
+        "Exactly {count} moments of ONE effect on an invisible uniform grid of {rows} rows by {cols} columns, in reading order. Leave unused cells empty.",
+        "The event origin stays at the exact centre of every cell. Leave 8% clear margin inside each edge, even at maximum spread. Keep separate flecks and fine trails inside the same cell.",
+        "Draw the effect alone. Preserve the same particles through onset, expansion and decay. No actor, scenery, floor, labels or grid. Prefer true alpha for translucent edges."
+      ],
+      "items": "One line per moment, specifying spread, direction and intensity."
+    },
     "ui": {
       "use": "Interface pieces made from the world's own materials: panels, a button in three states, a meter, a badge, icons.",
       "size": "1536x1024",

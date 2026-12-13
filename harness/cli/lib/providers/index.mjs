@@ -107,7 +107,7 @@ export function resolveParams(provider, pairs = []) {
 export function describeProvider(provider, env = process.env) {
   return {
     provider: provider.id, name: provider.name, media: provider.media, key: provider.env,
-    configured: Boolean(env[provider.env]?.trim()), inputs: provider.inputs,
+    configured: provider.configured?.(env) ?? Boolean(env[provider.env]?.trim()), inputs: provider.inputs,
     params: Object.fromEntries(Object.entries(provider.params).map(([name, { type, values, min, max, default: d, help }]) =>
       [name, { type, ...(values ? { values } : {}), ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}),
         ...(d !== undefined ? { default: d } : {}), ...(help ? { help } : {}) }])),

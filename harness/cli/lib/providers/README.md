@@ -18,9 +18,11 @@ A provider file `<id>.mjs` default-exports one object:
 | `keyUrl` | Optional. Where the person creates a key. |
 | `inputs` | Optional. `['prompt']` by default; add `'image'` to accept `--image`. |
 | `params` | Optional. Settings passed as `--param name=value`. Each has a `type` (`string`, `integer`, `number` or `enum`), and may have `min`, `max`, `values` (for `enum`), `default` and `help`. Values are typed and checked before any paid call. |
+| `configured(env)` | Optional check for required settings in addition to the key. Return a boolean. |
+| `settings(env)` | Optional projection of non-secret configuration passed to `generate` as `settings`. |
 | `generate(request)` | Makes one file. |
 
-`generate` receives `{ prompt, kind, params, reference, style, key, fetch, log }`:
+`generate` receives `{ prompt, kind, params, reference, style, key, fetch, log, settings }`:
 
 - `reference` is the `--image` file as `{ file, label }`, or `null`.
 - `style` is the set's hero as `{ path, prompt, image }`, or `null` for the hero itself. `image` is the hero's file when the hero is an image. Use it so every file in the set shares one look.

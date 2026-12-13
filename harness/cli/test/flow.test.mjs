@@ -217,6 +217,12 @@ test('ga next accepts a source-reviewed pair and shows the chosen knowledge fit'
   write(root, 'design/knowledge.json', { slots: { K1: { shape: 'threshold', claim: 'Switch release changes the rail.' } } });
   write(root, 'tools/replay.mjs', 'export {};');
   const adoption = next().stdout;
+  const plan = read(root, 'design/art-plan.json');
+  assert.equal(plan.concept, 'yard');
+  assert.match(adoption, /ga art plan/);
+  write(root, 'design/art-plan.json', { ...plan, title: 'Edited by the artist' });
+  assert.equal(next().status, 0);
+  assert.equal(read(root, 'design/art-plan.json').title, 'Edited by the artist');
   assert.match(adoption, /Slot bindings \(inherited\).*K1/);
   assert.match(adoption, /Sample cases · \S/);
   assert.match(adoption, /Tools · tools\/replay\.mjs/);

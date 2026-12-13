@@ -8,6 +8,7 @@
 // image model still has to be running or configured). perMedia names the best ready way to make each kind
 // and the alternatives with what would enable them; ready maps each kind to that best route's name.
 import os from 'node:os';
+import { videoProviders } from './video-gen.mjs';
 import { loadProviders } from './providers/index.mjs';
 import { searchSources } from './art-search.mjs';
 import { findOnPath, mediaReadiness, runTool } from './media-gen.mjs';
@@ -106,11 +107,17 @@ export async function detectTier(env = process.env, probes = {}) {
   const plan = {
     image: [
       option('openai', 'T3', keys.OPENAI_API_KEY, 'ga art gen with OPENAI_API_KEY'),
+      option('nano-banana-3', 'T3', keys.GEMINI_API_KEY, 'ga art gen <dir> --provider nano-banana-3 with GEMINI_API_KEY'),
       option('comfyui', 'T2', comfyReady, comfyui.up ? 'set GA_COMFYUI_WORKFLOW to an API-format workflow with {prompt}' : `start ComfyUI (${comfyui.url}) and set GA_COMFYUI_WORKFLOW`),
       option('local', 'T2', has('image', 'local'), 'set GA_LOCAL_IMAGE_CMD to a command that writes {out}'),
       option('family', 'T1', network, 'ga art family: one coherent CC0 pack (cast, props, ground, UI by one hand)'),
       option('openverse', 'T1', source.openverse, 'ga art search for single open-licence images'),
       option('code', 'T0', true, 'draw it in code (canvas, SVG, the diorama kit)'),
+    ],
+    video: [
+      ...videoProviders(env).map((v) => option(v.id, 'T3', v.ready,
+        'ga art make <dir> video --provider ' + v.id + ' with ' + v.env + (v.id === 'happywan' ? ' and DASHSCOPE_WORKSPACE_ID' : ''))),
+      option('engine', 'T0', true, 'stage a skippable in-engine shot with a still for reduced motion'),
     ],
     cutout: [option('local', 'T0', true, 'ga art make cutout: flat, magenta or transparent backgrounds')],
     texture: [
@@ -161,5 +168,6 @@ export async function detectTier(env = process.env, probes = {}) {
     notes.push(`${gpu.name} (${gpu.memoryGB} GB) could run a local image model, but none is ready: ${comfyui.up ? 'set GA_COMFYUI_WORKFLOW' : `start ComfyUI (${comfyui.url}) with GA_COMFYUI_WORKFLOW`}, or set GA_LOCAL_IMAGE_CMD`);
   }
   return { tier: tiers.at(-1), tiers, ready, notes,
+    review: { model: 'MiniMax-M4', configured: Boolean(env.MINIMAX_API_KEY?.trim()) },
     facts: { keys, network, gpu: gpu && { ...gpu, strong: strongGpu }, servers: { comfyui }, clis, localCommands, hostImage }, perMedia };
 }

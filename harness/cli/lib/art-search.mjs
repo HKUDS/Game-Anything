@@ -339,7 +339,7 @@ export function noticesFile(pkg) {
   for (let dir = root; ; dir = path.dirname(dir)) {
     const file = path.join(dir, 'THIRD_PARTY_NOTICES.md');
     if (statOf(file)?.isFile()) return file;
-    if (dir === path.dirname(dir)) break;
+    if (path.basename(dir) === '.ga-tmp' || dir === path.dirname(dir)) break;
   }
   const file = path.join(root, 'THIRD_PARTY_NOTICES.md');
   if (statOf(file)) throw new Error(`${file} must be a regular file`);

@@ -2,7 +2,7 @@
 // accounted for: where it came from, under which licence, at what size, derived from what.
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { loadProviders, resolveParams } from './providers/index.mjs';
+import { describeProvider, loadProviders, resolveParams } from './providers/index.mjs';
 import { FILE_LIMIT, MEDIA } from './providers/media.mjs';
 
 // Source policy. Three art lines reach the same bar (harness/skills/ga-art-direction/references/art-lines.md):
@@ -76,7 +76,7 @@ function rootNoticeSections(pkg) {
     if (lstatSync(file, { throwIfNoEntry: false })?.isFile()) {
       return readFileSync(file, 'utf8').split(/^## /m).slice(1);
     }
-    if (dir === path.dirname(dir)) return [];
+    if (path.basename(dir) === '.ga-tmp' || dir === path.dirname(dir)) return [];
   }
 }
 
@@ -323,6 +323,12 @@ export async function generateAsset(pkg, { provider = 'openai', prompt, out, kin
   const media = MEDIA[P.media];
   kind ??= media.defaultKind;
   if (typeof out !== 'string' || !out.trim()) throw new Error('--out names the file to write under game/assets/');
+  if (path.sep === '\\') out = out.replaceAll('\\', '/');
+  if (out.includes('\\') || path.isAbsolute(out) || out.split('/').some((part) => !part || part === '..' || part === '.')) {
+    throw new Error('--out must stay inside game/assets/');
+  }
+  if (P.pngOnly && !out.endsWith('.png')) throw new Error('--out must end in .png');
+  if (P.mp4Only && !out.endsWith('.mp4')) throw new Error('--out must end in .mp4');
   if (!media.kinds.includes(kind)) throw new Error(`${provider} makes ${P.media}: --kind is one of ${media.kinds.join(', ')}`);
   if (!media.extensions.includes(path.extname(out).toLowerCase())) {
     throw new Error(`${provider} makes ${P.media}: --out ends in ${media.extensions.join(', ')}`);
@@ -350,7 +356,8 @@ export async function generateAsset(pkg, { provider = 'openai', prompt, out, kin
   // The hero's prompt and, when it is an image, its file guide every later file's look.
   const style = anchor ? { path: anchor.path, prompt: anchor.source.prompt,
     image: /\.(png|jpe?g|webp)$/i.test(anchor.path) ? pkg.path('game', 'assets', anchor.path) : undefined } : null;
-  const r = await P.generate({ prompt, kind, params: values, reference, style, key, fetch: fetchImpl, log });
+  const settings = P.settings?.(env);
+  const r = await P.generate({ prompt, kind, params: values, reference, style, key, fetch: fetchImpl, log, settings });
   if (!Buffer.isBuffer(r?.body) || !r.body.length) throw new Error(`${provider} returned no file`);
   if (r.body.length > FILE_LIMIT) throw new Error(`${provider} returned ${r.body.length} bytes; a package file stays within 64 MiB`);
   const described = media.describe(r.body);
@@ -382,8 +389,10 @@ export async function artLines() {
 }
 
 export async function generationReadiness(env) {
-  const providers = (await loadProviders(env)).map(({ id, media, env: key }) =>
-    ({ provider: id, media, key, configured: Boolean(env[key]?.trim()) }));
+  const providers = (await loadProviders(env)).map((p) => {
+    const { provider, media, key, configured } = describeProvider(p, env);
+    return { provider, media, key, configured };
+  });
   const configured = providers.filter((provider) => provider.configured);
   return {
     cli: { ok: !!configured.length, providers,
