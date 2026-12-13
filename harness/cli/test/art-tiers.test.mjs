@@ -107,7 +107,7 @@ test('T3: paid keys win, and only whether a key is set is reported, never its va
   const r = await detectTier(env, machine({ online: true }).probes);
   assert.equal(r.tier, 'T3');
   assert.deepEqual(r.tiers, ['T0', 'T1', 'T3']);
-  assert.deepEqual(r.facts.keys, { ELEVENLABS_API_KEY: true, MESHY_API_KEY: true, OPENAI_API_KEY: true, TRIPO_API_KEY: false });
+  assert.deepEqual(r.facts.keys, { ATLASCLOUD_API_KEY: false, ELEVENLABS_API_KEY: true, MESHY_API_KEY: true, OPENAI_API_KEY: true, TRIPO_API_KEY: false });
   assert.deepEqual(best(r), { image: 'openai', cutout: 'local', texture: 'polyhaven', model: 'meshy', sound: 'elevenlabs', music: 'elevenlabs', voice: 'elevenlabs' });
   assert.doesNotMatch(JSON.stringify(r), /secret/);
 });

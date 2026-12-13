@@ -44,6 +44,7 @@
 - `ga arena` refuses fixed seeds that reset to the same starting state, such as `1,0`, so the reported interval does not count one environment twice.
 - The Verifiers adapter reports the reward collected so far when a trace stops before the game ends, instead of 0.
 - `VecEnv.step_selected` checks every worker index before stepping any worker, so a bad index no longer leaves the other workers already stepped.
+- `ga assets gen --provider atlascloud` generates an image with the person's own `ATLASCLOUD_API_KEY` through Atlas Cloud's model API. It starts one prediction, reads it until it completes and downloads the image; the default model is Seedream v5.0 Flash, and `--param model=<id>`, `--param size=WIDTH*HEIGHT` and `--param format=png|jpeg` change it. Like the OpenAI provider, a derived image repeats the hero's prompt, and the manifest records the model and prediction id.
 
 ## 0.1.1 (2026-12-06)
 
