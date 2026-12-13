@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { MessageChannel } from 'node:worker_threads';
 import { connectHTTP, connectStdio } from '../../agent-api/js/ga-env.mjs';
-import { makeLadder, playEpisode, runArena, sampleTasks } from '../lib/arena.mjs';
+import { makeLadder, pairedMatch, playEpisode, runArena, sampleTasks } from '../lib/arena.mjs';
 import { runWindow } from '../lib/window.mjs';
 import { loadEnv, serveHTTP, waitForWorkerReply } from '../lib/env.mjs';
 import { runEvolution } from '../lib/evolve.mjs';
@@ -258,6 +258,26 @@ test('worker keeps waiting when an earlier message sets the latch after the requ
   });
   assert.equal(waitForWorkerReply(port1, latch, 1000), 'reset reply');
   assert.equal(wakes, 1);
+});
+
+test('paired scores follow seat assignments regardless of outcome key order', async (t) => {
+  const env = await loadEnv(MARKET);
+  t.after(() => env.close());
+  const tasks = sampleTasks(env, { n: 3, scenario: 'rival' });
+  const match = (game) => pairedMatch(MARKET, game, 'informed', 'idle', tasks);
+  const original = await match(env);
+  assert.notEqual(original.delta, 0);
+  const reordered = await match({
+    ...env,
+    step(action) {
+      const view = env.step(action);
+      if (!view.outcomes) return view;
+      return { ...view, outcomes: Object.fromEntries(Object.entries(view.outcomes).reverse()) };
+    },
+  });
+  assert.equal(reordered.delta, original.delta);
+  assert.equal(reordered.aRate, original.aRate);
+  assert.deepEqual(reordered.aRateInterval, original.aRateInterval);
 });
 
 test('arena uses fixed seeds, holds out tasks, and swaps rival seats against checkpoints', async () => {
