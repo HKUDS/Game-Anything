@@ -7,7 +7,9 @@
   const SEED = Number(params.get('seed')) || 1;
   const tables = {};
   const loadTable = async (lang) => (tables[lang] ??= await fetch(`i18n/${lang}.json`).then((r) => r.json()));
-  let lang = params.get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
+  let lang = params.get('lang') === 'zh-CN' || params.get('lang') === 'th' ? params.get('lang') : 'en';
+  // th falls back to the English table for any key th.json does not have yet.
+  if (lang === 'th') tables.th = { ...(await loadTable('en')), ...(await fetch('i18n/th.json').then((r) => r.json())) };
   await loadTable(lang);
   const t = (key, vars = {}) => {
     const s = tables[lang][key];

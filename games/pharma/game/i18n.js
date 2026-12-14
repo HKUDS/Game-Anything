@@ -6,11 +6,13 @@
     if (!response.ok) throw new Error(`Cannot load locale ${lang}: HTTP ${response.status}`);
     return response.json();
   });
-  window.GAI18n = Promise.all([load('en'), load('zh-CN')]).then(([en, zh]) => {
-    const tables = { en, 'zh-CN': zh };
-    const state = { lang: requested === 'zh-CN' ? 'zh-CN' : 'en' };
+  window.GAI18n = Promise.all([load('en'), load('zh-CN'), requested === 'th' ? load('th') : null]).then(([en, zh, th]) => {
+    const tables = { en, 'zh-CN': zh, ...(th && { th }) };
+    const pick = (lang) => (lang === 'zh-CN' || (lang === 'th' && tables.th) ? lang : 'en');
+    const state = { lang: pick(requested) };
     function t(key, vars = {}) {
-      const table = tables[state.lang];
+      // th falls back to the English table for any key th.json does not have yet.
+      const table = state.lang === 'th' && !Object.hasOwn(tables.th, key) ? tables.en : tables[state.lang];
       if (!Object.hasOwn(table, key)) throw new Error(`Missing ${state.lang} translation: ${key}`);
       return table[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
     }
@@ -22,7 +24,7 @@
     }
     t.lang = () => state.lang;
     t.set = (lang) => {
-      state.lang = lang === 'zh-CN' ? 'zh-CN' : 'en';
+      state.lang = pick(lang);
       const url = new URL(location.href);
       url.searchParams.set('lang', state.lang);
       history.replaceState(null, '', url);
