@@ -142,6 +142,23 @@ def test_score_requires_parity_and_separates_unavailable_evidence():
     assert score_range(score_cell(status="host_error")["checks"]) == [0, 1]
 
 
+def test_complete_pairs_have_exact_point_bounds_even_with_reordered_repeats():
+    def cell(arm, passes):
+        return dict(brief="one", arm=arm, checks={
+            key: "pass" if i < passes else "fail" for i, key in enumerate(CHECKS)})
+
+    for passes in range(len(CHECKS) + 1):
+        score = passes / len(CHECKS)
+        assert score_range(cell("on", passes)["checks"]) == [score, score]
+
+    for off in ([4, 1, 1], [2, 2, 2]):
+        data = [cell("on", n) for n in [1, 1, 4]] + [cell("off", n) for n in off]
+        result = paired_summary(data, draws=100)
+        assert result["pairs"][0]["difference"] == [0, 0]
+        assert result["meanDifferenceBounds"] == [0, 0]
+        assert result["interval"]["bounds"] == [0, 0]
+
+
 def test_intervals_pair_at_brief_level():
     def pair(brief, on, off):
         return [dict(brief=brief, arm=arm, checks=dict.fromkeys(CHECKS, status))
