@@ -5,8 +5,8 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { playEpisode } from '../lib/arena.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { openBrowser, serve } from '../lib/runtime.mjs';
-import { createAgentSeat, openSeatPolicy } from '../../skills/ga-environment/kit/agent-seat.mjs';
+import { openBrowser, serve } from '../../core/runtime.mjs';
+import { createAgentSeat, openSeatPolicy } from '../../../modes/guided/skills/ga-environment/kit/agent-seat.mjs';
 import { serveMarket } from './fixtures/env-market-duo/serve.mjs';
 import { materializeFixture } from './fixtures/materialize.mjs';
 

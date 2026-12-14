@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadPackage, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openGame, serve } from '../../core/runtime.mjs';
 import { workerBrowser } from './worker-browser.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));

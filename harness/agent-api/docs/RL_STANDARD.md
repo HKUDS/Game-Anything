@@ -5,7 +5,7 @@ scenario and difficulty. The same actions at the same decision points must produ
 the same outcome in browser play and in the headless runner. Keep reward computation
 and the terminal verifier in the shared rules. The verifier records whether the
 episode succeeded, its outcome and a score. Return is the sum of the rewards the
-rules emit on the way to that verdict. [Game API](../../kits/schemas/game-api.md#headless-environment-for-agent-support-version-1)
+rules emit on the way to that verdict. [Game API](../../core/schemas/game-api.md#headless-environment-for-agent-support-version-1)
 
 Run the [one-page task quick path](RL_QUICK_PATH.md) for a public task,
 its observation and legal moves, browser parity, and a scored terminal replay.
@@ -96,7 +96,7 @@ A v2 clock uses the manifest's `tickHz` and integer simulation ticks. Raw client
 supply `tick` and `advanceTicks` on turn and joint steps. The single-seat and multi-seat adapters
 use the next tick for each decision. The snapshot retains the clock position for
 continuation. Include the reset descriptor and complete step envelopes when sharing
-a replay. [Game API](../../kits/schemas/game-api.md#browser-replay-and-environment-v2)
+a replay. [Game API](../../core/schemas/game-api.md#browser-replay-and-environment-v2)
 
 ## Compare policies
 

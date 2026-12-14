@@ -6,11 +6,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { production } from '../lib/production.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 
 const fixtures = fileURLToPath(new URL('fixtures/', import.meta.url));
 const good = path.join(fixtures, 'prod-good');
-const workflows = new URL('../../skills/ga-production/workflows/', import.meta.url);
+const workflows = new URL('../../../modes/guided/skills/ga-production/workflows/', import.meta.url);
 const check = (dir) => production({ pkg: loadPackage(dir) });
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 

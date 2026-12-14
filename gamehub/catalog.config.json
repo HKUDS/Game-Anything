@@ -1,8 +1,8 @@
 {
   "featured": "objection",
   "firstParty": [
-    "bridge", "circuits", "ecology", "genetics", "glider", "hanzi", "harmony",
-    "monetary", "objection", "orbit", "pharma", "reaction", "sorter", "traffic",
+    "bridge", "brushwalk", "circuits", "ecology", "garden", "genetics", "glider", "hanzi", "harmony",
+    "monetary", "objection", "orbit", "pharma", "reaction", "reef", "relay", "sky", "sorter", "traffic",
     "triage", "weather"
   ]
 }

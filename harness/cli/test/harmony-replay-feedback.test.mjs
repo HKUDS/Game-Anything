@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const harmony = new URL('../../../games/harmony/', import.meta.url).pathname;
 

@@ -1,6 +1,6 @@
 import { describeTasks, evaluatePolicy, foldRole, pairedMatch, policyIdentity, sampleTasks } from './arena.mjs';
 import { loadEnv } from './env.mjs';
-import { UsageError } from './runtime.mjs';
+import { UsageError } from '../../core/runtime.mjs';
 
 export async function runWindow(dir, {
   policy = 'informed', opponent = 'informed', split = 'train', n = 48, scenario, serveCount = 8, rating,

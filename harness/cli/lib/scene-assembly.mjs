@@ -2,7 +2,7 @@ import { studioPlan } from './studio.mjs';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'parse5';
-import { openBrowser, serve } from './runtime.mjs';
+import { openBrowser, serve } from '../../core/runtime.mjs';
 import { tuneFrame } from './frame-tune.mjs';
 import { bindArt } from './bind-art.mjs';
 
@@ -62,7 +62,7 @@ export function assemble(pkg,plan) {
     const folder=local(pkg,'game/ga-scene');
     if(existsSync(folder)&&!html.includes(script)) throw new Error('game/ga-scene already exists outside the managed scene');
     const files=['stage','player',scene].map(name=>[local(pkg,'game/ga-scene/'+name+'.js'),
-      read(new URL('../../kits/art-kits/cinematic/'+name+'.js',import.meta.url))]);
+      read(new URL('../../tools/art-kits/cinematic/'+name+'.js',import.meta.url))]);
     const config=local(pkg,'game/ga-scene/settings.js');
     for(const [target,source] of files) if(existsSync(target)&&read(target)!==source)
       throw new Error('Preserve local changes before replacing '+target);

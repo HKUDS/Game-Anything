@@ -29,7 +29,7 @@ successes and intervals in the card.
 The card's **Run it again** command calls `ga arena` with the exact seeds in order, both
 policies, difficulty and scenario. Run it from the workspace that generated the card with the
 same rules and policy sources. To play the browser version, run
-`npx --no-install ga serve "$(npx --no-install ga where)/harness/kits/genre-templates/room-management"` and open the printed URL. Browser seed resets use the template's ordinary opening. Arena
+`npx --no-install ga serve "$(npx --no-install ga where)/modes/guided/templates/room-management"` and open the printed URL. Browser seed resets use the template's ordinary opening. Arena
 `showcase` tasks also apply the task generator's setup.
 
 The fixed public sample measures the difference between these policies. Evaluate generalization
@@ -122,7 +122,7 @@ are separate matched results for those claims.
 
 The host or operator can write `production/making.json` inside the game package. Put the fields
 directly in that file. The exporter copies them into `run-card.json` under `making`. The
-[run card schema](../../kits/schemas/run-card.schema.json) defines the types. Every field is optional.
+[run card schema](../../core/schemas/run-card.schema.json) defines the types. Every field is optional.
 Omit unknown values. Use zero only for a measured or reported zero. A missing file or empty
 object leaves `making` absent when no other values are supplied.
 

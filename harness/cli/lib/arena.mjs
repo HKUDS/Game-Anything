@@ -9,7 +9,7 @@ import { loadEnv, seededRandom, stateHash } from './env.mjs';
 import { randomMove } from '../../agent-api/baselines/policy.mjs';
 import { sha256 } from './encoding.mjs';
 import { adapterEnvironment, agyArgs, agyReply, geminiArgs, geminiReply, isCommandHost, isModelHost, modelAttempt, modelHostAdapter } from './review-host.mjs';
-import { UsageError } from './runtime.mjs';
+import { UsageError } from '../../core/runtime.mjs';
 
 const requireThat = (condition, message) => { if (!condition) throw new Error(message); };
 const TIMEOUT = 5000;

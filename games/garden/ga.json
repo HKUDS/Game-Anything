@@ -1,0 +1,60 @@
+{
+  "id": "garden",
+  "title": "Three Glass Jars",
+  "titleZh": "三只玻璃瓶",
+  "domain": "Volume and capacity",
+  "domainZh": "容积与水量",
+  "genre": {
+    "en": "Logic puzzle",
+    "zh-CN": "倒水解谜"
+  },
+  "minutes": 5,
+  "engine": "3d",
+  "entry": "game/index.html",
+  "version": "1.0.0",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "orientation": "any",
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN",
+    "dir": "game/i18n"
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "first-input",
+        "events": [
+          {
+            "kind": "key",
+            "target": "canvas",
+            "key": "1"
+          },
+          {
+            "kind": "key",
+            "target": "canvas",
+            "key": "2"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "pours"
+          ],
+          "changes": true
+        }
+      }
+    ]
+  },
+  "knowledgeGoal": "Use jar capacities and conserved total volume to reach a target distribution of water."
+}

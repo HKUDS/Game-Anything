@@ -1,6 +1,6 @@
 import { pairedInterval, playEpisode, sampleTasks } from './arena.mjs';
 import { loadEnv, seededRandom } from './env.mjs';
-import { trainWindowPolicies } from './envgate.mjs';
+import { trainWindowPolicies } from '../../evaluation/envgate.mjs';
 import { resolvePolicyTrust, withVerifiedPolicies } from './policy-trust.mjs';
 
 const PAIRS = 64;

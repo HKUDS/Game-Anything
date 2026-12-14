@@ -105,3 +105,17 @@ test('configured image, video and critique routes keep approval and offline alte
   assert.ok(plan.review.some(s => s.includes('minimax-m4')));
   assert.doesNotMatch(JSON.stringify(plan), /private-example/);
 });
+
+test('code 3D plans prefer local geometry and expose installed Blender as optional', async t => {
+  const { root, write } = project(t);
+  write('game/assets/three/three.module.js', {});
+  write('game/three/optics.js', {});
+  write('design/art-route.json', { route: 'code' });
+  const tier = await machine({}, true);
+  assert.ok(!buildArtPlan(root, tier).options.model.some(o => o.provider === 'blender'));
+  tier.facts.clis.blender = '/test/blender';
+  const { options } = buildArtPlan(root, tier);
+  assert.equal(options.model[0].provider, 'engine');
+  assert.match(options.model[0].how, /turnedProfile/);
+  assert.match(options.model.find(o => o.provider === 'blender').how, /ga assets blender/);
+});

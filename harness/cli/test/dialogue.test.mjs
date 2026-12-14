@@ -3,12 +3,12 @@ import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/p
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { compileDialogue, buildDialogueRules } from '../../skills/ga-narrative/tools/compile-dialogue.mjs';
-import { makeDialogueVoice } from '../../skills/ga-build/kit/life/dialogue.js';
-import { checkManifest } from '../lib/assets.mjs';
+import { compileDialogue, buildDialogueRules } from '../../../modes/guided/skills/ga-narrative/tools/compile-dialogue.mjs';
+import { makeDialogueVoice } from '../../../modes/guided/skills/ga-build/kit/life/dialogue.js';
+import { checkManifest } from '../../tools/assets.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { tableProblems } from '../lib/i18n.mjs';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const fixture = path.join(import.meta.dirname, 'fixtures/dialogue-dock');
@@ -23,9 +23,9 @@ async function mount(t) {
   await cp(fixture, dir, { recursive: true });
   await mkdir(path.join(dir, 'game/life'));
   for (const name of ['stage.js', 'dialogue.js']) {
-    await copyFile(path.join(root, 'harness/skills/ga-build/kit/life', name), path.join(dir, 'game/life', name));
+    await copyFile(path.join(root, 'modes/guided/skills/ga-build/kit/life', name), path.join(dir, 'game/life', name));
   }
-  await copyFile(path.join(root, 'harness/kits/engine-templates/scene/game/ga-kernel.js'), path.join(dir, 'game/ga-kernel.js'));
+  await copyFile(path.join(root, 'modes/guided/starters/scene/game/ga-kernel.js'), path.join(dir, 'game/ga-kernel.js'));
   await buildDialogueRules(dir);
   return dir;
 }

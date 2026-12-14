@@ -6,9 +6,9 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 import { buildBrowserKernel } from '../../agent-api/js/build-browser-kernel.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { envSuite } from '../lib/envgate.mjs';
+import { envSuite } from '../../evaluation/envgate.mjs';
 import { policyTrustCommand } from '../lib/policy-trust.mjs';
-import { AGENT_SCRIPT, loadPackage } from '../lib/runtime.mjs';
+import { AGENT_SCRIPT, loadPackage } from '../../core/runtime.mjs';
 
 const shape = new URL('fixtures/envw-shape/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('ga.json', shape), 'utf8'));

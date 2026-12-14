@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { tighten } from '../runtime.mjs';
+import { tighten } from '../../../core/runtime.mjs';
 
-const schema = JSON.parse(readFileSync(new URL('../../../kits/schemas/levels.schema.json', import.meta.url), 'utf8'));
+const schema = JSON.parse(readFileSync(new URL('../../../core/schemas/levels.schema.json', import.meta.url), 'utf8'));
 const keywords = new Set(['$schema', 'title', 'description', 'type', 'required', 'not', 'properties',
   'const', 'enum', 'items', 'minItems', 'maxItems', 'minLength', 'minimum', 'maximum',
   'if', 'then', 'pattern', 'additionalProperties']);

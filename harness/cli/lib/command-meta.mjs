@@ -1,4 +1,4 @@
-import { UsageError } from './runtime.mjs';
+import { UsageError } from '../../core/runtime.mjs';
 
 // Flags ending in "=" take a value, and those ending in "*" take a value each time they repeat.
 // The two optional-value flags keep the published "yes" spelling and also work as switches.
@@ -9,7 +9,7 @@ const judge = 'judge-plan= judge-host= judge-model= judge-ballots= judge-timeout
 export const commands = {
   help: ['', 'Show commands and usage.', 'all'],
   where: ['', 'Print the installed harness directory.', ''],
-  start: ['<dir> "<request>"', 'Start a game from the person\'s exact words, or polish an existing game in a folder with ga.json.', 'lang= again polish-scope= polish-from= json',
+  start: ['<dir> "<request>"', 'Use --mode native|guided|auto and optional --model. Start a game from the person\'s exact words, or polish an existing game in a folder with ga.json.', 'mode= model= lang= again polish-scope= polish-from= json',
     'Run npx --no-install ga next <dir> after each step. For polish, use --polish-scope specified|clarify and override the first affected stage with --polish-from concept|style|slice. Use --again for a second game on the same topic.'],
   next: ['<dir>', 'Check the current step of a game started with ga start and print what to do next.', 'json preview delivered= classroom-export= classroom-link=',
     'For the classroom first play, use --classroom-export zip|html or --classroom-link <student-url> with the route described by ga export --help. After hand-over, use --delivered <package-relative JSON receipt> to record the verified file or link and current build.'],
@@ -37,6 +37,8 @@ export const commands = {
   'playtest-summary': ['<session.json>', 'Summarize a first-play diagnostic session.', ''],
   'spec-check': ['<dir>', 'Check the requirements contract. --lint only reads the contract.', diagnostic + ' lint'],
   shots: ['<dir>', 'Capture a winning path or fallback losing run. --opening takes a first screen. --art drives the live art review cases in design/art-play.json.', 'opening art', 'Install the package’s browser.'],
+  build: ['<dir>', 'Export a trusted local Godot or Unity project to game/web, retaining the previous build.', ''],
+  'assets blender': ['<dir> <recipe>', 'Build an original model with Blender and import its GLB.', 'author= json'],
   'build-id': ['<dir>', 'Print playable identity for an evidence record.', ''],
   replay: ['<dir> <file>', 'Replay an evaluator-only browser or parity divergence file.', '', 'Install the package’s browser.'],
   env: ['<dir>', 'Serve the environment over JSON Lines or loopback HTTP. --http 0 picks a port.', 'http=', '`Node.js` and headless game rules.'],
@@ -127,8 +129,8 @@ const maxPositionals = (usage) => usage.split(' ').filter(Boolean).length;
 // ga help lists these first; everything else is grouped by the step that uses it.
 const MAIN = ['start', 'next', 'serve', 'verify', 'doctor'];
 const HELP_GROUPS = [
-  ['Look and art', ['styles', 'style refresh', 'art cues', 'art bible', 'art tier', 'art studio', 'art plan', 'art assemble', 'art critique', 'art process', 'art family', 'art search', 'art use', 'art prompt', 'art gen', 'art add', 'art make', 'art recipes', 'assets lines', 'assets check', 'assets fetch', 'assets import', 'assets gen', 'assets providers']],
-  ['Build', ['init', 'team', 'edit', 'content check', 'shots', 'record', 'build-id', 'where']],
+  ['Look and art', ['styles', 'style refresh', 'art cues', 'art bible', 'art tier', 'art studio', 'art plan', 'art assemble', 'art critique', 'art process', 'art family', 'art search', 'art use', 'art prompt', 'art gen', 'art add', 'art make', 'art recipes', 'assets lines', 'assets check', 'assets fetch', 'assets blender', 'assets import', 'assets gen', 'assets providers']],
+  ['Build', ['init', 'team', 'edit', 'content check', 'shots', 'record', 'build', 'build-id', 'where']],
   ['Check and review', ['checkpoint', 'validate', 'playtest', 'playtest-summary', 'spec-check', 'replay', 'art-shots', 'art-board', 'art-check', 'judge', 'judge calibrate', 'blind-pack', 'blind-import', 'session review', 'session art-review', 'session blind', 'trust']],
   ['Agents and training', ['env', 'arena', 'window', 'evolve', 'runcard', 'wrap']],
   ['Share and publish', ['export', 'pack', 'showcase', 'publish', 'hub', 'registry check']],

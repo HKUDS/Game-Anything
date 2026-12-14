@@ -8,14 +8,14 @@ const active = (page) => page.evaluate(() => document.activeElement.dataset.gaUi
 const flow = (page) => page.locator('html').getAttribute('data-ga-state');
 
 for (const [name, source] of [
-  ['shared genre kernel', 'genre-templates/_shared/ga-kernel.js'],
-  ['browser starter', 'engine-templates/browser/game/ga-kernel.js'],
+  ['shared genre kernel', 'templates/_shared/ga-kernel.js'],
+  ['browser starter', 'starters/browser/game/ga-kernel.js'],
 ]) {
   test(`${name} opens with neutral localized copy and Pause contains and returns keyboard focus`, async (t) => {
     const context = await (await getBrowser()).newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
     t.after(() => context.close());
     const page = await context.newPage();
-    const kernel = fileURLToPath(new URL('../../kits/' + source, import.meta.url));
+    const kernel = fileURLToPath(new URL('../../../modes/guided/' + source, import.meta.url));
     const profiles = [
       ['en', 'Choose Start to begin.', 'tap'],
       ['zh-CN', '选择「开始」进入游戏。', 'click'],

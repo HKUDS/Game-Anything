@@ -45,10 +45,12 @@ def score_cell(*, browser=None, environment=None, review=None, status=None, **ma
     def verdict(key, condition):
         return review.get(key, {}).get("status", "pending") if condition else "fail"
 
+    missing_alternate = not alternate or not traces.get("alternate")
+    domain_pending = (unavailable and domain) or (won and missing_alternate and (unavailable or main_parity))
     checks = dict(opens="pass" if playable else "fail", newcomer=verdict("newcomer", has_opening),
                   looks=verdict("looks", has_opening),
                   fun="pending" if unavailable and won else verdict("fun", fair),
-                  domain="pending" if unavailable and domain else verdict("domain", domain and main_parity and alternate_parity),
+                  domain="pending" if domain_pending else verdict("domain", domain and main_parity and alternate_parity),
                   trains="pending" if unavailable and deterministic else "pass" if deterministic and main_parity and trains else "fail")
     diagnostics = dict(playable=playable, mainParity=main_parity, alternateParity=alternate_parity,
                        localized=localized, randomRates=random_rates, trainedRates=trained_rates, lift=lift, difficultyGap=gap)

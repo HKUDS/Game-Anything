@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 import { feel, ux } from '../lib/ux.mjs';
 
 let browser;

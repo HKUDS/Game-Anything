@@ -1,5 +1,7 @@
 // Launch the independent sessions the harness relies on (spec review, art review, blind play)
 // on whichever coding agent the person uses. Prints the exact command; --run executes it.
+import { requirementPins } from '../../evaluation/review-binding.mjs';
+import { sha256 } from './encoding.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { createWriteStream, existsSync, renameSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -7,7 +9,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { realpath } from 'node:fs/promises';
-import { loadPackage, serve, UsageError } from './runtime.mjs';
+import { loadPackage, serve, UsageError } from '../../core/runtime.mjs';
 import { readTeamPlan, studioRoleReview } from './team.mjs';
 import { importBlindPack, makeBlindPack, packageBytes, packageJSON, playableIdentity } from './blind.mjs';
 import { verificationDigest } from './registry.mjs';
@@ -45,7 +47,7 @@ const SOUND = 'Use the audio probes and recording spectrogram to assess loudness
 const KINDS = {
   review: {
     cwd: (ctx) => ctx.pkg.root, out: 'qa/review.json',
-    prompt: (ctx, { file, stale } = {}) => `You are the INDEPENDENT REQUIREMENTS REVIEWER. Follow "${path.join(ctx.repo, 'harness/skills', 'ga-review', 'SKILL.md')}" for the rubric.
+    prompt: (ctx, { file, stale } = {}) => `You are the INDEPENDENT REQUIREMENTS REVIEWER. Follow "${path.join(ctx.repo, 'modes/guided/skills', 'ga-review', 'SKILL.md')}" for the rubric.
 Allowed materials: brief.md, requirements.json, design/knowledge.json, the playable preview, matching qa/shots and qa/video, and qa/audio.json. Read additional evidence below when the frozen requirement calls for it.
 - production/milestones.json, production/STATE.md and the milestone plans under production/. Check that the plan covers the frozen scope and that playable increments have deliverables and exit criteria. Check actual play separately from planned work.
 - RUN.md for requirements about launch instructions, content boundaries or safety disclosures. Check the required wording in the actual shipped instructions.
@@ -57,7 +59,7 @@ ${SOUND}`,
   },
   'art-review': {
     cwd: (ctx) => ctx.pkg.root, out: 'qa/art-review.json',
-    prompt: (ctx) => `Review the current build as described in "${path.join(ctx.repo, 'harness/skills', 'ga-art-review', 'SKILL.md')}". Get the visual reviewer's actual decision on the listed screenshots. Record visualReviewerDecided, visualEvidence, verdict and summary. If there is no decision, report it as pending.`,
+    prompt: (ctx) => `Review the current build as described in "${path.join(ctx.repo, 'modes/guided/skills', 'ga-art-review', 'SKILL.md')}". Get the visual reviewer's actual decision on the listed screenshots. Record visualReviewerDecided, visualEvidence, verdict and summary. If there is no decision, report it as pending.`,
   },
   blind: {
     cwd: (ctx) => ctx.pack, out: 'playtest.json',
@@ -84,7 +86,7 @@ export function sessionCommand(host, cwd, promptFile, outFile, repo, kind, model
     const dirs = browserDirectories();
     if (studio) dirs.push(readRoot);
     dirs.push(path.join(repo, 'harness/cli', 'lib'));
-    if (kind !== 'blind') dirs.push(path.join(repo, 'harness/skills'), path.join(repo, 'harness/cli'));
+    if (kind !== 'blind') dirs.push(path.join(repo, 'modes/guided/skills'), path.join(repo, 'harness/cli'));
     const tools = 'Bash,Read,Write,Edit,Glob,Grep';
     bin = host === 'claude' ? 'claude' : WORKBUDDY_BIN;
     args = ['-p', '--allowedTools', tools, '--add-dir', ...dirs];
@@ -96,7 +98,7 @@ export function sessionCommand(host, cwd, promptFile, outFile, repo, kind, model
   } else if (host === 'gemini') {
     const dirs = [...browserDirectories(), path.join(repo, 'harness/cli', 'lib')];
     if (studio) dirs.push(readRoot);
-    if (kind !== 'blind') dirs.push(path.join(repo, 'harness/skills'), path.join(repo, 'harness/cli'));
+    if (kind !== 'blind') dirs.push(path.join(repo, 'modes/guided/skills'), path.join(repo, 'harness/cli'));
     // Headless mode cannot ask for approval, so the session may run its tools; `-p` takes the prompt last.
     args = ['--approval-mode', 'yolo', '--skip-trust', '--include-directories', dirs.join(',')];
     if (model) args.push('-m', model);
@@ -105,7 +107,7 @@ export function sessionCommand(host, cwd, promptFile, outFile, repo, kind, model
   } else if (host === 'agy') {
     const dirs = [...browserDirectories(), path.join(repo, 'harness/cli', 'lib')];
     if (studio) dirs.push(readRoot);
-    if (kind !== 'blind') dirs.push(path.join(repo, 'harness/skills'), path.join(repo, 'harness/cli'));
+    if (kind !== 'blind') dirs.push(path.join(repo, 'modes/guided/skills'), path.join(repo, 'harness/cli'));
     // Headless mode soft-denies any tool it cannot ask about, so the session approves its own tools; `-p` takes the prompt last.
     args = ['--dangerously-skip-permissions', ...dirs.flatMap((dir) => ['--add-dir', dir])];
     if (model) args.push('--model', model);
@@ -300,7 +302,8 @@ export function prepareSession(kind, ctx, host, { model } = {}) {
   const out = path.join(outputDir, path.basename(K.out));
   const id = randomUUID();
   const build = playableIdentity(ctx.pkg.root, ctx.pkg.manifest);
-  const identity = { id, buildDigest: build.digest };
+  const identity = { id, buildDigest: build.digest,
+    ...(kind === 'review' && { requirements: requirementPins(ctx.pkg.requirements) }) };
   let experienceOptions;
   if (kind === 'blind') {
     const optionalJSON = (name) => {
@@ -390,7 +393,17 @@ export async function finishSession(s) {
       report.verdicts.some(({ status }) => !['built', 'broken', 'missing', 'not_assessed'].includes(status))) {
       throw new Error('missing or malformed requirement verdicts');
     }
-    for (const row of report.verdicts.filter(({ status }) => status === 'built')) await packageBytes(s.cwd, row.evidence);
+    const pins = requirementPins(await packageJSON(s.pkg.root, 'requirements.json'));
+    if (JSON.stringify(pins) !== JSON.stringify(s.identity.requirements)) throw new Error('requirements changed during review');
+    report.session = s.identity;
+    for (const row of report.verdicts) {
+      if (!pins[row.id]) throw new Error('unknown requirement in review');
+      if (row.status === 'built') {
+        const bytes = await packageBytes(s.cwd, row.evidence);
+        if (!bytes.length) throw new Error('empty review evidence');
+        row.evidenceDigest = sha256(bytes);
+      }
+    }
     failed = report.verdicts.some(({ status }) => status === 'broken' || status === 'missing');
     if (!failed && report.verdicts.some(({ status }) => status === 'not_assessed')) {
       return { status: 'NOT_RUN', summary: 'some requirements are pending assessment', report: s.out };
@@ -403,6 +416,7 @@ export async function finishSession(s) {
     failed = report.verdict === 'fail';
   }
   const destination = path.join(s.cwd, KINDS[s.kind].out);
+  if (s.kind === 'review') writeFileSync(s.out, JSON.stringify(report, null, 2) + '\n');
   renameSync(s.out, destination);
   return { status: failed ? 'FAIL' : 'PASS', report: destination };
 }

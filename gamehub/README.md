@@ -30,7 +30,7 @@ The card shows **Single HTML file** only for a verified export of the listed bui
 
 The catalogue contract for a checked release is `download` for ZIP and `downloadHtml` for single HTML. Each available entry carries a URL relative to the lobby or an absolute HTTPS URL, plus a verification receipt for its bytes. Omit unused entries or set them to null. The receipt identifies the game, its version and build digest, the format, byte count, SHA-256 and tested device and locale combinations. Public first-party discovery skips marked materials and reserved `XXX` titles, including translated placeholders. The local gallery can still open materials.
 
-Both the local server and static build also serve `/hub/mods.json`, the mods for games players already own. It lists only mods with something to download from `mod-releases/`: a release whose in-game run passed, or a preview marked untested. The static build copies each package to `site/hub/mod-downloads/<id>/player.zip`. See [ga-mod](../harness/skills/ga-mod/SKILL.md) for building and releasing a mod.
+Both the local server and static build also serve `/hub/mods.json`, the mods for games players already own. It lists only mods with something to download from `mod-releases/`: a release whose in-game run passed, or a preview marked untested. The static build copies each package to `site/hub/mod-downloads/<id>/player.zip`. See [ga-mod](../modes/guided/skills/ga-mod/SKILL.md) for building and releasing a mod.
 
 For the staged ZIP, the build bundles local ES modules into classic scripts and can embed local fetch data and canvas readback images when the desktop browser blocks them under `file://`.
 

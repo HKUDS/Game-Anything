@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { isPackageBodyPath, packageLayoutProblems } from '../lib/package-layout.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 
 const ga = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'ga.mjs');
 

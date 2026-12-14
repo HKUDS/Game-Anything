@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { buildBrowserKernel } from '../../agent-api/js/build-browser-kernel.mjs';
 import { stateHash } from '../../agent-api/js/env-runtime.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const market = new URL('fixtures/env-market/', import.meta.url);
 const objection = new URL('../../../games/objection/', import.meta.url).pathname;

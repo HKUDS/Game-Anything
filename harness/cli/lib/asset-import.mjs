@@ -7,16 +7,17 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { ART_LINES, OPEN_ASSET_LICENSE, assetAttribution, checkManifest, loadManifest, manifestPath } from './assets.mjs';
+import { ART_LINES, OPEN_ASSET_LICENSE, assetAttribution, checkManifest, loadManifest, manifestPath } from '../../tools/assets.mjs';
 import { escapeHTML, sha256 as digest } from './encoding.mjs';
-import { openBrowser } from './runtime.mjs';
+import { engineSource } from './package-layout.mjs';
+import { openBrowser } from '../../core/runtime.mjs';
 
 const exec = promisify(execFile);
 const MAX_BYTES = 64 * 1024 * 1024;
 const IMAGES = { '.png': 'png', '.webp': 'webp' };
 const AUDIO = { '.wav': 'wav', '.ogg': 'ogg', '.oga': 'ogg', '.opus': 'ogg', '.mp3': 'mp3',
   '.flac': 'flac', '.m4a': 'mov', '.aac': 'aac' };
-const artKit = readFileSync(new URL('../../skills/ga-art-direction/kit/unify.js', import.meta.url));
+const artKit = readFileSync(new URL('../../../modes/guided/skills/ga-art-direction/kit/unify.js', import.meta.url));
 const json = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
 const text = (value) => typeof value === 'string' && !!value.trim();
@@ -479,11 +480,11 @@ function modelMetrics(root, textures) {
 async function renderModelPreviews(body, previewClips) {
   const repo = new URL('../../../', import.meta.url);
   const modules = new Map([
-    ['/preview.mjs', 'harness/skills/ga-assets/kit/model-preview.mjs'],
+    ['/preview.mjs', 'modes/guided/skills/ga-assets/kit/model-preview.mjs'],
     ...['three.module.js', 'three.core.js'].map((name) =>
-      [`/three/${name}`, `harness/kits/engine-templates/3d/game/assets/three/${name}`]),
+      [`/three/${name}`, `modes/guided/starters/3d/game/assets/three/${name}`]),
     ...['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js'].map((name) =>
-      [`/addons/${name}`, `harness/kits/engine-templates/3d/game/vendor/three/addons/${name}`]),
+      [`/addons/${name}`, `modes/guided/starters/3d/game/vendor/three/addons/${name}`]),
   ]);
   const browser = await openBrowser();
   try {
@@ -901,9 +902,9 @@ function modelDiagram(doc, bounds) {
     '<path fill="none" stroke="#805737" stroke-width="1.25" d="' + paths.join('') + '"/></svg>';
 }
 
-function previewSheet(manifest) {
+function previewSheet(manifest, base) {
   const entries = new Map(manifest.assets.map((entry) => [entry.path, entry]));
-  const url = (entry) => '../../game/assets/' + entry.path.split('/').map(encodeURIComponent).join('/');
+  const url = (entry) => base + '/' + entry.path.split('/').map(encodeURIComponent).join('/');
   const card = (entry) => {
     const href = escapeHTML(url(entry));
     let media = '', details = '';
@@ -1052,7 +1053,9 @@ function publish(pkg, work) {
     const stagedPreview = path.join(staging, '.preview');
     const backup = path.join(staging, '.previous-preview');
     writeFileSync(stagedManifest, json(next));
-    writeFileSync(stagedPreview, previewSheet(next));
+    const relative = path.relative(path.dirname(preview), assetsDir);
+    const base = relative.split(path.sep).map(encodeURIComponent).join('/');
+    writeFileSync(stagedPreview, previewSheet(next, base));
     const previousPreview = present(preview);
     if (previousPreview) {
       if (!previousPreview.isFile()) throw new Error('asset preview must be a regular file');
@@ -1091,7 +1094,7 @@ function publish(pkg, work) {
 }
 
 /**
- * Convert a local source into runtime assets. See harness/skills/ga-assets for recipes and provenance.
+ * Convert a local source into runtime assets. See modes/guided/skills/ga-assets for recipes and provenance.
  * Identical input bytes, provenance and recipe reuse the owned bundle.
  */
 export async function importAsset(pkg, options = {}) {
@@ -1139,7 +1142,11 @@ export async function importAsset(pkg, options = {}) {
     derivedFrom: options.derivedFrom, ...(profiles && { profiles }),
   }))).slice(0, 16)}`;
 
-  const qa = pkg.path('qa');
+  // Keep one review gallery across repeated Blender and ordinary asset imports.
+  const external = path.join(engineSource(pkg.root ?? pkg.path()), 'qa');
+  const local = pkg.path('qa');
+  const useExternal = options.blenderReview || present(path.join(external, 'asset-import'));
+  const qa = useExternal && !present(path.join(local, 'asset-import')) ? external : local;
   const previewDir = path.join(qa, 'asset-import');
   const preview = path.join(previewDir, 'index.html');
   if (present(qa) && !present(qa).isDirectory() || present(previewDir) && !present(previewDir).isDirectory()) {

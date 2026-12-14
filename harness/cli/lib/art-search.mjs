@@ -3,7 +3,7 @@
 // Every use also writes the credit into the THIRD_PARTY_NOTICES.md that the asset gate reads.
 import { appendFileSync, closeSync, lstatSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { OPEN_ASSET_LICENSE, ledgerPath, loadManifest, manifestPath } from './assets.mjs';
+import { OPEN_ASSET_LICENSE, ledgerPath, loadManifest, manifestPath } from '../../tools/assets.mjs';
 import { fetchAsset } from './assets-fetch.mjs';
 
 const USER_AGENT = 'game-anything-asset-search';

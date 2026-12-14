@@ -7,7 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { lintLevelCatalog } from '../lib/content.mjs';
 import { checkContent, serveEditor } from '../lib/editor/index.mjs';
-import { openBrowser } from '../lib/runtime.mjs';
+import { openBrowser } from '../../core/runtime.mjs';
 import { destinations, reset, sail } from './fixtures/level-harbor/game/rules.mjs';
 
 const fixture = new URL('./fixtures/level-harbor/', import.meta.url);

@@ -132,7 +132,9 @@ def test_score_requires_parity_and_separates_unavailable_evidence():
     assert score_range(score_cell(browser=browser, environment=environment, review=review)["checks"]) == [1, 1]
     assert score_range(score_cell(browser=browser, environment=environment)["checks"]) == [2 / 6, 1]
     no_alternate = dict(environment, traces=dict(main=main))
-    assert score_cell(browser=browser, environment=no_alternate, review=review)["checks"]["domain"] == "fail"
+    assert score_cell(browser=browser, environment=no_alternate, review=review)["checks"]["domain"] == "pending"
+    mismatch = dict(environment, traces=dict(main=main, alternate=main))
+    assert score_cell(browser=browser, environment=mismatch, review=review)["checks"]["domain"] == "fail"
     no_retry = dict(browser, main=dict(main, retry=None))
     assert score_cell(browser=no_retry, environment=environment, review=review)["checks"]["opens"] == "fail"
     unavailable = score_cell(browser=browser, review=review, environmentUnavailable=True)["checks"]
@@ -197,3 +199,24 @@ def test_browser_capture_replays_bilingual_ui(tmp_path):
     assert evidence["openings"]["phone-zh-CN"]["lang"] == "zh-CN"
     for name in ("opening-desktop-en", "opening-phone-zh-CN", "mid-play", "result", "retry"):
         assert (frames / f"{name}.png").exists()
+
+
+def test_blind_live_replay_needs_no_arm_mapping(tmp_path):
+    from eval.comparative.watch import watch
+
+    def button(name):
+        return dict(type="click", selector=f"#{name}", waitMs=0)
+
+    cell = "00000000-0000-4000-8000-000000000001"
+    entry = tmp_path / "entries" / cell
+    root = entry / "submission"
+    root.mkdir(parents=True)
+    shutil.copyfile(FIXTURES / "browser-replay.html", root / "index.html")
+    write(root / "submission.json", dict(entry="index.html", replay="replay.json"))
+    write(root / "replay.json", dict(seed=42, actions=[button(name) for name in ("stage", "move", "commit")],
+                                      alternate=[button("bad")], retry=button("retry")))
+    write(entry / "generation.json", dict(files=inventory(root)))
+    assert watch(tmp_path, cell, muted=True, headless=True) == dict(actions=WON, alternate=LOST, retry=PLAYING)
+    (root / "index.html").write_text("changed")
+    with pytest.raises(ValueError, match="Submission changed"):
+        watch(tmp_path, cell, headless=True)

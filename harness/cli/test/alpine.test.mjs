@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from '../../kits/engine-templates/3d/game/assets/three/three.module.js';
-import { alpineTerrain } from '../../kits/art-kits/cinematic/alpine.js';
+import * as THREE from '../../../modes/guided/starters/3d/game/assets/three/three.module.js';
+import { alpineTerrain } from '../../tools/art-kits/cinematic/alpine.js';
 
 test('Alpine terrain has a real basin, visible ridgeline and planted banks on both detail levels', () => {
   const counts = [];

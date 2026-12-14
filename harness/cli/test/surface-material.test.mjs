@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from '../../kits/engine-templates/3d/game/assets/three/three.module.js';
-import { TEXTURES, texturePixels, threeSurface } from '../../kits/art-kits/textures/textures.js';
+import * as THREE from '../../../modes/guided/starters/3d/game/assets/three/three.module.js';
+import { TEXTURES, texturePixels, threeSurface } from '../../tools/art-kits/textures/textures.js';
 
 test('all offline surfaces generate aligned, seeded maps using bundled Three.js', () => {
   for (const name of TEXTURES) {

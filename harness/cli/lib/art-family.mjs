@@ -1,6 +1,6 @@
 // One coherent open asset family for a game: a whole open-licence pack (cast, props, ground, UI drawn by
 // one hand) instead of single search hits that never match. The curated list lives in
-// harness/kits/art-recipes/families.json; every archive is pinned by SHA-256. A pack is downloaded once
+// harness/tools/art-recipes/families.json; every archive is pinned by SHA-256. A pack is downloaded once
 // into a local cache, verified, read in memory, and the chosen files go into the package through
 // fetchAsset (ledger entry with author, licence, page, archive member and per-file SHA-256), with one
 // credit in THIRD_PARTY_NOTICES.md. Nothing else in the package changes.
@@ -10,11 +10,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { OPEN_ASSET_LICENSE, ledgerPath, loadManifest } from './assets.mjs';
+import { OPEN_ASSET_LICENSE, ledgerPath, loadManifest } from '../../tools/assets.mjs';
 import { downloadPinned, fetchAsset } from './assets-fetch.mjs';
 import { noticesFile } from './art-search.mjs';
 
-export const FAMILIES_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../kits/art-recipes/families.json');
+export const FAMILIES_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../tools/art-recipes/families.json');
 const MEMBER_MAX = 16 * 1024 * 1024;
 const ARCHIVE_UNPACKED_MAX = 256 * 1024 * 1024;
 const FAMILY_KINDS = new Set(['sprite', 'tile', 'background', 'ui', 'icon', 'font']);

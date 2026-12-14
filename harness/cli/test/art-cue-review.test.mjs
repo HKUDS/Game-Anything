@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { captureObjectReview, judgeObjectReview, judgePackReview, runCueReview, validateCueScenes } from '../lib/artchecks.mjs';
 import { detectTier } from '../lib/art-tiers.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const packs = ['cozy-pixel', 'ink-and-paper', 'bold-comic'];

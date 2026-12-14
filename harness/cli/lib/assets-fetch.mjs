@@ -8,7 +8,7 @@ import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { BlockList, isIP } from 'node:net';
 import path from 'node:path';
-import { ART_LINES, loadManifest, manifestPath, pngHasAlpha } from './assets.mjs';
+import { ART_LINES, loadManifest, manifestPath, pngHasAlpha } from '../../tools/assets.mjs';
 
 const OPEN_LICENSE = /^(?:CC0(?:-1\.0)?|CC-BY(?:-SA)?(?:-(?:1\.0|2\.[05]|3\.0|4\.0))?|MIT|Apache-2\.0|BSD(?:-[234]-Clause)?|OFL(?:-1\.1)?|Unlicense|Zlib|public domain)$/i;
 const KINDS = new Set(['sprite', 'background', 'ui', 'icon', 'tile', 'texture', 'model',

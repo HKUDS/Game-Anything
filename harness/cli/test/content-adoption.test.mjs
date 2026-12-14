@@ -7,13 +7,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 import { caseText, guidedOptions, sourceEvidence } from './fixtures/guided-rule-card.mjs';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const realCli = path.join(repo, 'harness/cli/ga.mjs');
-const template = 'harness/kits/genre-templates/card-duel';
-const structurePath = 'harness/skills/ga-game-design/structures/card-duel.json';
+const template = 'modes/guided/templates/card-duel';
+const structurePath = 'modes/guided/skills/ga-game-design/structures/card-duel.json';
 const structureBytes = readFileSync(path.join(repo, structurePath));
 const { version } = JSON.parse(structureBytes);
 const sha = (data) => createHash('sha256').update(data).digest('hex');
@@ -38,6 +38,7 @@ before(() => {
   scratch = mkdtempSync(path.join(tmpdir(), 'ga-adopt-test-'));
   const mirror = path.join(scratch, 'checkout');
   cpSync(path.join(repo, 'harness'), path.join(mirror, 'harness'), { recursive: true });
+  cpSync(path.join(repo, 'modes'), path.join(mirror, 'modes'), { recursive: true });
   cpSync(path.join(repo, 'package.json'), path.join(mirror, 'package.json'));
   symlinkSync(realpathSync(path.join(repo, 'node_modules')), path.join(mirror, 'node_modules'), 'junction');
   symlinkSync(path.join(repo, 'gamehub'), path.join(mirror, 'gamehub'), 'junction');

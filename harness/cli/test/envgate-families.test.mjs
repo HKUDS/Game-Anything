@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { coverage } from '../lib/coverage.mjs';
-import { canonicalTaskFingerprint, envSuite } from '../lib/envgate.mjs';
-import { loadPackage, serve } from '../lib/runtime.mjs';
+import { canonicalTaskFingerprint, envSuite } from '../../evaluation/envgate.mjs';
+import { loadPackage, serve } from '../../core/runtime.mjs';
 import { searchWitness, structureEvidence } from '../lib/structure-witness.mjs';
 import { fixture as campaign } from './fixtures/bound-campaign/package.mjs';
 import { workerBrowser } from './worker-browser.mjs';
@@ -117,7 +117,7 @@ async function fixture(t, mode = 'healthy', { parity = false, benchmark = true }
     writeFile(file('agents/informed.mjs'), `export const act = ({ observation, legal }) =>
       legal.some(({ id }) => id === 'left') ? (observation.signal ? 'right' : 'left') : legal[0].id;`),
     copyFile(new URL('../../agent-api/js/env-runtime.mjs', import.meta.url), file('game/env-runtime.mjs')),
-    copyFile(new URL('../../kits/engine-templates/browser/game/ga-kernel.js', import.meta.url), file('game/ga-kernel.js')),
+    copyFile(new URL('../../../modes/guided/starters/browser/game/ga-kernel.js', import.meta.url), file('game/ga-kernel.js')),
   ]);
   return loadPackage(root);
 }

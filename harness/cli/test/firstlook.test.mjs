@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { firstlook, firstlookPrompt, scoreFirstlook } from '../lib/firstlook.mjs';
 import { reviewFirstlookImage } from '../lib/firstlook.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 const fixtures = new URL('./fixtures/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('firstlook-clear/ga.json', fixtures)));

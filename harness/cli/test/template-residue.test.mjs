@@ -7,8 +7,10 @@ import { test } from 'node:test';
 import { playableIdentity } from '../lib/blind.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { templateResidue, topicMatch } from '../lib/residue.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
-import { spec } from '../lib/suites.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
+import { requirementPins } from '../../evaluation/review-binding.mjs';
+import { sha256 } from '../lib/encoding.mjs';
+import { spec } from '../../evaluation/suites.mjs';
 
 const cli = path.join(import.meta.dirname, '../ga.mjs');
 const input = 'game/data/rules.json';
@@ -89,10 +91,12 @@ test('a rebuilt Chinese package with no topic word overlap uses the play and vis
   assert.equal((await report()).status, 'PENDING');
   mkdirSync(file('qa'));
   write('qa/replay.json', { observedMoveLimit: config.handmade[0].limit });
-  const session = { buildDigest: playableIdentity(root, read('ga.json')).digest };
+  const visual = 'Fixture for the independent reviewer’s visual observation.\n';
+  const session = { requirements: requirementPins(read('requirements.json')),
+    buildDigest: playableIdentity(root, read('ga.json')).digest };
   const review = { builder: 'test builder', reviewer: 'independent test reviewer', session, verdicts: [
-    { id: 'R1', status: 'built', evidence: 'qa/replay.json' },
-    { id: 'R2', status: 'built', evidence: 'qa/visual.txt' },
+    { id: 'R1', status: 'built', evidence: 'qa/replay.json', evidenceDigest: sha256(readFileSync(file('qa/replay.json'))) },
+    { id: 'R2', status: 'built', evidence: 'qa/visual.txt', evidenceDigest: sha256(visual) },
   ] };
   write('qa/review.json', review);
   await t.test('rejects absent and empty visual evidence for a built rule', async () => {
@@ -105,7 +109,7 @@ test('a rebuilt Chinese package with no topic word overlap uses the play and vis
     assert.match(empty.summary, /readable, nonempty file/);
   });
   await t.test('accepts the independent review with readable evidence', async () => {
-    writeFileSync(file('qa/visual.txt'), 'Fixture for the independent reviewer’s visual observation.\n');
+    writeFileSync(file('qa/visual.txt'), visual);
     const confirmed = await report();
     assert.equal(confirmed.status, 'PASS', confirmed.summary);
     assert.match(confirmed.summary, /2 built/);

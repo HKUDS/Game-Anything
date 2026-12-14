@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import { perfSuite, performanceBudget, performanceTemplate } from '../lib/perf.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 import { materializeOverBudgetFixture } from './fixtures/perf-over/materialize.mjs';
-import { materializeTemplate } from '../../kits/genre-templates/build.mjs';
+import { materializeTemplate } from '../../../modes/guided/templates/build.mjs';
 
 const fixture = (name) => fileURLToPath(new URL(`./fixtures/perf-${name}/`, import.meta.url));
 const toMetrics = (row) => Object.fromEntries(row.metrics.map((metric) => [metric.metric, metric]));

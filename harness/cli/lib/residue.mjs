@@ -142,7 +142,7 @@ export async function templateResidue(pkg) {
   if (typeof request !== 'string' || !request.trim()) {
     return { applicable: false, problems: [], details: { reason: 'no request in requirements.userWords' } };
   }
-  const { templateThemeFiles } = await import('../../kits/genre-templates/build.mjs');
+  const { templateThemeFiles } = await import('../../../modes/guided/templates/build.mjs');
   const problems = [];
   const themes = templateThemeFiles(family);
   const read = fileReader(pkg.root);

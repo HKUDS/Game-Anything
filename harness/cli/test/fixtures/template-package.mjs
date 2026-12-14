@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { materializeTemplate } from '../../../kits/genre-templates/build.mjs';
+import { materializeTemplate } from '../../../../modes/guided/templates/build.mjs';
 
 export function templatePackage(family, after) {
   const work = mkdtempSync(path.join(os.tmpdir(), 'ga-template-fixture-'));

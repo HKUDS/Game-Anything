@@ -21,7 +21,7 @@ For a structured replay, use `window.__GA__.env.reset(descriptor)`, apply
 the recorded envelopes with `env.step(envelope)`, and read
 `env.verify(seat)` when the episode ends. A verifier score belongs to
 the exact build, descriptor and action sequence.
-[Game API replay contract](../../kits/schemas/game-api.md#browser-replay-and-environment-v2)
+[Game API replay contract](../../core/schemas/game-api.md#browser-replay-and-environment-v2)
 
 ## Share a result someone can replay
 

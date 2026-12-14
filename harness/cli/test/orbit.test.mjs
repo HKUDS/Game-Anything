@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import * as THREE from '../../kits/engine-templates/3d/game/assets/three/three.module.js';
-import { earthAtlas } from '../../kits/art-kits/cinematic/orbit.js';
+import * as THREE from '../../../modes/guided/starters/3d/game/assets/three/three.module.js';
+import { earthAtlas } from '../../tools/art-kits/cinematic/orbit.js';
 
 test('offline orbital atlas has stable coastlines and independent weather channels', () => {
   const atlas = earthAtlas(THREE);

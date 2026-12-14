@@ -1,5 +1,18 @@
 # Harness evaluations
 
+Run `node --test harness/cli/test/creation-modes.test.mjs` for the native and guided authoring checks.
+For an offline installation rehearsal run
+`python3 -m eval.harness_ab.generate --prepare-only --out .ga-tmp/pair --mode native --control guided --model gpt-6.3-astra`.
+This needs cached npm dependencies. It prepares both arms without invoking a model or scoring games.
+
+For an authorized paired study omit --prepare-only, use a fresh output directory and add
+`--roster eval/comparative/roster.json --repeats 3 --seconds 900`. The plan pins the arm labels,
+model, time and prompt hashes. Native is on and Guided is off in that comparison. Both receive
+the same brief and must provide a main and a counterfactual trace. Missing counterfactual
+evidence stays pending. An observed disagreement fails. The default comparison is Guided
+against a bare workspace. Judge motion, sound and muted legibility separately on anonymized
+real-time recordings. Static review cannot establish musical timing or the quality of motion.
+
 Run these commands from a source checkout with the project's CLI runtime dependencies installed.
 The Python studies require Python 3.10 or later. For browser replay, install Python Playwright and run
 `python3 -m playwright install chromium`.
@@ -63,3 +76,7 @@ The command receives one public observation and legal ID list on stdin and
 returns a JSON action ID. The suite checks that the budget can cover its
 matched benchmark cells. A provider failure is recorded in the attempted
 episode. Keep model configuration and credentials private.
+
+For live blind review use `python3 -m eval.comparative.watch --run RUN --cell UUID`.
+Add --muted for sound-off review and --phone for the portrait viewport.
+The source checkout includes the protocol in `eval/comparative/README.md`.

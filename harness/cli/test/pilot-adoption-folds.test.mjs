@@ -4,10 +4,10 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { materializeTemplate } from '../../kits/genre-templates/build.mjs';
+import { materializeTemplate } from '../../../modes/guided/templates/build.mjs';
 import { describeTasks, sampleTasks } from '../lib/arena.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { canonicalTaskFingerprint } from '../lib/envgate.mjs';
+import { canonicalTaskFingerprint } from '../../evaluation/envgate.mjs';
 
 const read = (dir, name) => JSON.parse(readFileSync(join(dir, name)));
 const cardOperators = ['sum', 'reciprocal-sum', 'divide-by-count', 'scoped-zero'];
@@ -15,7 +15,7 @@ const cityOperators = ['scaled-amount', 'overflow', 'upstream-path', 'rate-excee
 const fills = [
   ['card-duel', 'resistance', {}, cardOperators],
   ['card-duel', 'variance', { knowledge: JSON.parse(readFileSync(new URL(
-    '../../kits/genre-templates/card-duel/design/pooling.json', import.meta.url))) }, cardOperators],
+    '../../../modes/guided/templates/card-duel/design/pooling.json', import.meta.url))) }, cardOperators],
   ['action-rpg', 'default', {}, ['multiply', 'cross-product', 'signed-sum', 'greater-than']],
   ['action-rpg', 'area', { fill: 'area' }, ['half-product', 'half-cross-product', 'signed-sum', 'greater-than']],
   ['city-builder', 'default', {}, cityOperators],
@@ -31,7 +31,7 @@ for (const [pilot, model, options, operators] of fills) {
     const { domain, knowledgeGoal } = read(base, 'ga.json');
     const { roles } = read(base, 'game/data/content.json');
     const knowledge = read(base, 'design/knowledge.json');
-    const structureBytes = readFileSync(new URL('../../skills/ga-game-design/structures/' + pilot + '.json', import.meta.url));
+    const structureBytes = readFileSync(new URL('../../../modes/guided/skills/ga-game-design/structures/' + pilot + '.json', import.meta.url));
     const structure = { id: pilot, version: JSON.parse(structureBytes).version,
       sha256: createHash('sha256').update(structureBytes).digest('hex') };
     const source = pilot === 'card-duel' ? read(base, 'game/data/knowledge-input.json').slots :

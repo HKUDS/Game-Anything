@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { loadEnv } from './env.mjs';
-import { openBrowser, openGame, serve, UsageError } from './runtime.mjs';
+import { openBrowser, openGame, serve, UsageError } from '../../core/runtime.mjs';
 
 export async function saveReplay(ctx, name, replay) {
   if (!ctx.shotsDir) return null;
@@ -77,6 +77,11 @@ async function replayEnvironment(game, pkg, script) {
       return { matches: false, phase, step, difference: await parityDifference(page, env,
         { extended, expected, observed: browser.result }) };
     };
+    if (script.mode === 'legacy-task') {
+      const { replayLegacyTask } = await import('../../evaluation/legacy-parity.mjs');
+      const proof = await replayLegacyTask(page, env, script.descriptor, script.actions.length, script.actions, script.expectedSuccess);
+      return { ...proof, matches: proof.mismatchAt < 0 && proof.terminal, step: proof.mismatchAt };
+    }
     const expected = env.reset(script.descriptor);
     const initial = await compare('reset', script.descriptor, expected, 'reset', 0);
     if (initial) return initial;
@@ -99,7 +104,7 @@ async function replayEnvironment(game, pkg, script) {
 
 export async function replayCommand(pkg, file) {
   const script = JSON.parse(await readFile(file, 'utf8'));
-  if (script?.version !== 1 || !['browser', 'legacy', 'structured'].includes(script.mode) || !Array.isArray(script.actions)) {
+  if (script?.version !== 1 || !['browser', 'legacy', 'legacy-task', 'structured'].includes(script.mode) || !Array.isArray(script.actions)) {
     throw new UsageError('expected a version 1 evaluator replay');
   }
   const browser = await openBrowser(undefined, { manifest: pkg.manifest });

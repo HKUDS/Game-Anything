@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { packageJSON, playableIdentity } from './blind.mjs';
 import { gamePlatforms, localeConfig, shippedLocale } from './presentation.mjs';
 import { previewRuntime, runtimeDigest } from './preview-runtime.mjs';
-import { BROWSER_READY_MS, gameEntryURL, serve, UsageError } from './runtime.mjs';
+import { BROWSER_READY_MS, gameEntryURL, serve, UsageError } from '../../core/runtime.mjs';
 
 const firstPort = 22000;
 const portCount = 10000;

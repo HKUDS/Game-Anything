@@ -249,7 +249,7 @@ async function openEnvWorker(sources, manifest, identity, pixelSource) {
 
 export async function loadEnv(dir) {
   const root = await realpath(dir);
-  const { openPackageFile } = await import('./runtime.mjs');
+  const { openPackageFile } = await import('../../core/runtime.mjs');
   async function read(parts, optional = false) {
     let opened;
     try { opened = await openPackageFile(root, parts); }

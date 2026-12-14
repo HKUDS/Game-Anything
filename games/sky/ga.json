@@ -1,0 +1,54 @@
+{
+  "id": "sky",
+  "title": "Air Mail",
+  "titleZh": "山谷邮差",
+  "domain": "Crosswind and trajectory",
+  "domainZh": "横风与飞行轨迹",
+  "genre": {
+    "en": "Flight",
+    "zh-CN": "飞行投递"
+  },
+  "minutes": 3,
+  "engine": "3d",
+  "entry": "game/index.html",
+  "version": "1.0.0",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "orientation": "any",
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN",
+    "dir": "game/i18n"
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "first-input",
+        "events": [
+          {
+            "kind": "click",
+            "target": "#go"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "attempts"
+          ],
+          "changes": true
+        }
+      }
+    ]
+  },
+  "knowledgeGoal": "Predict sideways drift from the wind and adjust the launch direction using the previous flight path."
+}

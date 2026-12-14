@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import sharp from 'sharp';
 import { playableIdentity } from '../lib/blind.mjs';
 import { sha256 } from '../lib/encoding.mjs';
-import { openBrowser, serve } from '../lib/runtime.mjs';
+import { openBrowser, serve } from '../../core/runtime.mjs';
 import { buildShowcase, validateShowcasePlan } from '../lib/showcase.mjs';
 
 function plan() {

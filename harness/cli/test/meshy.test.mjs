@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadPackage } from '../lib/runtime.mjs';
-import { checkManifest, generateAsset, generationReadiness } from '../lib/assets.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
+import { checkManifest, generateAsset, generationReadiness } from '../../tools/assets.mjs';
 import { meshyGenerate, meshyImageDataUri, meshyTaskRequest } from '../lib/providers/meshy.mjs';
 import { glbSummary } from '../lib/providers/media.mjs';
 

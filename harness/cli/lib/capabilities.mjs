@@ -25,6 +25,14 @@ async function command(bin, args, { cwd, env, timeout = 4000 }) {
   }
 }
 
+export function detectBlender({ cwd = process.cwd(), env = process.env, home = os.homedir(),
+  platform = process.platform, tool = versionedTool } = {}) {
+  const blenderApp = (dir) => path.join(dir, 'Blender.app', 'Contents', 'MacOS', 'Blender');
+  const blenderCandidates = [env.GA_BLENDER?.trim() && path.resolve(cwd, env.GA_BLENDER.trim()), 'blender',
+    ...(platform === 'darwin' ? [blenderApp(path.join(home, 'Applications')), blenderApp('/Applications')] : [])].filter(Boolean);
+  return tool(blenderCandidates, ['--version'], /\bBlender\s+(\d+\.\d+(?:\.\d+)?)/, { cwd, env });
+}
+
 async function versionedTool(candidates, args, pattern, options) {
   for (const candidate of new Set(candidates.filter(Boolean))) {
     const version = (await command(candidate, args, options)).match(pattern)?.[1];
@@ -119,13 +127,10 @@ export async function detectCapabilities({
   // The provider registry says which key unlocks which media, so a new provider needs no edit here.
   const mediaKeys = await providerKeys(env);
   const configured = (name) => env[name]?.trim() ? path.resolve(cwd, env[name].trim()) : null;
-  const blenderApp = (dir) => path.join(dir, 'Blender.app', 'Contents', 'MacOS', 'Blender');
-  const blenderCandidates = [configured('GA_BLENDER'), 'blender',
-    ...(platform === 'darwin' ? [blenderApp(path.join(home, 'Applications')), blenderApp('/Applications')] : [])].filter(Boolean);
   const engines = (probes.engines ?? engineInventory)({ ...options, home, platform });
   const tool = probes.tool ?? versionedTool;
   const [blender, ffmpeg, browser, assets, disk, graphics, localMedia] = await Promise.all([
-    tool(blenderCandidates, ['--version'], /\bBlender\s+(\d+\.\d+(?:\.\d+)?)/, options),
+    detectBlender({ ...options, home, platform, tool }),
     tool([configured('GA_ASSET_FFMPEG'), configured('GA_FFMPEG'), 'ffmpeg'].filter(Boolean),
       ['-version'], /\bffmpeg version\s+(\S+)/, options),
     (probes.browser ?? browserProbe)(env),

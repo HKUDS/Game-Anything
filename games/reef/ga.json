@@ -1,0 +1,54 @@
+{
+  "id": "reef",
+  "title": "Pip Sings",
+  "titleZh": "章鱼唱给你听",
+  "domain": "Pitch and melodic memory",
+  "domainZh": "音高与旋律记忆",
+  "genre": {
+    "en": "Ear training",
+    "zh-CN": "听音挑战"
+  },
+  "minutes": 3,
+  "engine": "3d",
+  "entry": "game/index.html",
+  "version": "1.0.0",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "orientation": "any",
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN",
+    "dir": "game/i18n"
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "first-input",
+        "events": [
+          {
+            "kind": "click",
+            "target": "#go"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "mode"
+          ],
+          "changes": true
+        }
+      }
+    ]
+  },
+  "knowledgeGoal": "Compare the pitch of successive notes and identify a change in a short melody."
+}

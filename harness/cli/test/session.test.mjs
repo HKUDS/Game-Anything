@@ -37,7 +37,7 @@ test('all independent session kinds launch fresh in the desktop host and keep th
     assert.deepEqual(cmd.env, { CODEBUDDY_FORCE_LITE_WB_BUNDLE: '1' });
     const dirs = ['playwright', 'playwright-core'].map((pkg) => path.dirname(require.resolve(`${pkg}/package.json`)));
     dirs.push(path.join(ctx.repo, 'harness/cli', 'lib'));
-    if (kind !== 'blind') dirs.push(path.join(ctx.repo, 'harness/skills'), path.join(ctx.repo, 'harness/cli'));
+    if (kind !== 'blind') dirs.push(path.join(ctx.repo, 'modes/guided/skills'), path.join(ctx.repo, 'harness/cli'));
     assert.deepEqual(cmd.args, [
       '-p', '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep',
       '--add-dir', ...dirs,
@@ -262,7 +262,7 @@ test('gemini review sessions run headless with approvals off, the shared folders
   const cmd = sessionCommand('gemini', cwd, promptFile, path.join(cwd, 'last.md'), repo, 'review', 'gemini-test');
   assert.equal(cmd.bin, 'gemini');
   const dirs = cmd.args[cmd.args.indexOf('--include-directories') + 1].split(',');
-  assert.ok(dirs.includes(path.join(repo, 'harness/skills')) && dirs.includes(path.join(repo, 'harness/cli', 'lib')));
+  assert.ok(dirs.includes(path.join(repo, 'modes/guided/skills')) && dirs.includes(path.join(repo, 'harness/cli', 'lib')));
   assert.deepEqual(cmd.args.slice(-3), ['-m', 'gemini-test', '-p']);
   assert.ok(cmd.args.includes('--skip-trust') && cmd.args.join(' ').includes('--approval-mode yolo'));
   assert.match(cmd.shell, /'-p' "\$\(cat '/);
@@ -270,7 +270,7 @@ test('gemini review sessions run headless with approvals off, the shared folders
   const run = seen('gemini');
   assert.deepEqual([run.cwd, run.args.at(-1), run.key, run.proxy, run.leak], [realpathSync(cwd), prompt, 'test-gemini', 'http://127.0.0.1:9', null]);
   const blind = sessionCommand('gemini', cwd, promptFile, path.join(cwd, 'last.md'), repo, 'blind');
-  assert.ok(!blind.args.join(',').includes(path.join(repo, 'harness/skills')));
+  assert.ok(!blind.args.join(',').includes(path.join(repo, 'modes/guided/skills')));
 });
 
 test('deepseek review sessions boot the headless profile with full access and pin the model through a patch', async (t) => {
@@ -304,11 +304,11 @@ test('agy review sessions approve their own tools, add the shared folders and ta
   assert.equal(cmd.bin, 'agy');
   assert.equal(cmd.args[0], '--dangerously-skip-permissions');
   const added = cmd.args.flatMap((arg, index) => cmd.args[index - 1] === '--add-dir' ? [arg] : []);
-  assert.ok(added.includes(path.join(repo, 'harness/skills')) && added.includes(path.join(repo, 'harness/cli', 'lib')));
+  assert.ok(added.includes(path.join(repo, 'modes/guided/skills')) && added.includes(path.join(repo, 'harness/cli', 'lib')));
   assert.deepEqual(cmd.args.slice(-3), ['--model', 'gemini-test-high', '-p']);
   assert.equal(await runSession({ promptFile, cmd }), 0);
   const run = seen('agy');
   assert.deepEqual([run.cwd, run.args.at(-1), run.proxy, run.leak], [realpathSync(cwd), prompt, 'http://127.0.0.1:9', null]);
   const blind = sessionCommand('agy', cwd, promptFile, path.join(cwd, 'last.md'), repo, 'blind');
-  assert.ok(!blind.args.includes(path.join(repo, 'harness/skills')));
+  assert.ok(!blind.args.includes(path.join(repo, 'modes/guided/skills')));
 });

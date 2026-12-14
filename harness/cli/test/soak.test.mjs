@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { formatSoakReport, soakSuite } from '../lib/soak.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 const fixture = fileURLToPath(new URL('./fixtures/soak-harbor/', import.meta.url));
 const sail = ['sail', 'sail', 'sail', 'sail'];

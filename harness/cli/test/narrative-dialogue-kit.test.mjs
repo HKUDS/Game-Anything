@@ -4,19 +4,19 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { materializeTemplate } from '../../kits/genre-templates/build.mjs';
+import { materializeTemplate } from '../../../modes/guided/templates/build.mjs';
 
 const locales = ['en', 'zh-CN'];
 const reactions = ['success', 'failure', 'waiting', 'danger'];
 const kits = ['room-management', 'card-roguelite', 'builder-sandbox'];
 const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-const loadKit = (family) => JSON.parse(read(`harness/skills/ga-narrative/line-sets/${family}.json`));
+const loadKit = (family) => JSON.parse(read(`modes/guided/skills/ga-narrative/line-sets/${family}.json`));
 
 for (const family of kits) {
   test(`${family} dialogue can merge into the template locales`, () => {
     const kit = loadKit(family);
-    const theme = JSON.parse(read(`harness/kits/genre-templates/${family}/theme.json`));
-    const sharedCopy = JSON.parse(read('harness/kits/genre-templates/_shared/copy.json'));
+    const theme = JSON.parse(read(`modes/guided/templates/${family}/theme.json`));
+    const sharedCopy = JSON.parse(read('modes/guided/templates/_shared/copy.json'));
     assert.equal(kit.template, family);
     assert.equal(kit.theme, theme.id);
 

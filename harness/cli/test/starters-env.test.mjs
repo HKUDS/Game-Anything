@@ -12,7 +12,7 @@ const taskFields = {
   plain: ['days', 'target'],
   realtime: ['spacing', 'target'],
   scene: ['maxTurns', 'tripLimits'],
-  '3d': ['endAt', 'maxArmor'],
+  '3d': ['endAt', 'maxArmor', 'phaseOffset'],
 };
 
 const policies = {

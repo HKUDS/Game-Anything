@@ -2,7 +2,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { frameMetrics } from '../lib/art.mjs';
-import { openBrowser } from '../lib/runtime.mjs';
+import { openBrowser } from '../../core/runtime.mjs';
 
 const fixture = readFileSync(new URL('./fixtures/text-occlusion.html', import.meta.url), 'utf8');
 let browser;

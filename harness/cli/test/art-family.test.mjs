@@ -10,8 +10,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { familyArchive, globPattern, importFamily, loadFamilies, planFamily, readZip } from '../lib/art-family.mjs';
-import { checkManifest, loadManifest } from '../lib/assets.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { checkManifest, loadManifest } from '../../tools/assets.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ga = path.join(here, '..', 'ga.mjs');

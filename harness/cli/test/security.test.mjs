@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { fetchAsset } from '../lib/assets-fetch.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { loadPackage, serve } from '../lib/runtime.mjs';
+import { loadPackage, serve } from '../../core/runtime.mjs';
 import { prepareSession, runSession } from '../lib/session.mjs';
 
 async function scratch(t) {
@@ -89,7 +89,7 @@ test('ga serve --raw serves a plain directory and refuses links outside it', { t
   assert.equal(await denied.text(), 'not found');
 });
 
-const kernel = new URL('../../kits/engine-templates/browser/game/ga-kernel.js', import.meta.url);
+const kernel = new URL('../../../modes/guided/starters/browser/game/ga-kernel.js', import.meta.url);
 const manifest = { id: 'security-fixture', title: 'Security fixture', knowledgeGoal: 'x', genre: 'x',
   entry: 'game/index.html', version: '1' };
 

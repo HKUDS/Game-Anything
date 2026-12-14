@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { openPackageFile, UsageError } from './runtime.mjs';
+import { openPackageFile, UsageError } from '../../core/runtime.mjs';
 import { previewRuntime, runtimeDigest } from './preview-runtime.mjs';
 
 const MARKER = '.ga-blind.json';
@@ -65,7 +65,7 @@ export function makeBlindPack(pkg, repo, out) {
   writeFileSync(path.join(root, 'RUN.md'),
     '# Run the blind playtest\n\nOpen the entry URL and follow PLAYTEST.md.\n',
     { flag: 'wx' });
-  copyFileSync(path.join(repo, 'harness/skills', 'ga-blind-playtest', 'PLAYTEST-V2.md'), path.join(root, 'PLAYTEST.md'));
+  copyFileSync(path.join(repo, 'modes/guided/skills', 'ga-blind-playtest', 'PLAYTEST-V2.md'), path.join(root, 'PLAYTEST.md'));
   return root;
 }
 

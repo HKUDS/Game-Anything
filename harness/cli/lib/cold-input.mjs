@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { gamePlatforms, orient, platformViewport, tabletViewports, VIEWPORTS } from './presentation.mjs';
-import { BROWSER_READY_MS, openGame, RESULT_PRESENTATION_MS } from './runtime.mjs';
+import { BROWSER_READY_MS, openGame, RESULT_PRESENTATION_MS } from '../../core/runtime.mjs';
 import { setTimeout as wait } from 'node:timers/promises';
 
 export function inputProfiles(pkg) {

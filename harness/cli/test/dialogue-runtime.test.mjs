@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
-import { checkManifest } from '../lib/assets.mjs';
+import { checkManifest } from '../../tools/assets.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { tableProblems } from '../lib/i18n.mjs';
-import { loadPackage, openBrowser, openGame, pressStart, serve } from '../lib/runtime.mjs';
-import { buildDialogueRules, compileDialogue } from '../../skills/ga-narrative/tools/compile-dialogue.mjs';
+import { loadPackage, openBrowser, openGame, pressStart, serve } from '../../core/runtime.mjs';
+import { buildDialogueRules, compileDialogue } from '../../../modes/guided/skills/ga-narrative/tools/compile-dialogue.mjs';
 import { setupBakery } from './fixtures/dialogue-bakery/setup.mjs';
 
 const read = (file) => readFile(file, 'utf8');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 test('Orbit keeps the run in progress when the player switches language', async (t) => {
   const dir = fileURLToPath(new URL('../../../games/orbit/', import.meta.url));

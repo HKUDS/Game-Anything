@@ -418,7 +418,7 @@ test('ships launch packages, AI play guides and media, and withholds an erroring
     firstParty: ['objection', 'incoming', 'no-store', 'private-launch'] }));
   for (const id of ['objection', 'incoming', 'no-store', 'private-launch']) {
     write(`games/${id}/ga.json`, JSON.stringify({ ...manifest, id, ...(id === 'objection' ? {
-      genre: { en: 'Reaction', 'zh-CN': '节奏' }, contributors: [{ name: 'Ada Lin', url: 'https://example.org/ada' }],
+      minutes: 3, genre: { en: 'Reaction', 'zh-CN': '节奏' }, contributors: [{ name: 'Ada Lin', url: 'https://example.org/ada' }],
     } : {}) }));
     if (id !== 'incoming') write(`games/${id}/game/index.html`, '<!doctype html><script type="importmap">{}</script><script src="main.js"></script>');
     if (id !== 'no-store') mkdirSync(path.join(root, 'games', id, 'store'));
@@ -456,6 +456,8 @@ test('ships launch packages, AI play guides and media, and withholds an erroring
   assert.equal(incoming.clip, null);
   assert.equal(incoming.covers.en.wide, null);
   assert.equal(incoming.genre, null);
+  assert.equal(incoming.minutes, undefined);
+  assert.equal(objection.minutes, 3);
   assert.equal(incoming.updated, null);
   assert.deepEqual(incoming.contributors, [{ name: 'Game-Anything Team', url: 'https://github.com/HKUDS/Game-Anything' }]);
   assert.equal(objection.community, false);

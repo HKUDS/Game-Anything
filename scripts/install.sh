@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
 # Install Game-Anything into a workspace for every supported coding agent.
-#   scripts/install.sh <workspace> [--archive <tarball>]
+#   scripts/install.sh <workspace> [--archive <tarball>] [--mode auto|native|guided]
 # npm installs the release package; scripts/install-skills.mjs then adds AGENTS.md and the skills.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd -P)"
-USAGE="usage: install.sh <workspace> [--archive <tarball>] (installs for every supported coding agent)"
+USAGE="usage: install.sh <workspace> [--archive <tarball>] [--mode auto|native|guided] (installs for every supported coding agent)"
 WS="${1:?$USAGE}"; shift
 
 source_archive=""
-if [ "${1:-}" = --archive ]; then
-  source_archive="${2:?--archive needs a local package tarball}"
+mode=auto
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --archive) source_archive="${2:?--archive needs a local package tarball}" ;;
+    --mode)
+      mode="${2:?--mode needs auto, native or guided}"
+      case "$mode" in auto|native|guided) ;; *) echo "$USAGE" >&2; exit 2 ;; esac ;;
+    *) echo "$USAGE" >&2; exit 2 ;;
+  esac
   shift 2
-fi
-if [ "$#" -gt 0 ]; then
-  echo "$USAGE" >&2
-  exit 2
-fi
+done
 
 mkdir -p -- "$WS"
 WS="$(cd -- "$WS" && pwd -P)"
@@ -51,7 +54,7 @@ if [ -n "$source_archive" ] || [ "$REPO" != "$PACKAGE" ] ||
   npm install --prefix "$WS" --ignore-scripts --no-audit --no-fund "$archive"
 fi
 
-node "$PACKAGE/scripts/install-skills.mjs" "$WS"
+node "$PACKAGE/scripts/install-skills.mjs" "$WS" "$mode"
 echo "installed: package, workspace instructions and skill setup at $WS (entry: ga-start)"
 if [ "${GA_SKIP_BROWSER:-}" = 1 ]; then
   echo "browser: download skipped (GA_SKIP_BROWSER=1); check an existing browser with npx --no-install ga doctor --require-browser in the workspace."

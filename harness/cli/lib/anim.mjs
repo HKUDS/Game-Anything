@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { BROWSER_READY_MS, gameReady, pressStart } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, pressStart } from '../../core/runtime.mjs';
 
 const SAMPLE_MS = [32, 64, 96, 160, 224, 304, 600, 1008];
 const TIMING_MS = 900;
@@ -103,22 +103,27 @@ async function prepare(page, scenario, virtual) {
   await page.evaluate((seed) => window.__GA__.reset(seed), scenario.seed);
   if (await pressStart(page)) await advance(page, 32, virtual);
   const seen = [];
-  for (const id of [...scenario.prefix, null]) {
-    const state = await page.evaluate((id) => {
+  // Only batch synchronous turn-based setup. Each intermediate phase and
+  // legal choice still contributes to coverage, including the last position.
+  const batches = scenario.synchronousPrefix === true ? [scenario.prefix] : scenario.prefix.map(id => [id]);
+  for (const batch of [...batches.filter(ids => ids.length), [null]]) {
+    const keys = await page.evaluate((ids) => {
       const G = window.__GA__;
-      const phase = G.phase?.() ?? null;
-      if (G.status() !== 'playing') throw new Error('replay left playing status');
-      const legal = G.legalActions();
-      const ids = legal.filter((a) => !a.idle).map((a) => a.id);
-      if (id !== null) {
-        const action = legal.find((a) => a.id === id);
-        if (!action) throw new Error(`prefix action "${id}" is unavailable`);
-        G.step(action);
+      const keys = new Set();
+      for (const id of ids) {
+        if (G.status() !== 'playing') throw new Error('replay left playing status');
+        const phase = G.phase?.() ?? null;
+        const legal = G.legalActions();
+        for (const move of legal) if (!move.idle) keys.add(JSON.stringify([phase, move.id]));
+        if (id !== null) {
+          const action = legal.find(a => a.id === id);
+          if (!action || G.step(action) === false) throw new Error(`prefix action "${id}" is unavailable`);
+        }
       }
-      return { phase, ids };
-    }, id);
-    seen.push(...state.ids.map((id) => JSON.stringify([state.phase, id])));
-    await advance(page, id === null ? 160 : 1008, virtual);
+      return [...keys];
+    }, batch);
+    seen.push(...keys);
+    await advance(page, batch[0] === null ? 160 : 1008, virtual);
   }
   const action = await actionPoint(page, scenario.action, scenario.terminal);
   return { seen, ...action };

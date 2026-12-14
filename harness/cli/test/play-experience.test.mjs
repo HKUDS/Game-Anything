@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { assessPlayExperience, handoffExperienceProblems, playExperienceSuite } from '../lib/play-experience.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 import { makeBlindPack } from '../lib/blind.mjs';
 import { finishExperienceSession, finishPreparedSession, prepareExperienceSession, prepareSession } from '../lib/session.mjs';
 import { startExperienceBrowser } from '../lib/session-browser.mjs';

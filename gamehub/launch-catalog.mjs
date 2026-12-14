@@ -6,8 +6,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { contributorProblems, readCatalogConfig } from '../harness/cli/lib/registry.mjs';
 import { playableIdentity } from '../harness/cli/lib/blind.mjs';
 import { localeConfig as packageLocales, shippedLocale } from '../harness/cli/lib/presentation.mjs';
-import { gameReady, openPackageFile } from '../harness/cli/lib/runtime.mjs';
-import { ruleSourceProblems } from '../harness/skills/ga-domain/rule-sources.mjs';
+import { gameReady, openPackageFile } from '../harness/core/runtime.mjs';
+import { ruleSourceProblems } from '../modes/guided/skills/ga-domain/rule-sources.mjs';
 import { entryPattern, gameHeaders, listing, localeConfig, statsOrigin } from './policy.mjs';
 import copy from './launch-copy.mjs';
 import { buildDigestPattern, matchesDownloadReceipt } from './strings.mjs';
@@ -129,6 +129,7 @@ export function catalogCard(manifest, table, languages, { entry = manifest, regi
     community: Boolean(registration),
     updated,
     genre: gameGenre(manifest, languages),
+    ...(Number.isFinite(manifest.minutes) && manifest.minutes > 0 && { minutes: manifest.minutes }),
   };
 }
 

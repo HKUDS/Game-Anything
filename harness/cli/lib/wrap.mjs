@@ -4,7 +4,7 @@ import path from 'node:path';
 import { playableIdentity } from './blind.mjs';
 import { sha256 } from './encoding.mjs';
 import { seededRandom } from './env.mjs';
-import { openBrowser, openPackageFile, serve, UsageError } from './runtime.mjs';
+import { openBrowser, openPackageFile, serve, UsageError } from '../../core/runtime.mjs';
 import { VIEWPORTS } from './presentation.mjs';
 import { installWrap } from './wrap-browser.mjs';
 

@@ -3,11 +3,11 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { materializeTemplate } from '../../kits/genre-templates/build.mjs';
-import { chooseAction } from '../../kits/genre-templates/_shared/policy.mjs';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { materializeTemplate } from '../../../modes/guided/templates/build.mjs';
+import { chooseAction } from '../../../modes/guided/templates/_shared/policy.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 import { parseSession, SIGNALS, summarizeSession } from '../lib/telemetry.mjs';
-import { serveViewer } from '../../skills/ga-playtest-research/viewer/serve.mjs';
+import { serveViewer } from '../../../modes/guided/skills/ga-playtest-research/viewer/serve.mjs';
 
 const out = process.env.GA_TELEMETRY_EVIDENCE_DIR && path.resolve(process.env.GA_TELEMETRY_EVIDENCE_DIR);
 const image = (name, buffer) => ({ name: name + '.png', mimeType: 'image/png', buffer });

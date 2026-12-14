@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import * as THREE from '../../kits/engine-templates/3d/game/assets/three/three.module.js';
-import { LOOKS, PALETTE } from '../../kits/art-kits/diorama/looks.js';
-import { addProps } from '../../kits/art-kits/diorama/props.js';
+import * as THREE from '../../../modes/guided/starters/3d/game/assets/three/three.module.js';
+import { LOOKS, PALETTE } from '../../tools/art-kits/diorama/looks.js';
+import { addProps } from '../../tools/art-kits/diorama/props.js';
 
 for (const [name, look] of Object.entries(LOOKS)) {
   test(`observatory props stand on the floor and respect reduced motion in ${name}`, () => {
