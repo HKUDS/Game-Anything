@@ -3,8 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
-import { input } from '../lib/suites.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
+import { input } from '../../evaluation/suites.mjs';
 
 test('cold input exercises the real Start, world, pause and retry on declared touch views', async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'ga-cold-input-'));

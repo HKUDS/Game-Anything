@@ -67,11 +67,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--roster", type=Path)
+    parser.add_argument("--mode", choices=("guided", "native"), default="guided")
+    parser.add_argument("--control", choices=("guided", "bare"), default="bare")
+    parser.add_argument("--prepare-only", action="store_true", help="Test workspace installation without calling a model")
     for flag, value in dict(model=MODEL, effort=EFFORT, seconds=300, seed="paired-pilot-v1", repeats=1).items():
         parser.add_argument(f"--{flag}", type=type(value), default=value)
     args = parser.parse_args()
     if not 0 < args.seconds < 2**53 or not 0 < args.repeats < 2**53 or (not args.roster and args.repeats != 1):
         parser.error("Specify positive seconds and repeats, and supply a roster for repeated builds")
+    if args.mode == args.control:
+        parser.error("Select distinct arms")
     run = args.out.resolve()
     run.mkdir(mode=0o700)
     briefs = validate_roster(read(args.roster) if args.roster else PILOT_ROSTER)
@@ -88,7 +93,8 @@ if __name__ == "__main__":
     prompts = {brief["id"]: prompt_for(brief) for brief in briefs}
     plan = dict(version=1, scope="study" if args.roster else "pilot", evaluatorConfig=hash_file(registration),
                 seed=args.seed, model=args.model, effort=args.effort, timeoutMs=args.seconds * 1000,
-                codex=command_output("codex", "--version"), node=command_output("node", "--version"), cells=cells,
+                arms=dict(on=args.mode, off=args.control), prepareOnly=args.prepare_only,
+                codex=None if args.prepare_only else command_output("codex", "--version"), node=command_output("node", "--version"), cells=cells,
                 harness=dict(commit=command_output("git", "rev-parse", "HEAD"), archive=archive.name, sha256=hash_file(archive)),
                 inputs={key: sha(prompt) for key, prompt in prompts.items()})
     write(run / "plan.json", plan)
@@ -99,19 +105,19 @@ if __name__ == "__main__":
             for directory in (workspace, dest):
                 directory.mkdir(parents=True)
             (workspace / "package.json").write_text('{"private":true,"type":"module"}\n', encoding="utf-8")
-            if cell["arm"] == "on":
+            mode = args.mode if cell["arm"] == "on" else args.control
+            if mode != "bare":
                 install = command_output("npm", "install", "--offline", "--no-audit", "--no-fund", archive, cwd=workspace)
                 package = workspace / "node_modules/game-anything"
-                shutil.copyfile(package / "integrations/templates/AGENTS.md", workspace / "AGENTS.md")
-                links = workspace / ".agents/skills"
-                links.mkdir(parents=True)
-                for skill in (package / "harness/skills").iterdir():
-                    if (skill / "SKILL.md").is_file():
-                        (links / skill.name).symlink_to(os.path.relpath(skill, links))
+                install += "\n" + command_output("node", package / "scripts/install-skills.mjs", workspace, mode, cwd=workspace)
+                require((workspace / "AGENTS.md").is_file(), "Missing installed host instructions")
                 (dest / "install.log").write_text(install + "\n", encoding="utf-8")
                 shutil.copyfile(workspace / "package-lock.json", dest / "toolchain-lock.json")
             prompt = prompts[cell["brief"]]
             (dest / "prompt.txt").write_text(prompt, encoding="utf-8")
+            if args.prepare_only:
+                write(dest / "prepared.json", dict(mode=mode, prompt=sha(prompt)))
+                continue
             print(f"Starting {cell['brief']} {cell['arm']} {cell['id']}", flush=True)
             result = codex(cwd=workspace, prompt=prompt, model=args.model, effort=args.effort, timeout=plan["timeoutMs"],
                            output=dest, deny=[REPO, run, *(other for other in roots if other != root)])

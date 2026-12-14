@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { episodeResetSource } from './env-runtime.mjs';
 
-const kernelFile = new URL('../../kits/genre-templates/_shared/ga-kernel.js', import.meta.url);
+const kernelFile = new URL('../../../modes/guided/templates/_shared/ga-kernel.js', import.meta.url);
 
 function browserKernel(makeKernel, tasks, { createEpisodeReset, isRecord }) {
   return (rules) => makeKernel(rules, (resetState) => {

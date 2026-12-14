@@ -5,7 +5,7 @@ import { pipeline } from 'node:stream/promises';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { bindPreviewOrigin } from '../harness/cli/lib/preview-origin.mjs';
-import { openPackageFile } from '../harness/cli/lib/runtime.mjs';
+import { openPackageFile } from '../harness/core/runtime.mjs';
 import { playableIdentity } from '../harness/cli/lib/blind.mjs';
 import { readCatalogConfig, registryAdmission } from '../harness/cli/lib/registry.mjs';
 import { catalogModule, gameHeaders, hubHeaders, launch, localeConfig } from './policy.mjs';

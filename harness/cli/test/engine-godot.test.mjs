@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { loadEnv } from '../lib/env.mjs';
-import { BROWSER_READY_MS, imageStats, loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { BROWSER_READY_MS, imageStats, loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const exec = promisify(execFile);
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));

@@ -324,11 +324,11 @@ function verifiedRead(file, sha256) {
   return content;
 }
 
-const starter = 'harness/kits/engine-templates/3d/game';
-const scene = 'harness/kits/engine-templates/scene/game';
-const kaykit = 'harness/kits/engine-templates/notices/kaykit.md';
+const starter = 'modes/guided/starters/3d/game';
+const scene = 'modes/guided/starters/scene/game';
+const kaykit = 'modes/guided/starters/notices/kaykit.md';
 
-const audio = 'harness/skills/ga-audio/packs';
+const audio = 'modes/guided/skills/ga-audio/packs';
 
 const kaykitSkeletons = `
 	KayKit Character Pack : Skeletons (1.0)
@@ -425,17 +425,17 @@ function assetNotices() {
     const key = `${name}\n${term}\n${body}`;
     notices.set(key, [name, term, body]);
   };
-  const directories = readdirSync(join(root, 'harness/kits/style-packs'), { withFileTypes: true })
+  const directories = readdirSync(join(root, 'modes/guided/style-packs'), { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_'))
     .map((entry) => entry.name)
     .sort();
   for (const directory of directories) {
-    const pack = json(`harness/kits/style-packs/${directory}/pack.json`);
+    const pack = json(`modes/guided/style-packs/${directory}/pack.json`);
     const byPath = new Map(pack.assets.map((asset) => [asset.path, asset]));
     for (const asset of pack.assets) {
       if (!asset.licensePath) continue;
       const { sha256 } = byPath.get(asset.licensePath);
-      const body = verifiedRead(`harness/kits/style-packs/_pinned/${sha256}`, sha256);
+      const body = verifiedRead(`modes/guided/style-packs/_pinned/${sha256}`, sha256);
       const slug = new URL(asset.sourceUrl).pathname.split('/').filter(Boolean);
       const name = asset.kind === 'font' ? slug[1] : `Kenney ${slug.at(-1)}`;
       append(name, asset.license, body);

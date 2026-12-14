@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import sharp from 'sharp';
 import { captureArtPlay, greyboxMotionProblems, openCheckpoint, recordCheckpoint } from '../lib/checkpoint.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 const scenePlan = `| Scene | Target | Visible before | Visible after | Reduced equivalent |
 | --- | --- | --- | --- | --- |

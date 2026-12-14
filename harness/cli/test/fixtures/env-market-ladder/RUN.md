@@ -30,5 +30,5 @@ node harness/cli/ga.mjs arena "$market" --split showcase \
 node --test harness/cli/test/human-ladder.test.mjs
 ```
 
-The standalone fixture vendors the [human ladder kit](../../../../skills/ga-environment/kit/human-ladder.md).
+The standalone fixture vendors the [human ladder kit](../../../../../modes/guided/skills/ga-environment/kit/human-ladder.md).
 The test checks that its copy stays in sync.

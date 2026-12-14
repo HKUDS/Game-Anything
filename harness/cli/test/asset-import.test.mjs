@@ -7,8 +7,8 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { importAsset } from '../lib/asset-import.mjs';
-import { checkManifest, checkPixels } from '../lib/assets.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { checkManifest, checkPixels } from '../../tools/assets.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 import { writeFixtures } from './fixtures/asset-import-original/fixture.mjs';
 import { spawnSync as __which } from 'node:child_process';
 // Audio import needs `ffmpeg`; skip those cases on machines without it (ga doctor reports it).

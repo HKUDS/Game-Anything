@@ -11,8 +11,8 @@ import sharp from 'sharp';
 import { chromium } from 'playwright';
 import { runTool } from '../../../scripts/run-tool.mjs';
 import { commands } from '../lib/command-meta.mjs';
-import { checkManifest, ledgerPath } from '../lib/assets.mjs';
-import { browserLaunchFailure, browserSettings, loadPackage, openGame, serve } from '../lib/runtime.mjs';
+import { checkManifest, ledgerPath } from '../../tools/assets.mjs';
+import { browserLaunchFailure, browserSettings, loadPackage, openGame, serve } from '../../core/runtime.mjs';
 import { STUDIO_ROSTER } from '../lib/team.mjs';
 import { checkLiveHub } from '../../../gamehub/check-live.mjs';
 

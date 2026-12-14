@@ -7,8 +7,8 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { playableIdentity } from '../lib/blind.mjs';
 import { projectStyle } from '../lib/styles.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
-import { checkManifest } from '../lib/assets.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
+import { checkManifest } from '../../tools/assets.mjs';
 import { artSuite, catalogueProblems, reviewedLook } from '../lib/art.mjs';
 
 // 1×1 RGBA PNG
@@ -78,7 +78,7 @@ test('portfolio art: review read an older round → FAIL', () =>
   assert.equal(artSuite(pkg({ rounds: [4, 3, 1, 0, 0], review: { ...passReview, round: 4 } }), { portfolio: true }).status, 'FAIL'));
 test('portfolio art: thin reference board → FAIL', () =>
   assert.equal(artSuite(pkg({ references: 3, rounds: [4, 3, 1, 0, 0], review: passReview }), { portfolio: true }).status, 'FAIL'));
-import { tighten } from '../lib/runtime.mjs';
+import { tighten } from '../../core/runtime.mjs';
 test('a game cannot loosen its gates', () => {
   const t = tighten({ informedWin: 0.6, randomWin: 0.05 }, { informedWin: 0.2, randomWin: 0.5 });
   assert.deepEqual(t, { informedWin: 0.6, randomWin: 0.05 });
@@ -149,8 +149,15 @@ test('look: a controlled style is exclusive across dimensions and visual descrip
   assert.ok(listedProblems(duplicate, original).includes('look.style "paper-cut" is already used by catalogue entry a'));
 });
 
-test('look: rejects missing dimension and unrecognised style', (t) => {
-  const p = catalogue(t)('a', { ...paper, dimension: undefined, style: 'photographic' });
+test('look: original styles have names of their own while built-in packs keep their list', t => {
+  const p = catalogue(t)('art', { ...paper, style: 'solar-wash' });
+  assert.deepEqual(lookProblems(p), []);
+  p.manifest.look.style = 'broken name';
+  assert.match(lookProblems(p).join(), /style slug/);
+});
+
+test('look: rejects missing dimension and unrecognised built-in style', (t) => {
+  const p = catalogue(t)('a', { ...paper, dimension: undefined, style: 'photographic' }, { style: { source: 'builtin', pack: 'paper' } });
   assert.match(lookProblems(p).join(), /look\.dimension must be one of/);
   assert.match(lookProblems(p).join(), /look\.style must be one of/);
 });
@@ -210,7 +217,7 @@ test('art catalogue detects shipped template rules after the title and manifest 
   mkdirSync(p.path('game'));
   const rules = p.path('game', 'rules.js');
   for (const starter of ['browser', 'realtime', 'scene', '3d', 'starter-godot', 'starter-unity']) {
-    const source = readFileSync(new URL(`../../kits/engine-templates/${starter}/game/rules.js`, import.meta.url), 'utf8');
+    const source = readFileSync(new URL(`../../../modes/guided/starters/${starter}/game/rules.js`, import.meta.url), 'utf8');
     writeFileSync(rules, source.replace(/^\/\/ GA-STARTER-SAMPLE[^\n]*\n/, ''));
     assert.match(lookProblems(p).join('\n'), /template sample is still present/, starter);
   }

@@ -4,8 +4,8 @@ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
-import { difficulty, onboarding } from '../lib/suites.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
+import { difficulty, onboarding } from '../../evaluation/suites.mjs';
 
 const source = fileURLToPath(new URL('./fixtures/diff-pressure/', import.meta.url));
 const shape = /nonempty beats array/;

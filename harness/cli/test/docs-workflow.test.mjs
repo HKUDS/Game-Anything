@@ -6,9 +6,9 @@ import { QUICK_CHECK, STAGES } from '../lib/flow.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const doc = (file) => readFileSync(new URL(file, root), 'utf8');
-const workflow = doc('harness/skills/game-anything/SKILL.md');
+const workflow = doc('modes/guided/skills/game-anything/SKILL.md');
 const handbook = doc('harness/README.md');
-const entry = doc('harness/skills/ga-start/SKILL.md');
+const entry = doc('modes/guided/skills/ga-start/SKILL.md');
 const check = (text) => {
   const stages = [...text.matchAll(/^\| (\d+) \| ([^|]+) \| /gm)]
     .map(([, step, title]) => [Number(step), title.trim()]);
@@ -38,12 +38,12 @@ test('handbook routes through the current CLI stages, commands and links', () =>
     .some((step) => step.includes(`--only ${QUICK_CHECK.join(',')}`)));
   // The repository README keeps the owner's 12-06 layout; the entry docs carry the routing link.
   for (const file of ['harness/README.md',
-    'harness/skills/ga-start/SKILL.md', 'integrations/HOSTS.md']) {
+    'modes/guided/skills/ga-start/SKILL.md', 'integrations/HOSTS.md']) {
     assert.match(doc(file), /SKILL\.md#what-i-need-now/, file);
   }
-  assert.match(doc('harness/skills/ga-roles/README.md'), /SKILL\.md#craft-routing/);
+  assert.match(doc('modes/guided/skills/ga-roles/README.md'), /SKILL\.md#craft-routing/);
   for (const match of workflow.matchAll(/\]\(([^)#]+)(?:#([^)]+))?\)/g)) {
-    const target = new URL(match[1], new URL('harness/skills/game-anything/SKILL.md', root));
+    const target = new URL(match[1], new URL('modes/guided/skills/game-anything/SKILL.md', root));
     assert.ok(existsSync(target), target.pathname);
     if (match[2]) {
       const slugs = [...readFileSync(target, 'utf8').matchAll(/^#+ (.*)$/gm)]

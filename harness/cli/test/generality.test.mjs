@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { copySuite } from '../lib/copy.mjs';
 import { i18nSuite } from '../lib/i18n.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 const exec = promisify(execFile);
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));

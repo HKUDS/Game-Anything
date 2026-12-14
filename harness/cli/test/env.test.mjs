@@ -10,11 +10,11 @@ import { makeLadder, playEpisode, runArena, sampleTasks } from '../lib/arena.mjs
 import { runWindow } from '../lib/window.mjs';
 import { loadEnv, serveHTTP, waitForWorkerReply } from '../lib/env.mjs';
 import { runEvolution } from '../lib/evolve.mjs';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const MARKET = path.join(import.meta.dirname, 'fixtures/env-market');
-const STARTER = path.join(ROOT, 'harness/kits/engine-templates/browser');
+const STARTER = path.join(ROOT, 'modes/guided/starters/browser');
 const TMP = path.join(ROOT, '.ga-tmp');
 const exec = promisify(execFile);
 const cli = path.join(ROOT, 'harness/cli/ga.mjs');
@@ -281,7 +281,7 @@ test('arena rejects fixed seeds with the same effective initial state', async (t
   const game = path.join(dir, 'game');
   await mkdir(game);
   const kernelPath = path.join(game, 'ga-kernel.js');
-  const kernel = await readFile(new URL('../../kits/genre-templates/_shared/ga-kernel.js', import.meta.url), 'utf8');
+  const kernel = await readFile(new URL('../../../modes/guided/templates/_shared/ga-kernel.js', import.meta.url), 'utf8');
   await writeFile(kernelPath, kernel);
   await writeFile(path.join(dir, 'ga.json'), JSON.stringify({ id: 'seed-witness', version: '1' }));
   const rulesPath = path.join(game, 'rules.js');

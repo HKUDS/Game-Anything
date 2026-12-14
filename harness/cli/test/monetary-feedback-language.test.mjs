@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const monetary = new URL('../../../games/monetary/', import.meta.url).pathname;
 const zh = JSON.parse(readFileSync(monetary + 'game/i18n/zh-CN.json', 'utf8'));

@@ -1,6 +1,6 @@
 import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { loadPackage } from '../../../lib/runtime.mjs';
+import { loadPackage } from '../../../../core/runtime.mjs';
 
 const scratch = path.resolve(import.meta.dirname, '../../../../../.ga-tmp');
 

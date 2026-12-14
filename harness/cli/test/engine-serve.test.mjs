@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { playableIdentity } from '../lib/blind.mjs';
 import { previewRuntime } from '../lib/preview-runtime.mjs';
-import { serve } from '../lib/runtime.mjs';
+import { serve } from '../../core/runtime.mjs';
 
 function get(base, url, encoding, method = 'GET') {
   return new Promise((resolve, reject) => {

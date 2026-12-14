@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createContentBindings } from '../../kits/style-packs/_shared/look/content.mjs';
-import { createLook, role } from '../../kits/style-packs/_shared/look/index.mjs';
-import { createPresentation, maxPresentationParticles, presentationKinds } from '../../kits/style-packs/_shared/look/presentation.mjs';
-import { pack as comic } from '../../kits/style-packs/bold-comic/look.mjs';
-import { pack as pixel } from '../../kits/style-packs/cozy-pixel/look.mjs';
-import { pack as ink } from '../../kits/style-packs/ink-and-paper/look.mjs';
-import { easeOut } from '../../kits/style-packs/_shared/draw.mjs';
-import { motionTheme } from '../../kits/style-packs/_shared/recipes.mjs';
+import { createContentBindings } from '../../../modes/guided/style-packs/_shared/look/content.mjs';
+import { createLook, role } from '../../../modes/guided/style-packs/_shared/look/index.mjs';
+import { createPresentation, maxPresentationParticles, presentationKinds } from '../../../modes/guided/style-packs/_shared/look/presentation.mjs';
+import { pack as comic } from '../../../modes/guided/style-packs/bold-comic/look.mjs';
+import { pack as pixel } from '../../../modes/guided/style-packs/cozy-pixel/look.mjs';
+import { pack as ink } from '../../../modes/guided/style-packs/ink-and-paper/look.mjs';
+import { easeOut } from '../../../modes/guided/style-packs/_shared/draw.mjs';
+import { motionTheme } from '../../../modes/guided/style-packs/_shared/recipes.mjs';
 
 const fixture = (file) => readFileSync(new URL(`fixtures/look-content/${file}`, import.meta.url), 'utf8');
 const acoustics = JSON.parse(fixture('acoustics.json'));
@@ -18,7 +18,7 @@ const at = Object.freeze({ x: 100, y: 70 });
 const from = Object.freeze({ x: 36, y: 70 });
 const anchors = { from };
 const packs = { 'bold-comic': comic, 'cozy-pixel': pixel, 'ink-and-paper': ink };
-const tokens = (id) => JSON.parse(readFileSync(new URL(`../../kits/style-packs/${id}/pack.json`, import.meta.url), 'utf8'));
+const tokens = (id) => JSON.parse(readFileSync(new URL(`../../../modes/guided/style-packs/${id}/pack.json`, import.meta.url), 'utf8'));
 
 function canvasTrace() {
   const marks = [];

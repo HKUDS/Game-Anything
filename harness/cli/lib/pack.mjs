@@ -8,8 +8,8 @@ import sharp from 'sharp';
 import { checkStyle, composeCovers, hubCover, logoText, RATIOS, readKeyart } from './pack-cover.mjs';
 import { CLIP, clipSheet, encodeClip, judgeMotion, loadSteps, motionReport, recordRun, sampleTimes } from './pack-gif.mjs';
 import { keyartPrompt, runKeyartJob, writeKeyartJob } from './pack-keyart.mjs';
-import { openBrowser, serve, UsageError } from './runtime.mjs';
-import { assetAttribution } from './assets.mjs';
+import { openBrowser, serve, UsageError } from '../../core/runtime.mjs';
+import { assetAttribution } from '../../tools/assets.mjs';
 import { registryAssetLicense } from './registry.mjs';
 import { hubBudget } from './showcase.mjs';
 import { captureViewport, declaredLocaleProblems, localeConfig, manifestOptionsProblems, shippedLocale } from './presentation.mjs';
@@ -57,7 +57,7 @@ export function readTitles({ root, manifest, cover, languages }) {
 function stylePackOf(id) {
   if (!id) return null;
   if (!/^[a-z0-9-]+$/.test(id)) throw new UsageError('style pack ids are lowercase words with hyphens');
-  const pack = readJson(path.join(REPO, 'harness/kits/style-packs', id, 'pack.json'));
+  const pack = readJson(path.join(REPO, 'modes/guided/style-packs', id, 'pack.json'));
   if (!pack) throw new UsageError(`unknown style pack ${id}`);
   return pack;
 }
@@ -76,7 +76,7 @@ async function readFont({ root, manifest, cover }) {
   if (!pack) return { family: null, weight: spec.weight ?? 800, bytes: null, source: 'system' };
   const asset = pack.assets.find((row) => row.path === 'display.woff2');
   const local = path.join(root, 'game', 'assets', `style-${id}`, 'display.woff2');
-  const file = existsSync(local) ? local : path.join(REPO, 'harness/kits/style-packs', '_pinned', asset.sha256);
+  const file = existsSync(local) ? local : path.join(REPO, 'modes/guided/style-packs', '_pinned', asset.sha256);
   if (!existsSync(file)) throw new UsageError(`style pack ${id} display font is not installed (${asset.sha256.slice(0, 12)})`);
   return { family: pack.tokens.type.family, weight: pack.tokens.type.weight, bytes: await readFile(file), mime: 'font/woff2',
     source: `style pack ${id}`, license: asset.license };

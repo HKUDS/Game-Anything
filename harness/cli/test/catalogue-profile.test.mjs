@@ -84,7 +84,7 @@ const python = spawnSync('python3', ['-B', '-c', 'import jsonschema']);
 test('manifest schema with the catalogue format agrees with the gate', {
   skip: python.status !== 0 && 'requires the .py client jsonschema',
 }, () => {
-  const schema = JSON.parse(readFileSync(new URL('../../kits/schemas/ga.schema.json', import.meta.url), 'utf8'));
+  const schema = JSON.parse(readFileSync(new URL('../../core/schemas/ga.schema.json', import.meta.url), 'utf8'));
   const normalized = Object.fromEntries(profileCases.flatMap(({ manifest }) =>
     Object.values(manifest.catalogue ?? {})
       .filter((value) => typeof value === 'string')

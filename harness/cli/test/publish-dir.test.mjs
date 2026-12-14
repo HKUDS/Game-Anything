@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { publishDirectory } from '../../kits/genre-templates/_shared/publish-dir.mjs';
+import { publishDirectory } from '../../../modes/guided/templates/_shared/publish-dir.mjs';
 
 // Windows refuses to rename a directory onto any existing directory, even an empty one.
 const windowsRename = (from, to) => {

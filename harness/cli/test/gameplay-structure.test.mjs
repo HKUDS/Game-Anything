@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { openBrowser, serve } from '../lib/runtime.mjs';
-import { difficulty } from '../lib/suites.mjs';
+import { openBrowser, serve } from '../../core/runtime.mjs';
+import { difficulty } from '../../evaluation/suites.mjs';
 import { fixture } from './fixtures/bound-campaign/package.mjs';
 
 test('difficulty reports actual campaign phases, changed rule effects and scoped human timing', async (t) => {

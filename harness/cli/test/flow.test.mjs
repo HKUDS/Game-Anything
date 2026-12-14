@@ -8,7 +8,7 @@ import { networkInterfaces, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { playableIdentity } from '../lib/blind.mjs';
-import { serve } from '../lib/runtime.mjs';
+import { serve } from '../../core/runtime.mjs';
 import { runtimeDigest } from '../lib/preview-runtime.mjs';
 import { evidenceSet, packageDigest, suiteApplicability, verificationDigest, verificationPlan, verificationStatus } from '../lib/registry.mjs';
 import { QUICK_CHECK, STAGES, artProblems, conceptProblems, findProjects, flowStatus, handoverReview, kickoffProblems, newProject, pickProblems, recordDelivery, sliceProblems, sameTopic, styleProblems, templateGate, tryClassroomEntry, verificationDisclosure, verifyDeliveryLink, verifyProblems } from '../lib/flow.mjs';
@@ -100,7 +100,7 @@ const pickRecord = (concept, answer) => ({ question: pickOptions.map(({ rendered
 
 const requirements = { version: 1, frozen: true, userWords: `${REQUEST}\n你定`, requirements: [{ id: 'R1', text: 'adults, 5 minutes', source: 'user', quote: '你定', check: { kind: 'play' } }] };
 const decision = (stage, verdict, note) => ({ stage, source: 'x', revision: 'r', verdict, note, at: '2026-12-10T00:00:00Z' });
-const legacy = (root) => write(root, 'production/flow.json', { ...read(root, 'production/flow.json'), version: 1 });
+const legacy = (root) => write(root, 'production/flow.json', { ...read(root, 'production/flow.json'), creationMode: undefined, version: 1 });
 const anim = { cases: [{ id: 'first', seed: 1, prefix: [], action: 'start' }] };
 const source = { id: 'yard-spec', publisher: 'Yard rules author', version: '2', scope: 'public',
   file: 'design/yard-spec.md', summary: 'Acceptance for an adjacent swap' };
@@ -453,7 +453,7 @@ test('the person picks a passing concept', () => {
   assert.match(pickProblems(root)[0], /refresh review for this revision: card A \(yard\)/);
 });
 
-test('code-drawn art needs every better route ruled out and recorded attempts', () => {
+test('code needs no provider search while open art requires a real source', () => {
   const root = project();
   write(root, 'design/animation.md', motionPlan);
   write(root, 'design/art-bible.json', bible);
@@ -464,17 +464,8 @@ test('code-drawn art needs every better route ruled out and recorded attempts', 
   assert.ok(artProblems(root).some((p) => p.includes('no successful ga art family run')));
   write(root, 'design/art-family.json', { attempts: [{ id: 'kenney-tiny-town', ok: true, files: 120 }] });
   assert.deepEqual(artProblems(root), []);
-  write(root, 'design/art-route.json', { route: 'code', why: 'no key', tried: ['gen'] });
-  assert.ok(artProblems(root).some((p) => p.includes('local, open')));
-  write(root, 'design/art-route.json', { route: 'code', why: 'no key', tried: ['gen', 'local', 'open'], triedNotes: 'No open train sprites fit.' });
   rmSync(path.join(root, 'design/art-family.json'));
-  const problems = artProblems(root);
-  assert.ok(problems.some((p) => p.includes('open-family attempt')));
-  assert.ok(problems.some((p) => p.includes('open-asset search')));
-  write(root, 'design/art-family.json', { attempts: [{ id: 'kenney-tiny-town', ok: false, error: 'offline' }] });
-  write(root, 'design/art-search.json', { query: 'train sprites', results: [] });
-  assert.match(artProblems(root).join('\n'), /recorded open-asset search/);
-  write(root, 'design/art-search.json', { query: 'train sprites', at: new Date().toISOString(), results: [] });
+  write(root, 'design/art-route.json', { route: 'code', why: 'Procedural terrain follows the simulation' });
   assert.deepEqual(artProblems(root), []);
 });
 
@@ -840,10 +831,14 @@ test('a delivered flow game starts a concrete polish round with fresh review and
   write(root, 'production/checkpoints.json', { version: 1, decisions: [...decisions, { ...decisions[1], round: 2, at }] });
   assert.match(flowStatus(root).stages[2].problems[0], /full verification for polish round 2/);
   write(root, 'qa/verification.json', { ...verifyFixture(root, { at, overrides }), notVerified: disclosure });
+  assert.match(run('next', root).stdout, /outstanding independent requirements review/);
+  const reviewed = verifyFixture(root, { at });
+  const updated = verificationDisclosure(reviewed.suites, id => `npx --no-install ga verify . --only ${id}`, 'zh-CN');
+  write(root, 'qa/verification.json', { ...reviewed, notVerified: updated });
   const polished = run('next', root);
   assert.match(polished.stdout, /步骤 4\/4: 交付可玩版本/);
   assert.match(polished.stdout, /方向是否合适，以及最想先改什么/);
-  assert.ok(polished.stdout.endsWith(`${disclosure}\n`));
+  assert.ok(polished.stdout.endsWith(`${updated}\n`));
   assert.equal(run('start', root, 'Shorten the timer').status, 0);
   assert.equal(read(root, 'production/flow.json').round, 3);
 });

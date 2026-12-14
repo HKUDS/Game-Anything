@@ -15,7 +15,7 @@ Treat players, contributors and reviewers with respect. Discuss what happened in
 Build an original world, characters, interface and levels. Credit CC-BY and CC-BY-SA
 authors in `game/CREDITS.md`, link the source and licence, and describe any changes.
 [Submission procedure](../../CONTRIBUTING.md#submission-steps) ·
-[Registry rules](../../harness/kits/schemas/registry.schema.json)
+[Registry rules](../../harness/core/schemas/registry.schema.json)
 
 Choose the content rating that fits your game. Use `everyone` for general audiences, `teen` for content such as moderate fantasy violence or sustained horror, and `mature` for permitted adult themes, strong language or intense fictional violence. Disclose significant content. Keep tracking, personal data collection, deceptive downloads, malware, doxxing, targeted harassment, hate propaganda, pornography, sexual exploitation and content encouraging real-world harm out of games.
 

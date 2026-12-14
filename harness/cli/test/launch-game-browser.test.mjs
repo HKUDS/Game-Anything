@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { evaluatePolicy } from '../lib/arena.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 import { workerBrowser } from './worker-browser.mjs';
 
 const getBrowser = workerBrowser(() => openBrowser('chromium'));

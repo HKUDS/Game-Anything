@@ -5,14 +5,14 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import * as THREE from '../../kits/engine-templates/3d/game/assets/three/three.module.js';
-import { boxEntry, makeCameraRig } from '../../skills/ga-build/kit/three/camera.js';
-import { makeCharacter } from '../../skills/ga-build/kit/three/character.js';
+import * as THREE from '../../../modes/guided/starters/3d/game/assets/three/three.module.js';
+import { boxEntry, makeCameraRig } from '../../../modes/guided/skills/ga-build/kit/three/camera.js';
+import { makeCharacter } from '../../../modes/guided/skills/ga-build/kit/three/character.js';
 import { loadEnv } from '../lib/env.mjs';
-import { AGENT_SCRIPT, openBrowser, pressStart, serve } from '../lib/runtime.mjs';
+import { AGENT_SCRIPT, openBrowser, pressStart, serve } from '../../core/runtime.mjs';
 
-const kit = new URL('../../skills/ga-build/kit/three/', import.meta.url);
-const starter = fileURLToPath(new URL('../../kits/engine-templates/3d/', import.meta.url));
+const kit = new URL('../../../modes/guided/skills/ga-build/kit/three/', import.meta.url);
+const starter = fileURLToPath(new URL('../../../modes/guided/starters/3d/', import.meta.url));
 const spread = (id, count) => Array(count).fill(id);
 
 test('3D starter ships the synchronized kit and fixed-step controller resolves a hatch and ramp', async () => {

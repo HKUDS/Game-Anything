@@ -91,7 +91,7 @@ const errors = (entry, root) => checkEntry(entry, root).problems.join('\n');
 
 test('one plan folds the general suites into six headlines and keeps production in portfolio', () => {
   const plan = verificationPlan({});
-  for (const id of ['onboarding', 'copy', 'firstlook', 'anim', 'art', 'env', 'spec']) {
+  for (const id of ['onboarding', 'copy', 'firstlook', 'anim', 'art', 'env', 'spec', 'audio']) {
     assert.ok(plan.names.includes(id), id);
   }
   const suites = Object.fromEntries(plan.names.map((id) => [id, { status: 'PASS' }]));

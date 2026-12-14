@@ -4,8 +4,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { generateAsset, checkManifest } from '../lib/assets.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { generateAsset, checkManifest } from '../../tools/assets.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 import { generateVideo, videoProviders } from '../lib/video-gen.mjs';
 
 const env = { DASHSCOPE_API_KEY: 'wan-test', DASHSCOPE_WORKSPACE_ID: 'ws-demo', ARK_API_KEY: 'ark-test' };

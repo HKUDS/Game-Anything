@@ -1,11 +1,12 @@
-import { ruleSourceProblems } from '../../skills/ga-domain/rule-sources.mjs';
+import { requirementDigest, evidenceMatches } from '../../evaluation/review-binding.mjs';
+import { ruleSourceProblems } from '../../evaluation/rule-sources.mjs';
 import { listing, localeConfig as hubLocales } from '../../../gamehub/policy.mjs';
 import { matchesDownloadReceipt } from '../../../gamehub/strings.mjs';
 import { canvasA11yResult } from './a11y.mjs';
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { checkManifest } from './assets.mjs';
+import { checkManifest } from '../../tools/assets.mjs';
 import { BLIND_REPORT, playableIdentity } from './blind.mjs';
 import { catalogueProblems } from './art.mjs';
 import { stylePackDigest, styleReview } from './styles.mjs';
@@ -15,7 +16,7 @@ import { declaredLocaleProblems, localeConfig, manifestOptionsProblems, portfoli
 import { productionContract } from './production.mjs';
 import { externalEvidenceDirectory, packageLayoutProblems, releaseEvidenceDirectory } from './package-layout.mjs';
 
-const schema = JSON.parse(readFileSync(new URL('../../kits/schemas/registry.schema.json', import.meta.url)));
+const schema = JSON.parse(readFileSync(new URL('../../core/schemas/registry.schema.json', import.meta.url)));
 // Classification also used by the community verifier to distinguish machine and review evidence.
 export const REVIEW_GATES = Object.freeze(['art', 'spec', 'blind', 'firstlook', 'experience']);
 
@@ -33,7 +34,7 @@ export const PLAYER_CHECKS = Object.freeze([
     suites: ['determinism', 'env', 'mastery'] },
 ]);
 
-const simplifiedSuites = [...new Set([...PLAYER_CHECKS.flatMap(({ suites }) => suites), 'spec'])];
+const simplifiedSuites = [...new Set([...PLAYER_CHECKS.flatMap(({ suites }) => suites), 'spec', 'audio'])];
 export const PORTFOLIO_SUITES = Object.freeze(['production']);
 
 const CLAIMS_BY_SUITE = { groundTruth: 'knowledge', determinism: 'agents', env: 'agents', mastery: 'agents' };
@@ -325,9 +326,15 @@ const storefrontMedia = /^store\/(?:play\.(?:gif|webp)|(?:play|pack)-sheet\.jpg|
 // Hash stable inputs, excluding generated QA and storefront outputs.
 export function packageDigest(root, { files } = packageInventory(root), fingerprints) {
   const hash = createHash('sha256');
+  const cited = new Set();
+  if (files.has('qa/review.json')) {
+    let review;
+    try { review = JSON.parse(readFileSync(files.get('qa/review.json'), 'utf8')); } catch {}
+    if (Array.isArray(review?.verdicts)) for (const row of review.verdicts) cited.add(row?.evidence);
+  }
   for (const relative of [...files.keys()].sort()) {
-    if (storefrontMedia.test(relative) || relative === 'store/pack-report.json' ||
-        relative === 'qa/verification.json' || /^qa\/(shots|video|subsets|sessions)\//.test(relative)) continue;
+    if (!cited.has(relative) && (storefrontMedia.test(relative) || relative === 'store/pack-report.json' ||
+        relative === 'qa/verification.json' || /^qa\/(shots|video|subsets|sessions)\//.test(relative))) continue;
     let content = readFileSync(files.get(relative));
     if (relative === 'production/flow.json') {
       let flow;
@@ -572,8 +579,11 @@ function reviewProblems(entry, files, evidence, buildDigest) {
     new Set(sessions.map((name) => String(name).trim().toLowerCase())).size !== sessions.length) {
     problems.push('review, art review and blind play must identify separate sessions outside the builder session');
   }
-  if (!Array.isArray(spec.verdicts) || reviewable.some(({ id }) => !spec.verdicts.some((verdict) =>
-    verdict.id === id && verdict.status === 'built' && (evidence.has(verdict.evidence) || files.has(verdict.evidence))))) {
+  if (!Array.isArray(spec.verdicts) || reviewable.some(row => !spec.verdicts.some(verdict => {
+    const file = files.get(verdict.evidence) ?? evidence.get(verdict.evidence);
+    return verdict.id === row.id && verdict.status === 'built' && spec.session?.buildDigest === buildDigest &&
+      spec.session.requirements?.[row.id] === requirementDigest(row) && file && evidenceMatches(verdict, readFileSync(file));
+  }))) {
     problems.push('reviewed requires an evidenced built verdict for every visual and play requirement');
   }
   if (art.verdict !== 'pass' || blind.isolated !== true || blind.reachedEnding !== true ||

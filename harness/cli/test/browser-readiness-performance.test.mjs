@@ -5,8 +5,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { anim } from '../lib/anim.mjs';
 import { notext } from '../lib/notext.mjs';
-import { record } from '../lib/record.mjs';
-import { BROWSER_READY_MS, launchBrowser, loadPackage, serve } from '../lib/runtime.mjs';
+import { record } from '../../feedback/record.mjs';
+import { BROWSER_READY_MS, launchBrowser, loadPackage, serve } from '../../core/runtime.mjs';
 import { workerBrowser } from './worker-browser.mjs';
 
 const getBrowser = workerBrowser();
@@ -59,8 +59,8 @@ test('virtual animation excludes CSS transitions and live timing rejects sustain
   const ctx = await fixture(t, 'anim-good', (html) => html
     .replace('data-variant="good"', 'data-variant="timing-fixture"')
     .replace('button:focus-visible', 'canvas { transition: opacity 2s; }\n  button:focus-visible'));
-  await cp(new URL('../../skills/ga-animation/kit/', import.meta.url), ctx.pkg.path('game/animation'), { recursive: true });
-  await cp(new URL('../../skills/ga-build/kit/life/', import.meta.url), ctx.pkg.path('game/life'), { recursive: true });
+  await cp(new URL('../../../modes/guided/skills/ga-animation/kit/', import.meta.url), ctx.pkg.path('game/animation'), { recursive: true });
+  await cp(new URL('../../../modes/guided/skills/ga-build/kit/life/', import.meta.url), ctx.pkg.path('game/life'), { recursive: true });
   ctx.pkg.manifest.anim.cases.length = 1;
   const virtualDurations = [];
   for (const slowFrames of [false, true]) {

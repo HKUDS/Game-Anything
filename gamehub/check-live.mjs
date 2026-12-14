@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { driveWitness, validWitnessCase, witnessMatches, witnessObservation } from '../harness/cli/lib/live-input.mjs';
-import { BROWSER_READY_MS, launchBrowser } from '../harness/cli/lib/runtime.mjs';
+import { BROWSER_READY_MS, launchBrowser } from '../harness/core/runtime.mjs';
 import { buildDigestPattern, matchesDownloadReceipt } from './strings.mjs';
 
 const policy = (response, directive) => response.headers.get('content-security-policy')?.split(';')

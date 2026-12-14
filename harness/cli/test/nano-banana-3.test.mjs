@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { generateAsset } from '../lib/assets.mjs';
+import { generateAsset } from '../../tools/assets.mjs';
 import { loadProviders, resolveParams } from '../lib/providers/index.mjs';
 
 const provider = (await loadProviders({})).find(p => p.id === 'nano-banana-3');

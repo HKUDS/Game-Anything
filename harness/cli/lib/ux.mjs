@@ -1,7 +1,7 @@
 // UX gates use only the public Game API and the rendered DOM.
 import { isDeepStrictEqual } from 'node:util';
 import sharp from 'sharp';
-import { BROWSER_READY_MS, gameReady, openGame, RESULT_PRESENTATION_MS } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, openGame, RESULT_PRESENTATION_MS } from '../../core/runtime.mjs';
 import { driveWitness, validWitnessCase } from './live-input.mjs';
 import { scriptMatches } from './i18n.mjs';
 import { animPlanProblem, targetCueEvidence } from './anim.mjs';

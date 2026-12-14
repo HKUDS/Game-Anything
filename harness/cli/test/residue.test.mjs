@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { materializeTemplate, templates, templateThemeFiles } from '../../kits/genre-templates/build.mjs';
+import { materializeTemplate, templates, templateThemeFiles } from '../../../modes/guided/templates/build.mjs';
 import { MAX_TEMPLATE_STRING_SHARE, measureResidue, templateResidue, topicMatch } from '../lib/residue.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const ZH_REQUEST = '帮我做一个关于冒泡排序的一个游戏';
@@ -164,8 +164,14 @@ test('topic hints work in Chinese and English without deciding fit', async (t) =
 
 test('shipped games share little text with any template and declare the topic they were asked for', () => {
   const baselines = templates.map((family) => [family, templateThemeFiles(family)]);
+  // These standalone releases have no Guided brief. Keep independent topic
+  // expectations so a missing or unrelated learning goal cannot validate itself.
+  const releaseTopics = {
+    brushwalk: 'brushwork', garden: 'volume', reef: 'pitch', relay: 'Morse', sky: 'crosswind',
+  };
   let highest = 0;
-  for (const name of readdirSync(path.join(root, 'games'))) {
+  const catalog = JSON.parse(readFileSync(path.join(root, 'gamehub/catalog.config.json'), 'utf8'));
+  for (const name of catalog.firstParty) {
     const dir = path.join(root, 'games', name);
     const pkg = loadPackage(dir);
     for (const [family, themes] of baselines) {
@@ -174,7 +180,10 @@ test('shipped games share little text with any template and declare the topic th
         highest = Math.max(highest, row.stringShare);
       }
     }
-    const topic = topicMatch(pkg.requirements.userWords, `${pkg.manifest.domain} ${pkg.manifest.knowledgeGoal}`);
+    assert.ok(pkg.manifest.knowledgeGoal?.trim(), name + ': missing learning goal');
+    const request = pkg.requirements ? pkg.requirements.userWords : releaseTopics[name];
+    assert.ok(request, name + ': missing topic brief');
+    const topic = topicMatch(request, `${pkg.manifest.domain} ${pkg.manifest.knowledgeGoal}`);
     assert.ok(topic.judged && topic.matched.length, `${name}: ${topic.terms.join(', ')}`);
   }
   // Healthy maximum 0.12 (orbit against orbital-puzzle); an untouched template keeps over 0.95.

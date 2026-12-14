@@ -1,0 +1,18 @@
+[
+  {
+    "id": "tide-glider",
+    "text": "Create a real-time 3D gliding game inside a tidal canyon. Steer a visible ray through cross currents and coast through three gates before oxygen runs out. Show depth, drift and recovery through camera motion and moving kelp. Make it readable with the sound muted on a portrait phone.",
+    "criteria": {
+      "firstlook": "Identify the ray, the next gate, the direction of drift and how to steer against it on both devices.",
+      "domain": "Current and forward velocity combine. Compare sustained compensation with a late turn that misses the gate."
+    }
+  },
+  {
+    "id": "pulse-garden",
+    "text": "Make a musical garden where a small moth pollinates flowers on alternating downbeats. Let me switch between two rhythms under increasing pressure. Compose original adaptive music, animate anticipation and mark timing visually so the round also works muted. Stage both endings and a quick retry.",
+    "criteria": {
+      "firstlook": "Identify the moth, next receptive flower, beat indicator, and first input without relying on sound.",
+      "domain": "On-beat choices advance pollination. The alternate trace must show a missed beat costing progress under the same tempo and seed."
+    }
+  }
+]

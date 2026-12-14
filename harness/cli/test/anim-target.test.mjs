@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { anim, targetCueEvidence } from '../lib/anim.mjs';
 import { feel } from '../lib/ux.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 const harnessDir = fileURLToPath(new URL('../../', import.meta.url));
 const fixture = path.join(harnessDir, 'cli/test/fixtures/anim-good');
@@ -23,8 +23,8 @@ async function run(t, variant, action, cases = [lower, win, loss]) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'ga-target-cue-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await cp(fixture, root, { recursive: true });
-  await cp(path.join(harnessDir, 'skills/ga-animation/kit'), path.join(root, 'game/animation'), { recursive: true });
-  await cp(path.join(harnessDir, 'skills/ga-build/kit/life'), path.join(root, 'game/life'), { recursive: true });
+  await cp(path.join(harnessDir, '../modes/guided/skills/ga-animation/kit'), path.join(root, 'game/animation'), { recursive: true });
+  await cp(path.join(harnessDir, '../modes/guided/skills/ga-build/kit/life'), path.join(root, 'game/life'), { recursive: true });
   const html = path.join(root, 'game/index.html');
   await writeFile(html, (await readFile(html, 'utf8'))
     .replace('</style>', `
@@ -122,9 +122,13 @@ test('no cue, remote cue and unrelated prompt cannot satisfy the declared target
 });
 
 test('replay rejects the wrong terminal outcome and an unavailable legal prefix', async (t) => {
-  const rows = await run(t, 'good', probes, [{ ...win, terminal: 'lost' }, { ...win, prefix: ['raise'] }]);
+  const rows = await run(t, 'good', probes, [
+    { ...win, terminal: 'lost' }, { ...win, prefix: ['raise'] },
+    { ...win, synchronousPrefix: true, prefix: ['lower', 'lower'] },
+  ]);
   assert.match(rows[0].problems.join(' '), /expected "lost".*got "won"/);
   assert.match(rows[1].problems.join(' '), /prefix action "raise" is unavailable/);
+  assert.match(rows[2].problems.join(' '), /prefix action "lower" is unavailable/);
 });
 
 test('the reduced alternative must remain visible, allow another input, and work after a live toggle', async (t) => {

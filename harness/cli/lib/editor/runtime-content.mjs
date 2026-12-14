@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { playableIdentity } from '../blind.mjs';
-import { openPackageFile } from '../runtime.mjs';
+import { openPackageFile } from '../../../core/runtime.mjs';
 
 const exec = promisify(execFile);
 const segment = '[a-zA-Z0-9][a-zA-Z0-9._-]*';

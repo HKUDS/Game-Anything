@@ -7,7 +7,7 @@ import { readRounds, roundDir, shotPlan, artViewport } from './art.mjs';
 import { artStagingChecks, captureDecision } from './artstaging.mjs';
 import { playableIdentity } from './blind.mjs';
 import { escapeHTML, sha256 } from './encoding.mjs';
-import { BROWSER_READY_MS, gameReady, loadPackage, openBrowser, openGame, pressStart, serve, UsageError } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, loadPackage, openBrowser, openGame, pressStart, serve, UsageError } from '../../core/runtime.mjs';
 import { packReviewGroups, packRuleDigest, shufflePackTrials, stylePackDigest } from './styles.mjs';
 
 const BOARD_FACTOR = 0.75;

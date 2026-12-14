@@ -57,7 +57,7 @@ test('a timer advancing the game in test mode → determinism fails', (t) => ass
 test('world fails when a text column crowds the playable scene', (t) =>
   assert.equal(status(t, 'validate', 'mut-reader', 'world'), 'FAIL'));
 test('ga init --realtime / --engine realtime copies the realtime starter; unknown engine is a usage error', (t) => {
-  const rt = readFileSync(path.join(HERE, '..', '..', 'kits/engine-templates/realtime/game/rules.js'), 'utf8');
+  const rt = readFileSync(path.join(HERE, '..', '..', '../modes/guided/starters/realtime/game/rules.js'), 'utf8');
   for (const flags of [['--realtime'], ['--engine', 'realtime']]) {
     const d = path.join(scratch(t), 'g');
     const r = spawnSync(process.execPath, [GA, 'init', d, ...flags, '--id', 'g', '--title', 'G'], { encoding: 'utf8' });

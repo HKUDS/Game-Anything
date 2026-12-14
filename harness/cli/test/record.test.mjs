@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
-import { record } from '../lib/record.mjs';
+import { record } from '../../feedback/record.mjs';
 import { playableIdentity } from '../lib/blind.mjs';
 import { sha256 } from '../lib/encoding.mjs';
 import { checkArtifacts, reference, starter } from './record-fixture.mjs';

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { playableIdentity } from './blind.mjs';
 import { isPackageBodyPath } from './package-layout.mjs';
 
-const workflows = new URL('../../skills/ga-production/workflows/', import.meta.url);
+const workflows = new URL('../../../modes/guided/skills/ga-production/workflows/', import.meta.url);
 const idPattern = /^[a-z0-9][a-z0-9_-]*$/i;
 const placeholder = /\b(?:todo|tbd|tba|fixme|lorem(?: ipsum)?|coming soon|fill in later|insert here)\b|\[(?:placeholder|insert|fill in)[^\]]*\]|(?:待补(?:充)?|待填写|待定|占位文本)/iu;
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });

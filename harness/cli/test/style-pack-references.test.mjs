@@ -18,8 +18,8 @@ test('shipped packs carry no sample game title and no store page', () => {
 test('a reference may omit its page but a present page must be https', async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'ga-pack-refs-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const packs = path.join(root, 'harness/kits/style-packs');
-  await cp(path.join(repo, 'harness/kits/style-packs/cozy-pixel'), path.join(packs, 'cozy-pixel'), { recursive: true });
+  const packs = path.join(root, 'modes/guided/style-packs');
+  await cp(path.join(repo, 'modes/guided/style-packs/cozy-pixel'), path.join(packs, 'cozy-pixel'), { recursive: true });
   const file = path.join(packs, 'cozy-pixel/pack.json');
   const pack = JSON.parse(await readFile(file, 'utf8'));
   const write = (references) => writeFile(file, JSON.stringify({ ...pack, references }));

@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { openPolicy } from './arena.mjs';
 import { sha256 } from './encoding.mjs';
-import { openPackageFile, UsageError } from './runtime.mjs';
+import { openPackageFile, UsageError } from '../../core/runtime.mjs';
 
 const builtinPolicies = new Set(['random', 'idle', 'trained']);
 const policyExtension = /\.(?:js|mjs|cjs|py)$/;

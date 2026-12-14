@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { escapeHTML as esc, sha256 } from './encoding.mjs';
-import { UsageError } from './runtime.mjs';
+import { UsageError } from '../../core/runtime.mjs';
 import { cjkLocale } from './presentation.mjs';
 
 export const RATIOS = {

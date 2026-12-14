@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { initGame } from '../lib/init.mjs';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
-const source = path.join(repo, 'harness/kits/genre-templates/card-duel/design');
+const source = path.join(repo, 'modes/guided/templates/card-duel/design');
 
 test('init compiles the selected topic independently of the pack and keeps template titles', (t) => {
   const root = mkdtempSync(path.join(tmpdir(), 'ga-card-duel-fill-'));

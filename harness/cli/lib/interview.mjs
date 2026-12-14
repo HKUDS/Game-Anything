@@ -1,6 +1,6 @@
-import { lintRequirements } from './suites.mjs';
+import { lintRequirements } from '../../evaluation/suites.mjs';
 import { dealStylePack, listStylePacks, pickStylePack } from './styles.mjs';
-import { UsageError } from './runtime.mjs';
+import { UsageError } from '../../core/runtime.mjs';
 import { detectCapabilities } from './capabilities.mjs';
 import { clarifyTeamSummary, createTeamPlan, saveTeamPlan } from './team.mjs';
 
