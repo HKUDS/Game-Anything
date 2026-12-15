@@ -417,12 +417,14 @@ export async function pairedMatch(dir, env, a, b, tasks, { keepTrace = false, al
     const episodes = [], differences = [];
     for (const [index, task] of tasks.entries()) {
       env.reset(task);
-      requireThat(env.seats().length === 2, 'Paired arena matches require exactly two seats');
+      const seats = env.seats();
+      requireThat(seats.length === 2, 'Paired arena matches require exactly two seats');
+      const [first, second] = seats;
       const opts = { keepTrace, policySeed: (0x1ca12 + index * 47) >>> 0 };
       const forward = requireComplete(await playEpisode(env, task, [policyA, policyB], opts));
       const reverse = requireComplete(await playEpisode(env, task, [policyB, policyA], opts));
-      const aScores = [seatScore(Object.values(forward.outcomes)[0]), seatScore(Object.values(reverse.outcomes)[1])];
-      const bScores = [seatScore(Object.values(forward.outcomes)[1]), seatScore(Object.values(reverse.outcomes)[0])];
+      const aScores = [seatScore(forward.outcomes[first]), seatScore(reverse.outcomes[second])];
+      const bScores = [seatScore(forward.outcomes[second]), seatScore(reverse.outcomes[first])];
       differences.push((aScores[0] + aScores[1] - bScores[0] - bScores[1]) / 2);
       episodes.push({ forward, reverse });
     }

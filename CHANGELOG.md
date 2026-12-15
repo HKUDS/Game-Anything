@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `ga verify --evidence-dir` inside the game package, `ga publish` of a package whose id is not a lowercase slug, and `ga styles --match` with a missing or malformed file print a one-line `ga:` message instead of a stack trace.
+- `ga verify --only` with a mistyped suite names it and lists the valid suites, and an empty entry such as `--only launch,` says so instead of reporting a blank name.
+- The 3D starter's ramp is lit as a flat slope with two upright sides. Its faces used to share blended normals at the corners, so the slope shaded like a rounded mound and the side facing away from the light was lit as if it faced up.
+
 ## [0.1.3](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.3) — 2026-12-14
 
 - [Install from npm](https://www.npmjs.com/package/game-anything). Run `npx --yes game-anything@latest init` in a new directory to install the CLI, Native and Guided workflows, coding assistant skills, headless Chromium, Python audio checks, Gymnasium and FFmpeg. Existing workspace instructions are preserved.
@@ -58,8 +64,6 @@ This first GitHub release collects changes since the [December 6 source launch](
 - `ga arena` refuses fixed seeds that reset to the same starting state, such as `1,0`, so the reported interval does not count one environment twice.
 - The Verifiers adapter reports the reward collected so far when a trace stops before the game ends, instead of 0.
 - `VecEnv.step_selected` checks every worker index before stepping any worker, so a bad index no longer leaves the other workers already stepped.
-- `ga verify --evidence-dir` inside the game package, `ga publish` of a package whose id is not a lowercase slug, and `ga styles --match` with a missing or malformed file print a one-line `ga:` message instead of a stack trace.
-- `ga verify --only` with a mistyped suite names it and lists the valid suites, and an empty entry such as `--only launch,` says so instead of reporting a blank name.
 
 ### Fixed — Windows, installation and GameHub
 

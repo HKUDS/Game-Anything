@@ -58,8 +58,10 @@ export function makeWorkshop(THREE, scene, layout) {
     left, 0, ramp.top, right, 0, ramp.top,
   ], 3));
   slope.setIndex([0, 1, 2, 1, 3, 2, 0, 2, 4, 1, 5, 3]);
-  slope.computeVertexNormals();
-  scene.add(new THREE.Mesh(slope, new THREE.MeshLambertMaterial({ color: colors.lip, side: THREE.DoubleSide })));
+  // Faces do not share corners, so the slope and the two cheeks each get their own normal.
+  const wedge = slope.toNonIndexed();
+  wedge.computeVertexNormals();
+  scene.add(new THREE.Mesh(wedge, new THREE.MeshLambertMaterial({ color: colors.lip, side: THREE.DoubleSide })));
   box(scene, colors.beam, ramp.x, ramp.rise / 2, (ramp.top + ramp.far) / 2,
     ramp.w, ramp.rise, ramp.top - ramp.far);
   for (let i = 1; i < 8; i++) {
