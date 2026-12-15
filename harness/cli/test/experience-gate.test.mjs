@@ -46,7 +46,7 @@ const passingDetails = () => ({
   verdicts: Object.fromEntries(PLAY_EXPERIENCE_MOMENTS.map((key) => [key, { status: 'PASS', reason: 'seen' }])),
   sceneVerdicts: {
     ...Object.fromEntries(PLAY_EXPERIENCE_MOMENTS.map((key) => [key, { status: 'PASS', reason: 'seen' }])),
-    ending: { status: 'PASS', reason: 'seen', branches: { a: { status: 'PASS', reason: 'seen' }, b: { status: 'FAIL', reason: 'seen' } } },
+    ending: { status: 'PASS', reason: 'seen', branches: { a: { status: 'PASS', reason: 'seen' }, b: { status: 'PASS', reason: 'seen' } } },
   },
   signals: [],
 });
