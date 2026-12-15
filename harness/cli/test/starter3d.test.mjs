@@ -5,11 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { AGENT_SCRIPT, imageStats, openBrowser, pressStart, serve } from '../lib/runtime.mjs';
+import { AGENT_SCRIPT, imageStats, openBrowser, pressStart, serve } from '../../core/runtime.mjs';
 import { ownedResources } from './owned-resources.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
-const canonicalKernel = new URL('../../kits/engine-templates/realtime/game/ga-kernel.js', import.meta.url);
+const canonicalKernel = new URL('../../../modes/guided/starters/realtime/game/ga-kernel.js', import.meta.url);
 
 const runGa = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
 
@@ -63,7 +63,7 @@ test('ga init --engine 3d ships a starter that passes validate and playtest', (t
   assert.ok(installed.assets.length > 0);
   const ledger = JSON.parse(readFileSync(path.join(dir, 'game/assets/manifest.json'), 'utf8'));
   assert.deepEqual(ledger.assets.map((asset) => asset.path).sort(), [
-    'three/three.core.js', 'three/three.module.js',
+    'three/three.core.js', 'three/three.module.js', 'three/three.webgpu.js',
     ...installed.assets.map((asset) => `style-${installed.id}/${asset.path}`),
   ].sort());
   const fileCount = ledger.assets.length;
@@ -113,6 +113,9 @@ test('3D canvas draws and the same pulse action resolves differently across shie
   await page.waitForFunction(() => window.__GA_THREE__?.(), null, { polling: 50 });
   assert.equal(await page.evaluate(() => window.__GA__?.version), 1);
   assert.ok(await page.locator('.pad:not([inert])').count(), 'first frame exposes input without rAF');
+  const counters = await page.evaluate(() => window.__GA_PERF__());
+  assert.ok(counters.drawCalls > 0 && counters.instances > 0 && counters.textureBytes >= 0);
+  assert.equal(await page.evaluate(() => window.__GA_READY__), true);
   await page.evaluate(() => window.resumeFrames());
 
   await page.waitForFunction(() => window.__GA_LIFE__?.()?.actors.length >= 2);

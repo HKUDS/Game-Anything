@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { verificationDigest } from '../lib/registry.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 import { styleConformance } from '../lib/styles.mjs';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));

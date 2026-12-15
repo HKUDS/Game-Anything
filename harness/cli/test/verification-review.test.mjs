@@ -7,10 +7,11 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { playableIdentity } from '../lib/blind.mjs';
+import { createHash } from 'node:crypto';
 import { experienceHash } from '../lib/play-experience.mjs';
 import { runtimeDigest } from '../lib/preview-runtime.mjs';
 import { evidenceSet, suiteApplicability, verificationDigest, verificationPlan, verificationStatus } from '../lib/registry.mjs';
-import { handoverReview, verifyProblems } from '../lib/flow.mjs';
+import { flowStatus, handoverReview, verificationDisclosure, verifyProblems } from '../lib/flow.mjs';
 import { openProvisionalPreview } from '../lib/checkpoint.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
@@ -58,22 +59,22 @@ function reviewFixture(t) {
   return { root, write, manifest, flow, report, save };
 }
 
-test('a current full result reaches reviewed handover and discloses both scene verdicts as advisory', (t) => {
+test('a failed scene keeps delivery in preview until an independent reassessment passes', (t) => {
   const { root, flow, report, save } = reviewFixture(t);
   assert.deepEqual(verifyProblems(root, flow), []);
   const review = handoverReview(root, flow, report);
-  assert.equal(review.state, 'reviewed');
+  assert.equal(review.state, 'preview');
   assert.deepEqual(review.signals, []);
   assert.equal(review.scene.middle.reason, 'The move lands on a panel.');
   assert.equal(review.scene.ending.branches.b.status, 'FAIL');
 
-  const original = process.env.GA_BLOCK_EXPERIENCE_SCENE;
-  t.after(() => {
-    if (original === undefined) delete process.env.GA_BLOCK_EXPERIENCE_SCENE;
-    else process.env.GA_BLOCK_EXPERIENCE_SCENE = original;
-  });
-  process.env.GA_BLOCK_EXPERIENCE_SCENE = '1';
+  assert.match(review.problems.join(' '), /The move lands on a panel/);
+  const scenes = report.suites.experience.details.sceneVerdicts;
+  scenes.middle = pass();
+  scenes.ending = { ...pass(), branches: { a: pass(), b: fail('no loss feedback') } };
   assert.equal(handoverReview(root, flow, report).state, 'preview');
+  scenes.ending.branches.b = pass();
+  assert.equal(handoverReview(root, flow, report).state, 'reviewed');
   for (const malformed of [{ ...report, scope: 'subset' }, { ...report, suites: {} }, { ...report, runtimeDigest: 'old' }]) {
     save(malformed);
     assert.ok(verifyProblems(root, flow).length > 0);
@@ -97,6 +98,8 @@ test('a panel-dominated interaction requires an explicit answer and both causal 
   assert.match(review.problems.join('\n'), /32 sampled frames.*objects or in panels/);
   report.suites.experience = assessed;
   assert.equal(handoverReview(root, flow, report).state, 'preview');
+  assessed.details.sceneVerdicts.middle = pass();
+  assessed.details.sceneVerdicts.ending = { ...pass(), branches: { a: pass(), b: pass() } };
   assessed.details.signals = [{ signal, activity: 'panels', reason: 'Fertilizing happened in controls below the crop bed.' }];
   assert.equal(handoverReview(root, flow, report).state, 'reviewed');
   assessed.details.verdicts.ending = fail('Both results looked the same.');
@@ -128,7 +131,7 @@ test('a provisional link freezes the verified build and exposes only the public 
 
 test('ga verify checks real touch controls and rejects a touch profile whose opening is keyboard-only', async (t) => {
   const { root, manifest, write } = fixture(t, ['desktop', 'phone', 'tablet']);
-  cpSync(new URL('../../kits/genre-templates/_shared/ga-kernel.js', import.meta.url), path.join(root, 'game/ga-kernel.js'));
+  cpSync(new URL('../../../modes/guided/templates/_shared/ga-kernel.js', import.meta.url), path.join(root, 'game/ga-kernel.js'));
   write(manifest.entry, `<!doctype html><html lang="en"><head><title>Control test</title></head><body>
     <h1 data-ga-copy="title">Control test</h1><button data-ga-action="move">Move</button>
     <script src="./ga-kernel.js"></script><script src="./main.js"></script></body></html>`);
@@ -159,4 +162,33 @@ test('ga verify checks real touch controls and rejects a touch profile whose ope
     assert.match(broken.suites.controls.summary, /phone: start left the game in ready/);
     return true;
   });
+});
+
+test('Native uses shared handover gates without a Guided approval trail', t => {
+  const { root, report, write, save } = reviewFixture(t);
+  rmSync(path.join(root, 'design/kickoff.json'));
+  const request = 'Create a responsive puzzle';
+  write('production/flow.json', { version: 7, request, lang: 'en', creationMode: 'native' });
+  write('requirements.json', { version: 1, frozen: true, userWords: request, requirements: [
+    { id: 'R1', source: 'user', text: request, quote: request, check: { kind: 'play' } },
+  ] });
+  const route = JSON.stringify({ version: 1, mode: 'quiet' });
+  write('qa/audio-route.json', route);
+  report.suites.audio = { status: 'PASS', summary: 'Fixture result', details: {
+    buildDigest: report.buildDigest, routeDigest: createHash('sha256').update(route).digest('hex'),
+  } };
+  report.digest = verificationDigest(root);
+  report.notVerified = verificationDisclosure(report.suites, name => 'ga verify . --only ' + name, 'en');
+  save();
+  assert.equal(flowStatus(root).current.id, 'verify');
+  const experience = report.suites.experience;
+  experience.details.sceneVerdicts = { opening: pass(), middle: pass(), ending: { ...pass(), branches: { a: pass(), b: pass() } } };
+  experience.summary = 'Scene PASS';
+  report.notVerified = verificationDisclosure(report.suites, name => 'ga verify . --only ' + name, 'en');
+  save();
+  const status = flowStatus(root);
+  assert.equal(status.current.id, 'deliver', JSON.stringify(status.stages));
+  assert.equal(status.handover.state, 'reviewed');
+  write('qa/audio-route.json', route + ' ');
+  assert.equal(flowStatus(root).current.id, 'verify');
 });

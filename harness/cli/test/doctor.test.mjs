@@ -21,8 +21,8 @@ for (const host of HOSTS) {
 
     const dest = path.join(cwd, host.skills);
     mkdirSync(dest, { recursive: true });
-    for (const skill of readdirSync(path.join(repo, 'harness/skills'), { withFileTypes: true })) {
-      if (skill.isDirectory()) cpSync(path.join(repo, 'harness/skills', skill.name), path.join(dest, skill.name), { recursive: true });
+    for (const skill of readdirSync(path.join(repo, 'modes/guided/skills'), { withFileTypes: true })) {
+      if (skill.isDirectory()) cpSync(path.join(repo, 'modes/guided/skills', skill.name), path.join(dest, skill.name), { recursive: true });
     }
     const withoutInstructions = skillInventory(cwd);
     assert.equal(withoutInstructions.skills[host.id].ok, true);
@@ -48,8 +48,8 @@ test('doctor counts nanobot skills only when they are copies inside the skill fo
   const cwd = path.join(root, 'workspace');
   const dest = path.join(cwd, '.agents/skills');
   mkdirSync(dest, { recursive: true });
-  const names = readdirSync(path.join(repo, 'harness/skills'), { withFileTypes: true }).filter((skill) => skill.isDirectory()).map((skill) => skill.name);
-  for (const name of names) symlinkSync(path.join(repo, 'harness/skills', name), path.join(dest, name), 'dir');
+  const names = readdirSync(path.join(repo, 'modes/guided/skills'), { withFileTypes: true }).filter((skill) => skill.isDirectory()).map((skill) => skill.name);
+  for (const name of names) symlinkSync(path.join(repo, 'modes/guided/skills', name), path.join(dest, name), 'dir');
   const linked = skillInventory(cwd);
   assert.equal(linked.skills.codex.ok, true);
   assert.equal(linked.skills.nanobot.found, 0);
@@ -57,7 +57,7 @@ test('doctor counts nanobot skills only when they are copies inside the skill fo
 
   for (const name of names) {
     rmSync(path.join(dest, name));
-    cpSync(path.join(repo, 'harness/skills', name), path.join(dest, name), { recursive: true });
+    cpSync(path.join(repo, 'modes/guided/skills', name), path.join(dest, name), { recursive: true });
   }
   writeFileSync(path.join(cwd, 'AGENTS.md'), 'fixture\n');
   const copied = skillInventory(cwd);
@@ -71,7 +71,7 @@ test('doctor keeps desktop entry and browser launch separate from automated revi
   const cwd = path.join(root, 'workspace with spaces');
   const bin = path.join(root, 'bin');
   mkdirSync(bin);
-  cpSync(path.join(repo, 'harness/skills'), path.join(cwd, '.codebuddy/skills'), { recursive: true });
+  cpSync(path.join(repo, 'modes/guided/skills'), path.join(cwd, '.codebuddy/skills'), { recursive: true });
   writeFileSync(path.join(cwd, 'AGENTS.md'), 'workspace fixture\n');
   const reviewer = path.join(bin, 'workbuddy');
   const env = { ...process.env, PATH: bin, GA_WORKBUDDY_BIN: reviewer, GA_BROWSER_ENGINE: 'chromium', GA_CHROMIUM_CHANNEL: '' };

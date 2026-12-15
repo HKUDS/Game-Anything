@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { packageJSON } from '../harness/cli/lib/blind.mjs';
 import { experienceHash, experienceIdentity, PLAY_EXPERIENCE_MOMENTS, readPlayExperience } from '../harness/cli/lib/play-experience.mjs';
-import { loadPackage } from '../harness/cli/lib/runtime.mjs';
+import { loadPackage } from '../harness/core/runtime.mjs';
 import { EXPERIENCE_TICKET, prepareExperienceSession } from '../harness/cli/lib/session.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));

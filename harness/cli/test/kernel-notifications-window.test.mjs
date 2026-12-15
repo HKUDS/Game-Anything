@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import vm from 'node:vm';
 import { runWindow } from '../lib/window.mjs';
 
-const kernelFile = new URL('../../kits/genre-templates/_shared/ga-kernel.js', import.meta.url);
+const kernelFile = new URL('../../../modes/guided/templates/_shared/ga-kernel.js', import.meta.url);
 
 test('quiet kernel suppresses speculative callbacks and restores delivery after errors', async (t) => {
   const window = {};

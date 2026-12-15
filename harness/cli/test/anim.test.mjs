@@ -6,14 +6,14 @@ import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { anim } from '../lib/anim.mjs';
 import { verificationPlan } from '../lib/registry.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
-import { spriteAt, lookAngle, twoBone } from '../../skills/ga-animation/kit/character.js';
-import { keyAt, motionPreference } from '../../skills/ga-animation/kit/motion.js';
-import { bursts, Particles } from '../../skills/ga-animation/kit/particles.js';
-import { timeline } from '../../skills/ga-animation/kit/timeline.js';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
+import { spriteAt, lookAngle, twoBone } from '../../../modes/guided/skills/ga-animation/kit/character.js';
+import { keyAt, motionPreference } from '../../../modes/guided/skills/ga-animation/kit/motion.js';
+import { bursts, Particles } from '../../../modes/guided/skills/ga-animation/kit/particles.js';
+import { timeline } from '../../../modes/guided/skills/ga-animation/kit/timeline.js';
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
-const skills = fileURLToPath(new URL('../../skills/', import.meta.url));
+const skills = fileURLToPath(new URL('../../../modes/guided/skills/', import.meta.url));
 
 test('elapsed-time keys and sprite atlas support holds, loops, and a reduced pose', () => {
   const rest = [0, 0, 32, 32, 16, 31];

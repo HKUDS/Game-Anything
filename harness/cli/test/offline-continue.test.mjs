@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildBrowserKernel } from '../../agent-api/js/build-browser-kernel.mjs';
-import { serve } from '../lib/runtime.mjs';
+import { serve } from '../../core/runtime.mjs';
 import { workerBrowser } from './worker-browser.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));

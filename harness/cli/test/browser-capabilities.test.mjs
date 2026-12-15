@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { launchBrowser } from '../lib/runtime.mjs';
+import { launchBrowser } from '../../core/runtime.mjs';
 
 test('doctor reports failed browser independently of headless readiness', { timeout: 60_000 }, () => {
   const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));

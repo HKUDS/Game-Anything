@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
-import { record } from '../lib/record.mjs';
+import { record } from '../../feedback/record.mjs';
 import { checkArtifacts, reference, starter } from './record-fixture.mjs';
 
 test('records a Phaser scene round without external FFmpeg and discovers owner frames', { timeout: 300000, concurrency: true }, async (t) => {

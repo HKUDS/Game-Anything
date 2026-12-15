@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { playableIdentity } from './blind.mjs';
 import { performanceBudget } from './perf.mjs';
-import { BROWSER_READY_MS, gameReady, pressStart, UsageError } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, pressStart, UsageError } from '../../core/runtime.mjs';
 import { gamePlatforms, isCanvasOnly, platformSkipped, platformViewport } from './presentation.mjs';
 import { scriptMatches } from './i18n.mjs';
 import { driveIdle, validIdleInput } from './live-input.mjs';

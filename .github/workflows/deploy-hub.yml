@@ -12,8 +12,11 @@ on:
       - 'games/**'
       - 'gamehub/**'
       - 'harness/cli/lib/**'
-      - 'harness/kits/**'
-      - 'harness/skills/**'
+      - 'harness/core/**'
+      - 'harness/tools/**'
+      - 'harness/evaluation/**'
+      - 'harness/feedback/**'
+      - 'modes/**'
       - '.github/verify-games.mjs'
       - '.github/workflows/deploy-hub.yml'
   workflow_dispatch:

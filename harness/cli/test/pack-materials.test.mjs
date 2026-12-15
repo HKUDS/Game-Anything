@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { discoverTemplates } from '../../kits/genre-templates/registry.mjs';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { discoverTemplates } from '../../../modes/guided/templates/registry.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 import {
   captureNativeSwatch, captureSwatch, compositionProblems, selectedPack, settledSnapshot, lookCoverage, packMaterialRows,
   recolorProblems, requestedRoles, scorePackBallot, titleProblems,

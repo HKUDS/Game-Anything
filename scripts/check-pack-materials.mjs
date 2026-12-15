@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
-import { discoverTemplates, templateSlug } from '../harness/kits/genre-templates/registry.mjs';
-import { AGENT_SCRIPT, loadPackage, openBrowser, openGame, serve } from '../harness/cli/lib/runtime.mjs';
+import { discoverTemplates, templateSlug } from '../modes/guided/templates/registry.mjs';
+import { AGENT_SCRIPT, loadPackage, openBrowser, openGame, serve } from '../harness/core/runtime.mjs';
 import { templateVerificationRows } from './check-template-verify.mjs';
 
 const ga = fileURLToPath(new URL('../harness/cli/ga.mjs', import.meta.url));
@@ -106,7 +106,7 @@ export async function requestedRoles(template) {
   if (!templateSlug.test(template)) throw new Error('Invalid template ID for material roles');
   const [file, field] = roleFiles[template] ?? ['game/look-roles.mjs', roleExports[template] ?? 'requirements'];
   const declared = sceneRoles[template] ??
-    (await import(`../harness/kits/genre-templates/${template}/${file}`))[field];
+    (await import(`../modes/guided/templates/${template}/${file}`))[field];
   if (!declared || !Object.keys(declared).length) throw new Error(`${template}: declare the required material roles and states`);
   if (Array.isArray(declared)) return declared;
   return Object.entries(declared).flatMap(([method, roles]) =>

@@ -3,8 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { loadPackage, serve } from '../lib/runtime.mjs';
-import { groundTruth, outcome } from '../lib/suites.mjs';
+import { loadPackage, serve } from '../../core/runtime.mjs';
+import { groundTruth, outcome } from '../../evaluation/suites.mjs';
 import { fixture as campaign } from './fixtures/bound-campaign/package.mjs';
 import { workerBrowser } from './worker-browser.mjs';
 

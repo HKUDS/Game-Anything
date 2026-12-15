@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-const game = new URL('../../kits/engine-templates/realtime/game/', import.meta.url);
+const game = new URL('../../../modes/guided/starters/realtime/game/', import.meta.url);
 const sources = ['ga-kernel.js', 'rules.js', 'clock.js'].map((file) =>
   new vm.Script(readFileSync(new URL(file, game), 'utf8'), { filename: file }));
 

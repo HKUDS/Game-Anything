@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checkManifest } from '../lib/assets.mjs';
+import { checkManifest } from '../../tools/assets.mjs';
 import { playableIdentity } from '../lib/blind.mjs';
 import { verificationDigest } from '../lib/registry.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 import { listStylePacks } from '../lib/styles.mjs';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));

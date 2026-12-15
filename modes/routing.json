@@ -1,0 +1,7 @@
+{
+  "default": "guided",
+  "models": {
+    "gpt-6.3-astra": "native",
+    "6.3-astra": "native"
+  }
+}

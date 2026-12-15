@@ -104,7 +104,7 @@ test('the current open-family art capture shows actionable desktop and touch vie
   const link = new URL(href, style.url);
   if (process.env.GA_HANDOFF_VISUAL_DIR) {
     const { cp } = await import('node:fs/promises');
-    const { openBrowser } = await import('../lib/runtime.mjs');
+    const { openBrowser } = await import('../../core/runtime.mjs');
     const dest = path.join(process.env.GA_HANDOFF_VISUAL_DIR, 'style-review');
     await mkdir(dest, { recursive: true });
     const browser = await openBrowser();

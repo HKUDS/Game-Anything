@@ -1,4 +1,4 @@
-import { BROWSER_READY_MS } from './runtime.mjs';
+import { BROWSER_READY_MS } from '../../core/runtime.mjs';
 import { setTimeout as wait } from 'node:timers/promises';
 
 export function witnessObservation({ source, path, target }) {

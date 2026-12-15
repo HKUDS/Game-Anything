@@ -3,8 +3,8 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { envSuite } from '../lib/envgate.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { envSuite } from '../../evaluation/envgate.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 
 const shape = new URL('fixtures/envw-shape/', import.meta.url);
 
@@ -35,7 +35,7 @@ async function measure(t, thresholds, { multiplayer = false, secondScenario, ...
   await Promise.all([
     writeFile(path.join(dir, 'ga.json'), JSON.stringify({ ...manifest, ...manifestOverrides })),
     writeFile(path.join(game, 'rules.js'), rules),
-    copyFile(new URL('../../kits/engine-templates/browser/game/ga-kernel.js', import.meta.url), path.join(game, 'ga-kernel.js')),
+    copyFile(new URL('../../../modes/guided/starters/browser/game/ga-kernel.js', import.meta.url), path.join(game, 'ga-kernel.js')),
   ]);
   return envSuite({ pkg: loadPackage(dir) });
 }
@@ -113,7 +113,7 @@ test('the trained baselines read the observation: a light that must be obeyed is
   // on them cannot tell the states apart. Random play rarely gets enough right.
   const { loadEnv } = await import('../lib/env.mjs');
   const { sampleTasks } = await import('../lib/arena.mjs');
-  const { trainWindowPolicies } = await import('../lib/envgate.mjs');
+  const { trainWindowPolicies } = await import('../../evaluation/envgate.mjs');
   const { randomMove } = await import('../../agent-api/baselines/policy.mjs');
   const { seededRandom } = await import('../lib/env.mjs');
   const dir = await mkdtemp(path.join(os.tmpdir(), 'ga-envw-light-'));
@@ -123,7 +123,7 @@ test('the trained baselines read the observation: a light that must be obeyed is
     await Promise.all([
       copyFile(new URL('ga.json', fixture), path.join(dir, 'ga.json')),
       copyFile(new URL('rules.js', fixture), path.join(dir, 'game', 'rules.js')),
-      copyFile(new URL('../../kits/engine-templates/browser/game/ga-kernel.js', import.meta.url), path.join(dir, 'game', 'ga-kernel.js')),
+      copyFile(new URL('../../../modes/guided/starters/browser/game/ga-kernel.js', import.meta.url), path.join(dir, 'game', 'ga-kernel.js')),
     ]);
     const env = await loadEnv(dir);
     try {
@@ -161,7 +161,7 @@ for (const [label, body, competent] of [
       writeFile(path.join(dir, 'ga.json'), JSON.stringify(manifest)),
       writeFile(path.join(dir, 'agents', 'informed.mjs'), `${body}\nexport const reset = () => null;\n`),
       copyFile(new URL('rules.js', fixture), path.join(dir, 'game', 'rules.js')),
-      copyFile(new URL('../../kits/engine-templates/browser/game/ga-kernel.js', import.meta.url), path.join(dir, 'game', 'ga-kernel.js')),
+      copyFile(new URL('../../../modes/guided/starters/browser/game/ga-kernel.js', import.meta.url), path.join(dir, 'game', 'ga-kernel.js')),
     ]);
     const { details } = await envSuite({ pkg: loadPackage(dir), trustedPackage: true });
     const flagged = (details.problems ?? []).some((p) => p.startsWith('baseline: the declared informed policy does not beat random'));

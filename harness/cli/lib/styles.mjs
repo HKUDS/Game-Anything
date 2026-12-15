@@ -4,11 +4,11 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, rea
 import path from 'node:path';
 import { packageBytes } from './blind.mjs';
 import { fetchAsset } from './assets-fetch.mjs';
-import { loadManifest } from './assets.mjs';
+import { loadManifest } from '../../tools/assets.mjs';
 import { escapeHTML, sha256 as digest } from './encoding.mjs';
-import { publishDirectory } from '../../kits/genre-templates/_shared/publish-dir.mjs';
+import { publishDirectory } from '../../../modes/guided/templates/_shared/publish-dir.mjs';
 import { initGame } from './init.mjs';
-import { loadPackage, openGame, UsageError } from './runtime.mjs';
+import { loadPackage, openGame, UsageError } from '../../core/runtime.mjs';
 
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const hex = /^#[a-f\d]{6}$/i;
@@ -24,7 +24,7 @@ const reviewDimensions = ['silhouette', 'material', 'lighting', 'animation', 'ef
 const langs = ['en', 'zh-CN'];
 const engineDefaults = { plain: 'flat-vector', realtime: 'bold-comic', scene: 'ink-and-paper', '3d': 'low-poly-diorama' };
 const sampleShared = ['sample.css', 'sample.mjs', 'draw.mjs', 'world3d.mjs'];
-const threeGame = 'harness/kits/engine-templates/3d/game';
+const threeGame = 'modes/guided/starters/3d/game';
 const threeAddons = ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js'];
 const kitShared = ['kit.css', 'engines.mjs', 'recipes.mjs'];
 const packFiles = ['pack.json', 'theme.css', 'scene.mjs', 'sample.css'];
@@ -36,7 +36,7 @@ const assetPath = /^(?:[a-z\d][a-z\d._-]*\/)*[a-z\d][a-z\d._-]+$/i;
 
 function packDirectory(repo, id) {
   if (!slug.test(id ?? '')) throw new UsageError(`invalid style pack ID: ${id ?? ''}`);
-  return path.join(repo, 'harness/kits/style-packs', id);
+  return path.join(repo, 'modes/guided/style-packs', id);
 }
 
 export function stylePackDigest(repo, id) {
@@ -49,7 +49,7 @@ export function stylePackDigest(repo, id) {
     }
   };
   add(packDirectory(repo, id), packFiles);
-  add(path.join(repo, 'harness/kits/style-packs', '_shared'), [...kitShared, ...sampleShared]);
+  add(path.join(repo, 'modes/guided/style-packs', '_shared'), [...kitShared, ...sampleShared]);
   add(path.join(repo, threeGame, 'vendor/three/addons'), threeAddons, 'three-addons/');
   const pack = json(path.join(packDirectory(repo, id), 'pack.json'));
   hash.update(tokensCSS(pack, relativeTokens(pack), `../assets/${assetDirectory(id)}`));
@@ -163,7 +163,7 @@ function readPack(repo, id) {
 }
 
 export function listStylePacks(repo) {
-  return readdirSync(path.join(repo, 'harness/kits/style-packs'), { withFileTypes: true })
+  return readdirSync(path.join(repo, 'modes/guided/style-packs'), { withFileTypes: true })
     .filter((item) => item.isDirectory() && slug.test(item.name))
     .map((item) => readPack(repo, item.name))
     .sort((a, b) => a.id.localeCompare(b.id, 'en'));
@@ -198,7 +198,7 @@ export async function verifyStyleIntegrity(repo) {
 function checkStyleTokens(repo, pack) {
   const generated = tokensCSS(pack, relativeTokens(pack), `../assets/${assetDirectory(pack.id)}`);
   const sheets = [
-    ...['kit.css', 'sample.css'].map((file) => path.join(repo, 'harness/kits/style-packs', '_shared', file)),
+    ...['kit.css', 'sample.css'].map((file) => path.join(repo, 'modes/guided/style-packs', '_shared', file)),
     ...['theme.css', 'sample.css'].map((file) => path.join(packDirectory(repo, pack.id), file)),
   ];
   const css = [generated, ...sheets.map((file) => readFileSync(file, 'utf8'))].join('\n');
@@ -311,9 +311,9 @@ function kitFiles(repo, pack, overrides = {}) {
   return {
     'tokens.css': tokensCSS(pack, tokens, `../assets/${assetDirectory(pack.id)}`),
     'tokens.mjs': `export default ${JSON.stringify(tokens, null, 2)};\n`,
-    'kit.css': readFileSync(path.join(repo, 'harness/kits/style-packs', '_shared', 'kit.css'), 'utf8'),
-    'engines.mjs': readFileSync(path.join(repo, 'harness/kits/style-packs', '_shared', 'engines.mjs'), 'utf8'),
-    'recipes.mjs': readFileSync(path.join(repo, 'harness/kits/style-packs', '_shared', 'recipes.mjs'), 'utf8'),
+    'kit.css': readFileSync(path.join(repo, 'modes/guided/style-packs', '_shared', 'kit.css'), 'utf8'),
+    'engines.mjs': readFileSync(path.join(repo, 'modes/guided/style-packs', '_shared', 'engines.mjs'), 'utf8'),
+    'recipes.mjs': readFileSync(path.join(repo, 'modes/guided/style-packs', '_shared', 'recipes.mjs'), 'utf8'),
     'theme.css': readFileSync(path.join(packDirectory(repo, pack.id), 'theme.css'), 'utf8'),
     'entry.css': '@import "./tokens.css";\n@import "./kit.css";\n@import "./theme.css";\n',
     'pack.json': JSON.stringify({ ...pack, review: undefined }, null, 2) + '\n',
@@ -361,7 +361,7 @@ function styleCache() {
 async function installAssets(repo, root, manifest, pack) {
   const pkg = { manifest, path: (...parts) => path.join(root, ...parts) };
   const userPins = styleCache();
-  const bundledPins = path.join(repo, 'harness/kits/style-packs', '_pinned');
+  const bundledPins = path.join(repo, 'modes/guided/style-packs', '_pinned');
   // Read all completions before staging can be removed after a failed download.
   const results = await Promise.allSettled(pack.assets.map((asset) => fetchAsset(pkg, {
     url: asset.url, sourceUrl: asset.sourceUrl, license: asset.license, author: asset.author,
@@ -455,7 +455,7 @@ export function styleLanguage(lang) {
 export async function buildStyleGallery(repo, { dest, lang = 'en' } = {}) {
   lang = styleLanguage(lang);
   const packs = listStylePacks(repo);
-  const galleryCopyRoot = path.join(repo, 'harness/kits/style-packs', '_gallery');
+  const galleryCopyRoot = path.join(repo, 'modes/guided/style-packs', '_gallery');
   const parent = path.resolve('.ga-tmp');
   if (!dest) mkdirSync(parent, { recursive: true });
   const root = dest ? path.resolve(dest) : mkdtempSync(path.join(parent, 'style-gallery-'));
@@ -465,7 +465,7 @@ export async function buildStyleGallery(repo, { dest, lang = 'en' } = {}) {
   for (const name of sampleShared) {
     const target = path.join(root, '_shared', name);
     mkdirSync(path.dirname(target), { recursive: true });
-    cpSync(path.join(repo, 'harness/kits/style-packs', '_shared', name), target);
+    cpSync(path.join(repo, 'modes/guided/style-packs', '_shared', name), target);
   }
   cpSync(galleryCopyRoot, path.join(root, '_gallery'), { recursive: true });
   const three = path.join(repo, threeGame, 'assets/three');
@@ -789,8 +789,14 @@ function gameFiles(root, dir = root) {
 function engineLibrary(repo, engine) {
   if (engine !== '3d' && engine !== 'scene') return new Map();
   const location = engine === '3d' ? 'assets/three' : 'vendor';
-  const root = path.join(repo, 'harness/kits/engine-templates', engine, 'game');
-  return new Map(gameFiles(root, path.join(root, location)).map(({ file, key }) => [key, digest(readFileSync(file))]));
+  const root = path.join(repo, 'modes/guided/starters', engine, 'game');
+  return new Map(gameFiles(root, path.join(root, location)).map(({ file, key }) => {
+    const pins = new Set([digest(readFileSync(file))]);
+    if (engine === '3d' && ['three.core.js', 'three.module.js'].includes(path.basename(file))) {
+      pins.add(digest(readFileSync(path.join(root, '../renderer-min', path.basename(file)))));
+    }
+    return [key, pins];
+  }));
 }
 
 export function styleReview(repo, id) {
@@ -858,7 +864,7 @@ async function projectStyleConformance(repo, { pkg, browser, base }) {
     if (link) add('STYLE005', 'game/' + key, 'linked project game files are unsupported');
     else if (/\.(?:css|[cm]?js|html?)$/i.test(key)) {
       const bytes = readFileSync(file);
-      if (libraries.get(key) !== digest(bytes)) {
+      if (!libraries.get(key)?.has(digest(bytes))) {
         problems.push(...scanStyleSource('game/' + key, bytes.toString('utf8'), tokens, { tokenChecks: false }));
       }
     }
@@ -1012,7 +1018,7 @@ export async function styleConformance(repo, { pkg, browser, base }) {
   for (const { file, key, link } of files) {
     const pathname = 'game/' + key;
     if (link) { add('STYLE005', pathname, 'linked game files are outside the whitelist'); continue; }
-    if (libraries.has(key) && libraries.get(key) === digest(readFileSync(file))) continue;
+    if (libraries.has(key) && libraries.get(key).has(digest(readFileSync(file)))) continue;
     if (key.startsWith('style-pack/')) {
       if (Object.hasOwn(expected, key.slice('style-pack/'.length))) continue;
       if (pinnedKitFiles.has(key) && digest(readFileSync(file)) === pinnedKitFiles.get(key)) allowed.add(key);

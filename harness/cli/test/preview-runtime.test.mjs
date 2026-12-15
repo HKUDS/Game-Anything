@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { importBlindPack, makeBlindPack } from '../lib/blind.mjs';
 import { openCheckpoint, recordCheckpoint } from '../lib/checkpoint.mjs';
 import { previewRuntime, runtimeDigest } from '../lib/preview-runtime.mjs';
-import { openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const entry = 'game/index.html';

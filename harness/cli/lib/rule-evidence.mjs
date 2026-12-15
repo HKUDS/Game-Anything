@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { packageBytes, packageJSON, playableIdentity } from './blind.mjs';
-import { openGame } from './runtime.mjs';
+import { openGame } from '../../core/runtime.mjs';
 
 const result = (status, summary, details = {}) => ({ status, summary, details });
 const reportPath = 'qa/ground-truth.json';

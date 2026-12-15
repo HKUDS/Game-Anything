@@ -35,7 +35,7 @@ test('T0: a laptop with nothing still has a way to make every kind', async () =>
   assert.deepEqual(r.tiers, ['T0']);
   assert.equal(r.facts.network, false);
   assert.equal(r.facts.gpu, null);
-  assert.deepEqual(best(r), { image: 'code', cutout: 'local', texture: 'procedural', model: 'code', sound: 'code', music: 'code', voice: 'captions' });
+  assert.deepEqual(best(r), { image: 'code', video: 'engine', cutout: 'local', texture: 'procedural', model: 'code', sound: 'code', music: 'code', voice: 'captions' });
   assert.deepEqual(r.ready, best(r), 'ready names the best route of every kind');
   for (const kind of Object.values(r.perMedia)) for (const alt of kind.alternatives) assert.ok(alt.how, 'every alternative says how to enable it');
   const head = m.requests.find((q) => q.url === 'https://api.openverse.org/');
@@ -52,7 +52,7 @@ test('T0 with offline speech: espeak-ng gives voice lines without a network', as
 test('T1: with the internet, open-licence search comes before code', async () => {
   const r = await detectTier({}, machine({ online: true }).probes);
   assert.equal(r.tier, 'T1');
-  assert.deepEqual(best(r), { image: 'family', cutout: 'local', texture: 'polyhaven', model: 'polyhaven', sound: 'openverse', music: 'openverse', voice: 'captions' });
+  assert.deepEqual(best(r), { image: 'family', video: 'engine', cutout: 'local', texture: 'polyhaven', model: 'polyhaven', sound: 'openverse', music: 'openverse', voice: 'captions' });
   assert.equal(r.perMedia.image.alternatives.find((a) => a.option === 'openverse').ready, true, 'single-image search stays available after the family');
   const withFreesound = await detectTier({ FREESOUND_API_KEY: 'k' }, machine({ online: true }).probes);
   assert.equal(withFreesound.perMedia.sound.best.option, 'freesound');
@@ -107,7 +107,7 @@ test('T3: paid keys win, and only whether a key is set is reported, never its va
   const r = await detectTier(env, machine({ online: true }).probes);
   assert.equal(r.tier, 'T3');
   assert.deepEqual(r.tiers, ['T0', 'T1', 'T3']);
-  assert.deepEqual(r.facts.keys, { ELEVENLABS_API_KEY: true, MESHY_API_KEY: true, OPENAI_API_KEY: true, TRIPO_API_KEY: false });
-  assert.deepEqual(best(r), { image: 'openai', cutout: 'local', texture: 'polyhaven', model: 'meshy', sound: 'elevenlabs', music: 'elevenlabs', voice: 'elevenlabs' });
+  assert.deepEqual(r.facts.keys, { ARK_API_KEY: false, DASHSCOPE_API_KEY: false, ELEVENLABS_API_KEY: true, GEMINI_API_KEY: false, MESHY_API_KEY: true, OPENAI_API_KEY: true, TRIPO_API_KEY: false });
+  assert.deepEqual(best(r), { image: 'openai', video: 'engine', cutout: 'local', texture: 'polyhaven', model: 'meshy', sound: 'elevenlabs', music: 'elevenlabs', voice: 'elevenlabs' });
   assert.doesNotMatch(JSON.stringify(r), /secret/);
 });

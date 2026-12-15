@@ -5,8 +5,8 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { openPolicy } from '../lib/arena.mjs';
 import { loadEnv, seededRandom } from '../lib/env.mjs';
-import { browserParity } from '../lib/envgate.mjs';
-import { loadPackage, openGame, serve } from '../lib/runtime.mjs';
+import { browserParity } from '../../evaluation/envgate.mjs';
+import { loadPackage, openGame, serve } from '../../core/runtime.mjs';
 import { candidates, randomMove } from '../../agent-api/baselines/policy.mjs';
 import { workerBrowser } from './worker-browser.mjs';
 
@@ -127,12 +127,14 @@ test('browser parity replays structured ticks and seats and catches a broken sna
   } finally { await server.close(); env.close(); }
 });
 
-test('legacy discrete browser actions still replay through v1', async (t) => {
+async function legacyParity(t, withTasks) {
   const dir = await materialize((cleanup) => t.after(cleanup));
   const manifest = JSON.parse(await readFile(path.join(dir, 'ga.json'), 'utf8'));
   manifest.env = { ...manifest.env, version: 1, actionSpace: { wait: {} } };
   delete manifest.env.clock;
   delete manifest.env.seats;
+  // The legacy kernel accepts a numeric seed only, without structured tasks.
+  if (!withTasks) delete manifest.env.tasks;
   const rules = (await readFile(path.join(dir, 'game/rules.js'), 'utf8'))
     .replace("{ id: 'send' }, ", "");
   await writeFile(path.join(dir, 'ga.json'), JSON.stringify(manifest));
@@ -149,7 +151,19 @@ test('legacy discrete browser actions still replay through v1', async (t) => {
     const game = await openGame(browser, loadPackage(dir), server.base);
     try {
       assert.equal(game.agentReady, true, game.readinessError);
-      assert.deepEqual(await browserParity(game.page, env, 8), { steps: 3, mismatchAt: -1 });
+      return await browserParity(game.page, env, 8);
     } finally { await game.context.close(); }
   } finally { await server.close(); env.close(); }
+}
+
+test('legacy discrete browser actions still replay through v1', async (t) => {
+  assert.deepEqual(await legacyParity(t, false), { steps: 3, mismatchAt: -1 });
+});
+
+test('a seed-only v1 kernel cannot claim structured heldout task support', async (t) => {
+  const result = await legacyParity(t, true);
+  assert.equal(result.descriptor.split, 'heldout');
+  assert.equal(result.mismatchAt, 0);
+  assert.equal(result.phase, 'reset');
+  assert.equal(result.difference.path, 'hash');
 });

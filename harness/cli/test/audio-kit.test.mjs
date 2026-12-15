@@ -7,7 +7,7 @@ import { workerBrowser } from './worker-browser.mjs';
 
 const getBrowser = workerBrowser(() => chromium.launch({ headless: true }));
 
-const kit = fileURLToPath(new URL('../../skills/ga-audio/kit/ga-audio.js', import.meta.url));
+const kit = fileURLToPath(new URL('../../../modes/guided/skills/ga-audio/kit/ga-audio.js', import.meta.url));
 
 test('a trusted click gets a frame before the first AudioContext and still plays its cue', async (t) => {
   const browser = await getBrowser();

@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { frameMetrics, artViewport } from './art.mjs';
 import { canvasTextSkipped, declaredLocaleProblems, gamePlatforms, inspectCanvasSurface, isCanvasOnly,
   localeConfig, orient, platformSkipped, platformViewport, portfolioLocaleProblems, tabletViewports, VIEWPORTS, wordSegments } from './presentation.mjs';
-import { gameReady, openGame } from './runtime.mjs';
+import { gameReady, openGame } from '../../core/runtime.mjs';
 
 export const PSEUDO_LOCALE = 'en-XA';
 class ReplayError extends Error {}

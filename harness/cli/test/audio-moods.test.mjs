@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
-import { serve } from '../lib/runtime.mjs';
-import { moods } from '../../skills/ga-audio/packs/moods.mjs';
+import { serve } from '../../core/runtime.mjs';
+import { moods } from '../../../modes/guided/skills/ga-audio/packs/moods.mjs';
 
-const packs = new URL('../../skills/ga-audio/packs/', import.meta.url);
+const packs = new URL('../../../modes/guided/skills/ga-audio/packs/', import.meta.url);
 const sources = JSON.parse(await readFile(new URL('sources.json', packs), 'utf8'));
 const revision = '378269191f4219775f113d52dcf7ce7d5c810b5f';
 
@@ -54,7 +54,7 @@ test('a live the synth library audition wires loop, pressure, outcomes and reduc
       observeStinger(id, _gain, at, end) { globalThis.auditionWitness.endings.push({ id, at, end }); },
     };
   });
-  const response = await page.goto(`${base}/harness/skills/ga-audio/packs/audition/cozy.html?lang=zh-CN`);
+  const response = await page.goto(`${base}/modes/guided/skills/ga-audio/packs/audition/cozy.html?lang=zh-CN`);
   assert.equal(response.status(), 200);
   await page.getByRole('button', { name: '播放', exact: true }).waitFor();
   assert.deepEqual(await page.evaluate(() => auditionWitness.starts), []);

@@ -7,10 +7,10 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as fivem from '../lib/mod/adapters/fivem.mjs';
 import { HOST_STEPS } from '../lib/mod/verify.mjs';
-import { checkParams, content } from '../../kits/mods/templates/gta-v/fivem/real-grip/content.mjs';
+import { checkParams, content } from '../../tools/mods/templates/gta-v/fivem/real-grip/content.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
-const kit = new URL('../../kits/mods/templates/gta-v/fivem/real-grip/', import.meta.url);
+const kit = new URL('../../tools/mods/templates/gta-v/fivem/real-grip/', import.meta.url);
 const template = JSON.parse(readFileSync(new URL('template.json', kit)));
 const run = (cwd, args, status = 0) => {
   const result = spawnSync(process.execPath, [cli, 'mod', ...args, '--json'], { cwd, encoding: 'utf8' });

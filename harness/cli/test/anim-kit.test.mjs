@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
-import { actorStates, createPartsAnimator, createSpriteAnimator, kayKitClips } from '../../skills/ga-animation/kit/actors.js';
-import { createFeelCamera, frameBetween } from '../../skills/ga-animation/kit/camera.js';
-import { feelPresets, impactAt, numberPopAt } from '../../skills/ga-animation/kit/feel.js';
-import { createUiMotion } from '../../skills/ga-animation/kit/ui.js';
+import { actorStates, createPartsAnimator, createSpriteAnimator, kayKitClips } from '../../../modes/guided/skills/ga-animation/kit/actors.js';
+import { createFeelCamera, frameBetween } from '../../../modes/guided/skills/ga-animation/kit/camera.js';
+import { feelPresets, impactAt, numberPopAt } from '../../../modes/guided/skills/ga-animation/kit/feel.js';
+import { createUiMotion } from '../../../modes/guided/skills/ga-animation/kit/ui.js';
 
 test('feel presets separate local hit-stop from elapsed time and keep static feedback reduced', () => {
   for (const [style, preset] of Object.entries(feelPresets)) {
@@ -91,7 +91,7 @@ test('UI motion settle completes a pending exit and unavailable animation falls 
 test('both shipped character GLBs have native clips, a skin and valid reduced sample times', async () => {
   const io = new NodeIO();
   for (const file of ['Knight', 'Skeleton_Warrior']) {
-    const url = new URL(`../../skills/ga-animation/kit/families/${file}.glb`, import.meta.url);
+    const url = new URL(`../../../modes/guided/skills/ga-animation/kit/families/${file}.glb`, import.meta.url);
     const root = (await io.read(fileURLToPath(url))).getRoot();
     const animations = root.listAnimations();
     assert.equal(root.listSkins().length, 1, file);

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { measureArtFrame } from '../lib/artchecks.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { imageStats, loadPackage, openGame, pressStart, serve } from '../lib/runtime.mjs';
+import { imageStats, loadPackage, openGame, pressStart, serve } from '../../core/runtime.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 

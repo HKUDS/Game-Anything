@@ -1,5 +1,5 @@
 import { structureEvidence } from './structure-witness.mjs';
-import { openGame } from './runtime.mjs';
+import { openGame } from '../../core/runtime.mjs';
 
 // Use the winning inputs again from the same fork, keeping the one changed rule in force.
 // A newly illegal move invalidates this route without claiming the player has lost.

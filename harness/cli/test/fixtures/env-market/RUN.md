@@ -17,7 +17,7 @@ verifier scores final cash against the solo target or the rival's cash. This mod
 simplifies assortment, delivery scheduling and price elasticity to focus on
 purchasing and pricing over repeated trading days.
 
-Run the [environment commands](../../../../kits/schemas/game-api.md#policy-evaluation)
+Run the [environment commands](../../../../core/schemas/game-api.md#policy-evaluation)
 for the baselines, rival league and curriculum. The public browser ladder uses the
 `showcase` seeds. To regenerate it into a fresh file, run:
 

@@ -98,7 +98,7 @@ test('team feature names in an array enable the same roles as a boolean map', ()
 test('every roster entry resolves to its role skill, and all plan assignments are explained', async () => {
   assert.equal(new Set(STUDIO_ROSTER.map(({ id }) => id)).size, 31);
   await Promise.all(STUDIO_ROSTER.map(async ({ id, stages, tools: paths }) => {
-    const skill = await readFile(new URL(`../../skills/ga-roles/roles/${id}.md`, import.meta.url), 'utf8');
+    const skill = await readFile(new URL(`../../../modes/guided/skills/ga-roles/roles/${id}.md`, import.meta.url), 'utf8');
     assert.match(skill, /^# .+\n\n\*\*Scope\.\*\* /);
     assert.ok(stages.length > 0);
     assert.ok(paths.every((tool) => skill.includes('`' + tool + '`')));

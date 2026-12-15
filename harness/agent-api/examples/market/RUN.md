@@ -24,7 +24,7 @@ purchasing and pricing over repeated trading days.
 Start with the [one-page task replay](../../docs/RL_QUICK_PATH.md) for a public
 descriptor, legal moves, browser parity and a terminal verifier result.
 
-Run the [environment commands](../../../kits/schemas/game-api.md#policy-evaluation)
+Run the [environment commands](../../../core/schemas/game-api.md#policy-evaluation)
 for the baselines, rival league and curriculum. The public browser ladder uses the
 `showcase` seeds. To regenerate it into a fresh file, run:
 

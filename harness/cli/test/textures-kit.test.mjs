@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_PALETTES, TEXTURES, texturePixels, textureCanvas, threeTexture } from '../../kits/art-kits/textures/textures.js';
+import { DEFAULT_PALETTES, TEXTURES, texturePixels, textureCanvas, threeTexture } from '../../tools/art-kits/textures/textures.js';
 
 const px = ({ data, width }, x, y) => { const o = (y * width + x) * 4; return [data[o], data[o + 1], data[o + 2]]; };
 const diff = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);

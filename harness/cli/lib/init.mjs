@@ -3,16 +3,15 @@ import { constants, copyFileSync, cpSync, existsSync, linkSync, lstatSync, mkdir
   readFileSync, realpathSync, renameSync, rmSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { loadPackage, openBrowser, openGame, serve, UsageError } from './runtime.mjs';
-import { materializeTemplate, templates } from '../../kits/genre-templates/build.mjs';
+import { loadPackage, openBrowser, openGame, serve, UsageError } from '../../core/runtime.mjs';
+import { materializeTemplate, templates } from '../../../modes/guided/templates/build.mjs';
 import { engineInventory } from './doctor-engines.mjs';
-import { templateSlug } from '../../kits/genre-templates/registry.mjs';
-import { isPackageBodyPath } from './package-layout.mjs';
+import { templateSlug } from '../../../modes/guided/templates/registry.mjs';
+import { engineSource, isPackageBodyPath } from './package-layout.mjs';
 
 const exportEngines = ['unity', 'godot'];
 /** Engine names for ga init --engine; plain is the browser starter. */
 export const ENGINES = ['plain', 'realtime', 'scene', '3d', 'diorama', ...exportEngines];
-const engineSource = (root) => path.join(path.dirname(root), '.ga-tmp', 'engine-source', path.basename(root));
 const stat = (file) => lstatSync(file, { throwIfNoEntry: false });
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -123,6 +122,8 @@ function claimAdoption(root, lock) {
 function copyStarter(source, target, manifest, relative = '') {
   for (const item of readdirSync(path.join(source, relative), { withFileTypes: true })) {
     const name = relative + item.name;
+    // The separate Traveler demo stays in the reference library.
+    if (name === 'game/traverse' || name === 'game/vendor/kaykit/Traveler.glb') continue;
     if (item.isDirectory() && (relative || ['game', 'design', 'agents', 'store'].includes(name))) {
       copyStarter(source, target, manifest, name + '/');
     }
@@ -303,7 +304,7 @@ export function initGame(repo, dir, {
     throw new UsageError('--knowledge requires --template card-duel');
   }
   if (pack !== undefined) {
-    const manifest = templates.includes(template) && path.join(repo, 'harness/kits/genre-templates', template, 'template.json');
+    const manifest = templates.includes(template) && path.join(repo, 'modes/guided/templates', template, 'template.json');
     const looks = manifest && existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).looks ?? [] : [];
     if (!looks.length) throw new UsageError('--pack needs a --template that declares looks in its template.json');
     if (!looks.includes(pack)) throw new UsageError(`${template} looks: ${looks.join(', ')}`);
@@ -335,7 +336,7 @@ export function initGame(repo, dir, {
     ...exportEngines.map((name) => [name, `starter-${name}`]),
   ]);
   if (!starters.has(engine)) throw new UsageError(`no template for engine "${engine}" (have: ${[...starters.keys()].join(', ')})`);
-  const templatePath = `harness/kits/engine-templates/${starters.get(engine)}`;
+  const templatePath = `modes/guided/starters/${starters.get(engine)}`;
   const source = path.join(repo, templatePath);
   if (!existsSync(source)) throw new UsageError(`template "${engine}" is missing from this installation; use a Game-Anything checkout with ${templatePath}`);
 
@@ -347,9 +348,23 @@ export function initGame(repo, dir, {
   mkdirSync(path.dirname(target), { recursive: true });
   mkdirSync(target);
   copyStarter(source, target, manifest);
+  if (engine === '3d') {
+    for (const file of ['three.core.js', 'three.module.js']) {
+      copyFileSync(path.join(source, 'renderer-min', file), path.join(target, 'game/assets/three', file));
+    }
+    const ledger = path.join(target, 'game/assets/manifest.json');
+    const assets = JSON.parse(readFileSync(ledger, 'utf8'));
+    assets.reuse = assets.reuse.filter(row => row.path !== 'vendor/kaykit/Traveler.glb');
+    writeFileSync(ledger, JSON.stringify(assets, null, 2) + '\n');
+    const run = path.join(target, 'RUN.md');
+    writeFileSync(run, readFileSync(run, 'utf8').split('## Traveler')[0].trimEnd() + '\n');
+  }
+  if (engine === '3d' || engine === 'diorama') {
+    copyFileSync(path.join(repo, 'harness/tools/art-kits/textures/textures.js'), path.join(target, 'game/textures.js'));
+  }
   if (engine === 'diorama') {
     // One source for the kit: every diorama game gets its own copy, without the gallery.
-    const kit = path.join(repo, 'harness/kits/art-kits/diorama');
+    const kit = path.join(repo, 'harness/tools/art-kits/diorama');
     mkdirSync(path.join(target, 'game/diorama'), { recursive: true });
     for (const name of readdirSync(kit)) if (name.endsWith('.js')) copyFileSync(path.join(kit, name), path.join(target, 'game/diorama', name));
   }
@@ -411,7 +426,8 @@ function printExportSteps(target, { engine, entry }, log) {
     log(`WebGL Build Support: ${editor?.webgl ? 'found' : 'not found'}; editor activation unverified.`);
   }
   log(`Browser entry: ${entry} pending import and export. Playability is unverified.`);
-  log(`Follow ${path.join(target, 'RUN.md')} to build the browser entry.`);
+  log(`Run ga build "${target}" to export the browser entry.`);
+  log(`Follow ${path.join(target, 'RUN.md')} for manual steps.`);
   log('After export, run ga verify <dir> --only launch,render,input,determinism,i18n,env to confirm paint and live input.');
 }
 

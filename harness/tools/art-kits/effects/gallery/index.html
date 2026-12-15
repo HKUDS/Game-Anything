@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动态素材 · Game-Anything</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff4da;font:15px system-ui;background:radial-gradient(ellipse at 50% 46%,#293744,#101a25 52%,#080f17);height:100dvh}
+canvas{position:absolute;width:100%;height:100%;cursor:crosshair;touch-action:none}
+nav,footer,header{position:fixed;display:flex;align-items:center;justify-content:center;gap:8px;left:0;right:0}
+header{top:20px;justify-content:space-between;padding:0 5%;font-size:14px}nav{bottom:85px}footer{bottom:24px}
+a,button{font:inherit;text-decoration:none;color:inherit;cursor:pointer}button{padding:9px 17px;border-radius:30px;border:1px solid #fff3;background:#101b28b0}
+button:hover,button[aria-pressed=true]{background:#ffe4ac;color:#18232f}span{color:#c6cacf;font-size:13px}
+@media(max-width:540px){button{padding:9px 12px}span{font-size:11px}footer{gap:6px;font-size:13px}}
+</style>
+<canvas></canvas>
+<header><b>动态素材　/　特效</b><a href="../../diorama/gallery/?scene=yard&look=clay">人物与道具 ↗</a></header>
+<nav><button>星尘</button><button>水花</button><button>花瓣</button><button>彩纸</button></nav>
+<footer><span>点击画面触发 · 透明底 4 × 3</span><button id="save">导出 PNG 序列图</button></footer>
+<script type="module">
+import {drawEffect,effects,renderSheet} from '../effects.js';
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),buttons=[...document.querySelectorAll('nav button')];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let kind,events=[],last=0;
+function trigger(x=innerWidth/2,y=innerHeight*.44){
+  last=performance.now();
+  events.push({x,y,start:last});
+  events=events.slice(-6);
+}
+function select(i){
+  kind=effects[i];buttons.forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
+  events=[];trigger();
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i));
+canvas.onpointerdown=e=>trigger(e.clientX,e.clientY);
+function resize(){
+  const scale=Math.min(2,devicePixelRatio);
+  canvas.width=innerWidth*scale;canvas.height=innerHeight*scale;
+  ctx.setTransform(scale,0,0,scale,0,0);
+  select(Math.max(0,effects.indexOf(kind)));
+}
+window.onresize=resize;resize();
+function loop(now){
+  if(!reduced.matches&&now-last>1650)trigger();
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  events=events.filter(e=>reduced.matches||now-e.start<1650);
+  for(const e of events) drawEffect(ctx,kind,reduced.matches ? .46 : Math.max(0,(now-e.start)/1650),e.x,e.y,Math.min(innerWidth*1.1,innerHeight*.83));
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+document.querySelector('#save').onclick=()=>{
+  const sheet=document.createElement('canvas');
+  renderSheet(sheet,kind);
+  const a=document.createElement('a');a.href=sheet.toDataURL();a.download=kind+'-4x3.png';a.click();
+};
+</script></html>

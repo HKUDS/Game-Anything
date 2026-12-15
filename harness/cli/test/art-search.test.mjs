@@ -8,9 +8,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { licenseFromUrl, searchAssets, searchSources, spdxLicense, useAsset } from '../lib/art-search.mjs';
-import { checkManifest, loadManifest } from '../lib/assets.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { licenseFromUrl, noticesFile, searchAssets, searchSources, spdxLicense, useAsset } from '../lib/art-search.mjs';
+import { checkManifest, loadManifest } from '../../tools/assets.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ga = path.join(here, '..', 'ga.mjs');
@@ -356,4 +356,11 @@ test('live: Openverse and Poly Haven answer real queries', { skip: process.env.G
       assert.match(r.downloadUrl, /^https:\/\//);
     }
   }
+});
+
+test('a scratch import cannot write credits into the enclosing catalogue', async (t) => {
+  const root = await workspace(t);
+  writeFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), '# Catalogue');
+  const pkg = initPackage(path.join(root, '.ga-tmp', 'trial', 'yard'));
+  assert.equal(noticesFile(pkg), pkg.path('THIRD_PARTY_NOTICES.md'));
 });

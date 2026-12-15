@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { coverage } from '../lib/coverage.mjs';
-import { openBrowser, serve } from '../lib/runtime.mjs';
+import { openBrowser, serve } from '../../core/runtime.mjs';
 import { compareCampaignFills, searchWitness, structureEvidence } from '../lib/structure-witness.mjs';
-import { difficulty, groundTruth, outcome } from '../lib/suites.mjs';
+import { difficulty, groundTruth, outcome } from '../../evaluation/suites.mjs';
 import { fixture } from './fixtures/bound-campaign/package.mjs';
 
 function activePacing({ buildDigest, planDigest }, median = 950) {
@@ -188,7 +188,7 @@ test('bound campaign replays both fills through the existing browser and headles
 });
 
 test('the level schema makes binding explicit while preserving ordinary v1 plans', async () => {
-  const schema = JSON.parse(await readFile(new URL('../../kits/schemas/levels.schema.json', import.meta.url)));
+  const schema = JSON.parse(await readFile(new URL('../../core/schemas/levels.schema.json', import.meta.url)));
   assert.deepEqual(schema.required, ['version', 'beats']);
   assert.equal(schema.properties.beats.minItems, 3);
   assert.deepEqual(schema.properties.structure.required, ['id', 'version', 'sha256']);

@@ -11,7 +11,7 @@ import { sha256 } from './encoding.mjs';
 import { loadEnv } from './env.mjs';
 import { runWindow } from './window.mjs';
 import { isWrappedPackage, replayWrappedCard } from './wrap-env.mjs';
-import { materializeTemplatePreview, templateFromSourceDirectory } from '../../kits/genre-templates/build.mjs';
+import { materializeTemplatePreview, templateFromSourceDirectory } from '../../../modes/guided/templates/build.mjs';
 
 const DEMO = 'room-management';
 const OUTPUT = '.ga-tmp/run-card';
@@ -19,7 +19,7 @@ const SPLIT = 'showcase';
 const CONFIDENCE = 0.95;
 const EVIDENCE_FORMAT = 'ga.benchmark-evidence.v1';
 const MAKING_FILE = 'production/making.json';
-const RUN_CARD_SCHEMA = JSON.parse(readFileSync(new URL('../../kits/schemas/run-card.schema.json', import.meta.url)));
+const RUN_CARD_SCHEMA = JSON.parse(readFileSync(new URL('../../core/schemas/run-card.schema.json', import.meta.url)));
 const MAKING_SCHEMA = RUN_CARD_SCHEMA.properties.making;
 const EXCLUSIONS = ['held-out evaluation', 'human improvement', 'agent training or self-play over time', 'other difficulty levels or scenarios'];
 const requireThat = (condition, message) => { if (!condition) throw new Error(message); };

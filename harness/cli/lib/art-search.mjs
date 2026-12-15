@@ -3,7 +3,7 @@
 // Every use also writes the credit into the THIRD_PARTY_NOTICES.md that the asset gate reads.
 import { appendFileSync, closeSync, lstatSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { OPEN_ASSET_LICENSE, ledgerPath, loadManifest, manifestPath } from './assets.mjs';
+import { OPEN_ASSET_LICENSE, ledgerPath, loadManifest, manifestPath } from '../../tools/assets.mjs';
 import { fetchAsset } from './assets-fetch.mjs';
 
 const USER_AGENT = 'game-anything-asset-search';
@@ -339,7 +339,7 @@ export function noticesFile(pkg) {
   for (let dir = root; ; dir = path.dirname(dir)) {
     const file = path.join(dir, 'THIRD_PARTY_NOTICES.md');
     if (statOf(file)?.isFile()) return file;
-    if (dir === path.dirname(dir)) break;
+    if (path.basename(dir) === '.ga-tmp' || dir === path.dirname(dir)) break;
   }
   const file = path.join(root, 'THIRD_PARTY_NOTICES.md');
   if (statOf(file)) throw new Error(`${file} must be a regular file`);

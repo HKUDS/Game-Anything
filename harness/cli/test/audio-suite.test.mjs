@@ -201,3 +201,13 @@ test('detached audio evidence supplies the route and receives the report outside
   assert.equal(audio.details.routeDigest, digest);
   assert.deepEqual(JSON.parse(readFileSync(path.join(evidence, report.reportFile), 'utf8')), report);
 });
+
+test('music claims cannot skip the representative mix or use a quiet route', t => {
+  const root = packageFor(t, 'quiet');
+  const file = path.join(root, 'ga.json');
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file)), audio: { music: true } }));
+  writeRoute(root, 'quiet');
+  const { audio } = verify(root, { env: { ...process.env, GA_BROWSER_ENGINE: 'missing-for-test' } });
+  assert.equal(audio.status, 'FAIL');
+  assert.match(audio.summary, /Declared music/);
+});

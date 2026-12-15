@@ -10,7 +10,7 @@ const root = await realpath(packagePath);
 if (operation === 'audit') {
   const { describeTasks } = await import('../../cli/lib/arena.mjs');
   const { loadEnv } = await import('../../cli/lib/env.mjs');
-  const { canonicalTaskFingerprint } = await import('../../cli/lib/envgate.mjs');
+  const { canonicalTaskFingerprint } = await import('../../evaluation/envgate.mjs');
   const chunks = [];
   for await (const chunk of process.stdin) chunks.push(chunk);
   const tasks = JSON.parse(Buffer.concat(chunks).toString('utf8'));

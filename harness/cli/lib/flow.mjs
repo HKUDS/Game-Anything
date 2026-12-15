@@ -1,22 +1,24 @@
+import { creationMode } from '../../core/mode.mjs';
+import { nativeStages } from '../../../modes/native/workflow.mjs';
 // The making flow behind `ga start` and `ga next`. A request such as "make a game about bubble sort"
 // becomes a project whose next step is always one command away. Each stage names the files it
 // expects, checks them, and only then hands out the next step, so a template is never applied
-// before the design passes and code-drawn art is never chosen before the better routes were tried.
+// before the guided design passes.
 import { createHash } from 'node:crypto';
 import { existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { inspectBuildSourceReview, inspectSourcePassage, SOURCE_REVIEW, sourceReviewProblem } from '../../skills/ga-domain/rule-sources.mjs';
+import { inspectBuildSourceReview, inspectSourcePassage, SOURCE_REVIEW, sourceReviewProblem } from '../../evaluation/rule-sources.mjs';
 import { checkBible } from './art-recipe.mjs';
 import { playableIdentity } from './blind.mjs';
 import { checkpointRuntimeDigest, greyboxMotionProblems, motionPlanProblems, sliceArtProblems } from './checkpoint.mjs';
 import { experienceGate, experienceSignals } from './experience-gate.mjs';
 import { handoffExperienceProblems, PLAY_EXPERIENCE_REPORT } from './play-experience.mjs';
-import { BROWSER_READY_MS, loadPackage, openBrowser, openGame, UsageError } from './runtime.mjs';
+import { BROWSER_READY_MS, loadPackage, openBrowser, openGame, UsageError } from '../../core/runtime.mjs';
 import { driveWitness, witnessMatches, witnessObservation } from './live-input.mjs';
 import { boundAdoptionProblem, readProjectJsonBytes } from './init.mjs';
-import { lintRequirements } from './suites.mjs';
+import { lintRequirements } from '../../evaluation/suites.mjs';
 import { inputProfiles } from './cold-input.mjs';
 import { AUDIO_ROUTE } from './audio-suite.mjs';
 import { animPlanProblem } from './anim.mjs';
@@ -37,7 +39,7 @@ const RUBRIC = ['experience target', 'dynamics chain', 'real decisions', 'knowle
 const PASS_TOTAL = 13;
 const DECISIONS = 2; // index of "real decisions" in RUBRIC
 const ROUTES = ['gen', 'local', 'open', 'code'];
-const SKILLS = fileURLToPath(new URL('../../skills', import.meta.url));
+const SKILLS = fileURLToPath(new URL('../../../modes/guided/skills', import.meta.url));
 
 const read = (root, file) => {
   const full = path.join(root, file);
@@ -52,7 +54,7 @@ const cardDigest = ({ id, title, card }) => createHash('sha256').update(json({ i
 const currentHandoff = (root) => read(root, FLOW_FILE)?.version >= 4;
 const sourceCards = (root) => read(root, FLOW_FILE)?.version >= 6;
 const agentSupport = (manifest) => manifest?.claims?.agents !== false;
-const knowledgeShapes = new Set(JSON.parse(readFileSync(new URL('../../kits/schemas/structure.schema.json', import.meta.url))).$defs.shape.enum);
+const knowledgeShapes = new Set(JSON.parse(readFileSync(new URL('../../core/schemas/structure.schema.json', import.meta.url))).$defs.shape.enum);
 const DELIVERY_MODES = ['self', 'offline-file', 'classroom-link'];
 const DEVICES = ['desktop', 'phone', 'tablet'];
 const kickoffChoice = (root) => read(root, 'design/kickoff.json')?.chosen;
@@ -370,10 +372,6 @@ export function artProblems(root) {
   if (r.__error) return [...problems, `design/art-route.json is not JSON: ${r.__error}`];
   if (!ROUTES.includes(r.route)) problems.push(`route must be one of ${ROUTES.join(', ')}`);
   if (!text(r.why)) problems.push('why: say what this machine and host can do (paste the ga art tier lines you used)');
-  const tried = new Set(Array.isArray(r.tried) ? r.tried : []);
-  const below = ROUTES.slice(0, ROUTES.indexOf(r.route));
-  const skipped = below.filter((route) => !tried.has(route));
-  if (r.route && skipped.length) problems.push(`tried must include ${skipped.join(', ')}: each better route has to be ruled out first`);
   if (r.route === 'open' && !text(r.family)) problems.push('family: name the one open asset family (ga art family) or search ids the cast and props come from');
   if (r.route === 'open' && text(r.family)) {
     const tried = read(root, 'design/art-family.json')?.attempts;
@@ -382,17 +380,6 @@ export function artProblems(root) {
         !searched?.results?.some?.((asset) => asset?.id === r.family)) {
       problems.push(`family: "${r.family}" has no successful ga art family run recorded (design/art-family.json) and no ga art search record; run ga art family <dir> --list, then ga art family <dir> <id>`);
     }
-  }
-  if (r.route === 'code') {
-    const attempts = read(root, 'design/art-family.json')?.attempts;
-    const search = read(root, 'design/art-search.json');
-    if (!Array.isArray(attempts) || !attempts.some((a) => text(a?.id) && (a.ok === false && text(a.error) || a.ok === true && a.files > 0))) {
-      problems.push('code art needs a recorded open-family attempt first: run ga art family <dir> <id> --list for the family closest to the bible');
-    }
-    if (!text(search?.query) || !Number.isFinite(Date.parse(search.at)) || !Array.isArray(search.results)) {
-      problems.push('code art needs a recorded open-asset search first: run ga art search <dir> "<subject> sprites" --kind sprite');
-    }
-    if (!text(r.triedNotes)) problems.push('triedNotes: explain why the recorded open results could not supply the cast and props');
   }
   return problems;
 }
@@ -465,6 +452,9 @@ function templateProblems(root, flow) {
     // Older projects have no receipt. Their starter rules and authored contract survive adoption.
     existsSync(path.join(root, 'design/levels.json')) &&
       (text(manifest.template) || existsSync(path.join(root, 'game/rules.js')) || ['godot', 'unity'].includes(manifest.engine));
+  if (starter && ['godot', 'unity'].includes(manifest.engine) && !existsSync(path.join(root, 'game/web/index.html'))) {
+    return ['Web export missing. Build trusted editor sources with ga build <dir>, then run ga verify <dir>.'];
+  }
   if (starter) {
     try { playableIdentity(root, manifest); return []; } catch { /* Report the missing adopted entry below. */ }
   }
@@ -821,7 +811,7 @@ export function inspectEnvironment(root, { flow = read(root, FLOW_FILE), context
   }
   const picked = read(root, 'design/concept-pick.json')?.concept;
   const selected = read(root, 'design/concept-scores.json')?.concepts?.find((candidate) => candidate.id === picked)?.card?.agent;
-  if (flow?.version >= 7 && (selected?.capability !== authored.capability ||
+  if (flow?.creationMode !== 'native' && flow?.version >= 7 && (selected?.capability !== authored.capability ||
       !caseFamilies(selected?.caseFamilies).every(({ id }) => authored.caseFamilies.some((row) => row.id === id)))) {
     problems.push(`${ENVIRONMENT_PLAN}: keep the capability and case family ids from the selected concept's agent task`);
   }
@@ -1026,9 +1016,15 @@ export function verifyProblems(root, flow, { includeClassroom = true } = {}) {
         v.gameVersion !== manifest.version || !Number.isFinite(Date.parse(v.at))) {
       problems.push('the report must come from a full default-profile ga verify run of this game');
     }
+    if (v.suites?.spec?.status === 'PENDING' && flow?.creationMode) {
+      problems.push('Complete the outstanding independent requirements review before handover.');
+    }
     const missing = plan.names.filter((id) => !validReportSuite(manifest, id, v.suites?.[id], root));
     if (missing.length) problems.push(`the full report is missing valid results for ${missing.join(', ')}: run ga verify again`);
     const audioRoute = path.join(root, AUDIO_ROUTE);
+    if (!existsSync(audioRoute) && flow?.version >= 7) {
+      problems.push('Author qa/audio-route.json for on-start, opt-in or quiet play and run full verification.');
+    }
     if (existsSync(audioRoute)) {
       const audio = v.suites?.audio;
       const routeDigest = createHash('sha256').update(readFileSync(audioRoute)).digest('hex');
@@ -1361,21 +1357,21 @@ export const STAGES = [
       `Read ${ref('game-anything/references/generated-art.md')}.`,
       `Follow ${ref('ga-animation/SKILL.md')} to plan one real decision, a common mistake and the decisive ending in design/animation.md. Name each target, the visible before and after states, and its reduced-motion equivalent.`,
       'Run `ga art bible <dir>`, fill every field from the topic\'s own world and the chosen look, and run it again until it passes.',
-      'Choose in this order: gen (check the host image tool and the CLI providers separately), local (a local image model), open (one coherent open family: `ga art family`, then `ga art search`), code (code-drawn kits, last).',
-      'Before settling on open or code, try the families: `ga art family` lists them; `ga art family <dir> <id> --list` checks one can be fetched. Code art also needs a recorded `ga art search <dir> "<subject> sprites" --kind sprite`.',
-      'Write design/art-route.json: { "route": "gen|local|open|code", "why": "<the tier lines>", "tried": ["gen", "local", …every route above the one you chose], "triedNotes": "<what each attempt showed>", "family": "<for open: the family id>" }',
+      'Choose gen, local, open or code for fit. Code and procedural work can be the first choice.',
+      'Write design/art-route.json with route and why. For open assets include the selected family and its search or family record.',
     ],
   },
   {
     id: 'template', title: 'Add the template that carries the concept',
     check: templateProblems,
     steps: [
-      `Pick the genre template whose dynamics fit the chosen concept from the index in ${ref('../kits/genre-templates/README.md')}, or an engine starter when none does; never bend the concept to a template.`,
+      `Pick the genre template whose dynamics fit the chosen concept from the index in ${ref('../templates/README.md')}, or an engine starter when none does; never bend the concept to a template.`,
       'Use the chosen knowledge shape and example pair below to identify the template slot or the engine rule they fit. Keep the reviewed examples when authoring the new fill.',
       'For a template with a version 1 content materializer, write `design/subject.json` against the installed structure and choose a compatible pack. Install the browser reported by `ga doctor`.',
       'For classroom delivery, use the kickoff device, network and browser floor to choose the engine and assets. An offline file needs locally shippable runtime resources.',
       'Run `ga init <dir> --adopt --id <id in ga.json> --title "<title in ga.json>" --template <name> --pack <pack> --content design/subject.json`.',
       'For a template still using sample content, omit --content and select its supported look. If no template fits, use --engine <name> in place of the template, pack and content flags.',
+      'For procedural 3D use --engine 3d and game/three. Optional original props use ga assets blender <dir> <recipe> --author <name>. For trusted Godot or Unity projects run ga build <dir> before the browser checks.',
       'Check whether the template exposes the main action, pressure signal and payoff at their public reveal. Add missing events in the playable slice.',
     ],
   },
@@ -1383,6 +1379,8 @@ export const STAGES = [
     id: 'style', title: 'Make the art and let the person approve the style',
     check: styleProblems,
     steps: [
+      'Open design/art-plan.json (ga art plan <dir>). Match each asset to a real object or event. Produce and bind the first move first. Use the fallback for unavailable or unapproved tools. Compare the captured action with the chosen look, remake the weakest asset and replay before expanding.',
+      'Check `ga art studio --json` for offline actors, props, effects and other assets. For a fitting scene or planned media, add the canvas or media slots described in generated-art.md and run `ga art assemble <dir>`. Inspect the selected frame and remaining issues. Keep the actual game controls visible and replay after changes.',
       'Make the art on the chosen route: gen or local — show the world and main action in the key art and render the title and interface separately; use `ga art prompt` / `ga art gen` / `ga art add`. Open — `ga art family <dir> <id> --only <groups>`. Code — use the bible’s palette and light.',
       `Follow ${ref('ga-audio/SKILL.md')} to audition the audio palette against the signature event and write the score plan for pressure and rest beats.`,
       `Follow ${ref('ga-art-direction/SKILL.md')} to capture the actual first move on desktop and each target layout with \`ga shots <dir> --art\`. Record the key-art anchor and decisive live bindings in the asset ledger. Set ga.json art.line to the route (a local model counts as gen).`,
@@ -1399,7 +1397,7 @@ export const STAGES = [
       'Before owner play, point the deciding rules and their cases at the project’s registered sources. Check the citations and populate anim.cases.',
       shotsStep,
       'Use the printed moment images to see the largest swings. Capture a losing ending in the independent play session. `npx --no-install ga record <dir> --losing` can also record a loss.',
-      `Check the page markers and levels plan in ${ref('../kits/schemas/game-api.md')}. Put [data-ga-preview] inside the action or point to it with aria-describedby. Put the visible [data-ga-delta] and data-ga-value inside the preview.`,
+      `Check the page markers and levels plan in ${ref('../../../harness/core/schemas/game-api.md')}. Put [data-ga-preview] inside the action or point to it with aria-describedby. Put the visible [data-ga-delta] and data-ga-value inside the preview.`,
       'The slice must score at least 13/16 with no zero and real decisions at 2/2. Each other dimension can drop at most one point from the concept.',
       ...reviewSteps,
     ],
@@ -1414,7 +1412,7 @@ export const STAGES = [
     id: 'deliver', title: 'Hand over the playable build',
     check: (root, flow) => classroomProblems(root, flow),
     steps: [
-      'Use `npx --no-install ga serve <dir> --json` and share the link for the person’s device. If access is this-device, say that separate-device preview is unavailable. Include the chosen concept, assumed choices and art route.',
+      'Use `npx --no-install ga serve <dir> --json` and share the link for the person’s device. If access is this-device, say that separate-device preview is unavailable. Describe the game, assumptions and art route.',
       ...handoverSteps,
     ],
   },
@@ -1485,7 +1483,7 @@ function earliestPolishStage(request) {
   return 'slice';
 }
 
-function startPolish(root, request, lang, polishScope, polishFrom) {
+function startPolish(root, request, lang, polishScope, polishFrom, creation) {
   const production = path.join(root, 'production');
   mkdirSync(production, { recursive: true });
   if (!lstatSync(production).isDirectory()) throw new UsageError('production must be a real directory');
@@ -1508,6 +1506,7 @@ function startPolish(root, request, lang, polishScope, polishFrom) {
     if (previous?.__error || (previous !== undefined && !Array.isArray(previous?.requirements))) {
       throw new UsageError('requirements.json must contain a requirements array before starting a polish round');
     }
+    const previousIds = previous?.requirements?.map(r => r.id) ?? [];
     const specified = polishScope === 'specified';
     const req = { version: 1, requirements: [], ...previous, frozen: specified,
       userWords: [previous?.userWords, `[polish round ${round}]\n${request}`].filter(text).join('\n\n') };
@@ -1516,8 +1515,8 @@ function startPolish(root, request, lang, polishScope, polishFrom) {
       req.requirements.push({ id: `R${nextId}`, text: request, source: 'user', quote: request, check: { kind: 'play' } });
     }
     const startedAt = new Date().toISOString();
-    const next = { ...flow, version: flow?.version ?? 4, originalRequest: flow?.originalRequest ?? (flow?.mode !== 'polish' ? flow?.request : undefined),
-      request, lang, created: flow?.created ?? startedAt, mode: 'polish', round, polishScope, polishFrom, startedAt };
+    const next = { ...flow, creationMode: creation, version: flow?.version ?? 4, originalRequest: flow?.originalRequest ?? (flow?.mode !== 'polish' ? flow?.request : undefined),
+      ...(creation === 'native' && { previousIds }), request, lang, created: flow?.created ?? startedAt, mode: 'polish', round, polishScope, polishFrom, startedAt };
     const reqPath = path.join(root, 'requirements.json');
     const reqDraft = path.join(lock, 'requirements.json');
     const flowDraft = path.join(lock, 'flow.json');
@@ -1540,9 +1539,11 @@ function startPolish(root, request, lang, polishScope, polishFrom) {
 }
 
 /** Start a project from one request. */
-export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'zh-CN' : 'en', again = false, polishScope, polishFrom } = {}) {
+export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'zh-CN' : 'en', again = false, mode, model, polishScope, polishFrom } = {}) {
   if (!dir || !text(request)) throw new UsageError('ga start <dir> "<the person\'s request, word for word>"');
   const root = path.resolve(dir);
+  const prior = read(root, FLOW_FILE);
+  const creation = creationMode({ mode, model, previous: prior ? prior.creationMode ?? 'guided' : undefined });
   if (existsSync(path.join(root, 'ga.json'))) {
     if (polishScope !== undefined && !['specified', 'clarify'].includes(polishScope)) {
       throw new UsageError('--polish-scope requires specified or clarify');
@@ -1553,11 +1554,11 @@ export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'z
     const version = read(root, FLOW_FILE)?.version;
     const first = polishFrom ?? (version >= 4 ? earliestPolishStage(request) : 'slice');
     const scope = polishScope ?? (namesChange(request) || first !== 'slice' ? 'specified' : 'clarify');
-    startPolish(root, request, lang, scope, first);
+    startPolish(root, request, lang, scope, first, creation);
     return root;
   }
   if (polishScope !== undefined || polishFrom !== undefined) throw new UsageError('polish options need an existing game with ga.json');
-  if (existsSync(path.join(root, FLOW_FILE))) {
+  if ([FLOW_FILE, 'requirements.json', 'ga.json'].some(file => lstatSync(path.join(root, file), { throwIfNoEntry: false }))) {
     throw new UsageError(`${dir} already holds a project: run ga next ${dir}`);
   }
   const twin = again ? null : findProjects(process.cwd()).map((p) => [p, read(p, FLOW_FILE)])
@@ -1569,9 +1570,9 @@ export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'z
   }
   const id = path.basename(root).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'game';
   for (const sub of ['design', 'production']) mkdirSync(path.join(root, sub), { recursive: true });
-  writeFileSync(path.join(root, 'ga.json'), json({ id, title: id, version: '0.1.0' }));
-  writeFileSync(path.join(root, 'requirements.json'), json({ version: 1, frozen: false, userWords: request, requirements: [] }));
-  writeFileSync(path.join(root, FLOW_FILE), json({ version: 7, request, lang, created: new Date().toISOString() }));
+  writeFileSync(path.join(root, 'ga.json'), json({ id, title: id, version: '0.1.0' }), { flag: 'wx' });
+  writeFileSync(path.join(root, 'requirements.json'), json({ version: 1, frozen: false, userWords: request, requirements: [] }), { flag: 'wx' });
+  writeFileSync(path.join(root, FLOW_FILE), json({ version: 7, creationMode: creation, request, lang, created: new Date().toISOString() }), { flag: 'wx' });
   return root;
 }
 
@@ -1620,6 +1621,7 @@ export function flowStatus(dir) {
   const flow = read(root, FLOW_FILE);
   if (!text(flow?.request)) throw new UsageError(`cannot read a request from ${FLOW_FILE}`);
   const status = inspectFlow(root, flow, true);
+  status.creationMode = creationMode({ previous: flow.creationMode ?? 'guided' });
   status.timeline = recordStageBoundary(root, flow, status);
   return status;
 }
@@ -1676,7 +1678,9 @@ function recordStageBoundary(root, flow, status) {
 
 function inspectFlow(root, flow, requireDisclosure) {
   const polish = flow.mode === 'polish';
-  const plan = polish ? polishStages(root, flow) : STAGES;
+  const plan = flow.creationMode === 'native'
+    ? nativeStages(flow, Object.fromEntries(STAGES.map(stage => [stage.id, stage])))
+    : polish ? polishStages(root, flow) : STAGES;
   const report = requireDisclosure && read(root, 'qa/verification.json');
   const recorded = requireDisclosure && read(root, deliveryFile(flow.round));
   const historical = deliveryRecordShape(recorded) && Number.isFinite(Date.parse(recorded.deliveredAt)) ? recorded : undefined;
@@ -1924,14 +1928,17 @@ const chineseGuidance = {
   ],
   pick: ['只发一条消息，给两个或三个通过的方案，标记推荐。每张卡展示两条规则对照及可见后果，私有原文只留在设计记录。「你定」采用推荐。在 design/concept-pick.json 记录问题、回复原话、所选方案 ID 和 cardDigest。optionMap 逐张记录 label、concept、rendered 和 cardDigest。摘要取 JSON.stringify({ id, title, card }, null, 2) 加换行后的 SHA-256。',
     '在本地音频简报中写下所选玩法的代表性声音、核心动作、玩家能看见的压力信号和结果，并写明关闭声音后如何读懂这些信息。'],
-  art: ['填写 `ga art bible <dir>`。先检查宿主绘图工具及 CLI 支持的来源，再依次考虑本地模型、同一套开放素材、代码绘制。在 design/art-route.json 留下尝试和选择依据。',
+  art: ['填写 `ga art bible <dir>`。根据作品选择代码、开放素材或图像模型，在 design/art-route.json 记录路线和理由。',
     '按 ga-animation 在 design/animation.md 记录一个真实决策、一个常见失误和决定胜负的收尾。逐项写明反馈落在哪个对象、操作前后各看见什么、减弱动态时用什么表达同一结果。'],
   template: ['按所选玩法找模板或引擎。模板支持第 1 版内容绑定时，按已安装的关卡结构编写 `design/subject.json`，选择兼容的素材包并安装 `ga doctor` 指出的浏览器。',
     '用下方的规则形状和对照例核对模板插槽或引擎规则，换题填充时保留已复核的两例。',
     '按课上实际设备、网络和最低浏览器版本选择引擎和素材。离线文件所需的运行资源要随文件交付。',
     '运行 `ga init <dir> --adopt --id <id> --title "<游戏名>" --template <模板> --pack <素材包> --content design/subject.json`。仍使用示例内容的模板可省略 --content；没有合适模板时用 --engine <引擎>。',
+    '纯代码 3D 选 --engine 3d，复用 game/three。原创道具可用 ga assets blender <dir> <recipe> --author <name>。可信的 Godot 或 Unity 项目先用 ga build <dir> 导出再验收。',
     '核对模板是否在玩家看到核心动作、压力和结果时公开相应事件。缺失的事件在首个可玩版本中补上。'],
   style: [
+    '打开 design/art-plan.json（ga art plan <dir>），按真实对象和事件校正清单，先制作并接入首次操作。工具不可用或未经付费授权时用备选方案。对照目标画风检查实机画面，重做最弱的一项并复玩。',
+    '用 `ga art studio --json` 查找离线角色、物品、特效等素材。如果题材适合内置场景，或已选定图片、视频或音频，按 generated-art.md 在游戏入口标记对应元素，执行 `ga art assemble <dir>`。检查入选截图及剩余问题，复玩并确认操作目标清晰可见。',
     '按 ga-audio 试听音色方案，确认代表性事件的声音，并按结构文件的紧张与休息节拍写好配乐方案。',
     '按选定路线把美术放进游戏，标题和界面单独渲染。按 ga-art-direction 编写首次操作，在素材账本绑定主视觉、场景和关键对象。运行 `ga shots <dir> --art`，核对桌面及目标触屏布局的开场和操作结果。',
     '在静帧和首次接触处指出第一个要读懂的术语、它作用的场景对象，以及让玩家看懂术语的反馈。',
@@ -1961,8 +1968,9 @@ export function formatNext(status, typed) {
   const dir = /^[\w./-]+$/.test(relative) ? relative : `'${relative.replaceAll("'", "'\\''")}'`;
   const chinese = status.lang === 'zh-CN';
   const polish = status.mode === 'polish';
-  const title = (stage) => !chinese ? stage.title : polish && stage.id === 'ask' ? '确认本轮修改' : chineseTitles[stage.id];
-  const lines = [...(polish ? [chinese ? `第 ${status.round} 轮打磨` : `Polish round ${status.round}`] : []), `${chinese ? '需求' : 'Request'}: ${request}`, ''];
+  const native = status.creationMode === 'native';
+  const title = (stage) => !chinese ? stage.title : polish && stage.id === 'ask' ? '确认本轮修改' : stage.id === 'create' ? '自主创作可玩版本' : chineseTitles[stage.id];
+  const lines = [native ? 'Native · modes/native/SKILL.md' : 'Guided · modes/guided/SKILL.md', ...(polish ? [chinese ? `第 ${status.round} 轮打磨` : `Polish round ${status.round}`] : []), `${chinese ? '需求' : 'Request'}: ${request}`, ''];
   stages.forEach((s, i) => lines.push(`${s.status === 'done' ? '✓' : s.status === 'current' ? '→' : '·'} ${i + 1}. ${title(s)}`));
   if (status.delivery) return [...lines, '', `${chinese ? '已交付' : 'Delivered'} ${status.delivery.link ?? path.join(status.root, status.delivery.artifact)}`,
     ...handoverLines(status.handover, chinese, dir)].join('\n');
@@ -1976,7 +1984,7 @@ export function formatNext(status, typed) {
       `  ✗ ${p.startsWith('the person asked for changes to the ') ? p : p.replaceAll('<dir>', dir)}`));
   }
   let steps = current.steps;
-  if (chinese) {
+  if (chinese && (!native || current.id === 'deliver')) {
     steps = chineseGuidance[current.id];
     if (current.waitingForKickoff) steps = ['沿用 design/kickoff.json 中已记录的问题，等候原回复或据此冻结需求。'];
     if (current.awaitingPlay) steps = ['运行 `ga checkpoint <dir> greybox` 检查冻结链接上的首次操作、动态反馈和胜负画面。另一台设备用宿主私有预览。保持预览运行，请玩家玩两分钟或到第一次结算，并描述看到或听到的反馈。',

@@ -12,7 +12,7 @@ import { runTool } from '../../../scripts/run-tool.mjs';
 import { HOSTS } from '../lib/hosts.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const entry = 'harness/skills/ga-start/SKILL.md';
+const entry = 'modes/guided/skills/ga-start/SKILL.md';
 const notes = 'integrations/HOSTS.md';
 
 const read = (dir, file) => readFile(path.join(dir, file), 'utf8');
@@ -54,7 +54,7 @@ test('one install serves every host from the packed package', async (t) => {
   assert.doesNotMatch(output, /^ready:/m);
   const pkg = path.join(workspace, 'node_modules/game-anything');
   assert.equal((await lstat(pkg)).isSymbolicLink(), false);
-  const skills = (await readdir(path.join(pkg, 'harness/skills'), { withFileTypes: true })).filter((dir) => dir.isDirectory());
+  const skills = (await readdir(path.join(pkg, 'modes/guided/skills'), { withFileTypes: true })).filter((dir) => dir.isDirectory());
   for (const host of HOSTS) {
     const folder = path.join(workspace, host.skills);
     for (const { name } of skills) {
@@ -74,16 +74,17 @@ test('one install serves every host from the packed package', async (t) => {
   assert.ok(prompt.includes(notes));
 
   const start = await read(workspace, '.agents/skills/ga-start/SKILL.md');
-  assert.match(start, /\]\(\.\.\/game-anything\/SKILL\.md\)/, 'links between skills stay relative');
+  assert.match(start, /\]\(\.\.\/game-anything\/SKILL\.md#what-i-need-now\)/, 'links between skills stay relative');
   const moved = [...start.matchAll(/\]\(([^)#\s]+)/g)].map((m) => m[1]).filter((href) => href.includes('node_modules/game-anything/'));
   assert.ok(moved.length, 'package links are rewritten');
   for (const href of moved) await lstat(path.join(workspace, '.agents/skills/ga-start', href));
 
-  const workflow = await read(pkg, 'harness/skills/game-anything/SKILL.md');
+  const workflow = await read(pkg, 'modes/guided/skills/game-anything/SKILL.md');
   assert.match(workflow, /ga checkpoint <dir> style/);
   assert.match(workflow, /ga checkpoint <dir> greybox/);
   assert.match(await read(pkg, notes), /--host manual/);
-  const check = start.match(/## 1\.[\s\S]*?```sh\n([\s\S]*?)\n```/)[1];
+  const guided = await read(workspace, '.agents/skills/ga-start/guided.md');
+  const check = guided.match(/## 1\.[\s\S]*?```sh\n([\s\S]*?)\n```/)[1];
   const nested = path.join(workspace, 'nested project');
   await mkdir(nested);
   const run = (cwd, ...args) => spawnSync('bash', args, { cwd, encoding: 'utf8' });
@@ -175,7 +176,7 @@ test('the installer replaces its own earlier links with copies', async (t) => {
   const workspace = await temp(t);
   const folder = path.join(workspace, '.agents/skills');
   install(workspace);
-  const pkgSkill = path.join(workspace, 'node_modules/game-anything/harness/skills/ga-start');
+  const pkgSkill = path.join(workspace, 'node_modules/game-anything/modes/guided/skills/ga-start');
   await rm(path.join(folder, 'ga-start'), { recursive: true });
   await symlink(path.relative(folder, pkgSkill), path.join(folder, 'ga-start'), 'dir');
   install(workspace);

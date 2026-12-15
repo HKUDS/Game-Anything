@@ -176,7 +176,7 @@ function ci(base, scratch, artifacts, checkout, games) {
     if (!check.ok) throw new Error(check.problems.join('\n'));
   }
   const changes = git(['diff', '--name-only', '--no-renames', '-z', base, 'HEAD']).split('\0').filter(Boolean);
-  const recheck = changes.some((name) => /^(?:harness\/cli\/(?:ga\.mjs|lib\/)|harness\/kits\/schemas\/|gamehub\/catalog\.config\.json|\.github\/|(?:package(?:-lock)?|npm-shrinkwrap)\.json$)/.test(name));
+  const recheck = changes.some((name) => /^(?:harness\/cli\/(?:ga\.mjs|lib\/)|harness\/(?:core|tools|evaluation|feedback)\/|modes\/|gamehub\/catalog\.config\.json|\.github\/|(?:package(?:-lock)?|npm-shrinkwrap)\.json$)/.test(name));
   const targets = changedPackages(before, after, changes, (file) => existsSync(path.join(checkout, file)), recheck);
   if (targets.standaloneChanged.length && changes.some((name) => name !== 'registry.json')) {
     throw new Error('adding or updating a standalone listing requires a registry-only PR');

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const skills = new URL('../../skills/', import.meta.url);
+const skills = new URL('../../../modes/guided/skills/', import.meta.url);
 const read = (file) => readFileSync(new URL(file, skills), 'utf8');
 const guide = read('game-anything/references/acceptance.md');
 const shared = guide.split('## Shared Play Capture\n')[1].split('## Agree on what to compare')[0];

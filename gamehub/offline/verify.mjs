@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
 import { canonicalLocale, gamePlatforms, platformViewport, tabletViewports } from '../../harness/cli/lib/presentation.mjs';
 import { driveWitness, validWitnessCase, witnessMatches, witnessObservation } from '../../harness/cli/lib/live-input.mjs';
-import { gameReady } from '../../harness/cli/lib/runtime.mjs';
+import { gameReady } from '../../harness/core/runtime.mjs';
 
 const TIMEOUT = 10_000;
 const phases = ['start', 'finish', 'restart', 'afterRestart', 'restartFirst'];

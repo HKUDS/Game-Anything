@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { HOST_SPEC_FILE, hostCheckStatus } from './verify.mjs';
 import { ADAPTERS } from './adapters/index.mjs';
 
-export const KIT = fileURLToPath(new URL('../../../kits/mods/', import.meta.url));
+export const KIT = fileURLToPath(new URL('../../../tools/mods/', import.meta.url));
 export const REPO = fileURLToPath(new URL('../../../../', import.meta.url));
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const PUBLIC_TEMPLATE_KEYS = ['id', 'gameId', 'edition', 'stage', 'objectiveTags', 'aliases', 'actions', 'card', 'hostCheck', 'automation', 'newTerrain'];

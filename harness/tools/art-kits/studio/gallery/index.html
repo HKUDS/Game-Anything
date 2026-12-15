@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾光素材室 · Game-Anything</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf9f3;color:#203735;font:15px system-ui,sans-serif}
+button,input{font:inherit;color:inherit;cursor:pointer}button{border:0;background:none;padding:0}button:hover,a:hover{color:#008476}button:focus-visible,a:focus-visible{outline:3px solid #c88318;outline-offset:2px}
+header,footer,.line,.tools{display:flex;align-items:center;gap:14px}
+header{padding:0 3vw;height:70px;border-bottom:1px solid #deded5}
+header b{font-size:20px;letter-spacing:.06em}header a{margin-left:auto;color:#336557;text-decoration:none}header span{font-size:13px;color:#717c77}
+main{display:grid;grid-template-columns:148px minmax(0,1fr) clamp(282px,27vw,430px);gap:2.4vw;padding:26px 3vw;max-width:1720px;margin:auto}
+nav{display:flex;flex-direction:column;gap:3px}nav button{display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:9px;height:clamp(33px,5.45vh,48px);white-space:nowrap}
+nav button:nth-child(7),nav button:nth-child(10){margin-top:10px}
+small{font:13px ui-monospace,monospace;opacity:.68}
+nav [aria-pressed=true],.primary{background:#174f48;color:#fff}
+.primary:hover,nav [aria-pressed=true]:hover{background:#24695f;color:white}
+section,aside{min-width:0}
+#stage{border-radius:22px;background:radial-gradient(ellipse at 50% 39%,#fffdf2,#ede5d4);display:grid;place-items:center;position:relative;overflow:hidden}
+#stage.dark,.tiles .dark{background:radial-gradient(ellipse at 50% 39%,#243654,#0d1728);color:white}
+#stage.mint{background:radial-gradient(ellipse at 50% 39%,#f3f6dd,#cbded6)}
+#stage small{position:absolute;left:20px;top:18px}
+#preview{width:min(100%,max(340px,100vh - 282px));aspect-ratio:1;touch-action:pan-y}
+.tools{position:absolute;right:16px;bottom:14px;background:#fffdf4ea;color:#243d40;border-radius:24px;padding:9px 15px;font-size:13px}
+h1{font-size:clamp(20px,2vw,30px);margin:0}h2{font-size:17px;margin:0}
+.line{justify-content:space-between;flex-wrap:wrap;margin:16px 0 12px}
+#id{font-size:13px;user-select:all}
+footer{flex-wrap:wrap;gap:9px}
+footer button{padding:10px 16px;border-radius:10px;background:#e9eae0;font-size:14px}
+#hint{font-size:13px;color:#637470;line-height:1.6}
+aside .line{margin:0 0 15px}input{width:54%;min-width:100px;border:1px solid #d5d8cf;background:transparent;border-radius:10px;cursor:text;padding:8px 12px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:14px 10px;max-height:calc(100dvh - 162px);overflow:auto;padding:4px;align-content:start}
+.tiles canvas{display:block;width:100%;border-radius:13px;background:#f0ecdf;margin-bottom:6px}
+.tiles button{font-size:13px;min-width:0}
+.tiles [aria-pressed=true] canvas{outline:2px solid #1a7862;outline-offset:2px}
+.tiles button:hover canvas{background-color:#f4e1b5}
+[hidden]{display:none!important}
+@media(max-width:930px){
+main{grid-template-columns:minmax(0,1fr) 254px;padding-top:12px}
+nav{grid-column:1/-1;flex-direction:row;overflow:auto;padding:4px;gap:0}nav button{gap:8px}nav button:nth-child(n){margin:0}
+}
+@media(max-width:720px){
+header{height:54px}header span{display:none}main{display:block;padding:8px 4vw}nav{margin:0 -4vw 9px;padding:5px 4vw}
+#preview{width:min(97%,43dvh)}aside{margin-top:24px}.tiles{max-height:none;grid-template-columns:repeat(3,minmax(0,1fr))}.tiles button{font-size:12px}
+footer button{padding:10px 11px}#stage small{left:12px;top:10px}.tools{right:9px;bottom:8px}.line{margin-top:10px}
+}
+</style></head>
+<body>
+<header><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#174f48" d="M1 11 16 19V35L1 27Z"/><path fill="#61a58e" d="M33 11 18 19V35L33 27Z"/><path fill="#e9ac40" d="M17 1 32 9 17 17 2 9Z"/></svg><b>拾光素材室</b><span>Game-Anything</span><a href="../../cinematic/gallery/">场景画廊 ↗</a></header>
+<main><nav aria-label="素材分类"></nav>
+<section>
+<div id="stage"><small id="type"></small><canvas id="preview" width="720" height="720"></canvas>
+<div class="tools"><button id="pause">暂停</button><button id="again">重播</button></div></div>
+<div class="line"><h1>正在加载素材…</h1><small id="id"></small></div>
+<footer><button class="primary" id="save">导出 PNG</button><button id="sheet">12 帧序列图</button><button id="copy">复制接入代码</button></footer>
+<div id="dialogue" class="line" hidden><input id="line" aria-label="中文台词" maxlength="120" value="风停了，我们出发吧！"><button id="read">试听本机中文配音</button></div>
+<p id="hint" role="status"></p>
+</section>
+<aside><div class="line"><h2></h2><input type="search" placeholder="搜索全部素材" aria-label="搜索全部素材"></div><div class="tiles"></div></aside>
+</main>
+<script type="module" src="./gallery.js"></script></body></html>

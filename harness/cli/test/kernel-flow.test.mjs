@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { gameHeaders } from '../../../gamehub/policy.mjs';
 import { inspectCanvasSurface } from '../lib/presentation.mjs';
 
-const kernel = fileURLToPath(new URL('../../kits/genre-templates/_shared/ga-kernel.js', import.meta.url));
+const kernel = fileURLToPath(new URL('../../../modes/guided/templates/_shared/ga-kernel.js', import.meta.url));
 
 test('the shared run controls gate input, frame time and the published API', async (t) => {
   const browser = await chromium.launch();

@@ -7,9 +7,9 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { playableIdentity } from '../lib/blind.mjs';
 import { runtimeDigest } from '../lib/preview-runtime.mjs';
-import { checkRuleSources, inspectBuildSourceReview, inspectSourcePassage, ruleSourceProblems, SOURCE_REVIEW } from '../../skills/ga-domain/rule-sources.mjs';
+import { checkRuleSources, inspectBuildSourceReview, inspectSourcePassage, ruleSourceProblems, SOURCE_REVIEW } from '../../../modes/guided/skills/ga-domain/rule-sources.mjs';
 
-const tool = fileURLToPath(new URL('../../skills/ga-domain/rule-sources.mjs', import.meta.url));
+const tool = fileURLToPath(new URL('../../../modes/guided/skills/ga-domain/rule-sources.mjs', import.meta.url));
 
 const privateTable = {
   id: 'shift-limits', publisher: 'Fixture owner', file: 'design/limits.csv', version: '8',

@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import vm from 'node:vm';
-import { openBrowser, pressStart, serve } from '../lib/runtime.mjs';
+import { openBrowser, pressStart, serve } from '../../core/runtime.mjs';
 
-const starter = new URL('../../kits/engine-templates/realtime/', import.meta.url);
+const starter = new URL('../../../modes/guided/starters/realtime/', import.meta.url);
 const scripts = ['game/ga-kernel.js', 'game/clock.js', 'game/action-feel.js', 'feel-gallery/rules.js']
   .map((file) => new vm.Script(readFileSync(new URL(file, starter), 'utf8'), { filename: file }));
 const plain = (value) => JSON.parse(JSON.stringify(value));

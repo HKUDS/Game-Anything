@@ -1,4 +1,4 @@
-import { openGame, openPackageFile } from './runtime.mjs';
+import { openGame, openPackageFile } from '../../core/runtime.mjs';
 import { idleMotionEvidence } from './anim.mjs';
 import { gamePlatforms, platformViewport } from './presentation.mjs';
 

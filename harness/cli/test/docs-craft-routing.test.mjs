@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { declaredLocaleProblems, portfolioLocaleProblems } from '../lib/presentation.mjs';
 
-const skills = new URL('../../skills/', import.meta.url);
+const skills = new URL('../../../modes/guided/skills/', import.meta.url);
 const skill = (name) => readFileSync(new URL(`${name}/SKILL.md`, skills), 'utf8');
 
 function scope(prose) {

@@ -5,7 +5,7 @@ import { evaluatePolicy, validateModelTimeout } from './arena.mjs';
 import { serveHTTP, serveStdio, stateHash, waitForWorkerReply } from './env.mjs';
 import { packageBytes, packageJSON, playableIdentity } from './blind.mjs';
 import { sha256 } from './encoding.mjs';
-import { loadPackage, openBrowser, openPackageFile, serve, UsageError } from './runtime.mjs';
+import { loadPackage, openBrowser, openPackageFile, serve, UsageError } from '../../core/runtime.mjs';
 import { browserAdapterCard, openWrappedPage } from './wrap.mjs';
 
 const OPERATIONS = ['reset', 'step', 'restore', 'read'];

@@ -3,7 +3,7 @@
 import sharp from 'sharp';
 import { artViewport } from './art.mjs';
 import { gamePlatforms, orient, platformSkipped, platformViewport, tabletViewports, VIEWPORTS } from './presentation.mjs';
-import { openGame } from './runtime.mjs';
+import { openGame } from '../../core/runtime.mjs';
 
 const LIMITS = {
   faceShare: .5, actorShare: .3, targetShare: .35,

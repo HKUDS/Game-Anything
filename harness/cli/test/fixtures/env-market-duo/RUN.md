@@ -30,7 +30,7 @@ node harness/cli/test/fixtures/env-market-duo/serve.mjs --policy codex --allow-m
 ```
 
 Use `--policy claude` with the same opt-in for that adapter. The informed policy takes over
-after a timeout or budget exhaustion. The [seat driver documentation](../../../../skills/ga-environment/kit/README.md)
+after a timeout or budget exhaustion. The [seat driver documentation](../../../../../modes/guided/skills/ga-environment/kit/README.md)
 describes the projection, trace, and fallback.
 
 ```sh

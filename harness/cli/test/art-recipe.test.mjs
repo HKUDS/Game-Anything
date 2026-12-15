@@ -82,3 +82,27 @@ test('touching figures are reported, not silently merged', async () => {
   const r = await cutSheet(file, { cols: 3, rows: 1, out: path.join(dir, 'o'), sharp });
   assert.ok(r.problems.some((p) => p.includes('expected 3')));
 });
+
+test('motion and vfx recommend fixed cells, normal cast remains auto-cropped', () => {
+  for (const recipe of ['motion', 'vfx', 'cast']) {
+    const r = buildPrompt(good, recipe, { items: ['onset', 'peak', 'decay', 'hold'] });
+    assert.equal(r.fixed, recipe !== 'cast');
+    assert.match(r.prompt, /Row 1, 1: onset/);
+  }
+});
+
+test('fixed cells preserve disconnected particles, a shared pivot and transparent holds', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'ga-frames-'));
+  const input = Buffer.from('<svg width="90" height="30" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="14" r="3"/><circle cx="2" cy="2" r="1"/><circle cx="45" cy="14" r="8"/></svg>');
+  const options = { fixed: true, rows: 1, cols: 3, out: dir, sharp };
+  const r = await cutSheet(input, options);
+  assert.deepEqual(r.results.map(s => s.rect.left), [0, 30, 60]);
+  assert.deepEqual(r.problems, []);
+  for (const [i, s] of r.results.entries()) {
+    const bytes = await sharp(s.file).extractChannel('alpha').raw().toBuffer();
+    assert.equal(bytes.length, 900);
+    assert.equal(bytes[14 * 30 + 15], i === 2 ? 0 : 255);
+    if (!i) assert.ok(bytes[62] > 0);
+  }
+  await assert.rejects(cutSheet(input, { ...options, names: ['../bad','b','c'] }), /unique file/);
+});

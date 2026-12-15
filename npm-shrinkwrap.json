@@ -1,12 +1,12 @@
 {
   "name": "game-anything",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "game-anything",
-      "version": "0.1.1",
+      "version": "0.1.3",
       "license": "MIT",
       "dependencies": {
         "@gltf-transform/core": "4.5.1",
@@ -21,7 +21,8 @@
         "sharp": "0.35.6"
       },
       "bin": {
-        "ga": "harness/cli/ga.mjs"
+        "ga": "harness/cli/ga.mjs",
+        "game-anything": "scripts/game-anything.mjs"
       },
       "engines": {
         "node": ">=20.10.0"

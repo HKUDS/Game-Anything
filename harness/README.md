@@ -5,14 +5,32 @@ play and agents can train in headlessly. Both share the rules, seeds and rewards
 Deciding rules come from the domain or the project's own specification. The installed package includes the playable
 `room-management` template for a first run.
 
-Begin with the [entry skill](skills/ga-start/SKILL.md). The person says one sentence, such as
+## Shared pipeline
+
+`ga start <dir> "<request>" --mode auto` resolves the active model from --model,
+GA_MODEL, then CODEX_MODEL. [Routing](../modes/routing.json) defaults to Guided.
+Explicit native or guided wins on creation. A saved creationMode is independent
+of polish rounds. Older projects keep Guided. Use `ga next <dir>` to resume.
+
+[Native](../modes/native/workflow.md) starts without assets, an engine or a questionnaire.
+[Guided](../modes/guided/SKILL.md) adds design and approval stages. Both verify
+the current build and require independent play evidence before delivery.
+A changed requirement or its cited evidence requires reassessment. A failed scene
+requires correction and a new independent review. A missing audio route is unmeasured.
+Set ga.json audio.mode to quiet, opt-in or on-start and supply qa/audio-route.json.
+For audio.music true, enable loudness on the route and provide a 60 s mix,
+design/music-cues.json and qa/ceremonies.json. Listen to transitions in the recording.
+
+## Guided workflow
+
+Begin with the [entry skill](../modes/guided/skills/ga-start/SKILL.md). The person says one sentence, such as
 “use ga-start to make a game about bubble sort”, and `ga start` and `ga next` walk the rest;
-the [game-anything skill](skills/game-anything/SKILL.md) is the reference for each step. A genre
+the [game-anything skill](../modes/guided/skills/game-anything/SKILL.md) is the reference for each step. A genre
 template is an optional, verified shortcut added after the person picks a concept: start from one
 when it carries the concept's dynamics, otherwise build from the genre card and an engine
 template. Every game follows the
-[product rules](skills/game-anything/references/product-rules.md); every agent follows the
-[working rules](skills/game-anything/references/working-rules.md).
+[product rules](../modes/guided/skills/game-anything/references/product-rules.md); every agent follows the
+[working rules](../modes/guided/skills/game-anything/references/working-rules.md).
 
 ## Install on Windows
 
@@ -24,13 +42,13 @@ is unverified.
 ## Make the first playable build
 
 Run `ga start <dir> "<request>"` for a new game. Run `ga next <dir>` to resume
-and after each step. Read the current row of [What I Need Now](skills/game-anything/SKILL.md#what-i-need-now).
+and after each step. Read the current row of [What I Need Now](../modes/guided/skills/game-anything/SKILL.md#what-i-need-now).
 The owner replies at kickoff, picks the concept, approves one style still, plays
 the first build and receives the handover. To open a new polish round, run
 `ga start <dir> "<the owner’s reply, word for word>"`.
 
-[Preview materials and adopt a template](skills/game-anything/references/materials.md)
-· [Review a playable build](skills/game-anything/references/acceptance.md#shared-play-capture)
+[Preview materials and adopt a template](../modes/guided/skills/game-anything/references/materials.md)
+· [Review a playable build](../modes/guided/skills/game-anything/references/acceptance.md#shared-play-capture)
 
 For classroom delivery, use the kickoff device question to choose an offline file or a
 link students can reach and record the school network and minimum browser. At first play,
@@ -89,7 +107,7 @@ comprehension, visual quality, fairness, rule fidelity and reproducible training
 The contract check `spec` verifies the owner's requirements. It flags retained starter fields,
 copy and rule files by path. Request wording can highlight a topic for review. Play and visual
 requirements use the independent verdict and evidence for the current build. Missing verdicts
-are `PENDING` in the default run. The catalogue profile and publishing require them. Default verification also reports the imported experience review separately. The guided flow needs the scene observations, with advisory verdicts while calibration is incomplete. See [the guided review workflow](skills/ga-start/SKILL.md) for recording and enabling calibrated scene checks.
+are `PENDING` in the default run. The catalogue profile and publishing require them. Default verification also reports the imported experience review separately. Both modes require passing scene observations and a completed requirements review at handover. See [the review workflow](../modes/guided/skills/ga-start/guided.md) for recording details.
 
 At the verify step of `ga next`, a `NOT_RUN` check blocks, except `blind`,
 `firstlook` and `mastery`, which need a newcomer, a model host or a `ga trust` review. Use `--details` to see each suite under its headline or `--only <suite>` for one diagnostic.
@@ -110,7 +128,7 @@ for packages without an `env` declaration. Every declared environment is verifie
 The manifest can describe text-driven play, non-spatial play, scripted choices, scene or cast motion,
 and the UX signals that apply to its mechanics. Declared exemptions report `NOT_APPLICABLE`
 with a reason. Missing evidence for an applicable check stays pending or fails.
-[Game API and suite declarations](kits/schemas/game-api.md#default-suite-declarations)
+[Game API and suite declarations](core/schemas/game-api.md#default-suite-declarations)
 
 Browser verification still uses the lightweight Game API to inspect play and reset the game.
 Complete runs write `qa/verification.json`. Diagnostic `--only` runs write reports under
@@ -155,7 +173,7 @@ words fail. A shared `look.style` key or three shared descriptive look axes also
 The `ga.json.catalogue` fields are `setting`, `era`, `coreVerb`, `layout` and
 `paletteFamily`. Use hyphen-separated ASCII letters and digits, such as `print-shop`.
 IDs compare after NFKC normalization, trimming and lowercasing.
-[Manifest schema](kits/schemas/ga.schema.json)
+[Manifest schema](core/schemas/ga.schema.json)
 
 ## Style and first look
 
@@ -187,14 +205,14 @@ keeps the report row's `screenshot` and `sha256`. Set `answers` to
 `{about, goal, firstAction}` for `opening` and `{confirmed, nextAction}` for `after`.
 Re-run the same command or full verification. Keep the PNGs local with the reviewed build.
 An operator can use `--firstlook-provider <host>` to send the screenshots to an
-independent model for the same questions and scoring. [Review hosts](../integrations/HOSTS.md#model-hosts) · [Visual comparison](skills/ga-art-review/references/visual-judge.md)
+independent model for the same questions and scoring. [Review hosts](../integrations/HOSTS.md#model-hosts) · [Visual comparison](../modes/guided/skills/ga-art-review/references/visual-judge.md)
 
 ## Learning and agent evidence
 
 1. Open the sources for every rule that decides an outcome. In `design/knowledge.json`, record
    the real number or behaviour, citation, accuracy boundary and verification case. Have a
    domain reviewer check the normal case, the boundary and a tempting mistake on the build.
-   [Domain sourcing](skills/ga-domain/SKILL.md)
+   [Domain sourcing](../modes/guided/skills/ga-domain/SKILL.md)
 2. For a learning claim, have the same person play five comparable runs. Choose a score
    that improves upward and define the domain mistakes before the first run.
    Register matched informed and comparison replays and randomize a deciding rule input
@@ -209,11 +227,11 @@ assessment before practice and save the five public action traces and first held
 in a local version 2 `qa/ground-truth.json`. Copy the build and input digests from
 `ga verify <dir> --only groundTruth`. The verifier recomputes scores, mistakes, matched
 ablation and the transfer result. The domain reviewer checks the cited rules and session record.
-[Rule and learning evidence format](kits/schemas/rule-evidence.md)
+[Rule and learning evidence format](core/schemas/rule-evidence.md)
 
 ## Contracts and release checks
 
-- Browser play exposes [the Game API](kits/schemas/game-api.md). The template supplies the
+- Browser play exposes [the Game API](core/schemas/game-api.md). The template supplies the
   headless interface. Both use the same deterministic rules. Adapt the capability card,
   tasks, difficulty, train and held-out splits, observations and terminal outcome checks to
   the domain. Keep hidden state and solutions out of policy inputs. Record the legal
@@ -229,7 +247,7 @@ ablation and the transfer result. The domain reviewer checks the cited rules and
 - A canvas-only web export declares `"presentation": "canvas"` and provides a live input
   witness. DOM copy, readability, and the text portions of locale and onboarding checks
   report `NOT_APPLICABLE`. Play and review the rendered game as usual.
-  [Web export contract](kits/engine-templates/README.md)
+  [Web export contract](../modes/guided/starters/README.md)
 - A change to the build makes old review results stale. Keep the owner's acceptance
   alongside the actual check results.
 - Check implementation fidelity against the deciding rules and cases. Use the author's
@@ -256,11 +274,11 @@ fresh session in the same host, then import it with `ga session <kind> <game> --
 
 ## Skills for specific work
 
-- [Game design](skills/ga-game-design/SKILL.md) chooses the activity and original loop.
-- [Domain sourcing](skills/ga-domain/SKILL.md) ties rules and their limits to the decisions they change.
-- [Build](skills/ga-build/SKILL.md) and [environment](skills/ga-environment/SKILL.md) define the browser and headless interfaces.
-- [Production](skills/ga-production/SKILL.md) keeps playable milestones easy to resume.
-- [Mods](skills/ga-mod/SKILL.md) builds always-on enhancements for the player’s own save or world, with template-specific in-game checks and deterministic ZIPs.
-- Use [art direction](skills/ga-art-direction/SKILL.md), [onboarding](skills/ga-ux-flow/SKILL.md), [narrative](skills/ga-narrative/SKILL.md), [audio](skills/ga-audio/SKILL.md) and [level design](skills/ga-level-design/SKILL.md) when the build needs that craft.
-- [Art polish](skills/ga-art-polish/SKILL.md), [art review](skills/ga-art-review/SKILL.md),
-  [requirements review](skills/ga-review/SKILL.md) and [first play](skills/ga-blind-playtest/SKILL.md) have evidence rubrics.
+- [Game design](../modes/guided/skills/ga-game-design/SKILL.md) chooses the activity and original loop.
+- [Domain sourcing](../modes/guided/skills/ga-domain/SKILL.md) ties rules and their limits to the decisions they change.
+- [Build](../modes/guided/skills/ga-build/SKILL.md) and [environment](../modes/guided/skills/ga-environment/SKILL.md) define the browser and headless interfaces.
+- [Production](../modes/guided/skills/ga-production/SKILL.md) keeps playable milestones easy to resume.
+- [Mods](../modes/guided/skills/ga-mod/SKILL.md) builds always-on enhancements for the player’s own save or world, with template-specific in-game checks and deterministic ZIPs.
+- Use [art direction](../modes/guided/skills/ga-art-direction/SKILL.md), [onboarding](../modes/guided/skills/ga-ux-flow/SKILL.md), [narrative](../modes/guided/skills/ga-narrative/SKILL.md), [audio](../modes/guided/skills/ga-audio/SKILL.md) and [level design](../modes/guided/skills/ga-level-design/SKILL.md) when the build needs that craft.
+- [Art polish](../modes/guided/skills/ga-art-polish/SKILL.md), [art review](../modes/guided/skills/ga-art-review/SKILL.md),
+  [requirements review](../modes/guided/skills/ga-review/SKILL.md) and [first play](../modes/guided/skills/ga-blind-playtest/SKILL.md) have evidence rubrics.

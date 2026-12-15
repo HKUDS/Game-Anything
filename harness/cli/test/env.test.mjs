@@ -6,15 +6,15 @@ import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { MessageChannel } from 'node:worker_threads';
 import { connectHTTP, connectStdio } from '../../agent-api/js/ga-env.mjs';
-import { makeLadder, playEpisode, runArena, sampleTasks } from '../lib/arena.mjs';
+import { makeLadder, pairedMatch, playEpisode, runArena, sampleTasks } from '../lib/arena.mjs';
 import { runWindow } from '../lib/window.mjs';
 import { loadEnv, serveHTTP, waitForWorkerReply } from '../lib/env.mjs';
 import { runEvolution } from '../lib/evolve.mjs';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const MARKET = path.join(import.meta.dirname, 'fixtures/env-market');
-const STARTER = path.join(ROOT, 'harness/kits/engine-templates/browser');
+const STARTER = path.join(ROOT, 'modes/guided/starters/browser');
 const TMP = path.join(ROOT, '.ga-tmp');
 const exec = promisify(execFile);
 const cli = path.join(ROOT, 'harness/cli/ga.mjs');
@@ -260,6 +260,26 @@ test('worker keeps waiting when an earlier message sets the latch after the requ
   assert.equal(wakes, 1);
 });
 
+test('paired scores follow seat assignments regardless of outcome key order', async (t) => {
+  const env = await loadEnv(MARKET);
+  t.after(() => env.close());
+  const tasks = sampleTasks(env, { n: 3, scenario: 'rival' });
+  const match = (game) => pairedMatch(MARKET, game, 'informed', 'idle', tasks);
+  const original = await match(env);
+  assert.notEqual(original.delta, 0);
+  const reordered = await match({
+    ...env,
+    step(action) {
+      const view = env.step(action);
+      if (!view.outcomes) return view;
+      return { ...view, outcomes: Object.fromEntries(Object.entries(view.outcomes).reverse()) };
+    },
+  });
+  assert.equal(reordered.delta, original.delta);
+  assert.equal(reordered.aRate, original.aRate);
+  assert.deepEqual(reordered.aRateInterval, original.aRateInterval);
+});
+
 test('arena uses fixed seeds, holds out tasks, and swaps rival seats against checkpoints', async () => {
   const fixed = await runArena(MARKET, { seeds: [7, 11, 23], keepTrace: true });
   assert.deepEqual(fixed.tasks.map(({ seed }) => seed), [7, 11, 23]);
@@ -281,7 +301,7 @@ test('arena rejects fixed seeds with the same effective initial state', async (t
   const game = path.join(dir, 'game');
   await mkdir(game);
   const kernelPath = path.join(game, 'ga-kernel.js');
-  const kernel = await readFile(new URL('../../kits/genre-templates/_shared/ga-kernel.js', import.meta.url), 'utf8');
+  const kernel = await readFile(new URL('../../../modes/guided/templates/_shared/ga-kernel.js', import.meta.url), 'utf8');
   await writeFile(kernelPath, kernel);
   await writeFile(path.join(dir, 'ga.json'), JSON.stringify({ id: 'seed-witness', version: '1' }));
   const rulesPath = path.join(game, 'rules.js');

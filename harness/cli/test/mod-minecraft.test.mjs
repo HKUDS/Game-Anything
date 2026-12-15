@@ -8,8 +8,8 @@ import { test } from 'node:test';
 import { check, encodeNbt, nbt, TARGET } from '../lib/mod/adapters/minecraft-java.mjs';
 import { loadTemplate } from '../lib/mod/catalog.mjs';
 import { HOST_SPEC_FILE } from '../lib/mod/verify.mjs';
-import { content, checkParams } from '../../kits/mods/templates/minecraft/java/real-ore-deposits/content.mjs';
-import { scanRegion } from '../../kits/mods/templates/minecraft/java/real-ore-deposits/region-scan.mjs';
+import { content, checkParams } from '../../tools/mods/templates/minecraft/java/real-ore-deposits/content.mjs';
+import { scanRegion } from '../../tools/mods/templates/minecraft/java/real-ore-deposits/region-scan.mjs';
 
 const ga = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const scratch = fileURLToPath(new URL('../../../.ga-tmp/mod-minecraft/', import.meta.url));

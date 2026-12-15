@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
-import { input } from '../lib/suites.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
+import { input } from '../../evaluation/suites.mjs';
 
 test('input waits for `phaser` controls and rejects a missing legal control', async (t) => {
-  const pkg = loadPackage(fileURLToPath(new URL('../../kits/engine-templates/scene/', import.meta.url)));
+  const pkg = loadPackage(fileURLToPath(new URL('../../../modes/guided/starters/scene/', import.meta.url)));
   const server = await serve(pkg.root);
   t.after(server.close);
   const chromium = await openBrowser();

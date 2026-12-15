@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { genres, LEVEL_CATALOG, lintLevelCatalog, validateContent } from '../content.mjs';
-import { loadPackage, openPackageFile } from '../runtime.mjs';
+import { loadPackage, openPackageFile } from '../../../core/runtime.mjs';
 import { unifiedDiff } from './diff.mjs';
 import { validateLevels } from './levels.mjs';
 import { runCompiler, runtimeContent, runtimeRevision, withRuntimeCopy } from './runtime-content.mjs';

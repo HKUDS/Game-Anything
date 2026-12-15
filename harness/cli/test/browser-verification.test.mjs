@@ -7,10 +7,10 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { shootRound, buildBoard, worldSuite } from '../lib/art.mjs';
-import { outcome, dominance, restart, spec } from '../lib/suites.mjs';
+import { outcome, dominance, restart, spec } from '../../evaluation/suites.mjs';
 import { playableIdentity } from '../lib/blind.mjs';
-import { AGENT_SCRIPT, loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
-import { checkAudioCompanion, record, trustedStep } from '../lib/record.mjs';
+import { AGENT_SCRIPT, loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
+import { checkAudioCompanion, record, trustedStep } from '../../feedback/record.mjs';
 import { readCatalogConfig } from '../lib/registry.mjs';
 import { ux } from '../lib/ux.mjs';
 
@@ -156,6 +156,9 @@ writeFileSync(output, JSON.stringify({ session, builder: 'original builder', rev
   assert.equal(JSON.parse(readFileSync(pkg.path('qa/review.json'), 'utf8')).reviewer, 'independent test host');
 });
 
+import { requirementPins } from '../../evaluation/review-binding.mjs';
+import { sha256 } from '../lib/encoding.mjs';
+
 test('a session-bound spec verdict stops applying when the playable bytes change', async (t) => {
   const ctx = await fixture(t, 'toy');
   const { pkg } = ctx;
@@ -166,10 +169,18 @@ test('a session-bound spec verdict stops applying when the playable bytes change
   try { await game.page.screenshot({ path: pkg.path('qa/review.png') }); }
   finally { await game.context.close(); }
   writeFileSync(pkg.path('qa/review.json'), JSON.stringify({ builder: 'builder', reviewer: 'reviewer',
-    session: { buildDigest: playableIdentity(pkg.root, pkg.manifest).digest },
-    verdicts: [{ id: 'R1', status: 'built', evidence: 'qa/review.png' }],
+    session: { buildDigest: playableIdentity(pkg.root, pkg.manifest).digest, requirements: requirementPins(pkg.requirements) },
+    verdicts: [{ id: 'R1', status: 'built', evidence: 'qa/review.png', evidenceDigest: sha256(readFileSync(pkg.path('qa/review.png'))) }],
   }));
   assert.equal((await spec(ctx)).status, 'PASS');
+  pkg.requirements.requirements[0].text = 'Show a pink elephant';
+  assert.equal((await spec(ctx)).status, 'PENDING');
+  assert.equal((await spec({ ...ctx, portfolio: true })).status, 'FAIL');
+  delete pkg.requirements.requirements[0].text;
+  const image = readFileSync(pkg.path('qa/review.png'));
+  writeFileSync(pkg.path('qa/review.png'), 'different evidence');
+  assert.equal((await spec(ctx)).status, 'FAIL');
+  writeFileSync(pkg.path('qa/review.png'), image);
   const file = pkg.path(pkg.manifest.entry);
   writeFileSync(file, readFileSync(file, 'utf8') + '<!-- newer build -->');
   // A verdict for an older build is an outstanding verdict: pending for a provisional run, required for release.
@@ -181,7 +192,7 @@ test('a session-bound spec verdict stops applying when the playable bytes change
   assert.equal(release.status, 'FAIL', release.summary);
   assert.match(release.summary, /release \(--profile portfolio and ga publish\) needs the reviewer verdicts/);
   writeFileSync(pkg.path('qa/review.json'), JSON.stringify({ builder: 'builder', reviewer: 'reviewer',
-    session: { buildDigest: playableIdentity(pkg.root, pkg.manifest).digest },
+    session: { buildDigest: playableIdentity(pkg.root, pkg.manifest).digest, requirements: requirementPins(pkg.requirements) },
     verdicts: [{ id: 'R1', status: 'missing', note: 'no farm on screen' }],
   }));
   const refused = await spec(ctx);
@@ -442,6 +453,36 @@ test('restart clicks a result-only button and reaches an ending with the informe
       } finally {
         await server.close();
       }
+    }
+  }
+});
+
+test('legacy held-out replay starts fresh, requires a terminal and detects a difficulty override', async t => {
+  const { loadEnv } = await import('../lib/env.mjs');
+  const { replayLegacyTask } = await import('../../evaluation/legacy-parity.mjs');
+  for (const id of ['objection', 'glider']) {
+    const pkg = loadPackage(path.join(root, 'games', id));
+    const server = await serve(pkg.root);
+    t.after(() => server.close());
+    const env = await loadEnv(pkg.root);
+    t.after(() => env.close());
+    const { page, context } = await openGame(browser, pkg, server.base, { seed: 17 });
+    t.after(() => context.close());
+    const tasks = env.manifest.env.tasks;
+    const descriptor = { split: 'heldout', seed: tasks.splits.heldout.from, difficulty: tasks.difficulties[1],
+      ...(tasks.scenarios?.length && { scenario: tasks.scenarios[0] }) };
+    const proof = await replayLegacyTask(page, env, descriptor, 1000);
+    assert.equal(proof.mismatchAt, -1, JSON.stringify(proof.difference));
+    assert.ok(proof.terminal);
+    if (id === 'glider') {
+      const short = await replayLegacyTask(page, env, descriptor, 1000, proof.actions.slice(0, 1), true);
+      assert.equal(short.difference.path, 'terminal');
+      await page.evaluate(() => {
+        const reset = window.__GA__.reset;
+        window.__GA__.reset = task => reset({ ...task, difficulty: 0 });
+      });
+      const changed = await replayLegacyTask(page, env, descriptor, 1000, proof.actions);
+      assert.equal(changed.mismatchAt, 0);
     }
   }
 });

@@ -2,13 +2,14 @@
 // Create a game from a genre template, untouched, and check that `ga verify` passes it.
 //   node scripts/check-template-verify.mjs <template> [--pack <id> | --theme <id> | --all-themes]
 // Only checks that need a person may stay open: the newcomer playtest, policy trust, the
-// first-look reviewer and requirements waiting for a reviewer verdict.
+// first-look and play experience reviewers and requirements waiting for a reviewer verdict.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readTemplate } from '../harness/kits/genre-templates/registry.mjs';
+import { audioRoute as cardDuelAudio } from '../modes/guided/templates/card-duel/audio-route.mjs';
+import { readTemplate } from '../modes/guided/templates/registry.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const ga = path.join(root, 'harness/cli/ga.mjs');
@@ -20,10 +21,14 @@ const ga = path.join(root, 'harness/cli/ga.mjs');
  *   name: Suite name from qa/verification.json.
  *   suite: The suite's { status, summary }.
  */
-export function problem(name, { status, summary = '' }) {
+export function problem(name, { status, summary = '', diagnostic }) {
   if (status === 'PASS') return null;
   if (name === 'blind' && status === 'NOT_RUN') return null;
   if (name === 'firstlook' && status === 'NOT_RUN') return null;
+  // Full verification labels the independent play session diagnostic. An
+  // absent session is expected on a fresh template. Invalid evidence still fails.
+  if (name === 'experience' && diagnostic === true && status === 'NOT_RUN' &&
+      summary === 'Import qa/play-experience.json from an independent play experience session') return null;
   if (name === 'mastery' && status === 'NOT_RUN' && /run ga trust/.test(summary)) return null;
   if (name === 'spec' && status === 'PENDING') return null;
   return `${name} ${status} · ${summary.slice(0, 300)}`;
@@ -60,12 +65,20 @@ function check(manifest, selection) {
   const { id: template } = manifest;
   const dir = mkdtempSync(path.join(os.tmpdir(), `ga-tpl-${template}-`));
   const game = path.join(dir, 'game');
+  const evidence = template === 'card-duel' ? path.join(dir, 'evidence') : game;
   try {
     execFileSync(process.execPath, [ga, 'init', game, ...templateInitArgs(manifest, selection)], { stdio: 'inherit' });
-    const run = spawnSync(process.execPath, [ga, 'verify', game], { stdio: 'inherit' });
+    const args = [ga, 'verify', game];
+    if (template === 'card-duel') {
+      const route = cardDuelAudio(JSON.parse(readFileSync(path.join(game, 'ga.json'), 'utf8')));
+      mkdirSync(path.join(evidence, 'qa'), { recursive: true });
+      writeFileSync(path.join(evidence, 'qa/audio-route.json'), JSON.stringify(route));
+      args.push('--evidence-dir', evidence);
+    }
+    const run = spawnSync(process.execPath, args, { stdio: 'inherit' });
     if (run.error) throw run.error;
     if (run.signal) throw new Error(`Verification for ${template} ended with ${run.signal}`);
-    return verificationProblems(JSON.parse(readFileSync(path.join(game, 'qa/verification.json'), 'utf8')));
+    return verificationProblems(JSON.parse(readFileSync(path.join(evidence, 'qa/verification.json'), 'utf8')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

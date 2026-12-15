@@ -367,7 +367,7 @@ function card(game, featured = false) {
   return article;
 }
 
-// ---------- shelf: sorting and genre filter ----------
+// ---------- shelf: sorting, search and genre filter ----------
 
 const collator = new Intl.Collator(lang);
 const sorters = {
@@ -376,6 +376,15 @@ const sorters = {
   updated: (a, b) => String(b.updated ?? '').localeCompare(String(a.updated ?? '')),
   title: (a, b) => collator.compare(titleOf(a), titleOf(b)),
 };
+
+const normalizeSearch = (text) => text.normalize('NFKC').toLowerCase();
+
+function matchesSearch(game, query) {
+  return [game.titles, game.domain].some((field) => {
+    const values = typeof field === 'string' ? [field] : Object.values(field ?? {});
+    return values.some((value) => typeof value === 'string' && normalizeSearch(value).includes(query));
+  });
+}
 
 function pressedGroup(container, items, current, onPick) {
   container.replaceChildren(...items.map(([key, text]) => {
@@ -392,6 +401,7 @@ function pressedGroup(container, items, current, onPick) {
 
 function renderShelf(games) {
   const grid = byId('catalog');
+  const query = normalizeSearch(byId('game-search').value).trim();
   const order = games.map((game, index) => ({ game, index }))
     .sort((a, b) => sorters[sortKey](a.game, b.game) || a.index - b.index)
     .map(({ game }) => game);
@@ -399,15 +409,21 @@ function renderShelf(games) {
   let shown = 0;
   for (const game of order) {
     const entry = shelfCards.find((item) => item.game === game);
-    const visible = !genreKey || localText(game.genre) === genreKey;
+    const visible = (!genreKey || localText(game.genre) === genreKey) && (!query || matchesSearch(game, query));
     entry.article.hidden = !visible;
     if (visible) shown++;
     grid.append(entry.article);
   }
   byId('game-count').textContent = shown === games.length ? t.count(games.length) : t.filtered(shown, games.length);
+  byId('status').hidden = shown > 0;
 }
 
 function setupShelf(games) {
+  const search = byId('game-search');
+  search.placeholder = t.searchPlaceholder;
+  search.addEventListener('input', () => renderShelf(games));
+  byId('status').textContent = t.noSearchResults;
+
   const renderSorts = () => {
     const keys = ['picks', ...(stats ? ['plays'] : []), 'updated', 'title'];
     if (!keys.includes(sortKey)) sortKey = 'picks';
@@ -417,6 +433,7 @@ function setupShelf(games) {
     });
   };
   byId('sorter').setAttribute('aria-label', t.sortLabel);
+  byId('sorter').hidden = games.length < 2;
   renderSorts();
 
   const tally = new Map();
@@ -434,7 +451,7 @@ function setupShelf(games) {
     });
     filter.hidden = false;
   }
-  byId('shelf-tools').hidden = games.length < 2;
+  byId('shelf-tools').hidden = false;
   renderShelf(games);
   return renderSorts;
 }

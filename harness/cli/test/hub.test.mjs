@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
+import { chromium } from 'playwright';
 import { stageSiblings } from '../../../.github/verify-games.mjs';
 import { catalogHistory } from '../../../gamehub/launch-catalog.mjs';
 import { serveHub } from '../../../gamehub/serve.mjs';
@@ -238,6 +239,46 @@ test('builds an embeddable empty lobby without games or a preview registry depen
   assert.equal(connect(headers['/hub/*']['Content-Security-Policy']), "connect-src 'self'");
 });
 
+test('searches both catalog languages from either GameHub locale without a shared genre', async (t) => {
+  const hub = await serveHub(0, { root: workspace(t) });
+  t.after(hub.close);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const games = [
+    { id: 'circuits', titles: { en: 'Light the Town', 'zh-CN': '点亮小镇' },
+      domain: { en: 'Electric circuits', 'zh-CN': '电路：欧姆定律' }, genre: 'Circuits' },
+    { id: 'orbit', titles: { en: 'Space Courier', 'zh-CN': '太空快递' },
+      domain: { en: 'Orbital mechanics', 'zh-CN': '轨道力学' }, genre: 'Flight' },
+    { id: 'sorter', titles: { en: 'Big-O Warehouse', 'zh-CN': '大O仓库' },
+      domain: { en: 'Sorting algorithms', 'zh-CN': '排序算法' }, genre: 'Algorithms' },
+  ];
+  await page.route('**/catalog.json', (route) => route.fulfill({ json: { games } }));
+  const visibleGames = () => page.locator('#catalog .game:visible').evaluateAll((cards) => cards.map((card) => card.dataset.game));
+  const status = page.locator('#status');
+  const count = page.locator('#game-count');
+  for (const locale of ['en', 'zh-CN']) {
+    const english = locale === 'en';
+    await page.goto(new URL(`?lang=${locale}`, hub.url).href);
+    const search = page.getByRole('searchbox', { name: english ? 'Search games by title or topic' : '按游戏名称或主题搜索' });
+    await search.waitFor();
+    assert.equal(await page.locator('#genre-filter').isVisible(), false);
+    assert.deepEqual(await visibleGames(), ['circuits', 'orbit', 'sorter']);
+    for (const [query, id] of [['欧姆定律', 'circuits'], ['排序', 'sorter'], ['  ORBITAL ', 'orbit'], ['点亮', 'circuits'], ['warehouse', 'sorter']]) {
+      await search.fill(query);
+      assert.deepEqual(await visibleGames(), [id], `${locale}: ${query}`);
+      assert.equal(await count.textContent(), english ? '1 of 3' : '3 款中的 1 款');
+    }
+    await search.fill('nonexistent');
+    assert.deepEqual(await visibleGames(), []);
+    assert.equal(await status.isVisible(), true);
+    assert.match(await status.textContent(), english ? /No games match/ : /没有匹配的游戏/);
+    await search.fill('');
+    assert.deepEqual(await visibleGames(), ['circuits', 'orbit', 'sorter']);
+    assert.equal(await status.isVisible(), false);
+  }
+});
+
 test('builds a validated listing, cover and isolated launcher together', async (t) => {
   const root = workspace(t);
   addGame(root);
@@ -418,7 +459,7 @@ test('ships launch packages, AI play guides and media, and withholds an erroring
     firstParty: ['objection', 'incoming', 'no-store', 'private-launch'] }));
   for (const id of ['objection', 'incoming', 'no-store', 'private-launch']) {
     write(`games/${id}/ga.json`, JSON.stringify({ ...manifest, id, ...(id === 'objection' ? {
-      genre: { en: 'Reaction', 'zh-CN': '节奏' }, contributors: [{ name: 'Ada Lin', url: 'https://example.org/ada' }],
+      minutes: 3, genre: { en: 'Reaction', 'zh-CN': '节奏' }, contributors: [{ name: 'Ada Lin', url: 'https://example.org/ada' }],
     } : {}) }));
     if (id !== 'incoming') write(`games/${id}/game/index.html`, '<!doctype html><script type="importmap">{}</script><script src="main.js"></script>');
     if (id !== 'no-store') mkdirSync(path.join(root, 'games', id, 'store'));
@@ -456,6 +497,8 @@ test('ships launch packages, AI play guides and media, and withholds an erroring
   assert.equal(incoming.clip, null);
   assert.equal(incoming.covers.en.wide, null);
   assert.equal(incoming.genre, null);
+  assert.equal(incoming.minutes, undefined);
+  assert.equal(objection.minutes, 3);
   assert.equal(incoming.updated, null);
   assert.deepEqual(incoming.contributors, [{ name: 'Game-Anything Team', url: 'https://github.com/HKUDS/Game-Anything' }]);
   assert.equal(objection.community, false);

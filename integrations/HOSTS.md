@@ -1,5 +1,12 @@
 # Host Entries and Independent Review
 
+For a fresh workspace dedicated to direct creation, run
+`bash scripts/install.sh <workspace> --mode native` from the checkout.
+This installs only the Native ga-start entry for each host. The normal installation
+provides both modes. Start with `ga start <dir> "<request>" --mode native` or
+`--mode guided` to select explicitly. Existing owner instructions are preserved.
+
+
 ## Install into a Workspace
 
 Open your games folder in a supported host and paste the setup request from [Quick Start](../README.md#quick-start).
@@ -15,7 +22,7 @@ One install works in every supported tool. The installer writes `AGENTS.md`, a o
 and `GEMINI.md` that import it, and copies of the skills in `.agents/skills`, `.claude/skills` and
 `.codebuddy/skills`. It keeps files and folders the workspace already has and refreshes its own copies
 when you run it again after an upgrade. Your agent can also open
-`node_modules/game-anything/harness/skills/ga-start/SKILL.md` directly.
+`node_modules/game-anything/modes/guided/skills/ga-start/SKILL.md` directly.
 
 From the open workspace, run `npx --no-install ga where` and compare the resolved package root
 with this workspace's `node_modules/game-anything`. Then run `npx --no-install ga doctor --host <id>`
@@ -68,7 +75,7 @@ both READMEs. `node scripts/sync-hosts.mjs --check` reports drift and runs in th
 
 ## Show and review a Game-Anything build
 
-Use the [start skill](../harness/skills/ga-start/SKILL.md) and follow the current stage
+Use the [start skill](../modes/guided/skills/ga-start/SKILL.md) and follow the current stage
 printed by `ga next`. At kickoff, check the host image tools separately from `ga art tier`.
 Check private preview reachability if the owner will play on another device. Loopback
 works only on the serving machine.
@@ -79,7 +86,7 @@ evidence and share the frozen play link in the owner's language. Keep the server
 running while the owner plays. Record only the owner's exact verdict. If a separate
 device cannot reach the preview, use a local launch on that device and keep its
 play evidence pending until observed. Local evidence stays in the workspace.
-[What I Need Now](../harness/skills/game-anything/SKILL.md#what-i-need-now)
+[What I Need Now](../modes/guided/skills/game-anything/SKILL.md#what-i-need-now)
 
 | Tool | How to start | Show the owner | Tools to check before planning | Fresh session |
 | --- | --- | --- | --- | --- |

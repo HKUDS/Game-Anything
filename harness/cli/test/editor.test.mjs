@@ -7,7 +7,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { checkContent, serveEditor } from '../lib/editor/index.mjs';
-import { openBrowser } from '../lib/runtime.mjs';
+import { openBrowser } from '../../core/runtime.mjs';
 
 const fixture = new URL('./fixtures/editor-yard/', import.meta.url);
 const levels = 'design/levels.json';
