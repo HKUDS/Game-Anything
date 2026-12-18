@@ -1,4 +1,4 @@
-// Locale boot. Both tables load up front so the language can switch live without losing the run.
+// Locale boot. All tables load up front so the language can switch live without losing the run.
 (() => {
   const requested = new URLSearchParams(location.search).get('lang');
   const base = document.currentScript.src;
@@ -6,21 +6,19 @@
     if (!response.ok) throw new Error(`Cannot load locale ${lang}: HTTP ${response.status}`);
     return response.json();
   });
-  // th loads only when asked for, and falls back to the English table key by key.
-  window.GAI18n = Promise.all([load('en'), load('zh-CN'), requested === 'th' ? load('th') : null]).then(([en, zh, th]) => {
-    const tables = { en, 'zh-CN': zh };
-    if (th) tables.th = th;
-    const I = { lang: requested === 'zh-CN' || requested === 'th' ? requested : 'en' };
+  const order = ['en', 'zh-CN', 'pt-BR', 'th'];
+  window.GAI18n = Promise.all(order.map(load)).then((loaded) => {
+    const tables = Object.fromEntries(order.map((lang, index) => [lang, loaded[index]]));
+    const I = { lang: order.find((lang) => lang.toLowerCase() === (requested || '').toLowerCase()) ?? 'en' };
     I.t = (key, vars = {}) => {
       const find = (table) => key.split('.').reduce((node, part) => (node && Object.hasOwn(node, part) ? node[part] : undefined), table);
-      let value = find(tables[I.lang]);
-      if (value === undefined && I.lang === 'th') value = find(tables.en);
+      const value = find(tables[I.lang]) ?? (I.lang === 'th' ? find(tables.en) : undefined);
       if (value === undefined) throw new Error(`Missing ${I.lang} translation: ${key}`);
       if (typeof value !== 'string') return value;
       return value.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
     };
-    // The switch names the other language in that language's own table (its endonym).
-    I.other = () => (I.lang === 'en' ? 'zh-CN' : 'en');
+    // The switch cycles through the shipped languages and names the next one in its own table (its endonym).
+    I.other = () => order[(order.indexOf(I.lang) + 1) % order.length];
     I.otherName = () => tables[I.other()].lang;
     I.apply = () => {
       document.documentElement.lang = I.lang;
