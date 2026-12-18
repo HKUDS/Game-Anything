@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title">门诊调度室</title>
+<link rel="preload" href="assets/style-cozy-pixel/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css" data-ga-style>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage" role="img" data-i18n-label="desc"></canvas>
+  <div id="queue-sign" aria-hidden="true"></div>
+  <div id="hotspots"></div>
+  <div id="bubbles"></div>
+</div>
+
+<header id="hud" class="hud-left" data-ga-hud>
+  <span id="hud-beat" class="chip beat"></span>
+  <span id="hud-tick" class="chip tick"></span>
+  <span id="hud-cpu" class="chip cpu"></span>
+  <span id="hud-mem" class="chip mem" data-ga-meter="mem" data-ga-min="0" data-ga-max="4"></span>
+  <span id="hud-cured" class="chip cured"></span>
+  <span id="hud-strikes" class="chip strikes" data-ga-meter="strikes" data-ga-min="0" data-ga-max="2" data-ga-threshold="2" data-ga-fail="above" data-ga-level="ok">
+    <span data-ga-meter-label data-i18n="hud.strikes"></span>
+    <span id="strike-pips" class="pips"></span>
+    <span id="strike-warn" class="warn-mark" hidden>!</span>
+  </span>
+</header>
+
+<nav id="tools" class="hud-right" aria-label="Controls">
+  <button id="snd" class="tool-btn ga-button" type="button" aria-pressed="true" data-i18n="ui.sound"></button>
+  <button id="lang" class="tool-btn ga-button" type="button" data-ga-locale-switch data-i18n="ui.lang"></button>
+  <button id="pause" class="tool-btn ga-button" type="button"></button>
+</nav>
+
+<section id="titlebar" class="titlebar">
+  <h1 data-ga-copy="title" data-i18n="title"></h1>
+  <span class="sub" data-ga-copy="subtitle" data-i18n="subtitle"></span>
+  <p data-ga-goal="shift" data-i18n="goal"></p>
+</section>
+
+<aside id="pcb-card" class="ga-card pcb-card" hidden>
+  <div class="pcb-head">
+    <button id="pcb-toggle" class="ga-button" type="button" aria-expanded="false" aria-controls="pcb-grid">
+      <span id="pcb-badge" class="pcb-badge"></span>
+      <strong id="pcb-title"></strong>
+    </button>
+    <button id="pcb-close" class="ga-button" type="button" data-i18n-label="pcb.close">×</button>
+  </div>
+  <dl id="pcb-grid" class="pcb-grid" hidden></dl>
+</aside>
+
+<footer class="band bottom">
+  <button id="review" class="review" type="button" popovertarget="notes">
+    <span id="urgent-wait" role="timer" hidden>
+      <span data-ga-meter-label data-i18n="board.urgent"></span>
+      <b id="urgent-steps"></b><b id="urgent-warning" data-ga-warning hidden>!</b>
+    </span>
+    <span id="feedback-bar" data-ga-feedback aria-live="polite"></span>
+    <strong id="review-label"></strong>
+  </button>
+  <div id="hud-actions" class="hud-actions"></div>
+</footer>
+
+<aside id="notes" popover="auto" class="notes" aria-labelledby="notes-title">
+  <header><strong id="notes-title" data-i18n="notes.title"></strong>
+    <button type="button" class="ga-button" popovertarget="notes" popovertargetaction="hide" data-i18n="notes.back"></button>
+  </header>
+  <div id="notes-list"></div>
+</aside>
+
+
+<section id="end" class="end-backdrop" hidden>
+  <div class="ga-panel end-panel" role="dialog" aria-modal="true" aria-labelledby="e-title">
+    <h2 id="e-title"></h2>
+    <p id="e-cause" class="end-cause" data-ga-cause="strikes" hidden></p>
+    <p id="e-stats" class="end-stats"></p>
+    <button id="lesson" type="button" class="ga-button" popovertarget="notes" data-i18n="end.learn"></button>
+    <section data-ga-history-container hidden></section>
+    <div class="end-buttons">
+      <button id="e-retry" class="ga-button" type="button" data-ga-ui="restart" data-ga-restart data-i18n="end.retry"></button>
+      <button id="e-next" class="ga-button" data-primary type="button" data-i18n="end.next"></button>
+    </div>
+  </div>
+</section>
+
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="art.js"></script>
+<script src="lessons.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 export default {
+  "wreck-it": { "github": "TAN-Yiyang" },
   "bridge": { "domain": "平面桁架的静力平衡、节点法与杆件屈曲" },
   "circuits": { "domain": "电路：欧姆定律、基尔霍夫定律、串并联与保险丝选型" },
   "ecology": { "domain": "种群生态学：捕食者与猎物、营养级传递和环境承载力" },

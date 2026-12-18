@@ -1,5 +1,5 @@
-import { phaserTarget, threeTarget } from '../../../../skills/ga-ux-flow/kit/canvas-targets.mjs';
-import { createTutorial } from '../../../../skills/ga-ux-flow/kit/tutorial.mjs';
+import { phaserTarget, threeTarget } from '../../../../../modes/guided/skills/ga-ux-flow/kit/canvas-targets.mjs';
+import { createTutorial } from '../../../../../modes/guided/skills/ga-ux-flow/kit/tutorial.mjs';
 
 const sceneRoot = document.querySelector('#scene');
 const button = document.querySelector('#target');
@@ -34,7 +34,7 @@ function bind(getRect, reset, move, check, moveCamera) {
 
 if (new URLSearchParams(location.search).get('engine') === 'phaser') {
   const lib = document.createElement('script');
-  lib.src = '../../../../kits/engine-templates/scene/game/vendor/phaser-4.2.1.min.js';
+  lib.src = '../../../../../modes/guided/starters/scene/game/vendor/phaser-4.2.1.min.js';
   await new Promise((resolve, reject) => {
     lib.onload = resolve;
     lib.onerror = reject;
@@ -63,7 +63,7 @@ if (new URLSearchParams(location.search).get('engine') === 'phaser') {
     },
   });
 } else {
-  const THREE = await import('../../../../kits/engine-templates/3d/game/assets/three/three.module.js');
+  const THREE = await import('../../../../../modes/guided/starters/3d/game/assets/three/three.module.js');
   const world = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(46, 640 / 400, .1, 100);
   const renderer = new THREE.WebGLRenderer({ antialias: false });

@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
-import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
-import { input } from '../lib/suites.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
+import { input } from '../../evaluation/suites.mjs';
 
 test('input waits for `phaser` controls and rejects a missing legal control', async (t) => {
-  const pkg = loadPackage(fileURLToPath(new URL('../../kits/engine-templates/scene/', import.meta.url)));
+  const pkg = loadPackage(fileURLToPath(new URL('../../../modes/guided/starters/scene/', import.meta.url)));
   const server = await serve(pkg.root);
   t.after(server.close);
   const chromium = await openBrowser();
@@ -19,27 +18,28 @@ test('input waits for `phaser` controls and rejects a missing legal control', as
       return context;
     },
   });
+  let controlsReleased = false;
   const delayed = browserWith(async (context) => {
-    let signalInjected;
-    const injected = new Promise((resolve) => { signalInjected = resolve; });
-    await context.exposeBinding('gaAgentInjected', () => { signalInjected(); });
+    await context.exposeBinding('gaControlsReleased', () => { controlsReleased = true; });
     await context.addInitScript(() => {
       Object.defineProperty(window, '__GA_AGENTS__', {
         configurable: true,
         set(value) {
           Object.defineProperty(window, '__GA_AGENTS__', { value, writable: true, configurable: true });
-          void window.gaAgentInjected();
+          // Agent injection follows first paint. Delay only the actionable targets.
+          const controls = document.getElementById('hotspots');
+          controls.style.display = 'none';
+          setTimeout(() => {
+            controls.style.removeProperty('display');
+            void window.gaControlsReleased();
+          }, 1200);
         },
       });
-    });
-    await context.route('**/vendor/phaser-*.min.js', async (route) => {
-      await injected;
-      await delay(1200);
-      await route.continue();
     });
   });
   const healthy = await input({ pkg, browser: delayed, base: server.base });
   assert.equal(healthy.status, 'PASS', JSON.stringify(healthy));
+  assert.equal(controlsReleased, true);
   assert.deepEqual(healthy.details.ids, ['upper', 'lower', 'talk', 'wait']);
   assert.match(healthy.summary, /state changed/);
 

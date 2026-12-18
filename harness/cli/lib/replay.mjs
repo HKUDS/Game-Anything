@@ -2,14 +2,18 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { loadEnv } from './env.mjs';
-import { openBrowser, openGame, serve, UsageError } from './runtime.mjs';
+import { openBrowser, openGame, serve, UsageError } from '../../core/runtime.mjs';
+
+// Evidence paths are written into reports and matched there, so they always use "/".
+export const evidencePath = ({ root, evidenceRoot }, file, platform = path) =>
+  platform.relative(evidenceRoot ?? root, file).split(platform.sep).join('/');
 
 export async function saveReplay(ctx, name, replay) {
   if (!ctx.shotsDir) return null;
   const file = path.join(ctx.shotsDir, `${name}-replay.json`);
   await mkdir(ctx.shotsDir, { recursive: true });
   await writeFile(file, JSON.stringify({ version: 1, ...replay }, null, 2) + '\n', { mode: 0o600 });
-  return path.relative(ctx.pkg.evidenceRoot ?? ctx.pkg.root, file).split(path.sep).join('/');
+  return evidencePath(ctx.pkg, file);
 }
 
 function difference(a, b, prefix = '$') {
@@ -77,6 +81,11 @@ async function replayEnvironment(game, pkg, script) {
       return { matches: false, phase, step, difference: await parityDifference(page, env,
         { extended, expected, observed: browser.result }) };
     };
+    if (script.mode === 'legacy-task') {
+      const { replayLegacyTask } = await import('../../evaluation/legacy-parity.mjs');
+      const proof = await replayLegacyTask(page, env, script.descriptor, script.actions.length, script.actions, script.expectedSuccess);
+      return { ...proof, matches: proof.mismatchAt < 0 && proof.terminal, step: proof.mismatchAt };
+    }
     const expected = env.reset(script.descriptor);
     const initial = await compare('reset', script.descriptor, expected, 'reset', 0);
     if (initial) return initial;
@@ -99,7 +108,7 @@ async function replayEnvironment(game, pkg, script) {
 
 export async function replayCommand(pkg, file) {
   const script = JSON.parse(await readFile(file, 'utf8'));
-  if (script?.version !== 1 || !['browser', 'legacy', 'structured'].includes(script.mode) || !Array.isArray(script.actions)) {
+  if (script?.version !== 1 || !['browser', 'legacy', 'legacy-task', 'structured'].includes(script.mode) || !Array.isArray(script.actions)) {
     throw new UsageError('expected a version 1 evaluator replay');
   }
   const browser = await openBrowser(undefined, { manifest: pkg.manifest });

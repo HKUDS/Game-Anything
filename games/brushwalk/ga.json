@@ -1,0 +1,60 @@
+{
+  "id": "brushwalk",
+  "title": "A Flight Through Van Gogh",
+  "titleZh": "飞进梵高的画",
+  "version": "1.3.0",
+  "entry": "game/index.html",
+  "engine": "3d",
+  "genre": {
+    "en": "Exploration",
+    "zh-CN": "飞行探索"
+  },
+  "minutes": 5,
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "orientation": "any",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "domain": "Art · Colour and brushwork",
+  "domainZh": "美术 · 色彩与笔触",
+  "knowledgeGoal": "Notice how different yellows, directional brush marks and curves suggest light and movement.",
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN"
+  },
+  "art": {
+    "line": "open"
+  },
+  "claims": {
+    "knowledge": false,
+    "agents": true
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "glide",
+        "events": [
+          {
+            "kind": "click",
+            "target": "#go"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "distance"
+          ],
+          "changes": true
+        }
+      }
+    ]
+  }
+}

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { frameMetrics } from '../lib/art.mjs';
 import { tableProblems } from '../lib/i18n.mjs';
-import { loadPackage, openBrowser, pressStart, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, pressStart, serve } from '../../core/runtime.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const examples = {

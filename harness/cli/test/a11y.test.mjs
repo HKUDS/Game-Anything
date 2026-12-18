@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { a11ySuite, contrastByVision, contrastRatio, simulateRgb } from '../lib/a11y.mjs';
 import { evidenceSet, evidenceSetProblems, playerCheckResults, suiteApplicability, verificationPlan } from '../lib/registry.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
 
@@ -93,6 +93,7 @@ test('a11y passes the playable fixture and detects a phone-only regression in bo
     .replace('words.progress[sorted]', 'String(sorted)')
     .replace("  el('pause').hidden", "  el('plate').hidden = phase !== 'playing' || sorted !== 1;\n  el('pause').hidden")
     .replace("el('pause').onclick", "el('plate').onclick = () => { game.step(plate); el('crate').focus(); };\nel('pause').onclick");
+  const forced = paired.replace("plate = { id: 'place' }", "plate = { id: 'place', idle: true }");
   const plateButton = '<button id="plate" data-ga-action="place" hidden>Place</button>';
   const pairedHtml = html.replace('<button id="pause"', `${plateButton}<button id="pause"`);
   for (const variant of [
@@ -103,6 +104,10 @@ test('a11y passes the playable fixture and detects a phone-only regression in bo
     { name: 'Pointer-only crate', script: main.replace("  el('crate').focus();", ''),
       markup: html.replace('id="crate"', 'id="crate" tabindex="-1"'),
       phase: 'choice', message: /could not reach a legal non-idle game action/ },
+    { name: 'A forced reveal is reachable after a real choice', script: forced, markup: pairedHtml, forced: true },
+    { name: 'A forced reveal still requires keyboard access', script: forced,
+      markup: pairedHtml.replace('id="plate"', 'id="plate" tabindex="-1"'),
+      phase: 'result', message: /could not reach mandatory action place/ },
     { name: 'Newly legal placement is reachable and changes state', script: paired, markup: pairedHtml, followUp: 'place' },
     { name: 'Newly legal placement is pointer only', script: paired,
       markup: pairedHtml.replace('id="plate"', 'id="plate" tabindex="-1"'),
@@ -133,6 +138,13 @@ test('a11y passes the playable fixture and detects a phone-only regression in bo
       if (variant.css) await appendFile(path.join(dir, 'game/style.css'), variant.css);
       const result = await run(dir);
       const [route] = result.details.keyboard;
+      if (variant.forced) {
+        assert.equal(result.status, 'PASS', result.summary);
+        assert.equal(route.steps.choice.action, 'sort');
+        assert.ok(route.events.some(e => e.trusted && e.from?.action === 'place' && e.stateChanged));
+        assert.equal(route.steps.retry.route, 'result');
+        return;
+      }
       if (variant.followUp) {
         assert.equal(result.status, 'PASS', JSON.stringify(result));
         assert.equal(route.steps.followUp.action, variant.followUp);

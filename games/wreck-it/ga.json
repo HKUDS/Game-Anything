@@ -1,0 +1,478 @@
+{
+  "id": "wreck-it",
+  "title": "WRECK IT!",
+  "titleZh": "WRECK IT!",
+  "tagline": "Can you finish a renovation without tipping the café? Try eight contracts, race a storm or explore a physics sandbox.",
+  "domain": "Architecture and structural balance in miniature rigid-body models",
+  "knowledgeGoal": "Read the support footprint and mass distribution in the miniature, then meet each renovation quota while keeping the floors in balance.",
+  "genre": "3D physics puzzle",
+  "minutes": 8,
+  "entry": "game/launch.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "orientation": "any",
+  "version": "0.1.0",
+  "contributors": [
+    {
+      "name": "TAN-Yiyang"
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "file": "LICENSE"
+  },
+  "contentRating": "teen",
+  "original": true,
+  "pipeline": 2,
+  "engine": "plain",
+  "playtest": {
+    "episodes": 8,
+    "randomEpisodes": 40,
+    "idleEpisodes": 4,
+    "maxSteps": 48,
+    "minWinSteps": 6,
+    "planningModel": "rules",
+    "rollouts": 2,
+    "rolloutDepth": 2
+  },
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN",
+    "dir": "game/i18n",
+    "viewports": {
+      "phone": {
+        "width": 390,
+        "height": 844,
+        "dpr": 3
+      }
+    },
+    "copy": {
+      "zh-CN": {
+        "domain": "建筑学与结构平衡",
+        "pitch": "能在咖啡馆保持平衡的同时完成改造吗？挑战八处委托，在限时生存中迎接风雨，或在沙盒中自由探索。"
+      },
+      "en": {
+        "domain": "Architecture and balance",
+        "pitch": "Can you finish a renovation without tipping the café? Try eight contracts, race a storm or explore a physics sandbox."
+      }
+    }
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "required": [
+        "turn",
+        "level",
+        "score",
+        "remaining",
+        "eligible",
+        "goals",
+        "margins",
+        "parts"
+      ],
+      "properties": {
+        "turn": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "remaining": {
+          "type": "integer"
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "need",
+              "n"
+            ],
+            "properties": {
+              "need": {
+                "type": "integer"
+              },
+              "n": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "margins": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "x",
+              "z",
+              "floor",
+              "kind",
+              "goal",
+              "margin"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "x": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              },
+              "floor": {
+                "type": "integer"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "goal": {
+                "type": "integer"
+              },
+              "margin": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "actionSpace": {
+      "wait": {},
+      "finish": {},
+      "remove-2": {},
+      "remove-3": {},
+      "remove-4": {},
+      "remove-5": {},
+      "remove-6": {},
+      "remove-7": {},
+      "remove-8": {},
+      "remove-9": {},
+      "remove-10": {},
+      "remove-11": {},
+      "remove-12": {},
+      "remove-13": {},
+      "remove-14": {},
+      "remove-15": {},
+      "remove-17": {},
+      "remove-18": {},
+      "remove-19": {},
+      "remove-20": {},
+      "remove-21": {},
+      "remove-22": {},
+      "remove-23": {},
+      "remove-24": {},
+      "remove-25": {},
+      "remove-26": {},
+      "remove-27": {},
+      "remove-28": {},
+      "remove-29": {},
+      "remove-91": {},
+      "remove-92": {},
+      "remove-16": {},
+      "remove-80": {},
+      "remove-81": {},
+      "remove-74": {},
+      "remove-75": {},
+      "remove-30": {},
+      "remove-31": {},
+      "remove-32": {},
+      "remove-33": {},
+      "remove-34": {},
+      "remove-35": {},
+      "remove-36": {},
+      "remove-37": {},
+      "remove-38": {},
+      "remove-96": {},
+      "remove-97": {},
+      "remove-98": {},
+      "remove-39": {},
+      "remove-40": {},
+      "remove-41": {},
+      "remove-99": {},
+      "remove-94": {},
+      "remove-95": {},
+      "remove-42": {},
+      "remove-43": {},
+      "remove-44": {},
+      "remove-45": {},
+      "remove-46": {},
+      "remove-47": {},
+      "remove-48": {},
+      "remove-49": {},
+      "remove-50": {},
+      "remove-51": {},
+      "remove-115": {},
+      "remove-116": {},
+      "remove-117": {},
+      "remove-118": {},
+      "remove-52": {},
+      "remove-53": {},
+      "remove-54": {},
+      "remove-55": {},
+      "remove-56": {},
+      "remove-58": {},
+      "remove-59": {},
+      "remove-60": {},
+      "remove-61": {},
+      "remove-62": {},
+      "remove-63": {},
+      "remove-64": {},
+      "remove-65": {},
+      "remove-66": {},
+      "remove-67": {},
+      "remove-68": {},
+      "remove-69": {},
+      "remove-70": {},
+      "remove-71": {},
+      "remove-72": {},
+      "remove-73": {},
+      "remove-150": {},
+      "remove-151": {},
+      "remove-152": {},
+      "remove-153": {}
+    },
+    "tasks": {
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "defaultDifficulty": 1,
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      {
+        "id": "contract-planning",
+        "description": "Plan a sequence for a miniature contract using the static support preview. Validate the plan separately in Rapier.",
+        "eval": {
+          "split": "heldout",
+          "difficulties": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "metrics": [
+            "success",
+            "score",
+            "removed"
+          ]
+        },
+        "leakCheck": "Observations omit the seed and split. Both splits reuse the same eight fixed buildings."
+      }
+    ]
+  },
+  "style": {
+    "source": "project",
+    "artBible": "design/art.md",
+    "palette": "design/palette.json",
+    "fonts": [
+      "game/assets/town-round.woff2",
+      "game/assets/hud-sans.woff2",
+      "game/assets/hud-digits.woff2"
+    ]
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "miniature-town",
+    "stylisation": "Bevelled timber, striped awnings and softly painted streets.",
+    "palette": [
+      "#147877",
+      "#ffac34",
+      "#e35438",
+      "#f9f4e7",
+      "#283942"
+    ],
+    "camera": "Orbit the building or walk with Zhu.",
+    "conceit": "Tabletop renovation workshop"
+  },
+  "catalogue": {
+    "setting": "miniature-town",
+    "era": "present-day",
+    "coreVerb": "renovate",
+    "layout": "rotatable-diorama",
+    "paletteFamily": "teal-and-marigold"
+  },
+  "life": {
+    "cast": "solo",
+    "dialogue": "barks",
+    "depth": "spatial"
+  },
+  "ux": {
+    "consequences": "reaction",
+    "turnLimits": false,
+    "loss": "event"
+  },
+  "cover": "game/assets/cover.webp",
+  "controlWitness": {
+    "ready": "body[data-screen=home]:not(:has(dialog[open]))",
+    "playing": "body[data-screen=play]:not(:has(dialog[open]))",
+    "paused": "body[data-screen=pause] #pauseMenu[open]",
+    "start": ["start", "confirmIntro"],
+    "pause": ["pause"],
+    "resume": ["resume"],
+    "reset": ["backHome"]
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "inspect-floor",
+        "seed": 8,
+        "events": [
+          {
+            "kind": "click",
+            "target": "#start"
+          },
+          {
+            "kind": "click",
+            "target": "#confirmIntro"
+          },
+          {
+            "kind": "click",
+            "target": "#view"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "xray"
+          ],
+          "equals": true
+        }
+      },
+      {
+        "id": "hit-cafe",
+        "seed": 8,
+        "events": [
+          {
+            "kind": "click",
+            "target": "#start"
+          },
+          {
+            "kind": "click",
+            "target": "#confirmIntro"
+          },
+          {
+            "kind": "click",
+            "target": "#world",
+            "x": 583,
+            "y": 516,
+            "atMs": 850
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "hits"
+          ],
+          "atLeast": 1
+        }
+      }
+    ]
+  },
+  "firstlook": {
+    "zh-CN": {
+      "about": "可旋转的微缩咖啡馆。",
+      "goal": "完成两项委托，保持楼板平衡。",
+      "firstAction": "点开始游戏，确认委托后长按一面窗墙。",
+      "confirmed": "玻璃碎裂，拆墙面进度增加。",
+      "nextAction": "点透视查看支撑范围，再选择一根木柱。"
+    },
+    "en": {
+      "about": "A miniature café you can rotate.",
+      "goal": "Meet both quotas and keep the floors stable.",
+      "firstAction": "Play, confirm the contract and hold a window panel.",
+      "confirmed": "The glass breaks and the wall count goes up.",
+      "nextAction": "Check the support outline in X-ray before choosing a post."
+    }
+  },
+  "onboarding": {
+    "firstAction": "remove-25"
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "cafe-window",
+        "seed": 8,
+        "prefix": [],
+        "action": "remove-25",
+        "target": {
+          "selector": "#world"
+        },
+        "nextAction": "remove-27"
+      },
+      {
+        "id": "cafe-accepted",
+        "seed": 8,
+        "prefix": [
+          "remove-25",
+          "remove-27",
+          "remove-29",
+          "remove-20",
+          "remove-21"
+        ],
+        "action": "finish",
+        "terminal": "won",
+        "target": {
+          "selector": "#result"
+        }
+      },
+      {
+        "id": "cafe-tips",
+        "seed": 8,
+        "prefix": [
+          "remove-2",
+          "remove-3",
+          "remove-4"
+        ],
+        "action": "remove-5",
+        "terminal": "lost",
+        "target": {
+          "selector": "#world"
+        }
+      }
+    ]
+  }
+}

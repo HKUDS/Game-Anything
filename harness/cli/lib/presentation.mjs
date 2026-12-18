@@ -111,8 +111,8 @@ export function manifestOptionsProblems(manifest) {
   const problems = [];
   const { claims, platforms, orientation, presentation } = manifest;
   if (claims !== undefined && (!claims || typeof claims !== 'object' || Array.isArray(claims) ||
-      Object.entries(claims).some(([key, value]) => !['knowledge', 'agents'].includes(key) || typeof value !== 'boolean'))) {
-    problems.push('ga.json claims must contain only boolean knowledge and agents keys');
+      Object.entries(claims).some(([key, value]) => !['knowledge', 'agents', 'environment', 'training', 'determinism', 'harness', 'audio'].includes(key) || typeof value !== 'boolean'))) {
+    problems.push('ga.json claims must contain only supported boolean capability keys');
   }
   if (platforms !== undefined && (!Array.isArray(platforms) || !platforms.length ||
       new Set(platforms).size !== platforms.length || platforms.some((p) => !PLATFORM_NAMES.includes(p)))) {

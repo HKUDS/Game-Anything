@@ -197,9 +197,12 @@ def evaluate_arm(client, tasks, choose, protocol, deadline, ledger, arm, **extra
     """Evaluate a frozen policy on the complete ordered test catalogue."""
     rows = []
     for task in tasks:
+        if isinstance(choose, ModelPolicy):
+            # Environment setup can time out before the policy's per-episode reset.
+            calls_before = choose.total_calls
         row = {"arm": arm, **extra, **play(client, task, choose, protocol, deadline)}
         if isinstance(choose, ModelPolicy):
-            row["modelCalls"] = getattr(choose, "calls", 0)
+            row["modelCalls"] = choose.total_calls - calls_before
         append(ledger, row)
         rows.append(row)
     return rows

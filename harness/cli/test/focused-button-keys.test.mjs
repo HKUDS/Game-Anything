@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const games = {
   hanzi: new URL('../../../games/hanzi/', import.meta.url).pathname,

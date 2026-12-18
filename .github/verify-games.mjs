@@ -7,6 +7,7 @@ import {
   PLAYER_CHECKS, REVIEW_GATES, cataloguePeers, checkEntryShape, checkRegistry, packagePath,
   packageInventory, readRegistry, registryShapeProblems,
 } from '../harness/cli/lib/registry.mjs';
+import { downgradeProblems, nativePlayer } from '../harness/cli/lib/qualifications.mjs';
 import { externalEvidenceDirectory, releaseEvidenceDirectory } from '../harness/cli/lib/package-layout.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -34,17 +35,25 @@ export function communityChecks(report, level) {
 }
 
 export function communitySummary({ status, packages, games }) {
-  const verdict = status === 'PASS' ? 'Passed / 通过' : 'Failed / 未通过';
-  const labels = { PASS: 'Passed / 通过', FAIL: 'Failed / 未通过', REVIEW: 'Needs play review / 待试玩评审', NOT_RUN: 'Incomplete / 未测全' };
+  const verdict = status === 'PASS' ? 'Passed / 通过' : status === 'ENVIRONMENT_ERROR'
+    ? 'Environment error / 环境故障' : status === 'FAIL' ? 'Failed / 未通过' : 'Incomplete / 待核查';
+  const labels = { ENVIRONMENT_ERROR: 'Environment error / 环境故障', NOT_APPLICABLE: 'Not applicable / 不适用',
+    PENDING: 'Awaiting review / 待人工核查', PASS: 'Passed / 通过', FAIL: 'Failed / 未通过', REVIEW: 'Needs play review / 待试玩评审', NOT_RUN: 'Incomplete / 未测全' };
   const lines = ['## Game submissions / 游戏投稿', '', `**${verdict}**`];
   if (!games.length) lines.push('', status === 'PASS'
     ? 'No game packages to check. / 本次无需验收游戏包。'
     : 'Checks could not start. See the job log. / 检查未能开始，请查看运行日志。');
   else {
     lines.push(` · ${packages} package(s) / ${packages} 个游戏包`, '');
-    for (const { id, checks, status: gameStatus } of games) {
+    for (const { id, checks, qualifications, status: gameStatus } of games) {
       lines.push(`### ${id} · ${labels[gameStatus]}`, '', '| Check / 验收 | Result / 结果 |', '| --- | --- |');
-      for (const check of CHECKS) lines.push(`| ${check.label} | ${labels[checks[check.id]]} |`);
+      if (qualifications) {
+        const { safety, playability, review, capabilities } = qualifications;
+        for (const [name, value] of Object.entries({ 'Package / 包安全': safety, 'Playability / 可玩性': playability,
+          'Human review / 人工评审': review, ...capabilities })) {
+          lines.push('| ' + name + ' | ' + (labels[value] ?? labels.NOT_RUN) + ' |');
+        }
+      } else for (const check of CHECKS) lines.push(`| ${check.label} | ${labels[checks[check.id]]} |`);
       lines.push('');
     }
     lines.push('Download **game-verification** for detailed results and fresh evidence. / 下载 **game-verification** 查看详细结果和本次证据。');
@@ -86,7 +95,11 @@ export function fetchStandalone(entry, checkoutRoot) {
   return dir;
 }
 
-export function changedPackages(before, after, changes, exists, recheck = false) {
+export function changedPackages(before, after, changes, exists) {
+  // The worker always runs the trusted base. Harness changes in the PR cannot
+  // affect that worker. Reuse pinned release evidence for unchanged packages
+  // (checkRegistry still validates every listing), unless the peer set changed.
+  const recheck = changes.includes('gamehub/catalog.config.json');
   const previous = new Map(before.games.map((entry) => [entry.id, entry]));
   const packages = new Map();
   const entries = new Map(after.games.filter((entry) => entry.source.kind === 'in-repo')
@@ -106,6 +119,17 @@ export function changedPackages(before, after, changes, exists, recheck = false)
 
 export { machinePortions } from '../harness/cli/lib/registry.mjs';
 
+// All shards validate the complete registry with fresh evidence for changed listings.
+// Only independent, unlisted packages can be distributed without sharing evidence.
+export function gameShard(packages, index, count) {
+  if (!Number.isSafeInteger(count) || count < 1 || count > 8 ||
+      !Number.isSafeInteger(index) || index < 0 || index >= count) {
+    throw new Error('Invalid game verification shard');
+  }
+  let next = 0;
+  return new Map([...packages].filter(([, entry]) => entry !== null || next++ % count === index));
+}
+
 function verify(dir, level = 'auto', record = false, evidenceDir) {
   if (!['auto', 'reviewed'].includes(level)) throw new Error(`Unknown admission level: ${level}`);
   const reportFile = path.join(evidenceDir ?? dir, 'qa', 'verification.json');
@@ -115,7 +139,7 @@ function verify(dir, level = 'auto', record = false, evidenceDir) {
   });
   const result = ga(['verify', dir, '--profile', 'portfolio', '--level', level, '--details', ...evidence]);
   if (result.status !== 0) throw new Error(`Portfolio verification exited ${result.status ?? result.signal}; report: ${reportFile}`);
-  if (record && ga(['record', dir, ...evidence]).status !== 0) console.log('Optional ga record clip could not be generated.');
+  if (record && !nativePlayer(json(path.join(dir, 'ga.json'))) && ga(['record', dir, ...evidence]).status !== 0) console.log('Optional ga record clip could not be generated.');
 }
 
 function evidenceFiles(dir) {
@@ -175,9 +199,13 @@ function ci(base, scratch, artifacts, checkout, games) {
     const check = checkEntryShape(entry);
     if (!check.ok) throw new Error(check.problems.join('\n'));
   }
+  const prior = new Map(before.games.map(entry => [entry.id, entry]));
+  for (const entry of after.games) {
+    const problems = downgradeProblems(prior.get(entry.id), entry);
+    if (problems.length) throw new Error(entry.id + ': ' + problems.join('; '));
+  }
   const changes = git(['diff', '--name-only', '--no-renames', '-z', base, 'HEAD']).split('\0').filter(Boolean);
-  const recheck = changes.some((name) => /^(?:harness\/cli\/(?:ga\.mjs|lib\/)|harness\/kits\/schemas\/|gamehub\/catalog\.config\.json|\.github\/|(?:package(?:-lock)?|npm-shrinkwrap)\.json$)/.test(name));
-  const targets = changedPackages(before, after, changes, (file) => existsSync(path.join(checkout, file)), recheck);
+  const targets = changedPackages(before, after, changes, (file) => existsSync(path.join(checkout, file)));
   if (targets.standaloneChanged.length && changes.some((name) => name !== 'registry.json')) {
     throw new Error('adding or updating a standalone listing requires a registry-only PR');
   }
@@ -189,6 +217,8 @@ function ci(base, scratch, artifacts, checkout, games) {
     scan('dir', [dir]);
   }
   for (const entry of targets.standalone) targets.packages.set(packagePath(entry, scratch), entry);
+  targets.packages = gameShard(targets.packages,
+    Number(process.env.GA_GAME_SHARD ?? 0), Number(process.env.GA_GAME_SHARDS ?? 1));
 
   const failures = [];
   const inputEvidence = path.resolve(process.env.GA_RELEASE_EVIDENCE_ROOT || path.join(scratch, 'submitted-release-evidence'));
@@ -254,14 +284,30 @@ function ci(base, scratch, artifacts, checkout, games) {
         const output = path.join(artifacts, `game-${number}`);
         copyEvidence(evidenceDir, output, submitted);
         const reportFile = path.join(output, 'qa', 'verification.json');
-        if (existsSync(reportFile)) game.checks = communityChecks(json(reportFile), level);
+        if (existsSync(reportFile)) {
+          const report = json(reportFile);
+          if (report.suites?.player) delete game.checks;
+          else game.checks = communityChecks(report, level);
+          game.qualifications = report.qualifications;
+          if (['ENVIRONMENT_ERROR', 'PENDING', 'NOT_RUN'].includes(report.status)) game.status = report.status;
+        } else game.status = 'NOT_RUN';
       }
+      if (!game.qualifications) throw new Error('Verifier did not produce a current report');
       game.status = 'PASS';
     } catch (error) {
       failures.push(`${relative}: ${error.message}`);
     }
   }
   const checked = checkRegistry(checkout, { standaloneRoot: scratch, evidenceRoot: stagedEvidence });
+  for (const game of games) {
+    const entry = after.games.find(row => row.id === game.id);
+    if (!entry || !game.qualifications) continue;
+    const problems = checked.problems.filter(message => message.startsWith(game.id + ':'));
+    if (problems.length && game.status === 'PASS') {
+      game.status = problems.every(message => /missing |pending|needs a named/.test(message)) ? 'NOT_RUN' : 'FAIL';
+    }
+    if (checked.ok && game.status === 'PASS' && entry.verification.level === 'reviewed') game.qualifications.review = 'PASS';
+  }
   if (checked.ok) console.log(`Registry passed (${checked.count} listings).`);
   else failures.push(...checked.problems);
   if (failures.length) throw new Error(failures.join('\n'));
@@ -304,7 +350,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         ci(base, path.resolve(scratch), path.resolve(artifacts), path.resolve(checkout), games);
         save({ status: 'PASS' });
       } catch (error) {
-        save({ status: 'FAIL', error: error.message });
+        const statuses = games.map(game => game.status);
+        const status = statuses.includes('FAIL') ? 'FAIL' : statuses.includes('ENVIRONMENT_ERROR') ? 'ENVIRONMENT_ERROR'
+          : statuses.some(s => ['PENDING', 'NOT_RUN'].includes(s)) ? 'NOT_RUN' : 'FAIL';
+        save({ status, error: error.message });
         throw error;
       } finally {
         if (token) console.log(`::${token}::`);

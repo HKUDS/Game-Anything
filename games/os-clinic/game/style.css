@@ -1,0 +1,714 @@
+/* Clinic Scheduler — Layout & staging using Cozy-Pixel pack tokens and kit components */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+#world {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ga-sky);
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+#hotspots, #bubbles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Hide empty full-viewport kernel overlay container while playing so hit-testing sees game text cleanly */
+[data-ga-state="playing"] [data-ga-flow-controls] {
+  display: none;
+}
+
+/* Compact top-left HUD & top-right tools — stays above #end (U8) and tight for A9 */
+.hud-left {
+  position: fixed;
+  top: var(--ga-space-xs);
+  left: var(--ga-space-xs);
+  z-index: 45;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--ga-space-xs);
+  width: fit-content;
+  max-width: calc(100vw - 260px);
+}
+
+.hud-right {
+  position: fixed;
+  top: var(--ga-space-xs);
+  right: var(--ga-space-xs);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-xs);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-xs);
+  padding: var(--ga-space-xs) var(--ga-space-sm);
+  background: var(--ga-night);
+  border: var(--ga-border) solid var(--ga-ground);
+  color: var(--ga-on-accent);
+  white-space: nowrap;
+  font-size: var(--ga-type-readable);
+  line-height: 1.15;
+}
+
+.chip.beat {
+  background: var(--ga-accent);
+  border-color: var(--ga-surface);
+}
+
+.chip.cpu.parallel {
+  background: var(--ga-success);
+  border-color: var(--ga-surface);
+}
+
+.chip.mem[data-ga-level="danger"] {
+  background: var(--ga-danger);
+  border-color: var(--ga-surface);
+}
+
+.chip.strikes[data-ga-level="caution"],
+.chip.strikes[data-ga-level="danger"] {
+  background: var(--ga-danger);
+  border-color: var(--ga-on-accent);
+  color: var(--ga-on-accent);
+}
+
+.warn-mark {
+  display: inline-block;
+  padding: 0 var(--ga-space-xs);
+  background: var(--ga-surface);
+  color: var(--ga-ink);
+}
+
+.pips {
+  display: inline-flex;
+  gap: var(--ga-space-xs);
+}
+
+.pip {
+  display: inline-block;
+  width: var(--ga-space-md);
+  height: var(--ga-space-md);
+  border: var(--ga-border) solid var(--ga-surface);
+  background: transparent;
+}
+
+.pip.hit {
+  background: var(--ga-on-accent);
+}
+
+.tool-btn[aria-pressed="false"] {
+  opacity: 0.65;
+}
+
+/* Visible high-contrast Opening Title, Subtitle & Goal pill (turn 0 only) */
+.titlebar {
+  position: fixed;
+  left: var(--ga-space-sm);
+  bottom: 58px;
+  z-index: 19;
+  width: fit-content;
+  max-width: calc(100vw - 16px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ga-space-xs) var(--ga-space-sm);
+  padding: var(--ga-space-xs) var(--ga-space-sm);
+  background: var(--ga-night);
+  color: var(--ga-on-accent);
+  border: var(--ga-border) solid var(--ga-surface);
+  pointer-events: none;
+}
+
+.titlebar h1 {
+  margin: 0;
+  font-size: var(--ga-type-label);
+  color: var(--ga-surface);
+}
+
+.titlebar .sub {
+  font-size: var(--ga-type-readable);
+  color: var(--ga-ground);
+}
+
+.titlebar p {
+  margin: 0;
+  font-size: var(--ga-type-readable);
+  color: var(--ga-on-accent);
+}
+
+/* Bottom bar */
+.band.bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-sm);
+  padding: var(--ga-space-xs) var(--ga-space-sm);
+  pointer-events: none;
+}
+
+.feedback-bar {
+  pointer-events: none;
+  width: fit-content;
+  max-width: min(640px, 64vw);
+  padding: var(--ga-space-xs) var(--ga-space-sm);
+  background: var(--ga-night);
+  color: var(--ga-on-accent);
+  border: var(--ga-border) solid var(--ga-ground);
+  font-size: var(--ga-type-readable);
+  line-height: 1.2;
+}
+
+.feedback-bar:empty {
+  display: none;
+}
+
+.feedback-bar.good {
+  border-color: var(--ga-success);
+}
+
+.feedback-bar.warn {
+  border-color: var(--ga-surface);
+  background: var(--ga-danger);
+}
+
+.hud-actions {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-sm);
+}
+
+/* World-space hotspot buttons (inherits kit .ga-button paint & padding; positioned by top-left so :active translateY never shifts hit-box!) */
+.hotspot-btn {
+  position: fixed;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ga-space-xs);
+  white-space: nowrap;
+  z-index: 16;
+}
+
+.ga-button:is(.hotspot-btn, .tick-btn):enabled {
+  background: var(--ga-night);
+  color: var(--ga-on-accent);
+  border-color: var(--ga-on-accent);
+  box-shadow: 0 0 0 2px var(--ga-ink), 3px 5px 0 var(--ga-ink);
+}
+
+.ga-button.hotspot-btn:is(.hot, [data-ga-action^="dispatch-"]):enabled {
+  background: var(--ga-success);
+}
+
+.ga-button.hotspot-btn[data-ga-action="preempt"]:enabled {
+  background: var(--ga-danger);
+}
+
+.ga-button:is(.hotspot-btn, .tick-btn):enabled:hover {
+  background: var(--ga-sky);
+  outline: 2px solid var(--ga-surface);
+}
+
+.tick-btn svg.ico {
+  background: var(--ga-surface);
+}
+
+/* Keep foreground and background in sync while a button changes state. */
+.ga-button {
+  transition-property: transform;
+}
+
+.ga-button:is(.hotspot-btn, .tick-btn):enabled:focus-visible {
+  outline: var(--ga-border) solid var(--ga-night);
+  box-shadow: 0 0 0 4px var(--ga-on-accent);
+  outline-offset: 3px;
+  z-index: 20;
+}
+
+.hotspot-btn svg.ico,
+.tick-btn svg.ico {
+  width: var(--ga-space-lg);
+  height: var(--ga-space-lg);
+  flex: 0 0 var(--ga-space-lg);
+  shape-rendering: crispEdges;
+}
+
+.act-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-xs);
+  font-size: var(--ga-type-readable);
+  line-height: 1;
+}
+
+.act-delta .dv-mem {
+  padding: 0 var(--ga-space-xs);
+  background: var(--ga-surface);
+  color: var(--ga-night);
+}
+
+.act-delta .dv-bad {
+  padding: 0 var(--ga-space-xs);
+  background: var(--ga-danger);
+  color: var(--ga-on-accent);
+}
+
+.prompt-pill {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  padding: var(--ga-space-xs) var(--ga-space-sm);
+  background: var(--ga-surface);
+  color: var(--ga-ink);
+  border: var(--ga-border) solid var(--ga-ink);
+  font-size: var(--ga-type-readable);
+  white-space: nowrap;
+  z-index: 18;
+}
+
+.tick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-xs);
+}
+
+/* Portrait speech bubble anchored right above speaker head (life contract) */
+.bubble {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-xs);
+  padding: var(--ga-space-xs) var(--ga-space-sm);
+  width: max-content;
+  max-width: min(360px, calc(100vw - 16px));
+  white-space: nowrap;
+  line-height: 1.15;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.bubble canvas.portrait {
+  width: var(--ga-space-lg);
+  height: var(--ga-space-lg);
+  flex: 0 0 var(--ga-space-lg);
+  border: var(--ga-border) solid var(--ga-ink);
+  background: var(--ga-night);
+  image-rendering: pixelated;
+}
+
+.bubble .btext {
+  display: inline;
+}
+
+.bubble b {
+  margin-inline-end: var(--ga-space-xs);
+}
+
+#clinic-intro {
+  margin-block: var(--ga-space-sm) var(--ga-space-md);
+  padding: var(--ga-space-sm) var(--ga-space-md);
+  color: var(--ga-on-accent);
+  background: var(--ga-success);
+  border-inline-start: var(--ga-border) solid var(--ga-ink);
+  line-height: 1.4;
+}
+
+#clinic-intro [data-i18n="intro.age"] { font-weight: 700; }
+
+#clinic-intro p:last-child {
+  margin-bottom: 0;
+}
+
+/* Pin controls stay away from the process diagram. Only open the detailed
+   chart on request and fold it after the next scheduling action. */
+.pcb-card {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--ga-space-xs);
+  z-index: 26;
+  width: max-content;
+  max-width: min(370px, calc(100vw - 16px));
+  max-height: 64dvh;
+  overflow: auto;
+  padding: var(--ga-space-xs);
+}
+
+.pcb-card:has(#pcb-grid[hidden]) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+
+#pcb-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-sm);
+  padding-block: 0;
+  flex: 1;
+}
+
+#pcb-toggle:focus-visible, #pcb-close:focus-visible {
+  outline-offset: -5px;
+}
+
+@media (max-width: 699px) {
+  .pcb-card {
+    top: 54px;
+    bottom: auto;
+    max-height: min(48dvh, 390px);
+  }
+  body:has(.pcb-card:not([hidden])) .prompt-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .pcb-card { top: 72px; }
+  .pcb-card:has(#pcb-grid[hidden]) {
+    left: auto;
+    right: var(--ga-space-xs);
+    top: 51px;
+    transform: none;
+  }
+  .pcb-card:has(#pcb-grid[hidden]) .pcb-badge { display: none; }
+}
+
+@media (max-height: 500px) {
+  #clinic-intro {
+    line-height: 1.12;
+    margin-block: var(--ga-space-xs);
+    padding: var(--ga-space-xs);
+  }
+}
+
+.pcb-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-xs);
+}
+
+.pcb-badge {
+  padding: var(--ga-space-xs);
+  background: var(--ga-sky);
+  color: var(--ga-on-accent);
+}
+
+.pcb-badge.urgent {
+  background: var(--ga-danger);
+}
+
+.pcb-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ga-space-xs) var(--ga-space-sm);
+  margin: var(--ga-space-sm) 0 0;
+  padding: var(--ga-space-xs);
+}
+
+.pcb-grid dt {
+  color: var(--ga-sky);
+}
+
+.pcb-grid dd {
+  margin: 0;
+  text-align: right;
+}
+
+.end-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  padding: var(--ga-space-sm);
+}
+
+.end-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ga-space-xs);
+  width: fit-content;
+  max-width: min(360px, 92vw);
+  max-height: 78dvh;
+  padding: var(--ga-space-xs);
+  overflow: auto;
+  text-align: center;
+}
+
+.end-panel h2 {
+  margin: 0;
+  font-size: var(--ga-type-label);
+  line-height: 1.1;
+}
+
+.end-cause {
+  margin: 0;
+  padding: 0 var(--ga-space-xs);
+  background: var(--ga-danger);
+  color: var(--ga-on-accent);
+}
+
+.end-stats {
+  margin: 0;
+  line-height: 1.15;
+}
+
+.end-panel [data-ga-history-container] {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--ga-space-xs);
+  background: transparent;
+  border: var(--ga-border) solid var(--ga-ground);
+  text-align: left;
+}
+
+.end-panel [data-ga-history-label] {
+  margin: 0 0 var(--ga-space-xs);
+  font-size: var(--ga-type-small);
+}
+
+.end-panel [data-ga-history] {
+  margin: 0;
+}
+
+.end-panel [data-ga-history] li {
+  flex-wrap: nowrap;
+  gap: var(--ga-space-sm);
+  font-size: var(--ga-type-small);
+  white-space: nowrap;
+}
+
+.end-panel [data-ga-history] time {
+  margin-inline-start: 0;
+}
+
+.end-buttons {
+  display: flex;
+  justify-content: stretch;
+  gap: var(--ga-space-xs);
+}
+
+.end-buttons button {
+  flex: 1 1 0;
+}
+
+/* Compact phone portrait & narrow screens (390x844, 320x568) */
+@media (max-width: 699px) {
+  .hotspot-btn, .tool-btn, .tick-btn {
+    padding-inline: var(--ga-space-xs);
+  }
+  .hud-left {
+    max-width: calc(100vw - 138px);
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .chip.beat,
+  .chip.cpu,
+  .chip.tick,
+  .chip.cured {
+    display: none;
+  }
+  .chip {
+    padding: var(--ga-space-xs);
+    font-size: var(--ga-type-body);
+  }
+  .hud-right .tool-btn#snd {
+    display: none;
+  }
+  .titlebar {
+    display: block;
+    bottom: 54px;
+    padding: 0 var(--ga-space-xs);
+    line-height: 1.15;
+  }
+  .titlebar h1,
+  .titlebar .sub,
+  .titlebar p {
+    display: inline;
+    font-size: var(--ga-type-body);
+    margin-inline-end: var(--ga-space-xs);
+  }
+  .prompt-pill {
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    padding: var(--ga-space-xs);
+    font-size: var(--ga-type-body);
+    white-space: normal;
+    text-align: center;
+  }
+  .feedback-bar,
+  .hotspot-btn,
+  .act-delta {
+    font-size: var(--ga-type-body);
+  }
+  .bubble {
+    padding: 2px var(--ga-space-xs);
+    max-width: calc(100vw - 16px);
+    font-size: var(--ga-type-body);
+    white-space: nowrap;
+  }
+  .feedback-bar {
+    max-width: 62vw;
+    padding: 0 var(--ga-space-xs);
+    line-height: 1.15;
+  }
+}
+
+/* Keep the central aisle open even with both memory and walkout previews. */
+@media (max-width: 460px) {
+  .hotspot-btn {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 var(--ga-space-xs);
+    line-height: 1;
+    padding-block: 2px;
+  }
+  .hotspot-btn[data-ga-action^="suspend-"] {
+    max-width: calc(50vw - 16px);
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .hotspot-btn .act-delta {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+/* Short landscape phones (e.g. 844x390) — prevents U7 button collisions */
+@media (max-height: 500px) {
+  .chip,
+  .titlebar h1,
+  .titlebar .sub,
+  .titlebar p,
+  .prompt-pill,
+  .feedback-bar {
+    font-size: var(--ga-type-body);
+  }
+  .hotspot-btn,
+  .tick-btn,
+  .tool-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: var(--ga-space-xs) var(--ga-space-sm);
+    font-size: var(--ga-type-body);
+  }
+  .act-delta {
+    font-size: var(--ga-type-body);
+  }
+}
+
+.review {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-height: 44px;
+  max-width: 64vw;
+  padding: 4px 8px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ga-on-accent);
+  background: var(--ga-night);
+  border: 2px solid var(--ga-ground);
+  font: clamp(16px, 1.8vh, 20px)/1.3 system-ui, sans-serif;
+}
+.review[data-state="checked-in"] { background: var(--ga-success); }
+.review[data-state="walkout"] { background: var(--ga-danger); }
+.review[hidden] { display: none; }
+.review[data-state] strong { color: var(--ga-on-accent); }
+.review .feedback-bar { background: none; padding: 0; border: none; font: inherit; }
+
+.notes, #lesson { font: clamp(16px, 1.8vh, 20px)/1.45 system-ui, sans-serif; text-align: left; }
+.notes {
+  inset: auto auto 64px 8px;
+  width: min(440px, 95vw);
+  max-height: 68dvh;
+  margin: 0;
+  padding: 0 12px 12px;
+  box-sizing: border-box;
+  color: var(--ga-ink);
+  background: var(--ga-surface);
+  border: 3px solid var(--ga-ink);
+  box-shadow: var(--ga-shadow);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.notes header { display:flex; position: sticky; top:0; align-items:center; justify-content:space-between; background:var(--ga-surface); padding: 6px 0; }
+.notes header button { min-height:44px; font:inherit; }
+#lesson { min-height: 44px; text-align: center; white-space: normal; }
+.notes article { margin-top: 8px; background: #fff5df; color:var(--ga-ink); border-left:4px solid var(--ga-success); padding:10px; }
+.notes h3 { margin:0; font-size: 17px; }
+.notes p { margin:6px 0 0; }
+article p strong { color:var(--ga-success); }
+article p + p strong { color:var(--ga-danger); }
+
+#urgent-wait {
+  background: var(--ga-surface);
+  color: var(--ga-ink);
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+#urgent-wait[data-ga-level="danger"] {
+  background: var(--ga-danger);
+  color: white;
+  outline: 2px solid white;
+}
+.ga-button { touch-action: manipulation; }
+
+/* The admission desk keeps the most recently issued ticket on display. */
+#queue-sign {
+  contain: layout paint;
+  will-change: transform;
+  position: absolute;
+  pointer-events: none;
+  transform-origin: top left;
+  text-align: center;
+  width: 50px;
+  border: 2px solid var(--ga-ink);
+  box-shadow: 0 3px var(--ga-ink);
+  background: var(--ga-ground);
+  color: var(--ga-ink);
+  font: bold 18px/26px ui-monospace, monospace;
+}
+#queue-sign[data-state="open"] { background: var(--ga-night); color: var(--ga-surface); }
+#queue-sign.pressed { background: var(--ga-accent); color: var(--ga-on-accent); box-shadow: inset 0 0 0 4px var(--ga-on-accent); }
+#queue-sign[data-state="won"] { background: var(--ga-success); color: white; }
+#queue-sign[data-state="lost"] { background: var(--ga-danger); color: white; }

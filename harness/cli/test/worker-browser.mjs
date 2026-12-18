@@ -1,5 +1,5 @@
 import { after } from 'node:test';
-import { openBrowser } from '../lib/runtime.mjs';
+import { openBrowser } from '../../core/runtime.mjs';
 
 // Each test file is a Node test worker. Callers own their fresh contexts or pages.
 export function workerBrowser(launch = openBrowser) {

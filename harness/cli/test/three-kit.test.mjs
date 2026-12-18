@@ -5,14 +5,15 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import * as THREE from '../../kits/engine-templates/3d/game/assets/three/three.module.js';
-import { boxEntry, makeCameraRig } from '../../skills/ga-build/kit/three/camera.js';
-import { makeCharacter } from '../../skills/ga-build/kit/three/character.js';
+import * as THREE from '../../../modes/guided/starters/3d/game/assets/three/three.module.js';
+import { boxEntry, makeCameraRig } from '../../../modes/guided/skills/ga-build/kit/three/camera.js';
+import { makeCharacter } from '../../../modes/guided/skills/ga-build/kit/three/character.js';
+import { makeWorkshop } from '../../../modes/guided/skills/ga-build/kit/three/workshop.js';
 import { loadEnv } from '../lib/env.mjs';
-import { AGENT_SCRIPT, openBrowser, pressStart, serve } from '../lib/runtime.mjs';
+import { AGENT_SCRIPT, openBrowser, pressStart, serve } from '../../core/runtime.mjs';
 
-const kit = new URL('../../skills/ga-build/kit/three/', import.meta.url);
-const starter = fileURLToPath(new URL('../../kits/engine-templates/3d/', import.meta.url));
+const kit = new URL('../../../modes/guided/skills/ga-build/kit/three/', import.meta.url);
+const starter = fileURLToPath(new URL('../../../modes/guided/starters/3d/', import.meta.url));
 const spread = (id, count) => Array(count).fill(id);
 
 test('3D starter ships the synchronized kit and fixed-step controller resolves a hatch and ramp', async () => {
@@ -47,6 +48,27 @@ test('the character shadow lies on the floor under it, on the ramp and off it, a
         assert.ok(Math.abs(lift - shadow.position.y) < 1e-9,
           `${place}, heading ${heading}: the shadow's rim is ${lift.toFixed(3)} m above the floor`);
       }
+    }
+  }
+});
+
+test('the ramp wedge is lit as flat faces: a slope and two upright cheeks', async () => {
+  const layout = vm.runInNewContext(await readFile(new URL('room-rules.js', kit), 'utf8') + '\nRoom3D');
+  const scene = new THREE.Scene();
+  makeWorkshop(THREE, scene, layout);
+  const wedge = scene.children.find((part) => part.geometry?.type === 'BufferGeometry').geometry;
+  const position = wedge.getAttribute('position');
+  const normal = wedge.getAttribute('normal');
+  const corners = wedge.index ? [...wedge.index.array] : [...Array(position.count).keys()];
+  assert.equal(corners.length, 12);
+  const triangle = new THREE.Triangle();
+  const face = new THREE.Vector3();
+  const lit = new THREE.Vector3();
+  for (let i = 0; i < corners.length; i += 3) {
+    triangle.setFromAttributeAndIndices(position, ...corners.slice(i, i + 3)).getNormal(face);
+    for (const corner of corners.slice(i, i + 3)) {
+      const tilt = THREE.MathUtils.radToDeg(lit.fromBufferAttribute(normal, corner).angleTo(face));
+      assert.ok(tilt < 0.1, `face ${i / 3}: a corner is lit ${tilt.toFixed(1)} degrees off the face`);
     }
   }
 });

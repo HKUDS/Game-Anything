@@ -4,7 +4,7 @@ import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, read
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { UsageError } from '../runtime.mjs';
+import { UsageError } from '../../../core/runtime.mjs';
 import { buildCatalog, loadTemplate, readHosts, releaseIndex, releaseDirectory, REPO } from './catalog.mjs';
 import { compatibility, compatibilityMessage, match, requestProblems } from './match.mjs';
 import { HOST_SPEC_FILE, HOST_STEPS, hostCheckStatus, hostCheckTemplate } from './verify.mjs';
@@ -206,7 +206,7 @@ function buildInputs(ws) {
   const hashes = Object.fromEntries(deps.map((name) => [name, sha(readFileSync(new URL(name, import.meta.url)))]));
   const { request, plan, params, knowledge, host, loaded, base } = ws;
   if ([adapter, ...(adapterHelpers[adapter] ?? [])].includes('minecraft-java')) {
-    hashes['ore generator'] = sha(readFileSync(new URL('../../../kits/mods/templates/minecraft/java/real-ore-deposits/content.mjs', import.meta.url)));
+    hashes['ore generator'] = sha(readFileSync(new URL('../../../tools/mods/templates/minecraft/java/real-ore-deposits/content.mjs', import.meta.url)));
   }
   return sha(JSON.stringify(canonical({ request, plan, params, knowledge, host,
     base: base && treeDigest(base), generator: treeDigest(readTree(loaded.dir)), deps: hashes })));

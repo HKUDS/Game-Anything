@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { loadPackage, UsageError } from '../lib/runtime.mjs';
+import { loadPackage, UsageError } from '../../core/runtime.mjs';
 
 const required = {
   id: 'manifest-key-test', title: 'Manifest Key Test', genre: 'simulation',

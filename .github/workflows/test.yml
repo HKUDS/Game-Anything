@@ -30,14 +30,14 @@ jobs:
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
       - run: npm ci
-      - run: npx --no-install playwright install --with-deps chromium
+      - run: bash .github/install-chromium.sh
       # Every shard needs the Python audio meter (numpy); only the first runs pytest.
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -e "harness/py[dev]" -e "harness/agent-api/python[multiagent,verifiers]"
       - if: strategy.job-index == 0
-        run: python -m playwright install --with-deps chromium
+        run: bash .github/install-chromium.sh python
       - if: strategy.job-index == 0
         run: python -m pytest harness/py/tests harness/agent-api/python eval/tests
       - if: strategy.job-index == 0

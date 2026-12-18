@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "foley.wav",
+      "kind": "audio",
+      "source": {
+        "kind": "code",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "foley.py",
+        "sha256": "c35ed96ca2f541ebe1b2bb23905938f9ed722445fa059b62eb28fdf879b9c3e0"
+      }
+    },
+    {
+      "path": "hud-digits.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "author": "The Barlow Project Authors",
+        "url": "https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed",
+        "license": "OFL-1.1",
+        "licenseFile": "game/vendor/Barlow-LICENSE.txt",
+        "sha256": "ed9114a49f6fe333f4ba978e3244449922bc128aad1b167035bb1c60a4e83405"
+      }
+    },
+    {
+      "path": "hud-sans.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "author": "Adobe",
+        "url": "https://github.com/google/fonts/tree/main/ofl/notosanssc",
+        "license": "OFL-1.1",
+        "licenseFile": "game/vendor/NotoSansSC-LICENSE.txt",
+        "sha256": "e98b99034c4899921b4b9cd173630fa58dec164e8c5e54c6d5e3c480c1c9d29b"
+      }
+    },
+    {
+      "path": "scenery/books.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "a275a5ff3a1ec64be8d04dffb02ae255e5579ee97c15756b58234b4167f5aa90",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: a quiet bookshop lane in an old European quarter in early autumn. An empty warm buff cobblestone square with barely visible paving. On the left and right, small narrow old faded honey brick houses with dusty blue mansard roofs, a small arched passage on the right, golden ginkgo trees. Very faint bell tower in the far distance. Soft amber, muted slate and vanilla."
+      },
+      "derivedFrom": "scenery/cafe.webp"
+    },
+    {
+      "path": "scenery/cafe.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "6f090045ed6e5d42674f205c7e9d34bc73b429de6449f4d69712600d5eecf6d4",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: a quaint neighborhood square on a spring morning, empty warm ivory stone plaza with very faint broad paving seams. To the far left a little side street with a few pale peach and buttercream townhouses with terracotta pitched roofs, a tiny striped awning, and on the right pastel mint shutters and leafy round lime trees, a streetlamp. Distant hazy roofs in the background. Keep buildings small and remote, quiet, open sunny square."
+      },
+      "anchor": true
+    },
+    {
+      "path": "scenery/club.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "e8f6f2da7df8c76356d9b184331e36d14e42c4c7c1701ba3ea120e062f5ad700",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: a sunny sports club parkland with a very pale warm green level lawn, distant rows of clipped hedges and elegant cypress trees to the sides, hints of a terracotta tennis court with a thin low white net at the far left and the canopy of a cream pavilion at far right. Soft peach sky at golden hour, very distant hills. No sports props or figures in front."
+      },
+      "derivedFrom": "scenery/cafe.webp"
+    },
+    {
+      "path": "scenery/flats.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "3d85ae6f53da491d5ccd96aeb92b581093608f73e84432b61b79a3d7467f53b2",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: a residential rooftop high above a modern pastel city. Empty flat light cream rooftop terrace in the foreground, with a few pale planters and greenery only at the two far edges. Misty groups of pale blue and periwinkle apartment towers rising up through peach-tinted low morning clouds on left and right. The middle skyline is very faint, pale blue sky. No railing across center."
+      },
+      "derivedFrom": "scenery/cafe.webp"
+    },
+    {
+      "path": "scenery/gallery.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "9c03d981d38b51cb9ff0e3942d59bd4497fb5ccf753357a00cf6911e3f183ad8",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: a rooftop art garden at golden hour, empty light blush limestone terrace in the foreground. A small matte pale coral abstract loop sculpture among rounded shrubs on the distant left edge and the pillars of a simple pale white colonnade on the far right with a few lavender flowering trees. Barely visible skyline and soft clouds in a light peach and lilac sky. No railings crossing the center."
+      },
+      "derivedFrom": "scenery/cafe.webp"
+    },
+    {
+      "path": "scenery/inn.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "331e7e53d13395cf2a81f760caa5d71f5279ec88bcfbbb4d6aa5039f91532766",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: a mountain retreat. An empty soft pale meadow plateau in the foreground. Clusters of tiny firs on the two side edges, a few very small red chalet roofs on a far side hillside and layered misty blue sage mountain ridges with pale snow caps across the distance. Soft morning clouds, fresh cool mint atmosphere. No big rocks in foreground."
+      },
+      "derivedFrom": "scenery/cafe.webp"
+    },
+    {
+      "path": "scenery/lab.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "54e8226d408884ebe99a43dd8fdb23dcb69645a2701c08ec7ed3ba4d0d6db557",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: a serene science park plaza, empty pale cool limestone paving. Small pale modern glass and white research wings far to left and right behind round manicured trees, one little observatory dome with a telescope silhouette at the far right, pale turquoise glazing, soft cool sky, a faint campus skyline. Very light airy aqua, white, spring green."
+      },
+      "derivedFrom": "scenery/cafe.webp"
+    },
+    {
+      "path": "scenery/library.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "b8dd264af12b0be2ce48f203e58f3b462e238f5c97f15e98e7b4a664ac0a3a5f",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: quiet civic square in the afternoon. A very open ivory stone plaza stretching across the foreground. At the far left and right, avenues of softly rounded green trees and glimpses of pale sandstone neoclassical municipal buildings with colonnades and a small clock tower with a verdigris roof in the far left distance. Pale honey stone, sage foliage, soft sky blue. No fountain, no central feature."
+      },
+      "derivedFrom": "scenery/cafe.webp"
+    },
+    {
+      "path": "scenery/mill.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "d490033873c62acebae33348cedcd117b7bd216fa6cae894d298d30499421a8a",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: old industrial district. A vast empty warm sand colored concrete courtyard. Distant low pastel red-brick factory sheds with sawtooth roofs and two slim faded coral and cream chimneys on the far left, a small old elevated water tank on the far right and a few autumn trees, very faint silhouettes of mills in the warm apricot haze. No smoke or foreground objects."
+      },
+      "derivedFrom": "scenery/cafe.webp"
+    },
+    {
+      "path": "scenery/pier.webp",
+      "kind": "background",
+      "source": {
+        "kind": "generated",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "OpenAI ImageGen",
+        "sha256": "5794465d8843e1404b22cf89bed068f2ed6e0cb02d95d4f9d9704e872591035e",
+        "provider": "OpenAI ImageGen",
+        "prompt": "Create a single static game background plate, landscape 3:2 composition, edge to edge. The environment is a bright, softly lit, miniature low-poly toy town, matte painted wood, simple beveled shapes, rounded polygon treetops, warm daylight from upper left. Seen from a slightly elevated camera looking down about 21 degrees, distant layers fading into warm mist. A quiet airy pastel illustration with a soft tilt-shift defocus, broad color shapes and a very light value range. It will sit BEHIND a separate, colorful 3D building in a cozy casual game. Leave the entire central 55% by width clear as negative space, including the foreground. No central object. Arrange a few small environment details along the left and right edges in the middle distance, around 30-55% down the image; a very faint, far backdrop across the upper third, a small strip of pale sky and a few soft clouds above. The bottom 45 percent should be almost empty level ground extending beyond the frame, a serene setting with only the faintest texture. No people, words, logos, numbers, letters, interface, outlines, high contrast, dark colors, large foreground props, hero building, platforms, central pedestals or circles. Setting: the water of a sheltered seaside harbor. The empty central area and entire foreground are flat very pale turquoise water, with a few delicate horizontal dashes of highlights. One tiny red and white striped lighthouse on a far breakwater at the left and two little ivory sailboats near the right margin in the distance. A faint shore of tiny pastel houses and blue headlands in the sea mist. Airy morning clouds above, no land in the foreground."
+      },
+      "derivedFrom": "scenery/cafe.webp"
+    },
+    {
+      "path": "shorts.wav",
+      "kind": "audio",
+      "source": {
+        "kind": "code",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "shorts.py",
+        "sha256": "4188723bca395949ee9b70d3d4b9ae353787403042f4faa2d38faea804d7f01d"
+      }
+    },
+    {
+      "path": "sites.webp",
+      "kind": "ui",
+      "source": {
+        "kind": "code",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "sites.mjs and Three.js",
+        "sha256": "7bb1746781b0c390d1fb571b83c3d1dd123a671da4ff94122b92c84754be34c2"
+      }
+    },
+    {
+      "path": "storm.mp3",
+      "kind": "audio",
+      "source": {
+        "kind": "code",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "music.py",
+        "sha256": "b48f7cd647491282a3f6d0a85df89e61b388fc3d929eaf27113300c643be04df"
+      }
+    },
+    {
+      "path": "studio.mp3",
+      "kind": "audio",
+      "source": {
+        "kind": "code",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "music.py",
+        "sha256": "48ded3130a0b4f0e9ecda0950be752ab5fee5b88f693b4845d5d46c649210b2e"
+      }
+    },
+    {
+      "path": "town-round.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "author": "LXGW and contributors",
+        "url": "https://github.com/lxgw/975Yuan",
+        "license": "OFL-1.1",
+        "licenseFile": "game/vendor/975Yuan-LICENSE.txt",
+        "sha256": "b6d873e2836f315c017715a82f9a23fa0b189979af618496bf27fdabea2a2c1d"
+      }
+    },
+    {
+      "path": "yard.mp3",
+      "kind": "audio",
+      "source": {
+        "kind": "code",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "music.py",
+        "sha256": "db33287fccb5d88078a6716999510a918613a03446289d67729e27be3a961e8c"
+      }
+    },
+    {
+      "path": "cover.webp",
+      "kind": "ui",
+      "source": {
+        "kind": "made",
+        "author": "TAN-Yiyang",
+        "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+        "license": "CC-BY-4.0",
+        "tool": "Playwright main menu screenshot (tighter framing, settings hidden) / Game-Anything hubCover",
+        "sha256": "2e6297db51d9bfed1e94f60449478328ad7883ee8d436846e8782a2a5ff05d54"
+      }
+    },
+    {
+      "path": "cues.js",
+      "kind": "reference",
+      "source": {
+        "kind": "code",
+        "author": "TAN-Yiyang",
+        "license": "MIT",
+        "tool": "Audio cue timings",
+        "sha256": "849ac75f426ffb767d8ca1f6115d85ed9e4138353f55f6ef70aea47dfb6ca56a"
+      }
+    },
+    {
+      "path": "loops.js",
+      "kind": "reference",
+      "source": {
+        "kind": "code",
+        "author": "TAN-Yiyang",
+        "license": "MIT",
+        "tool": "Audio cue timings",
+        "sha256": "cc7a1f2726656dcd9a290a23c4e471511d4d8674c6ad660aa2ce67a8828df55d"
+      }
+    },
+    {
+      "path": "shorts.js",
+      "kind": "reference",
+      "source": {
+        "kind": "code",
+        "author": "TAN-Yiyang",
+        "license": "MIT",
+        "tool": "Audio cue timings",
+        "sha256": "88d738130aa7731d61a1cee40d33df18cf8cba81f4f1aa30975758cf503e3fcd"
+      }
+    }
+  ]
+}

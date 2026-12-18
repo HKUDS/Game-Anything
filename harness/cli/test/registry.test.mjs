@@ -8,7 +8,7 @@ import test from 'node:test';
 import { playableIdentity } from '../lib/blind.mjs';
 import { checkEntry, checkEntryShape, checkRegistry, detachedEvidenceDigest, evidenceSet, pendingEvidence, PORTFOLIO_SUITES, packageDigest,
   playerCheckResults, suiteApplicability, verificationPlan, verificationProblems } from '../lib/registry.mjs';
-import { changedPackages, machinePortions } from '../../../.github/verify-games.mjs';
+import { changedPackages, gameShard, machinePortions } from '../../../.github/verify-games.mjs';
 
 const profiles = JSON.parse(readFileSync(new URL('./fixtures/diff-catalogue/manifests.json', import.meta.url), 'utf8'));
 
@@ -91,7 +91,7 @@ const errors = (entry, root) => checkEntry(entry, root).problems.join('\n');
 
 test('one plan folds the general suites into six headlines and keeps production in portfolio', () => {
   const plan = verificationPlan({});
-  for (const id of ['onboarding', 'copy', 'firstlook', 'anim', 'art', 'env', 'spec']) {
+  for (const id of ['onboarding', 'copy', 'firstlook', 'anim', 'art', 'env', 'spec', 'audio']) {
     assert.ok(plan.names.includes(id), id);
   }
   const suites = Object.fromEntries(plan.names.map((id) => [id, { status: 'PASS' }]));
@@ -273,13 +273,16 @@ test('the CLI rejects the retired verification flag with a migration message', (
   assert.match(result.stderr, /--legacy has been removed.*--profile portfolio/);
 });
 
-test('catalogue rejects each claim opt-out and a single-language submission', (t) => {
+test('published training still needs agent evidence but does not imply teaching', (t) => {
   const { root, entry, manifest, put, refresh } = setup(t);
-  for (const claim of ['knowledge', 'agents']) {
-    put('ga.json', { ...manifest, claims: { [claim]: false } });
-    refresh();
-    assert.match(errors(entry, root), new RegExp(`catalogue requires claims[.]${claim} to be true`));
-  }
+  put('ga.json', { ...manifest, claims: { knowledge: false } });
+  refresh();
+  assert.equal(errors(entry, root), '');
+  assert.match(errors({ ...entry, verification: { ...entry.verification, targets: ['teaching'] } }, root),
+    /required capability did not pass: teaching/);
+  put('ga.json', { ...manifest, claims: { agents: false } });
+  refresh();
+  assert.match(errors(entry, root), /published training capabilities require/);
   put('ga.json', { ...manifest, i18n: { default: 'en', locales: ['en'] } });
   refresh();
   assert.match(errors(entry, root), /portfolio requires both en and zh-CN/);
@@ -553,7 +556,36 @@ test('identifies changed package files and registry-only pin changes', () => {
   const targets = changedPackages(before, after, ['registry.json', 'games/pond/game/scene.mjs', 'games/city/ga.json'], () => true);
   assert.deepEqual([...targets.packages], [['games/pond', game], ['games/city', null]]);
   assert.deepEqual(targets.standalone, [added]);
+  const tooling = ['harness/cli/lib/arena.mjs', '.github/verify-games.mjs'];
+  const unchanged = changedPackages(before, before, tooling, () => true);
+  assert.equal(unchanged.packages.size, 0);
+  assert.deepEqual(unchanged.standalone, []);
+  const mixed = changedPackages(before, after, [...tooling, 'registry.json', 'games/pond/game/scene.mjs'], () => true);
+  assert.deepEqual([...mixed.packages], [['games/pond', game]]);
+  assert.deepEqual(mixed.standalone, [added]);
+  const peers = changedPackages(before, before, ['gamehub/catalog.config.json'], () => true);
+  assert.deepEqual([...peers.packages], [['games/pond', game]]);
+  assert.deepEqual(peers.standalone, [ext]);
   assert.deepEqual(changedPackages(before, before, ['README.md'], () => true).standalone, []);
+});
+
+test('verification shards cover every unlisted game once and keep registry checks together', () => {
+  const listed = { id: 'pond' };
+  const paths = Array.from({ length: 16 }, (_, i) => 'games/demo-' + i);
+  const games = new Map(paths.map(name => [name, null]));
+  games.set('games/pond', listed);
+  assert.deepEqual(gameShard(games, 0, 1), games);
+  const seen = [];
+  for (let i = 0; i < 8; i++) {
+    const shard = gameShard(games, i, 8);
+    assert.equal(shard.get('games/pond'), listed);
+    assert.equal(shard.size, 3);
+    for (const [dir, entry] of shard) if (!entry) seen.push(dir);
+  }
+  assert.deepEqual(seen.sort(), paths.sort());
+  for (const [index, count] of [[0, 0], [-1, 2], [2, 2], [0, 1.5], [NaN, 2]]) {
+    assert.throws(() => gameShard(games, index, count), /Invalid game verification shard/);
+  }
 });
 
 test('separates hybrid review requirements without relaxing their automated checks', () => {

@@ -1,10 +1,12 @@
 {
   "id": "traffic",
+  "license": { "code": "MIT", "file": "LICENSE" },
   "title": "Green Wave",
   "knowledgeGoal": "Set a common cycle near the delay-minimizing cycle, split green in proportion to each street's flow ratio, and offset downstream greens by the travel time so a growing town's rush hour clears without spillback.",
   "genre": "traffic management sim",
   "entry": "game/index.html",
   "version": "0.1.1",
+  "playerModes": ["single"],
   "minutes": 8,
   "i18n": {
     "locales": [

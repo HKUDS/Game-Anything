@@ -5,7 +5,7 @@ import { pipeline } from 'node:stream/promises';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { bindPreviewOrigin } from '../harness/cli/lib/preview-origin.mjs';
-import { openPackageFile } from '../harness/cli/lib/runtime.mjs';
+import { openPackageFile } from '../harness/core/runtime.mjs';
 import { playableIdentity } from '../harness/cli/lib/blind.mjs';
 import { readCatalogConfig, registryAdmission } from '../harness/cli/lib/registry.mjs';
 import { catalogModule, gameHeaders, hubHeaders, launch, localeConfig } from './policy.mjs';
@@ -225,6 +225,7 @@ export async function serveHub(port = 0, { root: workspace = process.cwd(), stan
         game, origin, config: launch(game, table, origin, languages, meta.stats),
         card: catalogCard(manifest, table, languages, {
           entry: game, registration: game.preview ? null : game, repo: meta.repo,
+          listedAt: game.preview ? null : history.gameListed(game.id),
           updated: game.preview ? null : history.gameUpdated(game.id, game.source), cover: coverUrl, playable: true,
         }),
         directory, publicFiles,

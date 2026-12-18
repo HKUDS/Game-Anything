@@ -1,0 +1,31 @@
+{
+  "title": {
+    "zh-CN": "门诊调度室",
+    "en": "Clinic Scheduler"
+  },
+  "font": {
+    "file": "game/assets/style-cozy-pixel/display.woff2",
+    "family": "Silkscreen",
+    "weight": 400
+  },
+  "colors": {
+    "fill": ["#fff8ea", "#f9ce9e"],
+    "rim": "#2d1c30",
+    "stroke": "#d48764",
+    "shade": "#2d1c30",
+    "scrim": "#2d1c30"
+  },
+  "logo": {
+    "scrim": 0.34,
+    "tracking": 0.02,
+    "box": {
+      "16x9": [0.16, 0.04, 0.84, 0.27],
+      "3x4": [0.08, 0.04, 0.92, 0.25]
+    }
+  },
+  "registrySource": {
+    "kind": "made",
+    "author": "Wait-Again",
+    "license": "CC0-1.0"
+  }
+}

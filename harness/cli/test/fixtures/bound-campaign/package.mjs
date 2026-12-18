@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { loadPackage } from '../../../lib/runtime.mjs';
+import { loadPackage } from '../../../../core/runtime.mjs';
 
 const source = (name) => new URL(name, import.meta.url);
 const readJSON = async (url) => JSON.parse(await readFile(url));
@@ -11,7 +11,7 @@ export async function fixture({ root, fill = 'first', mode = 'healthy' } = {}) {
   root ??= await mkdtemp(path.join(os.tmpdir(), 'ga-bound-campaign-'));
   await mkdir(path.join(root, 'game'), { recursive: true });
   await mkdir(path.join(root, 'design'), { recursive: true });
-  const structureBytes = await readFile(source('../../../../skills/ga-game-design/structures/card-duel.json'));
+  const structureBytes = await readFile(source('../../../../../modes/guided/skills/ga-game-design/structures/card-duel.json'));
   const { levels, template: id, version, targetMinutes, examples } = JSON.parse(structureBytes);
   const binding = { id, version, sha256: createHash('sha256').update(structureBytes).digest('hex') };
   const firstDecision = fill === 'first' || mode === 'renamed';

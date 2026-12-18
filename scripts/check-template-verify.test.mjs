@@ -46,3 +46,13 @@ test('everything else an untouched template shows is a defect', () => {
   assert.ok(problem('spec', { status: 'FAIL', summary: '1 built, 0 missing, 0 broken; R1 broken in browser' }));
   assert.ok(problem('i18n', { status: 'FAIL', summary: 'text covered' }));
 });
+
+test('only a missing independent session in a diagnostic full report can stay open', () => {
+  const absent = { diagnostic: true, status: 'NOT_RUN',
+    summary: 'Import qa/play-experience.json from an independent play experience session' };
+  assert.equal(problem('experience', absent), null);
+  assert.ok(problem('experience', { ...absent, diagnostic: false }));
+  assert.ok(problem('experience', { ...absent, status: 'FAIL' }));
+  assert.ok(problem('experience', { ...absent, summary: 'invalid session' }));
+  assert.ok(problem('audio', absent));
+});

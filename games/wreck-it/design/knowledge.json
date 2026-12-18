@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "player": "Players new to reading floor plans and support diagrams.",
+  "goal": "Read the support footprint and mass distribution in the miniature, then meet each renovation quota while keeping the floors in balance.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Only timber posts and load-bearing brick walls contribute contact patches in the model.",
+      "source": "game/physics.js — bearing and Model.balance",
+      "boundary": "simplified",
+      "boundaryNote": "A toy rigid-body model for a game. Static previews omit transient motion and material failure. Never use this as construction advice.",
+      "misconception": "Every wall visible in the toy building carries the slab.",
+      "misconceptionSource": "Hypothesis tested by comparing alternative moves in the same model.",
+      "dependsOn": [],
+      "mechanic": "Check the floor plan before choosing a wall.",
+      "verification": "Compare the margin before and after omitting a window or a post.",
+      "asOf": "2026-12-16"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "The X-ray projects the mass above a floor onto the convex hull of the remaining support patches.",
+      "source": "game/physics.js — hull and Model.balance",
+      "boundary": "simplified",
+      "boundaryNote": "A toy rigid-body model for a game. Static previews omit transient motion and material failure. Never use this as construction advice.",
+      "misconception": "Two arrangements with the same number of posts are equally stable.",
+      "misconceptionSource": "Hypothesis tested by comparing alternative moves in the same model.",
+      "dependsOn": [
+        "K1"
+      ],
+      "mechanic": "Read the local margin after previewing each target.",
+      "verification": "Compare the signed distance to the nearest support edge with zero.",
+      "asOf": "2026-12-16"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Each storey has a separate support check and contract progress can depend on the storey.",
+      "source": "game/physics.js — Model.goals, upperCounts and eligible",
+      "boundary": "simplified",
+      "boundaryNote": "A toy rigid-body model for a game. Static previews omit transient motion and material failure. Never use this as construction advice.",
+      "misconception": "An aggregate count of removed parts is sufficient for every commission.",
+      "misconceptionSource": "Hypothesis tested by comparing alternative moves in the same model.",
+      "dependsOn": [],
+      "mechanic": "Match the floor and part type to the requested work, then submit the contract.",
+      "verification": "In the library each of floors 2–4 contributes at most five to the upper quota.",
+      "asOf": "2026-12-16"
+    }
+  ]
+}

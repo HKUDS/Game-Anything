@@ -1,0 +1,407 @@
+{
+  "round": 7,
+  "at": "2026-12-15T17:32:40.871Z",
+  "all": true,
+  "replays": [
+    {
+      "viewport": "desktop",
+      "seed": 1001,
+      "policy": "informed",
+      "status": "won",
+      "steps": 37
+    },
+    {
+      "viewport": "desktop",
+      "seed": 1002,
+      "policy": "informed",
+      "status": "won",
+      "steps": 35
+    },
+    {
+      "viewport": "phone",
+      "seed": 1001,
+      "policy": "informed",
+      "status": "won",
+      "steps": 37
+    },
+    {
+      "viewport": "phone",
+      "seed": 1002,
+      "policy": "informed",
+      "status": "won",
+      "steps": 35
+    }
+  ],
+  "shots": [
+    {
+      "id": "s1001-t000-desktop",
+      "file": "qa/art/r07/s1001-t000-desktop.jpg",
+      "seed": 1001,
+      "step": 0,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "concurrency",
+      "events": [],
+      "textOverlaps": [],
+      "worldShare": 0.9367283950617284,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 34,
+      "textOcclusions": [],
+      "flatShare": 0.08,
+      "errors": []
+    },
+    {
+      "id": "s1001-t010-desktop",
+      "file": "qa/art/r07/s1001-t010-desktop.jpg",
+      "seed": 1001,
+      "step": 10,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "suspend",
+      "events": [
+        "parallel",
+        "arrive"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.9629629629629629,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 40,
+      "textOcclusions": [],
+      "flatShare": 0.084,
+      "errors": []
+    },
+    {
+      "id": "s1001-t030-desktop",
+      "file": "qa/art/r07/s1001-t030-desktop.jpg",
+      "seed": 1001,
+      "step": 30,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "seven-state",
+      "events": [
+        "io-block"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.9652777777777778,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 49,
+      "textOcclusions": [],
+      "flatShare": 0.085,
+      "errors": []
+    },
+    {
+      "id": "s1001-t037-desktop",
+      "file": "qa/art/r07/s1001-t037-desktop.jpg",
+      "seed": 1001,
+      "step": 37,
+      "policy": "informed",
+      "reasons": [
+        "end"
+      ],
+      "status": "won",
+      "phase": "seven-state",
+      "events": [
+        "dispatch",
+        "done",
+        "pcb-free"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.9243827160493827,
+      "actions": 0,
+      "actionsInWorld": 0,
+      "words": 104,
+      "textOcclusions": [],
+      "flatShare": 0.104,
+      "errors": []
+    },
+    {
+      "id": "s1002-t000-desktop",
+      "file": "qa/art/r07/s1002-t000-desktop.jpg",
+      "seed": 1002,
+      "step": 0,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "concurrency",
+      "events": [],
+      "textOverlaps": [],
+      "worldShare": 0.9367283950617284,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 34,
+      "textOcclusions": [],
+      "flatShare": 0.08,
+      "errors": []
+    },
+    {
+      "id": "s1002-t010-desktop",
+      "file": "qa/art/r07/s1002-t010-desktop.jpg",
+      "seed": 1002,
+      "step": 10,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "suspend",
+      "events": [
+        "dispatch",
+        "parallel",
+        "arrive",
+        "arrive"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.9614197530864198,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 45,
+      "textOcclusions": [],
+      "flatShare": 0.084,
+      "errors": []
+    },
+    {
+      "id": "s1002-t030-desktop",
+      "file": "qa/art/r07/s1002-t030-desktop.jpg",
+      "seed": 1002,
+      "step": 30,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "seven-state",
+      "events": [],
+      "textOverlaps": [],
+      "worldShare": 0.9699074074074074,
+      "actions": 1,
+      "actionsInWorld": 1,
+      "words": 42,
+      "textOcclusions": [],
+      "flatShare": 0.086,
+      "errors": []
+    },
+    {
+      "id": "s1002-t035-desktop",
+      "file": "qa/art/r07/s1002-t035-desktop.jpg",
+      "seed": 1002,
+      "step": 35,
+      "policy": "informed",
+      "reasons": [
+        "end"
+      ],
+      "status": "won",
+      "phase": "seven-state",
+      "events": [
+        "done",
+        "pcb-free"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.9243827160493827,
+      "actions": 0,
+      "actionsInWorld": 0,
+      "words": 104,
+      "textOcclusions": [],
+      "flatShare": 0.104,
+      "errors": []
+    },
+    {
+      "id": "s1001-t000-phone",
+      "file": "qa/art/r07/s1001-t000-phone.jpg",
+      "seed": 1001,
+      "step": 0,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "concurrency",
+      "events": [],
+      "textOverlaps": [],
+      "worldShare": 0.8063271604938271,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 19,
+      "textOcclusions": [],
+      "flatShare": 0.291,
+      "errors": []
+    },
+    {
+      "id": "s1001-t010-phone",
+      "file": "qa/art/r07/s1001-t010-phone.jpg",
+      "seed": 1001,
+      "step": 10,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "suspend",
+      "events": [
+        "parallel",
+        "arrive"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.8858024691358025,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 22,
+      "textOcclusions": [],
+      "flatShare": 0.315,
+      "errors": []
+    },
+    {
+      "id": "s1001-t030-phone",
+      "file": "qa/art/r07/s1001-t030-phone.jpg",
+      "seed": 1001,
+      "step": 30,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "seven-state",
+      "events": [
+        "io-block"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.8680555555555556,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 32,
+      "textOcclusions": [],
+      "flatShare": 0.327,
+      "errors": []
+    },
+    {
+      "id": "s1001-t037-phone",
+      "file": "qa/art/r07/s1001-t037-phone.jpg",
+      "seed": 1001,
+      "step": 37,
+      "policy": "informed",
+      "reasons": [
+        "end"
+      ],
+      "status": "won",
+      "phase": "seven-state",
+      "events": [
+        "dispatch",
+        "done",
+        "pcb-free"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.6558641975308642,
+      "actions": 0,
+      "actionsInWorld": 0,
+      "words": 87,
+      "textOcclusions": [],
+      "flatShare": 0.402,
+      "errors": []
+    },
+    {
+      "id": "s1002-t000-phone",
+      "file": "qa/art/r07/s1002-t000-phone.jpg",
+      "seed": 1002,
+      "step": 0,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "concurrency",
+      "events": [],
+      "textOverlaps": [],
+      "worldShare": 0.8063271604938271,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 19,
+      "textOcclusions": [],
+      "flatShare": 0.292,
+      "errors": []
+    },
+    {
+      "id": "s1002-t010-phone",
+      "file": "qa/art/r07/s1002-t010-phone.jpg",
+      "seed": 1002,
+      "step": 10,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "suspend",
+      "events": [
+        "dispatch",
+        "parallel",
+        "arrive",
+        "arrive"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.8688271604938271,
+      "actions": 2,
+      "actionsInWorld": 2,
+      "words": 27,
+      "textOcclusions": [],
+      "flatShare": 0.31,
+      "errors": []
+    },
+    {
+      "id": "s1002-t030-phone",
+      "file": "qa/art/r07/s1002-t030-phone.jpg",
+      "seed": 1002,
+      "step": 30,
+      "policy": "informed",
+      "reasons": [
+        "fixed step"
+      ],
+      "status": "playing",
+      "phase": "seven-state",
+      "events": [],
+      "textOverlaps": [],
+      "worldShare": 0.8942901234567902,
+      "actions": 1,
+      "actionsInWorld": 1,
+      "words": 25,
+      "textOcclusions": [],
+      "flatShare": 0.332,
+      "errors": []
+    },
+    {
+      "id": "s1002-t035-phone",
+      "file": "qa/art/r07/s1002-t035-phone.jpg",
+      "seed": 1002,
+      "step": 35,
+      "policy": "informed",
+      "reasons": [
+        "end"
+      ],
+      "status": "won",
+      "phase": "seven-state",
+      "events": [
+        "done",
+        "pcb-free"
+      ],
+      "textOverlaps": [],
+      "worldShare": 0.6558641975308642,
+      "actions": 0,
+      "actionsInWorld": 0,
+      "words": 87,
+      "textOcclusions": [],
+      "flatShare": 0.401,
+      "errors": []
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 // stop after ≥5 rounds with two clean rounds in a row and an independent read.
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { openGame, tighten } from './runtime.mjs';
+import { openGame, tighten } from '../../core/runtime.mjs';
 import { gamePlatforms, isCanvasOnly, platformViewport, PORTFOLIO_LOCALES, readingUnits, VIEWPORTS as DEFAULT_VIEWS } from './presentation.mjs';
 import { packageBytes, packageJSON, playableIdentity } from './blind.mjs';
 import { sha256 } from './encoding.mjs';
@@ -565,7 +565,7 @@ export async function worldSuite(ctx) {
 // Declared look and distance from the other registered games. Two phrases count as
 // the same when they share at least half their words, so rewording does not make a clone distinct.
 const LOOK_AXES = ['stylisation', 'palette', 'camera', 'conceit'];
-const lookSchema = JSON.parse(readFileSync(new URL('../../kits/schemas/ga.schema.json', import.meta.url), 'utf8')).properties.look;
+const lookSchema = JSON.parse(readFileSync(new URL('../../core/schemas/ga.schema.json', import.meta.url), 'utf8')).properties.look;
 const nonblank = (value) => typeof value === 'string' && value.trim().length > 0;
 const words = (x) => new Set(String(x || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1));
 export function sameLook(a, b) {
@@ -599,7 +599,7 @@ const STARTER_MARKER = 'GA-STARTER-SAMPLE';
 const starterBody = (source) => source.replace(/^\/\/ GA-STARTER-SAMPLE[^\n]*\n/, '').trim();
 const starterRules = new Set([
   ...['browser', 'realtime', 'scene', '3d', 'starter-godot', 'starter-unity']
-    .map((name) => `harness/kits/engine-templates/${name}`),
+    .map((name) => `modes/guided/starters/${name}`),
 ].map((dir) => new URL(`../../../${dir}/game/rules.js`, import.meta.url))
   .filter(existsSync).map((file) => starterBody(readFileSync(file, 'utf8'))));
 
@@ -661,8 +661,12 @@ export function lookProblems(pkg) {
     return !nonblank(value);
   });
   if (missing.length) problems.push(`ga.json "look" needs ${missing.join(', ')} (ga-art-direction §4)`);
-  for (const [key, { enum: values }] of Object.entries(lookSchema.properties)) {
-    if (key === 'style' && pkg.manifest.style?.source === 'project' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(look?.style ?? '')) continue;
+  for (const [key, schema] of Object.entries(lookSchema.properties)) {
+    const values = schema.enum ?? (key === 'style' ? schema.examples : undefined);
+    if (key === 'style' && (!pkg.manifest.style || pkg.manifest.style.source === 'project')) {
+      if (!nonblank(look?.style) || !new RegExp(schema.pattern).test(look.style)) problems.push('ga.json look.style needs a lowercase style slug');
+      continue;
+    }
     if (values && !values.includes(look?.[key])) problems.push(`ga.json look.${key} must be one of: ${values.join(', ')}`);
   }
   if (hasStarterSample(pkg.root, pkg.manifest)) problems.unshift(starterProblem);

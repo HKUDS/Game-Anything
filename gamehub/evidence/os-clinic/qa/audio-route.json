@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "mode": "on-start",
+  "mute": "#snd",
+  "scenes": [
+    {
+      "seed": 1000,
+      "steps": [
+        {
+          "selector": "[data-ga-ui=\"start\"]",
+          "event": "start",
+          "cue": "start",
+          "role": "start",
+          "impact": "#hud-tick",
+          "waitMs": 350
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]",
+          "event": "success",
+          "cue": "good",
+          "role": "good",
+          "impact": "#feedback-bar",
+          "waitMs": 350
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-1\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-1\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-1\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"suspend-blocked\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"activate-ready\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]",
+          "event": "win",
+          "cue": "won",
+          "role": "won",
+          "impact": "#e-title",
+          "waitMs": 350
+        },
+        {
+          "selector": "#e-retry",
+          "event": "retry",
+          "cue": "retry",
+          "role": "retry",
+          "impact": "#hud-tick",
+          "waitMs": 350
+        }
+      ]
+    },
+    {
+      "seed": 1000,
+      "steps": [
+        {
+          "selector": "[data-ga-ui=\"start\"]",
+          "event": "start",
+          "cue": "start",
+          "role": "start",
+          "impact": "#hud-tick",
+          "waitMs": 350
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"dispatch-0\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]",
+          "event": "costly",
+          "cue": "warn",
+          "role": "warn",
+          "impact": "#hud-strikes",
+          "waitMs": 350
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"tick\"]"
+        },
+        {
+          "selector": "[data-ga-action=\"admit\"]",
+          "event": "loss",
+          "cue": "lost",
+          "role": "lost",
+          "impact": "#e-title",
+          "waitMs": 350
+        },
+        {
+          "selector": "#e-retry",
+          "event": "retry",
+          "cue": "retry",
+          "role": "retry",
+          "impact": "#hud-tick",
+          "waitMs": 350
+        }
+      ]
+    }
+  ]
+}

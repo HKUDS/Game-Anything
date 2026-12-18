@@ -9,8 +9,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { licenseFromUrl, noticesFile, searchAssets, searchSources, spdxLicense, useAsset } from '../lib/art-search.mjs';
-import { checkManifest, loadManifest } from '../lib/assets.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { assetAttribution, checkManifest, loadManifest } from '../../tools/assets.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ga = path.join(here, '..', 'ga.mjs');
@@ -363,4 +363,22 @@ test('a scratch import cannot write credits into the enclosing catalogue', async
   writeFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), '# Catalogue');
   const pkg = initPackage(path.join(root, '.ga-tmp', 'trial', 'yard'));
   assert.equal(noticesFile(pkg), pkg.path('THIRD_PARTY_NOTICES.md'));
+});
+
+test('detached QA evidence cannot replace package attribution', async (t) => {
+  const root = await workspace(t);
+  const game = path.join(root, 'game-pkg');
+  initPackage(game);
+  const evidenceDir = path.join(root, 'evidence');
+  await mkdir(evidenceDir);
+  const pkg = loadPackage(game, { evidenceDir });
+  const source = { author: 'Example', url: 'https://example.org/item', license: 'CC-BY-4.0' };
+  const credit = '## Item\nExample · https://example.org/item · CC-BY-4.0\n';
+  writeFileSync(path.join(evidenceDir, 'THIRD_PARTY_NOTICES.md'), credit);
+  const notice = path.join(game, 'THIRD_PARTY_NOTICES.md');
+  writeFileSync(notice, '# Empty\n');
+  assert.equal(noticesFile(pkg), notice);
+  assert.match(assetAttribution(pkg)(source), /needs the author/);
+  writeFileSync(notice, credit);
+  assert.equal(assetAttribution(pkg)(source), null);
 });

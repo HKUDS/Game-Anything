@@ -3,15 +3,22 @@ WORKDIR /harness
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright HOME=/tmp
 COPY package.json npm-shrinkwrap.json ./
 RUN npm ci --ignore-scripts && npx --no-install playwright install --with-deps chromium
+# The 3D verifier selects branded Chrome on the hosted Linux x86-64 runner.
+RUN if [ "$(dpkg --print-architecture)" = amd64 ]; then npx --no-install playwright install chrome; fi
+COPY harness/py/ ./harness/py/
+RUN apt-get update && apt-get install -y --no-install-recommends python3-venv && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/ga-python && /opt/ga-python/bin/pip install --no-cache-dir numpy playwright \
+    && /opt/ga-python/bin/playwright install chromium
+ENV GA_PYTHON=/opt/ga-python/bin/python
 COPY harness/cli/ ./harness/cli/
 COPY harness/agent-api/ ./harness/agent-api/
-COPY harness/kits/genre-templates/ ./harness/kits/genre-templates/
-COPY harness/kits/engine-templates/ ./harness/kits/engine-templates/
-COPY harness/kits/schemas/ ./harness/kits/schemas/
-COPY harness/skills/ ./harness/skills/
-COPY harness/kits/style-packs/ ./harness/kits/style-packs/
-COPY harness/kits/art-recipes/ ./harness/kits/art-recipes/
-COPY harness/kits/art-kits/ ./harness/kits/art-kits/
+COPY modes/ ./modes/
+COPY harness/core/ ./harness/core/
+COPY harness/tools/ ./harness/tools/
+COPY harness/feedback/ ./harness/feedback/
+COPY harness/evaluation/ ./harness/evaluation/
 COPY gamehub/ ./gamehub/
 COPY .github/verify-games.mjs ./.github/verify-games.mjs
-RUN node harness/cli/ga.mjs help
+COPY .github/check-verifier-environment.mjs ./.github/check-verifier-environment.mjs
+RUN if [ "$(dpkg --print-architecture)" = amd64 ]; then test -x /opt/google/chrome/chrome; fi \
+    && node harness/cli/ga.mjs help

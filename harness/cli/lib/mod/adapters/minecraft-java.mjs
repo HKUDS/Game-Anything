@@ -1,6 +1,6 @@
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { isDeepStrictEqual } from 'node:util';
-import { content as oreContent, DENSITIES } from '../../../../kits/mods/templates/minecraft/java/real-ore-deposits/content.mjs';
+import { content as oreContent, DENSITIES } from '../../../../tools/mods/templates/minecraft/java/real-ore-deposits/content.mjs';
 
 export const TARGET = { gameVersion: '1.21.1', dataVersion: 3955, packFormat: 48 };
 export const SPAWN = [0, -60, -11];

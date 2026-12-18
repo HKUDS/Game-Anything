@@ -3,8 +3,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { isCafe, startCafe, cafePoint, checkCafeHit, touchGesture } from './renovation-input.mjs';
 import sharp from 'sharp';
-import { BROWSER_READY_MS, gameReady, pressStart } from './runtime.mjs';
+import { BROWSER_READY_MS, RESULT_PRESENTATION_MS, gameReady, pressStart } from '../../core/runtime.mjs';
 
 const SAMPLE_MS = [32, 64, 96, 160, 224, 304, 600, 1008];
 const TIMING_MS = 900;
@@ -99,28 +100,34 @@ async function actionPoint(page, id, terminal, label = 'action') {
   }, { id, terminal, label });
 }
 
-async function prepare(page, scenario, virtual) {
+async function prepare(page, scenario, virtual, cafe, touch) {
+  if (cafe) await startCafe(page);
   await page.evaluate((seed) => window.__GA__.reset(seed), scenario.seed);
   if (await pressStart(page)) await advance(page, 32, virtual);
   const seen = [];
-  for (const id of [...scenario.prefix, null]) {
-    const state = await page.evaluate((id) => {
+  // Only batch synchronous turn-based setup. Each intermediate phase and
+  // legal choice still contributes to coverage, including the last position.
+  const batches = scenario.synchronousPrefix === true ? [scenario.prefix] : scenario.prefix.map(id => [id]);
+  for (const batch of [...batches.filter(ids => ids.length), [null]]) {
+    const keys = await page.evaluate((ids) => {
       const G = window.__GA__;
-      const phase = G.phase?.() ?? null;
-      if (G.status() !== 'playing') throw new Error('replay left playing status');
-      const legal = G.legalActions();
-      const ids = legal.filter((a) => !a.idle).map((a) => a.id);
-      if (id !== null) {
-        const action = legal.find((a) => a.id === id);
-        if (!action) throw new Error(`prefix action "${id}" is unavailable`);
-        G.step(action);
+      const keys = new Set();
+      for (const id of ids) {
+        if (G.status() !== 'playing') throw new Error('replay left playing status');
+        const phase = G.phase?.() ?? null;
+        const legal = G.legalActions();
+        for (const move of legal) if (!move.idle) keys.add(JSON.stringify([phase, move.id]));
+        if (id !== null) {
+          const action = legal.find(a => a.id === id);
+          if (!action || G.step(action) === false) throw new Error(`prefix action "${id}" is unavailable`);
+        }
       }
-      return { phase, ids };
-    }, id);
-    seen.push(...state.ids.map((id) => JSON.stringify([state.phase, id])));
-    await advance(page, id === null ? 160 : 1008, virtual);
+      return [...keys];
+    }, batch);
+    seen.push(...keys);
+    await advance(page, batch[0] === null ? 160 : 1008, virtual);
   }
-  const action = await actionPoint(page, scenario.action, scenario.terminal);
+  const action = cafe ? await cafePoint(page, scenario.action, ms => advance(page, ms, virtual), touch) : await actionPoint(page, scenario.action, scenario.terminal);
   return { seen, ...action };
 }
 
@@ -224,6 +231,22 @@ export async function idleMotionEvidence(page, decoder) {
   return { pass: density >= MIN_DENSITY, density, minimum, minDensity: MIN_DENSITY, samples: rows };
 }
 
+// Motion evidence always ends at 1008 ms. A physics outcome may settle later.
+// Advance both paused clocks together, without adding input or motion samples.
+export async function waitForOutcome(pages, expected, elapsed) {
+  for (;;) {
+    const [status, control] = await Promise.all(pages.map(page => page.evaluate(() => window.__GA__.status())));
+    if (control !== 'playing' || (status !== 'playing' && status !== expected) ||
+        (status === 'playing' && elapsed >= RESULT_PRESENTATION_MS)) {
+      throw new Error(`live click must trigger "${expected}" while the no-input run stays playing (got "${status}", control "${control}" at ${elapsed} ms)`);
+    }
+    if (status === expected) return elapsed;
+    const step = Math.min(32, RESULT_PRESENTATION_MS - elapsed);
+    await Promise.all(pages.map(page => page.clock.runFor(step)));
+    elapsed += step;
+  }
+}
+
 async function visual(ctx, decoder, url, scenario, reducedMotion) {
   const options = { viewport: ctx.pkg.viewport, reducedMotion, deviceScaleFactor: 1 };
   const acted = await ctx.browser.newContext(options);
@@ -235,7 +258,7 @@ async function visual(ctx, decoder, url, scenario, reducedMotion) {
     await synchronize(a, q);
     // These contexts have independent paused clocks. Finish both sides at each
     // sample time before comparing pixels. The live timing trial stays serial.
-    const [{ x, y, actionKey, seen }, control] = await Promise.all(pages.map((page) => prepare(page, scenario, true)));
+    const [{ x, y, actionKey, seen, partId }, control] = await Promise.all(pages.map((page) => prepare(page, scenario, true, isCafe(ctx.pkg, scenario))));
     if (control.x !== x || control.y !== y) throw new Error('unmatched action and control positions');
     const [clip, controlClip] = await Promise.all(pages.map(worldClip));
     if (!isDeepStrictEqual(clip, controlClip)) throw new Error('unmatched world bounds');
@@ -245,23 +268,23 @@ async function visual(ctx, decoder, url, scenario, reducedMotion) {
     }));
     const capturePair = () => Promise.all(pages.map((page) => capture(page, clip)));
     const frames = [{ ms: 0, pair: await capturePair() }];
-    await a.mouse.click(x, y);
+    if (partId !== undefined) await a.mouse.down();
+    else await a.mouse.click(x, y);
     let elapsed = 0;
     for (const ms of SAMPLE_MS) {
       await Promise.all(pages.map((page) => page.clock.runFor(ms - elapsed)));
       frames.push({ ms, pair: await capturePair() });
       elapsed = ms;
     }
+    if (partId !== undefined) { await a.mouse.up(); await checkCafeHit(a, { partId }); }
+    const outcomeCheckMs = scenario.terminal ? await waitForOutcome(pages, scenario.terminal, elapsed) : null;
     const ending = await a.evaluate(() => {
       const G = window.__GA__;
       const phase = G.phase?.() ?? null;
       const actions = G.status() === 'playing' ? G.legalActions().filter((a) => !a.idle) : [];
       return { status: G.status(), state: G.snapshot(), keys: actions.map((a) => JSON.stringify([phase, a.id])) };
     });
-    if (scenario.terminal && (ending.status !== scenario.terminal || await q.evaluate(() => window.__GA__.status()) !== 'playing')) {
-      throw new Error(`live click must trigger "${scenario.terminal}" while the no-input run stays playing (got "${ending.status}")`);
-    }
-    return { actionKey, seen: [...seen, ...ending.keys], state: ending.state, ...(await pixelEvidence(decoder, frames)) };
+    return { outcomeCheckMs, actionKey, seen: [...seen, ...ending.keys], state: ending.state, ...(await pixelEvidence(decoder, frames)) };
   } finally {
     await quiet?.close();
     await acted.close();
@@ -270,7 +293,7 @@ async function visual(ctx, decoder, url, scenario, reducedMotion) {
 
 // The additional replay uses the browser's real compositor and trusted input. The
 // virtual-clock motion and frame-budget probes keep their independent criteria.
-function armTarget({ target, id }) {
+function armTarget({ target, id, control }) {
   const found = document.querySelectorAll(target.selector);
   if (found.length !== 1) throw new Error('target selector must identify exactly one element before input');
   const node = found[0];
@@ -322,7 +345,7 @@ function armTarget({ target, id }) {
   const now = () => performance.timeOrigin + performance.now();
   const events = { start: null, switched: null };
   const record = (event) => {
-    if (events.start === null && event.isTrusted && event.target.closest?.('[data-ga-action]')?.dataset.gaAction === id) {
+    if (events.start === null && event.isTrusted && (control ? event.target.matches(control) : event.target.closest?.('[data-ga-action]')?.dataset.gaAction === id)) {
       events.start = performance.timeOrigin + event.timeStamp;
     }
   };
@@ -372,7 +395,13 @@ async function compositor(page, context) {
     if (metadata.timestamp !== undefined) frames.push({ at: metadata.timestamp * 1000, image: Buffer.from(data, 'base64') });
     void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
+  // startScreencast acknowledges setup before the first PNG is delivered.
+  // Establish the stream before the baseline so encoding that initial frame
+  // cannot occupy the input window. Timing still starts at trusted pointerdown.
+  const ready = new Promise(resolve => cdp.once('Page.screencastFrame', resolve));
   await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+  await Promise.race([ready, delay(2000, null, { ref: false })]);
+  if (!frames.length) throw new Error('no timestamped compositor frame before input');
   return {
     frames,
     async stop() {
@@ -389,21 +418,26 @@ async function targetRun(ctx, scenario, profile, { mode, quiet = false, toggle, 
     reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference', hasTouch: Boolean(phone) });
   try {
     const page = await openPage(context, caseUrl(ctx, scenario), false);
-    const point = await prepare(page, scenario, false);
+    const cafe = isCafe(ctx.pkg, scenario);
+    const touch = cafe && phone ? await touchGesture(page) : null;
+    const point = await prepare(page, scenario, false, cafe, touch);
     const click = ({ x, y }) => phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
     if (!phone) {
       await page.mouse.move(point.x, point.y);
       await page.waitForTimeout(32);
     }
-    const before = await page.evaluate(armTarget, { target: scenario.target, id: scenario.action });
-    const baseline = await page.screenshot({ scale: 'css', timeout: 8000 });
+    const before = await page.evaluate(armTarget, { target: scenario.target, id: scenario.action, control: point.control });
     const stream = await compositor(page, context);
+    let baseline;
     let after;
     let still;
     let recording;
     let captureError;
     try {
+      baseline = await page.screenshot({ scale: 'css', timeout: 8000 });
       if (quiet) await page.evaluate(() => window.__GA_ANIM_TARGET__.startQuiet());
+      else if (point.partId !== undefined && touch) await touch.start(point.x, point.y);
+      else if (point.partId !== undefined) await page.mouse.down();
       else await click(point);
       const { start, now } = await page.evaluate(() => window.__GA_ANIM_TARGET__.events());
       if (start === null) throw new Error('trusted input did not reach the sampled action');
@@ -428,6 +462,11 @@ async function targetRun(ctx, scenario, profile, { mode, quiet = false, toggle, 
       .map(({ at, image }) => ({ ms: at - after.start, image })).sort((a, b) => a.ms - b.ms);
     if (quiet && after.status !== 'playing') throw new Error(`no-input run must stay playing (got "${after.status}")`);
     if (!quiet) {
+      if (point.partId !== undefined) {
+        if (touch) await touch.end();
+        else await page.mouse.up();
+        await checkCafeHit(page, point);
+      }
       const expected = scenario.terminal ?? 'playing';
       if (after.status !== expected) throw new Error(`expected "${expected}" from the live replay, got "${after.status}"`);
       if (!after.visible) throw new Error(`${mode} target region must remain visible after the live action`);
@@ -435,7 +474,7 @@ async function targetRun(ctx, scenario, profile, { mode, quiet = false, toggle, 
     }
     let next;
     if (!quiet && mode !== 'normal' && scenario.nextAction) {
-      const nextPoint = await actionPoint(page, scenario.nextAction, undefined, 'next action')
+      const nextPoint = point.control ? await cafePoint(page, scenario.nextAction) : await actionPoint(page, scenario.nextAction, undefined, 'next action')
         .catch((error) => { throw new Error(`${mode} replay: ${error.message.split('\\n')[0]}`); });
       await click(nextPoint);
       await page.waitForTimeout(32);
@@ -617,9 +656,9 @@ async function timing(ctx, url, scenario) {
     const page = await openPage(context, url, false);
     // Give first-gesture initialization a trusted input, then replay from the same seed.
     // The live sample starts on the second gesture and still includes its entire first frame.
-    const warmup = await prepare(page, scenario, false);
-    await page.mouse.click(warmup.x, warmup.y);
-    const { x, y } = await prepare(page, scenario, false);
+    const warmup = await prepare(page, scenario, false, isCafe(ctx.pkg, scenario));
+    await page.mouse.click(warmup.x, warmup.y, { delay: warmup.partId ? TIMING_MS : 0 });
+    const { x, y, partId } = await prepare(page, scenario, false, isCafe(ctx.pkg, scenario));
     await page.evaluate((windowMs) => {
       window.__GA_ANIM_TIMING__ = new Promise((resolve) => {
         function measure(event) {
@@ -644,7 +683,8 @@ async function timing(ctx, url, scenario) {
         }, windowMs + 5000);
       });
     }, TIMING_MS);
-    await page.mouse.click(x, y);
+    await page.mouse.click(x, y, { delay: partId ? TIMING_MS : 0 });
+    await checkCafeHit(page, { partId });
     const gaps = await page.evaluate(() => window.__GA_ANIM_TIMING__);
     const sorted = gaps.toSorted((a, b) => a - b);
     return { frames: gaps.length, p95Ms: sorted[Math.ceil(gaps.length * .95) - 1] ?? null, maxGapMs: sorted.at(-1) ?? null };
@@ -721,6 +761,7 @@ export async function anim(ctx) {
         normal.seen.forEach((key) => seen.add(key));
         covered.add(normal.actionKey);
         Object.assign(row, { actionKey: JSON.parse(normal.actionKey), perf, timingTrials: trials, normal: normal.rows,
+          outcomeCheckMs: [normal.outcomeCheckMs, reduced.outcomeCheckMs],
           reduced: reduced.rows, baseline: [normal.mismatch, reduced.mismatch], ...inspect(normal, reduced, perf) });
       } catch (error) {
         row.problems = [error.message.split('\n')[0]];

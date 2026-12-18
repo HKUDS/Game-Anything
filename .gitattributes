@@ -3,4 +3,4 @@
 # Third-party libraries shipped inside games and templates. GitHub leaves them out of the language bar.
 **/vendor/** linguist-vendored
 **/assets/three/** linguist-vendored
-harness/kits/engine-templates/3d/renderer-min/** linguist-vendored
+modes/guided/starters/3d/renderer-min/** linguist-vendored

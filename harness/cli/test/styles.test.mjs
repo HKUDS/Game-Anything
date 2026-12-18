@@ -8,8 +8,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { fetchAsset } from '../lib/assets-fetch.mjs';
-import { checkManifest, pngHasAlpha } from '../lib/assets.mjs';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { checkManifest, pngHasAlpha } from '../../tools/assets.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 import { listStylePacks, scanStyleSource, styleConformance, stylePackDigest, styleReview } from '../lib/styles.mjs';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -207,11 +207,11 @@ test('catalogue has eight distinct packs, coherent art families and all dimensio
 test('art approval is separate from integrity and gets invalidated by a new sample', (t) => {
   const root = temp(t);
   const id = 'cozy-pixel';
-  cpSync(path.join(repo, 'harness/kits/style-packs', '_shared'), path.join(root, 'harness/kits/style-packs', '_shared'), { recursive: true });
-  const addons = 'harness/kits/engine-templates/3d/game/vendor/three/addons';
+  cpSync(path.join(repo, 'modes/guided/style-packs', '_shared'), path.join(root, 'modes/guided/style-packs', '_shared'), { recursive: true });
+  const addons = 'modes/guided/starters/3d/game/vendor/three/addons';
   cpSync(path.join(repo, addons), path.join(root, addons), { recursive: true });
-  cpSync(path.join(repo, 'harness/kits/style-packs', id), path.join(root, 'harness/kits/style-packs', id), { recursive: true });
-  const dir = path.join(root, 'harness/kits/style-packs', id);
+  cpSync(path.join(repo, 'modes/guided/style-packs', id), path.join(root, 'modes/guided/style-packs', id), { recursive: true });
+  const dir = path.join(root, 'modes/guided/style-packs', id);
   const record = {
     reviewer: 'unit-test fixture only', host: 'fixture', builderSession: 'builder', reviewSession: 'reviewer',
     sampleDigest: stylePackDigest(root,id), verdict: 'pass', visualReviewerApproved: true, evidence: 'fixture', defects: [],
@@ -294,7 +294,7 @@ test('chunky-8bit ships its checksum-pinned orchard atlas', () => {
   const pack = listStylePacks(repo).find(({ id }) => id === 'chunky-8bit');
   const atlas = pack.assets.find(({ path: file }) => file === 'orchard-atlas.png');
   assert.ok(atlas, 'The pack must declare its orchard atlas');
-  const pin = path.join(repo, 'harness/kits/style-packs/_pinned', atlas.sha256);
+  const pin = path.join(repo, 'modes/guided/style-packs/_pinned', atlas.sha256);
   assert.equal(createHash('sha256').update(readFileSync(pin)).digest('hex'), atlas.sha256);
 });
 

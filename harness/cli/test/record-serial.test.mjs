@@ -5,9 +5,9 @@ import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/p
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { record } from '../lib/record.mjs';
+import { record } from '../../feedback/record.mjs';
 import { sha256 } from '../lib/encoding.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 import { starter } from './record-fixture.mjs';
 
 const serialFFmpeg = process.env.GA_RECORD_TEST_FFMPEG || 'ffmpeg';

@@ -1,0 +1,1123 @@
+{
+  "id": "os-clinic",
+  "title": "Clinic Scheduler",
+  "titleZh": "门诊调度室",
+  "tagline": "Ages 16+. Who can the doctor see while a patient waits for lab results? Run two exam rooms to explore how an operating system schedules tasks.",
+  "domain": "Operating system process management: jobs vs. PCBs, concurrency vs. parallelism, and the seven-state process transition model",
+  "knowledgeGoal": "Coordinate process admission, CPU dispatch, preemption, I/O blocking, and suspend/activate memory swapping across all seven process states.",
+  "genre": "turn-based outpatient clinic scheduling",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "version": "0.1.0",
+  "contributors": [
+    {
+      "name": "Wait-Again"
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "file": "LICENSE"
+  },
+  "contentRating": "teen",
+  "original": true,
+  "pipeline": 2,
+  "playtest": {
+    "episodes": 48,
+    "randomEpisodes": 160,
+    "idleEpisodes": 6,
+    "maxSteps": 160,
+    "minWinSteps": 16,
+    "rollouts": 4,
+    "rolloutDepth": 20
+  },
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN",
+    "dir": "game/i18n",
+    "viewports": {
+      "phone": {
+        "width": 390,
+        "height": 844,
+        "dpr": 3
+      }
+    },
+    "copy": {
+      "zh-CN": {
+        "domain": "操作系统：进程调度",
+        "pitch": "建议 16 岁以上。病人等化验时，医生可以先看谁？用两间诊室体验操作系统怎样安排多个任务。"
+      },
+      "en": {
+        "domain": "Operating systems: process scheduling",
+        "pitch": "Ages 16+. Who can the doctor see while a patient waits for lab results? Run two exam rooms to explore how an operating system schedules tasks."
+      }
+    }
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "required": [
+        "tick",
+        "beat",
+        "cpus",
+        "memCap",
+        "resident",
+        "good",
+        "bad",
+        "maxBad",
+        "total",
+        "rooms",
+        "jobs",
+        "ready",
+        "blocked",
+        "suspBlocked",
+        "suspReady",
+        "urgentWaiting"
+      ],
+      "properties": {
+        "tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "beat": {
+          "enum": [
+            "concurrency",
+            "parallelism",
+            "suspend",
+            "seven-state"
+          ]
+        },
+        "cpus": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "memCap": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6
+        },
+        "resident": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "good": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "bad": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "maxBad": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "rooms": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "occupied",
+              "urgent",
+              "prog",
+              "workTotal",
+              "needLab"
+            ],
+            "properties": {
+              "occupied": {
+                "type": "boolean"
+              },
+              "urgent": {
+                "type": "boolean"
+              },
+              "prog": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "workTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "needLab": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "jobs": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "urgent",
+              "patience",
+              "needLab",
+              "workTotal"
+            ],
+            "properties": {
+              "urgent": {
+                "type": "boolean"
+              },
+              "patience": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "needLab": {
+                "type": "boolean"
+              },
+              "workTotal": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            }
+          }
+        },
+        "ready": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "urgent",
+              "patience",
+              "workRem",
+              "labDone"
+            ],
+            "properties": {
+              "urgent": {
+                "type": "boolean"
+              },
+              "patience": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "workRem": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "labDone": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "blocked": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "urgent",
+              "labRem",
+              "patience"
+            ],
+            "properties": {
+              "urgent": {
+                "type": "boolean"
+              },
+              "labRem": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "patience": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              }
+            }
+          }
+        },
+        "suspBlocked": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "urgent",
+              "labRem",
+              "patience"
+            ],
+            "properties": {
+              "urgent": {
+                "type": "boolean"
+              },
+              "labRem": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "patience": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              }
+            }
+          }
+        },
+        "suspReady": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "urgent",
+              "patience",
+              "workRem",
+              "labDone"
+            ],
+            "properties": {
+              "urgent": {
+                "type": "boolean"
+              },
+              "patience": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "workRem": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "labDone": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "urgentWaiting": {
+          "type": "boolean"
+        }
+      }
+    },
+    "actionSpace": {
+      "admit": {},
+      "admit-susp": {},
+      "dispatch-0": {},
+      "dispatch-1": {},
+      "preempt": {},
+      "suspend-blocked": {},
+      "suspend-ready": {},
+      "activate-ready": {},
+      "activate-blocked": {},
+      "tick": {}
+    },
+    "tasks": {
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "defaultDifficulty": 1,
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      {
+        "id": "seven-state-process-scheduling",
+        "description": "Manage process admission, multi-CPU parallelism, preemption, I/O blocking, and suspend/activate memory swapping under finite clinic memory and patient deadlines.",
+        "eval": {
+          "split": "heldout",
+          "difficulties": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "metrics": [
+            "success",
+            "score",
+            "parallelTicks",
+            "swaps"
+          ]
+        },
+        "leakCheck": "Vary future unarrived patients and kernel RNG while keeping already-arrived patients fixed; observations and legal actions must not change."
+      }
+    ]
+  },
+  "engine": "plain",
+  "style": {
+    "source": "project",
+    "artBible": "design/art.md",
+    "palette": "design/palette.json",
+    "fonts": [
+      "game/assets/style-cozy-pixel/display.woff2"
+    ]
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "grounding": "not-applicable",
+      "reason": "Top-down 2D pixel floor plan stages characters on flat room tiles rather than side-view ground contacts."
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "concurrency-admit",
+        "seed": 1000,
+        "prefix": [],
+        "action": "admit",
+        "target": {
+          "selector": "#queue-sign"
+        },
+        "nextAction": "dispatch-0"
+      },
+      {
+        "id": "concurrency-dispatch-0",
+        "seed": 1000,
+        "prefix": [
+          "admit"
+        ],
+        "action": "dispatch-0"
+      },
+      {
+        "id": "concurrency-suspend-ready",
+        "seed": 1000,
+        "prefix": [
+          "admit"
+        ],
+        "action": "suspend-ready"
+      },
+      {
+        "id": "concurrency-activate-ready",
+        "seed": 3,
+        "prefix": [
+          "admit",
+          "suspend-ready"
+        ],
+        "action": "activate-ready",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "concurrency-suspend-blocked",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit"
+        ],
+        "action": "suspend-blocked",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "parallelism-admit",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0"
+        ],
+        "action": "admit",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "parallelism-suspend-blocked",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0"
+        ],
+        "action": "suspend-blocked",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "parallelism-dispatch-1",
+        "seed": 1,
+        "prefix": [
+          "tick",
+          "admit",
+          "tick",
+          "tick"
+        ],
+        "action": "dispatch-1",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "parallelism-suspend-ready",
+        "seed": 1,
+        "prefix": [
+          "tick",
+          "admit",
+          "tick",
+          "tick"
+        ],
+        "action": "suspend-ready",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "parallelism-dispatch-0",
+        "seed": 1,
+        "prefix": [
+          "tick",
+          "admit",
+          "tick",
+          "tick"
+        ],
+        "action": "dispatch-0",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "parallelism-activate-ready",
+        "seed": 2,
+        "prefix": [
+          "tick",
+          "tick",
+          "admit",
+          "suspend-ready"
+        ],
+        "action": "activate-ready",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "parallelism-activate-blocked",
+        "seed": 1,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "suspend-blocked"
+        ],
+        "action": "activate-blocked",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "parallelism-preempt",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "dispatch-1",
+          "admit"
+        ],
+        "action": "preempt",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "suspend-dispatch-1",
+        "seed": 1,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "suspend-ready",
+          "activate-ready",
+          "dispatch-0",
+          "admit",
+          "dispatch-0"
+        ],
+        "action": "dispatch-1",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "suspend-suspend-ready",
+        "seed": 1,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "suspend-ready",
+          "activate-ready",
+          "dispatch-0",
+          "admit",
+          "dispatch-0"
+        ],
+        "action": "suspend-ready",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "suspend-admit",
+        "seed": 2,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "tick",
+          "admit",
+          "dispatch-0",
+          "dispatch-1",
+          "admit",
+          "dispatch-1"
+        ],
+        "action": "admit",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "suspend-dispatch-0",
+        "seed": 1,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "suspend-ready",
+          "activate-ready",
+          "dispatch-0",
+          "admit",
+          "dispatch-0"
+        ],
+        "action": "dispatch-0",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "suspend-activate-ready",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "suspend-ready",
+          "activate-ready",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "suspend-ready",
+          "dispatch-1"
+        ],
+        "action": "activate-ready",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "suspend-admit-susp",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "tick",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "suspend-blocked",
+          "admit",
+          "dispatch-1",
+          "activate-ready",
+          "admit"
+        ],
+        "action": "admit-susp",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "suspend-suspend-blocked",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "tick",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0"
+        ],
+        "action": "suspend-blocked",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "suspend-activate-blocked",
+        "seed": 1000,
+        "prefix": [
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "admit",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "tick",
+          "suspend-blocked"
+        ],
+        "action": "activate-blocked",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "suspend-preempt",
+        "seed": 5,
+        "prefix": [
+          "admit",
+          "suspend-ready",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "admit",
+          "suspend-ready",
+          "activate-ready"
+        ],
+        "action": "preempt",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "seven-state-admit",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "admit",
+          "preempt",
+          "dispatch-1",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "suspend-blocked",
+          "admit",
+          "dispatch-0"
+        ],
+        "action": "admit",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "seven-state-suspend-blocked",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "admit",
+          "preempt",
+          "dispatch-1",
+          "admit",
+          "tick",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit"
+        ],
+        "action": "suspend-blocked",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "seven-state-dispatch-0",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "admit",
+          "preempt",
+          "dispatch-1",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "suspend-blocked",
+          "admit",
+          "dispatch-0",
+          "admit"
+        ],
+        "action": "dispatch-0",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "seven-state-dispatch-1",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "admit",
+          "preempt",
+          "dispatch-1",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "suspend-blocked",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "tick",
+          "activate-ready",
+          "dispatch-0",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0"
+        ],
+        "action": "dispatch-1",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "seven-state-suspend-ready",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "tick",
+          "admit",
+          "tick",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "suspend-blocked",
+          "admit",
+          "dispatch-0",
+          "suspend-blocked",
+          "tick",
+          "admit",
+          "tick",
+          "activate-ready",
+          "dispatch-1",
+          "admit",
+          "dispatch-0",
+          "tick",
+          "activate-ready",
+          "tick",
+          "dispatch-0",
+          "suspend-blocked",
+          "dispatch-1",
+          "activate-ready",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "suspend-blocked",
+          "tick",
+          "tick",
+          "activate-ready"
+        ],
+        "action": "suspend-ready",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "seven-state-activate-ready",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "admit",
+          "preempt",
+          "dispatch-1",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "suspend-blocked",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "tick"
+        ],
+        "action": "activate-ready",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "seven-state-activate-blocked",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "admit",
+          "preempt",
+          "dispatch-1",
+          "admit",
+          "tick",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "suspend-blocked",
+          "tick",
+          "dispatch-0",
+          "tick",
+          "suspend-blocked",
+          "dispatch-1",
+          "admit",
+          "dispatch-0",
+          "tick"
+        ],
+        "action": "activate-blocked",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "seven-state-admit-susp",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "tick",
+          "tick",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "dispatch-0",
+          "admit",
+          "suspend-ready",
+          "tick",
+          "tick",
+          "activate-ready",
+          "dispatch-1",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "suspend-ready",
+          "activate-ready",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "suspend-blocked",
+          "admit",
+          "dispatch-0",
+          "tick",
+          "admit",
+          "suspend-ready",
+          "activate-ready"
+        ],
+        "action": "admit-susp",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "seven-state-preempt",
+        "seed": 1000,
+        "prefix": [
+          "tick",
+          "admit",
+          "tick",
+          "admit",
+          "dispatch-0",
+          "suspend-ready",
+          "tick",
+          "admit",
+          "dispatch-0",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "activate-ready",
+          "tick",
+          "dispatch-1",
+          "tick",
+          "tick",
+          "admit"
+        ],
+        "action": "preempt",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "shift-won",
+        "seed": 1000,
+        "prefix": [
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-1",
+          "admit",
+          "dispatch-1",
+          "dispatch-1",
+          "tick",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "suspend-blocked",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "tick",
+          "activate-ready",
+          "dispatch-0",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "admit",
+          "dispatch-0",
+          "dispatch-0",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick"
+        ],
+        "action": "dispatch-0",
+        "terminal": "won",
+        "target": {
+          "selector": "#queue-sign"
+        },
+        "synchronousPrefix": true
+      },
+      {
+        "id": "shift-lost",
+        "seed": 1000,
+        "prefix": [
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "admit",
+          "dispatch-0",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick"
+        ],
+        "action": "admit",
+        "terminal": "lost",
+        "target": {
+          "selector": "#queue-sign"
+        },
+        "synchronousPrefix": true
+      }
+    ]
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "pixel-cutaway",
+    "stylisation": "Crisp top-down pixel sprites, warm copper clinic lighting, teal lab accents and berry shadows.",
+    "palette": [
+      "#4c2b44",
+      "#f9ce9e",
+      "#38243a",
+      "#ae4f43",
+      "#ffffff",
+      "#9b3546",
+      "#35614e",
+      "#8b4860",
+      "#302033",
+      "#d48764"
+    ],
+    "camera": "Top-down crisp pixel floor plan of an outpatient clinic with gate, two exam rooms, waiting hall, lab and outdoor swap pavilion.",
+    "conceit": "Cozy Pixel Outpatient Clinic"
+  },
+  "catalogue": {
+    "setting": "outpatient-process-clinic",
+    "era": "present-day",
+    "coreVerb": "schedule-and-swap",
+    "layout": "top-down-clinic-floor",
+    "paletteFamily": "copper-berry-pixel"
+  },
+  "onboarding": {
+    "firstAction": "admit"
+  },
+  "ux": {
+    "turnLimits": false
+  },
+  "life": {
+    "cast": "ensemble",
+    "dialogue": "npc-exchange",
+    "depth": "spatial"
+  },
+  "firstlook": {
+    "zh-CN": {
+      "about": "一家模拟操作系统进程七态调度的像素风医院门诊大厅。",
+      "goal": "为门外未挂号患者建病历本、安排诊室并发与并行看诊，在内存满时挂起和激活患者避免超时离开。",
+      "firstAction": "点击挂号窗口给门口第一位未挂号患者建病历本。",
+      "confirmed": "首位患者拿到病历本进入候诊大厅的活动就绪区，并占用了 1 格院内席位。",
+      "nextAction": "点击 1 号诊室叫号，把活动就绪的患者请进诊室开始看诊。"
+    },
+    "en": {
+      "about": "A pixel-art outpatient hospital clinic modeling operating system seven-state process scheduling.",
+      "goal": "Admit walk-in jobs into PCBs, keep doctors running concurrently and in parallel, and swap blocked patients outdoors when clinic memory fills up.",
+      "firstAction": "Click the registration desk to admit the first walk-in at the gate into a PCB.",
+      "confirmed": "The first patient received a PCB chart and entered the Active Ready waiting hall, using one clinic memory slot.",
+      "nextAction": "Click Room 1 to dispatch the Active Ready patient to the doctor."
+    }
+  },
+  "cover": "game/assets/cover.webp"
+}

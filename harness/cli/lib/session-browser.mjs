@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util';
 import { packageJSON, playableIdentity } from './blind.mjs';
 import { assessPlayExperience, experienceDelta, experienceHash, PLAY_EXPERIENCE_VERSION } from './play-experience.mjs';
 import { runtimeDigest } from './preview-runtime.mjs';
-import { BROWSER_READY_MS, browserSettings, gameEntryURL, loadPackage, openBrowser, openGame, serve } from './runtime.mjs';
+import { BROWSER_READY_MS, browserSettings, gameEntryURL, loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 const SAMPLE_TIMES = [60_000, 300_000];
 const terminal = ({ status }) => status !== 'playing' && status !== null;

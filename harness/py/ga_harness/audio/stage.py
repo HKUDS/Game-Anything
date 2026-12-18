@@ -10,9 +10,9 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from ga_harness.core.paths import HARNESS_ROOT, REPO_ROOT
+from ga_harness.core.paths import REPO_ROOT
 
-AUDIO = HARNESS_ROOT / "skills/ga-audio"
+AUDIO = REPO_ROOT / "modes/guided/skills/ga-audio"
 PACKS = AUDIO / "packs"
 TONE = "audio/kit/vendor/tone"
 SELECTION = "audio/packs/selection.json"

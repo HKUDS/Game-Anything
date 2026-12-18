@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "os-clinic",
+      "title": "Clinic Scheduler",
+      "domain": "Operating system process management: jobs vs. PCBs, concurrency vs. parallelism, and the seven-state process transition model",
+      "genre": "turn-based outpatient clinic scheduling",
+      "engine": "plain",
+      "version": "0.1.0",
+      "digest": "sha256:b24ade6ecac84bfb22aa4bc9893901ddfde23378d1f5040a00386cc0e1255780",
+      "entry": "game/index.html",
+      "cover": "game/assets/cover.webp",
+      "contributors": [
+        {
+          "name": "Wait-Again"
+        }
+      ],
+      "license": {
+        "code": "MIT",
+        "file": "LICENSE"
+      },
+      "source": {
+        "kind": "in-repo",
+        "path": "games/os-clinic"
+      },
+      "contentRating": "teen",
+      "original": true,
+      "capabilities": [
+        "seven-state-process-scheduling"
+      ],
+      "verification": {
+        "report": "qa/verification.json",
+        "level": "auto"
+      }
+    }
+  ]
+}

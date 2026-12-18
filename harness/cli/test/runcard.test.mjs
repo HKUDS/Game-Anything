@@ -90,6 +90,27 @@ test('a two-seat card uses one unit per seed and reports candidate minus baselin
   assert.equal(card.benchmark.metrics.candidate.wilson95, null);
 });
 
+test('run card returns and window wins follow the seats assigned at reset', async (t) => {
+  const out = await scratch(t);
+  const game = path.join(path.dirname(out), 'market');
+  await cp(path.join(cwd, 'harness/cli/test/fixtures/env-market'), game, { recursive: true });
+  const file = path.join(game, 'game/rules.js');
+  const rules = await readFile(file, 'utf8');
+  // Change only the order of the participating IDs. The active shop still determines each turn.
+  const reordered = rules.replace('seats: (s) => ids.filter',
+    'seats: (s) => (s.day > 1 ? [...ids].reverse() : ids).filter');
+  assert.notEqual(reordered, rules);
+  await writeFile(file, reordered);
+
+  await run('harness/cli/lib/runcard.mjs', game, '--out', out, '--scenario', 'rival',
+    '--policies', 'idle,informed', '--n', '2', '--window-policy', 'idle', '--window-n', '2');
+  const { result, benchmark: { metrics, difficultyWindow } } = await readCard(out);
+  assert.equal(result.comparison.delta, 1);
+  assert.deepEqual([metrics.baseline.successes, metrics.candidate.successes], [0, 4]);
+  assert.ok(metrics.candidate.meanReturn > metrics.baseline.meanReturn);
+  assert.equal(difficultyWindow.curve.find(({ difficulty }) => difficulty === 3).wins, 0);
+});
+
 test('held-out seeds cannot appear in a public run card', async (t) => {
   const out = await scratch(t);
   await assert.rejects(run('harness/cli/lib/runcard.mjs', '--seeds', '400001', '--out', out),

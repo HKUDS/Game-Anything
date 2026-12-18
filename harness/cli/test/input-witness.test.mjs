@@ -5,17 +5,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { input } from '../lib/suites.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { input } from '../../evaluation/suites.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
-const starter = fileURLToPath(new URL('../../kits/engine-templates/3d/', import.meta.url));
+const starter = fileURLToPath(new URL('../../../modes/guided/starters/3d/', import.meta.url));
 const state = (key, equals) => ({ source: 'state', path: [key], equals });
 
 test('Bell Relay input passes with a live clock and fails when the strike button ignores clicks', async (t) => {
   const tmp = await mkdtemp(path.join(os.tmpdir(), 'ga-bell-input-'));
   t.after(() => rm(tmp, { recursive: true, force: true }));
   const root = path.join(tmp, 'bell-relay');
-  const standalone = fileURLToPath(new URL('../../kits/engine-templates/realtime/feel-gallery/standalone.mjs', import.meta.url));
+  const standalone = fileURLToPath(new URL('../../../modes/guided/starters/realtime/feel-gallery/standalone.mjs', import.meta.url));
   execFileSync(process.execPath, [standalone, root]);
   const browser = await openBrowser();
   t.after(() => browser.close());

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { notext } from '../lib/notext.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
 const good = path.join(fixtures, 'nt-good');

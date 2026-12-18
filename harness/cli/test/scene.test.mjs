@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { measureArtFrame } from '../lib/artchecks.mjs';
 import { loadEnv } from '../lib/env.mjs';
-import { imageStats, loadPackage, openGame, pressStart, serve } from '../lib/runtime.mjs';
+import { gameReady, imageStats, loadPackage, openGame, pressStart, serve } from '../../core/runtime.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 
@@ -69,9 +69,11 @@ test('scene exposes the Game API before the locale and renderer, then paints the
     assert.equal(progressed.canvas, false);
     assert.equal(progressed.phaser, false);
     assert.equal(progressed.locale, '');
+    assert.equal(await page.evaluate(gameReady), false);
 
     release();
     await page.locator('#stage[data-detail="full"]').waitFor({ state: 'visible', timeout });
+    assert.equal(await page.evaluate(gameReady), true);
     assert.equal(await page.locator('#stage').getAttribute('data-renderer'), 'canvas');
     assert.deepEqual(await page.evaluate(() => window.yardFrames), ['base', 'full']);
     assert.deepEqual(await page.evaluate(() => window.__GA__.snapshot()), progressed.snapshot);

@@ -183,7 +183,7 @@ async function build() {
     copy(path.join(packageDir, entry.cover), path.join(catalog, entry.cover));
     if (origins) writeLaunch(entry, table, languages, packageDir, gameHeaders(origins.site), { registration: entry, manifest });
     games.push(catalogCard(manifest, table, languages, {
-      entry, registration: entry, repo: meta.repo, updated: history.gameUpdated(entry.id, entry.source),
+      entry, registration: entry, repo: meta.repo, updated: history.gameUpdated(entry.id, entry.source), listedAt: history.gameListed(entry.id),
       cover: `./catalog/${entry.id}/${entry.cover}`, playable: Boolean(origins),
     }));
   }

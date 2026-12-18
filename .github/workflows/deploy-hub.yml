@@ -12,9 +12,13 @@ on:
       - 'games/**'
       - 'gamehub/**'
       - 'harness/cli/lib/**'
-      - 'harness/kits/**'
-      - 'harness/skills/**'
+      - 'harness/core/**'
+      - 'harness/tools/**'
+      - 'harness/evaluation/**'
+      - 'harness/feedback/**'
+      - 'modes/**'
       - '.github/verify-games.mjs'
+      - '.github/prepare-clinic-evidence.mjs'
       - '.github/workflows/deploy-hub.yml'
   workflow_dispatch:
 
@@ -58,6 +62,11 @@ jobs:
       - run: npm ci
       - if: env.GA_GAME_DOMAIN != ''
         run: npx playwright install --with-deps chromium
+      - name: Prepare clinic release evidence
+        if: env.GA_RELEASE_EVIDENCE_ROOT == ''
+        run: |
+          node .github/prepare-clinic-evidence.mjs "$RUNNER_TEMP/ga-release"
+          echo "GA_RELEASE_EVIDENCE_ROOT=$RUNNER_TEMP/ga-release" >> "$GITHUB_ENV"
       - name: Validate registry and build catalog, media and isolated packages
         env:
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}

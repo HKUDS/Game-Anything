@@ -8,7 +8,7 @@ import { readCommand } from './command-meta.mjs';
 import sharp from 'sharp';
 import { playableIdentity } from './blind.mjs';
 import { sha256 } from './encoding.mjs';
-import { openBrowser, openPackageFile, UsageError } from './runtime.mjs';
+import { openBrowser, openPackageFile, UsageError } from '../../core/runtime.mjs';
 import { canonicalLocale, declaredLocaleProblems, localeConfig, shippedLocale } from './presentation.mjs';
 
 const run = promisify(execFile);

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "frozen": false,
+  "userWords": "Project brief (paraphrased): Integrate WRECK IT! with Game-Anything while preserving the finished game, its controls and its three modes.",
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "text": "Preserve the original game files, visible controls and three player modes.",
+      "check": {
+        "kind": "play"
+      },
+      "assumed": true
+    },
+    {
+      "id": "R2",
+      "source": "domain",
+      "text": "The café starts with two columns and three wall panels required.",
+      "check": {
+        "kind": "state",
+        "seed": 8,
+        "script": [],
+        "expect": "s.goals[0].need === 2 && s.goals[1].need === 3 && !s.eligible"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "domain",
+      "text": "Completing both café quotas permits a stable submission for 1,000 points.",
+      "check": {
+        "kind": "state",
+        "seed": 8,
+        "script": [
+          "remove-25",
+          "remove-27",
+          "remove-29",
+          "remove-20",
+          "remove-21",
+          "finish"
+        ],
+        "expect": "st === 'won' && s.score === 1000"
+      }
+    },
+    {
+      "id": "R4",
+      "source": "domain",
+      "text": "The library tracks nine ground and fifteen upper columns separately.",
+      "check": {
+        "kind": "state",
+        "seed": 7,
+        "script": [],
+        "expect": "s.goals[0].need === 9 && s.goals[1].need === 15"
+      }
+    }
+  ]
+}

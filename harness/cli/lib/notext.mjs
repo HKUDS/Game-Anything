@@ -1,7 +1,7 @@
 // Judge the rendered game using the public Game API and the screen pixels.
 import { setTimeout as delay } from 'node:timers/promises';
 import sharp from 'sharp';
-import { AGENT_SCRIPT, BROWSER_READY_MS, gameReady, openGame, pressStart } from './runtime.mjs';
+import { AGENT_SCRIPT, BROWSER_READY_MS, gameReady, openGame, pressStart } from '../../core/runtime.mjs';
 import { gamePlatforms, platformViewport } from './presentation.mjs';
 import { playerCopy } from './ux.mjs';
 

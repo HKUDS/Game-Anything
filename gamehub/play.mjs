@@ -49,38 +49,48 @@ try {
   if (/^-?\d+$/.test(seed ?? '') && Number.isSafeInteger(Number(seed))) {
     url.searchParams.set('seed', String(Number(seed)));
   }
-  frame.src = localized(url, locale);
-  if (local && buildDigest === undefined) {
-    // Older loopback preview servers can still display the frame without play telemetry.
-    status.remove();
+  // The public Pages site can share the game domain while the permitted
+  // framing site is AGX. Navigate to the isolated, CSP-sandboxed entry there.
+  if (remote && url.origin === `https://${id}.${location.hostname}` && !url.port) {
+    location.replace(localized(url, locale));
   } else {
-    function onReady({ origin, source, data }) {
-      if (origin !== url.origin || !frame.contentWindow || source !== frame.contentWindow
-        || data?.type !== 'gamehub:ready' || data.id !== id || !buildDigestPattern.test(buildDigest)
-        || data.buildDigest !== buildDigest) return;
-      clearTimeout(timeout);
-      window.removeEventListener('message', onReady);
-      status.hidden = true;
-      // Send keys to the game, unless the player has already moved focus within the bar.
-      if (document.activeElement === document.body) frame.focus({ preventScroll: true });
-      if (!stats) return;
-      try {
-        const origin = new URL(stats);
-        if (origin.protocol !== 'https:' || origin.origin !== stats) return;
-        void fetch(new URL('/event', origin), {
-          method: 'POST', body: JSON.stringify({ game: id, kind: 'play' }),
-          credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
-          keepalive: true, signal: AbortSignal.timeout(1500),
-        }).catch(() => {});
-      } catch {}
-    }
-    const timeout = setTimeout(() => {
-      window.removeEventListener('message', onReady);
-      showError();
-    }, 15000);
-    window.addEventListener('message', onReady);
+    embedGame();
   }
-  document.body.append(frame);
+
+  function embedGame() {
+    frame.src = localized(url, locale);
+    if (local && buildDigest === undefined) {
+      // Older loopback preview servers can still display the frame without play telemetry.
+      status.remove();
+    } else {
+      function onReady({ origin, source, data }) {
+        if (origin !== url.origin || !frame.contentWindow || source !== frame.contentWindow
+          || data?.type !== 'gamehub:ready' || data.id !== id || !buildDigestPattern.test(buildDigest)
+          || data.buildDigest !== buildDigest) return;
+        clearTimeout(timeout);
+        window.removeEventListener('message', onReady);
+        status.hidden = true;
+        // Send keys to the game, unless the player has already moved focus within the bar.
+        if (document.activeElement === document.body) frame.focus({ preventScroll: true });
+        if (!stats) return;
+        try {
+          const origin = new URL(stats);
+          if (origin.protocol !== 'https:' || origin.origin !== stats) return;
+          void fetch(new URL('/event', origin), {
+            method: 'POST', body: JSON.stringify({ game: id, kind: 'play' }),
+            credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+            keepalive: true, signal: AbortSignal.timeout(1500),
+          }).catch(() => {});
+        } catch {}
+      }
+      const timeout = setTimeout(() => {
+        window.removeEventListener('message', onReady);
+        showError();
+      }, 15000);
+      window.addEventListener('message', onReady);
+    }
+    document.body.append(frame);
+  }
 } catch {
   showError();
 }

@@ -45,4 +45,4 @@ for each. One or more requirements linked to the answer must cover all its conce
 Review false positives and negatives against the original message. The deterministic checks cover
 structure and expected phrases. The owner judges whether the defaults are feasible on the current
 host, whether the questions are worth asking, and whether choices survive into a satisfying game
-through the [acceptance reference](../../harness/skills/game-anything/references/acceptance.md).
+through the [acceptance reference](../../modes/guided/skills/game-anything/references/acceptance.md).

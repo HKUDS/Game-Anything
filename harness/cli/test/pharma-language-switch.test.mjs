@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 
 test('Pharma names the patient in the new language after a language switch', async (t) => {
   const dir = fileURLToPath(new URL('../../../games/pharma/', import.meta.url));

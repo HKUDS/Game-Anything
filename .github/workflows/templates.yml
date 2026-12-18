@@ -4,10 +4,14 @@ name: Templates
 on:
   push:
     branches: [main]
-    paths: ['harness/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
+    paths: ['harness/**', 'modes/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
   pull_request:
     branches: [main]
-    paths: ['harness/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
+    paths: ['harness/**', 'modes/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -44,8 +48,13 @@ jobs:
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
       - run: npm ci
-      # The runner's apt mirror fails now and then; try the browser install three times.
-      - run: for try in 1 2 3; do npx --no-install playwright install --with-deps chromium && exit 0; sleep 20; done; exit 1
+      - run: bash .github/install-chromium.sh
+      - if: matrix.template == 'card-duel'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - if: matrix.template == 'card-duel'
+        run: python -m pip install ./harness/py
       # Templates are starting materials: a full verify here is a report, not a gate.
       # The finished game a user makes still has to pass ga verify in its own flow.
       - continue-on-error: true
@@ -80,8 +89,7 @@ jobs:
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
       - run: npm ci
-      # The runner's apt mirror fails now and then; try the browser install three times.
-      - run: for try in 1 2 3; do npx --no-install playwright install --with-deps chromium && exit 0; sleep 20; done; exit 1
+      - run: bash .github/install-chromium.sh
       - env:
           PACK: ${{ matrix.pack }}
         run: node scripts/check-pack-materials.mjs --pack "$PACK" --smoke
@@ -100,7 +108,6 @@ jobs:
           cache: npm
           cache-dependency-path: npm-shrinkwrap.json
       - run: npm ci
-      # The runner's apt mirror fails now and then; try the browser install three times.
-      - run: for try in 1 2 3; do npx --no-install playwright install --with-deps chromium && exit 0; sleep 20; done; exit 1
+      - run: bash .github/install-chromium.sh
       - run: node --test harness/cli/test/pack-materials.test.mjs scripts/check-template-verify.test.mjs
       - run: node scripts/check-pack-materials.mjs

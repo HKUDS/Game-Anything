@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { fillClaimProblems, reviewedExample } from '../../skills/ga-game-design/structures/fill-claims.mjs';
+import { fillClaimProblems, reviewedExample } from '../../../modes/guided/skills/ga-game-design/structures/fill-claims.mjs';
 import { packageJSON, playableIdentity } from './blind.mjs';
-import { launchBrowser, loadPackage, openGame, serve } from './runtime.mjs';
+import { launchBrowser, loadPackage, openGame, serve } from '../../core/runtime.mjs';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const cached = new WeakMap();
@@ -29,7 +29,7 @@ function readStructure(plan, knowledge) {
     throw new Error(`${file}.structure needs id, version and a lowercase sha256 digest`);
   }
   let bytes;
-  try { bytes = readFileSync(new URL(`../../skills/ga-game-design/structures/${id}.json`, import.meta.url)); }
+  try { bytes = readFileSync(new URL(`../../../modes/guided/skills/ga-game-design/structures/${id}.json`, import.meta.url)); }
   catch (error) {
     if (error.code !== 'ENOENT') throw error;
     throw new Error(`${file}.structure names an unknown structure: ${id}`);

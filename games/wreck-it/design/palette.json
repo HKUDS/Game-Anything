@@ -1,0 +1,14 @@
+{
+  "palette": {
+    "sky": "#dcebf5",
+    "surface": "#fff8e5",
+    "ink": "#283942",
+    "accent": "#147877",
+    "on-accent": "#ffffff",
+    "danger": "#e35438",
+    "success": "#147877",
+    "mid": "#ffac34",
+    "night": "#094b48",
+    "ground": "#f9f4e7"
+  }
+}

@@ -15,8 +15,8 @@
 ## What did you see? / 结果和证据
 
 <!--
-For a game, link the current verification report and describe one run to an ending. Include any checks still awaiting review.
-整包请附当前验收记录、一次玩到结算的过程，以及待评审的项目。
+For a game, link the current verification report and describe one play loop or a run to an ending and retry. Include any checks still awaiting review.
+整包请附当前验收记录、一次完整操作循环或结算与重试的过程，以及待评审的项目。
 
 For a bilingual line, use key / scene / Chinese before→after / English before→after / check result.
 双语提示用「键 / 场景 / 中文前→后 / 英文前→后 / 检查结果」格式。

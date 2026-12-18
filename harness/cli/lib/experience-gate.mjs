@@ -6,8 +6,7 @@ import { gamePlatforms, localeConfig, platformViewport } from './presentation.mj
 const text = (value) => typeof value === 'string' && Boolean(value.trim());
 const observed = (row) => ['PASS', 'FAIL'].includes(row?.status) && text(row.reason);
 
-// Enable after a fresh two-sided scene calibration passes.
-const sceneBlocks = () => process.env.GA_BLOCK_EXPERIENCE_SCENE === '1';
+// An explicit failed observation always requires a fresh independent review.
 
 export function experienceSignals(suites) {
   const signals = new Set();
@@ -54,7 +53,7 @@ export async function guidedExperience({ pkg, experienceProfile, fullVerificatio
     const sceneFailed = PLAY_EXPERIENCE_MOMENTS.filter((key) => sceneVerdicts[key].status === 'FAIL');
     const scenePending = PLAY_EXPERIENCE_MOMENTS.filter((key) => sceneVerdicts[key].status === 'NOT_RUN');
     const sceneStatus = sceneFailed.length ? 'FAIL' : scenePending.length ? 'NOT_RUN' : 'PASS';
-    if (sceneBlocks()) {
+    if (receipt.version === PLAY_EXPERIENCE_VERSION) {
       failed.push(...sceneFailed.map((key) => `${key} scene`));
       pending.push(...scenePending.map((key) => `${key} scene`));
     }
@@ -91,9 +90,12 @@ export function experienceGate(suite, { buildDigest, runtimeDigest, receiptDiges
       ...(causal?.status === 'PASS' ? [] : [`Experience ${key}: ${causal?.reason ?? 'observation missing'}`]),
       ...(details.version === PLAY_EXPERIENCE_VERSION && observed(scene) ? []
         : [`Scene ${key}: ${scene?.reason ?? 'run the current scene review'}`]),
-      ...(sceneBlocks() && scene?.status === 'FAIL' ? [`Scene ${key}: ${scene.reason}`] : []),
+      ...(scene?.status === 'FAIL' ? [`Scene ${key}: ${scene.reason}`] : []),
     ];
   });
+  if (phase === 'handover' && ['a', 'b'].some(route => details.sceneVerdicts?.ending?.branches?.[route]?.status === 'FAIL')) {
+    problems.push('Scene ending: a result branch failed. Correct it and repeat the independent review.');
+  }
   if (phase === 'handover' && !['a', 'b'].every((route) => observed(details.sceneVerdicts?.ending?.branches?.[route]))) {
     problems.push('Scene ending: record scene observations on both result routes.');
   }

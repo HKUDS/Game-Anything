@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "我想做一个以医院视角理解学习进程的游戏，门诊医生是处理机，未挂号的人是作业，挂号拿着病历本或者挂号单的就是进程（pcb），然后通过医生与患者交互学习并行并发，创建就绪阻塞，挂起阻塞，活动就绪之间的关系 | 构建方式: 用 Game-Anything 框架制作 | 玩法节奏: 关卡递进 + 门诊调度（当分诊主任，逐关解锁并发、并行、五态、七态挂起与激活） | 视觉风格: 俯视角可爱像素/医院模拟风（cozy-pixel） | 知识深度: 聚焦核心（并发/并行 + 作业与 PCB + 完整七状态转换，含挂起阻塞→静止就绪→活动就绪）",
+  "requirements": [
+    {
+      "id": "R1",
+      "source": "user",
+      "quote": "未挂号的人是作业，挂号拿着病历本或者挂号单的就是进程（pcb）",
+      "text": "Unregistered walk-ins begin in the job pool with pid null; admitting at registration creates a process with a PCB pid and moves them to Active Ready.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": [
+          "admit"
+        ],
+        "expect": "s.patients[0].pid === 101 && s.patients[0].st === 'ready' && s.turn === 1"
+      }
+    },
+    {
+      "id": "R2",
+      "source": "user",
+      "quote": "门诊医生是处理机",
+      "text": "Dispatching an Active Ready process seats them in Clinic Room 1 (CPU 0) to run; a lab patient yields the room into Active Blocked after their initial consult.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": [
+          "admit",
+          "dispatch-0"
+        ],
+        "expect": "s.patients[0].prog === 1 && s.patients[0].st === 'running' && s.rooms[0] === 0 && s.patients[0].labRem === 0"
+      }
+    },
+    {
+      "id": "R3",
+      "source": "domain",
+      "quote": "创建就绪阻塞",
+      "text": "When a patient's lab test finishes in Active Blocked, they automatically transition back to Active Ready rather than jumping directly to Running.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": [
+          "admit",
+          "dispatch-0",
+          "tick",
+          "tick",
+          "tick"
+        ],
+        "expect": "s.patients[0].labDone === true && s.patients[0].st === 'ready'"
+      }
+    },
+    {
+      "id": "R4",
+      "source": "user",
+      "quote": "学习并行并发",
+      "text": "Beat 1 runs with 1 doctor (concurrency) and Beat 2 opens Room 2 (2 doctors) so two patients can be treated in parallel on the same tick.",
+      "check": {
+        "kind": "state",
+        "script": [],
+        "expect": "window.GAME_RULES.verifyParallelism() === true"
+      }
+    },
+    {
+      "id": "R5",
+      "source": "domain",
+      "quote": "挂起阻塞，活动就绪之间的关系",
+      "text": "Suspending an Active Blocked patient moves them to Blocked Suspended and frees one clinic memory slot; when their lab finishes outdoors they move to Ready Suspended, and activating brings them into Active Ready.",
+      "check": {
+        "kind": "state",
+        "script": [],
+        "expect": "window.GAME_RULES.verifySevenStateLoop() === true"
+      }
+    },
+    {
+      "id": "R6",
+      "source": "domain",
+      "text": "Preempting a running routine patient returns them to Active Ready with their PCB progress preserved while seating the urgent patient.",
+      "check": {
+        "kind": "state",
+        "script": [],
+        "expect": "window.GAME_RULES.verifyPreemption() === true"
+      }
+    },
+    {
+      "id": "R7",
+      "source": "user",
+      "quote": "关卡递进 + 门诊调度",
+      "text": "Ignoring waiting patients causes walkouts and loses the shift once the walkout threshold is reached.",
+      "check": {
+        "kind": "state",
+        "seed": 1,
+        "script": [
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "admit",
+          "dispatch-0",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "tick",
+          "admit"
+        ],
+        "expect": "st === 'lost' && s.bad >= s.maxBad"
+      }
+    },
+    {
+      "id": "R8",
+      "source": "user",
+      "quote": "俯视角可爱像素/医院模拟风",
+      "text": "The scene renders a top-down cozy-pixel outpatient hospital with distinct job gate, clinic rooms, waiting hall, lab, and outdoor swap pavilion.",
+      "check": {
+        "kind": "visual"
+      }
+    }
+  ]
+}

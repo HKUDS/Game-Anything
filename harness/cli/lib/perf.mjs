@@ -1,10 +1,10 @@
 // Opt-in diagnostics for "opens and plays". Uses the same server and browser as validate.
 import { promisify } from 'node:util';
 import { brotliCompress, constants, gzip } from 'node:zlib';
-import { BROWSER_READY_MS, gameReady, openPackageFile, pressStart } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, openPackageFile, pressStart } from '../../core/runtime.mjs';
 import { gamePlatforms, platformSkipped, platformViewport } from './presentation.mjs';
 import { realpath } from 'node:fs/promises';
-import { readTemplate } from '../../kits/genre-templates/registry.mjs';
+import { readTemplate } from '../../../modes/guided/templates/registry.mjs';
 
 const MiB = 1024 ** 2;
 const KiB = 1024;

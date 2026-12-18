@@ -7,10 +7,10 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { shootRound, buildBoard, worldSuite } from '../lib/art.mjs';
-import { outcome, dominance, restart, spec } from '../lib/suites.mjs';
+import { controls, outcome, dominance, restart, spec } from '../../evaluation/suites.mjs';
 import { playableIdentity } from '../lib/blind.mjs';
-import { AGENT_SCRIPT, loadPackage, openBrowser, openGame, serve } from '../lib/runtime.mjs';
-import { checkAudioCompanion, record, trustedStep } from '../lib/record.mjs';
+import { AGENT_SCRIPT, loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
+import { checkAudioCompanion, record, trustedStep } from '../../feedback/record.mjs';
 import { readCatalogConfig } from '../lib/registry.mjs';
 import { ux } from '../lib/ux.mjs';
 
@@ -30,7 +30,7 @@ async function fixture(t, name) {
   return { pkg, browser, base: server.base, server, agentScript: AGENT_SCRIPT, thresholds: pkg.thresholds, shotsDir: pkg.path('qa', 'shots') };
 }
 
-test('every launch game ships the player Restart marker', () => {
+test('every launch game ships a player Restart marker or an accessible native restart button', () => {
   const { firstParty } = readCatalogConfig(root);
   assert.ok(firstParty.length > 0, 'the launch catalogue is empty');
   for (const id of firstParty) {
@@ -43,7 +43,11 @@ test('every launch game ships the player Restart marker', () => {
       .filter((entry) => entry.isFile() && /\.m?js$/.test(entry.name))
       .some(({ name }) => /setAttribute\('data-ga-ui',\s*'restart'\)/
         .test(readFileSync(pkg.path('game', name), 'utf8')));
-    assert.ok(hasMarker, `${id} is missing the player Restart marker`);
+    // A native restart control can declare its identity and keyboard shortcut
+    // directly. The renovation browser tests exercise it on desktop and mobile.
+    const nativeRestart = /<button\b(?=[^>]*\bid="restart")(?=[^>]*\baria-label="[^"]+")(?=[^>]*\baria-keyshortcuts="R")[^>]*>/.test(html)
+      && /\$\(['"]restart['"]\)\.onclick\s*=\s*\(\)\s*=>/.test(html);
+    assert.ok(hasMarker || nativeRestart, `${id} is missing the player Restart marker`);
   }
 });
 
@@ -156,6 +160,9 @@ writeFileSync(output, JSON.stringify({ session, builder: 'original builder', rev
   assert.equal(JSON.parse(readFileSync(pkg.path('qa/review.json'), 'utf8')).reviewer, 'independent test host');
 });
 
+import { requirementPins } from '../../evaluation/review-binding.mjs';
+import { sha256 } from '../lib/encoding.mjs';
+
 test('a session-bound spec verdict stops applying when the playable bytes change', async (t) => {
   const ctx = await fixture(t, 'toy');
   const { pkg } = ctx;
@@ -166,10 +173,18 @@ test('a session-bound spec verdict stops applying when the playable bytes change
   try { await game.page.screenshot({ path: pkg.path('qa/review.png') }); }
   finally { await game.context.close(); }
   writeFileSync(pkg.path('qa/review.json'), JSON.stringify({ builder: 'builder', reviewer: 'reviewer',
-    session: { buildDigest: playableIdentity(pkg.root, pkg.manifest).digest },
-    verdicts: [{ id: 'R1', status: 'built', evidence: 'qa/review.png' }],
+    session: { buildDigest: playableIdentity(pkg.root, pkg.manifest).digest, requirements: requirementPins(pkg.requirements) },
+    verdicts: [{ id: 'R1', status: 'built', evidence: 'qa/review.png', evidenceDigest: sha256(readFileSync(pkg.path('qa/review.png'))) }],
   }));
   assert.equal((await spec(ctx)).status, 'PASS');
+  pkg.requirements.requirements[0].text = 'Show a pink elephant';
+  assert.equal((await spec(ctx)).status, 'PENDING');
+  assert.equal((await spec({ ...ctx, portfolio: true })).status, 'FAIL');
+  delete pkg.requirements.requirements[0].text;
+  const image = readFileSync(pkg.path('qa/review.png'));
+  writeFileSync(pkg.path('qa/review.png'), 'different evidence');
+  assert.equal((await spec(ctx)).status, 'FAIL');
+  writeFileSync(pkg.path('qa/review.png'), image);
   const file = pkg.path(pkg.manifest.entry);
   writeFileSync(file, readFileSync(file, 'utf8') + '<!-- newer build -->');
   // A verdict for an older build is an outstanding verdict: pending for a provisional run, required for release.
@@ -181,7 +196,7 @@ test('a session-bound spec verdict stops applying when the playable bytes change
   assert.equal(release.status, 'FAIL', release.summary);
   assert.match(release.summary, /release \(--profile portfolio and ga publish\) needs the reviewer verdicts/);
   writeFileSync(pkg.path('qa/review.json'), JSON.stringify({ builder: 'builder', reviewer: 'reviewer',
-    session: { buildDigest: playableIdentity(pkg.root, pkg.manifest).digest },
+    session: { buildDigest: playableIdentity(pkg.root, pkg.manifest).digest, requirements: requirementPins(pkg.requirements) },
     verdicts: [{ id: 'R1', status: 'missing', note: 'no farm on screen' }],
   }));
   const refused = await spec(ctx);
@@ -444,4 +459,125 @@ test('restart clicks a result-only button and reaches an ending with the informe
       }
     }
   }
+});
+
+test('legacy held-out replay starts fresh, requires a terminal and detects a difficulty override', async t => {
+  const { loadEnv } = await import('../lib/env.mjs');
+  const { replayLegacyTask } = await import('../../evaluation/legacy-parity.mjs');
+  for (const id of ['objection', 'glider']) {
+    const pkg = loadPackage(path.join(root, 'games', id));
+    const server = await serve(pkg.root);
+    t.after(() => server.close());
+    const env = await loadEnv(pkg.root);
+    t.after(() => env.close());
+    const { page, context } = await openGame(browser, pkg, server.base, { seed: 17 });
+    t.after(() => context.close());
+    const tasks = env.manifest.env.tasks;
+    const descriptor = { split: 'heldout', seed: tasks.splits.heldout.from, difficulty: tasks.difficulties[1],
+      ...(tasks.scenarios?.length && { scenario: tasks.scenarios[0] }) };
+    const proof = await replayLegacyTask(page, env, descriptor, 1000);
+    assert.equal(proof.mismatchAt, -1, JSON.stringify(proof.difference));
+    assert.ok(proof.terminal);
+    if (id === 'glider') {
+      const short = await replayLegacyTask(page, env, descriptor, 1000, proof.actions.slice(0, 1), true);
+      assert.equal(short.difference.path, 'terminal');
+      await page.evaluate(() => {
+        const reset = window.__GA__.reset;
+        window.__GA__.reset = task => reset({ ...task, difficulty: 0 });
+      });
+      const changed = await replayLegacyTask(page, env, descriptor, 1000, proof.actions);
+      assert.equal(changed.mismatchAt, 0);
+    }
+  }
+});
+
+test('speculative wins cannot override live losses, and planning is opt-in', async t => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.addScriptTag({ content: AGENT_SCRIPT });
+  const records = await page.evaluate(() => {
+    let state, predictions = 0;
+    window.__GA__ = {
+      reset: () => { state = { turn: 0 }; },
+      state: () => state,
+      legalActions: () => [{ id: 'play' }, { id: 'wait', idle: true }],
+      status: () => state.turn ? 'lost' : 'playing',
+      snapshot: () => ({ ...state }),
+      restore: snap => { state = { ...snap }; },
+      step: () => { state.turn++; },
+      actionTags: () => [],
+    };
+    window.GAME_RULES = {
+      apply: (s, a) => { predictions++; a.id = 'forged'; s.predicted = true; },
+      status: s => s.predicted ? 'won' : 'playing',
+    };
+    const run = opts => window.__GA_AGENTS__.episode('informed', 1,
+      { rollouts: 2, rolloutDepth: 2, maxSteps: 2, keepTrace: true, ...opts });
+    const ordinary = run({});
+    const before = predictions;
+    const planned = run({ planningModel: 'rules' });
+    return { before, predictions, ordinary, planned, state };
+  });
+  assert.equal(records.before, 0);
+  assert.equal(records.predictions, 4);
+  assert.deepEqual(records.state, { turn: 1 });
+  for (const record of [records.ordinary, records.planned]) {
+    assert.equal(record.error, null);
+    assert.equal(record.status, 'lost');
+    assert.equal(record.steps, 1);
+    assert.ok(['play', 'wait'].includes(record.trace[0]));
+  }
+});
+
+test('native menu controls reject a running clock behind a pause screen', async t => {
+  const ctx = await fixture(t, 'toy');
+  ctx.pkg.manifest.platforms = ['desktop'];
+  ctx.pkg.manifest.controlWitness = {
+    ready: 'body[data-screen=ready]', playing: 'body[data-screen=playing]', paused: 'body[data-screen=paused]',
+    start: ['begin'], pause: ['hold'], resume: ['go'], reset: ['home'],
+  };
+  const file = ctx.pkg.path(ctx.pkg.manifest.entry);
+  const html = `<!doctype html><body data-screen="ready">
+    <button id="begin">Start</button><button id="hold">Pause</button>
+    <button id="go">Resume</button><button id="home">Reset</button>
+    <script>
+      const menu = document.body.dataset;
+      for (const [id, screen] of Object.entries({begin:'playing',hold:'paused',go:'playing',home:'ready'})) {
+        document.getElementById(id).onclick = () => { menu.screen = screen; };
+      }
+      onkeydown = e => {
+        if (e.key === 'Escape') menu.screen = menu.screen === 'paused' ? 'playing' : 'paused';
+      };
+      window.__GA__ = {version:1, state:() => ({turn:0}), status:() => 'playing'};
+    </script>`;
+  writeFileSync(file, html);
+  const healthy = await controls(ctx);
+  assert.equal(healthy.status, 'PASS', healthy.summary);
+  writeFileSync(file, html.replace('turn:0', "turn:menu.screen === 'paused' ? performance.now() : 0"));
+  const broken = await controls(ctx);
+  assert.equal(broken.status, 'FAIL', broken.summary);
+  assert.match(broken.summary, /advanced while paused/);
+});
+
+test('native touch reaches the button and rejects covered or disabled targets', async t => {
+  const { tapVisibleTarget } = await import('../lib/cold-input.mjs');
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+  t.after(() => page.close());
+  await page.setContent(`<button id="start"><span>Start</span></button>
+    <div hidden style="position:fixed;inset:0"></div>
+    <script>
+      window.touches = 0;
+      document.querySelector('button').addEventListener('touchstart', event => {
+        if (event.isTrusted) window.touches++;
+      });
+    </script>`);
+  const target = page.locator('button');
+  await tapVisibleTarget(page, target);
+  assert.equal(await page.evaluate(() => window.touches), 1);
+  await page.locator('div').evaluate(el => { el.hidden = false; });
+  await assert.rejects(tapVisibleTarget(page, target), /touch target is unavailable/);
+  await page.locator('div').evaluate(el => { el.hidden = true; });
+  await target.evaluate(el => { el.disabled = true; });
+  await assert.rejects(tapVisibleTarget(page, target), /touch target is unavailable/);
+  assert.equal(await page.evaluate(() => window.touches), 1);
 });

@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../kits/art-recipes');
+const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../tools/art-recipes');
 const load = (name) => JSON.parse(readFileSync(path.join(KIT, name), 'utf8'));
 export const RECIPES = load('recipes.json');
 export const STYLE_SPACE = load('style-space.json');

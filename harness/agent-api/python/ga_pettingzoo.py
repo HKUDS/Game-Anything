@@ -35,9 +35,7 @@ class _Seats:
         if seed is not None or self._rng is None:
             self._rng, _ = np_random(seed)
         params = _reset_params(self.description, self._rng, seed, self.defaults, options)
-        view = self.client.request("reset", **params)
-        self.agents = self.client.request("seats")
-        return view
+        return self.client.request("reset", **params)
 
     def action_space(self, agent):
         return self._spaces[agent].action_space
@@ -54,7 +52,7 @@ class _Seats:
 
     def _infos(self, view):
         active = view["active"]
-        return {
+        infos = {
             seat: self._spaces[seat].info(
                 view["legal"] if seat == view["seat"] else
                 self.client.request("legal", seat=seat) if seat in active else [],
@@ -62,6 +60,9 @@ class _Seats:
                 tick=view.get("tick"), outcome=view.get("outcomes", {}).get(seat),
             ) for seat in self.agents
         }
+        for seat, info in infos.items():
+            self._spaces[seat].ids.available = info["action_mask"].copy()
+        return infos
 
     def render(self):
         return None
@@ -78,6 +79,7 @@ class AECEnv(_Seats, PettingZooAECEnv):
 
     def reset(self, seed=None, options=None):
         view = self._reset(seed, options)
+        self.agents = self.client.request("seats")
         self._skip_agent_selection = None
         self.agent_selection = view["active"][0] if view["active"] else self.agents[0]
         self.rewards = dict.fromkeys(self.agents, 0.0)
@@ -109,16 +111,10 @@ class ParallelEnv(_Seats, PettingZooParallelEnv):
     mode = "simultaneous"
     metadata = {**_Seats.metadata, "is_parallelizable": True}
 
-    def _infos(self, view):
-        infos = super()._infos(view)
-        for seat, info in infos.items():
-            self._spaces[seat].ids.available = info["action_mask"].copy()
-        return infos
-
     def reset(self, seed=None, options=None):
         view = self._reset(seed, options)
-        if not view["active"]:
-            self.agents = []
+        # A simultaneous round needs one move per active seat, even on the first turn.
+        self.agents = view["active"]
         return self._observations(view, self.agents), self._infos(view)
 
     def step(self, actions):

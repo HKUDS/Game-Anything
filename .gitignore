@@ -32,7 +32,7 @@ legacy/*/design/refs/*.mp4
 **/production/evidence/**/*.wav
 # per-run verify subsets are regenerated on every run
 games/*/qa/subsets/
-harness/kits/genre-templates/*/qa/subsets/
+modes/guided/templates/*/qa/subsets/
 # local-only outputs
 registry.preview.json
 exports/
@@ -53,14 +53,14 @@ __pycache__/
 /games/*/qa/**
 /games/*/production/
 /legacy/*/qa/
-/harness/kits/genre-templates/*/qa/
+/modes/guided/templates/*/qa/
 /games/*/production/evidence/
 /legacy/*/production/evidence/
-/harness/kits/genre-templates/*/production/evidence/
+/modes/guided/templates/*/production/evidence/
 /games/*/production/checkpoints.json
 /games/*/production/team.json
-/harness/kits/genre-templates/*/production/checkpoints.json
-/harness/kits/genre-templates/*/production/team.json
+/modes/guided/templates/*/production/checkpoints.json
+/modes/guided/templates/*/production/team.json
 /games/*/brief.md
 /legacy/*/brief.md
 /games/*/design/prompts/*
@@ -72,5 +72,5 @@ __pycache__/
 /games/*/store/pack-sheet.jpg
 /games/*/store/play-sheet.jpg
 /games/ex-english-rpg/design/archive/gouache-runtime/**
-/harness/kits/genre-templates/room-management/design/*-target.md
+/modes/guided/templates/room-management/design/*-target.md
 /legacy/bank-run/design/concept.md

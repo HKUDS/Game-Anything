@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { BLANK_SHARE, dominantShare } from './pack-cover.mjs';
-import { BROWSER_READY_MS, gameReady, UsageError } from './runtime.mjs';
+import { BROWSER_READY_MS, gameReady, UsageError } from '../../core/runtime.mjs';
 
 export const GIF_BUDGET = 3_000_000;
 export const CLIP = { min: 2, max: 20 };

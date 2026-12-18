@@ -148,6 +148,37 @@ def test_public_search_uses_only_seen_public_edges_and_never_returns_illegal():
     assert search({"signal": -1}, [{"id": "a"}, {"id": "c"}]) in {"a", "c"}
 
 
+def test_model_ledger_counts_only_calls_started_for_each_task(tmp_path):
+    from eval.agents.benchmark import ModelPolicy, PolicyTimeout
+    from eval.agents.benchmark_rollout import evaluate_arm
+
+    class Client:
+        description = {"digest": "fixture"}
+
+        def request(self, op, **params):
+            if op == "reset":
+                if params["seed"] == 2:
+                    raise ValueError("environment timed out")
+                return {"active": ["player"], "seat": "player", "observation": {}, "legal": [{"id": "go"}]}
+            assert op == "seats"
+            return ["player"]
+
+    model = ModelPolicy({"argv": [sys.executable, "-c", "print('null')"],
+                         "callsPerEpisode": 1, "secondsPerCall": 5}, tmp_path)
+    tasks = [{"seed": seed, "difficulty": 1} for seed in (1, 2, 3)]
+    ledger = tmp_path / "model.jsonl"
+    rows = evaluate_arm(Client(), tasks, model, {"episodeSeconds": 10, "maxSteps": 1},
+                        float("inf"), ledger, "fixed-budget-model")
+    assert [row["status"] for row in rows] == ["invalid", "timeout", "invalid"]
+    assert [json.loads(line)["modelCalls"] for line in ledger.read_text().splitlines()] == [1, 0, 1]
+
+    model.reset(4)
+    model.deadline = 0
+    with pytest.raises(PolicyTimeout, match="episode deadline"):
+        model({}, [{"id": "go"}])
+    assert model.calls == 0
+
+
 def test_model_timeout_has_no_policy_fallback(tmp_path):
     from eval.agents.benchmark import ModelPolicy, PolicyTimeout
 

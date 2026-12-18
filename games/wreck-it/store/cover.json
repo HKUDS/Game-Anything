@@ -1,0 +1,12 @@
+{
+  "title": {
+    "zh-CN": "WRECK IT!",
+    "en": "WRECK IT!"
+  },
+  "registrySource": {
+    "kind": "made",
+    "author": "TAN-Yiyang",
+    "url": "https://github.com/TAN-Yiyang/Game-Anything/tree/feat/wreck-it/games/wreck-it",
+    "license": "CC-BY-4.0"
+  }
+}

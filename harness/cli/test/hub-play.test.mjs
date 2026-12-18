@@ -5,6 +5,7 @@ test('Chinese launcher waits for the matching origin, frame and build before sen
   const buildDigest = 'sha256:' + 'a'.repeat(64);
   const origin = 'https://pond.play.example.net';
   const fixtures = [
+    { stats: null, expect: 0, direct: true },
     { stats: null, expect: 0 },
     { stats: 'https://stats.example.org', expect: 1 },
     { stats: 'https://stats.example.org/unsafe-path', expect: 0 },
@@ -12,7 +13,7 @@ test('Chinese launcher waits for the matching origin, frame and build before sen
     { stats: 'https://stats.example.org', expect: 0, timeout: true },
     { stats: 'https://stats.example.org', expect: 0, localPreview: true },
   ];
-  for (const [index, { stats, expect, active, timeout, localPreview }] of fixtures.entries()) {
+  for (const [index, { stats, expect, active, timeout, localPreview, direct }] of fixtures.entries()) {
     await t.test(localPreview ? 'legacy loopback preview' : String(stats) + (active ? ` with ${active} focused` : ''), async (test) => {
       const nodes = new Map();
       function element() {
@@ -40,12 +41,14 @@ test('Chinese launcher waits for the matching origin, frame and build before sen
       const globals = {
         document,
         window: new EventTarget(),
-        location: new URL('/hub/play/pond/?lang=zh-CN', localPreview ? 'http://localhost:4000' : 'https://hub.example.org'),
+        location: new URL('/hub/play/pond/?lang=zh-CN', direct ? 'https://play.example.net' : localPreview ? 'http://localhost:4000' : 'https://hub.example.org'),
       };
       for (const [key, value] of Object.entries(globals)) {
         Object.defineProperty(globalThis, key, { value, writable: true, configurable: true });
         test.after(() => { delete globalThis[key]; });
       }
+      let destination;
+      globals.location.replace = value => { destination = String(value); };
       const events = [];
       const entry = localPreview ? 'http://127.0.0.1:4001/game/index.html' : origin + '/game/index.html';
       test.mock.method(globalThis, 'fetch', async (url, options) => {
@@ -62,6 +65,12 @@ test('Chinese launcher waits for the matching origin, frame and build before sen
       assert.equal(document.documentElement.lang, 'zh-CN');
       assert.equal(document.querySelector('#language').getAttribute('aria-label'), '游戏语言');
       assert.equal(events.length, 0);
+      if (direct) {
+        assert.equal(destination, entry + '?lang=zh-CN');
+        assert.equal(frame, undefined);
+        return;
+      }
+      assert.equal(destination, undefined);
       assert.equal(frame.src, entry + '?lang=zh-CN');
       frame.dispatchEvent(new Event('load'));
       const status = document.querySelector('#status');

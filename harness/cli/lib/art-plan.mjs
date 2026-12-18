@@ -40,10 +40,14 @@ function sources(kind, tier, videos, route, fallback) {
     }
   }
   add('engine', fallback);
+  if (kind === 'model' && tier.facts.clis?.blender)
+    add('blender', 'For an original prop recipe use ga assets blender <dir> <recipe.json> --author <name>, then place the imported GLB.');
   // Honour the recorded image route. Other media prefer ready free sources to paid upgrades.
   const preference = { gen: ['host', 'openai', 'nano-banana-3'], open: ['family', 'openverse'], local: ['comfyui', 'local'], code: ['engine'] };
   const preferred = kind === 'image' && Object.hasOwn(preference, route) ? preference[route] : undefined;
   const rank = (o) => {
+    if (kind === 'model' && route === 'code' && o.provider === 'engine') return 0;
+    if (o.provider === 'blender') return route === 'local' ? 0 : 3;
     if (preferred?.includes(o.provider)) return 0;
     if (o.paid) return 4;
     if (o.provider === 'engine') return 3;
@@ -82,6 +86,7 @@ export function buildArtPlan(root, tier, { videos = [] } = {}) {
     image: model ? 'Frame the staged meshes at the approved camera angle, light them and capture a clean still.'
       : 'Draw layered shapes with the approved palette in the game and capture a clean frame.',
     model: engine === 'diorama' ? 'Use d.prop or d.person in game/diorama, with a stable pickable id.'
+      : has('three/optics.js') ? 'Use turnedProfile and ribbedGlass in game/three/optics.js. Bind cosmetic rigid bodies with makeDynamics in game/three/dynamics.js. See game/lamps.js.'
       : 'Group local meshes at the contact pivot. Instance repeated details and keep hit geometry separate.',
     texture: 'Use threeSurface from game/textures.js (copy art-kits/textures/textures.js for older projects) with a fixed seed and the approved palette.',
     animation: 'Animate the live object through anticipation, contact and recovery. Provide an instant reduced-motion state.',

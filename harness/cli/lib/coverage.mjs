@@ -1,3 +1,4 @@
+import { nativePlayer } from './qualifications.mjs';
 import { sampleTasks } from './arena.mjs';
 import { loadEnv } from './env.mjs';
 import { completedSample } from './mastery.mjs';
@@ -20,7 +21,8 @@ export async function coverage(ctx) {
       return { status: structure.status, summary: structure.summary, details: { structure: structure.details } };
     }
     const rules = new Map();
-    const checkKnowledge = pkg.manifest.claims?.knowledge !== false;
+    const checkKnowledge = nativePlayer(pkg.manifest)
+      ? pkg.manifest.claims?.knowledge === true : pkg.manifest.claims?.knowledge !== false;
     if (checkKnowledge && (!Array.isArray(pkg.knowledge?.rules) || !pkg.knowledge.rules.length)) {
       throw new Error('design/knowledge.json needs a nonempty rules list');
     }

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "player": "Students and newcomers learning operating system process management through an outpatient hospital scheduling simulation.",
+  "goal": "Schedule jobs, PCB creation, single-CPU concurrency, dual-CPU parallelism, I/O blocking, and seven-state suspend/activate transitions in a memory-constrained clinic.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "An arriving person outside the gate is only a job; admitting them at registration enters the New (Creation) state to allocate a unique PID and PCB (medical chart), transitioning to Active Ready when memory is available or to Ready Suspended when memory is full; upon termination, the PCB and memory slot are reclaimed.",
+      "source": "Abraham Silberschatz, Peter Baer Galvin, Greg Gagne, Operating System Concepts, 10th ed. (Wiley, 2018), Ch. 3.1 Process Concept & Process Control Block (PCB); William Stallings, Operating Systems: Internals and Design Principles, 9th ed. (Pearson, 2018), Ch. 3.2 Process Creation & Figure 3.9 Seven-State Process Model.",
+      "boundary": "simplified",
+      "boundaryNote": "Admission assigns a sequential PID and models the New (Creation) transition atomically into Active Ready (1 unit of resident memory) or Ready Suspended (0 resident memory when full), and termination reclaims the PCB and memory slot without modeling virtual page tables or fork/exec copying.",
+      "misconception": "Unregistered arrivals can be treated directly without creating a PCB, or leaving the gate un-admitted while doctors and memory are free does not hurt throughput.",
+      "misconceptionSource": "Classic beginner confusion between a passive program/job on disk and an active process with a PCB lifecycle (allocation on New, reclamation on Terminated).",
+      "dependsOn": [],
+      "mechanic": "Only admitted processes (holding a PCB in Active Ready) can be dispatched to a clinic room. Admitting enters New to allocate a PCB (admit -> Active Ready when residentCount < memCap; admit-susp -> Ready Suspended when residentCount >= memCap), and finishing a consultation enters Terminated and reclaims the PCB and clinic slot.",
+      "verification": "rules.js apply('admit') allocates nextPid (pcbCreated++) and transitions new -> ready when residentCount < memCap; apply('admit-susp') allocates nextPid and transitions new -> susp-ready when memory is full; finishing increments pcbFreed and sets pcbFreed = true; tags() marks idling with free CPU and memory as K1:violate and valid admission as K1:follow.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "A single doctor (1 CPU) achieves concurrency by alternating among multiple processes across I/O waits, whereas two doctors (2 CPUs) achieve true parallelism by advancing two running processes on the exact same tick.",
+      "source": "Abraham Silberschatz et al., Operating System Concepts, 10th ed. (Wiley, 2018), Ch. 4.1 Parallelism vs. Concurrency; William Stallings, Operating Systems, 9th ed. (Pearson, 2018), Ch. 3.1-3.2.",
+      "boundary": "simplified",
+      "boundaryNote": "Discrete ticks model 1-CPU interleaving in Beat 1 (cpus = 1) and 2-CPU simultaneous execution in Beats 2-4 (cpus = 2) without modeling cache coherence or SMP lock contention.",
+      "misconception": "One doctor can treat two patients simultaneously, or leaving the second clinic room idle while patients wait in Active Ready still finishes the shift on time.",
+      "misconceptionSource": "Frequent confusion between concurrency (interleaved progress on 1 core) and parallelism (simultaneous execution on multiple cores).",
+      "dependsOn": [
+        "K1"
+      ],
+      "mechanic": "Each room holds at most one Running patient per tick. Unlocking Room 2 doubles per-tick treatment throughput; idling while any room is empty and Active Ready is non-empty leaves CPU capacity unused and causes queue timeouts.",
+      "verification": "rules.js apply(): both rooms advance prog by 1 on the same tick when occupied (parallelTicks++); tags(): dispatching to an empty room is K2:follow, idling when a room is empty and ready > 0 is K2:violate.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "When a running process requests I/O (a lab blood test or scan), it immediately yields the CPU and moves to Active Blocked; it cannot run again until the I/O event completes and automatically returns it to Active Ready.",
+      "source": "William Stallings, Operating Systems: Internals and Design Principles, 9th ed. (Pearson, 2018), Ch. 3.2 Five-State Process Model (Running -> Blocked -> Ready); Silberschatz et al., 10th ed., Ch. 3.1.2 Process State.",
+      "boundary": "simplified",
+      "boundaryNote": "Lab I/O runs for deterministic integer ticks (2-3 ticks) independent of CPU usage and automatically fires an I/O-complete transition without explicit interrupt handlers.",
+      "misconception": "A doctor should wait inside the room until the patient's lab test finishes, or a blocked patient can be scheduled straight back to the doctor before the report arrives.",
+      "misconceptionSource": "Students often treat I/O waits as busy-waiting on the CPU instead of yielding the processor to another Ready process.",
+      "dependsOn": [
+        "K2"
+      ],
+      "mechanic": "Completing work1 on a lab patient moves them Running -> Active Blocked and frees the clinic room immediately so another Active Ready patient can run while the lab runs in the background.",
+      "verification": "rules.js step: lab patients leave Running for Blocked (freeing rooms[r]) and return to Ready when labRem reaches 0; dispatch ignores Blocked patients; idling with an empty room while someone is Ready is K3:violate.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "When resident memory is full (Running + Active Ready + Active Blocked == memCap), suspend an Active Blocked process to Blocked Suspended to free a memory slot instead of swapping out an Active Ready process needed by the CPU.",
+      "source": "William Stallings, Operating Systems: Internals and Design Principles, 9th ed. (Pearson, 2018), Ch. 3.2 Suspended Processes & Figure 3.9 Seven-State Transition Diagram.",
+      "boundary": "simplified",
+      "boundaryNote": "Each resident process occupies 1 equal memory slot (memCap = 4 in early beats, 3 in peak rush), and swapping moves one process between in-clinic memory and the outdoor swap pavilion per action.",
+      "misconception": "Swapping out an Active Ready patient is just as good as swapping out an Active Blocked patient, or suspending patients unnecessarily when memory is not full is harmless.",
+      "misconceptionSource": "Stallings Ch. 3.2 notes that swapping blocked processes frees main memory without starving ready work for the processor.",
+      "dependsOn": [
+        "K3"
+      ],
+      "mechanic": "When residentCount == memCap, admission and activation are blocked until a resident process finishes or is suspended. Suspending an Active Blocked patient frees memory while their lab test continues outdoors; suspending an Active Ready patient when a blocked process exists or a CPU is free hurts throughput.",
+      "verification": "rules.js tags(): suspend-blocked when memory is full and arrivals/susp-ready wait is K4:follow; suspend-ready when a blocked patient exists, a CPU is idle, or memory is not full is K4:violate.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "When a Blocked Suspended process receives its I/O event (lab report arrives while outdoors), it transitions to Ready Suspended — NOT directly to Active Ready or Running — and must be explicitly Activated back into memory before a doctor can see it.",
+      "source": "William Stallings, Operating Systems: Internals and Design Principles, 9th ed. (Pearson, 2018), Ch. 3.2 Figure 3.9 Seven-State Transition Diagram (Blocked/Suspend -> Ready/Suspend -> Ready -> Running).",
+      "boundary": "simplified",
+      "boundaryNote": "Outdoor lab completion moves susp-blocked -> susp-ready automatically, and activate-ready brings one patient back into Active Ready when residentCount < memCap.",
+      "misconception": "Once a suspended patient's lab report comes out, they can walk straight into a clinic room without activation, or activating a still-blocked patient is just as useful as activating a Ready Suspended one.",
+      "misconceptionSource": "One of the most frequently tested distinctions in seven-state process transition diagrams (Blocked/Suspend -> Ready/Suspend vs. Activate -> Ready).",
+      "dependsOn": [
+        "K4"
+      ],
+      "mechanic": "dispatch-0 and dispatch-1 cannot target susp-ready patients. Players must free a clinic slot and execute activate-ready to bring report-ready patients back to Active Ready before their patience expires; calling activate-blocked while ready work waits wastes scarce memory.",
+      "verification": "rules.js: labRem == 0 on susp-blocked sets st = 'susp-ready'; only activate-ready moves susp-ready -> ready (K5:follow); activate-blocked while ready/job waits or taking the last slot with a routine job instead of urgent/finishing susp-ready is K5:violate.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K6",
+      "kind": "skill",
+      "statement": "Preempting a running process moves it from Running back to Active Ready while preserving its execution progress (PC) inside its PCB, allowing an urgent high-priority process to run immediately and the preempted process to resume later without restarting.",
+      "source": "Abraham Silberschatz et al., Operating System Concepts, 10th ed. (Wiley, 2018), Ch. 3.1.3 PCB & Ch. 5.1.2 Preemptive Scheduling; William Stallings, 9th ed., Ch. 3.2 Running -> Ready transition.",
+      "boundary": "simplified",
+      "boundaryNote": "Context-switch preemption happens explicitly via the preempt action when all clinic rooms are occupied by routine patients and an urgent or near-timeout patient waits in Active Ready.",
+      "misconception": "Interrupting a running consultation discards all progress made so far, or an urgent patient must wait until every routine consultation fully finishes.",
+      "misconceptionSource": "Common misunderstanding of context switching and the role of the PCB in saving execution state.",
+      "dependsOn": [
+        "K1",
+        "K2"
+      ],
+      "mechanic": "Executing preempt saves the routine patient's prog in their PCB, returns them to Active Ready, and seats the urgent patient in the clinic room so they do not time out.",
+      "verification": "rules.js apply('preempt'): routine patient returns to st = 'ready' with identical prog and wasPreempted = true, while urgent patient enters st = 'running' (K6:follow); idling when urgent patience is critical and preempt is legal is K6:violate.",
+      "asOf": "2026-12-09"
+    }
+  ]
+}

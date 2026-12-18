@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { packageLayoutProblems } from '../lib/package-layout.mjs';
-import { serve } from '../lib/runtime.mjs';
+import { serve } from '../../core/runtime.mjs';
 import { caseText, guidedOptions, sourceEvidence } from './fixtures/guided-rule-card.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));

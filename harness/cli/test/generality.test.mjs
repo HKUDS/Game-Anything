@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { copySuite } from '../lib/copy.mjs';
 import { i18nSuite } from '../lib/i18n.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 const exec = promisify(execFile);
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
@@ -119,7 +119,7 @@ test('an HTML language is sufficient for a game with inline copy and no locale t
   assert.equal(result.status, 'PASS', result.suites.i18n.summary + ' / ' + result.suites.copy.summary);
 });
 
-test('missing claim declarations keep groundTruth and env required, only explicit false opts out', async (t) => {
+test('explicit diagnostic suites run unless opted out on a player package', async (t) => {
   const { root, manifest, save } = await fixture(t);
   const missing = await verify(root, 'groundTruth,env');
   assert.equal(missing.status, 'FAIL');
@@ -134,8 +134,8 @@ test('missing claim declarations keep groundTruth and env required, only explici
   assert.equal(knowledge.suites.groundTruth.summary, 'opted out in ga.json claims');
 
   const portfolioKnowledge = await verify(root, 'groundTruth', '--profile', 'portfolio');
-  assert.equal(portfolioKnowledge.status, 'FAIL');
-  assert.match(portfolioKnowledge.suites.groundTruth.summary, /portfolio requires claims.knowledge to be true/);
+  assert.equal(portfolioKnowledge.suites.groundTruth.status, 'NOT_APPLICABLE');
+  assert.equal(portfolioKnowledge.scope, 'subset');
 
   manifest.claims = { agents: false };
   await save();
@@ -143,8 +143,8 @@ test('missing claim declarations keep groundTruth and env required, only explici
   assert.equal(agents.status, 'PASS');
   assert.ok(Object.values(agents.suites).every(({ status }) => status === 'NOT_APPLICABLE'));
   const portfolio = await verify(root, 'determinism,env', '--profile', 'portfolio');
-  assert.equal(portfolio.status, 'FAIL');
-  assert.match(portfolio.suites.env.summary, /portfolio requires claims.agents to be true/);
+  assert.equal(portfolio.suites.env.status, 'NOT_APPLICABLE');
+  assert.equal(portfolio.scope, 'subset');
   const defaultKnowledge = await verify(root, 'groundTruth');
   assert.equal(defaultKnowledge.suites.groundTruth.status, 'FAIL');
 });

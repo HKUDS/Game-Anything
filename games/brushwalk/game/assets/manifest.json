@@ -1,0 +1,625 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "three/three.module.js",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "three/three.core.js",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "flowers.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://commons.wikimedia.org/wiki/File:Vincent_Willem_van_Gogh_127.jpg"
+      }
+    },
+    {
+      "path": "wheat.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "CC0",
+        "author": "Vincent van Gogh",
+        "url": "https://www.metmuseum.org/art/collection/search/436535"
+      }
+    },
+    {
+      "path": "stars.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg"
+      }
+    },
+    {
+      "path": "atlas/0.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/1.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/2.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/3.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/4.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/5.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/6.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/7.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/8.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/9.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/10.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/11.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/12.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/13.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/14.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/15.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/16.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/17.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/18.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/19.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/20.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/21.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/22.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/23.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/24.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/25.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/26.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/27.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/28.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/29.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/30.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/31.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/32.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/33.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/34.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/35.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/36.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/37.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/38.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/39.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/40.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/41.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/42.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/43.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/44.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/45.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/46.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/47.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/48.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/49.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/50.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/51.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/52.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/53.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/54.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "atlas/55.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "reuse",
+        "license": "public domain",
+        "author": "Vincent van Gogh",
+        "url": "https://art-vangogh.com/paintings/"
+      }
+    },
+    {
+      "path": "works.js",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "license": "CC0",
+        "author": "Wikidata contributors",
+        "url": "https://www.wikidata.org/wiki/Wikidata:Licensing"
+      }
+    }
+  ]
+}

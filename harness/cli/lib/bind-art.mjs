@@ -1,6 +1,6 @@
 import { lstatSync } from 'node:fs';
 import { parse } from 'parse5';
-import { ART_LINES, OPEN_ASSET_LICENSE, assetAttribution, loadManifest } from './assets.mjs';
+import { ART_LINES, OPEN_ASSET_LICENSE, assetAttribution, loadManifest } from '../../tools/assets.mjs';
 
 const formats = {
   img: [/\.(png|jpe?g|webp|avif|gif|svg)$/i, ['sprite', 'background', 'ui', 'icon', 'tile', 'texture', 'animation', 'reference']],

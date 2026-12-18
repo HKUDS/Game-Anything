@@ -6,13 +6,14 @@ import { init, parse } from 'es-module-lexer';
 
 const core = ['firstlook-scoring', 'i18n-diagnostics', 'runtime-manifest'];
 const shared = new Set(['harness/cli/ga.mjs', 'harness/cli/lib/runtime.mjs', 'harness/cli/lib/registry.mjs',
-  'harness/cli/lib/agents.browser.js', 'harness/agent-api/js/env-runtime.mjs', 'registry.json']);
+  'harness/core/agents.browser.js', 'harness/core/runtime.mjs', 'harness/agent-api/js/env-runtime.mjs', 'registry.json']);
 
 // Dependencies passed to spawned CLI commands or assembled from fixture variants at runtime.
 const overrides = [
+  [/^(?:harness\/(?:core|evaluation|feedback|tools)\/[^/]+\.mjs|modes\/(?:routing\.json|native\/))/, ['creation-modes', 'flow', 'browser-verification', 'harness-verification']],
   [/^harness\/cli\/lib\/i18n\.mjs$/, ['ga', 'i18n', 'i18n-switch', 'i18n-locales', 'starters-i18n', 'harness-verification']],
   [/^harness\/cli\/lib\/(?:suites|envgate|assets|perf)\.mjs$/, ['ga', 'harness-verification', 'realtime', 'starter3d', 'scene', 'starters-env']],
-  [/^harness\/cli\/lib\/(?:init\.mjs|styles\.mjs)$|^(?:harness\/kits\/style-packs|harness\/kits\/genre-templates|harness\/kits\/engine-templates)\/|^harness\/skills\/ga-build\/starter(?:-|\/)/,
+  [/^harness\/cli\/lib\/(?:init\.mjs|styles\.mjs)$|^(?:modes\/guided\/style-packs|modes\/guided\/templates|modes\/guided\/starters)\/|^modes\/guided\/skills\/ga-build\/starter(?:-|\/)/,
     ['ga', 'engine-init', 'genre-templates', 'realtime', 'record', 'record-scene', 'record-serial', 'starter3d', 'scene',
       'starters-env', 'starters-i18n', 'styles', 'three-kit', 'three-kit-traveler']],
   [/^harness\/cli\/lib\/(?:arena|commands-env|env|env-analytics|evolve|runcard|window)\.mjs$/,
@@ -32,13 +33,13 @@ const overrides = [
   [/^harness\/cli\/test\/fixtures\/ux-/, ['ux']],
   [/^harness\/cli\/test\/fixtures\/perf-/, ['perf']],
   [/^harness\/cli\/test\/fixtures\/interview-/, ['interview']],
-  [/^harness\/skills\/ga-roles\/roles\//, ['team']],
-  [/^harness\/skills\/ga-animation\/kit\/families\//, ['anim-kit']],
-  [/^harness\/kits\/schemas\/game-api\.md$/, ['harness-verification']],
+  [/^modes\/guided\/skills\/ga-roles\/roles\//, ['team']],
+  [/^modes\/guided\/skills\/ga-animation\/kit\/families\//, ['anim-kit']],
+  [/^harness\/core\/schemas\/game-api\.md$/, ['harness-verification']],
 ];
 
 const script = /\.(?:[cm]?js)$/;
-const repoPath = /(['"])((?:harness\/cli|harness\/agent-api|integrations|gamehub|games|harness\/kits\/genre-templates|harness\/kits\/schemas|harness\/skills|harness\/kits\/style-packs|harness\/kits\/engine-templates)\/[\w./-]+)\1/g;
+const repoPath = /(['"])((?:harness\/(?:core|cli|evaluation|feedback|tools)|modes\/native|harness\/agent-api|integrations|gamehub|games|modes\/guided\/templates|harness\/core\/schemas|modes\/guided\/skills|modes\/guided\/style-packs|modes\/guided\/starters)\/[\w./-]+)\1/g;
 const fixturePath = /(['"])(\.?\/?fixtures\/[\w./-]+)\1/g;
 const literalUrl = /new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url\s*\)/g;
 
@@ -73,7 +74,7 @@ function dependencyGraph(root, changed) {
     function add(target, { importEdge = false, directory = false } = {}) {
       if (!target) return;
       const name = target.replace(/\/$/, '');
-      if (['harness/cli', 'harness/cli/test', 'harness/cli/test/fixtures', 'harness/skills', 'games', 'harness/kits/schemas', 'harness/kits/style-packs'].includes(name)) return;
+      if (['harness/cli', 'harness/cli/test', 'harness/cli/test/fixtures', 'modes/guided/skills', 'games', 'harness/core/schemas', 'modes/guided/style-packs'].includes(name)) return;
       if (name === 'harness/cli/ga.mjs' && !importEdge) return; // CLI invocations are mapped by command family.
       const info = statSync(join(base, name), { throwIfNoEntry: false });
       if (info?.isDirectory() || directory || changedDirectories.has(name)) result.add(name + '/');

@@ -6,8 +6,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { contributorProblems, readCatalogConfig } from '../harness/cli/lib/registry.mjs';
 import { playableIdentity } from '../harness/cli/lib/blind.mjs';
 import { localeConfig as packageLocales, shippedLocale } from '../harness/cli/lib/presentation.mjs';
-import { gameReady, openPackageFile } from '../harness/cli/lib/runtime.mjs';
-import { ruleSourceProblems } from '../harness/skills/ga-domain/rule-sources.mjs';
+import { gameReady, openPackageFile } from '../harness/core/runtime.mjs';
+import { ruleSourceProblems } from '../modes/guided/skills/ga-domain/rule-sources.mjs';
 import { entryPattern, gameHeaders, listing, localeConfig, statsOrigin } from './policy.mjs';
 import copy from './launch-copy.mjs';
 import { buildDigestPattern, matchesDownloadReceipt } from './strings.mjs';
@@ -54,7 +54,8 @@ export function catalogHistory(root, registry = [], git = (...args) => {
   return result.status === 0 ? result.stdout.trim() : '';
 }) {
   // A package or fixture nested in another repository is not its own catalog checkout.
-  const inGit = git('rev-parse', '--show-toplevel') === root;
+  const gitRoot = git('rev-parse', '--show-toplevel');
+  const inGit = Boolean(gitRoot) && path.resolve(gitRoot) === path.resolve(root);
   const history = inGit ? git('log', '--first-parent', '--format=%cs %H', '--', 'registry.json') : '';
   const rows = history ? history.split('\n') : [];
   const registered = new Map();
@@ -71,7 +72,22 @@ export function catalogHistory(root, registry = [], git = (...args) => {
       snapshot = previous;
     }
   }
+  // First publication is membership in the public catalogue, independent of later package edits.
+  const listed = new Map();
+  if (inGit && git('rev-parse', '--is-shallow-repository') !== 'true') {
+    for (const file of ['gamehub/catalog.config.json', 'registry.json']) {
+      const commits = git('log', '--first-parent', '--reverse', '--format=%cs %H', '--', file);
+      for (const line of commits.split('\n').filter(Boolean)) {
+        const [day, sha] = line.split(' ');
+        let data;
+        try { data = JSON.parse(git('show', `${sha}:${file}`)); } catch { continue; }
+        const ids = file === 'registry.json' ? (data.games ?? []).map(entry => entry.id) : data.firstParty ?? [];
+        for (const id of ids) if (!listed.has(id) || day < listed.get(id)) listed.set(id, day);
+      }
+    }
+  }
   return {
+    gameListed: id => listed.get(id) ?? null,
     registryUpdated: date(rows[0]?.split(' ')[0]),
     gameUpdated(id, source) {
       const packageDate = inGit && source?.kind !== 'standalone' ?
@@ -99,7 +115,9 @@ function credits(manifest, registration, repo) {
   if (manifest.contributors === undefined) return [{ name: 'Game-Anything Team', url: repo }];
   const problems = contributorProblems(manifest.contributors);
   if (problems.length) throw new Error(problems.join('; '));
-  return manifest.contributors;
+  const github = copy[manifest.id]?.github;
+  return manifest.contributors.map(person => github && person.name === github && !person.url
+    ? { ...person, url: `https://github.com/${github}` } : person);
 }
 
 function gameGenre(manifest, languages) {
@@ -113,7 +131,16 @@ function gameGenre(manifest, languages) {
   return en && zh ? { en, 'zh-CN': zh } : null;
 }
 
-export function catalogCard(manifest, table, languages, { entry = manifest, registration, repo, updated,
+export function catalogFacets(manifest, listedAt) {
+  const modes = Array.isArray(manifest.playerModes) ? manifest.playerModes : [];
+  return {
+    listedAt: listedAt ?? null,
+    playerModes: [...new Set(modes.filter(mode => mode === 'single' || mode === 'multi'))],
+    ...(Number.isFinite(manifest.minutes) && manifest.minutes > 0 && { minutes: manifest.minutes }),
+  };
+}
+
+export function catalogCard(manifest, table, languages, { entry = manifest, registration, repo, updated, listedAt = null,
   cover = null, playable = false } = {}) {
   return {
     ...listing(entry, table, cover, languages),
@@ -129,6 +156,7 @@ export function catalogCard(manifest, table, languages, { entry = manifest, regi
     community: Boolean(registration),
     updated,
     genre: gameGenre(manifest, languages),
+    ...catalogFacets(manifest, listedAt),
   };
 }
 
@@ -193,10 +221,12 @@ async function media(directory, id, discovered) {
     return null;
   }
 
-  // Cards show the untitled key art and the page sets the title. Packed covers stay for store listings.
+  // Prefer key art. A localized store cover already includes its title.
   async function cover(locale, ratio) {
     const art = await pick([`keyart-${ratio}.webp`, `keyart-${ratio}.png`, `keyart-${ratio}.jpg`]);
-    return art ? { url: art, titled: false } : null;
+    if (art) return { url: art, titled: false };
+    const packed = await pick(['webp', 'png', 'jpg'].map(ext => `cover-${ratio}.${locale}.${ext}`));
+    return packed ? { url: packed, titled: true } : null;
   }
 
   const covers = Object.fromEntries(await Promise.all(locales.map(async (locale) => [locale, {
@@ -275,7 +305,7 @@ async function launchPackage(directory, id, { publicRelease, warn, repo, history
     }
   }
   if (!artwork.covers.en.wide && !artwork.covers['zh-CN'].wide) warn(`${id}: no landscape cover yet`);
-  const card = { ...catalogCard(manifest, table, languages, { repo, updated: history.gameUpdated(id) }), ...artwork, documents };
+  const card = { ...catalogCard(manifest, table, languages, { repo, updated: history.gameUpdated(id), listedAt: history.gameListed?.(id) }), ...artwork, documents };
   return { game: manifest, directory, card, table, languages, publicFiles, html };
 }
 
@@ -335,7 +365,24 @@ export function bindLaunchReadiness(html, headers, { id, buildDigest, hubOrigin 
   poll();
 })();`;
   const tag = `<script>${script}</script>`;
-  const csp = headers['Content-Security-Policy'].replace(/(script-src [^;]+)/, `$1 ${digest(script)}`);
+  // Rapier compiles its bundled WebAssembly on this isolated game origin.
+  // Re-review the playable bytes before allowing a new version to compile Wasm.
+  // The author's launch document includes one inline ES module. Pin its
+  // exact bytes too, so no other inline script can execute in this origin.
+  const moduleHash = "'sha256-GxEQ7+8TMOXr6gG1N2c4gY8Grm9GhQ2RCc7m5ekiERY='";
+  const rapier = id === 'wreck-it' && buildDigest === 'sha256:f714a6c586b27fd0b7ed82365cc87db84ee3efda63fb02bd88ccf2f168e3b672';
+  let policy = headers['Content-Security-Policy'];
+  if (rapier && policy.includes('style-src-attr ')) {
+    // Only the literal SVG position and the finite grid/atlas choices emitted
+    // by the reviewed menu. Hashing template source does not authorize its output.
+    const menu = ['position:absolute', 'width:0', '--columns:3', '--columns:4', '--columns:5'];
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 5; col++) menu.push(`background-position:${col * 25}% ${row * 100 / 3}%`);
+    }
+    policy = policy.replace(/style-src-attr [^;]+/, directive => directive + ' ' + menu.map(digest).join(' '));
+  }
+  const csp = policy.replace(/(script-src [^;]+)/,
+    `$1 ${digest(script)}${rapier ? " 'wasm-unsafe-eval' " + moduleHash : ''}`);
   const bodyEnd = html.lastIndexOf('</body>');
   return {
     html: bodyEnd === -1 ? html + tag : html.slice(0, bodyEnd) + tag + html.slice(bodyEnd),

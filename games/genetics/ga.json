@@ -1,5 +1,6 @@
 {
  "id": "genetics",
+ "license": { "code": "MIT", "file": "LICENSE" },
  "title": "What Will Bloom",
  "titleZh": "开什么花",
  "tagline": "Breed greenhouse snapdragons across generations to deliver each customer's exact flower before the deadline.",
@@ -7,6 +8,7 @@
  "knowledgeGoal": "Plan crosses from visible phenotypes and pedigrees: expose hidden recessives by crossing carriers, prove a dominant plant true-breeding with a test cross before selling it as seed, and pick the parent whose linked alleles sit on the same chromosome.",
  "playerCapability": "Choose the cross that maximises the chance of the target phenotype from phenotype, pedigree and progeny records.",
  "genre": "breeding sim (greenhouse order management)",
+ "playerModes": ["single"],
  "minutes": 8,
  "entry": "game/index.html",
  "version": "0.1.1",

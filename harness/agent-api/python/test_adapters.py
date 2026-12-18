@@ -79,6 +79,22 @@ def limit_fixture(package, simultaneous, *, solo=False, limit=2):
 
 
 class VecEnvTests(unittest.TestCase):
+    def test_step_selected_rejects_two_indices_for_one_worker(self):
+        with VecEnv(MARKET, 2) as env:
+            env.reset(seeds=[100001, 100002], options={"split": "train", "difficulty": 3})
+            before = [worker.snapshot() for worker in env.workers]
+            with patch.object(env._pool, "submit", wraps=env._pool.submit) as submit:
+                with self.assertRaisesRegex(ValueError, "same worker"):
+                    env.step_selected({0: "crate-half", 1: "crate-half", -1: "crate-half"})
+                submit.assert_not_called()
+            self.assertEqual([worker.snapshot() for worker in env.workers], before)
+
+            # A negative index on its own still addresses the last worker.
+            futures = env.step_selected({-1: "crate-half"})
+            self.assertEqual(list(futures), [-1])
+            self.assertEqual(futures[-1].result()[1], -30.0)
+            self.assertEqual(env.workers[0].snapshot(), before[0])
+
     def test_step_selected_rejects_out_of_range_index_before_stepping(self):
         with VecEnv(MARKET, 2) as env:
             env.reset(seeds=[100001, 100002], options={"split": "train", "difficulty": 3})
@@ -196,6 +212,27 @@ class PettingZooTests(unittest.TestCase):
                     finally:
                         env.close()
 
+    def test_aec_unmasked_samples_follow_the_active_seat(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp)
+            seat_fixture(package, simultaneous=False)
+            env = aec_env(package)
+            try:
+                env.reset(seed=0)
+                for name in ("bid", "pass", "bid", "pass"):
+                    seat = env.agent_selection
+                    expected = env.action_ids.index(name)
+                    mask = env.infos[seat]["action_mask"]
+                    np.testing.assert_array_equal(np.flatnonzero(mask), [expected])
+                    mask.fill(0)
+                    space = env.action_space(seat)
+                    space.seed(0)
+                    samples = [space.sample() for _ in range(8)]
+                    self.assertEqual({sample["id"] for sample in samples}, {expected})
+                    env.step(samples[0])
+            finally:
+                env.close()
+
     def test_parallel_unmasked_samples_follow_current_legal_actions(self):
         with tempfile.TemporaryDirectory() as tmp:
             package = Path(tmp)
@@ -218,6 +255,38 @@ class PettingZooTests(unittest.TestCase):
                 self.assertEqual(env.agents, [])
             finally:
                 env.close()
+
+    def test_simultaneous_reset_skips_seats_already_finished(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp)
+            limit_fixture(package, simultaneous=True)
+            with (package / "game/rules.js").open("a") as rules:
+                rules.write("""
+window.GAME_RULES.env.seatStatus = (s, seat) =>
+  seat === 'left' && s.seed === 17 ? 'lost' : window.GAME_RULES.status(s);
+""")
+
+            for adapter in (parallel_env, aec_env):
+                with self.subTest(adapter=adapter.__name__):
+                    env = adapter(package)
+                    try:
+                        result = env.reset(seed=17)
+                        self.assertEqual(env.agents, ["right"])
+                        move = env.action_space("right").sample()
+                        if adapter is parallel_env:
+                            observations, infos = result
+                            self.assertEqual(set(observations), {"right"})
+                            self.assertEqual(set(infos), {"right"})
+                            _, rewards, _, _, _ = env.step({"right": move})
+                            self.assertEqual(set(rewards), {"right"})
+                        else:
+                            self.assertEqual(env.agent_selection, "right")
+                            env.step(move)
+
+                        env.reset(seed=18)
+                        self.assertEqual(env.agents, ["left", "right"])
+                    finally:
+                        env.close()
 
     def test_pettingzoo_keeps_surviving_seat_until_cutoff(self):
         for simultaneous in (False, True):

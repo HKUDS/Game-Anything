@@ -52,3 +52,19 @@ evidence within the recorded scope.
 For a research comparison, declare mechanically distinct families, keep
 fitting and selection outside the test families, and freeze every reported
 checkpoint before scoring. [RL standard](RL_STANDARD.md) · [Run card](RUN_CARD.md)
+
+## WRECK IT! training contracts
+
+For the original WRECK IT! rules, `ga env` applies a training adapter to
+split descriptors. The four tiers draw from contracts 1, 2–3, 4–6 and 7–8.
+Each seed reserves a subset of existing parts. Reserved parts still carry
+their original weight and support loads. They are excluded from the agent's
+candidate list and removal actions. Read the legal actions at every step.
+The adapter contributes to the environment identity. Record that identity
+alongside the playable digest when saving runs.
+
+Numeric campaign resets, the shipped game and ordinary GameHub play retain
+the author's controls and original levels. The CLI estimates support from
+static geometry. Browser parity replays the constrained actions in the
+original live simulation, including impacts and failures. A successful
+sample does not guarantee stability on other routes.

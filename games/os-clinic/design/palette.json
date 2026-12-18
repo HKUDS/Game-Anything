@@ -1,0 +1,38 @@
+{
+  "palette": {
+    "sky": "#4c2b44",
+    "surface": "#f9ce9e",
+    "ink": "#38243a",
+    "accent": "#ae4f43",
+    "on-accent": "#ffffff",
+    "danger": "#9b3546",
+    "success": "#35614e",
+    "mid": "#8b4860",
+    "night": "#302033",
+    "ground": "#d48764"
+  },
+  "properties": {
+    "--ga-font": "\"Silkscreen\", \"PingFang SC\", \"Noto Sans CJK SC\", system-ui, sans-serif",
+    "--ga-weight": "400",
+    "--ga-type-small": "12px",
+    "--ga-type-body": "16px",
+    "--ga-type-label": "22px",
+    "--ga-type-title": "34px",
+    "--ga-type-display": "54px",
+    "--ga-type-readable": "18px",
+    "--ga-space-xs": "4px",
+    "--ga-space-sm": "8px",
+    "--ga-space-md": "12px",
+    "--ga-space-lg": "20px",
+    "--ga-space-xl": "32px",
+    "--ga-radius-action": "0px",
+    "--ga-radius-edge": "0px",
+    "--ga-radius-icon": "50%",
+    "--ga-border": "3px",
+    "--ga-shadow": "4px 4px 0 #38243a",
+    "--ga-ease": "cubic-bezier(.22,.75,.27,1)",
+    "--ga-fast": "125ms",
+    "--ga-action": "440ms",
+    "--ga-idle": "2800ms"
+  }
+}

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { anim } from '../lib/anim.mjs';
 import { i18nSuite } from '../lib/i18n.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 let browser;
 before(async () => { browser = await openBrowser(); });
@@ -25,8 +25,8 @@ async function fixture(t, name, edit) {
 test('animation passes a one-time first-click stall and catches a recurring stall', async (t) => {
   for (const once of [true, false]) {
     const ctx = await fixture(t, 'anim-good', async (html, root) => {
-      await cp(new URL('../../skills/ga-animation/kit/', import.meta.url), path.join(root, 'game/animation'), { recursive: true });
-      await cp(new URL('../../skills/ga-build/kit/life/', import.meta.url), path.join(root, 'game/life'), { recursive: true });
+      await cp(new URL('../../../modes/guided/skills/ga-animation/kit/', import.meta.url), path.join(root, 'game/animation'), { recursive: true });
+      await cp(new URL('../../../modes/guided/skills/ga-build/kit/life/', import.meta.url), path.join(root, 'game/life'), { recursive: true });
       return html.replace('data-variant="good"', 'data-variant="timing-fixture"');
     });
     ctx.pkg.manifest.anim.cases.length = 1;

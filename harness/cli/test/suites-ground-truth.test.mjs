@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { playableIdentity } from '../lib/blind.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
-import { groundTruth } from '../lib/suites.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
+import { groundTruth } from '../../evaluation/suites.mjs';
 import { fixture as boundCampaign } from './fixtures/bound-campaign/package.mjs';
 import { materializeFixture } from './fixtures/materialize.mjs';
 

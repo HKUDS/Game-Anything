@@ -1,0 +1,54 @@
+{
+  "id": "relay",
+  "title": "Relay 09",
+  "titleZh": "09 号中继站",
+  "domain": "Morse code and communication",
+  "domainZh": "摩尔斯电码与通信",
+  "genre": {
+    "en": "Signal puzzle",
+    "zh-CN": "信号解谜"
+  },
+  "minutes": 5,
+  "engine": "3d",
+  "entry": "game/index.html",
+  "version": "1.0.0",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "orientation": "any",
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN",
+    "dir": "game/i18n"
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "first-input",
+        "events": [
+          {
+            "kind": "click",
+            "target": "#go"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "ready"
+          ],
+          "changes": true
+        }
+      }
+    ]
+  },
+  "knowledgeGoal": "Decode short and long signals in Morse code and transmit each letter back in sequence."
+}

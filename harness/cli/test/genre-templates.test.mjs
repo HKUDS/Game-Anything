@@ -6,13 +6,13 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { loadEnv } from '../lib/env.mjs';
-import { checkManifest } from '../lib/assets.mjs';
-import { loadPackage } from '../lib/runtime.mjs';
+import { checkManifest } from '../../tools/assets.mjs';
+import { loadPackage } from '../../core/runtime.mjs';
 import { tableProblems } from '../lib/i18n.mjs';
-import { lintRequirements } from '../lib/suites.mjs';
-import { materializeTemplate } from '../../kits/genre-templates/build.mjs';
-import { discoverTemplates, templateRoot } from '../../kits/genre-templates/registry.mjs';
-import { checkRuleSources } from '../../skills/ga-domain/rule-sources.mjs';
+import { lintRequirements } from '../../evaluation/suites.mjs';
+import { materializeTemplate } from '../../../modes/guided/templates/build.mjs';
+import { discoverTemplates, templateRoot } from '../../../modes/guided/templates/registry.mjs';
+import { checkRuleSources } from '../../../modes/guided/skills/ga-domain/rule-sources.mjs';
 
 const variants = {
   'room-management': ['default', 'bicycle', 'print'],
@@ -23,7 +23,7 @@ const variants = {
 test('all themes build from their editable sources', () => {
   const manifests = discoverTemplates();
   const themes = manifests.reduce((count, manifest) => count + manifest.themes.length, 0);
-  const output = execFileSync(process.execPath, ['harness/kits/genre-templates/build.mjs', '--check'], { encoding: 'utf8' });
+  const output = execFileSync(process.execPath, ['modes/guided/templates/build.mjs', '--check'], { encoding: 'utf8' });
   assert.equal(output.trim(), `${themes} themes from ${manifests.length} genre templates built successfully`);
 });
 
@@ -77,21 +77,21 @@ test('fresh Story RPG ships provenance outside its asset inventory', async (t) =
 test('--check identifies a template directory with a broken manifest', async (t) => {
   const workspace = await mkdtemp(path.join(tmpdir(), 'ga-broken-template-'));
   t.after(() => rm(workspace, { recursive: true, force: true }));
-  const root = path.join(workspace, 'harness', 'kits', 'genre-templates');
+  const root = path.join(workspace, 'modes/guided/templates');
   await mkdir(path.join(root, 'broken-template'), { recursive: true });
   await mkdir(path.join(root, '_shared'));
   for (const file of ['build.mjs', 'registry.mjs', 'production.mjs', '_shared/build-rules.mjs', '_shared/policy.mjs', '_shared/publish-dir.mjs']) {
     await cp(path.join(templateRoot, file), path.join(root, file));
   }
   // build.mjs applies the shared package layout rule.
-  for (const file of ['harness/cli/lib/package-layout.mjs', 'harness/kits/schemas/package-layout.json']) {
+  for (const file of ['harness/cli/lib/package-layout.mjs', 'harness/core/schemas/package-layout.json']) {
     await mkdir(path.dirname(path.join(workspace, file)), { recursive: true });
     await cp(path.join(templateRoot, '..', '..', '..', file), path.join(workspace, file));
   }
   await writeFile(path.join(root, 'broken-template', 'template.json'), JSON.stringify({ id: 'wrong-id' }));
   const result = spawnSync(process.execPath, [path.join(root, 'build.mjs'), '--check'], { encoding: 'utf8' });
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /harness\/kits\/genre-templates\/broken-template\/template\.json: id must match its directory \(broken-template\)/);
+  assert.match(result.stderr, /modes\/guided\/templates\/broken-template\/template\.json: id must match its directory \(broken-template\)/);
 });
 
 test('fresh ga init emits complete first-look answer keys for every shipped locale', async (t) => {
@@ -153,7 +153,7 @@ test('data-only variants preserve browser code and support the same public headl
         if (theme === 'default') rendered[file] = body;
         else assert.equal(body, rendered[file], family + '/' + file);
       }
-      const compiler = fileURLToPath(new URL('../../kits/genre-templates/_shared/build-rules.mjs', import.meta.url));
+      const compiler = fileURLToPath(new URL('../../../modes/guided/templates/_shared/build-rules.mjs', import.meta.url));
       execFileSync(process.execPath, [compiler, root, '--check']);
       const env = await loadEnv(root);
       try {

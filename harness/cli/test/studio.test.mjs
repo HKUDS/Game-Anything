@@ -5,11 +5,11 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {catalog} from '../lib/studio.mjs';
 import {assemble} from '../lib/scene-assembly.mjs';
-import {serve,openBrowser} from '../lib/runtime.mjs';
+import {serve,openBrowser} from '../../core/runtime.mjs';
 import {RECIPES} from '../lib/art-recipe.mjs';
 import {SEARCH_KINDS} from '../lib/art-search.mjs';
-import {items,groups} from '../../kits/art-kits/studio/library.js';
-import {wav} from '../../kits/art-kits/studio/sound.js';
+import {items,groups} from '../../tools/art-kits/studio/library.js';
+import {wav} from '../../tools/art-kits/studio/sound.js';
 
 function fixture(t,html){
   const root=mkdtempSync(path.join(tmpdir(),'studio-'));
@@ -59,7 +59,7 @@ test('game entry renders actors, models, materials and on-demand feedback offlin
     <audio data-ga-studio="sound-pickup"></audio>
     <button onclick="document.querySelector('[data-ga-once]').dispatchEvent(new Event('ga-play'));document.querySelector('audio').play()">Collect</button>
     </body>`);
-  cpSync(new URL('../../kits/engine-templates/3d/game/assets/three/',import.meta.url),pkg.path('game/assets/three'),{recursive:true});
+  cpSync(new URL('../../../modes/guided/starters/3d/game/assets/three/',import.meta.url),pkg.path('game/assets/three'),{recursive:true});
   assemble(pkg,{studio:['dolly','button']});
   const server=await serve(pkg.root,{scope:'game'});
   const browser=await openBrowser('chromium');
@@ -80,7 +80,7 @@ test('game entry renders actors, models, materials and on-demand feedback offlin
 });
 
 test('local dialogue does not select a cloud voice when no local match exists',async()=>{
-  const {speakLocal}=await import('../../kits/art-kits/studio/sound.js');
+  const {speakLocal}=await import('../../tools/art-kits/studio/sound.js');
   assert.equal(speakLocal('你好','zh-CN',{getVoices:()=>[
     {lang:'zh-CN',localService:false},{lang:'en-US',localService:true}
   ]}),false);

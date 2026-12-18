@@ -1,22 +1,23 @@
 #!/usr/bin/env node
 // ga: the Game-Anything gate CLI. Exit 0 = pass, 1 = a check failed, 2 = usage / setup error.
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { useManagedRuntime } from '../core/managed-runtime.mjs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AGENT_SCRIPT, BROWSER_READY_MS, launchBrowser, loadPackage, openBrowser, serve, UsageError } from './lib/runtime.mjs';
+import { gameReady, AGENT_SCRIPT, BROWSER_READY_MS, launchBrowser, loadPackage, openBrowser, serve, UsageError } from '../core/runtime.mjs';
 import { gamePlatforms, platformViewport } from './lib/presentation.mjs';
 import { openPlayablePreview, serveRawPreview, waitForPreviewStop } from './lib/preview-origin.mjs';
-import { SUITES, capturePath, lintRequirements } from './lib/suites.mjs';
+import { SUITES, capturePath, lintRequirements } from '../evaluation/suites.mjs';
 import { runtimeDigest } from './lib/preview-runtime.mjs';
-import { artLines, checkManifest, checkPixels, generateAsset } from './lib/assets.mjs';
+import { artLines, checkManifest, checkPixels, generateAsset } from '../tools/assets.mjs';
 import { describeProvider, loadProviders } from './lib/providers/index.mjs';
 import { artSuite, buildBoard, referenceArtSuite, reviewedLook, shootRound, worldSuite } from './lib/art.mjs';
 import { ux, feel } from './lib/ux.mjs';
 import { notext } from './lib/notext.mjs';
 import { lifeSuite } from './lib/life.mjs';
 import { production } from './lib/production.mjs';
-import { envSuite } from './lib/envgate.mjs';
+import { envSuite } from '../evaluation/envgate.mjs';
 import { i18nSuite } from './lib/i18n.mjs';
 import { mastery } from './lib/mastery.mjs';
 import { coverage } from './lib/coverage.mjs';
@@ -27,7 +28,7 @@ import { runVisualJudge } from './lib/judge.mjs';
 import { isCommandHost } from './lib/review-host.mjs';
 import { formatTeam, readTeamPlan, saveTeamPlan, STUDIO_ROSTER } from './lib/team.mjs';
 import { anim } from './lib/anim.mjs';
-import { record } from './lib/record.mjs';
+import { record } from '../feedback/record.mjs';
 import { doctor } from './lib/doctor.mjs';
 import { buildStyleGallery, initWithStyle, listStylePacks, pickStylePack, refreshStylePack, styleConformance, styleLanguage, stylePackDigest, styleReview, verifyStyleIntegrity } from './lib/styles.mjs';
 import { resolveStyleChoice, styleInterview, studioInterview } from './lib/interview.mjs';
@@ -39,7 +40,9 @@ import { generateMedia, mediaReadiness } from './lib/media-gen.mjs';
 import { detectTier } from './lib/art-tiers.mjs';
 import { videoProviders } from './lib/video-gen.mjs';
 
-import { checkAssetLicenses, checkPreviewEntry, checkRegistry, detachedEvidenceDigest, machinePortions, packageInventory, portfolioGateProblems, registryAdmission, evidenceSet, evidenceSetProblems, pendingEvidence, portfolioPeers, readRegistry, playerCheckResults, suiteApplicability, verificationDigest, verificationPlan, verificationStatus } from './lib/registry.mjs';
+import { nativePlayer, qualifications, downgradeProblems, verdict } from './lib/qualifications.mjs';
+import { player, agent } from './lib/player.mjs';
+import { reviewEvidence, licenseProblems, checkAssetLicenses, checkPreviewEntry, checkRegistry, detachedEvidenceDigest, machinePortions, packageInventory, portfolioGateProblems, registryAdmission, evidenceSet, evidenceSetProblems, pendingEvidence, portfolioPeers, readRegistry, playerCheckResults, suiteApplicability, verificationDigest, verificationPlan, verificationStatus } from './lib/registry.mjs';
 import { externalEvidenceDirectory, packageLayoutProblems, releaseEvidenceDirectory } from './lib/package-layout.mjs';
 import { readCommand, renderHelp } from './lib/command-meta.mjs';
 import * as envCmds from './lib/commands-env.mjs';
@@ -58,6 +61,25 @@ SUITES.assets = async (ctx) => {
     return { status: 'NOT_RUN', summary: `Asset ledger passed; pixel checks pending. ${ctx.browserUnavailable.message}`, details: r };
   }
   return { status: problems.length ? 'FAIL' : 'PASS', summary: problems.length ? problems.slice(0, 3).join('; ') : r.notes.join('; '), details: { problems, notes: r.notes, stats: r.stats } };
+};
+SUITES.player = player;
+SUITES.agent = agent;
+SUITES.packageSafety = ({ pkg, portfolio }) => {
+  const { files } = packageInventory(pkg.root);
+  const { entry, license } = pkg.manifest;
+  const problems = [];
+  if (!/^game\/(?:[a-zA-Z0-9._ -]+\/)*[a-zA-Z0-9._ -]+\.html$/.test(entry) || !files.has(entry)) {
+    problems.push('Entry must be a regular HTML file inside game/');
+  }
+  if (portfolio) {
+    problems.push(...licenseProblems(license));
+    if (!license?.code || !files.has(license.file) || !readFileSync(files.get(license.file), 'utf8').trim()) {
+      problems.push('Missing code licence');
+    }
+    problems.push(...packageLayoutProblems(pkg.root, pkg.manifest).map(file => 'Process path: ' + file));
+  }
+  return { status: problems.length ? 'FAIL' : 'PASS',
+    summary: problems.join('; ') || 'Package inventory and entry checked', details: { problems, portfolio } };
 };
 SUITES.world = async (ctx) => worldSuite({ ...ctx, agentScript: AGENT_SCRIPT });
 SUITES.ux = ux;
@@ -207,9 +229,15 @@ function printNextActions(results, context, log = console.log) {
 }
 
 function printSuites(results, { json, details }, nextActions) {
+  if (!json && results.qualifications) {
+    for (const problem of results.admissionProblems ?? []) console.log(problem);
+    const { safety, playability, review, capabilities } = results.qualifications;
+    console.log('Package ' + safety + ' | Playability ' + playability + ' | Human review ' + review);
+    console.log(Object.entries(capabilities).map(([key, status]) => key + ' ' + status).join(' | '));
+  }
   const printDisclosure = () => { if (results.notVerified) console.log(`\n${results.notVerified}`); };
   if (results.checks && !json && !details) {
-    const labels = { NOT_APPLICABLE: 'Not applicable / 不适用', PASS: 'Pass / 通过', FAIL: 'Fail / 未通过', NOT_RUN: 'Pending / 待验证',
+    const labels = { ENVIRONMENT_ERROR: 'Environment error / 环境故障', NOT_APPLICABLE: 'Not applicable / 不适用', PASS: 'Pass / 通过', FAIL: 'Fail / 未通过', NOT_RUN: 'Pending / 待验证',
       PENDING: 'Awaiting review / 等待评审' };
     for (const { en, zh, status } of results.checks) console.log(`${en} / ${zh}  [${labels[status]}]`);
     if (results.infrastructureError) {
@@ -269,11 +297,11 @@ async function runSuites(pkg, names, options) {
     portfolio: options.portfolio, trustedPackage: options.trustedPackage,
     standaloneRoot: options.standaloneRoot, experienceProfile: options.experienceProfile,
     guided: existsSync(pkg.path('production', 'flow.json')) };
-  const staticSuites = new Set(['production', 'blind', 'mastery', 'coverage', 'audio', 'experience']);
+  const staticSuites = new Set(['packageSafety', 'production', 'blind', 'mastery', 'coverage', 'audio', 'experience']);
   let server, startup;
   async function startRuntime() {
     const { browser, ...availability } = await launchBrowser(undefined, { manifest: pkg.manifest });
-    if (!browser) throw Object.assign(new Error(availability.message), availability);
+    if (!browser) { ctx.environmentError = availability; throw Object.assign(new Error(availability.message), availability); }
     ctx.browser = browser;
     ctx.browserChannel = availability.channel;
     progress(`browser started: ${availability.engine}${availability.channel ? ` (channel: ${availability.channel})` : ''}`);
@@ -353,13 +381,14 @@ function changedPaths(before, after) {
 }
 
 async function main() {
+  useManagedRuntime();
   const argv = process.argv.slice(2);
   const parsed = readCommand(argv, STUDIO_ROSTER.map(({ id }) => id));
   if (parsed.help) {
     console.log(parsed.help);
     if (argv[0] === 'init') {
       const { ENGINES } = await import('./lib/init.mjs');
-      const { discoverTemplates } = await import('../kits/genre-templates/registry.mjs');
+      const { discoverTemplates } = await import('../../modes/guided/templates/registry.mjs');
       const manifests = discoverTemplates();
       console.log(`Templates (--template): ${manifests.map(({ id }) => id).join(', ')}\nEngines (--engine): ${ENGINES.join(', ')} (plain is the browser starter)`);
       const supportedLooks = manifests.filter(({ looks }) => looks?.length);
@@ -426,10 +455,10 @@ async function main() {
   }
 
   if (cmd === 'start' || cmd === 'next') {
-    const { flowStatus, formatNext, newProject, recordDelivery, tryClassroomEntry } = await import('./lib/flow.mjs');
+    const { flowStatus, formatNext, localPlaySteps, newProject, recordDelivery, tryClassroomEntry } = await import('./lib/flow.mjs');
     if (cmd === 'start') {
       newProject(dir, args._.slice(2).join(' '), { lang: args.lang, again: args.again === true,
-        polishScope: args['polish-scope'], polishFrom: args['polish-from'] });
+        mode: args.mode, model: args.model, polishScope: args['polish-scope'], polishFrom: args['polish-from'] });
     }
     const classroom = args['classroom-export'] !== undefined || args['classroom-link'] !== undefined;
     if (classroom && args.delivered !== undefined) throw new UsageError('try the classroom entry before recording delivery');
@@ -450,15 +479,24 @@ async function main() {
       status.handover.preview = preview;
       status.handover.link = preview.url;
     }
-    if (args.json) console.log(JSON.stringify({ ...status, current: status.current.id }, null, 2));
+    if (args.json) {
+      const next = (!args.all && localPlaySteps(status)) || status.current.steps;
+      console.log(JSON.stringify({ ...status, current: status.current.id, next }, null, 2));
+    }
     else {
       if (cmd === 'start' && status.mode !== 'polish') console.log(`✓ ${status.lang === 'zh-CN' ? '已创建' : 'started'} ${dir}\n`);
-      console.log(formatNext(status, dir));
+      console.log(formatNext(status, dir, { all: args.all === true }));
     }
     if (closePreview) await waitForPreviewStop(closePreview);
     return 0;
   }
 
+  if (cmd === 'build') {
+    if (!dir || args._.length !== 2) throw new UsageError('ga build <dir>');
+    const { buildWeb } = await import('./lib/authoring.mjs');
+    buildWeb(dir);
+    return 0;
+  }
   if (cmd === 'init') {
     if (args.content !== undefined && (!args.adopt || !args.template || !args.pack ||
         [args.theme, args.style, args['style-overrides'], args.knowledge].some((value) => value !== undefined))) {
@@ -489,7 +527,12 @@ async function main() {
       console.error(`Style gallery UI is using English for ${args.lang}.`);
     }
     if (args.match) {
-      const reference = JSON.parse(readFileSync(path.resolve(args.match), 'utf8'));
+      let reference;
+      try {
+        reference = JSON.parse(readFileSync(path.resolve(args.match), 'utf8'));
+      } catch (error) {
+        throw new UsageError(`Could not read style reference: ${error.message}`);
+      }
       console.log(JSON.stringify(resolveStyleChoice(REPO, { engine: args.engine, reference }), null, 2));
       return 0;
     }
@@ -666,7 +709,7 @@ async function main() {
 
   let packageDir = dir;
   if (cmd === 'serve') {
-    const { materializeTemplatePreview, templateFromSourceDirectory } = await import('../kits/genre-templates/build.mjs');
+    const { materializeTemplatePreview, templateFromSourceDirectory } = await import('../../modes/guided/templates/build.mjs');
     const template = templateFromSourceDirectory(dir);
     if (template) packageDir = materializeTemplatePreview(template);
   }
@@ -715,6 +758,15 @@ async function main() {
 
   if (cmd === 'assets') {
     const sub = dir; const target = ['lines', 'fetch', 'import', 'providers'].includes(sub) ? null : loadPackage(dir2 || '.');
+    if (sub === 'blender') {
+      if (args._.length !== 4 || !args.author?.trim()) throw new UsageError('ga assets blender <dir> <recipe> --author <name>');
+      const { blenderModel } = await import('./lib/authoring.mjs');
+      const model = await blenderModel(REPO, target.root, args._[3]);
+      const asset = await importAsset(target, { source: model.source, kind: 'model', blenderReview: true,
+        license: 'own', sourceKind: 'made', author: args.author });
+      console.log(args.json ? JSON.stringify({ ...model, asset }) : `Imported ${model.metrics.asset}. Views and measurements: ${model.output}`);
+      return 0;
+    }
     if (sub === 'import') {
       if (!dir2 || args._.length !== 4) {
         throw new UsageError('ga assets import <game-dir> <source> [--kind atlas|sprite|model|audio]');
@@ -1188,6 +1240,12 @@ async function main() {
               const url = `${server.base}/${entry}${locale ? `?${new URLSearchParams({ lang: locale })}` : ''}`;
               const response = await page.goto(url, { timeout: BROWSER_READY_MS });
               if (!response?.ok()) throw new UsageError(`opening returned HTTP ${response?.status() ?? 'unknown'}`);
+              // A pre-API mockup can be photographed. An explicitly loading build must finish.
+              if (await page.evaluate(() => window.__GA_READY__ === false || Boolean(window.__GA__))) {
+                await page.waitForFunction(gameReady, null, { timeout: BROWSER_READY_MS });
+              }
+              await page.evaluate(() => document.fonts.ready.then(() => new Promise(done =>
+                requestAnimationFrame(() => requestAnimationFrame(() => done(true))))));
               const file = path.join(shotsDir, `opening-${width}x${height}-${locale ?? 'default'}.png`);
               await page.screenshot({ path: file, timeout: BROWSER_READY_MS });
               console.log(path.relative(pkg.evidenceRoot, file));
@@ -1219,8 +1277,11 @@ async function main() {
     const standaloneRoot = args['standalone-root'] && path.resolve(args['standalone-root']);
     const evidenceRoot = path.resolve(args['evidence-root'] ?? process.env.GA_RELEASE_EVIDENCE_ROOT ??
       path.join(root, '.ga-tmp', 'release-evidence'));
-    const evidenceDir = preview && !args['evidence-root'] && !process.env.GA_RELEASE_EVIDENCE_ROOT ? pkg.root :
-      externalEvidenceDirectory(pkg.root, releaseEvidenceDirectory(evidenceRoot, m.id));
+    let evidenceDir = pkg.root;
+    if (!preview || args['evidence-root'] || process.env.GA_RELEASE_EVIDENCE_ROOT) {
+      try { evidenceDir = externalEvidenceDirectory(pkg.root, releaseEvidenceDirectory(evidenceRoot, m.id)); }
+      catch (error) { throw new UsageError(error.message); }
+    }
     const extra = [...(standaloneRoot ? ['--standalone-root', standaloneRoot] : []),
       ...(evidenceDir !== pkg.root ? ['--evidence-dir', evidenceDir] : [])];
     const rerun = [...cliInvocation, 'verify', quoteWord(pkg.root), '--profile', 'portfolio', '--level', level,
@@ -1263,9 +1324,11 @@ async function main() {
       entry = { id: m.id, title: m.title, domain: pkg.domain, genre: m.genre, engine: m.engine,
         version: m.version, digest: v?.digest, entry: m.entry, cover: m.cover, contributors: m.contributors,
         license: m.license, source: { kind: 'in-repo', path: relative }, contentRating: m.contentRating,
-        original: m.original, capabilities: m.env?.capabilities?.map(({ id }) => id),
+        original: m.original, capabilities: m.env?.capabilities?.map(({ id }) => id) ?? [],
         verification: { report: 'qa/verification.json', level } };
     }
+    const previous = reg.games.find(game => game.id === m.id);
+    if (!preview && previous?.verification.targets) entry.verification.targets = previous.verification.targets;
     reg.games = [...reg.games.filter((game) => game?.id !== m.id), entry];
     const checked = preview ? checkPreviewEntry(entry, root) : registryAdmission(root, { registry: reg, name, standaloneRoot, evidenceRoot });
     if (!checked.ok) {
@@ -1273,12 +1336,22 @@ async function main() {
       if (!preview) console.log(`After fixing the reported issue, run: ${rerun}`);
       return 1;
     }
+    if (!preview) {
+      const problems = downgradeProblems(previous, entry);
+      if (problems.length) { console.log(problems.join('; ')); return 1; }
+    }
     writeFileSync(regPath, JSON.stringify(reg, null, 2));
     console.log(`✓ ${m.id} → ${regPath}${preview ? ' (preview)' : ''}`);
     return 0;
   }
 
-  const selected = args.only?.split(',');
+  const selected = args.only?.split(',').map((name) => name.trim());
+  const unknown = selected?.filter((name) => !Object.hasOwn(SUITES, name)) ?? [];
+  if (unknown.length) {
+    const named = unknown.filter(Boolean);
+    const suites = Object.keys(SUITES).sort((a, b) => a.localeCompare(b, 'en')).join(', ');
+    throw new UsageError(`${named.length ? `unknown --only suite: ${named.join(', ')}` : `--only has an empty suite name in "${args.only}"`}; choose from: ${suites}`);
+  }
   const portfolio = args.profile === 'portfolio';
   const level = args.level ?? 'reviewed';
   const standaloneRoot = args['standalone-root'] && path.resolve(args['standalone-root']);
@@ -1287,7 +1360,7 @@ async function main() {
     throw new UsageError('--level auto|reviewed requires --profile portfolio');
   }
   const plan = verificationPlan(pkg.manifest, { portfolio });
-  const names = selected || (cmd === 'verify' ? [...plan.names, 'audio'] : GROUPS[cmd]);
+  const names = selected || (cmd === 'verify' ? [...plan.names] : GROUPS[cmd]);
   if (!GROUPS[cmd] || !names?.length || names.some((name) => !Object.hasOwn(SUITES, name))) {
     throw new UsageError(`unknown command or suite selection "${cmd}": ${names?.filter((name) => !Object.hasOwn(SUITES, name)).join(', ')}`);
   }
@@ -1297,6 +1370,8 @@ async function main() {
     throw new UsageError('--experience-device and --experience-locale require the experience suite');
   }
   const full = cmd === 'verify' && !selected && !args.milestone;
+  // Run the full report's safety check through the same progress and rerun path as other suites.
+  if (full && !names.includes('packageSafety')) names.push('packageSafety');
   const partial = cmd === 'verify' && !full;
   const partialLabel = [selected?.join('-') || 'all', args.milestone && encodeURIComponent(args.milestone),
     portfolio && 'portfolio'].filter(Boolean).join('-');
@@ -1322,7 +1397,7 @@ async function main() {
   }
   const { suites, ctx } = await runSuites(pkg, names, {
     shotsDir: partial ? pkg.path('qa', 'subsets', partialLabel, 'shots') : pkg.path('qa', 'shots'),
-    pathShots: full || !!args['path-shots'], policyConcurrency: concurrency, milestone: args.milestone,
+    pathShots: (full && !nativePlayer(pkg.manifest)) || !!args['path-shots'], policyConcurrency: concurrency, milestone: args.milestone,
     quiet: full && !args.details,
     firstlookProvider: args['firstlook-provider'], fullVerification: full, portfolio,
     audioRequested: selected?.includes('audio'), experienceProfile,
@@ -1393,25 +1468,38 @@ async function main() {
     }
     // The full art and spec suites include their machine checks.
     if (full) {
-      results.checks = playerCheckResults(suites);
+      if (!nativePlayer(pkg.manifest)) results.checks = playerCheckResults(suites);
+      results.qualifications = qualifications(pkg.manifest, results);
+      if (ctx.environmentError) results.environmentError = ctx.environmentError;
       if (portfolio) {
         results.level = level;
-        results.community = machinePortions(suites, pkg.requirements ?? {});
-        results.admissionProblems = portfolioGateProblems(pkg.manifest, plan, suites, results.community, level);
-        if (!['PASS', 'NOT_APPLICABLE'].includes(suites.audio.status)) {
-          results.admissionProblems.push('verification: audio did not pass');
-        }
+        if (!nativePlayer(pkg.manifest)) results.community = machinePortions(suites, pkg.requirements ?? {});
+        results.admissionProblems = portfolioGateProblems(pkg.manifest, plan, suites, results.community, level, pkg.root);
+        if (suites.packageSafety.status !== 'PASS') results.admissionProblems.push('Package safety failed');
         if (!results.infrastructureError) {
           if (!results.admissionProblems.length) results.status = 'PASS';
           else if (results.status === 'PASS') results.status = 'FAIL';
           else if (level === 'auto') {
-            const machine = Object.fromEntries([...plan.machineNames, 'audio'].map((name) => [name, suites[name]]));
+            const machine = Object.fromEntries(plan.machineNames.map((name) => [name, suites[name]]));
             results.status = overall(machine) === 'NOT_RUN' ? 'NOT_RUN' : 'FAIL';
           }
         }
       }
     }
 
+    if (full && !results.infrastructureError) {
+      if (nativePlayer(pkg.manifest)) {
+        results.status = verdict(suites, plan.names.filter(name => name !== 'art'));
+        if (results.status === 'PASS' && results.admissionProblems?.length) results.status = 'FAIL';
+      }
+      if (portfolio && level === 'reviewed') {
+        const review = reviewEvidence(pkg, results.buildDigest);
+        results.qualifications.review = review.status;
+        results.admissionProblems.push(...review.problems);
+        if (review.status !== 'PASS' && results.status === 'PASS') results.status = review.status;
+      }
+      if (ctx.environmentError) results.status = 'ENVIRONMENT_ERROR';
+    }
     const base = ['verify', quoteWord(pkg.root)];
     if (portfolio) base.push('--profile', 'portfolio', '--level', level);
     if (standaloneRoot) base.push('--standalone-root', quoteWord(standaloneRoot));
@@ -1464,6 +1552,7 @@ async function main() {
   printSuites(results, args, nextActions);
   const flowReviewOnly = full && !portfolio && ctx.guided && !results.infrastructureError && results.status === 'NOT_RUN' &&
     Object.entries(suites).every(([name, { status }]) => status !== 'NOT_RUN' || ['firstlook', 'blind', 'mastery'].includes(name));
+  if (results.status === 'ENVIRONMENT_ERROR') return 2;
   return results.status === 'PASS' || flowReviewOnly ? 0 : 1;
 }
 

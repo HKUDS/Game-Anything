@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "concurrency",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "newConcepts": [
+        "Unregistered arrivals are jobs; registration creates a process with a PCB and allocates clinic memory (K1).",
+        "A single doctor interleaves patients around lab I/O waits — concurrency on 1 CPU (K2, K3)."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "goal": "Register arriving patients, call them into Room 1, and keep the single doctor busy while lab tests run."
+    },
+    {
+      "id": "parallelism",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "newConcepts": [
+        "Room 2 opens: two doctors treat two patients on the same tick — true parallelism (K2).",
+        "Preempting a routine consultation saves progress in the PCB so an urgent patient enters immediately (K6)."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K6"
+      ],
+      "goal": "Run both clinic rooms in parallel and preempt routine visits when urgent patients arrive."
+    },
+    {
+      "id": "suspend",
+      "kind": "practise",
+      "intendedDifficulty": 3,
+      "newConcepts": [
+        "Clinic seating (RAM) tightens to 3 slots; suspend Active Blocked lab patients outdoors to free memory for incoming jobs (K4).",
+        "Outdoor lab results move Blocked Suspended patients to Ready Suspended; activate them back into memory before dispatch (K5)."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6"
+      ],
+      "goal": "Suspend lab-blocked patients when memory fills, then activate Ready Suspended patients once their outdoor reports arrive."
+    },
+    {
+      "id": "seven-state",
+      "kind": "climax",
+      "intendedDifficulty": 4,
+      "newConcepts": [],
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6"
+      ],
+      "goal": "Coordinate all seven process states, dual-CPU parallelism, and urgent preemption through the closing peak rush."
+    }
+  ],
+  "sessionMinutes": 8
+}

@@ -1,0 +1,41 @@
+
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
+body{margin:0;overflow:hidden;color:#fff9e9;background:#142538;font-family:system-ui,sans-serif;font-weight:560}
+canvas,#screen{position:fixed;inset:0;width:100%;height:100%}canvas{cursor:pointer}
+#screen{pointer-events:none;background:linear-gradient(#00132366,transparent 22%,transparent 72%,#06162896);text-shadow:0 1px 6px #18233096}
+header,footer,nav,#actions{display:flex;align-items:center;gap:8px}
+header{position:absolute;top:4vh;left:4vw;right:4vw;justify-content:space-between;align-items:start}h1{font:700 clamp(24px,3.25vw,54px)/1.3 Georgia,serif;letter-spacing:.05em;margin:0}small{font-size:14px;letter-spacing:.08em;display:block;margin-top:6px}
+button{cursor:pointer;pointer-events:auto;color:#fffcea;border:1px solid #fafff959;background:#06233695;border-radius:25px;padding:0 16px;min-height:43px;font:650 15px system-ui;backdrop-filter:blur(9px)}
+button:active{filter:brightness(1.3);transform:scale(.97)}button:disabled{opacity:.46}
+button.primary{background:#ffda8b;color:#243538;border:none;padding:0 26px;min-height:48px;box-shadow:0 3px 13px #392a1726}
+footer{position:absolute;bottom:4.2vh;left:3vw;right:3vw;flex-direction:column;gap:14px}
+p{font-size:clamp(16px,1.6vw,23px);margin:0;line-height:1.5;text-align:center;white-space:pre-line}
+#labels{position:absolute;inset:0}#labels span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#fff8df;color:#294542;padding:6px 13px;border-radius:24px;font-weight:700;text-shadow:none;box-shadow:0 4px 10px #00151a21}
+#labels span.good{background:#1a6b54;color:white}
+#labels span.hot{background:#ffd779}
+[hidden]{display:none!important}
+.sky header>div{background:#173451de;padding:7px 13px 10px;border-radius:4px;position:relative}
+.sky header>div:after{content:"";position:absolute;inset:auto 0 0;height:4px;background:repeating-linear-gradient(118deg,#e55d42 0 11px,#ffefcf 11px 16px,#437da3 16px 27px,#ffefcf 27px 32px)}
+.sky h1{font-size:clamp(19px,2vw,31px)}
+.sky button.primary{background:#ae371e;color:#fff7df;border:2px solid #fff4db;border-radius:9px}
+.garden button{background:#18392cdb;border:1px solid #ebce8e;border-radius:7px}
+.garden button.primary{background:#f4dfa8;color:#342915}
+.reef h1{letter-spacing:.16em;color:#e1ffff;font-weight:500}
+.reef button.primary{background:#bcf8f4;color:#052e45;box-shadow:0 0 24px #54f6fe4d}
+@media(max-width:640px){header{top:2.5vh}h1{font-size:22px;max-width:52vw}small{font-size:12px}nav{gap:4px}button{font-size:13px;padding:0 12px;min-height:40px}nav button{padding:0 10px}#labels span{font-size:13px;padding:5px 9px}footer{bottom:5vh}p{font-size:16px;max-width:94vw}}
+@media(max-height:480px){header{top:2vh}h1{font-size:21px}small{margin-top:1px}footer{bottom:2vh;gap:3px}p{font-size:13px}button,button.primary{min-height:33px;font-size:12px}#labels span{padding:3px 9px;font-size:12px}}
+#scoreLine{display:flex;align-items:center;gap:6px;background:#0642619e;border:1px solid #b7f7ff77;padding:9px 12px;border-radius:32px;backdrop-filter:blur(9px)}
+#scoreLine[hidden]{display:none}
+#scoreLine span{border:1px solid #bbebefa6;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;font:700 13px system-ui;transition:transform .12s}
+#scoreLine span.sung{background:var(--tint);color:#102942;transform:translateY(var(--rise));text-shadow:none}
+#scoreLine.long{gap:clamp(2px,.5vw,6px);height:37px}
+#scoreLine.long span{font-size:0;width:min(2.75vw,15px);height:min(2.75vw,15px)}
+#scoreLine span.playing{outline:2px solid ivory;transform:translateY(var(--rise)) scale(1.36)}
+.reef h1{letter-spacing:.08em;font-weight:800;font-family:ui-rounded,system-ui,sans-serif}
+.reef #screen{background:linear-gradient(#07436270,transparent 21%,transparent 69%,#023e68a1)}
+.reef footer p{text-shadow:0 2px 5px #00364e,0 1px 12px #093f57}
+.reef nav button{background:#04456499}
+.reef button.primary{background:#ffdb72;box-shadow:inset 0 -3px #f29b43,0 5px 12px #003e6f40;color:#183454}
+.reef #labels span{background:#fffef0;color:#075870}
+@media(max-height:700px){.reef footer{gap:6px;bottom:2vh}#scoreLine{padding:6px 9px}#scoreLine span{width:26px;height:26px}}
+@media(max-height:480px){.reef footer p{font-size:12px}.reef footer{gap:4px}#scoreLine{position:fixed;top:13px;left:50%;transform:translateX(-50%)}}

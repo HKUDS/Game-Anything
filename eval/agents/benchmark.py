@@ -200,6 +200,7 @@ class ModelPolicy:
 
     def __init__(self, config, cwd):
         self.config, self.cwd = config, cwd
+        self.total_calls = 0
         self.deadline = None
 
     def reset(self, seed):
@@ -209,7 +210,6 @@ class ModelPolicy:
     def __call__(self, observation, legal):
         if self.calls >= self.config["callsPerEpisode"]:
             raise PolicyTimeout("model call budget exhausted")
-        self.calls += 1
         prompt = ("Choose one legal action ID using the public observation. Reply with a JSON string only.\n"
                   + json.dumps({"observation": observation, "legal": legal}, ensure_ascii=False))
         timeout = self.config["secondsPerCall"]
@@ -217,6 +217,8 @@ class ModelPolicy:
             timeout = min(timeout, self.deadline - time.monotonic())
         if timeout <= 0:
             raise PolicyTimeout("episode deadline reached")
+        self.calls += 1
+        self.total_calls += 1
         try:
             result = subprocess.run(self.config["argv"], input=prompt, text=True, capture_output=True,
                                     timeout=timeout, cwd=self.cwd)

@@ -1,8 +1,8 @@
 # Game-Anything community conduct
 
-Turn any knowledge into a game. Share an original browser game that people can play and AI agents can train in.
+Turn any knowledge into a game. Share an original browser game. You can also provide a training environment for AI agents.
 
-把任何知识变成游戏。欢迎分享原创游戏，让玩家在浏览器里玩、让 AI 智能体用同一套规则训练。
+把任何知识变成游戏。欢迎分享原创浏览器游戏。作者也可以选择提供 AI 训练环境。
 
 ## Code of conduct
 
@@ -15,7 +15,7 @@ Treat players, contributors and reviewers with respect. Discuss what happened in
 Build an original world, characters, interface and levels. Credit CC-BY and CC-BY-SA
 authors in `game/CREDITS.md`, link the source and licence, and describe any changes.
 [Submission procedure](../../CONTRIBUTING.md#submission-steps) ·
-[Registry rules](../../harness/kits/schemas/registry.schema.json)
+[Registry rules](../../harness/core/schemas/registry.schema.json)
 
 Choose the content rating that fits your game. Use `everyone` for general audiences, `teen` for content such as moderate fantasy violence or sustained horror, and `mature` for permitted adult themes, strong language or intense fictional violence. Disclose significant content. Keep tracking, personal data collection, deceptive downloads, malware, doxxing, targeted harassment, hate propaganda, pornography, sexual exploitation and content encouraging real-world harm out of games.
 

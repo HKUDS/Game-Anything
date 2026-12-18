@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "cafe",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "newConcepts": [
+        "Compare posts with non-bearing window panels."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "goal": "街角咖啡馆 · 拆柱子 × 2，拆墙面 × 3。任意楼层都可以，窗墙、隔墙和砖墙都算。",
+      "name": "Corner Café"
+    },
+    {
+      "id": "books",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "newConcepts": [
+        "Count windows on the ground storey of the L-shaped bookshop."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "goal": "巷尾书店 · 拆一楼窗墙 × 3，拆柱子 × 6。绕过 L 形转角，拆掉一楼三面窗墙。",
+      "name": "Alley Books"
+    },
+    {
+      "id": "mill",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "newConcepts": [
+        "Read the load path across the open mill bay."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "goal": "旧厂房 · 拆一楼砖墙 × 2，拆二楼柱子 × 5。一楼正面的砖墙独自承重，留意后排的两面砖墙。",
+      "name": "Old Factory"
+    },
+    {
+      "id": "inn",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "newConcepts": [
+        "Compare the ground quota with the combined upper quota."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "goal": "山顶旅馆 · 拆一楼柱子 × 3，拆楼上柱子 × 9。二楼和三楼合计拆九根柱子。",
+      "name": "Hilltop Inn"
+    },
+    {
+      "id": "pier",
+      "kind": "practise",
+      "intendedDifficulty": 3,
+      "newConcepts": [
+        "Recheck eccentric rooftop cargo as the T-shaped platform changes."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "goal": "西岸码头 · 拆承重墙 × 4，拆一楼柱子 × 5。T 形平台左后方有水箱，注意栈桥根部的支撑。",
+      "name": "West Pier"
+    },
+    {
+      "id": "gallery",
+      "kind": "practise",
+      "intendedDifficulty": 3,
+      "newConcepts": [
+        "Choose which storey can give up a bearing wall."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "goal": "空中画廊 · 拆柱子 × 6，拆承重墙 × 2。三层任选六根柱子拆除。",
+      "name": "Sky Gallery"
+    },
+    {
+      "id": "flats",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "newConcepts": [
+        "Track the cantilever and rooftop water tank together."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "goal": "云端公寓 · 拆顶楼柱子 × 6，拆 1–3 楼柱子 × 13。双向悬挑托住屋顶花园，留意顶层水箱。",
+      "name": "Cloud Flats"
+    },
+    {
+      "id": "library",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "newConcepts": [
+        "Meet three independent upper quotas while preserving one ground post."
+      ],
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "goal": "市立图书馆 · 一楼留 1 根，楼上每层拆 5 根。二至四楼各拆五柱，一楼只留最后一根。",
+      "name": "City Library"
+    }
+  ]
+}

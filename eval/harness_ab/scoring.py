@@ -45,10 +45,12 @@ def score_cell(*, browser=None, environment=None, review=None, status=None, **ma
     def verdict(key, condition):
         return review.get(key, {}).get("status", "pending") if condition else "fail"
 
+    missing_alternate = not alternate or not traces.get("alternate")
+    domain_pending = (unavailable and domain) or (won and missing_alternate and (unavailable or main_parity))
     checks = dict(opens="pass" if playable else "fail", newcomer=verdict("newcomer", has_opening),
                   looks=verdict("looks", has_opening),
                   fun="pending" if unavailable and won else verdict("fun", fair),
-                  domain="pending" if unavailable and domain else verdict("domain", domain and main_parity and alternate_parity),
+                  domain="pending" if domain_pending else verdict("domain", domain and main_parity and alternate_parity),
                   trains="pending" if unavailable and deterministic else "pass" if deterministic and main_parity and trains else "fail")
     diagnostics = dict(playable=playable, mainParity=main_parity, alternateParity=alternate_parity,
                        localized=localized, randomRates=random_rates, trainedRates=trained_rates, lift=lift, difficultyGap=gap)
@@ -58,20 +60,26 @@ def score_cell(*, browser=None, environment=None, review=None, status=None, **ma
         diagnostics["browserErrors"] = browser["errors"]
     return dict(checks=checks, diagnostics=diagnostics)
 
-def score_range(checks):
+def score_counts(checks):
     values = [checks.get(key, "pending") for key, _ in RUBRIC["checks"]]
-    return [values.count("pass") / len(values), 1 - values.count("fail") / len(values)]
+    return values.count("pass"), len(values) - values.count("fail")
+
+def score_range(checks):
+    return [count / len(RUBRIC["checks"]) for count in score_counts(checks)]
 
 def paired_summary(cells, draws=10000, seed=20261202):
     require(cells and type(draws) is int and draws >= 100, "Need trials and at least 100 bootstrap draws")
     grouped = {}
     for cell in cells:
-        grouped.setdefault(cell["brief"], {"on": [], "off": []})[cell["arm"]].append(score_range(cell["checks"]))
+        grouped.setdefault(cell["brief"], {"on": [], "off": []})[cell["arm"]].append(score_counts(cell["checks"]))
     pairs = []
     for brief, arms in grouped.items():
         require(arms["on"] and len(arms["on"]) == len(arms["off"]), f"Unbalanced pair for {brief}")
-        a, b = ([total(column) / len(arm) for column in zip(*arm)] for arm in arms.values())
-        pairs.append(dict(brief=brief, on=a, off=b, difference=[a[0] - b[1], a[1] - b[0]]))
+        # Subtract integer check counts before normalization so tied arms cancel exactly.
+        scale = len(arms["on"]) * len(RUBRIC["checks"])
+        a, b = ([sum(column) for column in zip(*arm)] for arm in arms.values())
+        pairs.append(dict(brief=brief, on=[x / scale for x in a], off=[x / scale for x in b],
+                          difference=[(a[0] - b[1]) / scale, (a[1] - b[0]) / scale]))
     n = len(pairs)
     bounds = [total(row["difference"][index] for row in pairs) / n for index in range(2)]
     complete = all(cell["checks"].get(key) in ("pass", "fail") for cell in cells for key, _ in RUBRIC["checks"])

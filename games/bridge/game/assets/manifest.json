@@ -146,7 +146,7 @@
         "kind": "generated",
         "provider": "codex image_gen",
         "prompt": "Two codex image_gen sprite sheets on a flat #FF00FF key, isometric 16-bit pixel art at 4x, one-pixel plum #2b1d2a outlines, palette cream #fbeccb / ochre #d98c4a / yellow #f2c14e / brick #c8463a / teal / plum / steel #5d6b7a. Cast sheet: Lin the engineer (5 poses), Uncle Bao the driver (4), Granny Wu (3), Doudou (2), goat, pickup, mail van, dump truck. Props sheet: pines, orchard tree, cottage, barn, stall, water tower, lamp, signpost, bunting, barrier, material piles, crates, hay, boulders, fence, toolbox, campfire, abutment, flag, watchtower, bench. Full prompts: design/art/cast-provenance.json and design/art/props-provenance.json. Keyed, downsampled 4x and packed by tools/slice-sheets.py.",
-        "license": "own",
+        "license": "MIT",
         "sha256": "168000d251b420464d8b07d40f88ca41b613a355171f2b7089c94c0e162db3ef",
         "inputs": [
           {
@@ -169,7 +169,7 @@
         "kind": "generated",
         "provider": "codex image_gen (frame atlas written by tools/slice-sheets.py)",
         "prompt": "Frame rectangles for art/sprites.png; see design/art/*-provenance.json.",
-        "license": "own",
+        "license": "MIT",
         "sha256": "3d0e914b72ac30abf86cc932bfb96c0d9fd49b9fb8b51c3d64902b58c4e977ad",
         "at": "2026-12-02"
       }

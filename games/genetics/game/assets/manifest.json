@@ -9,7 +9,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one opaque, full-bleed landscape background painting for the original browser game Bloom to Order, a plant-breeding game set in a small inland town. The game title is context only and must not appear in the image. Use an exact 16:9 canvas at the largest supported native size, at least 1600 × 900; prefer 3840 × 2160 if available.\n\nPaint the interior of a small Victorian-style town glasshouse nursery, straight-on at standing eye level. Show the iron-framed glass roof and glass back wall, with warm, soft late-afternoon light shafts falling diagonally from the upper left. Hanging baskets, climbing vines, potted ferns and tall leafy plants frame the far left and right edges. Use a worn brick-and-gravel floor. Distant shelves of seedlings appear softly washed out behind the glass, with any discernible shelf detail kept to the sides.\n\nReserve the middle 60% of the width, from 30% to 88% of the image height, as a calm, clearly open area for game sprites. Keep this area to pale glass wall and softly washed floor, with little contrast, very faint floor texture and subdued glazing lines. Keep plants, hanging baskets, pots, shelves and strong shadows outside that area. No benches or tables in the centre. No people or animals anywhere.\n\nWatercolour botanical storybook illustration. Loose transparent washes, soft wet-edge blooms, pigment granulation and visible cold-press watercolour paper texture. Fine warm sepia pen-and-ink linework, used sparingly in the open centre. Gentle and e ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "014dfca49b18d610489f61f43b4a3cbe02d770652029d3fc1f4a7d00d369d6f5",
     "inputs": [
      {
@@ -29,7 +29,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one full-bleed 9:16 vertical PNG background painting for the original browser game Bloom to Order. Use the supplied landscape image as the reference for the same location and painting style. Recompose the whole space for portrait so both edges, hanging baskets, roof and floor appear together. Use the largest supported native 9:16 size, ideally 2160 × 3840 and at least 900 × 1600. Keep all essential composition inside the final canvas.\n\nAt standing eye level looking straight ahead inside the same small Victorian town glasshouse nursery: match the reference's delicate ornate iron archwork, green iron-framed glass roof and softly luminous glass back wall. Warm late-afternoon light shafts come from the upper left. Hang flower baskets in the top corners; let the climbing vines, potted ferns and matching botanical accents frame the extreme left and right edges. An open area of worn brick and gravel occupies the bottom, with stronger texture only near the foreground and outer edges. Reserve the middle 70% of the width between 22% and 90% of the canvas height as calm and very low detail for game sprites: faint warm cream back-wall washes and a soft open floor with subdued architecture and texture. Keep the baskets high and all plants and containers to the outer edges. No people, animals, benches, or tables in the centre.\n\nMatch the reference's watercolour botanical storybook illustration: loose transparent washes, soft wet-edge blooms and pigment granulation, visible cold-pres ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "60423a4f51b5c2f7f3fdf3e9591800c5e844b6db7717ca6c800d0c65704e263a",
     "inputs": [
      {
@@ -53,7 +53,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "0105de7177cae9b8263e02138c5785d21243f96ba11f4d47bb7a2e190242d4b4",
     "inputs": [
      {
@@ -76,7 +76,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "dd0d67290dabd95639648ccbbce0c6e958ffd0336a8eb6c7aeddc026ebd35c35",
     "inputs": [
      {
@@ -99,7 +99,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "557de2cbc7237d8900b0df9fd1aa2de328d3e1b90321e8bd7548e14ece72bf1a",
     "inputs": [
      {
@@ -122,7 +122,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "bcb5114ec41c8ee2a35a21409c1e49565eebb4128cd8d5c9e897d72150004961",
     "inputs": [
      {
@@ -145,7 +145,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "8ecc310f798881055a24b8fd8340b6f63bfb05b49369e8cce5a72f8973ee95b7",
     "inputs": [
      {
@@ -168,7 +168,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "f36a9117e22429316d5a6aed5385e39856ac608f6d941ecc5d00858f8819a70b",
     "inputs": [
      {
@@ -191,7 +191,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "2ab2f85a4a2e7f2812c16e71177eb2a9e42d5bbddec07f9f1cfde4eef622aacd",
     "inputs": [
      {
@@ -214,7 +214,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "a3c7264a0d0fc8712665a853f7e195d4e023a518ae0a6209eaf79d9fc54443f4",
     "inputs": [
      {
@@ -237,7 +237,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "7791fa5f0ecc547e339a03858a81901fd6e7a9c9f3d41402dc8a00ff77a01e29",
     "inputs": [
      {
@@ -260,7 +260,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "5dbbc00ef0dd9c7f7ac9776965b9f3458265f6f1f081dfba55fbea3d3cc01524",
     "inputs": [
      {
@@ -283,7 +283,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production sprite sheet for an original browser game set in a town glasshouse nursery. Render no game title. Use case: illustration-story, hand-painted game props. Maximum supported 16:9 landscape resolution. True transparent PNG alpha throughout all negative space, including through the bench structure and around the string. Texture belongs only to the painted props. If alpha is technically impossible use flat exactly #FF00FF in all negative space.\n\n11 separate sprites. Use three loose rows, with at least 80 px of completely empty alpha gutter between all sprite silhouettes at a 1536 px canvas width (scale gutters up on larger canvases). Leave generous transparent margins on all four edges. Top row: one wide empty front-view two-tier wooden potting bench, spanning most of the image width; pale weathered wood, sage-green painted trim, broad lower working surface and raised narrow back shelf on posts. Both surfaces completely empty. Middle row: five isolated sprites, left to right: three terracotta pots filled with dark soil (no plant), slightly varied in size and wear, front view from just high enough to see the soil; a single small blank cream cream-paper plant label tag with its string; a fat fuzzy bumblebee in flight in side profile. Bottom row: five isolated sprites, left to right: a small soft paintbrush with pollen dust on the tip, angled only in the plane of the sheet; a green wax seal rosette with a ribbon and an unlettered center; a small blank brown paper ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "597f4f95f598838843f5afa81dbdf848ecb5c5cb6cfde15895ed14f0a315a033",
     "inputs": [
      {
@@ -306,7 +306,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create a single transparent PNG game sprite sheet of six snapdragon plants (Antirrhinum majus) for the original browser game Bloom to Order. Use a 16:9 landscape canvas at the largest native resolution available. Show exactly six narrow, separate upright front-facing plants in one evenly spaced horizontal row, one plant centered in each of six equal-width cells. Leave at least 60 pixels of completely empty space between neighboring silhouettes, with clear outer margins on all sides. All six must have the same height, scale, pose, leaf arrangement and aligned stem bottoms. Each has one tall flowering spike of many recognizable two-lipped snapdragon blossoms above a long leafy green stem reaching the bottom of its cell. Change only the blossom colour and petal edges. Left to right: (1) crimson #B3343F with smooth plain petal edges, (2) crimson #B3343F with strongly ruffled lace-like edges, (3) rose pink #E592A2 with smooth plain edges, (4) rose pink #E592A2 with strongly ruffled lace-like edges, (5) ivory cream-white #F7F0DE with faint warm shading and smooth plain edges, (6) ivory cream-white #F7F0DE with faint warm shading and strongly ruffled lace-like edges. Make the ruffles clearly distinct at game sprite size.\n\nWatercolour botanical storybook illustration, classic children's picture book crossed with a botanical plate. Loose transparent washes with soft wet-edge blooms and pigment granulation, visible cold-press watercolour paper texture within the painted silhouettes, fi ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "f25745ce3b49418387f3f571ad618646612bd63b696a752a1d83fd7eb2a2dc4a",
     "inputs": [
      {
@@ -329,7 +329,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create a single transparent PNG game sprite sheet of six snapdragon plants (Antirrhinum majus) for the original browser game Bloom to Order. Use a 16:9 landscape canvas at the largest native resolution available. Show exactly six narrow, separate upright front-facing plants in one evenly spaced horizontal row, one plant centered in each of six equal-width cells. Leave at least 60 pixels of completely empty space between neighboring silhouettes, with clear outer margins on all sides. All six must have the same height, scale, pose, leaf arrangement and aligned stem bottoms. Each has one tall flowering spike of many recognizable two-lipped snapdragon blossoms above a long leafy green stem reaching the bottom of its cell. Change only the blossom colour and petal edges. Left to right: (1) crimson #B3343F with smooth plain petal edges, (2) crimson #B3343F with strongly ruffled lace-like edges, (3) rose pink #E592A2 with smooth plain edges, (4) rose pink #E592A2 with strongly ruffled lace-like edges, (5) ivory cream-white #F7F0DE with faint warm shading and smooth plain edges, (6) ivory cream-white #F7F0DE with faint warm shading and strongly ruffled lace-like edges. Make the ruffles clearly distinct at game sprite size.\n\nWatercolour botanical storybook illustration, classic children's picture book crossed with a botanical plate. Loose transparent washes with soft wet-edge blooms and pigment granulation, visible cold-press watercolour paper texture within the painted silhouettes, fi ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "724f6a1e1f4198f2281f3d060a3b180fca6d5b7c7c6fb3ae3d2502a458176303",
     "inputs": [
      {
@@ -352,7 +352,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create a single transparent PNG game sprite sheet of six snapdragon plants (Antirrhinum majus) for the original browser game Bloom to Order. Use a 16:9 landscape canvas at the largest native resolution available. Show exactly six narrow, separate upright front-facing plants in one evenly spaced horizontal row, one plant centered in each of six equal-width cells. Leave at least 60 pixels of completely empty space between neighboring silhouettes, with clear outer margins on all sides. All six must have the same height, scale, pose, leaf arrangement and aligned stem bottoms. Each has one tall flowering spike of many recognizable two-lipped snapdragon blossoms above a long leafy green stem reaching the bottom of its cell. Change only the blossom colour and petal edges. Left to right: (1) crimson #B3343F with smooth plain petal edges, (2) crimson #B3343F with strongly ruffled lace-like edges, (3) rose pink #E592A2 with smooth plain edges, (4) rose pink #E592A2 with strongly ruffled lace-like edges, (5) ivory cream-white #F7F0DE with faint warm shading and smooth plain edges, (6) ivory cream-white #F7F0DE with faint warm shading and strongly ruffled lace-like edges. Make the ruffles clearly distinct at game sprite size.\n\nWatercolour botanical storybook illustration, classic children's picture book crossed with a botanical plate. Loose transparent washes with soft wet-edge blooms and pigment granulation, visible cold-press watercolour paper texture within the painted silhouettes, fi ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "192546f605f91de20d9fcd5dbd229b51a6636063bb79329f61565cac2de2a1f1",
     "inputs": [
      {
@@ -375,7 +375,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create a single transparent PNG game sprite sheet of six snapdragon plants (Antirrhinum majus) for the original browser game Bloom to Order. Use a 16:9 landscape canvas at the largest native resolution available. Show exactly six narrow, separate upright front-facing plants in one evenly spaced horizontal row, one plant centered in each of six equal-width cells. Leave at least 60 pixels of completely empty space between neighboring silhouettes, with clear outer margins on all sides. All six must have the same height, scale, pose, leaf arrangement and aligned stem bottoms. Each has one tall flowering spike of many recognizable two-lipped snapdragon blossoms above a long leafy green stem reaching the bottom of its cell. Change only the blossom colour and petal edges. Left to right: (1) crimson #B3343F with smooth plain petal edges, (2) crimson #B3343F with strongly ruffled lace-like edges, (3) rose pink #E592A2 with smooth plain edges, (4) rose pink #E592A2 with strongly ruffled lace-like edges, (5) ivory cream-white #F7F0DE with faint warm shading and smooth plain edges, (6) ivory cream-white #F7F0DE with faint warm shading and strongly ruffled lace-like edges. Make the ruffles clearly distinct at game sprite size.\n\nWatercolour botanical storybook illustration, classic children's picture book crossed with a botanical plate. Loose transparent washes with soft wet-edge blooms and pigment granulation, visible cold-press watercolour paper texture within the painted silhouettes, fi ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "6491d3e5f485d21195c607ac11db85f1057604aa17a37486cf2a840577cb9152",
     "inputs": [
      {
@@ -398,7 +398,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create a single transparent PNG game sprite sheet of six snapdragon plants (Antirrhinum majus) for the original browser game Bloom to Order. Use a 16:9 landscape canvas at the largest native resolution available. Show exactly six narrow, separate upright front-facing plants in one evenly spaced horizontal row, one plant centered in each of six equal-width cells. Leave at least 60 pixels of completely empty space between neighboring silhouettes, with clear outer margins on all sides. All six must have the same height, scale, pose, leaf arrangement and aligned stem bottoms. Each has one tall flowering spike of many recognizable two-lipped snapdragon blossoms above a long leafy green stem reaching the bottom of its cell. Change only the blossom colour and petal edges. Left to right: (1) crimson #B3343F with smooth plain petal edges, (2) crimson #B3343F with strongly ruffled lace-like edges, (3) rose pink #E592A2 with smooth plain edges, (4) rose pink #E592A2 with strongly ruffled lace-like edges, (5) ivory cream-white #F7F0DE with faint warm shading and smooth plain edges, (6) ivory cream-white #F7F0DE with faint warm shading and strongly ruffled lace-like edges. Make the ruffles clearly distinct at game sprite size.\n\nWatercolour botanical storybook illustration, classic children's picture book crossed with a botanical plate. Loose transparent washes with soft wet-edge blooms and pigment granulation, visible cold-press watercolour paper texture within the painted silhouettes, fi ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "bf050bf0cf35e270146d3539d3bdc52ec9d64bc62c5ee92dfeb6309c28f54088",
     "inputs": [
      {
@@ -421,7 +421,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create a single transparent PNG game sprite sheet of six snapdragon plants (Antirrhinum majus) for the original browser game Bloom to Order. Use a 16:9 landscape canvas at the largest native resolution available. Show exactly six narrow, separate upright front-facing plants in one evenly spaced horizontal row, one plant centered in each of six equal-width cells. Leave at least 60 pixels of completely empty space between neighboring silhouettes, with clear outer margins on all sides. All six must have the same height, scale, pose, leaf arrangement and aligned stem bottoms. Each has one tall flowering spike of many recognizable two-lipped snapdragon blossoms above a long leafy green stem reaching the bottom of its cell. Change only the blossom colour and petal edges. Left to right: (1) crimson #B3343F with smooth plain petal edges, (2) crimson #B3343F with strongly ruffled lace-like edges, (3) rose pink #E592A2 with smooth plain edges, (4) rose pink #E592A2 with strongly ruffled lace-like edges, (5) ivory cream-white #F7F0DE with faint warm shading and smooth plain edges, (6) ivory cream-white #F7F0DE with faint warm shading and strongly ruffled lace-like edges. Make the ruffles clearly distinct at game sprite size.\n\nWatercolour botanical storybook illustration, classic children's picture book crossed with a botanical plate. Loose transparent washes with soft wet-edge blooms and pigment granulation, visible cold-press watercolour paper texture within the painted silhouettes, fi ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "915e4056c1d9a998f7386a9b759775586cb1e72230e16990b05a24154033b827",
     "inputs": [
      {
@@ -444,7 +444,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Refine the attached illustration-story sprite sheet for Bloom to Order. Preserve its exact character identity, sepia pen-and-wash botanical storybook rendering, textured watercolor, palette, three poses, and knees-up framing. Recompose the three cutouts with slightly more breathing room and shorter heights, about 80% of the canvas height. Use the largest supported 16:9 landscape canvas. Keep the left focused smile and held paintbrush, and the right slumped hand-on-cheek worried expression. Change the middle pose to have both hands raised high in triumph, hands up near the height of the crown of her sun hat and wrists visibly higher than her shoulders, with one arm angled up on either side, closed joyful eyes and a beaming open mouth. Keep all three figures on a single row and the same scale, with at least 60 pixels of empty, fully transparent alpha between the poses from top to bottom; leave ample padding on the outer edges as well. Keep each silhouette compact enough for its own cell. The original woman has warm brown skin, dark tied curls, a woven straw sun hat with a green band, an olive apron and cream rolled-sleeve blouse. Keep her paintbrush behind her ear in the two emotional poses. Use clean true transparent alpha around the silhouettes, cleanly remove all stray colored pixels and matte fringe from the empty gaps and any interior spaces between hands and bodies. The cold-press paper texture should be confined to the painted figures. No lettering or symbols, background ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "550cd96997f917cb6c94b052aa8e2e31f779ada2075b4e8508367897350403de",
     "inputs": [
      {
@@ -467,7 +467,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Refine the attached illustration-story sprite sheet for Bloom to Order. Preserve its exact character identity, sepia pen-and-wash botanical storybook rendering, textured watercolor, palette, three poses, and knees-up framing. Recompose the three cutouts with slightly more breathing room and shorter heights, about 80% of the canvas height. Use the largest supported 16:9 landscape canvas. Keep the left focused smile and held paintbrush, and the right slumped hand-on-cheek worried expression. Change the middle pose to have both hands raised high in triumph, hands up near the height of the crown of her sun hat and wrists visibly higher than her shoulders, with one arm angled up on either side, closed joyful eyes and a beaming open mouth. Keep all three figures on a single row and the same scale, with at least 60 pixels of empty, fully transparent alpha between the poses from top to bottom; leave ample padding on the outer edges as well. Keep each silhouette compact enough for its own cell. The original woman has warm brown skin, dark tied curls, a woven straw sun hat with a green band, an olive apron and cream rolled-sleeve blouse. Keep her paintbrush behind her ear in the two emotional poses. Use clean true transparent alpha around the silhouettes, cleanly remove all stray colored pixels and matte fringe from the empty gaps and any interior spaces between hands and bodies. The cold-press paper texture should be confined to the painted figures. No lettering or symbols, background ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "3038ab7081f1edaf065d37506aaf116dc3cab418aaa56d7cee10c6963bbab2e9",
     "inputs": [
      {
@@ -490,7 +490,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Refine the attached illustration-story sprite sheet for Bloom to Order. Preserve its exact character identity, sepia pen-and-wash botanical storybook rendering, textured watercolor, palette, three poses, and knees-up framing. Recompose the three cutouts with slightly more breathing room and shorter heights, about 80% of the canvas height. Use the largest supported 16:9 landscape canvas. Keep the left focused smile and held paintbrush, and the right slumped hand-on-cheek worried expression. Change the middle pose to have both hands raised high in triumph, hands up near the height of the crown of her sun hat and wrists visibly higher than her shoulders, with one arm angled up on either side, closed joyful eyes and a beaming open mouth. Keep all three figures on a single row and the same scale, with at least 60 pixels of empty, fully transparent alpha between the poses from top to bottom; leave ample padding on the outer edges as well. Keep each silhouette compact enough for its own cell. The original woman has warm brown skin, dark tied curls, a woven straw sun hat with a green band, an olive apron and cream rolled-sleeve blouse. Keep her paintbrush behind her ear in the two emotional poses. Use clean true transparent alpha around the silhouettes, cleanly remove all stray colored pixels and matte fringe from the empty gaps and any interior spaces between hands and bodies. The cold-press paper texture should be confined to the painted figures. No lettering or symbols, background ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "f77f23505131b829db8c5ca5be7ab46d4d0afca051d5e5adbf9eee07cdedba2a",
     "inputs": [
      {
@@ -513,7 +513,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Generate an original transparent PNG game sprite atlas. The attached illustration is a reference for rendering only. Match its fine warm sepia pen line, expressive illustrated anatomy and richly textured, softly granulated watercolor on cold-press paper. Only the two customers described here appear. Canvas landscape 3:2 at the largest available resolution.\n\nThe top priority is a sparse, precisely separated 3-column by 2-row atlas. Imagine a 1536 by 1024 canvas. The six sprites' centers are at x=256, 768, and 1280, with top row centered around y=260 and bottom row around y=765. Each silhouette including gesture and props occupies a box at most 360 px wide and 380 px high. In particular, end the top-row silhouettes before y=440 and start the bottom-row silhouettes after y=575. Leave approximately 120–140 px entirely empty between rows and plenty of entirely empty space between columns. Broad empty outer margins. Do not fill the sheet or stretch sprites to use space. Transparent alpha with crisp clean cutouts, no outer glow, no shadows, no decorative marks, no colored or textured backdrop. If transparent alpha is impossible, background is perfectly flat uniform pure #FF00FF. Cutout shapes only. No text, labels, numbers, logos, watermarks, cell borders or guides.\n\nExactly three sprites of the same Mrs. Bao in the top row, knees-up three-quarter view. She is an older East Asian florist with a grey bob, round tortoiseshell glasses, rose-pink cardigan and a flower-print shop apron.  ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "095b44d24e86903f5b1b16bbfb8f76a1953aac0f01e5a9d12a8f112ae9ffb87a",
     "inputs": [
      {
@@ -536,7 +536,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Generate an original transparent PNG game sprite atlas. The attached illustration is a reference for rendering only. Match its fine warm sepia pen line, expressive illustrated anatomy and richly textured, softly granulated watercolor on cold-press paper. Only the two customers described here appear. Canvas landscape 3:2 at the largest available resolution.\n\nThe top priority is a sparse, precisely separated 3-column by 2-row atlas. Imagine a 1536 by 1024 canvas. The six sprites' centers are at x=256, 768, and 1280, with top row centered around y=260 and bottom row around y=765. Each silhouette including gesture and props occupies a box at most 360 px wide and 380 px high. In particular, end the top-row silhouettes before y=440 and start the bottom-row silhouettes after y=575. Leave approximately 120–140 px entirely empty between rows and plenty of entirely empty space between columns. Broad empty outer margins. Do not fill the sheet or stretch sprites to use space. Transparent alpha with crisp clean cutouts, no outer glow, no shadows, no decorative marks, no colored or textured backdrop. If transparent alpha is impossible, background is perfectly flat uniform pure #FF00FF. Cutout shapes only. No text, labels, numbers, logos, watermarks, cell borders or guides.\n\nExactly three sprites of the same Mrs. Bao in the top row, knees-up three-quarter view. She is an older East Asian florist with a grey bob, round tortoiseshell glasses, rose-pink cardigan and a flower-print shop apron.  ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "7b4add947b842fd08415a7172ba57d06e63816d740914b43ec13c2c2c68c1d07",
     "inputs": [
      {
@@ -559,7 +559,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Generate an original transparent PNG game sprite atlas. The attached illustration is a reference for rendering only. Match its fine warm sepia pen line, expressive illustrated anatomy and richly textured, softly granulated watercolor on cold-press paper. Only the two customers described here appear. Canvas landscape 3:2 at the largest available resolution.\n\nThe top priority is a sparse, precisely separated 3-column by 2-row atlas. Imagine a 1536 by 1024 canvas. The six sprites' centers are at x=256, 768, and 1280, with top row centered around y=260 and bottom row around y=765. Each silhouette including gesture and props occupies a box at most 360 px wide and 380 px high. In particular, end the top-row silhouettes before y=440 and start the bottom-row silhouettes after y=575. Leave approximately 120–140 px entirely empty between rows and plenty of entirely empty space between columns. Broad empty outer margins. Do not fill the sheet or stretch sprites to use space. Transparent alpha with crisp clean cutouts, no outer glow, no shadows, no decorative marks, no colored or textured backdrop. If transparent alpha is impossible, background is perfectly flat uniform pure #FF00FF. Cutout shapes only. No text, labels, numbers, logos, watermarks, cell borders or guides.\n\nExactly three sprites of the same Mrs. Bao in the top row, knees-up three-quarter view. She is an older East Asian florist with a grey bob, round tortoiseshell glasses, rose-pink cardigan and a flower-print shop apron.  ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "122e19bfcdb3b9b81aa4e142bce21cd9243566de03283c233c1fe0b266369905",
     "inputs": [
      {
@@ -582,7 +582,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Generate an original transparent PNG game sprite atlas. The attached illustration is a reference for rendering only. Match its fine warm sepia pen line, expressive illustrated anatomy and richly textured, softly granulated watercolor on cold-press paper. Only the two customers described here appear. Canvas landscape 3:2 at the largest available resolution.\n\nThe top priority is a sparse, precisely separated 3-column by 2-row atlas. Imagine a 1536 by 1024 canvas. The six sprites' centers are at x=256, 768, and 1280, with top row centered around y=260 and bottom row around y=765. Each silhouette including gesture and props occupies a box at most 360 px wide and 380 px high. In particular, end the top-row silhouettes before y=440 and start the bottom-row silhouettes after y=575. Leave approximately 120–140 px entirely empty between rows and plenty of entirely empty space between columns. Broad empty outer margins. Do not fill the sheet or stretch sprites to use space. Transparent alpha with crisp clean cutouts, no outer glow, no shadows, no decorative marks, no colored or textured backdrop. If transparent alpha is impossible, background is perfectly flat uniform pure #FF00FF. Cutout shapes only. No text, labels, numbers, logos, watermarks, cell borders or guides.\n\nExactly three sprites of the same Mrs. Bao in the top row, knees-up three-quarter view. She is an older East Asian florist with a grey bob, round tortoiseshell glasses, rose-pink cardigan and a flower-print shop apron.  ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "8ea431af798cca0b9c622891d2a02e5e9982ee0640f008f4f7121a89ba97006f",
     "inputs": [
      {
@@ -605,7 +605,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Generate an original transparent PNG game sprite atlas. The attached illustration is a reference for rendering only. Match its fine warm sepia pen line, expressive illustrated anatomy and richly textured, softly granulated watercolor on cold-press paper. Only the two customers described here appear. Canvas landscape 3:2 at the largest available resolution.\n\nThe top priority is a sparse, precisely separated 3-column by 2-row atlas. Imagine a 1536 by 1024 canvas. The six sprites' centers are at x=256, 768, and 1280, with top row centered around y=260 and bottom row around y=765. Each silhouette including gesture and props occupies a box at most 360 px wide and 380 px high. In particular, end the top-row silhouettes before y=440 and start the bottom-row silhouettes after y=575. Leave approximately 120–140 px entirely empty between rows and plenty of entirely empty space between columns. Broad empty outer margins. Do not fill the sheet or stretch sprites to use space. Transparent alpha with crisp clean cutouts, no outer glow, no shadows, no decorative marks, no colored or textured backdrop. If transparent alpha is impossible, background is perfectly flat uniform pure #FF00FF. Cutout shapes only. No text, labels, numbers, logos, watermarks, cell borders or guides.\n\nExactly three sprites of the same Mrs. Bao in the top row, knees-up three-quarter view. She is an older East Asian florist with a grey bob, round tortoiseshell glasses, rose-pink cardigan and a flower-print shop apron.  ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "5bae0fd7320afbf28e167bce2c01e59109345a0979c554f129b221dc809fc3b4",
     "inputs": [
      {
@@ -628,7 +628,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Generate an original transparent PNG game sprite atlas. The attached illustration is a reference for rendering only. Match its fine warm sepia pen line, expressive illustrated anatomy and richly textured, softly granulated watercolor on cold-press paper. Only the two customers described here appear. Canvas landscape 3:2 at the largest available resolution.\n\nThe top priority is a sparse, precisely separated 3-column by 2-row atlas. Imagine a 1536 by 1024 canvas. The six sprites' centers are at x=256, 768, and 1280, with top row centered around y=260 and bottom row around y=765. Each silhouette including gesture and props occupies a box at most 360 px wide and 380 px high. In particular, end the top-row silhouettes before y=440 and start the bottom-row silhouettes after y=575. Leave approximately 120–140 px entirely empty between rows and plenty of entirely empty space between columns. Broad empty outer margins. Do not fill the sheet or stretch sprites to use space. Transparent alpha with crisp clean cutouts, no outer glow, no shadows, no decorative marks, no colored or textured backdrop. If transparent alpha is impossible, background is perfectly flat uniform pure #FF00FF. Cutout shapes only. No text, labels, numbers, logos, watermarks, cell borders or guides.\n\nExactly three sprites of the same Mrs. Bao in the top row, knees-up three-quarter view. She is an older East Asian florist with a grey bob, round tortoiseshell glasses, rose-pink cardigan and a flower-print shop apron.  ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "bff057711c7bcfe9783b3774a534c45419b8d2c6cd087bff5c60f85bae472727",
     "inputs": [
      {
@@ -651,7 +651,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production-ready transparent PNG sprite sheet for the original plant-breeding browser game Bloom to Order. The supplied reference is a style reference only. Match its watercolor pen-and-wash rendering, warm fine sepia line weight, expressive storybook facial proportions, and knees-up three-quarter framing. The reference player character must not appear.\n\nUse the largest available landscape canvas, ideally 16:9 or 3:2. Make exactly two rows of exactly three centered poses with consistent character scale and aligned lower silhouette edges in each row. Design empty transparent gutters at least 60 pixels wide between silhouettes, including between rows. Aim for 85–100 pixel gutters for tolerance, and keep generous transparent margins on all sides. Each cell is one complete sprite, cropped at the knees, with all heads, hats, hands, arms and props fully inside the cell. No floor, ground shadows, backgrounds, frames, grid marks or separators.\n\nTop row: in EVERY pose, Ada and Ida appear as one compact group of TWO elderly identical twin sisters, shoulder to shoulder, white hair in buns, matching dusty lilac coats and matching small hats with a sprig of flowers. One twin is a little taller. Keep their faces, costumes and relative height consistent. Both sisters share the same emotion in each cell. Top left: hopeful, holding out a hand as if describing the flower they want. Top center: delighted and beaming, clasped hands. Top right: disappointed and frowning, crossed arms o ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "fdaafcfa080a6ba6aef63ee79d36665a2f173f65a549f20f336a42ad6e080bb0",
     "inputs": [
      {
@@ -674,7 +674,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production-ready transparent PNG sprite sheet for the original plant-breeding browser game Bloom to Order. The supplied reference is a style reference only. Match its watercolor pen-and-wash rendering, warm fine sepia line weight, expressive storybook facial proportions, and knees-up three-quarter framing. The reference player character must not appear.\n\nUse the largest available landscape canvas, ideally 16:9 or 3:2. Make exactly two rows of exactly three centered poses with consistent character scale and aligned lower silhouette edges in each row. Design empty transparent gutters at least 60 pixels wide between silhouettes, including between rows. Aim for 85–100 pixel gutters for tolerance, and keep generous transparent margins on all sides. Each cell is one complete sprite, cropped at the knees, with all heads, hats, hands, arms and props fully inside the cell. No floor, ground shadows, backgrounds, frames, grid marks or separators.\n\nTop row: in EVERY pose, Ada and Ida appear as one compact group of TWO elderly identical twin sisters, shoulder to shoulder, white hair in buns, matching dusty lilac coats and matching small hats with a sprig of flowers. One twin is a little taller. Keep their faces, costumes and relative height consistent. Both sisters share the same emotion in each cell. Top left: hopeful, holding out a hand as if describing the flower they want. Top center: delighted and beaming, clasped hands. Top right: disappointed and frowning, crossed arms o ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "a6ec59de95032d52c5238dbace350226c92ae8c89701092b33ef4b994481dbea",
     "inputs": [
      {
@@ -697,7 +697,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production-ready transparent PNG sprite sheet for the original plant-breeding browser game Bloom to Order. The supplied reference is a style reference only. Match its watercolor pen-and-wash rendering, warm fine sepia line weight, expressive storybook facial proportions, and knees-up three-quarter framing. The reference player character must not appear.\n\nUse the largest available landscape canvas, ideally 16:9 or 3:2. Make exactly two rows of exactly three centered poses with consistent character scale and aligned lower silhouette edges in each row. Design empty transparent gutters at least 60 pixels wide between silhouettes, including between rows. Aim for 85–100 pixel gutters for tolerance, and keep generous transparent margins on all sides. Each cell is one complete sprite, cropped at the knees, with all heads, hats, hands, arms and props fully inside the cell. No floor, ground shadows, backgrounds, frames, grid marks or separators.\n\nTop row: in EVERY pose, Ada and Ida appear as one compact group of TWO elderly identical twin sisters, shoulder to shoulder, white hair in buns, matching dusty lilac coats and matching small hats with a sprig of flowers. One twin is a little taller. Keep their faces, costumes and relative height consistent. Both sisters share the same emotion in each cell. Top left: hopeful, holding out a hand as if describing the flower they want. Top center: delighted and beaming, clasped hands. Top right: disappointed and frowning, crossed arms o ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "c4dbf17766f511bacc9df89ea75d2531fa56b17ee2f586560f7863b158dff467",
     "inputs": [
      {
@@ -720,7 +720,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production-ready transparent PNG sprite sheet for the original plant-breeding browser game Bloom to Order. The supplied reference is a style reference only. Match its watercolor pen-and-wash rendering, warm fine sepia line weight, expressive storybook facial proportions, and knees-up three-quarter framing. The reference player character must not appear.\n\nUse the largest available landscape canvas, ideally 16:9 or 3:2. Make exactly two rows of exactly three centered poses with consistent character scale and aligned lower silhouette edges in each row. Design empty transparent gutters at least 60 pixels wide between silhouettes, including between rows. Aim for 85–100 pixel gutters for tolerance, and keep generous transparent margins on all sides. Each cell is one complete sprite, cropped at the knees, with all heads, hats, hands, arms and props fully inside the cell. No floor, ground shadows, backgrounds, frames, grid marks or separators.\n\nTop row: in EVERY pose, Ada and Ida appear as one compact group of TWO elderly identical twin sisters, shoulder to shoulder, white hair in buns, matching dusty lilac coats and matching small hats with a sprig of flowers. One twin is a little taller. Keep their faces, costumes and relative height consistent. Both sisters share the same emotion in each cell. Top left: hopeful, holding out a hand as if describing the flower they want. Top center: delighted and beaming, clasped hands. Top right: disappointed and frowning, crossed arms o ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "0765d523f122495871025093432ff400fad53fbc8cfe712f09587c99cf68e7d8",
     "inputs": [
      {
@@ -743,7 +743,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production-ready transparent PNG sprite sheet for the original plant-breeding browser game Bloom to Order. The supplied reference is a style reference only. Match its watercolor pen-and-wash rendering, warm fine sepia line weight, expressive storybook facial proportions, and knees-up three-quarter framing. The reference player character must not appear.\n\nUse the largest available landscape canvas, ideally 16:9 or 3:2. Make exactly two rows of exactly three centered poses with consistent character scale and aligned lower silhouette edges in each row. Design empty transparent gutters at least 60 pixels wide between silhouettes, including between rows. Aim for 85–100 pixel gutters for tolerance, and keep generous transparent margins on all sides. Each cell is one complete sprite, cropped at the knees, with all heads, hats, hands, arms and props fully inside the cell. No floor, ground shadows, backgrounds, frames, grid marks or separators.\n\nTop row: in EVERY pose, Ada and Ida appear as one compact group of TWO elderly identical twin sisters, shoulder to shoulder, white hair in buns, matching dusty lilac coats and matching small hats with a sprig of flowers. One twin is a little taller. Keep their faces, costumes and relative height consistent. Both sisters share the same emotion in each cell. Top left: hopeful, holding out a hand as if describing the flower they want. Top center: delighted and beaming, clasped hands. Top right: disappointed and frowning, crossed arms o ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "bd8913e452846cb6b5a9002c41a159d5591bbba89398d67666dc549956c5cde1",
     "inputs": [
      {
@@ -766,7 +766,7 @@
     "kind": "generated",
     "provider": "codex image_gen",
     "prompt": "Create one production-ready transparent PNG sprite sheet for the original plant-breeding browser game Bloom to Order. The supplied reference is a style reference only. Match its watercolor pen-and-wash rendering, warm fine sepia line weight, expressive storybook facial proportions, and knees-up three-quarter framing. The reference player character must not appear.\n\nUse the largest available landscape canvas, ideally 16:9 or 3:2. Make exactly two rows of exactly three centered poses with consistent character scale and aligned lower silhouette edges in each row. Design empty transparent gutters at least 60 pixels wide between silhouettes, including between rows. Aim for 85–100 pixel gutters for tolerance, and keep generous transparent margins on all sides. Each cell is one complete sprite, cropped at the knees, with all heads, hats, hands, arms and props fully inside the cell. No floor, ground shadows, backgrounds, frames, grid marks or separators.\n\nTop row: in EVERY pose, Ada and Ida appear as one compact group of TWO elderly identical twin sisters, shoulder to shoulder, white hair in buns, matching dusty lilac coats and matching small hats with a sprig of flowers. One twin is a little taller. Keep their faces, costumes and relative height consistent. Both sisters share the same emotion in each cell. Top left: hopeful, holding out a hand as if describing the flower they want. Top center: delighted and beaming, clasped hands. Top right: disappointed and frowning, crossed arms o ...",
-    "license": "own",
+    "license": "MIT",
     "sha256": "c6b171b94fa83d8ef81dc07fd855a2fbd045e4bc5a2ff17c5553887859f1a74b",
     "inputs": [
      {

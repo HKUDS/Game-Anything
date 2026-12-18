@@ -8,6 +8,7 @@
 // image model still has to be running or configured). perMedia names the best ready way to make each kind
 // and the alternatives with what would enable them; ready maps each kind to that best route's name.
 import os from 'node:os';
+import { detectBlender } from './capabilities.mjs';
 import { videoProviders } from './video-gen.mjs';
 import { loadProviders } from './providers/index.mjs';
 import { searchSources } from './art-search.mjs';
@@ -98,6 +99,9 @@ export async function detectTier(env = process.env, probes = {}) {
   const keys = Object.fromEntries([...paidKeys].sort().map((k) => [k, Boolean(env[k]?.trim())]));
   const [network, gpu, comfyui] = await Promise.all([probeNetwork(fetch), probeGpu({ which, exec, platform, arch, totalmem }), probeComfy(fetch, env)]);
   const clis = Object.fromEntries(CLIS.map((name) => [name, which(name)]));
+  if (!probes.which && (env.GA_BLENDER || (!clis.blender && platform === 'darwin'))) {
+    clis.blender = (await detectBlender({ env, platform })).command ?? null;
+  }
   const localCommands = Object.fromEntries(['image', 'model', 'sound', 'voice', 'music'].map((k) => [k, Boolean(env[`GA_LOCAL_${k.toUpperCase()}_CMD`]?.trim())]));
   const strongGpu = Boolean(gpu && gpu.memoryGB >= (GPU_MIN_GB[gpu.vendor] ?? Infinity));
 
@@ -123,14 +127,14 @@ export async function detectTier(env = process.env, probes = {}) {
     texture: [
       option('polyhaven', 'T1', source.polyhaven, 'ga art search for CC0 textures'),
       option('ambientcg', 'T1', source.ambientcg, 'ga art search for CC0 textures'),
-      option('procedural', 'T0', true, 'harness/kits/art-kits/textures (seeded, tileable, follows the palette)'),
+      option('procedural', 'T0', true, 'harness/tools/art-kits/textures (seeded, tileable, follows the palette)'),
     ],
     model: [
       option('meshy', 'T3', has('model', 'meshy'), 'set MESHY_API_KEY'),
       option('tripo', 'T3', has('model', 'tripo'), 'set TRIPO_API_KEY'),
       option('local', 'T2', has('model', 'local'), 'set GA_LOCAL_MODEL_CMD (an image-to-3D model on this GPU)'),
       option('polyhaven', 'T1', source.polyhaven, 'ga art search for CC0 models'),
-      option('code', 'T0', true, `build it from primitives with the diorama kit${clis.blender ? ', or script Blender (found on PATH)' : ''}`),
+      option('code', 'T0', true, `build it from primitives with the diorama kit${clis.blender ? ', or run ga assets blender <dir> <recipe> --author <name>' : ''}`),
     ],
     sound: [
       option('elevenlabs', 'T3', has('sound', 'elevenlabs'), 'set ELEVENLABS_API_KEY'),

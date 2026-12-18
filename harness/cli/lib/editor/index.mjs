@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:
 import os from 'node:os';
 import path from 'node:path';
 import { MAP_COLUMNS, MAP_ROWS } from '../content.mjs';
-import { openBrowser, serve } from '../runtime.mjs';
-import { difficulty } from '../suites.mjs';
+import { openBrowser, serve } from '../../../core/runtime.mjs';
+import { difficulty } from '../../../evaluation/suites.mjs';
 import { checkRuntimeContent, EditorError, LEVELS, MAX_TEXT, openWorkspace } from './workspace.mjs';
 import { runCompiler, runtimePreviewUrl, runtimeRevision, withRuntimeCopy, witnessChoice } from './runtime-content.mjs';
 

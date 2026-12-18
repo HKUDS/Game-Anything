@@ -199,7 +199,7 @@
 
   // Which NPC line the season's ecology prompts (message keys only).
   function lineFor(S, r) {
-    if (r.meadow < S.history[S.history.length - 2]?.[2]) return 'warn-graze';
+    if (S.events.some((e) => e.kind === 'overgrazed')) return 'warn-graze';
     if (r.wolfLost > r.pups && r.wolfLost >= 2) return 'warn-pack';
     if (r.kills > r.fawns && S.season === 0) return 'warn-wave';
     if (S.deer > deerCap(S.meadow)) return 'warn-herd';

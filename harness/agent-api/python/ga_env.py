@@ -211,9 +211,17 @@ class VecEnv:
     def step_selected(self, actions):
         """Step selected workers and return futures keyed by the supplied indices.
 
-        Resolve every worker before submitting any steps.
+        Resolve every worker before submitting any steps. Negative indices are
+        allowed, but two indices must not select the same worker.
         """
-        steps = [(index, self.workers[index].step, action) for index, action in actions.items()]
+        steps = []
+        seen = set()
+        for index, action in actions.items():
+            worker = self.workers[index]
+            if worker in seen:
+                raise ValueError("Cannot step the same worker twice in one batch")
+            seen.add(worker)
+            steps.append((index, worker.step, action))
         return {index: self._pool.submit(step, action) for index, step, action in steps}
 
     def close(self):

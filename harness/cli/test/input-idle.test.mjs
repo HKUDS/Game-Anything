@@ -3,8 +3,8 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { input } from '../lib/suites.mjs';
-import { loadPackage, openBrowser, serve } from '../lib/runtime.mjs';
+import { input } from '../../evaluation/suites.mjs';
+import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 
 let browser;
 before(async () => { browser = await openBrowser(); });

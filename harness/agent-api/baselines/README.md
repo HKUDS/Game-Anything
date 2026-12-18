@@ -3,7 +3,7 @@
 The [RL standard](../docs/RL_STANDARD.md) includes the single-seat and multi-seat adapters,
 masked PPO, rule-aware tool demonstrations, and the taskset exporter for external policy evaluation.
 
-Record frozen policy versions and results in the [environment card](../../skills/ga-environment/templates/env-card.md).
+Record frozen policy versions and results in the [environment card](../../../modes/guided/skills/ga-environment/templates/env-card.md).
 
 | Policy | Entry point | Decision |
 | --- | --- | --- |

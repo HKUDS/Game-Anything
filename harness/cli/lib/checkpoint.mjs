@@ -6,10 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import sharp from 'sharp';
-import { artReviewAssets } from './assets.mjs';
+import { artReviewAssets } from '../../tools/assets.mjs';
 import { packageJSON, playableIdentity } from './blind.mjs';
 import { driveWitness, validWitnessCase, witnessMatches, witnessObservation } from './live-input.mjs';
-import { BROWSER_READY_MS, gameEntryURL, openBrowser, openGame, openPackageFile, UsageError } from './runtime.mjs';
+import { BROWSER_READY_MS, gameEntryURL, openBrowser, openGame, openPackageFile, UsageError } from '../../core/runtime.mjs';
 import { declaredLocaleProblems, gamePlatforms, localeConfig, manifestOptionsProblems,
   platformViewport, tabletViewports, PORTFOLIO_LOCALES } from './presentation.mjs';
 import { previewRuntime, runtimeDigest as checkpointRuntimeDigest } from './preview-runtime.mjs';

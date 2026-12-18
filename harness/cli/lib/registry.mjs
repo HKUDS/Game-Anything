@@ -1,21 +1,24 @@
-import { ruleSourceProblems } from '../../skills/ga-domain/rule-sources.mjs';
+import { requirementDigest, evidenceMatches } from '../../evaluation/review-binding.mjs';
+import { ruleSourceProblems } from '../../evaluation/rule-sources.mjs';
 import { listing, localeConfig as hubLocales } from '../../../gamehub/policy.mjs';
 import { matchesDownloadReceipt } from '../../../gamehub/strings.mjs';
 import { canvasA11yResult } from './a11y.mjs';
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { checkManifest } from './assets.mjs';
+import { checkManifest } from '../../tools/assets.mjs';
 import { BLIND_REPORT, playableIdentity } from './blind.mjs';
 import { catalogueProblems } from './art.mjs';
 import { stylePackDigest, styleReview } from './styles.mjs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { declaredLocaleProblems, localeConfig, manifestOptionsProblems, portfolioLocaleProblems, shippedLocale } from './presentation.mjs';
+import { gamePlatforms, declaredLocaleProblems, localeConfig, manifestOptionsProblems, portfolioLocaleProblems, shippedLocale } from './presentation.mjs';
 import { productionContract } from './production.mjs';
 import { externalEvidenceDirectory, packageLayoutProblems, releaseEvidenceDirectory } from './package-layout.mjs';
 
-const schema = JSON.parse(readFileSync(new URL('../../kits/schemas/registry.schema.json', import.meta.url)));
+import { nativePlayer, playerSuites, qualifications, requiredCapabilities, requestedCapabilities } from './qualifications.mjs';
+
+const schema = JSON.parse(readFileSync(new URL('../../core/schemas/registry.schema.json', import.meta.url)));
 // Classification also used by the community verifier to distinguish machine and review evidence.
 export const REVIEW_GATES = Object.freeze(['art', 'spec', 'blind', 'firstlook', 'experience']);
 
@@ -33,7 +36,7 @@ export const PLAYER_CHECKS = Object.freeze([
     suites: ['determinism', 'env', 'mastery'] },
 ]);
 
-const simplifiedSuites = [...new Set([...PLAYER_CHECKS.flatMap(({ suites }) => suites), 'spec'])];
+const simplifiedSuites = [...new Set([...PLAYER_CHECKS.flatMap(({ suites }) => suites), 'spec', 'audio'])];
 export const PORTFOLIO_SUITES = Object.freeze(['production']);
 
 const CLAIMS_BY_SUITE = { groundTruth: 'knowledge', determinism: 'agents', env: 'agents', mastery: 'agents' };
@@ -43,7 +46,15 @@ function claimResult(manifest, suite, portfolio = false) {
   const claim = suite === 'coverage' ? manifest.claims?.agents === false ? 'agents'
     : !manifest.coverage?.content?.length ? 'knowledge' : undefined : CLAIMS_BY_SUITE[suite];
   if (!claim || manifest.claims?.[claim] !== false) return;
-  if (!portfolio && suite === 'env' && Object.hasOwn(manifest, 'env')) return;
+  if (claim === 'knowledge' && suite === 'coverage' && manifest.env && manifest.claims?.agents !== false) return;
+  if (claim === 'knowledge') portfolio = false;
+  if (suite === 'env' && Object.hasOwn(manifest, 'env') && (!portfolio || nativePlayer(manifest))) return;
+  if (nativePlayer(manifest)) {
+    const requested = requestedCapabilities(manifest);
+    if ((suite === 'determinism' && requested.determinism) ||
+        (['coverage', 'mastery'].includes(suite) && requested.training)) return;
+    portfolio = false;
+  }
   return { status: portfolio ? 'FAIL' : 'NOT_APPLICABLE',
     summary: portfolio ? `portfolio requires claims.${claim} to be true` : 'opted out in ga.json claims',
     details: { claim } };
@@ -89,10 +100,22 @@ export function verificationPlan(manifest, { portfolio = false } = {}) {
   const replay = env?.version === 2 || joint || structured || (env?.seats?.ids?.length ?? 1) > 1;
   const capabilities = [witness && 'live-input', replay && 'environment-replay', structured && 'structured-actions',
     joint && 'joint-actions', clock && 'fixed-clock'].filter(Boolean);
-  const id = ['browser', ...capabilities].join('+');
-  const names = portfolio ? [...simplifiedSuites, ...PORTFOLIO_SUITES] : [...simplifiedSuites, 'experience'];
+  const native = nativePlayer(manifest);
+  const id = [native ? 'player' : 'browser', ...capabilities].join('+');
+  const advanced = portfolio ? [...simplifiedSuites, ...PORTFOLIO_SUITES] : [...simplifiedSuites, 'experience'];
+  const requested = requestedCapabilities(manifest);
+  // A live-input witness or an older API package does not imply a training environment.
+  const names = native ? playerSuites(manifest) : advanced.filter(name => {
+    if (!manifest.entry || manifest.env !== undefined) return true;
+    if (name === 'env') return requested.environment || requested.training;
+    if (name === 'determinism') return requested.determinism;
+    if (name === 'mastery' || name === 'coverage') return requested.training;
+    if (name === 'groundTruth') return requested.teaching;
+    if (name === 'audio') return requested.audio;
+    return true;
+  });
   return {
-    id, version: 3, capabilities, names,
+    id, version: native ? 4 : 3, capabilities, names,
     machineNames: names.filter((name) => !REVIEW_GATES.includes(name)),
     witnessIds: Array.isArray(manifest.inputWitness?.cases) ? manifest.inputWitness.cases.map((item) => item?.id) : [],
   };
@@ -216,6 +239,10 @@ export function checkEntryShape(entry) {
   return result(problems);
 }
 
+export function licenseProblems(value) {
+  return shape(value, schema.$defs.game.properties.license, 'license');
+}
+
 export function contributorProblems(value) {
   return shape(value, schema.$defs.game.properties.contributors, 'contributors');
 }
@@ -325,9 +352,15 @@ const storefrontMedia = /^store\/(?:play\.(?:gif|webp)|(?:play|pack)-sheet\.jpg|
 // Hash stable inputs, excluding generated QA and storefront outputs.
 export function packageDigest(root, { files } = packageInventory(root), fingerprints) {
   const hash = createHash('sha256');
+  const cited = new Set();
+  if (files.has('qa/review.json')) {
+    let review;
+    try { review = JSON.parse(readFileSync(files.get('qa/review.json'), 'utf8')); } catch {}
+    if (Array.isArray(review?.verdicts)) for (const row of review.verdicts) cited.add(row?.evidence);
+  }
   for (const relative of [...files.keys()].sort()) {
-    if (storefrontMedia.test(relative) || relative === 'store/pack-report.json' ||
-        relative === 'qa/verification.json' || /^qa\/(shots|video|subsets|sessions)\//.test(relative)) continue;
+    if (!cited.has(relative) && (storefrontMedia.test(relative) || relative === 'store/pack-report.json' ||
+        relative === 'qa/verification.json' || /^qa\/(shots|video|subsets|sessions)\//.test(relative))) continue;
     let content = readFileSync(files.get(relative));
     if (relative === 'production/flow.json') {
       let flow;
@@ -458,7 +491,8 @@ export function machinePortions(suites, requirements) {
   return { art: artPass ? 'PASS' : 'FAIL', spec: specPass ? 'PASS' : 'FAIL' };
 }
 export function portfolioGateProblems(manifest, plan, suites, community, level, root) {
-  const gates = level === 'reviewed' ? plan.names : plan.machineNames;
+  const native = nativePlayer(manifest);
+  const gates = native ? plan.names.filter(name => name !== 'art' || level === 'reviewed') : level === 'reviewed' ? plan.names : plan.machineNames;
   const problems = [];
   for (const gate of gates) {
     const verdict = suites?.[gate];
@@ -468,7 +502,10 @@ export function portfolioGateProblems(manifest, plan, suites, community, level, 
       problems.push(`verification: ${gate} did not pass`);
     }
   }
-  if (community?.art !== 'PASS' || community?.spec !== 'PASS') {
+  if (native && manifest.style?.pack && suites?.art?.details?.style?.status !== 'PASS') {
+    problems.push('verification: selected style pack did not pass');
+  }
+  if (!native && (community?.art !== 'PASS' || community?.spec !== 'PASS')) {
     problems.push('verification: the machine checks inside art and spec did not pass');
   }
   return problems;
@@ -520,6 +557,19 @@ export function verificationProblems(entry, report, buildDigest, plan = verifica
     problems.push('verification: catalogue submissions require ga verify <dir> --profile portfolio');
   }
   problems.push(...portfolioGateProblems(manifest, plan, report?.suites, report?.community, entry.verification.level, root));
+  const q = qualifications(manifest, report ?? {});
+  for (const key of requiredCapabilities(entry)) {
+    if (q.capabilities[key] !== 'PASS') problems.push('verification: required capability did not pass: ' + key);
+  }
+  if (nativePlayer(manifest)) {
+    const profiles = report?.suites?.player?.details?.profiles;
+    if (!manifest.play?.steps?.length || !Array.isArray(profiles) || !gamePlatforms(manifest).every(platform =>
+      profiles.some(p => p.platform === platform && p.errors?.length === 0 && p.runs?.length === 2 &&
+        p.runs.every(run => run.length === manifest.play.steps.length && run.every((item, i) =>
+          item.step === i && item.observed === manifest.play.steps[i].expect && item.hash))))) {
+      problems.push('verification: missing current player input observations');
+    }
+  }
   if (buildDigest !== undefined && report?.buildDigest !== buildDigest) {
     problems.push('verification: stale or missing playable buildDigest');
   }
@@ -555,7 +605,26 @@ function acceptanceProblems(files, buildDigest) {
   return problems;
 }
 
+// Evaluate detached human evidence independently of player and capability results.
+// Public admission rechecks the same files and their digest in the trusted root.
+export function reviewEvidence(pkg, buildDigest) {
+  const evidence = packageInventory(pkg.evidenceRoot).files;
+  const files = packageInventory(pkg.root).files;
+  const missing = ['qa/acceptance.json', 'qa/review.json', 'qa/art-review.json',
+    BLIND_REPORT, 'qa/maintainer-review.json'].filter(file => !evidence.has(file));
+  if (!files.has('requirements.json')) missing.push('requirements.json');
+  if (missing.length) return { status: 'PENDING', problems: missing.map(file => 'Missing ' + file) };
+  try {
+    const problems = [...acceptanceProblems(evidence, buildDigest),
+      ...reviewProblems(pkg.manifest, files, evidence, buildDigest)];
+    return { status: problems.length ? 'FAIL' : 'PASS', problems };
+  } catch (error) {
+    return { status: 'FAIL', problems: [error.message] };
+  }
+}
+
 function reviewProblems(entry, files, evidence, buildDigest) {
+  const manifest = json(requiredFile(files, 'ga.json'));
   const read = (name) => json(requiredFile(evidence, `qa/${name}.json`));
   const spec = read('review');
   const art = read('art-review');
@@ -572,14 +641,23 @@ function reviewProblems(entry, files, evidence, buildDigest) {
     new Set(sessions.map((name) => String(name).trim().toLowerCase())).size !== sessions.length) {
     problems.push('review, art review and blind play must identify separate sessions outside the builder session');
   }
-  if (!Array.isArray(spec.verdicts) || reviewable.some(({ id }) => !spec.verdicts.some((verdict) =>
-    verdict.id === id && verdict.status === 'built' && (evidence.has(verdict.evidence) || files.has(verdict.evidence))))) {
+  if (!Array.isArray(spec.verdicts) || reviewable.some(row => !spec.verdicts.some(verdict => {
+    const file = files.get(verdict.evidence) ?? evidence.get(verdict.evidence);
+    return verdict.id === row.id && verdict.status === 'built' && spec.session?.buildDigest === buildDigest &&
+      spec.session.requirements?.[row.id] === requirementDigest(row) && file && evidenceMatches(verdict, readFileSync(file));
+  }))) {
     problems.push('reviewed requires an evidenced built verdict for every visual and play requirement');
   }
-  if (art.verdict !== 'pass' || blind.isolated !== true || blind.reachedEnding !== true ||
+  if (art.verdict !== 'pass' || blind.isolated !== true || (manifest.play?.mode === 'open' ? blind.completedLoop !== true : blind.reachedEnding !== true) ||
     blind.pack?.game !== entry.id || blind.pack.version !== entry.version ||
     !Array.isArray(blind.issues) || blind.issues.some((issue) => ['P0', 'P1'].includes(issue.severity))) {
-    problems.push('reviewed requires a passing art review and blind pack play with an ending and no P0/P1');
+    problems.push('reviewed requires a passing art review and blind pack play with an ending or completed open loop and no P0/P1');
+  }
+  if (nativePlayer(manifest) &&
+    (maintainer.buildDigest !== buildDigest || spec.session?.buildDigest !== buildDigest ||
+      art.session?.buildDigest !== buildDigest || sessions.some(name =>
+        String(name).trim().toLowerCase() === String(maintainer.maintainer).trim().toLowerCase()))) {
+    problems.push('reviewed player release requires independent, build-bound review records');
   }
   if (maintainer.verdict !== 'pass' || typeof maintainer.maintainer !== 'string' || !maintainer.maintainer.trim() ||
     !Number.isFinite(Date.parse(maintainer.at)) || maintainer.game !== entry.id || maintainer.version !== entry.version) {
@@ -644,10 +722,11 @@ export function portfolioPeers(pkg, standaloneRoot) {
   }
 }
 
-export function checkEntry(entry, root, { standaloneRoot = root, registry, peers,
+export function checkEntry(entry, root, { standaloneRoot = root, registry, peers, includeQualifications = false,
   evidenceRoot = path.join(root, '.ga-tmp', 'release-evidence') } = {}) {
   const checked = checkEntryShape(entry);
   if (!checked.ok) return checked;
+  let admitted;
   const problems = [];
   try {
     const dir = packagePath(entry, entry.source.kind === 'standalone' ? standaloneRoot : root);
@@ -670,8 +749,8 @@ export function checkEntry(entry, root, { standaloneRoot = root, registry, peers
     const languages = localeConfig(dir, manifest);
     problems.push(...manifestOptionsProblems(manifest), ...declaredLocaleProblems(manifest.i18n),
       ...portfolioLocaleProblems(languages));
-    for (const claim of ['knowledge', 'agents']) {
-      if (manifest.claims?.[claim] === false) problems.push(`catalogue requires claims.${claim} to be true`);
+    if (entry.capabilities.length && !nativePlayer(manifest) && manifest.claims?.agents === false) {
+      problems.push('published training capabilities require the declared environment and agent checks');
     }
     if (!peers) {
       const current = registry ?? readRegistry(root);
@@ -697,8 +776,8 @@ export function checkEntry(entry, root, { standaloneRoot = root, registry, peers
     requiredFile(files, entry.cover);
     if (!statSync(requiredFile(files, entry.license.file)).size) problems.push('code licence file is empty');
     problems.push(...checkAssetLicenses(dir, manifest, inventory));
-    const ids = manifest.env?.capabilities?.map((item) => item.id);
-    if (!ids?.length || new Set(ids).size !== ids.length ||
+    const ids = manifest.env?.capabilities?.map((item) => item.id) ?? [];
+    if ((manifest.env !== undefined && !ids.length) || new Set(ids).size !== ids.length ||
       JSON.stringify([...ids].sort()) !== JSON.stringify([...entry.capabilities].sort())) {
       problems.push('capabilities must match ga.json env.capabilities');
     }
@@ -736,10 +815,18 @@ export function checkEntry(entry, root, { standaloneRoot = root, registry, peers
       }
     }
     if (entry.verification.level === 'reviewed') problems.push(...reviewProblems(entry, files, evidence, buildDigest));
+    if (includeQualifications && !problems.length) {
+      const measured = qualifications(manifest, report);
+      // Publish only targets the registry requested and revalidated. Unrequested
+      // diagnostics, even passing ones, never authorize reuse.
+      admitted = { game: entry.id, buildDigest, digest: entry.digest, safety: 'PASS', playability: 'PASS',
+        review: entry.verification.level === 'reviewed' ? 'PASS' : 'PENDING',
+        capabilities: Object.fromEntries(requiredCapabilities(entry).map(key => [key, measured.capabilities[key]])) };
+    }
   } catch (error) {
     problems.push(error.message);
   }
-  return result(problems);
+  return result(problems, admitted ? { qualifications: admitted } : {});
 }
 
 export function checkPreviewEntry(entry, root) {
@@ -795,13 +882,13 @@ export function registryAdmission(root, { standaloneRoot = root, name = 'registr
   try { peers = preview ? [] : cataloguePeers(entries, root, standaloneRoot); }
   catch (error) { return result([error.message], { accepted, entries, count: entries.length }); }
   for (const entry of entries) {
-    const checked = preview ? checkPreviewEntry(entry, root) : checkEntry(entry, root, { standaloneRoot, peers, evidenceRoot });
+    const checked = preview ? checkPreviewEntry(entry, root) : checkEntry(entry, root, { standaloneRoot, peers, evidenceRoot, includeQualifications: true });
     if (preview && entries.filter((row) => row?.id === entry?.id).length > 1) {
       checked.problems.push('duplicate game id');
     }
     if (checked.problems.length) problems.push(...checked.problems.map((problem) => `${entry?.id ?? name}: ${problem}`));
     else accepted.push({ entry, directory: checked.directory ?? packagePath(entry, entry.source.kind === 'standalone' ? standaloneRoot : root),
-      manifest: checked.manifest });
+      manifest: checked.manifest, ...(checked.qualifications && { qualifications: checked.qualifications }) });
   }
   return result(problems, { accepted, entries, count: entries.length });
 }

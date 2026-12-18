@@ -3,7 +3,7 @@ import path from 'node:path';
 // Loaded on first use: the pull-request verifier imports this module on a host without dependencies installed.
 const sharp = async (...args) => (await import('sharp')).default(...args);
 import { sha256 as digest } from './encoding.mjs';
-import { openPackageFile } from './runtime.mjs';
+import { openPackageFile } from '../../core/runtime.mjs';
 import { gamePlatforms, platformViewport, PORTFOLIO_LOCALES } from './presentation.mjs';
 import { askImages, isModelHost } from './review-host.mjs';
 

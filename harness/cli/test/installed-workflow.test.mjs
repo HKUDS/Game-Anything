@@ -11,8 +11,8 @@ import sharp from 'sharp';
 import { chromium } from 'playwright';
 import { runTool } from '../../../scripts/run-tool.mjs';
 import { commands } from '../lib/command-meta.mjs';
-import { checkManifest, ledgerPath } from '../lib/assets.mjs';
-import { browserLaunchFailure, browserSettings, loadPackage, openGame, serve } from '../lib/runtime.mjs';
+import { checkManifest, ledgerPath } from '../../tools/assets.mjs';
+import { browserLaunchFailure, browserSettings, loadPackage, openGame, serve } from '../../core/runtime.mjs';
 import { STUDIO_ROSTER } from '../lib/team.mjs';
 import { checkLiveHub } from '../../../gamehub/check-live.mjs';
 
@@ -64,6 +64,8 @@ test('nested ledger keys are platform-independent, claims control the loader, an
   const file = path.join(root, 'ga.json');
   const manifest = { id: 'chips', title: 'Chips', genre: 'Puzzle', entry: 'game/index.html', version: '1.0.0' };
   save(file, manifest);
+  assert.equal(loadPackage(root).playerCapability, undefined);
+  save(file, { ...manifest, claims: { knowledge: true } });
   assert.throws(() => loadPackage(root), /knowledgeGoal/);
   save(file, { ...manifest, claims: { knowledge: false } });
   const pkg = loadPackage(root);

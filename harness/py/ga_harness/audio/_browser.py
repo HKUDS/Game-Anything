@@ -10,9 +10,9 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 
 from ga_harness.core.browser import open_browser, serve
-from ga_harness.core.paths import HARNESS_ROOT
+from ga_harness.core.paths import REPO_ROOT
 
-SKILL = HARNESS_ROOT / "skills" / "ga-audio"
+SKILL = REPO_ROOT / "modes/guided/skills/ga-audio"
 KIT = SKILL / "kit"
 PAGE = Path(__file__).with_name("page.js")
 

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { AGENT_SCRIPT, serve } from '../lib/runtime.mjs';
+import { AGENT_SCRIPT, serve } from '../../core/runtime.mjs';
 import { workerBrowser } from './worker-browser.mjs';
 
 const getBrowser = workerBrowser();
