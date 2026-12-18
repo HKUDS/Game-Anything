@@ -231,13 +231,13 @@
     if (sig === lastPadIds) return;
     lastPadIds = sig;
     padLayer.replaceChildren();
-    const keyList = '1234567890-='.split('');
+    const padShortcuts = '1234567890-=';
     rects.forEach((r, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = "pad"; b.setAttribute("data-ga-world-object", "");
       b.dataset.gaAction = r.id;
-      b.setAttribute('aria-keyshortcuts', r.id === 'vamp' ? 'Space' : keyList[i] || '');
+      b.setAttribute('aria-keyshortcuts', r.id === 'vamp' ? 'Space' : padShortcuts[i] || '');
       const label = r.id === 'vamp' ? t('pad.vampLabel') : t('pad.label', { chord: NAMES[r.chord], notes: chordLetters(r.chord, keyOf(curBar())).join(' '), fn: t(`fn.${r.fn}`) });
       b.setAttribute('aria-label', label);
       // What a press can do this bar: the crowd and tips ranges on the meters, and one chord per bar.

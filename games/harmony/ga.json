@@ -469,6 +469,13 @@
     ]
   },
   "firstlook": {
+    "th": {
+      "about": "เล่นดนตรีริมถนน",
+      "goal": "เก็บทิปให้ได้ 450 ก่อนจบการแสดง",
+      "firstAction": "แตะคอร์ด I",
+      "confirmed": "วงเริ่มเล่นแล้ว",
+      "nextAction": "แตะคอร์ด IV"
+    },
     "en": {
       "about": [
         "a street band",

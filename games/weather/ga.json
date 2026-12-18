@@ -78,6 +78,13 @@
   "paletteFamily": "cerulean-cream-meadow"
  },
  "firstlook": {
+  "th": {
+   "about": "พยากรณ์อากาศ",
+   "goal": "ชักธงพยากรณ์อากาศวันพรุ่งนี้",
+   "firstAction": "เลือกอุ่นขึ้น",
+   "confirmed": "ติดธงสามเหลี่ยมแล้ว",
+   "nextAction": "ชักธงพยากรณ์อากาศ"
+  },
   "en": {
    "about": [
     "weather forecasting",

@@ -217,6 +217,13 @@
     "paletteFamily": "cream-ink-vermilion-teal"
   },
   "firstlook": {
+    "th": {
+      "about": "บริหารธนาคารกลาง",
+      "goal": "ให้เงินเฟ้อใกล้ 2% ในการประชุมครั้งที่ 12 โดยไม่ให้เศรษฐกิจถดถอย",
+      "firstAction": "ขึ้นดอกเบี้ย 0.25 จุด",
+      "confirmed": "ดอกเบี้ยขึ้นเป็น 4.75%",
+      "nextAction": "ตอบคำถามสื่อ"
+    },
     "en": {
       "about": [
         "running a central bank",

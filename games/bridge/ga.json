@@ -325,6 +325,13 @@
     "paletteFamily": "warm-earth-grass-timber"
   },
   "firstlook": {
+    "th": {
+      "about": "สร้างสะพาน",
+      "goal": "ให้รถกระบะข้ามหุบเขาได้",
+      "firstAction": "แตะช่องเพื่อเพิ่มไม้ค้ำ",
+      "confirmed": "ติดไม้ค้ำแล้ว",
+      "nextAction": "เติมไม้ค้ำอีกช่อง"
+    },
     "en": {
       "about": [
         "build a bridge",

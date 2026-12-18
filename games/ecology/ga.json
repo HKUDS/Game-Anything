@@ -402,6 +402,13 @@
     "paletteFamily": "cream-sage-pine-vermilion"
   },
   "firstlook": {
+    "th": {
+      "about": "ดูแลเขตอนุรักษ์สัตว์ป่า",
+      "goal": "ให้กวาง หมาป่า และทุ่งหญ้าอยู่รอดสิบปี",
+      "firstAction": "ลดจำนวนกวาง",
+      "confirmed": "ฝูงกวางเล็กลง",
+      "nextAction": "ปลูกหญ้าเพิ่ม"
+    },
     "en": {
       "about": [
         "running a wildlife reserve",
