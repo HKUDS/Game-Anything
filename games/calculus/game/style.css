@@ -64,7 +64,7 @@ body { margin: 0; height: 100dvh; overflow: hidden; background: var(--ga-paper);
 .bubble { position: absolute; transform: translate(-50%, -100%); padding: 4px 10px; max-width: 30ch; font-size: 18px;
   background: var(--ga-surface); border: 2px solid var(--ga-pencil); border-radius: 12px 12px 12px 2px; }
 .card { position: fixed; left: 50%; top: 200px; transform: translateX(-50%); width: max-content; max-width: min(46rem, 72vw); max-height: calc(100dvh - 270px); overflow: auto;
-  padding: 8px 14px; line-height: 1.18; background: var(--ga-surface); border: 2px solid var(--ga-pencil); border-radius: 18px 10px 16px 12px;
+  padding: 8px 20px 8px 14px; line-height: 1.22; background: var(--ga-surface); border: 2px solid var(--ga-pencil); border-radius: 18px 10px 16px 12px;
   box-shadow: 4px 6px 0 rgba(47,53,64,.2); z-index: 20; }
 .card h2 { margin: 0 0 4px; color: var(--ga-blue); }
 .card ol { padding-left: 1.2em; margin: 2px 0 6px; }

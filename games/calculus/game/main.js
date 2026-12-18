@@ -111,6 +111,7 @@
   let keyGhost = null;
   let focusNodes = false;
   let restoringFocus = false;
+  let keepFocus = false;        // focus sat on a dot when the last leg ended: return it to the next leg's dots
   let pointerAt = null, restingAt = null;   // last real pointer position; where it rested at the last rebuild   // focus handed back after a rebuild is not a new choice       // after Start, hand keyboard focus to the speed dots          // the same, when the arrow keys put it there (keys start from hold)
   let hoverPreview = null;
   let anim = null;              // rolling segment of the current leg
@@ -316,7 +317,12 @@
     if (!finished && G.status() === 'playing') {
       const d = Math.round(L.mark - pos);
       const x = tg.sx(pos);
-      text(d >= 0 ? t('track.toGo', { d }) : t('track.past', { d: -d }), Math.max(TR.x + 40, Math.min(TR.x + TR.w - 80, x)), y - 150, { size: 18, align: 'center', color: C.ink, weight: '700' });
+      const label = d >= 0 ? t('track.toGo', { d }) : t('track.past', { d: -d });
+      const lx = Math.max(TR.x + 40, Math.min(TR.x + TR.w - 80, x));
+      // paper backing so a drifting cloud never dims the distance
+      g.save(); g.font = '700 18px sans-serif'; const lw = g.measureText(label).width + 14; g.restore();
+      g.save(); g.fillStyle = 'rgba(251,247,234,0.92)'; g.beginPath(); g.roundRect(lx - lw / 2, y - 167, lw, 24, 6); g.fill(); g.restore();
+      text(label, lx, y - 150, { size: 18, align: 'center', color: C.ink, weight: '700' });
       pencilLine([[x, y - 140], [x, y - 120]], 1.5, C.ink);
     }
     return tg;
@@ -582,7 +588,9 @@
     const busy = rolling();
     // Keyboard focus survives the rebuild: it returns to the same speed, or to hold after a move.
     const focused = nodesEl.contains(document.activeElement) ? Number(document.activeElement.dataset.gaAction?.slice(6)) : null;
-    const wantFocus = focused !== null || focusNodes;
+    // Dots are hidden during a leg-end roll, which drops focus: keep the wish until they show again.
+    if (focused !== null || keepFocus) focusNodes = true;
+    const wantFocus = focusNodes;
     restingAt = pointerAt;
     nodesEl.replaceChildren();
     if (status === 'playing') {
@@ -647,7 +655,7 @@
         const all = [...nodesEl.querySelectorAll('.node')];
         const byN = (n) => all.find((el) => Number(el.dataset.gaAction.slice(6)) === n);
         const target = (focused !== null && byN(focused)) || byN(S.v) || all[0];
-        if (target) { restoringFocus = true; target.focus({ preventScroll: true }); restoringFocus = false; focusNodes = false; }
+        if (target) { restoringFocus = true; target.focus({ preventScroll: true }); restoringFocus = false; focusNodes = false; keepFocus = false; }
       }
       if (S.turn === 0 && !busy) {
         const first = acts.find((a) => a.n === Math.min(L.vmax, 4)) ?? acts.at(-1);
@@ -777,6 +785,7 @@
     const legEvent = events.find((e) => e.kind === 'leg');
     const rollDur = still() ? 0 : 700;
     if (legEvent) {
+      keepFocus = nodesEl.contains(document.activeElement) || keepFocus;
       const done = S.lastLeg;
       ceremony = {
         L: done.leg, trace: done.trace, record: done.record, start: time,
@@ -946,6 +955,13 @@
     const state = document.documentElement.dataset.gaState;
     // A fresh start hands focus to the dots; Resume leaves it with the Pause control that opened the pause.
     if (state === 'playing' && lastFlow === 'ready') { ambientEpoch = now(); focusNodes = true; overlayKey = ''; }
+    // Resume returns focus to the Pause control that opened the pause, unless the player already put it somewhere.
+    if (state === 'playing' && lastFlow === 'paused') {
+      requestAnimationFrame(() => {
+        const a = document.activeElement;
+        if (!a || a === document.body || !a.isConnected) ui.pause.focus({ preventScroll: true });
+      });
+    }
     lastFlow = state;
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ga-state'] });
   // Live rule inputs for paired rule replays (design/knowledge.json ruleCases).
