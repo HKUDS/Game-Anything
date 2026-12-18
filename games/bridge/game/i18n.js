@@ -1,20 +1,24 @@
 // Locale boot and live switch. Rules only emit stable keys; every visible string comes from here.
 (() => {
   const params = new URLSearchParams(location.search);
-  const pick = (lang) => (lang === 'zh-CN' ? 'zh-CN' : 'en');
+  const pick = (lang) => (lang === 'zh-CN' || lang === 'th' ? lang : 'en');
   let lang = pick(params.get('lang'));
   let requested = lang;
   let latestRequest = 0;
   let table = {};
+  let fallback = null;
   const base = document.currentScript.src;
   async function load(code) {
     const response = await fetch(new URL(`i18n/${code}.json`, base));
     if (!response.ok) throw new Error(`Cannot load locale ${code}: HTTP ${response.status}`);
     return response.json();
   }
+  // th falls back to the English table for any key th.json does not have yet.
+  const loadWithFallback = (code) => Promise.all([load(code), code === 'th' ? load('en') : null]);
   function t(key, vars = {}) {
-    if (!Object.hasOwn(table, key)) throw new Error(`Missing ${lang} translation: ${key}`);
-    return table[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
+    const source = Object.hasOwn(table, key) ? table : fallback && Object.hasOwn(fallback, key) ? fallback : null;
+    if (!source) throw new Error(`Missing ${lang} translation: ${key}`);
+    return source[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
   }
   function apply() {
     document.documentElement.lang = lang;
@@ -30,8 +34,9 @@
       requested = next;
       const request = ++latestRequest;
       let translations;
+      let translationsFallback;
       try {
-        translations = await load(next);
+        [translations, translationsFallback] = await loadWithFallback(next);
       } catch (error) {
         if (request === latestRequest) {
           requested = lang;
@@ -42,6 +47,7 @@
       if (request !== latestRequest) return false;
       lang = next;
       table = translations;
+      fallback = translationsFallback;
       const url = new URL(location.href);
       url.searchParams.set('lang', lang);
       history.replaceState(null, '', url);
@@ -49,6 +55,6 @@
       return true;
     },
   };
-  window.GAI18n = load(lang)
-    .then((json) => { table = json; apply(); return t; });
+  window.GAI18n = loadWithFallback(lang)
+    .then(([json, jsonFallback]) => { table = json; fallback = jsonFallback; apply(); return t; });
 })();

@@ -11,15 +11,18 @@
 
   // ---------- language ----------
   const tables = {};
-  await Promise.all(['en', 'zh-CN'].map((l) => fetch(`i18n/${l}.json`).then((r) => r.json()).then((j) => { tables[l] = j; })));
-  let lang = params.get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
+  const asked = params.get('lang');
+  await Promise.all(['en', 'zh-CN', ...(asked === 'th' ? ['th'] : [])].map((l) => fetch(`i18n/${l}.json`).then((r) => r.json()).then((j) => { tables[l] = j; })));
+  // th falls back to the English table for any key th.json does not have yet.
+  if (tables.th) tables.th = { ...tables.en, ...tables.th };
+  let lang = asked === 'zh-CN' || asked === 'th' ? asked : 'en';
   const t = (key, vars = {}) => {
     const s = tables[lang][key];
     if (s === undefined) throw new Error(`Missing ${lang} text: ${key}`);
     return typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? '')) : s;
   };
-  const gloss = (id) => (lang === 'en' ? D.tiles[id].en : D.tiles[id].zh);
-  const charGloss = (c) => (lang === 'en' ? D.chars[c].en : D.chars[c].zh);
+  const gloss = (id) => (lang !== 'zh-CN' ? D.tiles[id].en : D.tiles[id].zh);
+  const charGloss = (c) => (lang !== 'zh-CN' ? D.chars[c].en : D.chars[c].zh);
 
   // ---------- art ----------
   const ART = 'assets/art/';
@@ -274,9 +277,9 @@
     const want = bubble.querySelector('.want');
     want.hidden = !showWant || !tgt;
     if (tgt) {
-      want.querySelector('.word').textContent = lang === 'en' ? tgt.hint : tgt.word;
+      want.querySelector('.word').textContent = lang !== 'zh-CN' ? tgt.hint : tgt.word;
       want.querySelector('.sound').textContent = D.chars[tgt.c].py;
-      want.classList.toggle('zh', lang !== 'en');
+      want.classList.toggle('zh', lang === 'zh-CN');
     }
     bubble.classList.toggle('angry', info.mood === 'angry');
     bubble.classList.toggle('joy', info.mood === 'joy');
@@ -316,7 +319,7 @@
 
   // Glyphs are the subject matter, so they stay visible in every locale; mark them as Chinese for fonts and screen readers.
   function mixed(el, text) {
-    if (lang !== 'en') { el.textContent = text; return; }
+    if (lang === 'zh-CN') { el.textContent = text; return; }
     el.replaceChildren(...String(text).split(/([\u2e80-\u2fff\u3400-\u9fff]+)/).filter(Boolean).map((run) => {
       if (!/[\u2e80-\u2fff\u3400-\u9fff]/.test(run)) return [document.createTextNode(run)];
       // Each quoted glyph run stays short (at most 4 characters per span).

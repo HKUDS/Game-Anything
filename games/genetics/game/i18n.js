@@ -6,16 +6,19 @@
     if (!r.ok) throw new Error(`Cannot load locale ${lang}: HTTP ${r.status}`);
     return r.json();
   });
-  window.GAI18n = Promise.all([load('en'), load('zh-CN')]).then(([en, zh]) => {
+  // th loads only when asked for, and falls back to the English table key by key.
+  window.GAI18n = Promise.all([load('en'), load('zh-CN'), requested === 'th' ? load('th') : null]).then(([en, zh, th]) => {
     const tables = { en, 'zh-CN': zh };
+    if (th) tables.th = th;
     const I = {
-      lang: requested === 'zh-CN' ? 'zh-CN' : 'en',
+      lang: requested === 'zh-CN' || requested === 'th' ? requested : 'en',
       t(key, vars = {}) {
         const table = tables[I.lang];
-        if (!Object.hasOwn(table, key)) throw new Error(`Missing ${I.lang} translation: ${key}`);
-        return table[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
+        const source = Object.hasOwn(table, key) ? table : I.lang === 'th' && Object.hasOwn(en, key) ? en : null;
+        if (!source) throw new Error(`Missing ${I.lang} translation: ${key}`);
+        return source[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
       },
-      has: (key) => Object.hasOwn(tables[I.lang], key),
+      has: (key) => Object.hasOwn(tables[I.lang], key) || (I.lang === 'th' && Object.hasOwn(en, key)),
       set(lang) {
         I.lang = lang;
         document.documentElement.lang = lang;

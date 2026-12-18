@@ -12,11 +12,16 @@ const kernel = window.GAKernel(window.GAME_RULES);
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const fast = params.get('fast') === '1';
-const lang = params.get('lang') === 'en' ? 'en' : 'zh-CN';
-const L = lang === 'en' ? en : zh;
+const asked = params.get('lang') === 'en' || params.get('lang') === 'th' ? params.get('lang') : 'zh-CN';
+// Case text (questions, replies, record) exists only in zh-CN and en: th plays the English case with Thai UI text.
+const lang = asked === 'th' ? 'en' : asked;
+// th falls back to the English table for any key th.json does not have yet.
+const fill = (base, over) => Object.fromEntries(Object.entries(base).map(([k, v]) => [k, over?.[k] === undefined ? v
+  : v && typeof v === 'object' && !Array.isArray(v) ? fill(v, over[k]) : over[k]]));
+const L = asked === 'th' ? fill(en, (await import('./i18n/th.json', { with: { type: 'json' } })).default) : lang === 'en' ? en : zh;
 const format = (text, fields) => text.replace(/\{(\w+)\}/g, (_, key) => fields[key]);
 const nameOf = (reason) => L.reasons[reason][0];
-document.documentElement.lang = lang;
+document.documentElement.lang = asked;
 document.title = L.title;
 document.querySelectorAll('[data-copy]').forEach((el) => { el.textContent = L[el.dataset.copy]; });
 

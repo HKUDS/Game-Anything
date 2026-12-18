@@ -7,7 +7,9 @@
   const SEED = Number(params.get('seed')) || 1;
   const tables = {};
   const loadTable = async (lang) => (tables[lang] ??= await fetch(`i18n/${lang}.json`).then((r) => r.json()));
-  let lang = params.get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
+  let lang = params.get('lang') === 'zh-CN' || params.get('lang') === 'th' ? params.get('lang') : 'en';
+  // th falls back to the English table for any key th.json does not have yet.
+  if (lang === 'th') tables.th = { ...(await loadTable('en')), ...(await fetch('i18n/th.json').then((r) => r.json())) };
   await loadTable(lang);
   const t = (key, vars = {}) => {
     const s = tables[lang][key];
@@ -229,13 +231,13 @@
     if (sig === lastPadIds) return;
     lastPadIds = sig;
     padLayer.replaceChildren();
-    const keyList = '1234567890-='.split('');
+    const padShortcuts = '1234567890-=';
     rects.forEach((r, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = "pad"; b.setAttribute("data-ga-world-object", "");
       b.dataset.gaAction = r.id;
-      b.setAttribute('aria-keyshortcuts', r.id === 'vamp' ? 'Space' : keyList[i] || '');
+      b.setAttribute('aria-keyshortcuts', r.id === 'vamp' ? 'Space' : padShortcuts[i] || '');
       const label = r.id === 'vamp' ? t('pad.vampLabel') : t('pad.label', { chord: NAMES[r.chord], notes: chordLetters(r.chord, keyOf(curBar())).join(' '), fn: t(`fn.${r.fn}`) });
       b.setAttribute('aria-label', label);
       // What a press can do this bar: the crowd and tips ranges on the meters, and one chord per bar.
