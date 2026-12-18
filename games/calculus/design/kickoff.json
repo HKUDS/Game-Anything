@@ -1,0 +1,186 @@
+{
+  "question": "[Kickoff dialog sent as four multiple-choice questions; options are listed in the order shown, lettered A/B/C for the record]\n1. Calculus 遊戲裡，玩家主要操作什麼、要做什麼判斷？（流程預設只保證規則正確，不另外測量學習成效）\n A 操控變化率 (推薦)：玩家只能調 rate（例如水閘流量、火車 velocity），要讓累積量（水位、位置）剛好達標。核心是 derivative 和 integral 的關係（Fundamental Theorem）。\n B 找極值 optimization：在曲線、地形或成本函數上找 maximum / minimum。判斷依據是 slope 變號、derivative = 0。\n C 曲線下面積：用有限個長方形或梯形去逼近面積（Riemann sum），切越少分數越高，但誤差太大就輸。\n2. 誰玩、用什麼裝置、一局多長、怎麼交付？\n A 自己玩・桌機・5分鐘 (推薦)：桌機瀏覽器，滑鼠加鍵盤，一局約 5 分鐘。我截圖、錄 GIF 給你看，也會發佈成可以直接玩的網頁連結。\n B 學生連結・桌機+手機：也要支援手機觸控，做成學生點連結就能玩的網頁。\n C 課堂離線檔：匯出成一個可以離線打開的 HTML 或 zip 檔，發給整個班級。\n3. 畫風要哪一種？（這台機器只能用程式碼畫圖，沒有 AI 生圖）\n A 方格紙鉛筆 (推薦)：像在數學筆記本上作畫：方格紙、鉛筆線條、墨水塗鴉，曲線本身就是場景。\n B 霓虹儀表：深色背景，像示波器或控制台，發光的曲線和數字儀表。\n C 扁平向量場景：有實際場景（河流、山坡、軌道），用乾淨的扁平色塊畫，曲線藏在世界裡。\n4. 有什麼一定要有、或一定要避免的？語言和聲音呢？\n A 簡中+英文・有音效 (推薦)：完整的 zh-CN 和 en，可以用 ?lang= 切換（GameHub 上架需要這兩種）。有合成音效。不做成考題。\n B 再加繁體中文：除了 zh-CN 和 en，另外做一份 zh-TW，預設顯示繁體。\n C 靜音・簡中+英文：不要任何聲音，所有提示都用畫面表達。\n\n[Recorder's note: the dialog did not list separate options for the fields below. The owner replied \"都給你自己決定\", so the builder's recommended defaults were applied. They are written here so the delegated defaults are traceable; they were not shown to the owner as options.]\n learningEvidence: A 只驗證規則 rules-only (推薦) / B 測量學習成效 assess-learning\n audience: A 一般玩家・獨自遊玩・高中以上 (推薦) / B 中學生課堂 / C 大學微積分學生\n",
+  "answer": "都給你自己決定 做完之後 檢查、審核、試玩 都沒問題後整理給我並寫心得文",
+  "chosen": {
+    "domainObject": "a quantity the player changes only through its rate of change",
+    "focus": "judge how the area under a rate graph (the integral) adds up to the accumulated amount, and how the slope of the rate (the derivative) is limited",
+    "learningEvidence": "rules-only",
+    "audience": "solo general players, high-school age and up",
+    "primaryDevice": "desktop",
+    "deliveryMode": "self",
+    "deliveryTarget": {
+      "devices": [
+        "desktop"
+      ],
+      "network": "unknown",
+      "browserFloor": "unknown"
+    },
+    "length": "about 5 minutes per run",
+    "look": "graph paper and pencil: a maths notebook with pencil lines and ink doodles, where the curve itself is the scene",
+    "musts": [
+      "Complete zh-CN and en with ?lang= switching",
+      "Synthesized sound effects",
+      "Not a quiz",
+      "Before hand-over: checked, reviewed and playtested with no problems; deliver a summary and a reflection essay (心得文)"
+    ]
+  },
+  "assumed": [
+    "domainObject",
+    "focus",
+    "learningEvidence",
+    "audience",
+    "primaryDevice",
+    "deliveryMode",
+    "length",
+    "look",
+    "musts"
+  ],
+  "optionMap": [
+    {
+      "field": "domainObject",
+      "label": "A",
+      "value": "a quantity the player changes only through its rate of change",
+      "rendered": "A 操控變化率 (推薦)",
+      "recommended": true
+    },
+    {
+      "field": "domainObject",
+      "label": "B",
+      "value": "a curve or cost function with a maximum or minimum",
+      "rendered": "B 找極值 optimization"
+    },
+    {
+      "field": "domainObject",
+      "label": "C",
+      "value": "the area under a curve",
+      "rendered": "C 曲線下面積"
+    },
+    {
+      "field": "focus",
+      "label": "A",
+      "value": "judge how the area under a rate graph (the integral) adds up to the accumulated amount, and how the slope of the rate (the derivative) is limited",
+      "rendered": "A 操控變化率 (推薦)",
+      "recommended": true
+    },
+    {
+      "field": "focus",
+      "label": "B",
+      "value": "judge where the slope changes sign and the derivative is zero",
+      "rendered": "B 找極值 optimization"
+    },
+    {
+      "field": "focus",
+      "label": "C",
+      "value": "judge how few rectangles or trapezoids approximate an area within tolerance",
+      "rendered": "C 曲線下面積"
+    },
+    {
+      "field": "learningEvidence",
+      "label": "A",
+      "value": "rules-only",
+      "rendered": "A 只驗證規則 rules-only (推薦)",
+      "recommended": true
+    },
+    {
+      "field": "learningEvidence",
+      "label": "B",
+      "value": "assess-learning",
+      "rendered": "B 測量學習成效 assess-learning"
+    },
+    {
+      "field": "audience",
+      "label": "A",
+      "value": "solo general players, high-school age and up",
+      "rendered": "A 一般玩家・獨自遊玩・高中以上 (推薦)",
+      "recommended": true
+    },
+    {
+      "field": "audience",
+      "label": "B",
+      "value": "secondary-school students in a class",
+      "rendered": "B 中學生課堂"
+    },
+    {
+      "field": "audience",
+      "label": "C",
+      "value": "university calculus students",
+      "rendered": "C 大學微積分學生"
+    },
+    {
+      "field": "primaryDevice",
+      "label": "A",
+      "value": "desktop",
+      "rendered": "A 自己玩・桌機・5分鐘 (推薦)",
+      "recommended": true
+    },
+    {
+      "field": "primaryDevice",
+      "label": "B",
+      "value": "phone",
+      "rendered": "B 學生連結・桌機+手機"
+    },
+    {
+      "field": "primaryDevice",
+      "label": "C",
+      "value": "desktop",
+      "rendered": "C 課堂離線檔"
+    },
+    {
+      "field": "deliveryMode",
+      "label": "A",
+      "value": "self",
+      "rendered": "A 自己玩・桌機・5分鐘 (推薦)",
+      "recommended": true
+    },
+    {
+      "field": "deliveryMode",
+      "label": "B",
+      "value": "classroom-link",
+      "rendered": "B 學生連結・桌機+手機"
+    },
+    {
+      "field": "deliveryMode",
+      "label": "C",
+      "value": "offline-file",
+      "rendered": "C 課堂離線檔"
+    },
+    {
+      "field": "length",
+      "label": "A",
+      "value": "about 5 minutes per run",
+      "rendered": "A 自己玩・桌機・5分鐘 (推薦)",
+      "recommended": true
+    },
+    {
+      "field": "length",
+      "label": "B",
+      "value": "about 5 minutes per run",
+      "rendered": "B 學生連結・桌機+手機"
+    },
+    {
+      "field": "length",
+      "label": "C",
+      "value": "about 5 minutes per run",
+      "rendered": "C 課堂離線檔"
+    },
+    {
+      "field": "look",
+      "label": "A",
+      "value": "graph paper and pencil: a maths notebook with pencil lines and ink doodles, where the curve itself is the scene",
+      "rendered": "A 方格紙鉛筆 (推薦)",
+      "recommended": true
+    },
+    {
+      "field": "look",
+      "label": "B",
+      "value": "neon instrument: dark oscilloscope console with glowing curves and gauges",
+      "rendered": "B 霓虹儀表"
+    },
+    {
+      "field": "look",
+      "label": "C",
+      "value": "flat vector scene: river, slope or track in clean flat shapes with the curve hidden in the world",
+      "rendered": "C 扁平向量場景"
+    }
+  ]
+}

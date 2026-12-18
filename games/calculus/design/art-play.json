@@ -1,0 +1,578 @@
+{
+  "version": 1,
+  "seed": 1,
+  "firstMove": {
+    "desktop": {
+      "id": "first-roll",
+      "events": [
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        }
+      ],
+      "expect": {
+        "source": "state",
+        "path": [
+          "pos"
+        ],
+        "changes": true
+      }
+    }
+  },
+  "outcomes": {
+    "platform": "desktop",
+    "locale": "zh-CN",
+    "success": {
+      "id": "clocktower-on-time",
+      "events": [
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-10']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-14']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-18']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-2']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-10']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-14']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-14']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-2']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-10']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-14']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-20']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-20']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-2']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-10']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-14']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-18']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-2']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-10']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-20']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-18']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-14']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-10']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        }
+      ],
+      "expect": {
+        "source": "state",
+        "path": [
+          "out"
+        ],
+        "equals": "won"
+      }
+    },
+    "failure": {
+      "id": "red-signal-withdrawn",
+      "events": [
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-20']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-20']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-20']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-20']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-2']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-6']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-10']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-14']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-14']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-0']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-4']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-8']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-12']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-16']"
+        },
+        {
+          "kind": "click",
+          "target": "[data-ga-action='speed-20']"
+        }
+      ],
+      "expect": {
+        "source": "state",
+        "path": [
+          "out"
+        ],
+        "equals": "lost"
+      }
+    }
+  },
+  "motion": {
+    "reject": {
+      "id": "beyond-motor",
+      "events": [
+        {
+          "kind": "click",
+          "target": "#stage",
+          "x": 189,
+          "y": 165
+        }
+      ],
+      "expect": {
+        "source": "state",
+        "path": [
+          "turn"
+        ],
+        "equals": 0
+      }
+    }
+  }
+}

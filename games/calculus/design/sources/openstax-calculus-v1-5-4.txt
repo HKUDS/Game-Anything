@@ -1,0 +1,7 @@
+Excerpt retained for rule review. Source: OpenStax, Calculus Volume 1 (Gilbert Strang, Edwin "Jed" Herman et al.), Section 5.4 "Integration Formulas and the Net Change Theorem", subsection "The Net Change Theorem".
+Licence: CC BY-NC-SA 4.0. Retrieved from github.com/openstax/osbooks-calculus-bundle, module m53633, commit a1d4e43 (2026-12-11). Math markup flattened to plain text.
+
+The net change theorem considers the integral of a rate of change. It says that when a quantity changes, the new value equals the initial value plus the integral of the rate of change of that quantity. The formula can be expressed in two ways. The second is more familiar; it is simply the definite integral.
+Net Change Theorem: The new value of a changing quantity equals the initial value plus the integral of the rate of change: F(b) = F(a) + ∫_a^b F′(x) dx, or ∫_a^b F′(x) dx = F(b) − F(a).
+The significance of the net change theorem lies in the results. Net change can be applied to area, distance, and volume, to name only a few applications. Net change accounts for negative quantities automatically without having to write more than one integral. To illustrate, let’s apply the net change theorem to a velocity function in which the result is displacement.
+To summarize, net displacement may include both positive and negative values. In other words, the velocity function accounts for both forward distance and backward distance. To find net displacement, integrate the velocity function over the interval.

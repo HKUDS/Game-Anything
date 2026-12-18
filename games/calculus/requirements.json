@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "Make a calculus game\n[clarify reply]\n都給你自己決定 做完之後 檢查、審核、試玩 都沒問題後整理給我並寫心得文",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "The player changes the deciding quantity only through its rate of change; the accumulated amount is the integral of that rate, and the goal is to make the accumulated amount reach its target.",
+      "source": "user",
+      "assumed": true,
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R2",
+      "text": "Solo play in a desktop browser with mouse and keyboard; one full run lasts about five minutes.",
+      "source": "user",
+      "assumed": true,
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R3",
+      "text": "Graph-paper-and-pencil look: a maths notebook page with pencil lines and ink doodles, where the graph is part of the scene.",
+      "source": "user",
+      "assumed": true,
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R4",
+      "text": "Ship complete zh-CN and en tables with ?lang= and an in-game switch, synthesized sound effects, and no quiz or lesson screens.",
+      "source": "user",
+      "assumed": true,
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R5",
+      "text": "Before hand-over the build passes the automatic checks, an independent review and a playtest; the hand-over includes a summary and a reflection essay.",
+      "source": "user",
+      "quote": "做完之後 檢查、審核、試玩 都沒問題後整理給我並寫心得文",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R6",
+      "text": "Every open design decision uses the builder's recommended option.",
+      "source": "user",
+      "quote": "都給你自己決定",
+      "check": {
+        "kind": "play"
+      }
+    }
+  ],
+  "ruleSources": [
+    {
+      "id": "openstax-calc1-net-change",
+      "publisher": "OpenStax (Rice University), Calculus Volume 1, Section 5.4",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/5-4-integration-formulas-and-the-net-change-theorem",
+      "version": "osbooks-calculus-bundle a1d4e43 (2026-12-11)",
+      "summary": "Net change theorem: the new value equals the initial value plus the integral of the rate of change; integrating velocity gives displacement.",
+      "scope": "public"
+    },
+    {
+      "id": "openstax-calc1-rates",
+      "publisher": "OpenStax (Rice University), Calculus Volume 1, Section 3.4",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/3-4-derivatives-as-rates-of-change",
+      "version": "osbooks-calculus-bundle a1d4e43 (2026-12-11)",
+      "summary": "Velocity is the rate of change of position and acceleration is the derivative of velocity, a(t) = v'(t) = s''(t).",
+      "scope": "public"
+    }
+  ]
+}

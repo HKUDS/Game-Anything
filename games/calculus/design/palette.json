@@ -1,0 +1,18 @@
+{
+  "palette": {
+    "paper": "#fbf7ea",
+    "surface": "#fffdf5",
+    "ink": "#2f3540",
+    "pencil": "#4a4f57",
+    "blue": "#2b4c9b",
+    "blueSoft": "#7f9bd6",
+    "red": "#c2412d",
+    "gold": "#b8861f",
+    "grid": "#b9d7e3",
+    "highlight": "#f2d64b",
+    "ground": "#efe6cc",
+    "night": "#26324a",
+    "success": "#3f7a4f",
+    "mid": "#8fa3b3"
+  }
+}

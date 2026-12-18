@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "player": "A general player, high-school age and up, who may know the words derivative and integral but has not used them to plan motion; no train-game experience needed.",
+  "goal": "Over repeated legs, start bringing the speed line down at the right distance from the mark — reading the area still to shade and the v²-sized braking triangle — so the train stops on the chalk mark on time without overrunning, speeding or passing a red signal.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "role": "deciding",
+      "statement": "Distance travelled equals the area under the speed-time graph: over each four-second column the train advances (v0 + v1)/2 × 4 m, the exact area of the trapezoid under a straight segment (net change theorem: position = start + ∫ v dt).",
+      "sourceId": "openstax-calc1-net-change",
+      "section": "Section 5.4 Integration Formulas and the Net Change Theorem, subsection The Net Change Theorem",
+      "boundary": "exact",
+      "boundaryNote": "Speed is never negative in the game, so net displacement equals distance travelled. Speed is piecewise linear in four-second columns, so the trapezoid area is the exact integral. Speeds are drawn in steps of 2 m/s.",
+      "misconception": "Distance is top speed × time, so a ramp from 0 to 16 m/s over 16 s covers 256 m (it covers 128 m, half the rectangle).",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [],
+      "mechanic": "Each node the player drags sets the next segment; the ink under it fills and the train moves exactly that many metres, so the remaining distance to the chalk mark is the area still to shade. Shading too much area overruns the platform and tears a ticket.",
+      "verification": "ruleCases k1-trapezoid-stop: seed 1 leg 1 line sums to 368 m (stock) vs 392 m overrun under the top-speed misconception."
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "role": "deciding",
+      "statement": "Stopping from speed v at a constant service deceleration b takes the area of the braking triangle, v²/(2b): doubling the speed quadruples the stopping distance (16 m/s needs 128 m at 1 m/s², 8 m/s needs 32 m).",
+      "sourceId": "openstax-calc1-net-change",
+      "section": "Section 5.4 Integration Formulas and the Net Change Theorem, subsection The Net Change Theorem",
+      "boundary": "simplified",
+      "boundaryNote": "The triangle area follows from the net change theorem plus elementary geometry; real trains add reaction time, gradient and adhesion limits, which are omitted. The service brake is a fixed 1 m/s².",
+      "misconception": "Braking distance grows in proportion to speed, so a driver who stops in 32 m from 8 m/s starts braking 64 m out from 16 m/s and overruns by 64 m.",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [
+        "K1",
+        "K3"
+      ],
+      "mechanic": "Near the platform the player must begin pulling the line down while the remaining distance still exceeds the triangle under the braking line; braking late forces an emergency stop (tea spills) or an overrun past the buffer.",
+      "verification": "ruleCases k2-service-brake-stop: the 18→0 m/s braking triangle stays within 4 m/s per column; halving the service brake turns it into a spill."
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "role": "deciding",
+      "statement": "Acceleration is the derivative of speed, the slope of the speed-time line (a = v′(t)). The motor caps the rising slope at +1 m/s² and the service brake caps the falling slope at −1 m/s²; a steeper fall, down to −2 m/s², is an emergency stop.",
+      "sourceId": "openstax-calc1-rates",
+      "section": "Section 3.4 Derivatives as Rates of Change, subsection Motion along a Line",
+      "boundary": "simplified",
+      "boundaryNote": "Acceleration is constant within each column. Comfort is modelled as a single threshold (steeper than the service brake spills the tea) rather than a jerk limit.",
+      "misconception": "You can always brake as hard as you need at the last moment, so slope does not matter until the end.",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [],
+      "mechanic": "The reachable dots in the next column form a cone whose height is the slope limit; the tea glass in the cab tilts with the slope, and an emergency segment spills it and costs the leg one medal step.",
+      "verification": "ruleCases k3-motor-slope: 0→4→8 m/s legal at +4 m/s per column, blocked at +2."
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "role": "deciding",
+      "statement": "Position at a given time is the area accumulated up to that time, so a red signal at position x that clears at time T forbids shading more than x metres before T.",
+      "sourceId": "openstax-calc1-net-change",
+      "section": "Section 5.4 Integration Formulas and the Net Change Theorem, subsection The Net Change Theorem",
+      "boundary": "exact",
+      "boundaryNote": "The signal is a single fixed clear time; real signalling with overlaps and aspects is omitted.",
+      "misconception": "Arriving early at the signal is harmless because it will turn green eventually.",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [
+        "K1",
+        "K2"
+      ],
+      "mechanic": "On signal legs the clear time is drawn on the chart and the red lamp on the track; a line that puts the train past the signal before it clears tears a ticket, while one that is too slow misses the timetable.",
+      "verification": "ruleCases k4-red-signal-time: flat-out run passes 172 m at ≈18.5 s before the 44 s clear and is withdrawn."
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "role": "deciding",
+      "statement": "A speed limit that applies by position holds while the accumulated area places the train inside the restricted stretch; the time spent there depends on the speed drawn, so the player must know when the integral reaches the zone.",
+      "sourceId": "openstax-calc1-net-change",
+      "section": "Section 5.4 Integration Formulas and the Net Change Theorem, subsection The Net Change Theorem",
+      "boundary": "exact",
+      "boundaryNote": "The limit applies to the front of the train only; train length is ignored.",
+      "misconception": "A speed limit is a time window, so slowing for a fixed number of seconds is enough.",
+      "misconceptionSource": "hypothesised",
+      "dependsOn": [
+        "K1",
+        "K2"
+      ],
+      "mechanic": "The hatched stretch and round sign sit on the track; exceeding the limit at any point while the train is inside tears a ticket, so the player brakes before the zone and accelerates only after leaving it.",
+      "verification": "ruleCases k5-limit-by-position: entering 166 m at ≈18 m/s breaks the 14 m/s restriction."
+    }
+  ],
+  "ruleCases": [
+    {
+      "id": "k1-trapezoid-stop",
+      "ruleId": "K1",
+      "boundary": "Seed 1, leg 1 (mark 368 m): the drawn line 0→4→6→10→14→18→16→12→8→4→0 m/s in four-second columns has trapezoid area 8+20+32+48+64+68+56+40+24+8 = 368 m, so the train stops exactly on the mark (error 0, gold, 3 stars). Counting each column as its top speed × 4 s (the misconception) gives 16+24+40+56+72+72+64+48 = 392 m after eight columns, past the 384 m platform end: an overrun 24 m beyond the mark and no stars.",
+      "seed": 1,
+      "prefix": [],
+      "actions": [
+        "speed-4",
+        "speed-6",
+        "speed-10",
+        "speed-14",
+        "speed-18",
+        "speed-16",
+        "speed-12",
+        "speed-8",
+        "speed-4",
+        "speed-0"
+      ],
+      "control": [
+        "speed-0"
+      ],
+      "observe": {
+        "path": [
+          "stopError"
+        ],
+        "expected": 0,
+        "counterfactual": 24
+      },
+      "goal": {
+        "path": [
+          "points"
+        ],
+        "equals": 3,
+        "accepted": true
+      },
+      "flip": {
+        "key": "area",
+        "value": "top-speed"
+      }
+    },
+    {
+      "id": "k2-service-brake-stop",
+      "ruleId": "K2",
+      "boundary": "Seed 1, leg 1: the same stop ends with the braking triangle 18→16→12→8→4→0 m/s, never shedding more than 4 m/s per column, i.e. b = 1 m/s² (stop from 16 m/s covers 56+40+24+8 = 128 m = 16²/2). With a service brake of only 2 m/s per column (b = 0.5 m/s²) the 16→12 drop exceeds it, so the same line is an emergency stop: the tea spills and the gold becomes silver (2 stars).",
+      "seed": 1,
+      "prefix": [],
+      "actions": [
+        "speed-4",
+        "speed-6",
+        "speed-10",
+        "speed-14",
+        "speed-18",
+        "speed-16",
+        "speed-12",
+        "speed-8",
+        "speed-4",
+        "speed-0"
+      ],
+      "control": [
+        "speed-0"
+      ],
+      "observe": {
+        "path": [
+          "stopSpill"
+        ],
+        "expected": false,
+        "counterfactual": true
+      },
+      "goal": {
+        "path": [
+          "points"
+        ],
+        "equals": 3,
+        "accepted": true
+      },
+      "flip": {
+        "key": "serviceBrake",
+        "value": 2
+      }
+    },
+    {
+      "id": "k3-motor-slope",
+      "ruleId": "K3",
+      "boundary": "Seed 1, from rest: the motor's slope cap of +4 m/s per column (1 m/s²) allows 0→4→8 m/s, covering 8+24 = 32 m and ending at 8 m/s. With a motor cap of 2 m/s per column the first rise to 4 m/s is too steep and is not a legal node, so the train stays at 0 m/s and 0 m.",
+      "seed": 1,
+      "prefix": [],
+      "actions": [
+        "speed-4",
+        "speed-8"
+      ],
+      "control": [
+        "speed-0"
+      ],
+      "observe": {
+        "path": [
+          "v"
+        ],
+        "expected": 8,
+        "counterfactual": 0
+      },
+      "goal": {
+        "path": [
+          "pos"
+        ],
+        "equals": 32,
+        "accepted": true
+      },
+      "flip": {
+        "key": "motor",
+        "value": 2
+      }
+    },
+    {
+      "id": "k4-red-signal-time",
+      "ruleId": "K4",
+      "boundary": "Seed 1, leg 3: the signal stands at 172 m and clears at 44 s. Accelerating flat out 0→4→8→12→16→20 m/s reaches 8, 32, 72, 128 and 200 m; the position passes 172 m during the fifth column at about 18.5 s (128 + 16τ + τ²/2 = 172, τ ≈ 2.55 s), long before 44 s. That is a signal passed at danger: every ticket on the leg is torn (0 left) and the run ends. With the signal not enforced the same line keeps all 3 tickets.",
+      "seed": 1,
+      "prefix": [
+        "speed-4",
+        "speed-6",
+        "speed-10",
+        "speed-14",
+        "speed-18",
+        "speed-16",
+        "speed-12",
+        "speed-8",
+        "speed-4",
+        "speed-0",
+        "speed-2",
+        "speed-6",
+        "speed-10",
+        "speed-12",
+        "speed-14",
+        "speed-14",
+        "speed-12",
+        "speed-16",
+        "speed-16",
+        "speed-12",
+        "speed-8",
+        "speed-4",
+        "speed-0"
+      ],
+      "actions": [
+        "speed-4",
+        "speed-8",
+        "speed-12",
+        "speed-16",
+        "speed-20"
+      ],
+      "control": [
+        "speed-0"
+      ],
+      "observe": {
+        "path": [
+          "tickets"
+        ],
+        "expected": 0,
+        "counterfactual": 3
+      },
+      "goal": {
+        "path": [
+          "flags",
+          "spad"
+        ],
+        "equals": true,
+        "accepted": true
+      },
+      "flip": {
+        "key": "enforced",
+        "value": false
+      }
+    },
+    {
+      "id": "k5-limit-by-position",
+      "ruleId": "K5",
+      "boundary": "Seed 1, leg 2: the restriction runs from 166 m to 278 m at 14 m/s. Accelerating flat out reaches 128 m at 16 s doing 16 m/s; the fifth column (16→20 m/s) enters the restriction at 166 m about 2.2 s later doing about 18.2 m/s, above the limit, so one ticket is torn (2 left). Without the position-based limit the same line keeps 3 tickets.",
+      "seed": 1,
+      "prefix": [
+        "speed-4",
+        "speed-6",
+        "speed-10",
+        "speed-14",
+        "speed-18",
+        "speed-16",
+        "speed-12",
+        "speed-8",
+        "speed-4",
+        "speed-0"
+      ],
+      "actions": [
+        "speed-4",
+        "speed-8",
+        "speed-12",
+        "speed-16",
+        "speed-20"
+      ],
+      "control": [
+        "speed-0"
+      ],
+      "observe": {
+        "path": [
+          "tickets"
+        ],
+        "expected": 2,
+        "counterfactual": 3
+      },
+      "goal": {
+        "path": [
+          "flags",
+          "speeding"
+        ],
+        "equals": true,
+        "accepted": true
+      },
+      "flip": {
+        "key": "enforced",
+        "value": false
+      }
+    }
+  ]
+}

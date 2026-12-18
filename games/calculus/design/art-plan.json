@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "title": "Pencil Line Express (鉛筆快車)",
+  "concept": "pencil-line-express",
+  "engine": "plain",
+  "look": {
+    "medium": "Graphite pencil and blue ballpoint ink on pale cream graph paper; pencil leaves soft grey strokes with slight wobble, ink leaves cross-hatched blue fills and a red pen marks mistakes.",
+    "camera": "Flat, straight-on view of the notebook page; the speed chart fills the upper half, the railway is a side-on doodle along a pencil horizon line in the lower half.",
+    "light": "Warm desk-lamp light from the upper left, slightly yellow, with a soft vignette toward the page corners.",
+    "palette": {
+      "paper": "#fbf7ea",
+      "grid": "#b9d7e3",
+      "pencil": "#4a4f57",
+      "ink": "#2b4c9b",
+      "ink-fill": "#7f9bd6",
+      "red-pen": "#c2412d",
+      "highlighter": "#f2d64b",
+      "gold": "#c99a2e",
+      "night": "#26324a"
+    }
+  },
+  "tier": "T0",
+  "route": "code",
+  "assets": [
+    {
+      "id": "keyart",
+      "kind": "image",
+      "brief": "Graph-paper speed chart above, the train at the first station below, the chalk mark 400 m away and the timetable clock. · the pencil node at the end of the speed line on the graph-paper chart · how high to pull the first node: a fast start for the timetable or a gentle one that is easy to stop",
+      "provider": "engine",
+      "paid": false,
+      "how": "Draw layered shapes with the approved palette in the game and capture a clean frame.",
+      "fallback": "Draw layered shapes with the approved palette in the game and capture a clean frame.",
+      "bind": "Style anchor. Match the opening camera, light and silhouette.",
+      "dependsOn": []
+    },
+    {
+      "id": "backdrop",
+      "kind": "image",
+      "brief": "Graph-paper speed chart above, the train at the first station below, the chalk mark 400 m away and the timetable clock. · Flat, straight-on view of the notebook page; the speed chart fills the upper half, the railway is a side-on doodle along a pencil horizon line in the lower half.",
+      "provider": "engine",
+      "paid": false,
+      "how": "Draw layered shapes with the approved palette in the game and capture a clean frame.",
+      "fallback": "Draw layered shapes with the approved palette in the game and capture a clean frame.",
+      "bind": "Behind the play layer. Leave the first choice unobstructed.",
+      "dependsOn": [
+        "keyart"
+      ]
+    },
+    {
+      "id": "focus",
+      "kind": "image",
+      "brief": "the pencil node at the end of the speed line on the graph-paper chart · the chalk mark down the track and the timetable clock",
+      "provider": "engine",
+      "paid": false,
+      "how": "Draw layered shapes with the approved palette in the game and capture a clean frame.",
+      "fallback": "Draw layered shapes with the approved palette in the game and capture a clean frame.",
+      "bind": "The first selectable object. Match its visible boundary to its hit target.",
+      "dependsOn": [
+        "keyart"
+      ]
+    },
+    {
+      "id": "move-1",
+      "kind": "animation",
+      "brief": "Pull the line up to 16 m/s to gain time on the timetable · needs 128 metres of ink just to stop",
+      "provider": "engine",
+      "paid": false,
+      "how": "Animate the live object through anticipation, contact and recovery. Provide an instant reduced-motion state.",
+      "fallback": "Animate the live object through anticipation, contact and recovery. Provide an instant reduced-motion state.",
+      "bind": "Play on the matching input and show its consequence on the target.",
+      "dependsOn": [
+        "focus"
+      ]
+    },
+    {
+      "id": "move-2",
+      "kind": "animation",
+      "brief": "hold the line at 12 m/s and begin the brake triangle one column later · arrives later on the timetable but leaves room to correct",
+      "provider": "engine",
+      "paid": false,
+      "how": "Animate the live object through anticipation, contact and recovery. Provide an instant reduced-motion state.",
+      "fallback": "Animate the live object through anticipation, contact and recovery. Provide an instant reduced-motion state.",
+      "bind": "Play on the matching input and show its consequence on the target.",
+      "dependsOn": [
+        "focus"
+      ]
+    },
+    {
+      "id": "contact-sound",
+      "kind": "sound",
+      "brief": "the pencil node at the end of the speed line on the graph-paper chart · how high to pull the first node: a fast start for the timetable or a gentle one that is easy to stop",
+      "provider": "engine",
+      "paid": false,
+      "how": "Synthesize a short cue with ga-audio after user input and pair it with a visible change.",
+      "fallback": "Synthesize a short cue with ga-audio after user input and pair it with a visible change.",
+      "bind": "Trigger at contact, never on hover. Keep the visual cue when muted.",
+      "dependsOn": [
+        "focus"
+      ]
+    },
+    {
+      "id": "score",
+      "kind": "music",
+      "brief": "Graph-paper speed chart above, the train at the first station below, the chalk mark 400 m away and the timetable clock. · The train coasting in at 2 m/s while the last sliver of ink closes, the platform cat peeking out, and a pencil-stamped GOLD on the chalk mark.",
+      "provider": "engine",
+      "paid": false,
+      "how": "Use the ga-audio score kit with tension and rest variations of one motif.",
+      "fallback": "Use the ga-audio score kit with tension and rest variations of one motif.",
+      "bind": "Transition from pressure to payoff on game state.",
+      "dependsOn": [
+        "contact-sound"
+      ]
+    }
+  ],
+  "options": {
+    "image": [
+      {
+        "provider": "engine",
+        "paid": false,
+        "how": "Draw layered shapes with the approved palette in the game and capture a clean frame."
+      }
+    ],
+    "animation": [
+      {
+        "provider": "engine",
+        "paid": false,
+        "how": "Animate the live object through anticipation, contact and recovery. Provide an instant reduced-motion state."
+      }
+    ],
+    "sound": [
+      {
+        "provider": "engine",
+        "paid": false,
+        "how": "Synthesize a short cue with ga-audio after user input and pair it with a visible change."
+      }
+    ],
+    "music": [
+      {
+        "provider": "engine",
+        "paid": false,
+        "how": "Use the ga-audio score kit with tension and rest variations of one motif."
+      }
+    ]
+  },
+  "review": [
+    "Check ga art studio --json for matching local objects, actions, effects, sounds and camera moves. Use data-ga-studio slots or list selected IDs in plan.studio, then ga art assemble <dir>.",
+    "Check source licences and costs before production. Only use paid alternatives with approval. Import generated key art before generated models, video or audio.",
+    "Record credits and live bindings in game/assets/manifest.json. Bundle runtime assets locally and test without a network.",
+    "Run ga shots <dir> --art. Compare the first input and both outcomes to the anchor at target size. Repair the failing asset and recapture."
+  ]
+}

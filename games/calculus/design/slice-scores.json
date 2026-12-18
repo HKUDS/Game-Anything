@@ -1,0 +1,55 @@
+{
+  "scores": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+  ],
+  "evidence": [
+    "Experience target: landing the area exactly drives every leg; a win stopped each leg with \"停在离记号 0 米处：金牌。\", and the end approach is tense as dots turn \"已刹不住\" then \"冲出站台\".",
+    "Dynamics chain: stars lost early raise later stakes — after two overruns leg 3 opens with \"这段要拿 3 星才够\" under \"跑完 5 段时要 9 颗\"; speeding voids a leg's medal even with a 0 m stop.",
+    "Real decisions: each column is a trade, e.g. \"+24 米\" against \"+12 米 · 茶会洒（奖牌降一级）\" (path-064), or holding for the red lamp against running it.",
+    "Knowledge in the rules: distance is area (\"这一格涂了 8 米墨水，火车就走了 8 米。\"), overrun = area excess (\"冲过记号 96 米，撞上车挡\"), braking distance shows as \"已刹不住\", the signal is a position-at-a-time rule.",
+    "Feedback and first minute: opening callout \"往上拉，出发\" and lesson line \"把笔尖往上拉：火车走的距离，正好是你的线下面涂满墨水的面积。\" (path-000); every consequence named before the click.",
+    "Place, cast and screenshot: notebook railway with train, passengers, cat, guard, red lamp and a \"9\" limit board over hatched track (path-064); end cards keep the train visible.",
+    "Fun to watch: end moments land (\"全线跑完！\" sunburst in path-135, the train straddling the red lamp), but each move is a click and a short glide, and signal legs open with idle holds.",
+    "Replay: seeds vary the layout (seed 1001 marks 392/648/840 m) and \"跑完 5 段时要 9 颗\" is a real stake, but a solved seed replays to 15/15 with no harder mode."
+  ],
+  "shots": [
+    "qa/shots/25c1c077-4fb3-4c12-8755-d8a52159e3de/path-000.png",
+    "qa/shots/25c1c077-4fb3-4c12-8755-d8a52159e3de/path-064.png",
+    "qa/shots/25c1c077-4fb3-4c12-8755-d8a52159e3de/path-135.png"
+  ],
+  "reviewer": "fresh-agent-slice-reviewer (independent subagent; eight review passes, the last on this build: star-target wording and per-leg warning confirmed in zh-CN and en, HUD fits; two red-signal losses and a 15/15 win played)",
+  "buildDigest": "sha256:6ffa1a162c44edfc2336f0f3f4a5190e8309d7a5afe2d58116a586da94fd436b",
+  "runtimeDigest": "9a99740764e81b47ca6054daef4c671a9ef8dfcd51f451fc7d2c69c83a9b2430",
+  "artReview": {
+    "capture": "qa/shots/art-555d08e5-9645-4e39-b6d0-bfa587b18664/art.json",
+    "object": {
+      "shot": "qa/shots/art-555d08e5-9645-4e39-b6d0-bfa587b18664/desktop-zh-CN-contact.png",
+      "what": "The speed dot at the pencil tip on the speed–time graph: after the first click the pencil has drawn the first segment to (4 s, 4 m/s), the dots move to the next column as chip-backed labels \"+8 米 … +24 米\", the timetable reads 4秒 / 56秒, the header adds \"还剩 360 米\", the cup reads +1 m/s² and the toast says \"这一格涂了 8 米墨水，火车就走了 8 米。\"."
+    },
+    "success": {
+      "shot": "qa/shots/art-555d08e5-9645-4e39-b6d0-bfa587b18664/success.png",
+      "because": "The \"全线跑完！\" card with a \"准点\" stamp says \"全线跑完，拿到 15 颗星（目标 9）。\" listing five golds at 0 m; below it the train stands at the Clock Tower mark with waving passengers and a \"金牌\" stamp behind a green lamp; HUD 15/15 stars, 3 tickets."
+    },
+    "failure": {
+      "shot": "qa/shots/art-555d08e5-9645-4e39-b6d0-bfa587b18664/failure.png",
+      "because": "The card \"闯红灯，列车停运\" carries a red \"作废\" stamp, tickets show a red 0 and stars a red 3/15; under the card the train straddles the signal with its lamp lit red, and the toast reads \"闯了红灯！列车停运，这一段的车票全部作废。\"."
+    }
+  },
+  "issues": [
+    "medium: signal legs open with repeated idle \"+0 米\" holds (by design) — main drag on fun to watch",
+    "low: with the mouse resting on a dot, the hovered dot and the keyboard choice are both highlighted",
+    "low: long overrun labels cover the red due label at the top of the graph",
+    "low: overrun dots carry four dense clauses",
+    "low: no harder mode; a solved seed replays straight to 15/15",
+    "low: the final column previews its exact medal (by design)",
+    "low: the first contact's visible change is mostly text"
+  ],
+  "shotsNote": "Path frames from plain ga shots of this build (leg-1 opening, leg-4 mid-play at a red signal and limit board, 9-star win card); the reviewer also scored from live play and the art frames in artReview."
+}

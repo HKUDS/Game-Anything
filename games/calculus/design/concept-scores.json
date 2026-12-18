@@ -1,0 +1,278 @@
+{
+  "calibration": {
+    "design": "A function such as f(x) = 3x² appears with four answer buttons for f′(x); pick the right one to earn a point; a hint button shows the power rule; ten questions make a round.",
+    "scores": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "concepts": [
+    {
+      "id": "pencil-line-express",
+      "title": "Pencil Line Express (鉛筆快車)",
+      "card": {
+        "role": "The night driver of a pencil-sketched commuter train on a railway drawn in a maths notebook.",
+        "decision": "How high or low to pull the next four-second node of the speed line, knowing the train travels exactly the inked area under it and braking takes a triangle of area that grows with the square of speed.",
+        "firstScreenshot": "Graph-paper speed chart above, the train at the first station below, the chalk mark 400 m away and the timetable clock.",
+        "best10s": "The train coasting in at 2 m/s while the last sliver of ink closes, the platform cat peeking out, and a pencil-stamped GOLD on the chalk mark.",
+        "opening": {
+          "device": "desktop",
+          "object": "the pencil node at the end of the speed line on the graph-paper chart",
+          "cue": "the chalk mark down the track and the timetable clock",
+          "choice": "how high to pull the first node: a fast start for the timetable or a gentle one that is easy to stop"
+        },
+        "agent": {
+          "capability": "Plan a speed profile whose integral lands on the stopping mark under slope, restriction and signal limits.",
+          "task": "Drive a seeded line of legs and stop within tolerance of each chalk mark before the timetable runs out.",
+          "publicInputs": "Distance to the mark, current speed and time, timetable due time, restriction zone and limit, signal position and clear time, tickets left.",
+          "legalActions": "Set the next four-second node to any whole speed reachable within the motor and brake slope limits.",
+          "shortcut": "A constant crawl reaches every mark but misses the timetable, and flooring it every turn overruns the platform.",
+          "caseFamilies": [
+            {
+              "id": "open-run",
+              "case": "A leg with only a chalk mark and a timetable to meet."
+            },
+            {
+              "id": "signal-hold",
+              "case": "A leg with a red signal that clears at a printed second before the platform."
+            }
+          ],
+          "terminalWitness": "The leg record of stop error, violations and arrival time; the run is won when every leg ends with a ticket left."
+        },
+        "knowledge": {
+          "claim": "Along a line with non-negative speed, the distance covered equals the area under the speed-time graph (net change theorem), so for a straight braking line from speed v at constant deceleration b the train needs v²/(2b) metres to stop.",
+          "passage": {
+            "sourceId": "openstax-calc1-net-change",
+            "revision": "osbooks-calculus-bundle a1d4e43 (2026-12-11)",
+            "section": "Section 5.4 Integration Formulas and the Net Change Theorem, subsection The Net Change Theorem",
+            "lines": [
+              4,
+              7
+            ],
+            "quote": "The net change theorem considers the integral of a rate of change. It says that when a quantity changes, the new value equals the initial value plus the integral of the rate of change of that quantity. The formula can be expressed in two ways. The second is more familiar; it is simply the definite integral.\nNet Change Theorem: The new value of a changing quantity equals the initial value plus the integral of the rate of change: F(b) = F(a) + ∫_a^b F′(x) dx, or ∫_a^b F′(x) dx = F(b) − F(a).\nThe significance of the net change theorem lies in the results. Net change can be applied to area, distance, and volume, to name only a few applications. Net change accounts for negative quantities automatically without having to write more than one integral. To illustrate, let’s apply the net change theorem to a velocity function in which the result is displacement.\nTo summarize, net displacement may include both positive and negative values. In other words, the velocity function accounts for both forward distance and backward distance. To find net displacement, integrate the velocity function over the interval.",
+            "snapshot": "design/sources/openstax-calculus-v1-5-4.txt"
+          },
+          "normal": {
+            "situation": "Ramp the line from 0 to 12 m/s over 12 s and straight back to 0 over 12 s on a leg whose mark is 144 m away.",
+            "outcome": "The ink is two triangles of 72 m each, the train stops on the chalk mark and the leg earns gold."
+          },
+          "contrast": {
+            "kind": "misconception",
+            "situation": "A driver who stopped in 32 m from 8 m/s assumes 16 m/s needs about 64 m and starts braking at the service-brake slope 64 m before the mark.",
+            "outcome": "The braking triangle from 16 m/s holds 128 m of ink, so the train runs past the platform end and a ticket is torn out."
+          },
+          "consequence": "The ink area fills under the line while the train moves the same distance on the track; an overrun ends with the buffer stop drawn in a scribble burst.",
+          "shape": "additive-combination",
+          "fit": "Both cases are about the same object, the drawn speed line, and the same judgement, how much area is left to shade; the contrast shows that braking area grows with the square of speed."
+        }
+      },
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "evidence": [
+        "the last sliver of ink filled in exactly as the cab stopped on the chalk mark.",
+        "climbs to top speed early is seen pulling the line down hard three turns before the platform and",
+        "Or hold the line at 12 m/s and begin the brake triangle one column later",
+        "the train can only travel as far as the ink you shade",
+        "Leg one has only the chalk mark and the timetable clock",
+        "a platform cat that ducks when the train comes",
+        "overruns end with the buffer stop sketched in a burst of scribble",
+        "Seeded lines vary the leg lengths, restrictions and signal times"
+      ],
+      "reviewer": "fresh-agent-concept-reviewer",
+      "choiceRationale": {
+        "options": [
+          {
+            "move": "Pull the line up to 16 m/s to gain time on the timetable",
+            "consequence": "needs 128 metres of ink just to stop"
+          },
+          {
+            "move": "hold the line at 12 m/s and begin the brake triangle one column later",
+            "consequence": "arrives later on the timetable but leaves room to correct"
+          }
+        ],
+        "payoff": "the cab halts on the chalk mark as the last sliver of ink fills",
+        "why": "The fast line is attractive when the timetable is tight and the mark is far, because the extra ink buys seconds; the held line is attractive near a signal or restriction, because a smaller braking triangle leaves room to correct a misjudged area."
+      },
+      "sourceReview": {
+        "builder": "claude-builder",
+        "reviewer": "fresh-agent-concept-reviewer",
+        "verdict": "supports",
+        "reason": "Lines 4-7 of the 5.4 snapshot state the net change theorem and apply it to velocity, giving displacement; with non-negative speed displacement equals distance. The braking area v^2/(2b) is the triangle area by elementary geometry; normal case 144 m and contrast 32/64/128 m checked. Citation widened to lines 4-7 and the contrast specifies the service-brake slope, as the reviewer requested.",
+        "digest": "19866139300715d977b69da6ad8dbbafe721310969e074d4af7a4d1d9d717597"
+      }
+    },
+    {
+      "id": "floodgate-ledger",
+      "title": "Floodgate Ledger (閘門帳本)",
+      "card": {
+        "role": "The night keeper of a small reservoir above a market town, writing the gate log in an ink ledger.",
+        "decision": "When to move the gate wheel a notch, knowing the level changes by the area between inflow and outflow and the wheel moves only one notch per hour.",
+        "firstScreenshot": "The ledger chart with the forecast inflow band, the gate wheel on notch two and the level line at the pier.",
+        "best10s": "The storm peak passing while the level stops one hand short of the flood line and the ferryman raises his lantern.",
+        "opening": {
+          "device": "desktop",
+          "object": "the gate wheel beside the ledger",
+          "cue": "the inflow curve rising toward the present hour",
+          "choice": "open a notch now or hold the reserve"
+        },
+        "agent": {
+          "capability": "Schedule a rate-limited outflow so the integral of inflow minus outflow stays between two lines under an uncertain forecast.",
+          "task": "Keep a seeded storm night between the flood and drought lines while releasing the irrigation quota by dawn.",
+          "publicInputs": "Current level, forecast inflow band, inked true inflow so far, gate notch, hour, quota released.",
+          "legalActions": "Move the gate wheel up one notch, down one notch, or leave it for the hour.",
+          "shortcut": "Opening fully at once drains to the drought line on a weak storm, and never opening floods on a strong one.",
+          "caseFamilies": [
+            {
+              "id": "flash-peak",
+              "case": "A short storm with a sharp inflow peak after midnight."
+            },
+            {
+              "id": "long-soak",
+              "case": "A long soaking storm with a broad, low inflow hump."
+            }
+          ],
+          "terminalWitness": "The ledger at 06:00 with the minimum and maximum level, quota released and tickets left."
+        },
+        "knowledge": {
+          "claim": "The stored volume equals the starting volume plus the integral of inflow minus outflow, so the level rises only while inflow exceeds outflow; with little headroom and a one-notch-per-hour cap, the outflow ramp must start before the peak.",
+          "passage": {
+            "sourceId": "openstax-calc1-net-change",
+            "revision": "osbooks-calculus-bundle a1d4e43 (2026-12-11)",
+            "section": "Section 5.4 Integration Formulas and the Net Change Theorem, subsection The Net Change Theorem",
+            "lines": [
+              4,
+              7
+            ],
+            "quote": "The net change theorem considers the integral of a rate of change. It says that when a quantity changes, the new value equals the initial value plus the integral of the rate of change of that quantity. The formula can be expressed in two ways. The second is more familiar; it is simply the definite integral.\nNet Change Theorem: The new value of a changing quantity equals the initial value plus the integral of the rate of change: F(b) = F(a) + ∫_a^b F′(x) dx, or ∫_a^b F′(x) dx = F(b) − F(a).\nThe significance of the net change theorem lies in the results. Net change can be applied to area, distance, and volume, to name only a few applications. Net change accounts for negative quantities automatically without having to write more than one integral. To illustrate, let’s apply the net change theorem to a velocity function in which the result is displacement.\nTo summarize, net displacement may include both positive and negative values. In other words, the velocity function accounts for both forward distance and backward distance. To find net displacement, integrate the velocity function over the interval.",
+            "snapshot": "design/sources/openstax-calculus-v1-5-4.txt"
+          },
+          "normal": {
+            "situation": "Starting from notch one at 22:00, open one notch per hour so the wheel reaches notch five by 02:00, before the 03:00 inflow peak.",
+            "outcome": "Outflow catches up with inflow before much area has accumulated, so the level tops out under the flood line."
+          },
+          "contrast": {
+            "kind": "misconception",
+            "situation": "Wait until the level itself is near the flood line before opening the gate.",
+            "outcome": "Inflow still exceeds outflow for hours while the wheel climbs one notch at a time, so the level keeps rising and floods the market."
+          },
+          "consequence": "The ledger inks the area between the curves while the lake rises or falls at the pier; a flood sends water into the market stalls.",
+          "shape": "conservation",
+          "fit": "Both cases concern the same gate and the same judgement of accumulated area; the contrast shows that the level responds to the integral, not to the current rate."
+        }
+      },
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "evidence": [
+        "the level dipped right down to the fishing",
+        "seen hesitating as the level drops toward the drought line",
+        "safe if the storm is weak but leaves only one notch per hour",
+        "The level changes each hour by the area between the inflow and outflow curves.",
+        "Night one shows only the wheel, the level and the flood line, with a gentle",
+        "who moors and unmoors his boat as the level moves",
+        "a flood sends water over the spillway into the lit market stalls.",
+        "so each night asks for a different release plan."
+      ],
+      "reviewer": "fresh-agent-concept-reviewer",
+      "choiceRationale": {
+        "options": [
+          {
+            "move": "Open a notch now so the wheel is already high when the peak arrives",
+            "consequence": "drains the lake toward the pier for three hours"
+          },
+          {
+            "move": "keep the gate low to hold the morning reserve",
+            "consequence": "leaves only one notch per hour to chase a strong peak"
+          }
+        ],
+        "payoff": "the peak passing with the level one hand under the flood line",
+        "why": "Opening early is attractive when the forecast band shows a sharp peak, because the rate limit cannot catch up later; holding is attractive on a broad weak storm, because the reserve is needed at dawn."
+      },
+      "sourceReview": {
+        "builder": "claude-builder",
+        "reviewer": "fresh-agent-concept-reviewer",
+        "verdict": "supports",
+        "reason": "Lines 4-7 support volume = start + integral of (inflow - outflow) and that net change handles negative rates; the 'before the peak' clause is bounded to little headroom and the notch arithmetic was corrected, as the reviewer requested.",
+        "digest": "9fb15a4f07056c67c1eced01c6bf92b340ab9e02089a5a56edccf5888a5cf2d0"
+      }
+    },
+    {
+      "id": "surveyors-stakes",
+      "title": "Surveyor's Stakes (測量木樁)",
+      "card": {
+        "role": "A land surveyor pricing an oddly shaped meadow with a limited bundle of stakes.",
+        "decision": "Where to spend the next stake along the meadow edge.",
+        "firstScreenshot": "The meadow boundary and the stake bundle.",
+        "best10s": "The final strip closing the estimate inside tolerance.",
+        "opening": {
+          "device": "desktop",
+          "object": "the stake bundle",
+          "cue": "the bending meadow edge",
+          "choice": "which bend gets the first stake"
+        },
+        "agent": {
+          "capability": "Place sample points where curvature is largest to keep a trapezoid estimate within tolerance.",
+          "task": "Estimate a seeded meadow area within tolerance using as few stakes as possible.",
+          "publicInputs": "The meadow boundary, stakes left and tolerance.",
+          "legalActions": "Drive a stake at any marked boundary position.",
+          "shortcut": "Spreading stakes evenly always works but wastes stakes.",
+          "caseFamilies": [
+            {
+              "id": "gentle-edge",
+              "case": "A meadow with a nearly straight edge."
+            },
+            {
+              "id": "sharp-bend",
+              "case": "A meadow with one sharp bend."
+            }
+          ],
+          "terminalWitness": "The final estimate error and stakes used."
+        }
+      },
+      "scores": [
+        2,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "evidence": [
+        "putting the stakes where the boundary",
+        "Place stakes along the meadow's edge",
+        "Spend a stake on the bend or save it for a later meadow.",
+        "area is estimated as a rectangle or trapezoid",
+        "Fewer stakes earn more money",
+        "with a buyer and a seller watching",
+        "closing the estimate inside tolerance.",
+        "Seeded meadow shapes."
+      ],
+      "reviewer": "fresh-agent-concept-reviewer"
+    }
+  ],
+  "conceptDigest": "740d3a9ef14c2b7d698d771163069af369340f2ba0d11559fafbef71914ef251",
+  "recommended": "pencil-line-express"
+}

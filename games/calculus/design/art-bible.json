@@ -1,0 +1,34 @@
+{
+  "title": "Pencil Line Express",
+  "about": "A commuter train drawn in pencil on a maths notebook page; the player draws its speed-time line and the train travels exactly the inked area under it.",
+  "source": "A student's spiral-bound graph-paper notebook at night under a desk lamp: the place where calculus homework is done, so the speed chart, the ink shading and the doodled railway all belong to the same page.",
+  "medium": "Graphite pencil and blue ballpoint ink on pale cream graph paper; pencil leaves soft grey strokes with slight wobble, ink leaves cross-hatched blue fills and a red pen marks mistakes.",
+  "shape": "Doodle proportions: a stubby two-car train with round windows, stick-figure commuters, a round-headed platform cat, chunky signal posts; edges slightly ragged as if hand-drawn.",
+  "line": "Graphite grey #4a4f57 lines of 1.5–2.5 px with a small random jitter; ink outlines in deep blue #2b4c9b; red pen #c2412d only for warnings and mistakes. Never pure black.",
+  "shading": "Flat paper with hatching: diagonal ink hatching for the area under the speed line, pencil cross-hatching for shadows under the train and platform, two steps at most.",
+  "texture": "Graph paper grid (fine cyan lines every square, stronger every fifth), faint paper grain, spiral binding holes on the left margin.",
+  "light": {
+    "key": "Warm desk-lamp light from the upper left, slightly yellow, with a soft vignette toward the page corners.",
+    "rim": "none"
+  },
+  "palette": {
+    "paper": "#fbf7ea",
+    "grid": "#b9d7e3",
+    "pencil": "#4a4f57",
+    "ink": "#2b4c9b",
+    "ink-fill": "#7f9bd6",
+    "red-pen": "#c2412d",
+    "highlighter": "#f2d64b",
+    "gold": "#c99a2e",
+    "night": "#26324a"
+  },
+  "camera": "Flat, straight-on view of the notebook page; the speed chart fills the upper half, the railway is a side-on doodle along a pencil horizon line in the lower half.",
+  "detail": "Detail goes to the train, the platform with its chalk mark, the signal and the restriction sign; the chart stays clean so the ink area reads at a glance.",
+  "avoid": [
+    "glossy gradients or 3D renders",
+    "neon or dark-mode dashboards",
+    "clip-art icons or emoji",
+    "pure black outlines",
+    "quiz cards or textbook layouts"
+  ]
+}

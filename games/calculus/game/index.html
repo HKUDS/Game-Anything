@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN" data-ga-turn="t">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title data-i18n="title">Pencil Line Express</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="nodes" role="group" data-i18n-label="nodes.label"></div>
+  <div id="bubbles" data-ga-feedback aria-live="polite"></div>
+</div>
+<header id="hud" class="band top" data-ga-hud="critical">
+  <div class="titling">
+    <div class="title-row"><h1 data-ga-copy="title" data-i18n="title"></h1><p class="subtitle" data-ga-copy="subtitle" data-i18n="subtitle"></p></div>
+    <p class="goal" id="goal" data-ga-goal></p>
+  </div>
+  <div class="meters">
+    <div class="meter" id="clock-meter">
+      <span class="label" data-i18n="hud.clock"></span>
+      <output id="clock"></output>
+      <b class="warning" hidden></b>
+    </div>
+    <div class="meter" id="ticket-meter" data-ga-meter="tickets" data-ga-min="0" data-ga-max="3" data-ga-threshold="0" data-ga-fail="below">
+      <span class="label" data-ga-meter-label data-i18n="hud.tickets"></span>
+      <output id="tickets"></output>
+      <b class="warning" data-ga-warning hidden></b>
+    </div>
+    <div class="meter" id="points-meter" data-ga-meter="points" data-ga-min="0" data-ga-max="15" data-ga-deadline="legsDone">
+      <span class="label" data-ga-meter-label data-i18n="hud.points"></span>
+      <output id="points"></output>
+      <span class="target" id="points-target"></span>
+      <b class="warning" id="points-warning" data-ga-warning hidden></b>
+    </div>
+  </div>
+  <div class="settings">
+    <button type="button" class="ga-button setting" id="locale" data-ga-locale-switch></button>
+    <button type="button" class="ga-button setting" id="sound" data-ga-audio="mute"></button>
+    <button type="button" class="ga-button setting" id="pause" data-ga-ui="pause"></button>
+  </div>
+</header>
+<footer class="band bottom">
+  <p id="coach" class="coach"></p>
+  <p id="keys" class="keys"></p>
+</footer>
+<section id="end" class="card" hidden>
+  <h2 id="end-title"></h2>
+  <p id="end-cause" data-ga-cause></p>
+  <ol id="end-legs"></ol>
+  <div class="end-row">
+    <section data-ga-history-container hidden></section>
+    <div class="stamp" id="end-stamp" aria-hidden="true"></div>
+    <button type="button" class="ga-button primary" id="retry" data-ga-restart data-ga-ui="restart"></button>
+  </div>
+</section>
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

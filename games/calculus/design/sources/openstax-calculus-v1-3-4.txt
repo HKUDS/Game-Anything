@@ -1,0 +1,6 @@
+Excerpt retained for rule review. Source: OpenStax, Calculus Volume 1 (Gilbert Strang, Edwin "Jed" Herman et al.), Section 3.4 "Derivatives as Rates of Change", subsection "Motion along a Line".
+Licence: CC BY-NC-SA 4.0. Retrieved from github.com/openstax/osbooks-calculus-bundle, module m53576, commit a1d4e43 (2026-12-11). Math markup flattened to plain text.
+
+Another use for the derivative is to analyze motion along a line. We have described velocity as the rate of change of position. If we take the derivative of the velocity, we can find the acceleration, or the rate of change of velocity. It is also important to introduce the idea of speed, which is the magnitude of velocity.
+The acceleration of the object at t is given by a(t) = v′(t) = s″(t).
+The rate of change of position is velocity, and the rate of change of velocity is acceleration. Speed is the absolute value, or magnitude, of velocity.

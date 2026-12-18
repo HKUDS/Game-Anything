@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "sessionMinutes": 6,
+  "beats": [
+    {
+      "id": "leg-1",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "drag the speed line",
+        "ink area = distance"
+      ],
+      "goal": "Open line: roll out and stop on the chalk mark before the timetable.",
+      "minutes": 1
+    },
+    {
+      "id": "leg-2",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K5"
+      ],
+      "newConcepts": [
+        "speed limit by position"
+      ],
+      "goal": "Slow for the hatched restricted stretch, then make up time and stop on the mark.",
+      "minutes": 1
+    },
+    {
+      "id": "leg-3",
+      "kind": "practise",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ],
+      "newConcepts": [
+        "signal that clears at a set time"
+      ],
+      "goal": "Arrive at the red signal no earlier than it clears, then stop on the mark on time.",
+      "minutes": 1
+    },
+    {
+      "id": "leg-4",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5"
+      ],
+      "newConcepts": [],
+      "goal": "Restriction and signal on one leg under a tighter timetable.",
+      "minutes": 1.5
+    },
+    {
+      "id": "leg-5",
+      "kind": "climax",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5"
+      ],
+      "newConcepts": [],
+      "goal": "The long final leg to the Clocktower with the tightest timetable.",
+      "minutes": 1.5
+    }
+  ]
+}
