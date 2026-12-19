@@ -1,7 +1,7 @@
 # Light the Town
 
 Run `npx ga serve .` from the package directory and open the printed URL. Any static server
-serving `game/index.html` works. Add `?lang=en` or `?lang=zh-CN` to choose the language.
+serving `game/index.html` works. Add `?lang=en`, `?lang=zh-CN` or `?lang=pt-BR` to choose the language.
 
 You are the town's night electrician. Each shop that arrives tells you its resistance and
 when its big appliance switches on. Tap **Hang** on a line to give it its own parallel branch,
