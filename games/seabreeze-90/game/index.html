@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4e9">
+  <title>海风镇的90天</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><img src="assets/logo.png" alt=""><span></span></h1>
+      <nav>
+        <button data-do="journal" class="tool journal"><img src="assets/book.png" alt=""><span></span></button>
+        <button data-do="sound" class="tool" id="sound"></button>
+        <button data-do="menu" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v3H3zM3 11h18v3H3zM3 18h18v3H3z"/></svg></button>
+      </nav>
+    </header>
+    <div class="console">
+      <section class="scene">
+        <div class="landscape">
+          <img id="backdrop" src="assets/bay.png" alt="">
+          <div class="sea" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="actor" aria-hidden="true"><img src="assets/hero.png" alt=""></div>
+          <button class="cat" data-do="pet"><img src="assets/cat.png" alt=""><img id="heart" src="assets/hearttip.png" alt=""></button>
+        </div>
+        <div id="hud"></div>
+        <div id="route"></div>
+      </section>
+      <section id="decision" class="ts-worktop" aria-live="polite"></section>
+    </div>
+    <footer>
+      <button class="journey" data-do="journey"></button>
+      <span id="saved" role="status"></span>
+    </footer>
+    <noscript>Enable JavaScript to play. / 请开启 JavaScript。</noscript>
+  </main>
+  <dialog aria-labelledby="dialogTitle"></dialog>
+</body>
+</html>
