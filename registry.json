@@ -69,6 +69,41 @@
           "audio"
         ]
       }
+    },
+    {
+      "id": "seabreeze-90",
+      "title": "90 Days in Seabreeze",
+      "domain": "English directions, source checking and field testing",
+      "genre": {
+        "en": "Branching travel story",
+        "zh-CN": "分支叙事与路线解谜"
+      },
+      "engine": "plain",
+      "version": "1.0.1",
+      "digest": "sha256:77ad9d3cbf7b0fde981a5ef836676416d7f049df11c49f8584fb58cdb2ddc452",
+      "entry": "game/index.html",
+      "cover": "game/assets/cover.webp",
+      "contributors": [
+        {
+          "name": "p33333333333333l",
+          "url": "https://github.com/p33333333333333l"
+        }
+      ],
+      "license": {
+        "code": "MIT",
+        "file": "LICENSE"
+      },
+      "source": {
+        "kind": "in-repo",
+        "path": "games/seabreeze-90"
+      },
+      "contentRating": "everyone",
+      "original": true,
+      "capabilities": [],
+      "verification": {
+        "report": "qa/verification.json",
+        "level": "auto"
+      }
     }
   ]
 }
