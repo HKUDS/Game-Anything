@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - id: diff
         env:
-          BASE: ${{ github.event.before || 'HEAD^1' }}
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
         run: |
           git diff --name-only --no-renames -z "$BASE" HEAD > "$RUNNER_TEMP/paths"
           docs=true
