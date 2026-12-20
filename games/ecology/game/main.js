@@ -23,7 +23,7 @@
     act: { warden: null, mira: null, boone: null }, touched: null, painted: {}, speechId: 0, lastSeed: 1 };
   const POSE_MS = 1500;
   function cue(id, pose, action) {
-    view.poses[id] = pose; view.poseAt[id] = performance.now(); view.rev[id] += 1; view.act[id] = action;
+    view.poses[id] = pose; view.poseAt[id] = window.GAPlayTime(); view.rev[id] += 1; view.act[id] = action;
   }
 
   const ICON = { 'cull-deer': 'deer-leap', 'cull-wolf': 'wolf-trot', 'release-wolf': 'crate-open', 'feed-deer': 'haybale', 'restore-meadow': 'saplings' };
@@ -183,7 +183,9 @@
       // One ranking for every candidate. In order: never lie on another control, keep faces clear, keep the
       // cast clear, keep the full margin between controls, keep the speech room clear, stay near the anchor.
       const firm = [...placed, ...hard];
-      const touch = (x, y) => firm.reduce((sum, o) => sum + area(o, x - r.width / 2 + 4, x + r.width / 2 - 4, y - r.height / 2 + 4, y + r.height / 2 - 4), 0);
+      // Placed controls reserve 4px. Reserve another 5px here so fractional
+      // positions still leave at least 8px between touch targets.
+      const touch = (x, y) => firm.reduce((sum, o) => sum + area(o, x - r.width / 2 - 5, x + r.width / 2 + 5, y - r.height / 2 - 5, y + r.height / 2 + 5), 0);
       const score = (x, y) => [touch(x, y), overlap(x, y, faces), overlap(x, y, cast), overlap(x, y, firm), overlap(x, y, blockers), Math.hypot(x - x0, y - y0)];
       const better = (a, b) => a.reduce((d, v, k) => d || v - b[k], 0) < 0;
       const clear = (s) => s.slice(0, 5).every((v) => v === 0);
@@ -207,7 +209,7 @@
   // ---- speech ----
   const slots = new Map();
   function say(speaker, to, key, kind, exchange, ms) {
-    slots.set(speaker, { speaker, to, text: t(key), key, kind, exchange, until: performance.now() + ms, id: `l${++view.speechId}` });
+    slots.set(speaker, { speaker, to, text: t(key), key, kind, exchange, until: window.GAPlayTime() + ms, id: `l${++view.speechId}` });
   }
   const PORTRAIT = { warden: 'warden-calm', mira: 'mira-explain', boone: 'boone-cross' };
   // Small head crops baked once, so a new bubble never decodes a full-size sprite on the click frame.
@@ -422,13 +424,27 @@
   }
 
   // ---- reacting to steps (from clicks, agents and gates alike) ----
-  function refresh() { hud(); tags(); coachUpdate(); ending(); }
+  function focusAction() {
+    const next = coach.querySelector('[data-ga-prompt]')?.dataset.gaPrompt;
+    const target = next && document.querySelector(`[data-ga-action="${next}"]`);
+    (target || hotspots.querySelector('button') || $('dock').querySelector('button') || $('again')).focus({ preventScroll: true });
+  }
+  function refresh() {
+    const focused = document.activeElement;
+    hud(); tags(); coachUpdate(); ending();
+    if (focused?.dataset.gaAction && !focused.isConnected) focusAction();
+  }
+  addEventListener('ga:run-state', () => {
+    if (document.documentElement.dataset.gaState === 'playing' &&
+        (document.activeElement === document.body || document.activeElement === $('again'))) focusAction();
+  });
   K.on((ev, act) => {
     if (ev === 'reset' || ev === 'restore') {
       slots.clear(); bubbles.replaceChildren();
       for (const id of ['warden', 'mira', 'boone']) { view.poses[id] = 'idle'; view.act[id] = null; }
       view.touched = null;
       view.fresh = ev === 'reset';
+      view.firstCull = null;
       refresh();
       return;
     }
@@ -476,7 +492,7 @@
       K.api.step(el.dataset.gaAction);
       return;
     }
-    if (e.target.closest('#again')) { view.lastSeed += 1; view.firstCull = null; K.api.reset(view.lastSeed); }
+    if (e.target.closest('#again')) { view.lastSeed += 1; K.api.reset(view.lastSeed); }
     if (e.target.closest('#locale')) { T.set(T.lang === 'en' ? 'zh-CN' : 'en'); slots.forEach((line) => { line.text = t(line.key); }); refresh(); }
     if (e.target.closest('#mute')) { audio.toggle(); hud(); }
   });
@@ -520,9 +536,7 @@
     scene.resize(innerWidth, innerHeight);
     refresh();
   }
-  function frame() {
-    // performance.now() (not the rAF stamp) so every timer in the view shares one clock.
-    const now = performance.now();
+  function frame(now) {
     for (const id of ['warden', 'mira', 'boone']) {
       // Under reduced motion a pose holds until the next step, so nothing changes on a timer.
       if (!reduced.matches && view.poses[id] !== 'idle' && K.api.status() === 'playing' && now - (view.poseAt[id] || 0) > POSE_MS) view.poses[id] = 'idle';
@@ -536,7 +550,7 @@
   view.lastSeed = Number(params.get('seed')) || 1;
   window.__GA__ = K.api;
   K.api.reset(view.lastSeed);
-  view.painted = scene.draw(model(), performance.now());
+  view.painted = scene.draw(model(), window.GAPlayTime());
   refresh();
   requestAnimationFrame(frame);
 })();

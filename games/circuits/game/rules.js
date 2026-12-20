@@ -241,6 +241,12 @@
     tools.log(`tick ${clock(t)} lit ${lit} dark ${dark}`, 'tick');
   }
 
+  function knownTick(S) {
+    const trial = JSON.parse(JSON.stringify({ ...S, events: [], surprises: [] }));
+    runTick(trial, { log() {} });
+    return trial;
+  }
+
   // ---- Projection used by progress(): the rest of the night with what is known now ----------
   function projectedPatience(S) {
     let p = S.patience - S.pending.length * DECLINE_COST;
@@ -360,6 +366,11 @@
       } else if (verb === 'swap') {
         const next = FUSES[FUSES.indexOf(line.fuse) + 1];
         out.push(next > line.max ? 'K3:violate' : 'K3:follow');
+      } else if (verb === 'run') {
+        // K4 judges the loads the player can see before advancing the clock.
+        // Let the same fuse and burnout rules decide what reaches the main.
+        const trial = knownTick(S);
+        if (!trial.fire) out.push(trial.events.some((ev) => ev.kind === 'trip') ? 'K4:violate' : 'K4:follow');
       }
       return out;
     },
@@ -368,7 +379,7 @@
       return t < 3 ? 'dusk' : t < 6 ? 'supper' : t < 9 ? 'peak' : 'finale';
     },
     // Helpers the view reads (pure).
-    calc: { lineCalc, lampState, peakAmps, clock, V, T, WIRE, FUSES, KINDS },
+    calc: { knownTick, lineCalc, lampState, peakAmps, clock, V, T, WIRE, FUSES, KINDS },
     env: {
       observe(S) {
         const els = Object.values(S.els).map((e) => ({

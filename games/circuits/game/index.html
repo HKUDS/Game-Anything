@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ga-turn="tick">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -20,7 +20,10 @@
     <p class="goal" data-ga-goal="night" data-i18n="goal"></p>
   </div>
   <div class="clock ga-hud" id="clock"><span id="clockText">18:00</span><span class="ticks" id="ticks"></span></div>
-  <div class="mood ga-hud" data-ga-meter="mood" id="mood"><span class="mood-label" data-i18n="hud.mood"></span><span class="mood-bar"><span class="mood-fill" id="moodFill"></span></span><span id="moodText"></span><span class="town" id="town" data-ga-meter="town"></span></div>
+  <div class="mood ga-hud" data-ga-meter="patience" data-ga-min="0" data-ga-threshold="0" data-ga-fail="below" id="mood">
+    <span class="mood-label" data-ga-meter-label data-i18n="hud.mood"></span><span class="mood-bar"><span class="mood-fill" id="moodFill"></span></span><span><span id="moodText"></span> <strong data-ga-warning hidden>⚠</strong></span>
+    <span class="town" id="town" data-ga-meter="totalAmps" data-ga-min="0"></span>
+  </div>
   <button class="ga-button lang" id="lang" type="button" data-ga-locale-switch></button>
 </header>
 <aside id="card" class="ga-card request" hidden>
@@ -28,13 +31,16 @@
   <p class="req-ohms" id="reqOhms"></p>
   <p class="req-extra" id="reqExtra"></p>
 </aside>
-<footer class="band-bottom"><div id="hud-actions"></div></footer>
+<footer class="band-bottom">
+  <button id="pause" type="button" hidden></button>
+  <div id="hud-actions"></div>
+</footer>
 <div id="coach" class="ga-dialogue coach" aria-live="polite"></div>
 <div class="ga-toast" id="ceremony" aria-live="polite"></div>
 <section id="result" class="ga-panel result" hidden>
   <h2 id="resTitle"></h2>
   <p id="resLine"></p>
-  <ul id="resStats"></ul>
+  <ul id="resStats" data-ga-cause="patience"></ul>
   <div class="res-buttons">
     <button class="ga-button" data-primary id="again" type="button" data-ga-ui="restart" data-i18n="res.again"></button>
     <button class="ga-button" id="newNight" type="button" data-i18n="res.next"></button>

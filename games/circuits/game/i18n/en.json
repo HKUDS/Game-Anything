@@ -105,7 +105,7 @@
     "fire": "Wire fire",
     "lit": "{n} half-hours lit (shops and lanterns)",
     "blows": "Fuses blown: {n}",
-    "mood": "Mood left: {n}",
+    "mood": "Town mood: {n}",
     "again": "Play again",
     "next": "New night"
   }

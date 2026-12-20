@@ -83,6 +83,7 @@
     "fresh": "Novidade nesta meia hora: {list} A.",
     "already": "Nada novo: já estava acima do limite.",
     "town": "O disjuntor geral desarmou: {sum} = {amps} A, acima de {max} A.",
+    "fireRisk": "{line}: {amps} A supera o limite de {max} A do fio. Fusível alto demais. Risco de incêndio!",
     "over": "{line}: {amps} A num fusível de {fuse} A. Queima se o relógio andar.",
     "term": "{label} {amps}",
     "heater": "aquecedor ({name})",

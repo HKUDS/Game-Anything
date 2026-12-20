@@ -69,8 +69,10 @@
       player: { x: 64, y: 1478, h: 150 }, wait: { x: 92, y: 598, h: 112 } };
   }
   function resize() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
     cam.W = innerWidth; cam.H = innerHeight;
+    // Preserve the screen density on phones. Bound the two drawing buffers
+    // on large displays to the pixel count of a 4K frame each.
+    const dpr = Math.min(window.devicePixelRatio || 1, Math.sqrt(3840 * 2160 / (cam.W * cam.H)));
     canvas.width = Math.round(cam.W * dpr); canvas.height = Math.round(cam.H * dpr);
     G = geometry(cam.W / cam.H < 0.85);
     cam.s = Math.min(cam.W / G.w, cam.H / G.h);
@@ -139,7 +141,7 @@
     if (FAST || REDUCED) return;
     fx.push({ kind: 'ring', x, y, vx: 0, vy: 0, life: 0.5, age: 0, role: colorRole });
   }
-  function bark(at, text, bad, ms = 2200) { barks.push({ at, text, bad, until: performance.now() + (FAST ? 0 : ms) }); }
+  function bark(at, text, bad, ms = 2200) { barks.push({ at, text, bad, until: window.GAPlayTime() + (FAST ? 0 : ms) }); }
 
   // ---- Drawing -----------------------------------------------------------------------------
   function drawBackdrop(now, still) {
@@ -900,17 +902,51 @@
   // Phones have no free room beside a freshly lit shop, so the confirmation of the step just done
   // rides on top of the next prompt in one plate instead of a second bubble beside it.
   function withConfirm(pr) {
-    if (!G.portrait || !confirmed || confirmed.until <= performance.now()) return;
+    if (!G.portrait || !confirmed || confirmed.until <= window.GAPlayTime()) return;
     const c = el('span', 'prompt-done', t(confirmed.message));
     c.dataset.gaConfirmed = confirmed.key;
     pr.append(c);
+  }
+  // Project only the immediate wiring change. The clock and hidden loads stay put.
+  function wiringPreview(button, st, action, li) {
+    const trial = K.api.snapshot();
+    R.apply(trial, action);
+    const line = trial.lines[li];
+    const tag = button.querySelector('.tag');
+    const preview = el('span', 'preview');
+    preview.dataset.gaPreview = '';
+    if (action.type === 'swap') {
+      preview.textContent = (line.fuse > line.max ? '⚠ ' : '') + line.fuse + 'A';
+    } else {
+      // A blown line can still take a new load without changing the town total.
+      // Mending it reconnects its existing load, changing only the total.
+      const change = line.amps - st.lines[li].amps;
+      const total = trial.totalAmps - st.totalAmps;
+      const amps = fmt(change || total);
+      let reading = el('span', '', (Number(amps) > 0 ? '+' : '') + amps + 'A');
+      for (const key of [change && `lines.${li}.amps`, total && 'totalAmps'].filter(Boolean)) {
+        const delta = el('span');
+        delta.dataset.gaDelta = key;
+        delta.dataset.gaValue = amps;
+        delta.append(reading);
+        reading = delta;
+      }
+      preview.append(reading);
+    }
+    const wiring = action.type === 'hang' || action.type === 'chain';
+    const remaining = wiring ? st.pending.length : action.type === 'mend' ? 1
+      : C.FUSES.length - 1 - C.FUSES.indexOf(st.lines[li].fuse);
+    const capacity = wiring ? Object.values(st.els).filter((e) => e.arrived === st.tick).length : remaining;
+    const limit = el('span', 'limit', remaining + '/' + capacity);
+    limit.dataset.gaLimit = limit.textContent;
+    tag.replaceChildren(el('span', 'verb', tag.textContent));
+    tag.append(preview, limit);
   }
   const TOUCH = 44, TOUCH_GAP = 8; // CSS px, whatever the scene's scale
   function layout() {
     const st = S();
     const P2 = places();
-    const focused = document.activeElement;
-    const previous = focused.matches(':focus-visible') && focused.dataset.gaAction;
+    const focused = document.activeElement?.dataset.gaAction;
     hotspots.replaceChildren(); hudActions.replaceChildren();
     layoutCount++;
     const legal = K.api.legalActions();
@@ -981,6 +1017,7 @@
         if (!G.portrait) b.classList.add('below');
         b.append(el('span', `tag fuse-tag ${verb}`, t(`act.${verb}`)));
       }
+      wiringPreview(b, st, a, lineIndex(lid));
       hotspots.appendChild(b);
       // a label wider than its slot at the screen edge slides back inside the screen
       const tag = b.querySelector('.tag');
@@ -1006,7 +1043,9 @@
       const f = fusePos(li);
       const pos = G.portrait ? toScreen(f.x, f.y + 38) : toScreen(f.x, f.y - 26);
       const m = el('div', `meter-tag ${line.id}`);
-      m.dataset.gaMeter = `line-${line.id}`;
+      m.dataset.gaMeter = `lines.${li}.amps`;
+      m.dataset.gaMin = '0';
+      m.dataset.gaMax = line.fuse;
       if (line.amps > line.fuse + 1e-9) m.classList.add('over');
       if (line.blown) m.classList.add('blown');
       if (line.fuse > line.max) m.classList.add('unsafe');
@@ -1041,14 +1080,16 @@
       if (under.length) card.style.top = `${Math.round(parseFloat(card.style.top) + Math.max(...under.map((q) => q.bottom - r.top)) + 6)}px`;
     }
     updateHud();
-    // Replacing the action buttons must not strand keyboard players on the body.
-    if (previous) {
-      const buttons = [...document.querySelectorAll('[data-ga-action]')];
-      const next = buttons.find(b => b.dataset.gaAction === pk)
-        ?? buttons.find(b => b.dataset.gaAction === previous) ?? buttons[0];
-      next?.focus({ preventScroll: true });
-    }
+    if (focused) focusAction(pk || focused);
   }
+  function focusAction(id) {
+    const next = id && document.querySelector(`[data-ga-action="${id}"]`);
+    (next || hotspots.querySelector('button') || hudActions.querySelector('button') || document.getElementById('again')).focus({ preventScroll: true });
+  }
+  addEventListener('ga:run-state', () => {
+    if (document.documentElement.dataset.gaState === 'playing' &&
+        (document.activeElement === document.body || document.activeElement.closest('#result'))) focusAction(promptKey());
+  });
   const fmt = (x) => (Math.round(x * 10) / 10).toString();
   const cap = (s) => (I.lang !== 'zh-CN' ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -1063,7 +1104,14 @@
     const town = document.getElementById('town');
     town.textContent = t('hud.main', { amps: fmt(st.totalAmps), max: st.main });
     town.classList.toggle('over', st.totalAmps > st.main * 0.85);
-    document.getElementById('mood').classList.toggle('low', mood <= st.patienceMax * 0.35);
+    town.dataset.gaMax = st.main;
+    const gauge = document.getElementById('mood');
+    const risk = st.lines.some((line) => line.open && !line.blown && line.fuse > line.max);
+    const danger = risk || mood <= st.patienceMax * 0.35 || C.knownTick(st).status === 'lost';
+    gauge.dataset.gaMax = st.patienceMax;
+    gauge.dataset.gaLevel = danger ? 'danger' : 'ok';
+    gauge.querySelector('[data-ga-warning]').hidden = !danger;
+    gauge.classList.toggle('low', danger);
     document.getElementById('lang').textContent = I.otherName();
     // the title block yields room once play is under way on small screens
     document.getElementById('brand').hidden = st.tick > 0 && cam.W < 700;
@@ -1167,7 +1215,7 @@
     if (!K.api.step(id)) return;
     dirty = false;
     if (SND && !act.booted) { act.booted = true; setTimeout(SND.boot, 1200); }
-    const now = performance.now();
+    const now = window.GAPlayTime();
     const after = S();
     const [verb, lid] = id.split('-');
     if (verb === 'hang' || verb === 'chain') {
@@ -1228,12 +1276,12 @@
       } else if (ev.kind === 'blow') {
         later(delay, () => {
           if (SND) SND.blow();
-          hitstop = performance.now() + 140; cam.shake = 18; cam.flash = 0.55; cam.flashRole = 'ink';
+          hitstop = window.GAPlayTime() + 140; cam.shake = 18; cam.flash = 0.55; cam.flashRole = 'ink';
           const f = fusePos(lineIndex(ev.line));
           spark(f.x, f.y, 50, 'success', 380, 0.9); smoke(f.x, f.y - 10, 10);
-          playerMood = 'angry'; playerMoodUntil = performance.now() + 2200;
+          playerMood = 'angry'; playerMoodUntil = window.GAPlayTime() + 2200;
           const line = S().lines.find((l) => l.id === ev.line);
-          for (const b of line.branches) for (const id of b) { residentMood.set(id, { mood: 'angry', until: performance.now() + 2600 }); }
+          for (const b of line.branches) for (const id of b) { residentMood.set(id, { mood: 'angry', until: window.GAPlayTime() + 2600 }); }
           if (line.branches[0]) bark(line.branches[0][0], t('bark.dark'), true, 2400);
           ceremonyShow('BANG!');
         });
@@ -1292,6 +1340,7 @@
   let dirty = false;
   K.on((ev, a) => {
     if (ev === 'step' && a && a.idle) noteTick(S());
+    if (ev === 'reset') tutorial = 'first';
     if (ev === 'reset' || ev === 'restore') { born.clear(); confirmed = null; blowNotes.clear(); tripNote = null; freshBlows = []; }
     dirty = true;
   });

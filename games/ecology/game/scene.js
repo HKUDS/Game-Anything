@@ -331,7 +331,7 @@
     // Transient effects: leaping deer, a wolf dash, paper bits and pop-in sparkles.
     function spawn(kind, data = {}) {
       if (reduced.matches) return;
-      const now = performance.now();
+      const now = window.GAPlayTime();
       if (kind === 'cull') {
         for (let i = 0; i < 3; i++) fx.push({ kind: 'leap', at: now + i * 90, life: 1300, x: L.herd.x + (i - 1) * 40 * L.u, y: L.herd.y + (i - 1) * 8 * L.u, dir: -1 });
       }
