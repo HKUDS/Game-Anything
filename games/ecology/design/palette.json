@@ -52,7 +52,7 @@
     "tint-fffcf4": "#fffcf4"
   },
   "properties": {
-    "--fs": "clamp(14px, calc(0.6vw + 6.7px), 22px)",
+    "--fs": "clamp(16px, calc(0.6vw + 6.7px), 22px)",
     "--fs-l": "clamp(16px, calc(0.75vw + 8px), 28px)",
     "--fs-xl": "clamp(20px, calc(1.3vw + 6px), 42px)",
     "--font": "\"Fraunces\", \"Songti SC\", \"Noto Serif CJK SC\", \"Source Han Serif SC\", serif",
@@ -93,7 +93,7 @@
     "--space-23": "6px 10px",
     "--space-24": "2px 6px",
     "--space-25": "4px 8px 4px 6px",
-    "--size-1": "13px",
+    "--size-1": "16px",
     "--fs-chart": "11px"
   }
 }
