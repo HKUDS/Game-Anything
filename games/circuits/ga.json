@@ -28,7 +28,9 @@
   "i18n": {
     "locales": [
       "zh-CN",
-      "en"
+      "en",
+      "pt-BR",
+      "th"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -373,6 +375,13 @@
     "paletteFamily": "neon-cyan-pink-amber-on-navy"
   },
   "firstlook": {
+    "th": {
+      "about": "ต่อวงจรไฟฟ้าในเมือง",
+      "goal": "ให้ทุกร้านสว่างจนถึงเที่ยงคืน",
+      "firstAction": "ต่อบ้านคุณยายแบบขนานกับสาย A",
+      "confirmed": "ไฟบ้านคุณยายติดแล้ว",
+      "nextAction": "ต่อร้านน้ำชาแบบขนานกับสาย B"
+    },
     "en": {
       "about": [
         "wiring a town at night",
@@ -442,6 +451,41 @@
         "试试b线",
         "茶馆接b线",
         "b线并联挂上"
+      ]
+    },
+    "pt-BR": {
+      "about": [
+        "ligar a energia de uma cidade à noite",
+        "jogo de eletricista",
+        "ligar lojas na rede elétrica",
+        "circuitos elétricos",
+        "lei de Ohm e fusíveis",
+        "manter a cidade acesa sem queimar fusíveis"
+      ],
+      "goal": [
+        "acender todas as lojas",
+        "manter a cidade acesa até a meia-noite",
+        "não queimar nenhum fusível",
+        "acender todas as lojas sem queimar fusível"
+      ],
+      "firstAction": [
+        "paralelo",
+        "ligar a casa da vovó na linha a",
+        "tocar em paralelo na linha a",
+        "conectar a primeira casa"
+      ],
+      "confirmed": [
+        "a casa acendeu",
+        "a casa da vovó está acesa",
+        "3 a na linha a",
+        "120 v por 40 ohms dá 3 a",
+        "acendeu"
+      ],
+      "nextAction": [
+        "ligar a casa de chá na linha b",
+        "tentar a linha b",
+        "conectar a casa de chá na linha b",
+        "paralelo na linha b"
       ]
     }
   }

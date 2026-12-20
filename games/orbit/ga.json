@@ -25,7 +25,8 @@
   "i18n": {
     "locales": [
       "zh-CN",
-      "en"
+      "en",
+      "th"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -176,6 +177,13 @@
     "firstAction": "burn-pro-200"
   },
   "firstlook": {
+    "th": {
+      "about": "ส่งสินค้าระหว่างสถานีอวกาศ",
+      "goal": "ส่งสินค้าไปสถานีมัสตาร์ด",
+      "firstAction": "จุดเครื่องเพิ่มความเร็ว 200",
+      "confirmed": "วงโคจรยืดออก",
+      "nextAction": "จุดเครื่องเพิ่มความเร็ว 50"
+    },
     "en": {
       "about": [
         "delivering cargo between space stations",

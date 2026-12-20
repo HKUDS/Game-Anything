@@ -1,7 +1,7 @@
 // Locale boot: both tables load up front so the language can switch live without resetting the shift.
 (() => {
-  const LOCALES = ['zh-CN', 'en'];
   const requested = new URLSearchParams(location.search).get('lang');
+  const LOCALES = requested === 'th' ? ['zh-CN', 'en', 'th'] : ['zh-CN', 'en'];
   const base = document.currentScript.src;
   const load = (lang) => fetch(new URL(`i18n/${lang}.json`, base)).then((r) => {
     if (!r.ok) throw new Error(`Cannot load locale ${lang}: HTTP ${r.status}`);
@@ -12,11 +12,12 @@
     const I = {
       lang: LOCALES.includes(requested) ? requested : 'zh-CN',
       t(key, vars = {}) {
-        const table = byLang[I.lang];
+        // th falls back to the English table for any key th.json does not have yet.
+        const table = I.lang === 'th' && !Object.hasOwn(byLang.th, key) ? byLang.en : byLang[I.lang];
         if (!Object.hasOwn(table, key)) throw new Error(`Missing ${I.lang} translation: ${key}`);
         return table[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
       },
-      has: (key) => Object.hasOwn(byLang[I.lang], key),
+      has: (key) => Object.hasOwn(byLang[I.lang], key) || (I.lang === 'th' && Object.hasOwn(byLang.en, key)),
       set(lang) {
         I.lang = lang;
         document.documentElement.lang = lang;

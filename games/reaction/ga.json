@@ -25,7 +25,8 @@
   "i18n": {
     "locales": [
       "zh-CN",
-      "en"
+      "en",
+      "th"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -256,6 +257,13 @@
     "paletteFamily": "brass-walnut-verdigris"
   },
   "firstlook": {
+    "th": {
+      "about": "ผสมสารในร้านนักเล่นแร่แปรธาตุ",
+      "goal": "ทำสินค้าให้ครบตามใบสั่ง",
+      "firstAction": "เทสารลงขวด",
+      "confirmed": "สารลงขวดหนึ่งโมล",
+      "nextAction": "เทสารเพิ่ม"
+    },
     "en": {
       "about": [
         "an alchemist shop",

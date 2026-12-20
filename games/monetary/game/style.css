@@ -101,12 +101,15 @@ body.later #masthead .sub { display: none; }
 /* --- result: tomorrow's front page --- */
 #result { position: fixed; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--ga-night) 40%, transparent); z-index: 10; padding: var(--ga-space-md); }
 #result[hidden] { display: none; }
+/* The final newspaper takes the place of the live meeting dashboard. */
+body:has(#result:not([hidden])) :is(#masthead, #gauges) { visibility: hidden; }
 .paper { position: relative; width: min(680px, 94vw); animation: drop .7s cubic-bezier(.2,.9,.25,1.2) both; text-align: center; }
 .paper::before { content: ""; position: absolute; inset: 0; background: var(--dots); opacity: .35; pointer-events: none; }
 .paper-name { font-size: var(--ga-type-label); border-bottom: 3px double var(--ga-ink); padding-bottom: var(--ga-space-xs); text-transform: uppercase; color: var(--ga-mid); }
 #result h2 { font-weight: var(--ga-weight); font-size: var(--ga-type-ceremony); line-height: var(--leading-solid); margin: 10px 0 6px; color: var(--ga-accent); text-transform: uppercase; }
 #result.won h2 { color: var(--ga-success); }
 #result p { position: relative; margin: 6px 0; font-size: var(--ga-type-readable); line-height: var(--leading-loose); }
+#result:lang(th) p { line-height: 1.65; }
 #result canvas { position: relative; width: 100%; height: auto; border: var(--rule); background: var(--ga-success); margin: 6px 0; }
 #again { position: relative; font-size: var(--ga-type-label); margin-top: 6px; text-transform: uppercase; }
 @keyframes drop { 0% { transform: translateY(-120vh) rotate(8deg); } 100% { transform: none; } }
