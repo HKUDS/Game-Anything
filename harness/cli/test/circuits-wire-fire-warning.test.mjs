@@ -8,20 +8,20 @@ const evening = ['chain-c', 'run', 'hang-c', 'run', 'run'];
 const fireWarning = /\bfire\b|\boverheat\w*\b|\bburn\w*\b/i;
 const blowWarning = /\bblow\w*\b/i;
 
-async function play(t, actions, clock, amps, fuse) {
+async function play(t, actions, clock, amps, fuse, lang = 'en') {
   const browser = await openBrowser('chromium');
   t.after(() => browser.close());
   const server = await serve(circuits);
   t.after(() => server.close());
   const { page, context, errors } = await openGame(browser, loadPackage(circuits), server.base,
-    { seed: 1, lang: 'en', injectAgent: false });
+    { seed: 1, lang, injectAgent: false });
   t.after(() => context.close());
   t.after(() => assert.deepEqual(errors, []));
 
   const click = (id) => page.locator(`[data-ga-action="${id}"]`).click();
   for (const id of actions) await click(id);
   assert.equal(await page.locator('#clockText').innerText(), clock);
-  const meter = page.locator('[data-ga-meter="line-a"]');
+  const meter = page.locator('[data-ga-meter="lines.0.amps"]');
   assert.equal(await meter.locator('.amps').innerText(), `${amps} / ${fuse} A`);
   assert.match(await meter.locator('.wire').innerText(), /15 A/);
 
@@ -62,3 +62,11 @@ test('Light the Town: 3 A with a 20 A fuse marks Line A unsafe without predictin
   assert.match(await meter.getAttribute('class'), /\bunsafe\b/);
   assert.doesNotMatch(warning, fireWarning);
 });
+
+for (const [lang, risk] of [['pt-BR', /incêndio/], ['th', /ลุกไหม้/]]) {
+  test(`Light the Town: ${lang} warns about the wire before a 16 A fire`, async (t) => {
+    const { warning, run } = await play(t, ['hang-a', 'swap-a', ...shops, 'chain-a'], '19:30', 16, 20, lang);
+    assert.match(warning, risk);
+    assert.deepEqual((await run()).fire, { line: 'a', amps: 16 });
+  });
+}
