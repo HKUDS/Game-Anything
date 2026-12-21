@@ -115,6 +115,9 @@ jobs:
           GOBIN="$RUNNER_TEMP/ga-bin" \
             go install github.com/zricethezav/gitleaks/v8@v8.24.3
           printf '%s\n' "$RUNNER_TEMP/ga-bin" >> "$GITHUB_PATH"
+      - name: Install trusted registry and evidence dependencies
+        working-directory: verifier
+        run: npm ci --ignore-scripts --omit=dev --no-audit --no-fund
       - name: Install harness and verification browser
         working-directory: verifier
         run: |
