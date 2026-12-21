@@ -289,6 +289,19 @@ export function stageSiblings(peers, candidateId, output) {
   writeFileSync(path.join(catalogue, 'catalog.config.json'), JSON.stringify({ firstParty: ids }));
 }
 
+// This summary never replaces either original report.
+export function compareReports(before, after) {
+  if (!before.suites || !after.suites || before.game !== after.game) throw new Error('Incompatible reports');
+  const changes = {};
+  for (const key of new Set([...Object.keys(before.suites), ...Object.keys(after.suites)])) {
+    const a = before.suites[key], b = after.suites[key];
+    if (a?.status !== 'PASS' || b?.status !== 'PASS') {
+      changes[key] = [a, b].map(row => row ? { status: row.status, summary: row.summary } : null);
+    }
+  }
+  return changes;
+}
+
 function ci(base, scratch, artifacts, checkout, games) {
   if (!/^[a-f0-9]{40}$/.test(base)) throw new Error('expected the PR base commit');
   const git = (args) => run('git', args, { cwd: checkout, capture: true }).stdout;
@@ -395,8 +408,7 @@ function ci(base, scratch, artifacts, checkout, games) {
       const siblings = path.join(scratch, `siblings-${number}`);
       stageSiblings(peers, manifest.id, siblings);
       console.log(`Verifying ${relative} (${inventory.bytes} bytes, ${inventory.playableBytes} playable).`);
-      try {
-        run('docker', ['run', '--rm', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
+      const stamp = (stage, evidenceDir) => run('docker', ['run', '--rm', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
           '--security-opt', 'no-new-privileges', '--pids-limit', '768', '--shm-size', '1g',
           '--tmpfs', '/tmp:exec,size=2g', '--user', `${process.getuid()}:${process.getgid()}`,
           '--mount', `type=bind,source=${siblings},target=/catalog,readonly`,
@@ -404,9 +416,31 @@ function ci(base, scratch, artifacts, checkout, games) {
           '--mount', `type=bind,source=${evidenceDir},target=/evidence`,
           process.env.GA_COMMUNITY_VERIFIER_IMAGE ?? 'ga-game-verifier',
           'node', '.github/verify-games.mjs', 'stamp', '/catalog/games/.candidate', level, '--evidence-dir', '/evidence',
-          '--record']);
+          '--record'], { allowFailure: true });
+
+      const output = path.join(artifacts, `game-${number}`);
+      const history = !entry && !previous && level === 'auto' && relative === 'games/' + manifest.id &&
+        /^[a-z0-9-]+$/.test(manifest.id) && submissionHistory(base, checkout, relative, manifest.id);
+      let baseline;
+      if (history?.basePackageExists && history.previousFirstParty && history.currentFirstParty) {
+        const archive = path.join(scratch, `base-${number}.tar`);
+        const original = path.join(scratch, `base-${number}`);
+        mkdirSync(original);
+        git(['archive', '--format=tar', '--output=' + archive, base + ':' + relative]);
+        run('tar', ['-xf', archive, '-C', original]);
+        const old = json(packageInventory(original).files.get('ga.json'));
+        if (old.id !== manifest.id) throw new Error('First-party identity changed');
+        const oldEvidence = stageEvidence(original, id, true, path.join(scratch, `base-evidence-${number}`));
+        const oldSubmitted = new Map(evidenceFiles(oldEvidence).map(([key, file]) => [key, evidenceTime(file)]));
+        console.log(`Verifying trusted baseline ${base} for ${id}`);
+        const result = stamp(original, oldEvidence);
+        copyEvidence(oldEvidence, path.join(output, 'base'), oldSubmitted);
+        baseline = { old, result, tree: git(['rev-parse', base + ':' + relative]).trim() };
+      }
+      let result;
+      try {
+        result = stamp(stage, evidenceDir);
       } finally {
-        const output = path.join(artifacts, `game-${number}`);
         copyEvidence(evidenceDir, output, submitted);
         const reportFile = path.join(output, verification.reportFile);
         if (existsSync(reportFile)) {
@@ -418,6 +452,16 @@ function ci(base, scratch, artifacts, checkout, games) {
         } else game.status = 'NOT_RUN';
       }
       if (!game.qualifications) throw new Error('Verifier did not produce a current report');
+      if (baseline) {
+        const original = json(path.join(output, 'base', verification.reportFile));
+        const candidate = json(path.join(output, verification.reportFile));
+        const changes = compareReports(original, candidate);
+        const pair = { base, id, before: baseline.tree, after: git(['rev-parse', 'HEAD:' + relative]).trim(), changes };
+        writeFileSync(path.join(output, 'comparison.json'), JSON.stringify(pair, null, 2) + '\n');
+        console.log('First-party comparison', JSON.stringify(pair));
+        if (![0, 1].includes(baseline.result.status)) throw new Error('Baseline verification did not finish');
+      }
+      if (result.status !== 0) throw new Error(`Verification exited ${result.status ?? result.signal}`);
       game.status = 'PASS';
     } catch (error) {
       failures.push(`${relative}: ${error.message}`);

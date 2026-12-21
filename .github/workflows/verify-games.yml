@@ -60,7 +60,7 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       # The submission is data for the trusted script. Never use it as a build context or run a step from it.
       - name: Check out submission data
