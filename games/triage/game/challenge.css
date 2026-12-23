@@ -1,0 +1,19 @@
+/* Challenge a friend: the invitation card, and the comparison and link on the result. */
+#end .versus { padding: var(--ga-space-xs) var(--ga-space-sm); background: var(--amber); border: 3px solid var(--ink); }
+#end .link { width: 100%; min-height: 44px; margin-top: 12px; padding: 0 var(--ga-space-sm); font: inherit; color: var(--ink); background: #fff; border: 3px solid var(--ink); }
+
+/* A friend's challenge, before the shift starts */
+#dare { position: fixed; inset: 0; display: grid; place-items: center; padding: var(--ga-space-md); }
+#dare::before { content: ""; position: absolute; inset: 0; background: var(--ink); opacity: .7; }
+#dare .card { position: relative; width: min(460px, 100%); padding: 0 var(--ga-space-lg) var(--ga-space-lg); text-align: center; background: var(--ivory); color: var(--ink);
+  border: 4px solid var(--ink); box-shadow: 9px 9px 0 var(--ink); }
+#dare h2 { margin: 0 calc(-1 * var(--ga-space-lg)) var(--ga-space-md); padding: var(--ga-space-md); font: 400 var(--ga-type-title)/1.1 var(--display); color: var(--ivory); background: var(--violet); }
+html[lang="en"] #dare h2 { text-transform: uppercase; text-wrap: balance; }
+#dare p { margin: 0 0 var(--ga-space-md); font-size: var(--ga-type-readable); }
+#dare button { min-height: 52px; }
+
+@media (max-width: 699px) {
+  #end .buttons { flex-wrap: wrap; gap: var(--ga-space-sm); }
+  #end .buttons button { flex: 1 1 40%; }
+  #end #e-dare { flex-basis: 100%; }
+}
