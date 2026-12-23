@@ -68,3 +68,5 @@ __pycache__/
 /games/*/store/play-sheet.jpg
 /games/ex-english-rpg/design/archive/gouache-runtime/**
 /modes/guided/templates/room-management/design/*-target.md
+.vs/**
+harness/tools/mods/templates/**/obj/**
