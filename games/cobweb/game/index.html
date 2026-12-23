@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hoflabor</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Shared navigation stays visible on both screens. -->
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 48" width="44" aria-hidden="true"></svg> <span data-text="brand"></span
+        ><bdi id="version"></bdi>
+      </div>
+      <div class="date" id="month"></div>
+      <div class="money">
+        <small><span data-text="cash"></span></small><strong id="cash"></strong>
+      </div>
+      <button id="office"><span data-text="office"></span></button>
+    </header>
+    <main>
+      <section id="farm">
+        <div class="scene">
+          <svg
+            id="world"
+            viewBox="0 0 820 660"
+            preserveAspectRatio="xMidYMid slice"
+            role="img"
+          ></svg>
+          <div class="quotes">
+            <div>
+              <small><span data-text="price"></span></small><strong id="price"></strong>
+            </div>
+            <div>
+              <small><span data-text="supply"></span></small><strong id="supply"></strong>
+            </div>
+          </div>
+          <button id="door"><span data-text="office"></span></button>
+          <div class="status" id="status"></div>
+        </div>
+        <!-- The player controls production. The lab also exposes market parameters. -->
+        <aside>
+          <select id="mode"></select>
+          <h1><span data-text="title"></span></h1>
+          <p><span id="goal"></span></p>
+          <label for="own"><span data-text="own"></span><output id="quantity"></output></label>
+          <input id="own" type="range" min="0" max="200" step="5" value="100" />
+          <div class="sub" id="cost"></div>
+          <div id="result" hidden>
+            <strong id="score"></strong>
+            <p id="gap"></p>
+            <button id="advance" class="primary"></button>
+          </div>
+          <hr />
+          <label for="delay"><span data-text="delay"></span><output id="duration"></output></label>
+          <input id="delay" type="range" min="1" max="12" value="6" />
+          <label for="reaction"
+            ><span data-text="reaction"></span><output id="rate"></output
+          ></label>
+          <input id="reaction" type="range" min="0" max="6" step=".1" value="4" />
+          <label for="slope"
+            ><span data-text="slope"></span><output id="sensitivity"></output
+          ></label>
+          <input id="slope" type="range" min=".05" max=".5" step=".01" value=".30" />
+          <div class="sub" id="note"></div>
+          <!-- One set of buttons moves between the sidebar and the narrow sticky bar. -->
+          <div class="controls">
+            <div class="summary">
+              <span id="currentMonth"></span
+              ><span><span data-text="price"></span> <b id="currentPrice"></b></span>
+            </div>
+            <button id="reset">↺</button>
+            <button id="run"><span data-text="start"></span></button>
+            <button class="primary" id="step"><span data-text="step"></span></button>
+          </div>
+          <details>
+            <summary><span data-text="help"></span></summary>
+            <p><span id="rules"></span></p>
+            <p><span id="rivals"></span></p>
+            <p><span data-text="curve"></span></p>
+            <p><span id="initial"></span></p>
+          </details>
+        </aside>
+      </section>
+      <!-- One chart surface serves all four office reports. -->
+      <section id="book" hidden>
+        <small><span data-text="reports"></span></small>
+        <h1 id="title"></h1>
+        <p id="caption"></p>
+        <svg id="chart" viewBox="0 0 800 360" role="img"></svg>
+        <div id="reading"></div>
+        <nav>
+          <button id="prev"><span data-text="back"></span></button><b id="page"></b
+          ><button id="next"><span data-text="next"></span></button>
+        </nav>
+      </section>
+    </main>
+    <!-- Load translations, simulation and drawing helpers before the UI reads them. -->
+    <script src="locales.js"></script>
+    <script src="rules.js"></script>
+    <script src="farm.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
