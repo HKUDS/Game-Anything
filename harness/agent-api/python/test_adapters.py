@@ -381,9 +381,17 @@ class VerifiersTests(unittest.TestCase):
                     while not result["done"]:
                         legal = direct.legal()
                         action = next((item["id"] for item in legal if item["id"] == "crate-half"), "open")
-                        _, reward, _, _, info = direct.step(action)
+                        _, reward, terminated, _, info = direct.step(action)
                         total += reward
                         turn = result["turn"]
+                        if terminated:
+                            # The rules have committed the last move even if rendering its text fails.
+                            with patch.object(toolset.client, "observe", side_effect=ValueError("text unavailable")):
+                                with self.assertRaisesRegex(ValueError, "text unavailable"):
+                                    toolset.act(turn, action)
+                            self.assertEqual(asyncio.run(task.verified_success(trace)), 1.0)
+                            self.assertEqual(toolset.state.verifier_score, info["outcome"]["score"])
+                            self.assertEqual(toolset.state.episode_return, total)
                         result = toolset.act(turn, action)
                         self.assertEqual(toolset.act(turn, action), result)
                         if not result["done"]:

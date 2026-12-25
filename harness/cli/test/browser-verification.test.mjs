@@ -112,6 +112,20 @@ test('opening-only shots work before the page implements the Game API', async (t
     { code: 2, stderr: /opening returned HTTP 404/ });
 });
 
+test('path shots name the missing quiet search method once and stay silent when the game has it', async (t) => {
+  const { pkg } = await fixture(t, 'toy');
+  const { manifest } = pkg, entry = pkg.path(manifest.entry), html = readFileSync(entry, 'utf8');
+  writeFileSync(pkg.path('ga.json'), JSON.stringify({ ...manifest, playtest: { ...manifest.playtest, episodes: 2, rollouts: 2, rolloutDepth: 4 } }));
+  const shots = () => exec(process.execPath, [path.join(root, 'harness/cli/ga.mjs'), 'shots', pkg.root]);
+  const missing = await shots();
+  assert.equal(missing.stderr.match(/has no withoutNotifications\(run\)/g)?.length, 1, missing.stderr);
+  assert.doesNotMatch(missing.stdout, /withoutNotifications/);
+  writeFileSync(entry, html.replace('restore:(s)=>', 'withoutNotifications:(run)=>run(),restore:(s)=>'));
+  const quiet = await shots();
+  assert.match(quiet.stderr, /browser episodes informed: 2\/2/);
+  assert.doesNotMatch(quiet.stderr, /withoutNotifications/);
+});
+
 test('verify reports the playable file that changed while a suite was running', async (t) => {
   const { pkg } = await fixture(t, 'toy');
   const data = pkg.path('game', 'data.json');

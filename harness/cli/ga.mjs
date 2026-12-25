@@ -245,6 +245,8 @@ function printNextActions(results, context, log = console.log) {
       ? packageSafetyFix(suite.details.problems)
       : /timed out|TimeoutError/i.test(suite.summary) || suite.details?.reason === 'startup_timeout' ?
       'Retry the affected browser check once when the machine is less busy.'
+      : suite.details?.reason === 'browser_closed' ?
+      'The browser closed during this check. Rerun it before changing the game.'
       : suite.details?.reason === 'not_installed' ? suite.summary
       : name === 'i18n' && suite.summary.includes('replay prerequisite:') ? 'Replay the informed policy on the reported seed and get it to an ending.'
       : name === 'ux' && suite.status === 'NOT_RUN' && /initializ|Game API|waiting for window|Navigation|entry returned/i.test(suite.summary) ?
@@ -328,6 +330,17 @@ function withTimeout(promise, ms, name) {
   return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
 }
 
+// Playwright calls can stay pending after the browser process dies. Give the suite a moment to report by itself.
+function untilBrowserCloses(browser, promise) {
+  if (!browser) return promise;
+  let timer, onClose;
+  const closed = new Promise((_, reject) => {
+    onClose = () => { timer = setTimeout(() => reject(new Error('browser has been closed and the suite did not return a result')), 5000).unref(); };
+    browser.once('disconnected', onClose);
+  });
+  return Promise.race([promise, closed]).finally(() => { clearTimeout(timer); browser.off('disconnected', onClose); });
+}
+
 async function runSuites(pkg, names, options) {
   const reportProgress = (message) => console.error(`[ga] ${message}`);
   const progress = options.quiet ? () => {} : reportProgress;
@@ -366,6 +379,20 @@ async function runSuites(pkg, names, options) {
     if (attempt !== generation) { await started.close(); return; }
     server = started;
     ctx.base = server.base;
+  }
+  // A browser that crashed or ran out of memory must not fail the suites after it.
+  async function replaceClosedBrowser(suite) {
+    if (ctx.browser?.isConnected() !== false) return;
+    if (['FAIL', 'NOT_RUN'].includes(suite.status)) suite.details = { ...suite.details, reason: 'browser_closed' };
+    await closeRuntime().catch(() => {});
+    const { corpus = {}, trial } = ctx._runs ?? {};
+    // Keep finished replays. Episodes cut short by the closed browser run again.
+    for (const key of Object.keys(corpus)) {
+      if (corpus[key].completed >= corpus[key].requested) continue;
+      delete corpus[key];
+      delete trial?.policies[key];
+    }
+    progress('browser closed unexpectedly; the next browser check starts a new one');
   }
   try {
     // Detached basic admission cannot accept an earlier failed or missing
@@ -414,9 +441,10 @@ async function runSuites(pkg, names, options) {
               return ctx;
             };
           }
+          const runSuite = () => untilBrowserCloses(staticSuites.has(n) ? undefined : ctx.browser, SUITES[n](suiteContext));
           suites[n] = deadline-Date.now() <= suiteTimeoutMs()
-            ? await boundedReplay(()=>SUITES[n](suiteContext),deadline)
-            : await withTimeout(SUITES[n](suiteContext),suiteTimeoutMs(),n);
+            ? await boundedReplay(runSuite,deadline)
+            : await withTimeout(runSuite(),suiteTimeoutMs(),n);
           ctx._runs = suiteContext._runs;
         }
       } catch (error) {
@@ -429,6 +457,7 @@ async function runSuites(pkg, names, options) {
           : { status: 'FAIL', summary: `${error?.suiteTimeout ? "suite" : "suite crashed:"} ${String(error.message || error).split('\n')[0]}`,
             details: error?.suiteTimeout ? { reason: 'suite_timeout' } : {} };
       }
+      await replaceClosedBrowser(suites[n]);
       console.error(`[ga] ${n} ${suites[n].status} in ${Math.round(performance.now() - start)} ms${options.quiet ? '' : `: ${suites[n].summary}`}`);
     }
     if (options.pathShots && !blockedBy) {
@@ -622,6 +651,11 @@ async function main() {
     ...(args['lesson-platform'] && {platform:args['lesson-platform']})
   };
   if (cmd === 'help') { console.log(renderHelp('help', STUDIO_ROSTER.map(({ id }) => id), args.all)); return 0; }
+  if (cmd === 'production') return (await import('./lib/production/index.mjs')).productionCommand(args);
+  if (cmd === 'unreal' || cmd === 'unity' || cmd === 'godot' || cmd === 'project' || cmd === 'world') {
+    const { projectCommand } = await import('./lib/project/commands.mjs');
+    return projectCommand(args);
+  }
   if (cmd === 'starter' && dir === 'card') {
     const { writeStarterGuide } = await import('./lib/starter-card.mjs');
     const result = writeStarterGuide(dir2);
@@ -1853,7 +1887,8 @@ async function main() {
         }
         return 0;
       }
-      const files = await capturePath({ pkg, browser, base: server.base, shotsDir, thresholds: pkg.thresholds });
+      const files = await capturePath({ pkg, browser, base: server.base, shotsDir, thresholds: pkg.thresholds,
+        progress: (message) => console.error(`[ga] ${message}`) });
       console.log(files.join('\n'));
     } finally { await Promise.all([browser.close(), server?.close()]); }
     return 0;

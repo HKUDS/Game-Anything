@@ -10,13 +10,19 @@ class GAClient {
   constructor(exchange) { this.exchange = exchange; }
   request(op, params = {}) {
     const id = ++this.#id;
+    let message, serializationError;
     const result = this.#pending.then(async () => {
-      const reply = await this.exchange({ id, op, params });
+      if (message === undefined) throw serializationError;
+      const reply = await this.exchange(message);
       if (reply.id !== id) throw new Error('Environment response id mismatch');
       if (reply.error) throw new Error(reply.error.message);
       return reply.result;
     });
     this.#pending = result.catch(() => {});
+    // Reserve the queue slot before toJSON can enqueue another request. Snapshot
+    // now, but deliver serialization errors only when this request gets its turn.
+    try { message = JSON.stringify({ id, op, params }); }
+    catch (error) { serializationError = error; }
     return result;
   }
   describe() { return this.request('describe'); }
@@ -38,7 +44,7 @@ class GAClient {
 export function connectHTTP(url) {
   return new GAClient(async (message) => {
     const response = await fetch(url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: message,
     });
     return response.json();
   });
@@ -53,7 +59,7 @@ export function connectStdio(dir, { command = process.execPath, args = [defaultC
   child.stdin.on('error', (error) => { fault = error; });
   const client = new GAClient(async (message) => {
     if (fault) throw fault;
-    child.stdin.write(JSON.stringify(message) + '\n');
+    child.stdin.write(message + '\n');
     const { value, done } = await iterator.next();
     if (done) throw fault || new Error('Environment process exited');
     return JSON.parse(value);

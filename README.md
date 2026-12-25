@@ -87,15 +87,24 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
-- **2026-12-24** 🎮 **When does the water stop flowing?** In [Three Glass Jars](eval/independent-player/README.md), one player guessed. After a change to the preview, a fresh player predicted the result before pouring. Configure an [independent player](integrations/HOSTS.md) to try this loop in your own game.
+- **2026-12-25** 🎮 **Reproduce bugs in fewer frames and catch brief stalls.** In our Godot test, [the replay tool](harness/cli/lib/production/README.md#automated-play-and-reproduction) shortened a 64-frame button hold to 15 frames while still reproducing the bug. [Per-zone timing budgets](harness/cli/lib/production/README.md#performance-comparison-and-optimization) caught a faster build that exceeded the 12 ms limit on one move in all five runs. The [economy audit](harness/cli/lib/project/README.md#audit-a-game-economy) also flags the first purchase a player can’t afford and lets you preview and undo CSV edits ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
-  **30 editable game components** · [Sound, 3D and simulation](eval/code-to-anything/README.md) · [Three.js models](eval/three-atelier/README.md) · [Interactive art](eval/interactive-arts/README.md)
+- **2026-12-24** 🛠️ **Edit existing [Godot 4, Unity 6 and Unreal Engine 5 projects](integrations/skills/ga-project/SKILL.md).** Preview, apply or roll back changes. For browser games, invite an [independent AI player](integrations/HOSTS.md) and replay the same inputs after an edit. We also added [30 editable components](https://agx.cool/#/gamehub/assets).
 
 - **2026-12-23** 🚂 **20 playable Canvas scenes to remix.** In [鲸落驿](harness/reuse/community/folio-whalefall), collect three sparks, light the signal and board the night train. Thanks to [@TAN-Yiyang](https://github.com/TAN-Yiyang) for contributing all 20 scenes in [#93](https://github.com/HKUDS/Game-Anything/pull/93). Search for `鲸落驿` with `find_parts` to try the demo and edit the code.
 
+<details>
+<summary>December 24 in detail and earlier news</summary>
+
+**Can you beat level two by repeating level one?** The [level design guide](integrations/skills/ga-level-design/SKILL.md) shows how to test where players need a new strategy. In the [Three Glass Jars experiment](eval/independent-player/README.md), a pour preview let a fresh AI player predict when the water would stop. Changing the second target made the repeated opening strategy fail.
+
+**Testing and release.** [Production tools](harness/cli/lib/production/README.md) automate playtests, reproduce bugs, tune balance, compare performance and check builds. [GameHub](gamehub/README.md#community-scenes-in-agx-assets) now opens community demos offline and checks for a visible canvas and a text change after a click before including them.
+
+**30 editable game components** · [Sound, 3D and simulation](eval/code-to-anything/README.md) · [Three.js models](eval/three-atelier/README.md) · [Interactive art](eval/interactive-arts/README.md)
+
 - **2026-12-22** 🧠 **Teaching AI to design better games.** We've unified [38 specialist Skills](integrations/skills) in a shared library. [Playable examples](integrations/skills/ga-game-design/SKILL.md#pick-one-question-from-play) cover six design challenges across core mechanics, control feel, level progression, enemy behavior, economy balance and replayability. Your agent can [replay the same moves under different rules](integrations/skills/ga-game-design/references/tide-review.md), compare outcomes and refine the gameplay.
 
-  **🧩 Design first, remix when needed.** Your agent now sees asset suggestions only when it searches for something specific, giving original ideas room to develop. Explore [six editable components with interactive previews](harness/reuse/examples/salvage/README.md) and [seven playable level design studies](harness/reuse/examples/valley/README.md) built from 20 reusable code assets. [Browse the GameHub asset library](https://agx.cool/#/gamehub/assets)
+**2026-12-22** **🧩 Design first, remix when needed.** Your agent now sees asset suggestions only when it searches for something specific, giving original ideas room to develop. Explore [six editable components with interactive previews](harness/reuse/examples/salvage/README.md) and [seven playable level design studies](harness/reuse/examples/valley/README.md) built from 20 reusable code assets. [Browse the GameHub asset library](https://agx.cool/#/gamehub/assets)
 
 - **2026-12-21** 🚀 **[Game-Anything v0.1.4](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.4) — From one sentence to a playable game.** We've rebuilt the game creation harness around specialist Skills and native MCP tools. Describe the game you imagine and let your coding agent take it from there.
 
@@ -110,9 +119,6 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
   **For contributors.** When you push another commit to a pull request, [CI checks the full diff against the base branch](https://github.com/HKUDS/Game-Anything/pull/86). This fixes a checkout error that could stop tests before they started.
 
 - **2026-12-19** 🕹️ **Ask your assistant to build a game and try it in a browser.** Direct requests now start in Native. Choose Guided to review the design in stages. From source, [`ga kit`](harness/reuse/COMPONENTS.md) adds offline 3D scenes, drag controls or inventory. With [`play-host`](harness/README.md#local-playtesting) configured, your assistant can hold several keys, drag an object and show you screenshots along the way in desktop or phone emulation.
-
-<details>
-<summary>Earlier news</summary>
 
 - **2026-12-18** 🎬 **[Five new scene packs on GameHub](https://agx.cool/#/gamehub/assets).** Preview [Autumn at the Vermilion Gate](https://agx.cool/#/gamehub/assets/6fa62b6449cc1666), then download the rain sounds, three 3D models or the source code to change the camera angles.
 

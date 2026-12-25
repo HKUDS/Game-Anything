@@ -1,0 +1,64 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://pier.tscn" id="1"]
+[ext_resource type="Script" path="res://walk.gd" id="2"]
+
+[sub_resource type="BoxMesh" id="DockMesh"]
+size = Vector3(4, 0.4, 6)
+
+[sub_resource type="BoxShape3D" id="DockShape"]
+size = Vector3(4, 0.4, 6)
+
+[sub_resource type="CapsuleMesh" id="Body"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.35
+height = 1.6
+
+[node name="Port" type="Node3D"]
+
+[node name="Pier" parent="." instance=ExtResource("1")]
+position = Vector3(6, -0.2, 0)
+
+[node name="West" type="StaticBody3D" parent="."]
+position = Vector3(-2, -0.2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="West"]
+mesh = SubResource("DockMesh")
+
+[node name="Floor" type="CollisionShape3D" parent="West"]
+shape = SubResource("DockShape")
+
+[node name="East" type="StaticBody3D" parent="."]
+position = Vector3(14, -0.2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="East"]
+mesh = SubResource("DockMesh")
+
+[node name="Floor" type="CollisionShape3D" parent="East"]
+shape = SubResource("DockShape")
+
+[node name="lamp-7" type="OmniLight3D" parent="."]
+position = Vector3(5, 2, -1)
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 6.0
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -20, 0)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(-2, 0.81, 0)
+script = ExtResource("2")
+
+[node name="Mesh" type="MeshInstance3D" parent="Player"]
+mesh = SubResource("Body")
+
+[node name="Shape" type="CollisionShape3D" parent="Player"]
+shape = SubResource("Capsule")
+
+[node name="Camera" type="Camera3D" parent="Player"]
+position = Vector3(-5, 4, 0)
+rotation_degrees = Vector3(-24, -90, 0)
+current = true

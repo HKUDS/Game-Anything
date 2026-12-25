@@ -84,6 +84,7 @@
     "already": "Nothing new: it was already over.",
     "town": "The town breaker tripped: {sum} = {amps} A, over {max} A.",
     "over": "{line}: {amps} A on a {fuse} A fuse. It blows if the clock runs.",
+    "fireRisk": "{line}: {amps} A exceeds the wire's {max} A limit. Oversized fuse. Wire fire risk!",
     "term": "{label} {amps}",
     "heater": "heater at the {name}",
     "chain": "chain of {names}",

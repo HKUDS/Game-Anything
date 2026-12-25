@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### 2026-12-25
+
+- [Production QA](harness/cli/lib/production/README.md#automated-play-and-reproduction) can shorten recorded button holds against a passing control build. Per-zone timing budgets in profile, optimize and tune keep an otherwise faster build from winning when a critical scene misses its target.
+
+- Find the first unaffordable transaction on each route, check recorded closing balances and preview reversible CSV edits with the [economy tools](harness/cli/lib/project/README.md#audit-a-game-economy) ([@TAN-Yiyang](https://github.com/TAN-Yiyang), [#100](https://github.com/HKUDS/Game-Anything/pull/100)).
+- Light the Town warns of a wire fire before advancing time when an oversized fuse leaves an overloaded wire unprotected. A correctly rated fuse still gets a fuse warning ([@khalad007](https://github.com/khalad007), [#81](https://github.com/HKUDS/Game-Anything/pull/81), [#80](https://github.com/HKUDS/Game-Anything/issues/80)).
+- If a browser dies during `ga verify`, later checks start a fresh one. `ga shots` points to the optional [quiet search API](harness/core/schemas/game-api.md#quiet-search) when simulated moves may redraw the game ([@Hany-R-Mahmoud](https://github.com/Hany-R-Mahmoud), [#92](https://github.com/HKUDS/Game-Anything/pull/92), [#94](https://github.com/HKUDS/Game-Anything/pull/94)).
+- The Python verifier keeps the final score if the last text observation fails. The JavaScript client snapshots queued requests at call time over HTTP and stdio ([@Chen17-sq](https://github.com/Chen17-sq), [#98](https://github.com/HKUDS/Game-Anything/pull/98), [#99](https://github.com/HKUDS/Game-Anything/pull/99)).
+
+### Earlier changes
+
 - With a player runner configured, authors can replay a first attempt after an edit and invite a fresh player. Continuous guest history holds 96 inputs including waits, in batches of up to 32. The [Three Glass Jars evaluation build](https://github.com/HKUDS/Game-Anything/blob/main/eval/independent-player/README.md) previews the stopping rule and changes the second target.
 - Optional design checks compare real inputs across situations and flag repeated solutions, dominated tactics and assets with no observed effect. [Recorded failures](https://github.com/HKUDS/Game-Anything/blob/main/eval/independent-player/cases.md) illustrate where these checks fall short.
 - Add Blender and simulation guides plus 30 editable components with demos covering sound, 3D, simulation and interactive art.

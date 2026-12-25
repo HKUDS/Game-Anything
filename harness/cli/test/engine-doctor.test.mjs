@@ -65,3 +65,13 @@ test('engine doctor probes configured executables and reports an incompatible or
   assert.match(lines.join('\n'), /install editor version 6 LTS with the WebGL Build Support module/);
   assert.match(lines.join('\n'), /Manage Export Templates/);
 });
+
+test('Unity standalone operation prefers pinned editor over unrelated WebGL install', t => {
+  const { file, options } = pathFixture(t);
+  const pinned = file('editors/6000.3.31f1/Unity.app/Contents/MacOS/Unity');
+  file('editors/6000.0.23f1/Unity.app/Contents/MacOS/Unity');
+  file('editors/6000.0.23f1/Unity.app/Contents/PlaybackEngines/WebGLSupport/module');
+  const { editor } = engineInventory({ ...options, unityVersion: '6000.3.31f1' }).unity;
+  assert.equal(editor.bin, pinned);
+  assert.equal(editor.webgl, false);
+});

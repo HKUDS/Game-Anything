@@ -1,0 +1,9 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0",
+  "FriendlyName": "GA QA Runtime",
+  "EnabledByDefault": false,
+  "CanContainContent": false,
+  "Modules": [{"Name":"GaRuntime","Type":"Runtime","LoadingPhase":"Default"}]
+}

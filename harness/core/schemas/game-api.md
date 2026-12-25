@@ -23,6 +23,7 @@ window.__GA__ = {
   progress(),           // 0..1 heuristic of how close the player is to winning (for search agents)
   snapshot(),           // JSON copy of everything needed to resume
   restore(snap),        // resume from a snapshot exactly
+  withoutNotifications(run), // optional: call run() and return its result with view updates paused (see Quiet search)
   actionTags(action),   // knowledge tags for an action: ['K1:follow'], ['K2:violate'], [] ...
   phase(),              // id of the beat being played now, matching design/levels.json beats[].id
 };
@@ -39,6 +40,28 @@ Use requirement source `domain` when a result depends on a real
 rule. Older contracts may use `learning`. In the internal rule map, use `player` for the
 intended player. Existing maps may use `learner`. Keep rule IDs, requirements, owner words,
 and replays intact when changing metadata.
+
+## Quiet search
+
+Browser search plays many simulated moves through the live API before each real move. When
+the view redraws on every `step` or `restore`, those moves can take minutes and use gigabytes
+of memory. Games on the shared kernel already pause the view with `withoutNotifications(run)`.
+A game with its own engine can add the same method:
+
+```js
+let quiet = false;
+const changed = () => { if (!quiet) redraw(); }; // step, restore and reset call this
+function withoutNotifications(run) {
+  const previous = quiet;
+  quiet = true;
+  try { return run(); } finally { quiet = previous; }
+}
+```
+
+`run` is synchronous. The search restores its starting snapshot before `run` returns, so the
+view stays correct without an extra redraw. The method is optional. Without it the search
+still runs. `ga shots` then prints one notice, and so does `ga verify` with `--only` or
+`--details`.
 
 ## Optional search model
 

@@ -5,6 +5,20 @@ play and agents can train in headlessly. Both share the rules, seeds and rewards
 Deciding rules come from the domain or the project's own specification. The installed package includes the playable
 `room-management` template for a first run.
 
+## Native project tools
+
+For an existing Godot 4 project, start with `ga godot inspect <dir> --json`.
+The [internal runtime adapter](cli/lib/runtime/README.md) shares playback, observations and process control across production workflows.
+See [production tools](cli/lib/production/README.md) for automated play, balance, regression, profiling and release rehearsals.
+See [Unreal tools](cli/lib/project/unreal/README.md) for existing UE5 projects.
+See [Unity tools](cli/lib/project/unity/README.md) for project inspection, prefab edits and standalone validation.
+See [native Godot tools](cli/lib/project/native/README.md) for scene edits, tests, screenshots and exports.
+
+Run `ga project capabilities --json` to discover installed operations.
+The [project SDK and Harbor walkthrough](cli/lib/project/README.md) and
+[Agent instructions](../integrations/skills/ga-project/SKILL.md) cover preview, apply,
+file verification, optional Godot traversal and recovery.
+
 ## Shared pipeline
 
 `ga start <dir> "<request>" --mode auto` resolves the active model from --model,

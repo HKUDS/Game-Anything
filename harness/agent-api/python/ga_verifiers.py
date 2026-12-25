@@ -115,9 +115,10 @@ class GameTools(vf.Toolset[vf.ToolsetConfig, GameState]):
         self.last_input = request
         self.last_reward = reward
         self.last_output = None
-        self.last_output = {**self._public(), "reward": reward}
+        # A failed text observation must not discard a verdict the rules already returned.
         if self.done:
             self._record()
+        self.last_output = {**self._public(), "reward": reward}
         return self.last_output
 
 

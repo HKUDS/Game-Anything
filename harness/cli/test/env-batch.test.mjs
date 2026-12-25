@@ -11,6 +11,44 @@ const v2 = new URL('fixtures/env-v2/', import.meta.url);
 const item = (env, params) => ({ env, params });
 
 for (const transport of ['stdio', 'http']) {
+  test(`${transport} sends each queued reset with the batch supplied at call time`, async () => {
+    const root = transport === 'http' ? await loadEnv(market) : null;
+    const server = root ? await serveHTTP(root) : null;
+    const client = server ? connectHTTP(server.url) : connectStdio(market);
+    try {
+      const batch = [item(0, { seed: 100004, split: 'train', difficulty: 3 })];
+      const first = client.resetBatch(batch);
+      const invalid = client.reset({ seed: 1n });
+      batch[0].env = 1;
+      batch[0].params.seed = 100007;
+      const second = client.resetBatch(batch);
+      // A serialization error must not reject ahead of the in-flight reset.
+      const a = await Promise.race([first, invalid]);
+      await assert.rejects(invalid, TypeError);
+      const b = await second;
+      assert.equal(a[0].env, 0);
+      assert.equal(b[0].env, 1);
+      assert.deepEqual(a[0].result, await client.reset({ seed: 100004, split: 'train', difficulty: 3 }));
+      assert.deepEqual(b[0].result, await client.reset(batch[0].params));
+
+      assert.deepEqual(await client.observeBatch([item(0)]), [{ env: 0, result: a[0].result.observation }]);
+
+      // A request made by toJSON must follow the reset being serialized.
+      await client.step('crate-full');
+      let observed;
+      const reset = await client.reset({
+        toJSON() {
+          observed = client.observe();
+          return batch[0].params;
+        },
+      });
+      assert.deepEqual(await observed, reset.observation);
+    } finally {
+      try { await client.close(); }
+      finally { await server?.close(); root?.close(); }
+    }
+  });
+
   test(`${transport} batch preserves row order, scalar parity, and independent resets`, async () => {
     const root = transport === 'http' ? await loadEnv(market) : null;
     const server = root ? await serveHTTP(root) : null;
