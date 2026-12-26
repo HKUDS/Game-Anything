@@ -349,13 +349,13 @@ html, body {
 :lang(pl) .hotspot-btn,
 :lang(pl) .prompt-pill,
 :lang(pl) .bubble {
-  font: 16px/1.15 system-ui, sans-serif;
+  font: clamp(var(--ga-type-body), 1.8vh, var(--ga-type-readable))/1.15 system-ui, sans-serif;
 }
 
 :lang(pl) #clinic-intro,
 :lang(pl) .end-panel > p,
 :lang(pl) [data-ga-flow-controls] .ga-panel p {
-  font: 16px/1.35 system-ui, sans-serif;
+  font: clamp(var(--ga-type-body), 1.8vh, var(--ga-type-readable))/1.35 system-ui, sans-serif;
 }
 
 #clinic-intro [data-i18n="intro.age"] { font-weight: 700; }
