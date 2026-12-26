@@ -87,11 +87,19 @@
 
 ## 📰 近况
 
-- **2026-12-27** 🧩 **用[同一套 `ga` 命令](integrations/skills/ga-project/SKILL.md)开发和测试 Godot 4、Unity 6 和 Unreal Engine 5 项目。** 预览或撤销改动，[回放操作、复现故障、定位卡顿](harness/cli/lib/production/README.md)。[五个 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 可按需独立安装，用 Gameplay 调整连招判定，用 World 生成群岛，用 Art 在 Blender 中迁移动画，用 Narrative 找出剧情死路，用 Economy 算出玩家首次买不起道具时还差多少钱。在 [GameHub](gamehub/README.md#editable-components) 按引擎筛选可编辑组件、查看商用权限，再从 [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) [锁定版本并导入社区源码](gamehub/README.md#install-a-web-component-from-agx)，改编时保留原作者署名和许可证。
+- **2026-12-27** 🧩 **用[同一套 `ga` 命令](integrations/skills/ga-project/SKILL.md)开发和测试 Godot 4、Unity 6 和 Unreal Engine 5 项目。** 预览或撤销改动，[回放操作、复现故障、定位卡顿](harness/cli/lib/production/README.md)。Godot 的 32 区域压力测试尚未达标，帧耗时和分区加载耗时仍超出预算。
+
+  📦 [五个 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 可按需独立安装，用 Gameplay 调整连招判定，用 World 生成群岛，用 Art 在 Blender 中迁移动画，用 Narrative 找出剧情死路，用 Economy 算出玩家首次买不起道具时还差多少钱。团队可为相同运行环境[打包离线 CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team)。SDK 写入文件前会核对内容和摘要。
+
+  ⛴️ **先救船员，还是追上快艇？** 在 [Godot 双语剧情示例](harness/cli/lib/project/README.md#build-a-bilingual-campaign)中，按 T 切换中英文，读档后接着走原来的路线，已付的船费不会再扣。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 贡献 [#104](https://github.com/HKUDS/Game-Anything/pull/104)，已随 [#109](https://github.com/HKUDS/Game-Anything/pull/109) 合入。
+
+  🧰 在 [GameHub](gamehub/README.md#editable-components) 按引擎筛选可编辑组件、查看商用权限，再从 [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) [锁定版本并导入社区源码](gamehub/README.md#install-a-web-component-from-agx)，改编时保留原作者署名和许可证。运行 `ga component audit` 可查看本地改过哪些文件。
 
   🎭 **Folio 新增 15 个互动场景和 15 幅插画。** 在《[孔雀剧场](harness/reuse/community/folio-palazzo)》里拉开帷幕，舞者会跟着鼠标在台上左右移动。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 在 [#110](https://github.com/HKUDS/Game-Anything/pull/110) 中以 MIT 许可分享这 30 件作品。
 
   🛠️ **Agent API 修复。** 在 Python 中，`VecEnv.step_selected()` 返回后可以直接复用动作对象，已排队的动作不受影响（[#107](https://github.com/HKUDS/Game-Anything/pull/107)）。通过 stdio 或 HTTP 发送的请求超过 4 MiB 时，JavaScript 客户端会明确提示超限，并继续处理下一条请求（[#108](https://github.com/HKUDS/Game-Anything/pull/108)）。感谢 [@asahikiko](https://github.com/asahikiko) 提交这两项修复。
+
+  🔒 现可通过 GitHub [私密提交漏洞报告](https://github.com/HKUDS/Game-Anything/security/advisories/new)。
 
 - **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，通过 [Cloudflare 或 Pinggy](#和朋友在不同电脑上玩) 分享临时邀请链接。朋友用浏览器就能加入，掉线后有 30 秒重连。已有单机游戏可以用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 预览联机改动，沿用原有规则并保留单机模式。用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的 Godot 场景或独立规则打包成带版本号的任务，在 JavaScript 和 Python 中重放相同操作，核对成功、失败和达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 

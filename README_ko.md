@@ -87,11 +87,19 @@
 
 ## 📰 소식
 
-- **2026-12-27** 🧩 **[하나의 `ga` CLI](integrations/skills/ga-project/SKILL.md)로 Godot 4, Unity 6, Unreal Engine 5 프로젝트를 개발하고 테스트하세요.** 변경 사항을 미리 보거나 되돌리고 [입력을 재생해 버그를 재현하고 끊기는 구간을 찾을 수 있습니다](harness/cli/lib/production/README.md). [다섯 가지 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 중 필요한 것만 설치하세요. Gameplay로 콤보 판정을 조정하고 World로 군도를 만들고 Art로 Blender에서 애니메이션을 다른 캐릭터에 옮기세요. Narrative는 결말에 도달할 수 없는 분기를 찾고 Economy는 플레이어가 처음으로 잔액이 부족해지는 시점과 부족한 금액을 알려 줍니다. [GameHub](gamehub/README.md#editable-components)에서 엔진별로 편집 가능한 구성 요소를 찾고 상업적 이용 가능 여부를 확인한 뒤 [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component)에서 [버전을 고정해 커뮤니티 소스 코드를 가져오세요](gamehub/README.md#install-a-web-component-from-agx). 원작자 표시와 라이선스가 유지됩니다.
+- **2026-12-27** 🧩 **[하나의 `ga` CLI](integrations/skills/ga-project/SKILL.md)로 Godot 4, Unity 6, Unreal Engine 5 프로젝트를 개발하고 테스트하세요.** 변경 사항을 미리 보거나 되돌리고 [입력을 재생해 버그를 재현하고 끊기는 구간을 찾을 수 있습니다](harness/cli/lib/production/README.md). Godot의 32개 구역 실험에서는 부하가 높을 때 프레임 처리 시간과 구역 로딩 시간이 여전히 목표치를 초과합니다.
+
+  📦 [다섯 가지 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 중 필요한 것만 설치하세요. Gameplay로 콤보 판정을 조정하고 World로 군도를 만들고 Art로 Blender에서 애니메이션을 다른 캐릭터에 옮기세요. Narrative는 결말에 도달할 수 없는 분기를 찾고 Economy는 플레이어가 처음으로 잔액이 부족해지는 시점과 부족한 금액을 알려 줍니다. 같은 실행 환경을 쓰는 팀은 [오프라인용 CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team)를 만들 수 있습니다. SDK는 파일을 쓰기 전에 내용과 해시를 확인합니다.
+
+  ⛴️ **선원을 구할까요, 쾌속정을 쫓을까요?** [Godot 캠페인](harness/cli/lib/project/README.md#build-a-bilingual-campaign)에서 영어와 중국어를 전환하고 선택한 경로를 이어서 플레이하세요. 이미 낸 뱃삯은 다시 내지 않아도 됩니다. [#104](https://github.com/HKUDS/Game-Anything/pull/104)를 기여해 주신 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 님께 감사드립니다. 이 작업은 [#109](https://github.com/HKUDS/Game-Anything/pull/109)에 포함되었습니다.
+
+  🧰 [GameHub](gamehub/README.md#editable-components)에서 엔진별로 편집 가능한 구성 요소를 찾고 상업적 이용 가능 여부를 확인한 뒤 [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component)에서 [버전을 고정해 커뮤니티 소스 코드를 가져오세요](gamehub/README.md#install-a-web-component-from-agx). 원작자 표시와 라이선스가 유지됩니다. `ga component audit`으로 로컬에서 변경한 파일을 확인하세요.
 
   🎭 **Folio에 인터랙티브 장면 15개와 일러스트 15점을 추가했습니다.** [공작 극장](harness/reuse/community/folio-palazzo)에서 막을 열고 마우스를 움직여 무용수를 무대 위로 이끌어 보세요. [#110](https://github.com/HKUDS/Game-Anything/pull/110)에서 작품 30점을 MIT 라이선스로 공개해 주신 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 님께 감사드립니다.
 
   🛠️ **Agent API 오류 수정.** Python에서 `VecEnv.step_selected()` 호출이 끝난 뒤 행동 객체를 재사용해도 대기열에 있는 행동은 바뀌지 않습니다([#107](https://github.com/HKUDS/Game-Anything/pull/107)). JavaScript 클라이언트는 stdio나 HTTP 요청이 4 MiB를 초과하면 용량 제한을 알리고 다음 요청을 처리합니다([#108](https://github.com/HKUDS/Game-Anything/pull/108)). 두 문제를 해결해 주신 [@asahikiko](https://github.com/asahikiko) 님께 감사드립니다.
+
+  🔒 GitHub에서 [보안 취약점을 비공개로 신고](https://github.com/HKUDS/Game-Anything/security/advisories/new)할 수 있습니다.
 
 - **2026-12-26** 🕹️ **서로 다른 네트워크에서도 친구와 함께 플레이하세요.** `ga online init`으로 실시간 협동 또는 턴제 게임을 만들고 [Cloudflare나 Pinggy](#다른-컴퓨터에-있는-친구와-플레이하기)로 임시 초대 링크를 공유하세요. 친구는 브라우저로 참가하고 연결이 끊겨도 30초 안에 재접속할 수 있습니다. [`ga online add`](integrations/skills/ga-online/SKILL.md)로 기존 규칙과 싱글플레이 모드를 유지하면서 멀티플레이 변경 사항을 미리 확인하세요. [`ga environment`](integrations/skills/ga-environment/SKILL.md)로 헤드리스 Godot 씬이나 게임 규칙을 버전별 과제로 패키징하고 JavaScript와 Python에서 같은 입력을 재생해 성공, 실패, 단계 수 제한에 따른 중단을 확인하세요. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
