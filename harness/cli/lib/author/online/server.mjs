@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { readFileSync, realpathSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -15,8 +16,20 @@ export function start({
   port = 8787,
   key = "",
   scope = "local",
+  marker = randomUUID(),
+  entry = randomUUID(),
 } = {}) {
-  const hub = authority(game);
+  const ms = ["tunnel", "proxy", "pinggy"].includes(scope)
+    ? (game.remoteMs ?? game.ms)
+    : game.ms;
+  const hub = authority({ ...game, ms }, { onRemove: forget });
+  const invites = new Map();
+  const paths = new Map();
+  function forget(room) {
+    paths.delete(invites.get(room));
+    invites.delete(room);
+  }
+
   const server = createServer(async (req, res) => {
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Cache-Control", "no-store");
@@ -38,6 +51,21 @@ export function start({
       );
       return res.end(files.get(route));
     }
+    if (req.method === "GET" && route === "/health")
+      return res.end(JSON.stringify({ instance: marker }));
+    // Pinggy's first-visit screen does not reload hash-only redirects.
+    // Let the browser finish that navigation before switching to a fragment.
+    if (
+      scope === "pinggy" &&
+      req.method === "GET" &&
+      (route === "/open/" + entry || paths.has(route))
+    ) {
+      const room = paths.get(route);
+      res.writeHead(302, {
+        Location: "/#key=" + key + (room ? "&room=" + room : ""),
+      });
+      return res.end();
+    }
     if (key && req.headers["x-ga-invite"] !== key) {
       res.writeHead(403);
       return res.end('{"error":"invite"}');
@@ -47,7 +75,7 @@ export function start({
         JSON.stringify({
           game: game.version,
           mode: game.mode,
-          ms: game.ms,
+          ms,
           seats: game.seats,
           scope,
         }),
@@ -64,7 +92,16 @@ export function start({
         data += part;
         if (data.length > 8192) throw Error();
       }
-      res.end(JSON.stringify(hub.request(JSON.parse(data))));
+      const response = hub.request(JSON.parse(data));
+      if (scope === "pinggy" && response.room && !response.ready) {
+        if (!invites.has(response.room)) {
+          const path = "/open/" + randomUUID();
+          invites.set(response.room, path);
+          paths.set(path, response.room);
+        }
+        response.invitation = invites.get(response.room);
+      }
+      res.end(JSON.stringify(response));
     } catch {
       res.writeHead(400);
       res.end('{"error":"request"}');

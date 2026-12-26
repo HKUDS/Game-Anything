@@ -450,6 +450,8 @@ npx --no-install ga online host harbor --lan
 
 Open the printed URL, create a private room and copy its invitation. Your friend opens the link in a browser and joins. Keep the terminal open. For local testing omit `--lan`. For different networks install cloudflared and replace `--lan` with `--tunnel` to temporarily expose the game site through Cloudflare.
 
+With OpenSSH installed, `--pinggy` provides a temporary public Pinggy tunnel. Both tunnel modes check the public endpoint before printing a link.
+
 Use `turn` for a turn-based starter. Edit `harbor/online/game.mjs` and `ui.mjs` for your own rules and presentation. See the [authoring guide](integrations/skills/ga-online/SKILL.md) for existing games and proxy hosting.
 
 ## What's Inside

@@ -13,6 +13,7 @@
 | 同一可信 Wi-Fi | `ga online host . --lan`。多网卡时按提示在 --lan 后加本机局域网 IP |
 | 已经加入同一虚拟网络 | `ga online host . --lan 本机虚拟网络IP` |
 | 朋友在异地 | 房主安装 cloudflared 后运行 `ga online host . --tunnel`。这会将游戏站点临时公开并经 Cloudflare 转发，隧道进程跟随终端退出 |
+| 有 OpenSSH 的异地房主 | `ga online host . --pinggy`，通过 Pinggy 的 SSH 443 临时公开游戏，通常约一小时。首次访问请核实邀请来源后点 Enter Site。 |
 | 已有 HTTPS 反向代理 | `ga online host . --port 8787 --public-url https://play.example.org`。将整个站点代理到 http://127.0.0.1:8787，保留 POST、请求体和 X-GA-Invite 头 |
 
 ## 连接排查
@@ -27,3 +28,7 @@
 告诉创作助手人数、玩家分别做什么、谁能看到哪些信息、怎样结束。让它编辑 online/game.mjs 中的权威规则和 online/ui.mjs 中的界面，保留房间与重连逻辑。规则或协议改变时更新 version。改完重启并重新邀请。
 
 浏览器会下载 index.html、style.css、browser.mjs、ui.mjs、client.mjs。请勿在这些文件中放秘密或私有状态。界面导出 title、guide 和 render(board, frame)。首次进入时 frame 为 null。对局时按 frame.view 画面板，返回 {status, actions}，每个操作是 [按钮文字, 发给服务器的动作]。服务器对每一步重新校验。自定义适配器没有合法动作列表时，请同时提供配套的界面。
+
+两种隧道命令都会先从公网检查本次服务的标识。只有回连成功才打印网址。服务商可见转发流量，公开页面请勿包含隐私资料。隧道关闭后重新邀请。已有工程可先用 `ga online upgrade .` 更新生成的运行时，保留自定义规则和界面。
+
+双舟示例在本地每 100 毫秒更新，远程每 650 毫秒更新。等船移动后再点下一步。自己的实时游戏可按需要在 game.mjs 导出 remoteMs，默认沿用 ms。回合游戏始终按当前版本校验操作。

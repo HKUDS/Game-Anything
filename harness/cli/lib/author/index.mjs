@@ -8,7 +8,7 @@ export async function author(kind, op, path, arg, ...flags) {
   if (!path || op === "--help" || op === "help" || path === "--help") {
     console.log(
       kind === "online"
-        ? "ga online init DIR live|turn | add DIR adapter.mjs|env [--ui presentation.mjs] [--preview] | check DIR | host DIR [--lan [IP] | --tunnel | --public-url URL] [--port N] | upgrade DIR | undo DIR"
+        ? "ga online init DIR live|turn | add DIR adapter.mjs|env [--ui presentation.mjs] [--preview] | check DIR | host DIR [--lan [IP] | --tunnel | --pinggy | --public-url URL] [--port N] | upgrade DIR | undo DIR"
         : "ga environment init DIR [rules|native] | refresh DIR 2.0.0 | check DIR | pack DIR DEST | replay DIR | serve DIR",
     );
     if (kind === "online")
@@ -46,21 +46,22 @@ export async function author(kind, op, path, arg, ...flags) {
     .readdirSync(join(source, "online"))
     .concat("game.mjs", "ui.mjs");
   if (op === "upgrade") {
-    if (
-      fs.lstatSync(dest).isSymbolicLink() ||
-      fs.existsSync(join(dest, "browser.mjs"))
-    )
-      throw Error("expected a legacy online directory");
+    if (fs.lstatSync(dest).isSymbolicLink() || !fs.lstatSync(lock).isFile())
+      throw Error("expected a generated directory");
+    const browser = fs.existsSync(join(dest, "browser.mjs"));
     const old = JSON.parse(fs.readFileSync(lock));
     const original = fs.readFileSync(join(dest, "game.mjs"));
     const preset =
       ["live", "turn"].find(
         (k) =>
-          hash(fs.readFileSync(join(source, k + ".mjs"))) === hash(original),
+          hash(fs.readFileSync(join(source, k + ".mjs"))) === hash(original) ||
+          fs
+            .readFileSync(join(source, k + ".mjs"), "utf8")
+            .replace("  remoteMs = 650,\n", "") === original.toString(),
       ) || "custom";
     const replacement = {};
     for (const n of names) {
-      if (n === "game.mjs") continue;
+      if (n === "game.mjs" || (browser && n === "ui.mjs")) continue;
       const file = join(dest, n);
       if (
         fs.existsSync(file) &&
@@ -73,9 +74,22 @@ export async function author(kind, op, path, arg, ...flags) {
           : join(source, "online", n),
       );
     }
-    const backup = join(root, "online-v1-backup");
+    if (
+      Object.entries(replacement).every(
+        ([name, data]) =>
+          old[name] === hash(data) && fs.existsSync(join(dest, name)),
+      )
+    ) {
+      console.log("运行时已是当前版本");
+      return 0;
+    }
+    const backup = join(
+      root,
+      browser ? "online-browser-backup" : "online-v1-backup",
+    );
     fs.mkdirSync(backup);
     fs.writeFileSync(join(backup, "game.mjs"), original, { flag: "wx" });
+    if (browser) fs.copyFileSync(join(dest, "ui.mjs"), join(backup, "ui.mjs"));
     for (const n of [...Object.keys(replacement), ".generated.json"]) {
       const file = join(dest, n);
       if (fs.existsSync(file)) fs.renameSync(file, join(backup, n));
@@ -159,7 +173,7 @@ export async function author(kind, op, path, arg, ...flags) {
     console.error(
       "本机试玩用 ga online host " +
         JSON.stringify(path) +
-        "，异地邀请加 --tunnel（需 cloudflared）。玩法编辑 online/game.mjs，画面与操作编辑 online/ui.mjs。",
+        "，异地邀请加 --tunnel（需 cloudflared）或 --pinggy（需 SSH）。玩法编辑 online/game.mjs，画面与操作编辑 online/ui.mjs。",
     );
   if (flags.includes("--preview")) return 0;
   fs.mkdirSync(root, { recursive: true });

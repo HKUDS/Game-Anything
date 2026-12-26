@@ -1,6 +1,7 @@
 export const mode = "live",
   version = "1",
   ms = 100,
+  remoteMs = 650,
   seats = 2;
 export const initial = () => ({ pos: [0, 0], fuel: [8, 8] });
 export const valid = (s, i, a) => [-1, 1].includes(a) && s.fuel[i] > 0;

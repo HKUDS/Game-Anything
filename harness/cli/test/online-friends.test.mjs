@@ -308,3 +308,49 @@ test("missing tunnel executable fails closed with local recovery instructions", 
       !e.stdout.toString().includes("#key="),
   );
 });
+test("public readiness checks the running instance and invitation redirects expire", async (t) => {
+  const { probe } = await import("../lib/author/relay.mjs");
+  const root = scratch(t);
+  execFileSync(process.execPath, [ga, "online", "init", root, "live"], {
+    stdio: "pipe",
+  });
+  const { start } = await import(
+    new URL("file://" + join(root, "online/server.mjs"))
+  );
+  const server = start({
+    port: 0,
+    scope: "pinggy",
+    key: "local-test",
+    entry: "gate",
+    marker: "instance",
+  });
+  t.after(() => server.close());
+  await once(server, "listening");
+  const base = "http://127.0.0.1:" + server.address().port;
+  assert(await probe(base, "instance", t.signal));
+  assert(!(await probe(base, "other", t.signal)));
+  const redirect = async (path) =>
+    (await fetch(base + path, { redirect: "manual" })).headers.get("location");
+  assert.equal(await redirect("/open/gate"), "/#key=local-test");
+  const headers = {
+    "x-ga-invite": "local-test",
+    "content-type": "application/json",
+  };
+  const op = async (params) =>
+    (
+      await fetch(base, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ v: 1, game: "1", ...params }),
+      })
+    ).json();
+  const { room, token, invitation } = await op({ op: "create", private: true });
+  assert.match(invitation, /^\/open\/[a-f0-9-]+$/);
+  assert.equal(await redirect(invitation), "/#key=local-test&room=" + room);
+  assert.equal(
+    (await (await fetch(base + "/settings", { headers })).json()).ms,
+    650,
+  );
+  await op({ op: "leave", room, token });
+  assert.equal(await redirect(invitation), null);
+});

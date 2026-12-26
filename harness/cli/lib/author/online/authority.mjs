@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 export function authority(
   game,
-  { now = Date.now, ttl = 30000, limit = 128 } = {},
+  { now = Date.now, ttl = 30000, limit = 128, onRemove } = {},
 ) {
   const { mode, seats, ms = 50, version } = game;
   if (
@@ -20,6 +20,7 @@ export function authority(
       const t = now();
       if (r.players.every((p) => !p || t - p.last > ttl)) {
         rooms.delete(id);
+        onRemove?.(id);
         continue;
       }
       for (const [i, p] of r.players.entries())

@@ -20,6 +20,7 @@ const help = {
     "当前仅能在这台电脑试玩。可用另一浏览器打开邀请。和同一 Wi-Fi 下的朋友玩，请房主用 --lan 重新启动。",
   lan: "需要在同一可信网络内，允许游戏端口的入站连接。访客 Wi-Fi 可能隔离设备。异地可用 --tunnel 或虚拟组网。",
   proxy: "请房主确认 HTTPS 代理能转发整个站点和 POST 请求。",
+  pinggy: "首次打开时点 Enter Site。若停在提示页，请刷新一次。",
   tunnel: "检查房主的隧道进程是否仍在运行，重启后邀请地址会变化。",
 };
 $("title").textContent = document.title = title;
@@ -186,7 +187,9 @@ async function perform(op, arg) {
 }
 $("copy").onclick = async () => {
   const link = $("link");
-  link.value = location.href;
+  link.value = player.state?.invitation
+    ? location.origin + player.state.invitation
+    : location.href;
   try {
     await navigator.clipboard.writeText(link.value);
     $("notice").textContent = "已复制，发给朋友即可加入。";
@@ -220,9 +223,13 @@ async function boot() {
     return;
   }
   $("scope").textContent =
-    { lan: "局域网", local: "仅本机试玩", proxy: "在线", tunnel: "临时隧道" }[
-      settings.scope
-    ] +
+    {
+      lan: "局域网",
+      local: "仅本机试玩",
+      proxy: "在线",
+      tunnel: "临时隧道",
+      pinggy: "异地联机",
+    }[settings.scope] +
     " · " +
     settings.seats +
     " 人";

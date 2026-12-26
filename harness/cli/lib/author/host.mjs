@@ -2,8 +2,8 @@ import { networkInterfaces } from "node:os";
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { once } from "node:events";
-import { spawn } from "node:child_process";
-import { createInterface } from "node:readline";
+import { tunnel } from "./relay.mjs";
+
 import { join } from "node:path";
 import { existsSync } from "node:fs";
 export function addresses(interfaces = networkInterfaces()) {
@@ -19,42 +19,6 @@ export function addresses(interfaces = networkInterfaces()) {
       )
       .map((a) => ({ name, ip: a.address })),
   );
-}
-function tunnel(url, server) {
-  const child = spawn(
-    "cloudflared",
-    ["tunnel", "--url", url, "--no-autoupdate"],
-    { stdio: ["ignore", "ignore", "pipe"] },
-  );
-  const lines = createInterface({ input: child.stderr });
-  const close = () => {
-    child.kill();
-    server.close();
-  };
-  for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, close);
-  child.once("exit", () => server.close());
-  return new Promise((resolve, reject) => {
-    const fail = () => {
-      clearTimeout(timer);
-      close();
-      reject(
-        Error("隧道启动失败。请安装 cloudflared 并检查网络，或改用 --lan。"),
-      );
-    };
-    const timer = setTimeout(fail, 45000);
-    child.once("error", fail);
-    child.once("exit", fail);
-    lines.on("line", (line) => {
-      const address = line.match(
-        /https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i,
-      )?.[0];
-      if (address) {
-        clearTimeout(timer);
-        child.off("exit", fail);
-        resolve(address);
-      }
-    });
-  });
 }
 export async function hostGame(root, args) {
   let scope = "local",
@@ -91,6 +55,7 @@ export async function hostGame(root, args) {
         );
       host = selected.ip;
     } else if (flag === "--tunnel") scope = "tunnel";
+    else if (flag === "--pinggy") scope = "pinggy";
     else if (flag === "--public-url") {
       scope = "proxy";
       const url = new URL(args.shift());
@@ -106,7 +71,9 @@ export async function hostGame(root, args) {
     throw Error("旧工程请运行 ga online upgrade 目录");
   const { start } = await import(pathToFileURL(path));
   const key = randomUUID();
-  const server = start({ host, port, key, scope });
+  const marker = randomUUID(),
+    entry = randomUUID();
+  const server = start({ host, port, key, scope, marker, entry });
   try {
     await once(server, "listening");
   } catch (error) {
@@ -114,19 +81,36 @@ export async function hostGame(root, args) {
     throw error;
   }
   const local = "http://" + host + ":" + server.address().port;
-  if (scope === "tunnel") {
+  if (scope === "tunnel" || scope === "pinggy") {
     console.log(
-      "将通过 Cloudflare 临时公网隧道转发本局流量。请只把邀请发给朋友。",
+      "将通过 " +
+        (scope === "pinggy" ? "Pinggy" : "Cloudflare") +
+        " 临时公网隧道转发本局流量。正在检查公网回连，请只把邀请发给朋友。",
     );
-    base = await tunnel(local, server);
+    try {
+      const check = await fetch(local + "/health", {
+        signal: AbortSignal.timeout(2500),
+      });
+      if (!check.ok || (await check.json()).instance !== marker)
+        throw Error("该工程需要升级，请先执行 ga online upgrade 目录");
+      base = await tunnel(local, server, scope, marker);
+    } catch (error) {
+      server.close();
+      throw error;
+    }
   }
   if (scope === "proxy") console.log("请将 HTTPS 根地址代理到 " + local);
-  console.log("打开游戏 " + (base || local) + "/#key=" + key);
+  console.log(
+    "打开游戏 " +
+      (base || local) +
+      (scope === "pinggy" ? "/open/" + entry : "/#key=" + key),
+  );
   console.log(
     {
       local: "仅本机测试。和朋友同一网络请加 --lan，异地请使用 --tunnel。",
       lan: "仅限可信局域网或可互通的虚拟组网。请在页面创建房间并复制邀请。",
       proxy: "请确认代理已配置。",
+      pinggy: "首次访问按 Pinggy 提示点 Enter Site。临时服务约一小时后到期。",
       tunnel: "临时公网地址已生成，连接中断后需重新邀请。",
     }[scope] + " 保持终端开启，按 Ctrl+C 结束。",
   );
