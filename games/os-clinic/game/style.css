@@ -345,8 +345,15 @@ html, body {
   line-height: 1.4;
 }
 
-/* Use a consistent set of Polish glyphs for the multi-line instructions. */
+/* Keep Polish diacritics in the same font and speech bubbles clear of controls. */
+:lang(pl) .hotspot-btn,
+:lang(pl) .prompt-pill,
+:lang(pl) .bubble {
+  font: 16px/1.15 system-ui, sans-serif;
+}
+
 :lang(pl) #clinic-intro,
+:lang(pl) .end-panel > p,
 :lang(pl) [data-ga-flow-controls] .ga-panel p {
   font: 16px/1.35 system-ui, sans-serif;
 }
