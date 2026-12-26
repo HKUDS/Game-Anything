@@ -1,0 +1,52 @@
+{
+  "id":"Crossing",
+  "regions":["Harbour","Highland","Orchard"],
+  "labels":[
+    {"key":"Harbour","zh":"灯塔港","en":"Lantern Harbour"},
+    {"key":"Highland","zh":"雪岭","en":"Highland"},
+    {"key":"Orchard","zh":"秋林果园","en":"Orchard"},
+    {"key":"charge","zh":"电量","en":"Cells"},
+    {"key":"rescue","zh":"先救船员","en":"Rescue the crew"},
+    {"key":"pursue","zh":"追上快艇","en":"Pursue the boat"},
+    {"key":"landing","zh":"去果园交货","en":"Deliver to Orchard"},
+    {"key":"sail","zh":"启动渡船","en":"Launch ferry"}
+  ],
+  "quest":{
+    "version":2,"start":"dock","aliases":[{"old":"worker","current":"rescue"}],
+    "nodes":[
+      {"id":"dock","event":"bell","material":"steel","requires":[],"reward":"reserve","amount":4,"next":["rescue","pursue"],"exit":"none"},
+      {"id":"rescue","event":"thanks","material":"wood","requires":["reserve"],"reward":"crew","amount":2,"next":["landing"],"exit":"none"},
+      {"id":"pursue","event":"motor","material":"steel","requires":["reserve"],"reward":"battery","amount":3,"next":["landing"],"exit":"none"},
+      {"id":"landing","event":"shore","material":"wood","requires":["reserve"],"reward":"delivery","amount":0,"next":[],"exit":"none"}
+    ],
+    "zh":[
+      {"event":"bell","subtitle":"高地求援。先救人，还是追船？"},
+      {"event":"thanks","subtitle":"船员上岸了，带着{amount:crew} 格备用电量。"},
+      {"event":"motor","subtitle":"追回的电池还有{amount:battery} 格电。"},
+      {"event":"shore","subtitle":"果园的渡船要消耗{amount:sail} 格电才能出航。"}
+    ],
+    "en":[
+      {"event":"bell","subtitle":"A distress call from Highland. Rescue the crew or chase the boat?"},
+      {"event":"thanks","subtitle":"Crew ashore. Spare cells delivered — {amount:crew}."},
+      {"event":"motor","subtitle":"Recovered battery charge — {amount:battery}."},
+      {"event":"shore","subtitle":"Orchard ferry fare — {amount:sail} cells."}
+    ],
+    "sounds":[
+      {"event":"bell","material":"steel","clip":"tone","hz":880},
+      {"event":"thanks","material":"wood","clip":"mute","hz":0},
+      {"event":"motor","material":"steel","clip":"tone","hz":110},
+      {"event":"shore","material":"wood","clip":"tone","hz":440}
+    ]
+  },
+  "stages":[
+    {"node":"dock","region":"Harbour","unit":"charge"},
+    {"node":"rescue","region":"Highland","unit":"charge"},
+    {"node":"pursue","region":"Highland","unit":"charge"},
+    {"node":"landing","region":"Orchard","unit":"charge"}
+  ],
+  "purchases":[{"key":"sail","region":"Orchard","unit":"charge","sink":"ferry","amount":6,"requires":["delivery"]}],
+  "effects":[
+    {"key":"crew","region":"Harbour","target":"Boat_0","visible":0},
+    {"key":"sail","region":"Orchard","target":"Boat_1","visible":0}
+  ]
+}

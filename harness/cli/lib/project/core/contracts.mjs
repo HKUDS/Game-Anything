@@ -29,8 +29,8 @@ function validate(schema, value, key) {
     for (const name of Object.keys(value)) requireThat(Object.hasOwn(fields, name), 'Unknown field ' + name);
     for (const name of schema.required) {
       requireThat(Object.hasOwn(value, name), 'Missing ' + name);
-      validate(fields[name], value[name], key + '.' + name);
     }
+    for (const name of Object.keys(value)) validate(fields[name], value[name], key + '.' + name);
   } else if (schema.type === 'array') {
     requireThat(Array.isArray(value) && value.length >= schema.minItems && value.length <= schema.maxItems, 'Invalid ' + key);
     value.forEach((item, index) => validate(schema.items, item, key + '[' + index + ']'));

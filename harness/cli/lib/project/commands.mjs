@@ -29,7 +29,7 @@ async function execute(args) {
   const host = projectHost({ dataDir: process.env.GA_PROJECT_DATA });
   if (action === 'capabilities') return host.discover();
   if (action === 'invoke') {
-    requireThat(!args.out || args.tool === 'economy', '--out requires an economy operation');
+    requireThat(!args.out || ['economy', 'narrative'].includes(args.tool), '--out requires an economy or narrative operation');
     const result = host.invoke(args.tool, args.operation, json(args.input));
     if (!args.out) return result;
     const { writeBundle } = await import('./production/common.mjs');

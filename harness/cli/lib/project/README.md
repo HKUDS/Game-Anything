@@ -139,3 +139,43 @@ The detour still ends with 6. Omit `--out` to receive the files inline as JSON.
   Cells accept identifiers or unsigned integers with optional double quotes.
   Review `candidate.csv` and the cell addresses in `audit.json`. Run the worksheet
   operation on `undo.json` in a fresh directory to restore the original CSV bytes.
+
+## Build a bilingual campaign
+
+![Campaign preview with two choices at Lantern Harbour](production/examples/campaign.png)
+
+From the repository root, choose a new directory inside a Godot 4 project.
+The example uses built-in tones and needs no external map or voice pack.
+
+~~~sh
+node harness/cli/ga.mjs project invoke --tool narrative --operation campaign \
+  --input harness/cli/lib/project/production/examples/campaign.json --out path/to/game/story
+~~~
+
+Run the generated `journey.tscn` in Godot. Press **E** to talk, **1** to rescue
+the crew or **2** to pursue the boat, then **→** to visit Highland. Press **E**,
+**1**, **→**, **E**, then **F1** to pay for the ferry. The rescue route ends
+with zero cells and pursuit leaves one. **T** switches languages. Reopen the scene
+to resume, or choose another exported `slot` to try the other branch.
+
+- **quest** accepts the smaller [quest example](production/examples/narrative.json).
+  It checks both subtitle tables, prerequisites and paths to an ending. The generated
+  `routes.json` records completion choices by node and acquired flags. Optional
+  voice entries need both languages. Use relative WAV or OGG paths or explicit
+  `mute`. Provide the audio separately in the output directory before importing.
+- **campaign** adds locations, rewards, purchases and local saves. Custom scenes
+  can call `sync_region(id, district)` to apply configured visibility changes
+  after loading a region or committing a transaction. Pass `audit_input("playtest")`
+  from a session with transactions to the economy replay operation.
+- **reprice** takes the previous campaign as `campaign`, a higher `version` and
+  `edits` such as `[{"key":"sail","from":6,"to":7}]`. Check the generated
+  `changes.json` before replacing a bundle. A completed payment keeps its original
+  amount. If an amount has recorded dialogue, include matching bilingual takes.
+
+Saves alternate between two files in `user://ga_campaign/<campaign>/<slot>`.
+When another local window commits first, press **R** to reload the winning save.
+For an interrupted writer, inspect the slot on the same machine and in the same
+PID namespace with `node recover-slot.mjs SLOT_DIRECTORY`. Only after confirming
+the writer has stopped, repeat with `--release OWNER` using the exact reported
+marker. This archives the banks and staged files before releasing the lock.
+Keep the recovery output private because it includes local paths and process IDs.
