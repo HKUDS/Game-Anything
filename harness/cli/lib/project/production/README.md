@@ -3159,9 +3159,11 @@ a table, or a diagnostic such as missing:en/bell.ogg. It never substitutes
 another language. Call q.release_audio(dialogue) on interruption. Keep the
 effect player separate and release that too when leaving the conversation.
 
-**Persistent journeys.** Generate a campaign in a Godot project with the
-archipelago above. The bundled example uses the region IDs Harbour, Highland
-and Orchard. It refers to two boat meshes that exist in the example districts.
+**Persistent journeys.** Generate a campaign in a Godot project with or
+without the archipelago above. With no default atlas, the [standalone preview](../README.md#build-a-bilingual-campaign)
+uses the regions in the recipe and provides travel buttons. With an atlas,
+travel requires docking. The example binds Harbour, Highland and Orchard
+and applies visibility changes to two boat meshes in the example districts.
 
 ~~~sh
 src=harness/cli/lib/project/production
@@ -3174,7 +3176,8 @@ Use E or click to talk, T to change language, 1 or 2 to choose, and the arrow
 keys to travel. At Highland talk again and select the delivery option. At Orchard
 talk to unlock the ferry, then use F1 or click to pay. Reopen the scene to resume
 the same slot. To compare branches duplicate the scene and change its exported
-slot. Set world_scene to your atlas if its path differs. The supplied journey is
+slot. Set `world_scene` to your atlas if its path differs, or clear it to
+force standalone mode. A missing custom map blocks play. The supplied journey is
 an optional native preview. The SDK exports the recipe as
 `@game-anything/narrative/campaign.json` for `invoke('campaign', recipe)`.
 

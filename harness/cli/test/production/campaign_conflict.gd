@@ -5,13 +5,17 @@ func _initialize():
 
 func run():
 	var scene = load("res://story/journey.tscn").instantiate()
-	scene.slot = "two_windows"
+	var standalone := OS.get_cmdline_user_args().has("standalone")
+	scene.slot = "two_windows_standalone" if standalone else "two_windows"
+	if standalone:
+		scene.world_scene = ""
 	scene.language = "zh"
 	root.add_child(scene)
 	for i in 600:
 		await physics_frame
 		if scene.session.region=="Harbour":
 			break
+	assert(scene.standalone==standalone)
 	scene.interact()
 	assert(scene.choices.size()==2 and scene.session.store.revision==2)
 	var rival = load("res://story/campaign.gd").new()
@@ -25,16 +29,19 @@ func run():
 	assert(scene.conflict and scene.choices.is_empty() and scene.buttons.get_child_count()==1)
 	assert(scene.line=="" and not scene.voice.stream and not scene.dialogue.stream)
 	assert(scene.session.store.revision==2 and scene.session.balances.charge==4)
-	var old = weakref(scene.atlas)
+	var old_session = weakref(scene.session)
+	var old_atlas = null if standalone else weakref(scene.atlas)
 	var key := InputEventKey.new()
 	key.pressed = true
 	key.keycode = KEY_R
 	scene._unhandled_input(key)
 	for i in 600:
 		await physics_frame
-		if scene.session.at_port("Highland"):
+		if scene.session.region=="Highland" and (standalone or scene.session.at_port("Highland")):
 			break
-	assert(not old.get_ref() and not scene.conflict and scene.session.at_port("Highland"))
+	assert(not old_session.get_ref() and not scene.conflict and scene.session.region=="Highland")
+	if not standalone:
+		assert(not old_atlas.get_ref() and scene.session.at_port("Highland"))
 	scene.interact()
 	assert(scene.line.contains("3") and scene.session.quest.state.node=="pursue")
 	assert(scene.session.store.revision==5 and scene.session.balances.charge==7)

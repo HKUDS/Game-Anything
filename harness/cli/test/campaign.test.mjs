@@ -97,6 +97,7 @@ test('Godot resumes both bilingual branches, remounts effects and reconciles rec
     assert.match(run(dir+'/bake_coast.gd','--grid-batch','16','28'),/COAST_GRID/);
   }
   assert.match(run(script('campaign_actors')),/ACTOR_CAMPAIGN_OK/);
+  assert.match(run(script('campaign_conflict'),'standalone'),/CONFLICT_RELOAD_OK/);
   assert.match(run(script('campaign_conflict')),/CONFLICT_RELOAD_OK/);
   for(const slot of ['rescue','pursue']){
     for(const stage of ['start','middle','finish','return']){
@@ -358,4 +359,49 @@ test('independent Godot writers publish one branch or payment and recover interr
   const {exerciseWriters}=await import('./production/campaign_writers.mjs');
   const result=await exerciseWriters(godot,project,home,32);
   assert.deepEqual(result,{races:32,slots:32,crashRecovery:'released'});
+});
+
+test('CLI generates a standalone campaign without an atlas', async (t) => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ga-story-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const env = { ...process.env, HOME: base, XDG_DATA_HOME: base, APPDATA: base };
+  fs.writeFileSync(
+    path.join(base, 'project.godot'),
+    'config_version=5\n[application]\nconfig/name="' + path.basename(base) + '"\n',
+  );
+  const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
+  const recipe = fileURLToPath(new URL('../lib/project/production/examples/campaign.json', import.meta.url));
+  const generated = spawnSync(
+    process.execPath,
+    [
+      cli,
+      'project',
+      'invoke',
+      '--tool',
+      'narrative',
+      '--operation',
+      'campaign',
+      '--input',
+      recipe,
+      '--out',
+      path.join(base, 'story'),
+      '--json',
+    ],
+    { encoding: 'utf8', env },
+  );
+  assert.equal(generated.status, 0, generated.stderr + generated.stdout);
+  assert.equal(JSON.parse(generated.stdout).buildDigest, generate(sample('campaign')).buildDigest);
+  assert.ok(fs.existsSync(path.join(base, 'story', 'journey.tscn')));
+  assert.equal(fs.existsSync(path.join(base, 'atlas')), false);
+  await t.test('resumes both routes without charging twice', { skip: !godot }, () => {
+    const result = spawnSync(
+      godot,
+      ['--headless', '--path', base, '--script', script('journey_probe'), '--quit-after', '100'],
+      { encoding: 'utf8', timeout: 15000, env },
+    );
+    const log = result.stdout + result.stderr;
+    assert.equal(result.status, 0, log);
+    assert.doesNotMatch(log, /ERROR:|leaked|crash/);
+    assert.match(log, /JOURNEY_OK/);
+  });
 });

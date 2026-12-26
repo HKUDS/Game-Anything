@@ -1,6 +1,9 @@
 extends Node
 
-@export_file("*.tscn") var world_scene := "res://atlas/archipelago.tscn"
+const DEFAULT_WORLD := "res://atlas/archipelago.tscn"
+@export_file("*.tscn") var world_scene := DEFAULT_WORLD
+var standalone := false
+var opened := false
 @export var slot := "preview"
 @export_enum("en","zh") var language := "en"
 var session = preload("campaign.gd").new()
@@ -63,9 +66,43 @@ func label(parent:Node, size:int, color:Color) -> Label:
 	parent.add_child(node)
 	return node
 
+func build_standalone_hud(hud:CanvasLayer):
+	var background := ColorRect.new()
+	background.color = Color("0a2029")
+	hud.add_child(background)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	hud.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("122e38")
+	style.set_corner_radius_all(12)
+	style.set_content_margin_all(22)
+	panel.add_theme_stylebox_override("panel",style)
+	var column := VBoxContainer.new()
+	panel.add_child(column)
+	var resize_panel := func():
+		column.custom_minimum_size.x = clampf(get_viewport().get_visible_rect().size.x-80,180,640)
+	get_viewport().size_changed.connect(resize_panel)
+	resize_panel.call()
+	column.add_theme_constant_override("separation",12)
+	location = label(column,26,CREAM)
+	status = label(column,15,MIST)
+	account = label(column,16,GOLD)
+	column.add_child(HSeparator.new())
+	speech = label(column,21,CREAM)
+	buttons = HFlowContainer.new()
+	column.add_child(buttons)
+	guide = label(column,15,MIST)
+
 func build_hud():
 	var hud := CanvasLayer.new()
 	add_child(hud)
+	if standalone:
+		build_standalone_hud(hud)
+		return
 	var width = get_viewport().get_visible_rect().size.x
 	var header = card(hud,Vector2.ZERO,minf(width-40,318),Vector2(20,20))
 	location = label(header,24,CREAM)
@@ -78,6 +115,9 @@ func build_hud():
 	guide = label(footer,15,MIST)
 
 func _ready():
+	# Only the optional default atlas may be absent. Never bypass a configured map.
+	standalone = world_scene.is_empty() or (world_scene==DEFAULT_WORLD
+		and not ResourceLoader.exists(world_scene) and not FileAccess.file_exists(world_scene))
 	build_hud()
 	add_child(voice)
 	add_child(dialogue)
@@ -94,19 +134,48 @@ func _open_campaign():
 		else:
 			speech.text = "Cannot open slot  "+session.error
 		return
-	atlas = load(world_scene).instantiate()
+	if session.store.recovered:
+		note = "recovered"
+	if standalone:
+		if session.region.is_empty() and not session.visit(session.stages[session.quest.state.node].region):
+			_action_status()
+			if not conflict:
+				speech.text = note
+			return
+		opened = true
+		return
+	var world = load(world_scene) if ResourceLoader.exists(world_scene) else null
+	if not world is PackedScene or not world.can_instantiate():
+		speech.text = tr_line("无法加载地图  ","Cannot load map  ")+world_scene
+		return
+	atlas = world.instantiate()
+	if not is_instance_valid(atlas) or not atlas.has_signal("unavailable") or not atlas.has_method("landing_ready"):
+		if is_instance_valid(atlas):
+			atlas.free()
+		speech.text = tr_line("请检查地图场景","Check the map scene")
+		return
 	add_child(atlas)
 	if not session.bind(atlas):
 		speech.text = "Check regions.json and campaign.json"
 		return
-	if session.store.recovered:
-		note = "recovered"
+	opened = true
 	if not session.region.is_empty():
 		for i in atlas.chart.regions.size():
 			if atlas.chart.regions[i].id==session.region:
 				atlas.current = i
 				atlas.focus.position = atlas.ports[session.region].point
 	atlas.unavailable.connect(func(_id,_path): note = "unavailable")
+
+func travel(direction: int):
+	if not standalone or not opened:
+		return
+	var regions = session.rules.regions
+	var index = posmod(regions.find(session.region) + direction, regions.size())
+	if session.visit(regions[index]):
+		choices = []
+		line = ""
+		_stop_audio()
+	_action_status()
 
 func _action_status():
 	note = session.error
@@ -115,6 +184,7 @@ func _action_status():
 
 func _show_conflict():
 	conflict = true
+	opened = false
 	_stop_audio()
 	line = ""
 	choices = []
@@ -171,10 +241,10 @@ func button(text:String, action:Callable):
 	buttons.add_child(b)
 
 func _physics_process(_delta):
-	if conflict or not session.atlas:
+	if not opened:
 		return
-	var id = atlas.chart.regions[atlas.current].id
-	var ready_now = not atlas.flying and session.at_port(id)
+	var id = session.region if standalone else atlas.chart.regions[atlas.current].id
+	var ready_now = standalone or (not atlas.flying and session.at_port(id))
 	if not ready_now:
 		if line:
 			choices = []
@@ -217,7 +287,10 @@ func _physics_process(_delta):
 			else:
 				var key = "F"+str(i+1)+"   " if i<12 else ""
 				button(key+title(offer.key)+"   −"+str(int(offer.amount))+" "+title(offer.unit),purchase.bind(i))
-	guide.text = tr_line("←  →   切换岛屿       T   English","←  →   Travel       T   中文")
+	if standalone and session.rules.regions.size()>1:
+		button(tr_line("← 上一站","← Previous"),travel.bind(-1))
+		button(tr_line("下一站 →","Next →"),travel.bind(1))
+	guide.text = tr_line("←  →   切换地点       T   English","←  →   Travel       T   中文")
 	match note:
 		"muted","playing","":
 			pass
@@ -233,8 +306,12 @@ func _physics_process(_delta):
 	if dialogue_status not in ["","muted","playing","unvoiced"]:
 		guide.text += tr_line("    配音 ","    Voice ")+dialogue_status
 
+func _can_act() -> bool:
+	# Script-only callers can open a session directly without mounting the HUD.
+	return not conflict and (opened or (not is_inside_tree() and session.store!=null))
+
 func interact(language_change:=false):
-	if conflict:
+	if not _can_act():
 		return
 	var result = session.enter(language)
 	if result.is_empty():
@@ -250,7 +327,7 @@ func interact(language_change:=false):
 	dialogue_status = session.quest.play_voice(dialogue,result.event,language,result.get("amounts",{}))
 
 func select_choice(index:int):
-	if index<choices.size():
+	if _can_act() and index<choices.size():
 		if session.choose(choices[index]):
 			_stop_audio()
 			choices = []
@@ -258,7 +335,7 @@ func select_choice(index:int):
 		_action_status()
 
 func purchase(index:int):
-	if not conflict and index<session.rules.purchases.size():
+	if _can_act() and index<session.rules.purchases.size():
 		session.buy(session.rules.purchases[index].key)
 		_action_status()
 
@@ -267,7 +344,10 @@ func _unhandled_input(event):
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_R:
 			reload_slot()
 		return
-	if not session.atlas or not event is InputEventKey or not event.pressed or event.echo:
+	if not opened or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if standalone and event.keycode in [KEY_LEFT,KEY_RIGHT]:
+		travel(-1 if event.keycode==KEY_LEFT else 1)
 		return
 	if event.keycode==KEY_L:
 		failed_visit = ""
@@ -275,7 +355,7 @@ func _unhandled_input(event):
 		language = "zh" if language=="en" else "en"
 		if line.is_empty():
 			return
-	if atlas.flying:
+	if not standalone and atlas.flying:
 		return
 	if event.keycode in [KEY_T,KEY_E]:
 		interact(event.keycode==KEY_T)
