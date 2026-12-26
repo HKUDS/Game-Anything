@@ -1102,6 +1102,8 @@
   const historyList = document.querySelector('[data-ga-history]');
   if (historyList) {
     const localizeHistory = () => {
+      // The kernel has already rendered the English and Chinese rows.
+      if (I.lang !== 'pl') return;
       document.querySelector('[data-ga-history-label]').textContent = t('history.title');
       const date = new Intl.DateTimeFormat(I.lang, { dateStyle: 'short', timeStyle: 'short' });
       for (const row of historyList.children) {
