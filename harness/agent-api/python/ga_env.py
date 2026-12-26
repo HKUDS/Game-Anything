@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -211,8 +212,9 @@ class VecEnv:
     def step_selected(self, actions):
         """Step selected workers and return futures keyed by the supplied indices.
 
-        Resolve every worker before submitting any steps. Negative indices are
-        allowed, but two indices must not select the same worker.
+        Resolve every worker and snapshot its action before submitting any
+        steps. Negative indices are allowed, but two indices must not select
+        the same worker.
         """
         steps = []
         seen = set()
@@ -221,7 +223,7 @@ class VecEnv:
             if worker in seen:
                 raise ValueError("Cannot step the same worker twice in one batch")
             seen.add(worker)
-            steps.append((index, worker.step, action))
+            steps.append((index, worker.step, deepcopy(action)))
         return {index: self._pool.submit(step, action) for index, step, action in steps}
 
     def close(self):
