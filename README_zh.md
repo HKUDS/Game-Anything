@@ -89,6 +89,8 @@
 
 - **2026-12-27** 🧩 **用[同一套 `ga` 命令](integrations/skills/ga-project/SKILL.md)开发和测试 Godot 4、Unity 6 和 Unreal Engine 5 项目。** 预览或撤销改动，[回放操作、复现故障、定位卡顿](harness/cli/lib/production/README.md)。[五个 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 可按需独立安装，用 Gameplay 调整连招判定，用 World 生成群岛，用 Art 在 Blender 中迁移动画，用 Narrative 找出剧情死路，用 Economy 算出玩家首次买不起道具时还差多少钱。在 [GameHub](gamehub/README.md#editable-components) 按引擎筛选可编辑组件、查看商用权限，再从 [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) [锁定版本并导入社区源码](gamehub/README.md#install-a-web-component-from-agx)，改编时保留原作者署名和许可证。
 
+  🎭 **Folio 新增 15 个互动场景和 15 幅插画。** 在《[孔雀剧场](harness/reuse/community/folio-palazzo)》里拉开帷幕，舞者会跟着鼠标在台上左右移动。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 在 [#110](https://github.com/HKUDS/Game-Anything/pull/110) 中以 MIT 许可分享这 30 件作品。
+
 - **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，通过 [Cloudflare 或 Pinggy](#和朋友在不同电脑上玩) 分享临时邀请链接。朋友用浏览器就能加入，掉线后有 30 秒重连。已有单机游戏可以用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 预览联机改动，沿用原有规则并保留单机模式。用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的 Godot 场景或独立规则打包成带版本号的任务，在 JavaScript 和 Python 中重放相同操作，核对成功、失败和达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **用更短的操作复现故障，找出一瞬间的卡顿。** 在 Godot 测试中，[回放工具](harness/cli/lib/production/README.md#automated-play-and-reproduction)把按键时长从 64 帧缩到 15 帧，仍能复现同一故障。另一个版本整体跑得更快，但同一个动作连续 5 次超过 12 毫秒的上限，被[分区性能检查](harness/cli/lib/production/README.md#performance-comparison-and-optimization)拦下。[游戏经济检查](harness/cli/lib/project/README.md#audit-a-game-economy)还能找出玩家第一次买不起的物品，支持预览和撤销 CSV 修改（[#100](https://github.com/HKUDS/Game-Anything/pull/100)）。
