@@ -4,11 +4,12 @@ import { unreal } from './unreal/request.mjs';
 export { openUnreal } from './unreal/index.mjs';
 import { unity } from './unity/request.mjs';
 export { openUnity } from './unity/index.mjs';
+import { narrative } from './production/narrative.mjs';
 import { economy } from './production/economy.mjs';
 import { world } from './world.mjs';
 
 export function projectHost(options = {}) {
-  const host = createHost({ plugins: [godot, unity, unreal, economy, world], ...options });
+  const host = createHost({ plugins: [godot, unity, unreal, narrative, economy, world], ...options });
   if (options.plugins) return host;
   return { ...host, discover() {
     const result = host.discover();

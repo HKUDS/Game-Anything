@@ -9,6 +9,7 @@ export const num = (minimum = -1e6, maximum = 1e6) => ({ type: 'number', minimum
 export const int = (min = 0, max = 1e9) => ({ ...num(min, max), type: 'integer' });
 export const list = (items, minItems = 0, maxItems = 10000) => ({ type: 'array', items, minItems, maxItems });
 export const json = (value) => JSON.stringify(value, null, 2) + '\n';
+export const template = (name) => fs.readFileSync(new URL(name, import.meta.url), 'utf8');
 export function unique(items, label) {
   const seen = new Set();
   for (const key of items) {

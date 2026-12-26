@@ -123,7 +123,7 @@ export const commands = {
     ['[<dir>]', 'Prepare or import an independent review.', review]])),
   'session role': ['<dir>', 'Prepare a studio role session.', roles],
   'project capabilities': ['', 'List installed project plugins and versioned operations.', 'json'],
-  'project invoke': ['', 'Run a data operation. Use --out for a new economy bundle directory.', 'tool= operation= input= out= json'],
+  'project invoke': ['', 'Run a data operation. Use --out for a new economy or narrative bundle directory.', 'tool= operation= input= out= json'],
   'project inspect': ['<dir>', 'Read project metadata without running scripts.', 'json'],
   'project plan': ['<dir>', 'Preview a registered --tool and --operation from --input.', 'tool= operation= input= out= json'],
   'world plan': ['<dir>', 'Preview a Harbor pier resize using --input and optional --out outside the project.', 'input= out= json'],
