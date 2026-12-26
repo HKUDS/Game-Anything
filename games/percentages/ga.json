@@ -1,0 +1,283 @@
+{
+  "id": "percentages",
+  "title": "Percentages, Decimals and Discounts",
+  "titleZh": "百分数、小数与折扣",
+  "tagline": "Read a percent as a decimal, apply it to the right base, and chain a discount and a tax without losing track of what the percentage is a percentage OF.",
+  "knowledgeGoal": "Percent-as-decimal, percent-of-base, the discount base being the ORIGINAL price, and chaining a discount and a tax so the second rate applies to the price as it stands after the first. The learner types every answer, so the skill cannot be pattern-matched instead of understood.",
+  "genre": "numeric drill (percentages)",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "playtest": {
+    "episodes": 12,
+    "randomEpisodes": 40,
+    "idleEpisodes": 6,
+    "maxSteps": 60,
+    "minWinSteps": 20,
+    "rollouts": 4,
+    "rolloutDepth": 24
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "en",
+      "zh-CN"
+    ],
+    "default": "en",
+    "dir": "game/i18n"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "properties": {
+        "round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "of",
+            "discount",
+            "chain"
+          ]
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "answered": {
+          "type": "boolean"
+        },
+        "correct": {
+          "type": "boolean"
+        },
+        "streak": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "correctCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wrongCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "actionSpace": {
+      "answer-1": {
+        "type": "object",
+        "properties": {}
+      },
+      "answer-2": {
+        "type": "object",
+        "properties": {}
+      },
+      "answer-3": {
+        "type": "object",
+        "properties": {}
+      },
+      "answer-4": {
+        "type": "object",
+        "properties": {}
+      },
+      "next": {
+        "type": "object",
+        "properties": {}
+      },
+      "pass": {
+        "type": "object",
+        "properties": {}
+      },
+      "finish": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    "tasks": {
+      "difficulties": [
+        1,
+        2,
+        3
+      ],
+      "defaultDifficulty": 1,
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      {
+        "id": "decimal-percentage-arithmetic",
+        "description": "Compute a percentage of a stated base, apply a discount to the ORIGINAL listed price, and chain a discount and a tax in a stated order so the second rate applies to the price as it stands after the first. The learner picks the one correct candidate, so the capability is the arithmetic and the choice of base, not the selection of a guess.",
+        "eval": {
+          "split": "heldout",
+          "difficulties": [
+            1,
+            2,
+            3
+          ],
+          "metrics": [
+            "success",
+            "score",
+            "correct",
+            "bestStreak"
+          ]
+        },
+        "leakCheck": "Vary the base amount, both rates and their order for questions not yet issued, and the reset seed, while keeping the questions the learner has already seen fixed. The candidates are regenerated from the new numbers, so a policy that has memorised the offered figures cannot score."
+      }
+    ]
+  },
+  "engine": "plain",
+  "style": {
+    "source": "project",
+    "artBible": "design/art.md",
+    "palette": "design/palette.json",
+    "fonts": []
+  },
+  "art": {
+    "line": "gen",
+    "staging": {
+      "grounding": "not-applicable",
+      "reason": "A price board has no painted subject to ground: the canvas draws the question as ledger rows (base, rate, answer), and every action is a DOM control on the board. There is no character, object or place to anchor."
+    }
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "shop-counter-ledger",
+    "palette": [
+      "#1E3346",
+      "#F2E3C2",
+      "#E0592A",
+      "#EDB23C",
+      "#2F8C86",
+      "#A8341A"
+    ],
+    "camera": "A straight-on price board: the question large on the left, the answer field below it, the board rows drawn on the canvas behind.",
+    "conceit": "A 1950s shop counter that only deals in percentages",
+    "stylisation": "Shop-counter arithmetic on cream newsprint: one hot accent for the answer, a teal band for the worked example, ink rules and a ledger-like question card."
+  },
+  "domain": "Decimal and percentage arithmetic: percent-as-decimal, percent-of-base, discount base, and chained discount-plus-tax ordering.",
+  "baselines": {
+    "informed": "agents/informed.mjs"
+  },
+  "pipeline": 2,
+  "onboarding": {
+    "firstAction": "answer-1"
+  },
+  "catalogue": {
+    "setting": "shop-counter",
+    "era": "mid-century-1950s",
+    "coreVerb": "compute-the-amount",
+    "layout": "straight-on-counter",
+    "paletteFamily": "five-ink-screen-print"
+  },
+  "firstlook": {
+    "en": {
+      "goal": [
+        "work out a percentage of a price",
+        "take a discount off the original price",
+        "chain a discount and a tax in order",
+        "learn percentages by typing the amount"
+      ],
+      "about": [
+        "working out a percentage of a price",
+        "a discount and a tax chained in order",
+        "decimals that do not come out whole"
+      ],
+      "firstAction": [
+        "pick the price that is right",
+        "choose the amount",
+        "tap the answer",
+        "check the amount"
+      ]
+    },
+    "zh-CN": {
+      "goal": [
+        "算出一个价格的百分数",
+        "在原价上应用折扣",
+        "按顺序连算折扣与税费"
+      ],
+      "about": [
+        "算出一个价格的百分之几",
+        "折扣与税费按顺序连算",
+        "结果不是整数的小数"
+      ],
+      "firstAction": [
+        "选出正确的价格",
+        "点击答案",
+        "确认金额"
+      ]
+    }
+  },
+  "difficulty": {
+    "firstBeatSurvival": 0.85,
+    "minEntries": 10
+  },
+  "shots": {
+    "seeds": [
+      1001,
+      1002,
+      7
+    ],
+    "steps": [
+      0,
+      3,
+      10,
+      "end"
+    ],
+    "policy": "informed"
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "answer-right",
+        "seed": 1,
+        "prefix": [],
+        "action": "answer-1"
+      },
+      {
+        "id": "answer-wrong",
+        "seed": 2,
+        "prefix": [],
+        "action": "answer-2"
+      },
+      {
+        "id": "after-answer",
+        "seed": 1,
+        "prefix": [
+          "answer-1"
+        ],
+        "action": "next"
+      }
+    ]
+  },
+  "world": {
+    "maxWordsAny": 160
+  }
+}

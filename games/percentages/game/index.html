@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-ga-turn="min">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="world" data-ga-art-stage>
+  <canvas id="stage" data-ga-world></canvas>
+</div>
+
+<header id="hud">
+  <div id="plate">
+    <h1 data-ga-copy="title" id="t-title"></h1>
+    <p data-ga-copy="subtitle" id="t-sub"></p>
+  </div>
+  <div id="contract" data-ga-hud="critical">
+    <span id="round"></span>
+    <b id="goal" data-ga-goal="answer"></b>
+  </div>
+  <div id="meters">
+    <div class="meter" id="m-streak" data-ga-meter="streak" data-min="0"><span data-ga-meter-label id="l-streak"></span><i class="bar"><i></i></i><span class="v"></span></div>
+    <div class="meter" id="m-score" data-ga-meter="score" data-min="0" data-max="100"><span data-ga-meter-label id="l-score"></span><i class="bar"><i></i></i><span class="v"></span></div>
+  </div>
+  <button id="lang" type="button"></button>
+</header>
+
+<main id="stage-wrap">
+  <div id="quiz">
+    <p id="question"></p>
+    <div id="choices" role="group" aria-label="answers"></div>
+    <form id="answer-form" autocomplete="off">
+      <label for="answer" id="answer-label"></label>
+      <input id="answer" name="answer" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+      <button type="submit" id="submit"></button>
+    </form>
+    <p id="feedback" role="status"></p>
+    <p id="hint" role="note"></p>
+  </div>
+  <div id="example"></div>
+</main>
+
+<div id="cause" role="status"></div>
+
+<nav id="console">
+  <div class="grp"><div class="row" id="r-next"></div></div>
+</nav>
+
+<div id="result" hidden>
+  <div class="card">
+    <h2 id="r-title"></h2>
+    <p id="r-stats"></p>
+    <p id="r-lesson"></p>
+    <button id="replay" type="button" data-ga-ui="restart"></button>
+  </div>
+</div>
+
+<script src="ga-kernel.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="board.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

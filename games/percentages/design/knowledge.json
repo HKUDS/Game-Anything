@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "goal": "Read a percent as the decimal it stands for, apply it to the base the question names, and chain a discount and a tax so the second rate applies to the price as it stands after the first.",
+  "player": "Anyone who has been taught that '20% off' means 'take off a fifth' but who cannot yet say WHICH price the percentage applies to.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "A percent IS a decimal: 20% is 0.2, 12.5% is 0.125, 40% is 0.4. Every later rule is applied by first turning the percent into the decimal it stands for.",
+      "boundary": "exact",
+      "boundaryNote": "Rates are held as exact fractions of a hundred, so 12.5% is 5/40 and not a float approximation.",
+      "misconception": "Reading the percent number as the answer ('20% of £80 is 20') or moving the decimal one place the wrong way (20% of 80 = 160).",
+      "source": "NCTM / Core Connections: percent as a fraction of 100. https://www.nctm.org/",
+      "dependsOn": [],
+      "mechanic": "rules.js tags(): a wrong pick whose error is 'the rate as an amount of money' or 'the decimal moved one place' is K1:violate.",
+      "verification": "game/rules.js tags(). The groundTruth suite compares informed play with K1 misconception play.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "x% of y is y multiplied by x/100. The arithmetic is trivial; the failure is always in choosing the base.",
+      "boundary": "exact",
+      "boundaryNote": "A typed or picked answer is compared with a half-cent tolerance: sub-cent is rounding, two cents is a wrong method.",
+      "misconception": "Taking the complement (100% minus the rate) or applying the rate to the wrong amount entirely.",
+      "source": "Khan Academy, Percent word problems. https://www.khanacademy.org/math/cc-seventh-grade-math",
+      "dependsOn": [
+        "K1"
+      ],
+      "mechanic": "rules.js tags(): a wrong pick whose error is 'the complement' is K2:violate.",
+      "verification": "game/rules.js tags().",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "When a discount and a tax are chained, the SECOND rate applies to the price as it stands AFTER the first. 25% off then 10% tax on 100 is 82.50, not 85.",
+      "boundary": "exact",
+      "boundaryNote": "The two multiplications commute, so the order does not change the total -- what order changes is the BASE the second rate is taken of.",
+      "misconception": "Applying both rates to the ORIGINAL price and adding them (25% off then 10% tax on £100 = £65 instead of £82.50).",
+      "source": "Successive percentage change: the second percentage always acts on the new amount.",
+      "dependsOn": [
+        "K1",
+        "K2"
+      ],
+      "mechanic": "rules.js tags(): a wrong pick whose error is 'both rates taken on the ORIGINAL price' or 'only the first step applied' is K3:violate.",
+      "verification": "game/rules.js tags(). The groundTruth suite compares informed play with K3 misconception play.",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "A discount of x% is x% of the ORIGINAL listed price. The reduced price is never the base of its own discount.",
+      "boundary": "exact",
+      "boundaryNote": "This is why ablating K4 would not produce a wrong answer but the right one, and why the chain rule is the discriminator between the two baselines.",
+      "misconception": "Taking the discount off the ALREADY-REDUCED price (applying the discount twice), or reporting the discount amount instead of the price you pay.",
+      "source": "Retail pricing convention: a discount is a percentage of the marked (original) price.",
+      "dependsOn": [
+        "K2"
+      ],
+      "mechanic": "rules.js tags(): a wrong pick whose error is 'the discount taken off the REDUCED price' is K4:violate.",
+      "verification": "game/rules.js tags().",
+      "asOf": "2026-12-09"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "A tax of x% is charged on whatever the price is at the moment the tax is applied.",
+      "boundary": "exact",
+      "boundaryNote": "Together with K3 this is the whole of the chain round: the tax base is whatever the price is when the tax step runs.",
+      "misconception": "Charging tax on the pre-discount price.",
+      "source": "Sales tax is levied on the selling price (after discounts), not the list price.",
+      "dependsOn": [
+        "K3"
+      ],
+      "mechanic": "rules.js tags(): K5:follow when the tax is applied to the price as it stands after the discount.",
+      "verification": "game/rules.js tags().",
+      "asOf": "2026-12-09"
+    }
+  ]
+}
