@@ -14,6 +14,8 @@ class GAClient {
     const result = this.#pending.then(async () => {
       if (message === undefined) throw serializationError;
       const reply = await this.exchange(message);
+      // The transport can reject an oversized message before parsing its id.
+      if (reply.id === null && reply.error) throw new Error(reply.error.message);
       if (reply.id !== id) throw new Error('Environment response id mismatch');
       if (reply.error) throw new Error(reply.error.message);
       return reply.result;

@@ -3,14 +3,30 @@ import { copyFile, cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { connectHTTP, connectStdio } from '../../agent-api/js/ga-env.mjs';
 import { loadEnv, serveHTTP } from '../lib/env.mjs';
 
-const market = new URL('fixtures/env-market/', import.meta.url).pathname;
+const market = fileURLToPath(new URL('fixtures/env-market/', import.meta.url));
 const v2 = new URL('fixtures/env-v2/', import.meta.url);
 const item = (env, params) => ({ env, params });
 
 for (const transport of ['stdio', 'http']) {
+  test(`${transport} reports the request size limit and keeps the queue usable`, async () => {
+    const root = transport === 'http' ? await loadEnv(market) : null;
+    const server = root ? await serveHTTP(root) : null;
+    const client = server ? connectHTTP(server.url) : connectStdio(market);
+    try {
+      const oversized = client.reset({ padding: 'x'.repeat(4 * 1024 * 1024) });
+      const next = client.reset({ seed: 100004, split: 'train', difficulty: 3 });
+      await assert.rejects(oversized, /Request exceeds 4 MiB/);
+      assert.deepEqual((await next).legal.map(({ id }) => id), ['crate-half', 'crate-full', 'open']);
+    } finally {
+      try { await client.close(); }
+      finally { await server?.close(); root?.close(); }
+    }
+  });
+
   test(`${transport} sends each queued reset with the batch supplied at call time`, async () => {
     const root = transport === 'http' ? await loadEnv(market) : null;
     const server = root ? await serveHTTP(root) : null;
