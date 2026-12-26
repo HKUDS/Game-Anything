@@ -6,6 +6,7 @@
 <title>下一位</title>
 <link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
 <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="challenge.css" />
 </head>
 <body>
 <div id="world" data-ga-world data-ga-art-stage>
@@ -55,9 +56,18 @@
     <h2 id="e-title"></h2>
     <p id="e-cause" class="cause" data-ga-cause="harm" hidden></p>
     <p id="e-stats"></p>
+    <p id="e-versus" class="versus" hidden></p>
     <h3 data-i18n="end.review"></h3>
     <ol id="e-rows"></ol>
-    <div class="buttons"><button id="e-retry" class="ga-button" type="button" data-ga-ui="restart" data-i18n="end.retry"></button><button id="e-next" class="ga-button" data-primary type="button" data-i18n="end.next"></button></div>
+    <input id="e-link" class="link" type="text" readonly data-i18n-label="dare.link" hidden>
+    <div class="buttons"><button id="e-dare" class="ga-button" type="button"></button><button id="e-retry" class="ga-button" type="button" data-ga-ui="restart" data-i18n="end.retry"></button><button id="e-next" class="ga-button" data-primary type="button" data-i18n="end.next"></button></div>
+  </div>
+</section>
+<section id="dare" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-describedby="d-body">
+    <h2 id="d-title" data-i18n="dare.title"></h2>
+    <p id="d-body"></p>
+    <button id="d-start" class="ga-button" data-primary type="button" data-i18n="dare.start"></button>
   </div>
 </section>
 <script src="ga-kernel.js"></script>

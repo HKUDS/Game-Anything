@@ -493,11 +493,45 @@
       if (endAt < 0) endAt = now + (still() ? 0 : 900);
       if (now >= endAt) showEnd(st);
     } else { endAt = -1; show(endBox, false); }
+    if (!dare.hidden) setText($('d-body'), t(rival.score < s.patients.length ? 'dare.body' : 'dare.perfect', { friend: rival.score, total: s.patients.length }));
     dirty = false;
   }
   function crashLine(e) {
     const p = S().patients[e.id];
     return t(`ev.crash.${e.where}`, { name: name(p) });
+  }
+  // ---- Challenge a friend: a link with this night's seed and the score to beat ----------------------
+  const dare = $('dare');
+  const target = /^\d{1,3}$/.test(params.get('beat') || '') ? Number(params.get('beat')) : 0;
+  let rival = null; // { seed, score } while the challenged night is on
+  let dareNote = 'dare.send';
+  function openDare() {
+    if (target < 1 || target > S().patients.length || !params.has('seed')) return;
+    rival = { seed: S().seed, score: target };
+    show(dare, true);
+    $('d-start').focus();
+  }
+  function versusLine(s) {
+    const key = s.correct > rival.score ? 'dare.won' : s.correct === rival.score ? 'dare.tied' : 'dare.behind';
+    return t(key, { you: s.correct, friend: rival.score });
+  }
+  function dareLink() {
+    const url = new URL(location.pathname, location.href);
+    url.search = new URLSearchParams({ seed: S().seed, lang: I.lang, beat: S().correct });
+    return url.href;
+  }
+  async function sendDare() {
+    const url = dareLink(), text = t('dare.text', { correct: S().correct, total: S().patients.length });
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ text, url }); return; }
+      catch (err) { if (err.name === 'AbortError') return; } // closed the share sheet; anything else falls through to copying
+    }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); dareNote = 'dare.copied'; }
+    catch { // no clipboard here (an embedded page, or plain http): show the link, ready to copy
+      const box = $('e-link');
+      box.value = url; show(box, true); box.focus(); box.select();
+    }
+    dirty = true;
   }
   let crashLog = [];
   function showEnd(st) {
@@ -505,6 +539,11 @@
     endBox.className = st;
     setText($('e-title'), t(st === 'won' ? 'end.won' : 'end.lost'));
     setText($('e-stats'), t('end.stats', { correct: s.correct, total: s.triaged, harm: s.harm }));
+    const versus = $('e-versus'), raced = !!rival && rival.seed === s.seed;
+    show(versus, raced);
+    if (raced) setText(versus, versusLine(s));
+    show($('e-dare'), s.correct > 0);
+    setText($('e-dare'), t(dareNote));
     const cause = $('e-cause');
     show(cause, st === 'lost');
     if (st === 'lost') setText(cause, `${t('hud.strikes')} ${s.harm}/${s.maxHarm}: ${crashLog.join(' ')}`);
@@ -522,7 +561,7 @@
   // ---- Kernel events -----------------------------------------------------------------------------
   K.on((ev, act) => {
     if (ev === 'reset' || ev === 'restore') {
-      actors.clear(); downAt.clear(); fx = []; alarmAt = -1e9; alerts = []; crashLog = []; verdictAt = -1e9; alertAt = -1e9; endAt = -1; coachFor = -1;
+      actors.clear(); downAt.clear(); fx = []; alarmAt = -1e9; alerts = []; crashLog = []; verdictAt = -1e9; alertAt = -1e9; endAt = -1; coachFor = -1; dareNote = 'dare.send'; show($('e-link'), false);
       for (const p of K.S.patients) if (p.st === 'crashed') crashLog.push(name(p));
       syncActors(true);
       dirty = true;
@@ -556,7 +595,7 @@
     if (el) act(el.dataset.gaAction);
   });
   addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || !dare.hidden) return;
     const k = e.key.toLowerCase();
     if (/^[1-5]$/.test(k)) act(`esi-${k}`);
     else if (k === 'v') act('vitals');
@@ -564,10 +603,12 @@
     else if ((k === 'enter' || k === ' ') && legalNow.has('assess')) { e.preventDefault(); act('assess'); }
   });
   $('lang').addEventListener('click', () => { I.set(I.lang === 'en' ? 'zh-CN' : 'en'); resize(); syncDOM(performance.now()); });
+  $('d-start').addEventListener('click', () => { show(dare, false); });
+  $('e-dare').addEventListener('click', sendDare);
   $('e-retry').addEventListener('click', () => { K.api.reset(K.S.seed); syncDOM(performance.now()); });
   $('e-next').addEventListener('click', () => {
     const seed = (K.S.seed % 1000000) + 1;
-    const url = new URL(location.href); url.searchParams.set('seed', String(seed)); history.replaceState(null, '', url);
+    const url = new URL(location.href); url.searchParams.set('seed', String(seed)); url.searchParams.delete('beat'); history.replaceState(null, '', url);
     K.api.reset(seed); syncDOM(performance.now());
   });
 
@@ -645,6 +686,7 @@
   motion.addEventListener?.('change', () => { dirty = true; });
   resize();
   K.api.reset(Number(params.get('seed')) || 1);
+  openDare();
   syncDOM(performance.now());
   placeDOM();
   window.__GA__ = K.api;
