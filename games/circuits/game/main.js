@@ -754,8 +754,8 @@
   const blowNotes = new Map();   // line id -> {amps, fuse, tick, heater, then}; then is the town as it was at the bang
   let tripNote = null;           // {amps, max, tick, heater}
   let freshBlows = [];           // lines that blew in the half hour that just ran
-  const low = (s) => (I.lang === 'en' ? s.toLowerCase() : s);
-  const GAP = () => (I.lang === 'en' ? ' ' : '');   // sentences: spaced in English, run on in Chinese
+  const low = (s) => (I.lang !== 'zh-CN' ? s.toLowerCase() : s);
+  const GAP = () => (I.lang !== 'zh-CN' ? ' ' : '');   // sentences: spaced in English and Portuguese, run on in Chinese
   // Each term: {at: element id it is drawn under, label, amps, isNew}
   function lineTerms(st, line, tick, heater = {}) {
     const terms = [];
@@ -867,7 +867,7 @@
 
   // ---- Tutorial: which action is prompted now -------------------------------------------
   let tutorial = 'first';          // first -> second -> run -> done
-  let confirmed = null;            // {key, text, at}
+  let confirmed = null;            // {key, message, at, until}
   function promptKey() {
     const st = S();
     if (st.status !== 'playing') return null;
@@ -901,7 +901,7 @@
   // rides on top of the next prompt in one plate instead of a second bubble beside it.
   function withConfirm(pr) {
     if (!G.portrait || !confirmed || confirmed.until <= performance.now()) return;
-    const c = el('span', 'prompt-done', confirmed.text);
+    const c = el('span', 'prompt-done', t(confirmed.message));
     c.dataset.gaConfirmed = confirmed.key;
     pr.append(c);
   }
@@ -909,6 +909,8 @@
   function layout() {
     const st = S();
     const P2 = places();
+    const focused = document.activeElement;
+    const previous = focused.matches(':focus-visible') && focused.dataset.gaAction;
     hotspots.replaceChildren(); hudActions.replaceChildren();
     layoutCount++;
     const legal = K.api.legalActions();
@@ -1039,9 +1041,16 @@
       if (under.length) card.style.top = `${Math.round(parseFloat(card.style.top) + Math.max(...under.map((q) => q.bottom - r.top)) + 6)}px`;
     }
     updateHud();
+    // Replacing the action buttons must not strand keyboard players on the body.
+    if (previous) {
+      const buttons = [...document.querySelectorAll('[data-ga-action]')];
+      const next = buttons.find(b => b.dataset.gaAction === pk)
+        ?? buttons.find(b => b.dataset.gaAction === previous) ?? buttons[0];
+      next?.focus({ preventScroll: true });
+    }
   }
   const fmt = (x) => (Math.round(x * 10) / 10).toString();
-  const cap = (s) => (I.lang === 'en' ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  const cap = (s) => (I.lang !== 'zh-CN' ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
   function updateHud() {
     const st = S();
@@ -1107,7 +1116,7 @@
     if (!G.portrait && confirmed && st.els[confirmed.at] && P2[confirmed.at] && confirmed.until > now) {
       const p = P2[confirmed.at];
       const s = toScreen(p.x, p.ground - G.bh * (G.portrait ? 0.35 : 1) - 24);
-      const n = el('div', 'bubble confirm ga-dialogue', confirmed.text);
+      const n = el('div', 'bubble confirm ga-dialogue', t(confirmed.message));
       n.dataset.gaConfirmed = confirmed.key;
       place(n, s.x, s.y);
       nodes.push(n);
@@ -1170,10 +1179,10 @@
       const p = places()[eid];
       if (p) spark(p.x, G.rows[p.li].wire, 10, LINE_ROLE[lid], 160, 0.5);
       if (pk === 'hang-a' && id === 'hang-a') {
-        confirmed = { key: 'hang-a', at: eid, text: t('tut.firstDone'), until: now + (FAST ? 60000 : 60000) };
+        confirmed = { key: 'hang-a', at: eid, message: 'tut.firstDone', until: now + (FAST ? 60000 : 60000) };
         tutorial = 'second';
       } else if (pk === 'hang-b' && id === 'hang-b') {
-        confirmed = { key: 'hang-b', at: eid, text: t('tut.secondDone'), until: now + 5000 };
+        confirmed = { key: 'hang-b', at: eid, message: 'tut.secondDone', until: now + 5000 };
         tutorial = 'run';
       } else {
         if (tutorial !== 'done' && tutorial !== 'run') tutorial = 'done';
@@ -1267,7 +1276,7 @@
     const target = e.target.closest('[data-ga-action]');
     if (target) { act(target.getAttribute('data-ga-action')); return; }
   });
-  document.getElementById('lang').addEventListener('click', () => { I.set(I.lang === 'en' ? 'zh-CN' : 'en'); layout(); });
+  document.getElementById('lang').addEventListener('click', () => { I.set(I.other()); layout(); });
   document.getElementById('again').addEventListener('click', () => restart(S().seed));
   document.getElementById('newNight').addEventListener('click', () => restart((S().seed % 100000) + 1));
   function restart(seed) {
