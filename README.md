@@ -438,6 +438,20 @@ Describe a game in your coding assistant and open its local preview. Try “Make
 
 </details>
 
+### Play with a friend on another computer
+
+Only the host needs the installed tools. For two computers on one trusted network run these commands.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Open the printed URL, create a private room and copy its invitation. Your friend opens the link in a browser and joins. Keep the terminal open. For local testing omit `--lan`. For different networks install cloudflared and replace `--lan` with `--tunnel` to temporarily expose the game site through Cloudflare.
+
+Use `turn` for a turn-based starter. Edit `harbor/online/game.mjs` and `ui.mjs` for your own rules and presentation. See the [authoring guide](integrations/skills/ga-online/SKILL.md) for existing games and proxy hosting.
+
 ## What's Inside
 
 [Native](modes/native/) and [Guided](modes/guided/) share the [runtime](harness/core/), [production tools](harness/tools/), [media feedback](harness/feedback/) and [evaluation](harness/evaluation/).
@@ -507,7 +521,6 @@ The game declares observations, actions, difficulty and seed splits in `ga.json`
 
 | Command | What you get |
 | --- | --- |
-| `ga online init <dir> live` | [Create a network game or adapt an existing project](integrations/skills/ga-online/SKILL.md) with independent seat clients. |
 | `ga environment init <dir>` | [Author, check and pack a replayable task](integrations/skills/ga-environment/SKILL.md) for JS and Python. |
 | `ga env <dir>` | A session over JSON Lines, or loopback HTTP with `--http <port>`. |
 | `ga arena <dir>` | Results from policy runs on fixed and held-out tasks. |

@@ -1,32 +1,87 @@
 import { createServer } from "node:http";
+import { readFileSync, realpathSync, existsSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { authority } from "./authority.mjs";
 import * as game from "./game.mjs";
-const hub = authority(game);
-const server = createServer(async (req, res) => {
-  res.setHeader("Content-Type", "application/json");
-  res.setHeader("Cache-Control", "no-store");
-  try {
-    if (
-      req.method !== "POST" ||
-      req.url !== "/" ||
-      req.headers["content-type"] !== "application/json"
-    )
-      throw Error();
-    let data = "";
-    req.setEncoding("utf8");
-    for await (const part of req) {
-      data += part;
-      if (data.length > 8192) throw Error();
-    }
-    res.end(JSON.stringify(hub.request(JSON.parse(data))));
-  } catch {
-    res.writeHead(400);
-    res.end('{"error":"request"}');
-  }
-});
-setInterval(hub.sweep, 10).unref();
-server.listen(
-  Number(process.env.PORT ?? 8787),
-  process.env.HOST || "127.0.0.1",
-  () => console.log(JSON.stringify(server.address())),
+
+// Only presentation files are public. Never resolve a client-supplied path.
+const files = new Map(
+  ["/index.html", "/style.css", "/client.mjs", "/browser.mjs", "/ui.mjs"].map(
+    (name) => [name, readFileSync(new URL("." + name, import.meta.url))],
+  ),
 );
+export function start({
+  host = "127.0.0.1",
+  port = 8787,
+  key = "",
+  scope = "local",
+} = {}) {
+  const hub = authority(game);
+  const server = createServer(async (req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    );
+    const route = req.url === "/" ? "/index.html" : req.url;
+    if (req.method === "GET" && files.has(route)) {
+      res.setHeader(
+        "Content-Type",
+        (route.endsWith("html")
+          ? "text/html"
+          : route.endsWith("css")
+            ? "text/css"
+            : "text/javascript") + "; charset=utf-8",
+      );
+      return res.end(files.get(route));
+    }
+    if (key && req.headers["x-ga-invite"] !== key) {
+      res.writeHead(403);
+      return res.end('{"error":"invite"}');
+    }
+    if (req.method === "GET" && route === "/settings")
+      return res.end(
+        JSON.stringify({
+          game: game.version,
+          mode: game.mode,
+          ms: game.ms,
+          seats: game.seats,
+          scope,
+        }),
+      );
+    if (req.method !== "POST" || req.url !== "/") {
+      res.writeHead(404);
+      return res.end("{}");
+    }
+    try {
+      if (req.headers["content-type"] !== "application/json") throw Error();
+      let data = "";
+      req.setEncoding("utf8");
+      for await (const part of req) {
+        data += part;
+        if (data.length > 8192) throw Error();
+      }
+      res.end(JSON.stringify(hub.request(JSON.parse(data))));
+    } catch {
+      res.writeHead(400);
+      res.end('{"error":"request"}');
+    }
+  });
+  const timer = setInterval(hub.sweep, 10).unref();
+  server.once("close", () => clearInterval(timer));
+  return server.listen(port, host);
+}
+if (
+  process.argv[1] &&
+  existsSync(process.argv[1]) &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
+  const server = start({
+    host: process.env.HOST || "127.0.0.1",
+    port: Number(process.env.PORT ?? 8787),
+  });
+  server.on("listening", () => console.log(JSON.stringify(server.address())));
+}

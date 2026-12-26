@@ -438,6 +438,20 @@ Windows 上请在 Git Bash 或 WSL 里运行。每个工具都能做游戏；有
 
 </details>
 
+### 和朋友在不同电脑上玩
+
+装好本地工具后，可以直接告诉助手「做一个双人合作游戏，一人驾驶一艘船，两艘都到港才赢。朋友只用浏览器加入」。也可以在终端创建可编辑的双人游戏。
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+同一可信网络下，房主打开显示的网址，点「创建好友房」和「复制邀请链接」。朋友打开链接加入，房主保持终端开启。两人异地时，可安装 cloudflared 后把最后一行的 `--lan` 换成 `--tunnel`，这会通过 Cloudflare 临时公开游戏站点。仅本机试玩时去掉 `--lan`。
+
+把第一行的 `live` 换成 `turn` 可从回合游戏起步。修改 `harbor/online/game.mjs` 和 `ui.mjs` 即可改变规则与画面。[连接排查和异地接入](harness/cli/lib/author/online/PLAY.md) · [已有游戏改造](integrations/skills/ga-online/SKILL.md)
+
 ## 项目构造
 
 [Native](modes/native/) 和 [Guided](modes/guided/) 共用[运行环境](harness/core/)、[制作工具](harness/tools/)、[影音反馈](harness/feedback/)和[验收工具](harness/evaluation/)。
@@ -507,7 +521,6 @@ Windows 上请在 Git Bash 或 WSL 里运行。每个工具都能做游戏；有
 
 | 命令 | 能得到什么 |
 | --- | --- |
-| `ga online init <dir> live` | [创建联机游戏或改造已有项目](integrations/skills/ga-online/SKILL.md)，独立客户端按席位接入。 |
 | `ga environment init <dir>` | [创建、检查、打包和复放任务](integrations/skills/ga-environment/SKILL.md)，支持 JS 与 Python。 |
 | `ga env <dir>` | 用 JSON Lines 启动训练环境，加 `--http <port>` 可走本机 HTTP。 |
 | `ga arena <dir>` | 策略在固定任务和留出任务上的结果。 |

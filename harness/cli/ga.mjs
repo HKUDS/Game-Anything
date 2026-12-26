@@ -512,7 +512,13 @@ function changedPaths(before, after) {
 async function main() {
   useManagedRuntime();
   const argv = process.argv.slice(2);
-  if (["online", "environment"].includes(argv[0])) return (await import("./lib/author/index.mjs")).author(...argv);
+  if (['online', 'environment'].includes(argv[0])) {
+    try { return await (await import('./lib/author/index.mjs')).author(...argv); }
+    catch (error) {
+      if (argv[0] === 'online' && error.constructor === Error) throw new UsageError(error.message);
+      throw error;
+    }
+  }
   if (argv.length === 1 && argv[0] === '--version') {
     console.log(VERSION);
     return 0;

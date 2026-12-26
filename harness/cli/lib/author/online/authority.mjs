@@ -40,9 +40,9 @@ export function authority(
     }
   }
   function advance(r, moves) {
-    const state = game.reduce(structuredClone(r.state), moves, r.rev);
+    const state = game.reduce(structuredClone(r.state), moves, r.step);
     const end = game.result(state);
-    Object.assign(r, { state, end, rev: r.rev + 1 });
+    Object.assign(r, { state, end, rev: r.rev + 1, step: r.step + 1 });
   }
   function request(q) {
     if (q?.v !== 1 || q.game !== version)
@@ -67,6 +67,8 @@ export function authority(
         players: Array(seats).fill(null),
         state: game.initial(),
         rev: 0,
+        round: 1,
+        step: 0,
         end: null,
       };
       rooms.set(r.id, r);
@@ -93,8 +95,27 @@ export function authority(
       return { left: true };
     }
     let error;
-    if (op === "input") {
+    if (op === "rematch") {
+      if (!r.end || !r.players.every(Boolean) || q.round !== r.round)
+        error = "inactive";
+      else {
+        p.again = true;
+        if (r.players.every((player) => player.again)) {
+          r.state = game.initial();
+          r.end = null;
+          r.round++;
+          r.step = 0;
+          r.rev++;
+          r.next = now() + ms;
+          for (const player of r.players) {
+            player.again = false;
+            player.pending = null;
+          }
+        }
+      }
+    } else if (op === "input") {
       if (!r.started || r.end) error = "inactive";
+      else if (r.round > 1 && q.round !== r.round) error = "stale";
       else if (!Number.isSafeInteger(q.seq) || q.seq !== p.seq + 1)
         error = q.seq <= p.seq ? "duplicate" : "gap";
       else if (
@@ -123,6 +144,12 @@ export function authority(
       ...(join ? { token: p.token } : {}),
       ack: p.seq,
       rev: r.rev,
+      round: r.round,
+      again: !!p.again,
+      votes: r.players.filter((player) => player?.again).length,
+      present: r.players.map((player) =>
+        !player ? "empty" : now() - player.last > 5000 ? "away" : "online",
+      ),
       ready: !!r.started,
       end: r.end,
       error,

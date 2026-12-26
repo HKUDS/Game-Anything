@@ -1,9 +1,12 @@
-export const http = (url) => async (q) => {
+export const http = (url, key) => async (q) => {
   const start = performance.now(),
     body = JSON.stringify(q);
   const reply = await fetch(url, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      ...(key ? { "x-ga-invite": key } : {}),
+    },
     body,
     signal: AbortSignal.timeout(5000),
     redirect: "error",
@@ -47,6 +50,7 @@ export class Player {
   input(action) {
     return this.call("input", {
       action,
+      round: this.state.round,
       rev: this.state.rev,
       seq: this.state.ack + 1,
     });
