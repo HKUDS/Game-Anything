@@ -345,6 +345,12 @@ html, body {
   line-height: 1.4;
 }
 
+/* Use a consistent set of Polish glyphs for the multi-line instructions. */
+:lang(pl) #clinic-intro,
+:lang(pl) [data-ga-flow-controls] .ga-panel p {
+  font: 16px/1.35 system-ui, sans-serif;
+}
+
 #clinic-intro [data-i18n="intro.age"] { font-weight: 700; }
 
 #clinic-intro p:last-child {

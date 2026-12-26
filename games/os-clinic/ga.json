@@ -2,6 +2,7 @@
   "id": "os-clinic",
   "title": "Clinic Scheduler",
   "titleZh": "门诊调度室",
+  "titlePl": "Dyżur w przychodni",
   "tagline": "Ages 16+. Who can the doctor see while a patient waits for lab results? Run two exam rooms to explore how an operating system schedules tasks.",
   "domain": "Operating system process management: jobs vs. PCBs, concurrency vs. parallelism, and the seven-state process transition model",
   "knowledgeGoal": "Coordinate process admission, CPU dispatch, preemption, I/O blocking, and suspend/activate memory swapping across all seven process states.",
@@ -37,7 +38,8 @@
   "i18n": {
     "locales": [
       "zh-CN",
-      "en"
+      "en",
+      "pl"
     ],
     "default": "zh-CN",
     "dir": "game/i18n",
@@ -56,6 +58,10 @@
       "en": {
         "domain": "Operating systems: process scheduling",
         "pitch": "Ages 16+. Who can the doctor see while a patient waits for lab results? Run two exam rooms to explore how an operating system schedules tasks."
+      },
+      "pl": {
+        "domain": "Systemy operacyjne: planowanie procesów",
+        "pitch": "Od 16 lat. Kogo lekarz może przyjąć, gdy pacjent czeka na wynik badania? Prowadź dwa gabinety i odkryj, jak system operacyjny planuje zadania."
       }
     }
   },
@@ -1117,6 +1123,13 @@
       "firstAction": "Click the registration desk to admit the first walk-in at the gate into a PCB.",
       "confirmed": "The first patient received a PCB chart and entered the Active Ready waiting hall, using one clinic memory slot.",
       "nextAction": "Click Room 1 to dispatch the Active Ready patient to the doctor."
+    },
+    "pl": {
+      "about": "Wirtualna przychodnia pokazuje, jak proces przechodzi między siedmioma stanami w systemie operacyjnym.",
+      "goal": "Rozdzielaj wizyty między lekarzy. Kiedy zabraknie miejsc, poproś część pacjentów, by poczekali na zewnątrz. Zobacz, jak odpowiada to planowaniu procesów i zwalnianiu pamięci.",
+      "firstAction": "Kliknij rejestrację, aby przyjąć pierwszą osobę z kolejki i utworzyć jej kartę procesu.",
+      "confirmed": "Pierwszy pacjent ma kartę procesu i zajmuje miejsce w poczekalni. Jego proces jest gotowy i zajmuje część pamięci.",
+      "nextAction": "Wybierz Gabinet 1, aby lekarz przyjął pierwszego pacjenta."
     }
   },
   "cover": "game/assets/cover.webp"

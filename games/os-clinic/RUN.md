@@ -17,3 +17,13 @@ Each move advances time. Choose **Wait a turn** if everyone is busy. Click a pat
 3. 座位满了，可以安排病人到院外等报告，有空位时再叫回来。拿到报告和轮到看诊是两件事，正如就绪和运行是两种状态。
 
 每次安排都走一步。大家都在忙时点「等一会儿」。点病人看病历，点左下角「复盘」对照门诊流程和计算机原理，都不消耗步数。每种事件第一次发生时会记入复盘，结算时也能回看。用 Tab 和回车选操作，Esc 暂停。这是简化的排队模拟，不能用来判断真实病情的轻重缓急。
+
+# Dyżur w przychodni · od 16 lat
+
+W katalogu głównym uruchom `node harness/cli/ga.mjs serve games/os-clinic`, otwórz adres podany w terminalu i dodaj `?lang=pl&seed=1000`. Pierwszy dyżur zaczyna się na poziomie 1 i obejmuje 10 pacjentów. Dyżur kończy się porażką, gdy odejdzie dwóch zwykłych pacjentów lub jeden z pilnym przypadkiem. Po wygranej możesz przejść wyżej lub dodać `&tier=3`, aby od razu zagrać na trudniejszym poziomie.
+
+1. Wybierz **Rozpocznij → Zarejestruj → Gabinet 1 → Zarejestruj**. Pierwszy pacjent idzie do laboratorium, więc gdy gabinet się zwolni, zawołaj następną osobę. Proces oczekujący na wejście-wyjście może oddać procesor innemu zadaniu.
+2. Gdy pojawi się drugi lekarz, użyj obu gabinetów jednocześnie. Jeśli oba są zajęte, opcja **Najpierw pilny** wstrzyma zwykłą wizytę. Pamiętaj, aby ją później wznowić. Otwórz **Powtórkę**, aby porównać równoległość z wywłaszczeniem.
+3. Gdy zabraknie miejsc, wyślij pacjenta na zewnątrz. Zawołaj go z powrotem, gdy miejsce się zwolni. Otrzymanie wyniku i przydzielenie gabinetu to osobne zdarzenia — tak jak stan gotowy i wykonywanie procesu.
+
+Każdy ruch przesuwa czas o jeden krok. Gdy wszyscy są zajęci, wybierz **Poczekaj turę**. Kliknięcie pacjenta pokazuje jego kartę procesu, a **Powtórka** porównuje przebieg w przychodni z działaniem systemu operacyjnego. Możesz to zrobić bez straty tury. Tab i Enter wybierają akcje, Esc wstrzymuje grę. Symulacja służy wyłącznie do nauki planowania procesów.

@@ -42,7 +42,7 @@ test('the opening teaches the lab handoff without recording previews as real mov
   }
 });
 
-test('all four shifts are winnable and each event has one bilingual lesson', () => {
+test('all four shifts are winnable and each event has one lesson in all three languages', () => {
   const covered = new Set();
   for (const tier of manifest.env.tasks.difficulties) {
     const k = shift(1000, tier);
@@ -56,7 +56,7 @@ test('all four shifts are winnable and each event has one bilingual lesson', () 
     for (const row of k.S.lessons) {
       assert.ok(row.tick > 0 && row.tick <= k.S.tick);
       covered.add(row.key);
-      for (const lang of ['zh-CN', 'en']) {
+      for (const lang of ['zh-CN', 'en', 'pl']) {
         const pair = window.ClinicLessons[row.key][lang];
         assert.equal(pair.length, 3);
         assert.ok(pair.every(line => line.trim().length > 0));
@@ -64,6 +64,56 @@ test('all four shifts are winnable and each event has one bilingual lesson', () 
     }
   }
   assert.deepEqual(covered, new Set(Object.keys(window.ClinicLessons)));
+});
+
+test('all clinic locales match the copy, placeholders and accessible labels', () => {
+  const en = JSON.parse(read('game/i18n/en.json'));
+  const keys = Object.keys(en).sort();
+  const placeholders = value => [...value.matchAll(/\{\w+\}/g)].map(m => m[0]).sort();
+  const labels = [...read('game/index.html').matchAll(/data-i18n(?:-label)?="([^"]+)"/g)];
+  assert.deepEqual(manifest.i18n.locales, ['zh-CN', 'en', 'pl']);
+  for (const code of manifest.i18n.locales) {
+    const table = JSON.parse(read('game/i18n/' + code + '.json'));
+    assert.deepEqual(Object.keys(table).sort(), keys, code);
+    for (const key of keys) {
+      assert.deepEqual(placeholders(table[key]), placeholders(en[key]), code + ': ' + key);
+      assert.ok(table[key].trim().length > 0, code + ': ' + key);
+    }
+    for (const [, key] of labels) assert.ok(table[key], key);
+    assert.deepEqual(Object.keys(manifest.firstlook[code]).sort(), Object.keys(manifest.firstlook.en).sort());
+  }
+});
+
+test('direct Polish launch and live switching preserve the seed and translate accessible labels', async () => {
+  const label = { dataset: { i18nLabel: 'ui.switch' }, setAttribute(key, value) { this[key] = value; } };
+  const doc = {
+    currentScript: { src: 'https://example.test/game/i18n.js' },
+    documentElement: {},
+    querySelectorAll: selector => selector === '[data-i18n-label]' ? [label] : [],
+  };
+  for (const requested of ['pl', 'other']) {
+    let url = new URL('https://example.test/game/?seed=1000&lang=' + requested);
+    const target = {};
+    runInNewContext(read('game/i18n.js'), {
+      window: target, document: doc, URL, URLSearchParams, location: url,
+      history: { replaceState: (_, __, next) => { url = next; } },
+      fetch: async path => ({ ok: true, json: () => JSON.parse(read(path.pathname.slice(1))) }),
+    });
+    const i18n = await target.GAI18n;
+    assert.equal(i18n.lang, requested === 'pl' ? 'pl' : 'zh-CN');
+    assert.deepEqual([...i18n.supported], manifest.i18n.locales);
+    for (const code of [...i18n.supported, 'zh-CN']) {
+      i18n.setLang(code);
+      assert.equal(doc.documentElement.lang, code);
+      assert.equal(label['aria-label'], i18n.t('ui.switch'));
+      assert.equal(url.searchParams.get('lang'), code);
+      assert.equal(url.searchParams.get('seed'), '1000');
+      if (code === 'pl') {
+        assert.equal(i18n.t('hud.tick', { tick: 4 }), 'Krok 4');
+        for (const char of 'ąłźż') assert.ok(read('game/i18n/pl.json').includes(char), char);
+      }
+    }
+  }
 });
 
 test('animation scripts still reach the advertised phase or outcome on the guided shift', () => {
