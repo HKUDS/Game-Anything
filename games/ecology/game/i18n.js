@@ -7,15 +7,19 @@
     return response.json();
   });
   // The switch names the other language in its own script (an endonym), so it is not in the tables.
-  const OTHER = { en: '中文', 'zh-CN': 'EN' };
-  window.GAI18n = Promise.all([load('en'), load('zh-CN')]).then(([en, zh]) => {
+  // From th the switch goes to en, so it reads EN.
+  const OTHER = { en: '中文', 'zh-CN': 'EN', th: 'EN' };
+  // th loads only when asked for, and falls back to the English table key by key.
+  window.GAI18n = Promise.all([load('en'), load('zh-CN'), requested === 'th' ? load('th') : null]).then(([en, zh, th]) => {
     const tables = { en, 'zh-CN': zh };
+    if (th) tables.th = th;
     const api = {
-      lang: requested === 'zh-CN' ? 'zh-CN' : 'en',
+      lang: requested === 'zh-CN' || requested === 'th' ? requested : 'en',
       t(key, vars = {}) {
         const table = tables[api.lang];
-        if (!Object.hasOwn(table, key)) throw new Error(`Missing ${api.lang} translation: ${key}`);
-        return table[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
+        const source = Object.hasOwn(table, key) ? table : api.lang === 'th' && Object.hasOwn(en, key) ? en : null;
+        if (!source) throw new Error(`Missing ${api.lang} translation: ${key}`);
+        return source[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
       },
       set(lang) {
         api.lang = lang;

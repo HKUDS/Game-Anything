@@ -25,7 +25,8 @@
   "i18n": {
     "locales": [
       "zh-CN",
-      "en"
+      "en",
+      "th"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -333,6 +334,13 @@
     "paletteFamily": "rice-paper-ink-seal-red"
   },
   "firstlook": {
+    "th": {
+      "about": "ประกอบตัวอักษรจีน",
+      "goal": "แขวนป้ายให้ถูกต้อง 11 ป้าย",
+      "firstAction": "แตะส่วนประกอบน้ำ 氵",
+      "confirmed": "ส่วนประกอบน้ำอยู่บนกระดาษแล้ว",
+      "nextAction": "แตะ 青"
+    },
     "en": {
       "about": [
         "building Chinese characters",

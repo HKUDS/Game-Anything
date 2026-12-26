@@ -6,12 +6,15 @@
     if (!response.ok) throw new Error(`Cannot load locale ${lang}: HTTP ${response.status}`);
     return response.json();
   });
-  window.GAI18n = Promise.all([load('en'), load('zh-CN')]).then(([en, zh]) => {
+  // th loads only when asked for, and falls back to the English table key by key.
+  window.GAI18n = Promise.all([load('en'), load('zh-CN'), requested === 'th' ? load('th') : null]).then(([en, zh, th]) => {
     const tables = { en, 'zh-CN': zh };
-    const I = { lang: requested === 'zh-CN' ? 'zh-CN' : 'en' };
+    if (th) tables.th = th;
+    const I = { lang: requested === 'zh-CN' || requested === 'th' ? requested : 'en' };
     I.t = (key, vars = {}) => {
-      const table = tables[I.lang];
-      const value = key.split('.').reduce((node, part) => (node && Object.hasOwn(node, part) ? node[part] : undefined), table);
+      const find = (table) => key.split('.').reduce((node, part) => (node && Object.hasOwn(node, part) ? node[part] : undefined), table);
+      let value = find(tables[I.lang]);
+      if (value === undefined && I.lang === 'th') value = find(tables.en);
       if (value === undefined) throw new Error(`Missing ${I.lang} translation: ${key}`);
       if (typeof value !== 'string') return value;
       return value.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));

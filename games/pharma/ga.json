@@ -29,7 +29,8 @@
   "i18n": {
     "locales": [
       "zh-CN",
-      "en"
+      "en",
+      "th"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -247,6 +248,13 @@
     "paletteFamily": "lamplit-plum-clay-honey"
   },
   "firstlook": {
+    "th": {
+      "about": "พยาบาลให้ยา",
+      "goal": "รักษาระดับยาให้อยู่ในแถบสีเขียว",
+      "firstAction": "ให้ยาขนาดปกติ",
+      "confirmed": "ระดับยาเพิ่มขึ้น",
+      "nextAction": "เติมยาขนาดเล็ก"
+    },
     "en": {
       "about": [
         "a nurse giving patients drug doses",

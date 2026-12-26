@@ -29,7 +29,8 @@
  "i18n": {
   "locales": [
    "zh-CN",
-   "en"
+   "en",
+   "th"
   ],
   "default": "en",
   "dir": "game/i18n",
@@ -559,6 +560,13 @@
   "line": "gen"
  },
  "firstlook": {
+  "th": {
+   "about": "ผสมพันธุ์ดอกไม้",
+   "goal": "ผสมดอกลิ้นมังกรสีชมพูตามคำสั่งซื้อ",
+   "firstAction": "เลือกสโนว์",
+   "confirmed": "เลือกสโนว์แล้ว",
+   "nextAction": "เลือกรูบี้"
+  },
   "en": {
    "about": [
     "breeding flowers",

@@ -21,7 +21,8 @@
  "i18n": {
   "locales": [
    "zh-CN",
-   "en"
+   "en",
+   "th"
   ],
   "default": "en",
   "dir": "game/i18n",
@@ -287,6 +288,13 @@
   "firstAction": "faster"
  },
  "firstlook": {
+  "th": {
+   "about": "บินด้วยเครื่องร่อน",
+   "goal": "กลับบ้านก่อนพระอาทิตย์ตก",
+   "firstAction": "เร่งความเร็ว",
+   "confirmed": "เครื่องร่อนเร็วขึ้น",
+   "nextAction": "บินวน"
+  },
   "en": {
    "about": [
     "gliding",

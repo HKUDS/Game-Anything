@@ -28,7 +28,8 @@
   "i18n": {
     "locales": [
       "zh-CN",
-      "en"
+      "en",
+      "th"
     ],
     "default": "zh-CN",
     "dir": "game/i18n",
@@ -839,6 +840,13 @@
     ]
   },
   "firstlook": {
+    "th": {
+      "about": "คัดแยกผู้ป่วยในห้องฉุกเฉิน",
+      "goal": "จัดระดับผู้ป่วยทุกคนก่อนอาการแย่ลง",
+      "firstAction": "ประเมินผู้ป่วย",
+      "confirmed": "เปิดเวชระเบียนแล้ว",
+      "nextAction": "นับประเภทความช่วยเหลือที่ต้องใช้"
+    },
     "en": {
       "about": [
         "triage in an emergency room",

@@ -45,6 +45,13 @@
     "firstAction": "call-to-order"
   },
   "firstlook": {
+    "th": {
+      "about": "คัดค้านคำถามในศาล",
+      "goal": "ให้ศาลตัดสินว่าลูกความไม่มีความผิด",
+      "firstAction": "เริ่มพิจารณาคดี",
+      "confirmed": "เข้าสู่องก์แรกจากสามองก์",
+      "nextAction": "ฟังคำถามแรก"
+    },
     "zh-CN": {
       "about": [
         "在法庭上提出异议",
@@ -167,7 +174,8 @@
   "i18n": {
     "locales": [
       "zh-CN",
-      "en"
+      "en",
+      "th"
     ],
     "default": "zh-CN",
     "viewports": {

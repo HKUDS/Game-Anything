@@ -28,7 +28,8 @@
   "i18n": {
     "locales": [
       "zh-CN",
-      "en"
+      "en",
+      "th"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -373,6 +374,13 @@
     "paletteFamily": "neon-cyan-pink-amber-on-navy"
   },
   "firstlook": {
+    "th": {
+      "about": "ต่อวงจรไฟฟ้าในเมือง",
+      "goal": "ให้ทุกร้านสว่างจนถึงเที่ยงคืน",
+      "firstAction": "ต่อบ้านคุณยายแบบขนานกับสาย A",
+      "confirmed": "ไฟบ้านคุณยายติดแล้ว",
+      "nextAction": "ต่อร้านน้ำชาแบบขนานกับสาย B"
+    },
     "en": {
       "about": [
         "wiring a town at night",

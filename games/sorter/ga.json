@@ -27,7 +27,8 @@
  "i18n": {
   "locales": [
    "zh-CN",
-   "en"
+   "en",
+   "th"
   ],
   "default": "en",
   "dir": "game/i18n",
@@ -919,6 +920,13 @@
   "paletteFamily": "one-bit-ink-cream-orange"
  },
  "firstlook": {
+  "th": {
+   "about": "เรียงกล่องในโกดัง",
+   "goal": "เรียงกล่องบนรถทั้งแปดคัน",
+   "firstAction": "เรียงแบบแทรก",
+   "confirmed": "เรียงเสร็จโดยชั่งหกครั้ง",
+   "nextAction": "เลือกการ์ด"
+  },
   "en": {
    "about": [
     "sorting crates in a warehouse",
