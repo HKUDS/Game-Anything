@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -79,6 +80,21 @@ def limit_fixture(package, simultaneous, *, solo=False, limit=2):
 
 
 class VecEnvTests(unittest.TestCase):
+    def test_step_selected_snapshots_actions_before_the_worker_runs(self):
+        with VecEnv(MARKET, 1) as env:
+            env.reset(seeds=[100001], options={"split": "train", "difficulty": 3})
+            action = {"id": "crate-half"}
+            # Keep the only thread busy until the caller has reused its action.
+            ready = threading.Event()
+            blocker = env._pool.submit(ready.wait, 10)
+            try:
+                pending = env.step_selected({0: action})[0]
+                action["id"] = "crate-full"
+            finally:
+                ready.set()
+            self.assertTrue(blocker.result())
+            self.assertEqual(pending.result()[1], -30.0)
+
     def test_step_selected_rejects_two_indices_for_one_worker(self):
         with VecEnv(MARKET, 2) as env:
             env.reset(seeds=[100001, 100002], options={"split": "train", "difficulty": 3})
