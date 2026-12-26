@@ -87,7 +87,9 @@
 
 ## 📰 近况
 
-- **2026-12-26** 🕹️ **做个联机游戏，发个链接就能和朋友一起玩。** [创建房间](integrations/skills/ga-online/SKILL.md)，实时合作或回合对战。朋友用浏览器就能加入，掉线后还能回到原来的座位。也可以把游戏[打包成可复放的任务](integrations/skills/ga-environment/SKILL.md)，用 JavaScript 和 Python 重放同一组操作。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+- **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，再通过 Cloudflare 或 Pinggy [开启临时公网隧道](#和朋友在不同电脑上玩)。朋友用浏览器打开邀请链接就能加入，掉线后可在 30 秒内回到原来的座位。
+  - **给已有单机游戏加联机模式。** 用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 接入原有规则，保留单机入口。可以先预览改动，再决定是否应用。
+  - **把原生 Godot 场景做成游戏环境。** 用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的场景或纯游戏规则打包成带版本号的任务。用 JavaScript 和 Python 重放同一组操作，核对任务成功、失败或达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **用更短的操作复现故障，找出一瞬间的卡顿。** 在 Godot 测试中，[回放工具](harness/cli/lib/production/README.md#automated-play-and-reproduction)把按键时长从 64 帧缩到 15 帧，仍能复现同一故障。另一个版本整体跑得更快，但同一个动作连续 5 次超过 12 毫秒的上限，被[分区性能检查](harness/cli/lib/production/README.md#performance-comparison-and-optimization)拦下。[游戏经济检查](harness/cli/lib/project/README.md#audit-a-game-economy)还能找出玩家第一次买不起的物品，支持预览和撤销 CSV 修改（[#100](https://github.com/HKUDS/Game-Anything/pull/100)）。
 

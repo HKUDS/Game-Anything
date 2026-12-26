@@ -87,7 +87,9 @@
 
 ## 📰 소식
 
-- **2026-12-26** 🕹️ **직접 만든 게임에 친구를 초대하세요.** [멀티플레이 방을 만들고](integrations/skills/ga-online/SKILL.md) 실시간으로 협력하거나 턴제로 대결해 보세요. 친구는 브라우저에서 링크를 열어 참가하고 연결이 끊겨도 원래 자리로 돌아올 수 있습니다. 게임을 [과제로 패키징](integrations/skills/ga-environment/SKILL.md)하면 JavaScript와 Python에서 같은 입력을 재생할 수 있습니다. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+- **2026-12-26** 🕹️ **서로 다른 네트워크에서도 친구와 함께 플레이하세요.** `ga online init`으로 실시간 협동 게임이나 턴제 대전 게임을 만들고 Cloudflare나 Pinggy로 [임시 공개 터널을 여세요](#다른-컴퓨터에-있는-친구와-플레이하기). 친구는 브라우저에서 초대 링크를 열어 참가하고, 연결이 끊겨도 30초 안에 원래 자리로 돌아올 수 있습니다.
+  - **기존 싱글플레이 게임에 멀티플레이 모드를 추가하세요.** [`ga online add`](integrations/skills/ga-online/SKILL.md)로 기존 규칙을 재사용하면서 싱글플레이 모드도 유지할 수 있습니다. 적용 전에 변경 사항을 미리 확인하세요.
+  - **네이티브 Godot 씬을 게임 환경으로 만들어 보세요.** [`ga environment`](integrations/skills/ga-environment/SKILL.md)로 헤드리스 씬이나 게임 규칙을 과제로 패키징하고 버전별로 관리할 수 있습니다. JavaScript와 Python에서 같은 입력을 재생해 성공, 실패, 단계 수 제한에 따른 중단을 확인할 수 있습니다. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **더 짧은 입력으로 버그를 재현하고 순간적인 끊김을 찾아냅니다.** Godot 테스트에서 [재생 도구](harness/cli/lib/production/README.md#automated-play-and-reproduction)는 버튼을 누르는 시간을 64프레임에서 15프레임으로 줄여도 같은 버그를 재현했습니다. [구간별 성능 검사](harness/cli/lib/production/README.md#performance-comparison-and-optimization)는 전체적으로 더 빠르지만 한 동작이 다섯 번 모두 12ms를 넘긴 빌드를 걸러냈습니다. [게임 경제 검사](harness/cli/lib/project/README.md#audit-a-game-economy)로 처음 잔액이 부족해지는 구매를 찾고 CSV 수정을 미리 보거나 되돌릴 수도 있습니다([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
