@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
@@ -55,7 +56,27 @@ for (const mode of ["turn", "live"])
     }
     const server = launch("server.mjs"),
       url = "http://127.0.0.1:" + (await server()).port;
-    const a = launch("play.mjs", url),
+    // Interrupt one real HTTP response after the authority commits the action.
+    let drop = false;
+    const proxy = createServer(async (req, res) => {
+      let body = "";
+      for await (const part of req) body += part;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
+      const frame = await response.text();
+      if (drop) {
+        drop = false;
+        res.destroy();
+        return;
+      }
+      res.end(frame);
+    });
+    await new Promise((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+    t.after(() => proxy.close());
+    const a = launch("play.mjs", "http://127.0.0.1:" + proxy.address().port),
       b = launch("play.mjs", url);
     const x = await a({ op: "match" });
     assert.equal((await b({ op: "list" })).rooms[0].id, x.room);
@@ -68,8 +89,8 @@ for (const mode of ["turn", "live"])
       "gap",
     );
     const before = await a({ op: "sync" });
-    // Lose the reply by ignoring it, retry with the original sequence.
-    await a({ op: "act", action: 1 });
+    drop = true;
+    assert.match((await a({ op: "act", action: 1 })).error, /fetch failed/);
     assert.equal(
       (await a({ op: "input", seq: 1, rev: before.rev, action: 1 })).error,
       "duplicate",

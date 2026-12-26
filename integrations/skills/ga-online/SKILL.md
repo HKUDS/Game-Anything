@@ -1,6 +1,6 @@
 ---
 name: ga-online
-description: Create or retrofit network multiplayer with ga online, authoritative rooms and remote seat clients.
+description: Create or retrofit network multiplayer with ga online, authoritative rooms and remote seat clients. Not for local pass-and-play or host-only agent simulation.
 ---
 
 Choose live for simultaneous fixed steps or turn for strict revisions. For local pass-and-play use ga-multi-seat.
@@ -35,3 +35,5 @@ while (!player.state.end) {
 Serialize calls. After lost responses sync before retry. v=1, game=version, room and token accompany sync/input/leave. input includes action, seq=ack+1 and rev from last snapshot. Repeated/gapped inputs and outdated revisions (live allows four ticks) fail. ack acknowledges acceptance, not simulation. Interpolate remote positions between two snapshots. Predict only reversible local motion, replace with authoritative state on correction and replay unacknowledged intents only when safe. Never predict hidden choices or scores.
 
 Ship Node 22+ with the online directory and adapter dependencies. No bundler required. HOST and PORT default to 127.0.0.1 and 8787. For public service separately provision TLS, access controls, quotas, origin checks and sticky routing. Do not publish the server source or log tokens. This single-process polling transport targets small low-frequency games. Test independent clients, lost responses, private views, final results and teardown before claiming support.
+
+For a packed multi-seat turn task run `ga online add PACK env --preview` then apply without the preview flag. Run `node PACK/online/server.mjs` and use `node PACK/online/play.mjs http://127.0.0.1:8787 1.0.0` with the task version. Keep the whole package server-side. The bridge projects legal actions and observations from a restored host snapshot per room. Only the SDK and rendering code belong in the client build.

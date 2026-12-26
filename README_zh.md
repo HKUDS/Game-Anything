@@ -507,6 +507,8 @@ Windows 上请在 Git Bash 或 WSL 里运行。每个工具都能做游戏；有
 
 | 命令 | 能得到什么 |
 | --- | --- |
+| `ga online init <dir> live` | [创建联机游戏或改造已有项目](integrations/skills/ga-online/SKILL.md)，独立客户端按席位接入。 |
+| `ga environment init <dir>` | [创建、检查、打包和复放任务](integrations/skills/ga-environment/SKILL.md)，支持 JS 与 Python。 |
 | `ga env <dir>` | 用 JSON Lines 启动训练环境，加 `--http <port>` 可走本机 HTTP。 |
 | `ga arena <dir>` | 策略在固定任务和留出任务上的结果。 |
 | `ga window <dir>` | 策略胜率在 20% 到 80% 之间的难度区间。 |

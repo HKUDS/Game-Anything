@@ -8,14 +8,19 @@ export async function author(kind, op, path, arg, ...flags) {
   if (!path || op === "--help" || op === "help") {
     console.log(
       kind === "online"
-        ? "ga online init DIR live|turn | add DIR adapter.mjs [--preview] | undo DIR"
-        : "ga environment init DIR [rules|native] | check DIR | pack DIR DEST | replay DIR | serve DIR",
+        ? "ga online init DIR live|turn | add DIR adapter.mjs|env [--preview] | undo DIR"
+        : "ga environment init DIR [rules|native] | refresh DIR 2.0.0 | check DIR | pack DIR DEST | replay DIR | serve DIR",
     );
     return 0;
   }
   const root = resolve(path);
   if (kind === "environment")
     return (await import("./environment.mjs")).run(root, op, arg);
+  if (
+    flags.some((f) => f !== "--preview") ||
+    (op === "undo" && arg !== undefined)
+  )
+    throw Error("unexpected arguments");
   const dest = join(root, "online"),
     lock = join(dest, ".generated.json");
   const names = fs.readdirSync(join(source, "online")).concat("game.mjs");
@@ -35,10 +40,14 @@ export async function author(kind, op, path, arg, ...flags) {
   if (op === "add" && !fs.statSync(root).isDirectory())
     throw Error("missing project");
   const preset = arg === "turn" || arg === "live";
+  if (arg === "env" && !fs.existsSync(join(root, "task.lock.json")))
+    throw Error("pack a rules task first");
   if (op === "init" && !preset) throw Error("choose live or turn");
   const game = preset
     ? fs.readFileSync(join(source, arg + ".mjs"))
-    : fs.readFileSync(resolve(arg));
+    : arg === "env"
+      ? fs.readFileSync(join(source, "env-adapter.mjs"))
+      : fs.readFileSync(resolve(arg));
   const files = Object.fromEntries(
     names.map((n) => [
       n,

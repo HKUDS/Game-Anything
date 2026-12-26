@@ -507,6 +507,8 @@ The game declares observations, actions, difficulty and seed splits in `ga.json`
 
 | Command | What you get |
 | --- | --- |
+| `ga online init <dir> live` | [Create a network game or adapt an existing project](integrations/skills/ga-online/SKILL.md) with independent seat clients. |
+| `ga environment init <dir>` | [Author, check and pack a replayable task](integrations/skills/ga-environment/SKILL.md) for JS and Python. |
 | `ga env <dir>` | A session over JSON Lines, or loopback HTTP with `--http <port>`. |
 | `ga arena <dir>` | Results from policy runs on fixed and held-out tasks. |
 | `ga window <dir>` | The difficulty tiers where a policy wins 20–80% of its runs. |
