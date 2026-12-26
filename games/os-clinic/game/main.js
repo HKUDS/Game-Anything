@@ -1029,11 +1029,8 @@
   });
 
   $('lang').addEventListener('click', () => {
-    const next = I.lang === 'zh-CN' ? 'en' : 'zh-CN';
-    I.setLang(next);
-    lastBubbleId = '';
-    renderUI();
-    renderFrame(playNow());
+    const order = I.supported;
+    I.setLang(order[(order.indexOf(I.lang) + 1) % order.length]);
   });
 
   addEventListener('keydown', (e) => {
@@ -1083,6 +1080,42 @@
   addEventListener('resize', resize);
   K.api.reset(Number(params.get('seed')) || 1);
   window.__GA__ = K.api;
+  // The generated kernel supplies Chinese and English defaults. Bind the
+  // clinic's translations after it updates the controls on a locale change.
+  function localizeControls() {
+    const resume = document.querySelector('[data-ga-ui="resume"]');
+    const menu = resume.closest('[role="dialog"]');
+    document.querySelector('[data-ga-start-instruction]').textContent = t('ui.first');
+    document.querySelector('[data-ga-ui="start"]').textContent = t('ui.start');
+    $('pause').textContent = t('ui.pause');
+    menu.querySelector('h2').textContent = t('ui.paused');
+    menu.setAttribute('aria-label', t('ui.paused'));
+    resume.textContent = t('ui.resume');
+    for (const button of document.querySelectorAll('[data-ga-ui="reset"]')) {
+      button.textContent = t(menu.contains(button) ? 'ui.reset' : 'ui.endReset');
+    }
+  }
+  localizeControls();
+  I.onChange(() => queueMicrotask(localizeControls));
+
+  // History is rebuilt on each result, including changes from other tabs.
+  const historyList = document.querySelector('[data-ga-history]');
+  if (historyList) {
+    const localizeHistory = () => {
+      // The kernel has already rendered the English and Chinese rows.
+      if (I.lang !== 'pl') return;
+      document.querySelector('[data-ga-history-label]').textContent = t('history.title');
+      const date = new Intl.DateTimeFormat(I.lang, { dateStyle: 'short', timeStyle: 'short' });
+      for (const row of historyList.children) {
+        row.querySelector('.rh-outcome').textContent = t('history.' + row.dataset.outcome);
+        const time = row.querySelector('time');
+        time.textContent = date.format(new Date(time.dateTime));
+      }
+    };
+    new MutationObserver(localizeHistory).observe(historyList, { childList: true });
+    localizeHistory();
+  }
+
   // Keep the first-visit explanation in the existing start dialog. It never
   // takes a scheduling turn or interrupts a retry.
   const start = document.querySelector('[data-ga-ui="start"]');

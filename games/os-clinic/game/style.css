@@ -345,6 +345,19 @@ html, body {
   line-height: 1.4;
 }
 
+/* Keep Polish diacritics in the same font and speech bubbles clear of controls. */
+:lang(pl) .hotspot-btn,
+:lang(pl) .prompt-pill,
+:lang(pl) .bubble {
+  font: clamp(var(--ga-type-body), 1.8vh, var(--ga-type-readable))/1.15 system-ui, sans-serif;
+}
+
+:lang(pl) #clinic-intro,
+:lang(pl) .end-panel > p,
+:lang(pl) [data-ga-flow-controls] .ga-panel p {
+  font: clamp(var(--ga-type-body), 1.8vh, var(--ga-type-readable))/1.35 system-ui, sans-serif;
+}
+
 #clinic-intro [data-i18n="intro.age"] { font-weight: 700; }
 
 #clinic-intro p:last-child {

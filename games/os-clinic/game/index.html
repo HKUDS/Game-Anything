@@ -29,9 +29,9 @@
   </span>
 </header>
 
-<nav id="tools" class="hud-right" aria-label="Controls">
+<nav id="tools" class="hud-right" data-i18n-label="ui.controls">
   <button id="snd" class="tool-btn ga-button" type="button" aria-pressed="true" data-i18n="ui.sound"></button>
-  <button id="lang" class="tool-btn ga-button" type="button" data-ga-locale-switch data-i18n="ui.lang"></button>
+  <button id="lang" class="tool-btn ga-button" type="button" data-ga-locale-switch data-i18n-label="ui.switch" data-i18n="ui.lang"></button>
   <button id="pause" class="tool-btn ga-button" type="button"></button>
 </nav>
 
@@ -78,7 +78,10 @@
     <p id="e-cause" class="end-cause" data-ga-cause="strikes" hidden></p>
     <p id="e-stats" class="end-stats"></p>
     <button id="lesson" type="button" class="ga-button" popovertarget="notes" data-i18n="end.learn"></button>
-    <section data-ga-history-container hidden></section>
+    <section data-ga-history-container hidden>
+      <p data-ga-history-label></p>
+      <ol data-ga-history></ol>
+    </section>
     <div class="end-buttons">
       <button id="e-retry" class="ga-button" type="button" data-ga-ui="restart" data-ga-restart data-i18n="end.retry"></button>
       <button id="e-next" class="ga-button" data-primary type="button" data-i18n="end.next"></button>
