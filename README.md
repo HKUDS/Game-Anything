@@ -87,6 +87,8 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
+- **2026-12-26** 🕹️ **Build a game and invite a friend to play in their browser.** Create a [multiplayer room](integrations/skills/ga-online/SKILL.md) for real-time co-op or turn-based play. Friends join by link and can reclaim their seat after a disconnect. You can also [package a game as a task](integrations/skills/ga-environment/SKILL.md) and replay the same moves in JavaScript and Python. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
 - **2026-12-25** 🎮 **Reproduce bugs in fewer frames and catch brief stalls.** In our Godot test, [the replay tool](harness/cli/lib/production/README.md#automated-play-and-reproduction) shortened a 64-frame button hold to 15 frames while still reproducing the bug. [Per-zone timing budgets](harness/cli/lib/production/README.md#performance-comparison-and-optimization) caught a faster build that exceeded the 12 ms limit on one move in all five runs. The [economy audit](harness/cli/lib/project/README.md#audit-a-game-economy) also flags the first purchase a player can’t afford and lets you preview and undo CSV edits ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
 - **2026-12-24** 🛠️ **Edit existing [Godot 4, Unity 6 and Unreal Engine 5 projects](integrations/skills/ga-project/SKILL.md).** Preview, apply or roll back changes. For browser games, invite an [independent AI player](integrations/HOSTS.md) and replay the same inputs after an edit. We also added [30 editable components](https://agx.cool/#/gamehub/assets).
@@ -438,6 +440,22 @@ Describe a game in your coding assistant and open its local preview. Try “Make
 
 </details>
 
+### Play with a friend on another computer
+
+Only the host needs the installed tools. For two computers on one trusted network run these commands.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Open the printed URL, create a private room and copy its invitation. Your friend opens the link in a browser and joins. Keep the terminal open. For local testing omit `--lan`. For different networks install cloudflared and replace `--lan` with `--tunnel` to temporarily expose the game site through Cloudflare.
+
+With OpenSSH installed, `--pinggy` provides a temporary public Pinggy tunnel. Both tunnel modes check the public endpoint before printing a link.
+
+Use `turn` for a turn-based starter. Edit `harbor/online/game.mjs` and `ui.mjs` for your own rules and presentation. See the [authoring guide](integrations/skills/ga-online/SKILL.md) for existing games and proxy hosting.
+
 ## What's Inside
 
 [Native](modes/native/) and [Guided](modes/guided/) share the [runtime](harness/core/), [production tools](harness/tools/), [media feedback](harness/feedback/) and [evaluation](harness/evaluation/).
@@ -507,6 +525,7 @@ The game declares observations, actions, difficulty and seed splits in `ga.json`
 
 | Command | What you get |
 | --- | --- |
+| `ga environment init <dir>` | [Author, check and pack a replayable task](integrations/skills/ga-environment/SKILL.md) for JS and Python. |
 | `ga env <dir>` | A session over JSON Lines, or loopback HTTP with `--http <port>`. |
 | `ga arena <dir>` | Results from policy runs on fixed and held-out tasks. |
 | `ga window <dir>` | The difficulty tiers where a policy wins 20–80% of its runs. |

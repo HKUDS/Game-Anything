@@ -87,6 +87,8 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
+- **2026-12-26** 🕹️ **Crie um jogo e convide alguém para jogar pelo navegador.** [Abra uma sala](integrations/skills/ga-online/SKILL.md) para cooperar em tempo real ou disputar uma partida por turnos. Quem recebe o link pode entrar pelo navegador e voltar ao seu lugar se a conexão cair. Você também pode [empacotar o jogo como uma tarefa](integrations/skills/ga-environment/SKILL.md) e reproduzir as mesmas jogadas em JavaScript e Python. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
 - **2026-12-25** 🎮 **Reproduza falhas em menos quadros e detecte travamentos breves.** Em um teste no Godot, a [ferramenta de reprodução](harness/cli/lib/production/README.md#automated-play-and-reproduction) reduziu de 64 para 15 quadros o tempo de pressão do botão e reproduziu a mesma falha. Os [limites por trecho](harness/cli/lib/production/README.md#performance-comparison-and-optimization) barraram uma versão mais rápida no geral porque uma ação ultrapassou 12 ms nas cinco execuções. A [auditoria da economia](harness/cli/lib/project/README.md#audit-a-game-economy) identifica a primeira compra que o saldo não cobre e permite visualizar e desfazer edições em CSV ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
 - **2026-12-24** 🛠️ **Edite projetos existentes em [Godot 4, Unity 6 e Unreal Engine 5](integrations/skills/ga-project/SKILL.md).** Visualize, aplique ou desfaça alterações. Em jogos de navegador, convide um [jogador de IA independente](integrations/HOSTS.md) e repita os comandos após a edição. Também adicionamos [30 componentes editáveis](https://agx.cool/#/gamehub/assets).
@@ -438,6 +440,22 @@ O instalador também baixa o Chromium para que o agente consiga tirar capturas d
 
 </details>
 
+### Jogue com alguém em outro computador
+
+Só quem hospeda a partida precisa instalar as ferramentas. Se os dois computadores estiverem na mesma rede de confiança, execute os comandos abaixo no computador que vai hospedar o jogo.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Abra o endereço exibido, crie uma sala privada e copie o link de convite. A outra pessoa entra pelo navegador. Mantenha o terminal aberto. Para testar apenas no seu computador, omita `--lan`. Se estiverem em redes diferentes, instale o cloudflared e troque `--lan` por `--tunnel` para publicar o jogo temporariamente pela Cloudflare.
+
+Com o OpenSSH instalado, você também pode usar `--pinggy` para abrir um túnel público temporário pelo Pinggy. As duas opções verificam o acesso pela internet antes de mostrar o endereço.
+
+Para criar um jogo por turnos, use `turn`. Edite as regras em `harbor/online/game.mjs` e a interface em `ui.mjs`. Consulte o [guia de criação](integrations/skills/ga-online/SKILL.md) para adaptar jogos existentes e configurar um proxy reverso.
+
 ## O que há dentro
 
 [Native](modes/native/) e [Guided](modes/guided/) compartilham o [runtime](harness/core/), as [ferramentas de produção](harness/tools/), o [feedback de mídia](harness/feedback/) e a [avaliação](harness/evaluation/).
@@ -507,6 +525,7 @@ O jogo declara observações, ações, dificuldade e divisões de sementes em `g
 
 | Comando | O que você recebe |
 | --- | --- |
+| `ga environment init <dir>` | [Crie, verifique e empacote uma tarefa reproduzível](integrations/skills/ga-environment/SKILL.md) em JS e Python. |
 | `ga env <dir>` | Uma sessão sobre JSON Lines, ou HTTP em loopback com `--http <port>`. |
 | `ga arena <dir>` | Resultados de execuções de políticas em tarefas fixas e reservadas. |
 | `ga window <dir>` | As faixas de dificuldade em que uma política vence de 20 a 80% das execuções. |

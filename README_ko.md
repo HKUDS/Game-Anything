@@ -87,6 +87,8 @@
 
 ## 📰 소식
 
+- **2026-12-26** 🕹️ **직접 만든 게임에 친구를 초대하세요.** [멀티플레이 방을 만들고](integrations/skills/ga-online/SKILL.md) 실시간으로 협력하거나 턴제로 대결해 보세요. 친구는 브라우저에서 링크를 열어 참가하고 연결이 끊겨도 원래 자리로 돌아올 수 있습니다. 게임을 [과제로 패키징](integrations/skills/ga-environment/SKILL.md)하면 JavaScript와 Python에서 같은 입력을 재생할 수 있습니다. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
 - **2026-12-25** 🎮 **더 짧은 입력으로 버그를 재현하고 순간적인 끊김을 찾아냅니다.** Godot 테스트에서 [재생 도구](harness/cli/lib/production/README.md#automated-play-and-reproduction)는 버튼을 누르는 시간을 64프레임에서 15프레임으로 줄여도 같은 버그를 재현했습니다. [구간별 성능 검사](harness/cli/lib/production/README.md#performance-comparison-and-optimization)는 전체적으로 더 빠르지만 한 동작이 다섯 번 모두 12ms를 넘긴 빌드를 걸러냈습니다. [게임 경제 검사](harness/cli/lib/project/README.md#audit-a-game-economy)로 처음 잔액이 부족해지는 구매를 찾고 CSV 수정을 미리 보거나 되돌릴 수도 있습니다([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
 - **2026-12-24** 🛠️ **기존 [Godot 4, Unity 6, Unreal Engine 5 프로젝트](integrations/skills/ga-project/SKILL.md)를 AI로 편집하세요.** 변경 사항을 미리 보고 적용하거나 되돌릴 수 있습니다. 웹 게임은 [독립 AI 플레이어](integrations/HOSTS.md)에게 맡기고 수정 후 같은 입력을 재생해 보세요. [편집 가능한 구성 요소 30개](https://agx.cool/#/gamehub/assets)도 추가했습니다.
@@ -438,6 +440,22 @@ Windows에서는 Git Bash나 WSL에서 실행하세요. 모든 도구로 게임�
 
 </details>
 
+### 다른 컴퓨터에 있는 친구와 플레이하기
+
+호스트만 도구를 설치하면 됩니다. 두 컴퓨터가 같은 신뢰할 수 있는 네트워크에 연결되어 있다면 호스트가 다음 명령을 실행하세요.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+표시된 주소를 열고 비공개 방을 만든 뒤 초대 링크를 복사해 친구에게 보내세요. 친구는 브라우저에서 링크를 열어 참가합니다. 호스트는 터미널을 열어 두세요. 내 컴퓨터에서만 테스트하려면 `--lan`을 빼세요. 서로 다른 네트워크에 있다면 cloudflared를 설치하고 `--lan`을 `--tunnel`로 바꾸면 Cloudflare를 통해 게임을 임시로 공개할 수 있습니다.
+
+OpenSSH가 설치되어 있다면 `--pinggy`로 Pinggy 임시 공개 터널을 열 수도 있습니다. 두 방식 모두 주소를 표시하기 전에 외부에서 접속할 수 있는지 확인합니다.
+
+턴제 게임은 `turn`으로 시작하세요. `harbor/online/game.mjs`에서 규칙을, `ui.mjs`에서 화면을 수정할 수 있습니다. 기존 게임 연동 및 프록시 설정은 [제작 가이드](integrations/skills/ga-online/SKILL.md)를 참고하세요.
+
 ## 구성 요소
 
 [Native](modes/native/)와 [Guided](modes/guided/)는 [런타임](harness/core/), [제작 도구](harness/tools/), [미디어 피드백](harness/feedback/), [평가](harness/evaluation/)를 함께 씁니다.
@@ -507,6 +525,7 @@ Windows에서는 Git Bash나 WSL에서 실행하세요. 모든 도구로 게임�
 
 | 명령 | 얻는 것 |
 | --- | --- |
+| `ga environment init <dir>` | JS와 Python에서 [재생 가능한 과제를 만들고 검증하고 패키징합니다](integrations/skills/ga-environment/SKILL.md). |
 | `ga env <dir>` | JSON Lines 세션, 또는 `--http <port>`를 주면 루프백 HTTP 세션 |
 | `ga arena <dir>` | 고정 작업과 홀드아웃 작업에서 돌린 정책의 결과 |
 | `ga window <dir>` | 정책이 20–80%를 이기는 난이도 구간 |

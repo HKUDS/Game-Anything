@@ -55,6 +55,8 @@ export const commands = {
   'assets blender': ['<dir> <recipe>', 'Build an original model with Blender and import its GLB.', 'author= json'],
   'build-id': ['<dir>', 'Print playable identity for an evidence record.', ''],
   replay: ['<dir> <file>', 'Replay an evaluator-only browser or parity divergence file.', '', 'Install the package’s browser.'],
+  online: ["<init|add|check|host|upgrade|undo> <dir>", "Create and host a browser game for friends.", "", "Run ga online --help."],
+  environment: ["<init|check|pack|replay|serve> <dir>", "Author and replay locked local tasks.", "", "Run ga environment --help."],
   env: ['<dir>', 'Serve the environment over JSON Lines or loopback HTTP. --http 0 picks a port.', 'http=', '`Node.js` and headless game rules.'],
   arena: ['<dir>', 'Evaluate policies on fixed seeds or a named split. Policy file paths are relative to the shell.',
     'policies= checkpoints= seeds= n= split= scenario= difficulty= offset= trace= ladder= model-timeout='],
