@@ -448,7 +448,9 @@ npx --no-install ga online check harbor
 npx --no-install ga online host harbor --lan
 ```
 
-同一可信网络下，房主打开显示的网址，点「创建好友房」和「复制邀请链接」。朋友打开链接加入，房主保持终端开启。两人异地时，可安装 cloudflared 后把最后一行的 `--lan` 换成 `--tunnel`，这会通过 Cloudflare 临时公开游戏站点。也可用 `--pinggy` 通过 OpenSSH 建立 Pinggy 临时公网隧道。仅本机试玩时去掉 `--lan`。
+同一可信网络下，房主打开显示的网址，点「创建好友房」和「复制邀请链接」。朋友打开链接加入，房主保持终端开启。两人异地时，可安装 cloudflared 后把最后一行的 `--lan` 换成 `--tunnel`，这会通过 Cloudflare 临时公开游戏站点。仅本机试玩时去掉 `--lan`。
+
+装有 OpenSSH 时，也可用 `--pinggy` 建立 Pinggy 临时公网隧道。两种隧道都会在显示邀请网址前验证公网回连。
 
 把第一行的 `live` 换成 `turn` 可从回合游戏起步。修改 `harbor/online/game.mjs` 和 `ui.mjs` 即可改变规则与画面。[连接排查和异地接入](harness/cli/lib/author/online/PLAY.md) · [已有游戏改造](integrations/skills/ga-online/SKILL.md)
 

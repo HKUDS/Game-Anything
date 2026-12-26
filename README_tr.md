@@ -438,6 +438,22 @@ Kurucu ayrıca ajanın yaptıklarını ekran görüntüsüyle denetleyebilmesi i
 
 </details>
 
+### Başka bir bilgisayardaki arkadaşınızla oynayın
+
+Araçları yalnızca oyunu barındıran kişinin kurması gerekir. İki bilgisayar da aynı güvenilir ağdaysa oyunu başlatmak için şu komutları çalıştırın.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Terminaldeki adresi açın, özel bir oda oluşturun ve davet bağlantısını kopyalayın. Arkadaşınız tarayıcıdan bağlantıyı açarak katılabilir. Terminali açık tutun. Yalnızca kendi bilgisayarınızda denemek için `--lan` seçeneğini kaldırın. Farklı ağlardaysanız cloudflared kurun ve oyunu Cloudflare üzerinden geçici olarak internete açmak için `--lan` yerine `--tunnel` kullanın.
+
+OpenSSH kuruluysa `--pinggy` ile Pinggy üzerinden geçici bir tünel de açabilirsiniz. Her iki yöntem de adresi göstermeden önce internetten erişimi doğrular.
+
+Sıra tabanlı oyunlar için `turn` kullanın. Kuralları `harbor/online/game.mjs`, arayüzü ise `ui.mjs` dosyasında düzenleyin. Mevcut oyunları uyarlamak ve ters vekil sunucuyu yapılandırmak için [geliştirme kılavuzuna](integrations/skills/ga-online/SKILL.md) bakın.
+
 ## Paket İçeriği
 
 [Native](modes/native/) ve [Guided](modes/guided/) aynı [çalışma zamanını](harness/core/), [üretim araçlarını](harness/tools/), [medya geri bildirimini](harness/feedback/) ve [değerlendirmeyi](harness/evaluation/) paylaşır.
@@ -507,6 +523,7 @@ Oyun, gözlemleri, eylemleri, zorluğu ve tohum bölünmelerini `ga.json` içind
 
 | Komut | Ne alırsınız |
 | --- | --- |
+| `ga environment init <dir>` | JS ve Python için [yeniden oynatılabilir bir görev oluşturun, doğrulayın ve paketleyin](integrations/skills/ga-environment/SKILL.md). |
 | `ga env <dir>` | JSON Lines üzerinde bir oturum veya `--http <port>` ile geri döngü HTTP. |
 | `ga arena <dir>` | Sabit ve bekletilen görevlerde politika çalıştırmalarının sonuçları. |
 | `ga window <dir>` | Bir politikanın çalıştırmalarının %20-80'ini kazandığı zorluk kademeleri. |

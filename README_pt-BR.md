@@ -438,6 +438,22 @@ O instalador também baixa o Chromium para que o agente consiga tirar capturas d
 
 </details>
 
+### Jogue com alguém em outro computador
+
+Só quem hospeda a partida precisa instalar as ferramentas. Se os dois computadores estiverem na mesma rede de confiança, execute os comandos abaixo no computador que vai hospedar o jogo.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Abra o endereço exibido, crie uma sala privada e copie o link de convite. A outra pessoa entra pelo navegador. Mantenha o terminal aberto. Para testar apenas no seu computador, omita `--lan`. Se estiverem em redes diferentes, instale o cloudflared e troque `--lan` por `--tunnel` para publicar o jogo temporariamente pela Cloudflare.
+
+Com o OpenSSH instalado, você também pode usar `--pinggy` para abrir um túnel público temporário pelo Pinggy. As duas opções verificam o acesso pela internet antes de mostrar o endereço.
+
+Para criar um jogo por turnos, use `turn`. Edite as regras em `harbor/online/game.mjs` e a interface em `ui.mjs`. Consulte o [guia de criação](integrations/skills/ga-online/SKILL.md) para adaptar jogos existentes e configurar um proxy reverso.
+
 ## O que há dentro
 
 [Native](modes/native/) e [Guided](modes/guided/) compartilham o [runtime](harness/core/), as [ferramentas de produção](harness/tools/), o [feedback de mídia](harness/feedback/) e a [avaliação](harness/evaluation/).
@@ -507,6 +523,7 @@ O jogo declara observações, ações, dificuldade e divisões de sementes em `g
 
 | Comando | O que você recebe |
 | --- | --- |
+| `ga environment init <dir>` | [Crie, verifique e empacote uma tarefa reproduzível](integrations/skills/ga-environment/SKILL.md) em JS e Python. |
 | `ga env <dir>` | Uma sessão sobre JSON Lines, ou HTTP em loopback com `--http <port>`. |
 | `ga arena <dir>` | Resultados de execuções de políticas em tarefas fixas e reservadas. |
 | `ga window <dir>` | As faixas de dificuldade em que uma política vence de 20 a 80% das execuções. |
