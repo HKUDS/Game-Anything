@@ -87,6 +87,8 @@
 
 ## 📰 近况
 
+- **2026-12-26** 🕹️ **做个联机游戏，发个链接就能和朋友一起玩。** [创建房间](integrations/skills/ga-online/SKILL.md)，实时合作或回合对战。朋友用浏览器就能加入，掉线后还能回到原来的座位。也可以把游戏[打包成可复放的任务](integrations/skills/ga-environment/SKILL.md)，用 JavaScript 和 Python 重放同一组操作。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
 - **2026-12-25** 🎮 **用更短的操作复现故障，找出一瞬间的卡顿。** 在 Godot 测试中，[回放工具](harness/cli/lib/production/README.md#automated-play-and-reproduction)把按键时长从 64 帧缩到 15 帧，仍能复现同一故障。另一个版本整体跑得更快，但同一个动作连续 5 次超过 12 毫秒的上限，被[分区性能检查](harness/cli/lib/production/README.md#performance-comparison-and-optimization)拦下。[游戏经济检查](harness/cli/lib/project/README.md#audit-a-game-economy)还能找出玩家第一次买不起的物品，支持预览和撤销 CSV 修改（[#100](https://github.com/HKUDS/Game-Anything/pull/100)）。
 
 - **2026-12-24** 🛠️ **AI 现在能直接修改已有的 [Godot 4、Unity 6 和 Unreal Engine 5 工程](integrations/skills/ga-project/SKILL.md)。** 先预览改动，再应用或回滚。网页游戏可以请[独立 AI 玩家](integrations/HOSTS.md)试玩，改完再回放同一组操作。另有 [30 个可编辑组件](https://agx.cool/#/gamehub/assets)。

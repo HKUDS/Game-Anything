@@ -87,6 +87,8 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 
 ## 📰 Haberler
 
+- **2026-12-26** 🕹️ **Kendi oyununuzu yapın ve bir arkadaşınızı tarayıcıdan oynamaya davet edin.** Gerçek zamanlı iş birliği veya sıra tabanlı karşılaşmalar için [bir oda açın](integrations/skills/ga-online/SKILL.md). Arkadaşınız bağlantıya tıklayarak katılabilir ve bağlantısı koparsa kaldığı yerden devam edebilir. Ayrıca [oyunu bir görev olarak paketleyip](integrations/skills/ga-environment/SKILL.md) aynı hamleleri JavaScript ve Python ile yeniden oynatabilirsiniz. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
 - **2026-12-25** 🎮 **Hataları daha az karede yeniden üretin ve kısa takılmaları yakalayın.** Godot testinde [tekrar oynatma aracı](harness/cli/lib/production/README.md#automated-play-and-reproduction), tuşa basılı tutma süresini 64 kareden 15 kareye indirerek aynı hatayı yeniden üretti. [Bölüm bazında performans denetimi](harness/cli/lib/production/README.md#performance-comparison-and-optimization), genel olarak daha hızlı bir sürümü tek bir hareket beş denemenin tamamında 12 ms sınırını aştığı için eledi. [Ekonomi denetimi](harness/cli/lib/project/README.md#audit-a-game-economy), oyuncunun bakiyesinin yetmediği ilk alışverişi bulur ve CSV değişikliklerini önizleyip geri almanızı sağlar ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
 - **2026-12-24** 🛠️ **Mevcut [Godot 4, Unity 6 ve Unreal Engine 5 projelerini](integrations/skills/ga-project/SKILL.md) düzenleyin.** Değişiklikleri önizleyin, uygulayın veya geri alın. Tarayıcı oyunlarında [bağımsız bir yapay zekâ oyuncusunu](integrations/HOSTS.md) davet edip düzenlemeden sonra aynı girdileri yeniden oynatın. Ayrıca [30 düzenlenebilir bileşen](https://agx.cool/#/gamehub/assets) ekledik.

@@ -87,6 +87,8 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
+- **2026-12-26** 🕹️ **Crie um jogo e convide alguém para jogar pelo navegador.** [Abra uma sala](integrations/skills/ga-online/SKILL.md) para cooperar em tempo real ou disputar uma partida por turnos. Quem recebe o link pode entrar pelo navegador e voltar ao seu lugar se a conexão cair. Você também pode [empacotar o jogo como uma tarefa](integrations/skills/ga-environment/SKILL.md) e reproduzir as mesmas jogadas em JavaScript e Python. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
 - **2026-12-25** 🎮 **Reproduza falhas em menos quadros e detecte travamentos breves.** Em um teste no Godot, a [ferramenta de reprodução](harness/cli/lib/production/README.md#automated-play-and-reproduction) reduziu de 64 para 15 quadros o tempo de pressão do botão e reproduziu a mesma falha. Os [limites por trecho](harness/cli/lib/production/README.md#performance-comparison-and-optimization) barraram uma versão mais rápida no geral porque uma ação ultrapassou 12 ms nas cinco execuções. A [auditoria da economia](harness/cli/lib/project/README.md#audit-a-game-economy) identifica a primeira compra que o saldo não cobre e permite visualizar e desfazer edições em CSV ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
 - **2026-12-24** 🛠️ **Edite projetos existentes em [Godot 4, Unity 6 e Unreal Engine 5](integrations/skills/ga-project/SKILL.md).** Visualize, aplique ou desfaça alterações. Em jogos de navegador, convide um [jogador de IA independente](integrations/HOSTS.md) e repita os comandos após a edição. Também adicionamos [30 componentes editáveis](https://agx.cool/#/gamehub/assets).
