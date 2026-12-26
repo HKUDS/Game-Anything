@@ -1,0 +1,12 @@
+{
+  "seed":74,"northEdge":-72,
+  "reef":{
+    "groups":[
+      {"id":"Spire","count":5,"spine":[{"at":[-87,-110],"radius":6,"height":12},{"at":[-35,-145],"radius":15,"height":72},{"at":[12,-123],"radius":8,"height":18}],"spread":10,"beds":6,"crown":0.21,"colors":["68524b","8d6753","6f534d"]},
+      {"id":"Shelf","count":4,"spine":[{"at":[58,-132],"radius":8,"height":10},{"at":[104,-111],"radius":15,"height":36},{"at":[136,-126],"radius":7,"height":9}],"spread":9,"beds":4,"crown":0.68,"colors":["7e6254","856a54"]}
+    ],
+    "pinned":[{"id":"Sentinel","at":[5,-97],"radius":6,"height":23,"beds":5,"crown":0.28,"color":"715143"}],
+    "channels":[{"id":"Approach","path":[[28,-88],[34,-130],[51,-182]],"halfWidth":9}],
+    "gap":1,"triangleBudget":3500
+  }
+}

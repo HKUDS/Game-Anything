@@ -48,6 +48,7 @@ function staged(db) {
 function preview({ root, project, db, req, files, copy, engine, hashes, folder }) {
   const name = relative(req.scene);
   requireThat(files.includes(name), 'Missing scene ' + name);
+  if (req.sceneDigest) requireThat(req.sceneDigest === hashes[name], 'Scene changed since survey, run it again', 4);
   const scene = file(copy, name);
   const original = fs.readFileSync(scene, 'utf8');
   const result = engine.query(req);

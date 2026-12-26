@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.61, 0.8, 0.9, 1)
+metallic = 0.44
+roughness = 0.29
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.84, 0.47, 0.14, 1)
+metallic = 0.35
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="wrap"]
+albedo_color = Color(0.085, 0.13, 0.17, 1)
+roughness = 0.79
+
+[sub_resource type="CylinderMesh" id="handle"]
+material = SubResource("wrap")
+top_radius = 0.018
+bottom_radius = 0.016
+height = 0.16
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="edge"]
+material = SubResource("steel")
+top_radius = 0.023
+bottom_radius = 0.036
+height = 0.47
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="point"]
+material = SubResource("steel")
+top_radius = 0.0
+bottom_radius = 0.023
+height = 0.08
+radial_segments = 4
+rings = 1
+
+[sub_resource type="BoxMesh" id="guard"]
+material = SubResource("brass")
+size = Vector3(0.15, 0.021, 0.036)
+
+[sub_resource type="CylinderMesh" id="cap"]
+material = SubResource("brass")
+top_radius = 0.021
+bottom_radius = 0.026
+height = 0.027
+radial_segments = 8
+rings = 1
+
+[node name="ShortBlade" type="Node3D"]
+position = Vector3(0, 0.2, 0)
+
+[node name="Base" type="Marker3D" parent="."]
+
+[node name="Tip" type="Marker3D" parent="."]
+position = Vector3(0, 0.55, 0)
+
+[node name="Edge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.235, 0)
+scale = Vector3(1, 1, 0.3)
+mesh = SubResource("edge")
+
+[node name="Point" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.51, 0)
+scale = Vector3(1, 1, 0.3)
+mesh = SubResource("point")
+
+[node name="Guard" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.01, 0)
+mesh = SubResource("guard")
+
+[node name="Hilt" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("handle")
+
+[node name="Pommel" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.192, 0)
+mesh = SubResource("cap")

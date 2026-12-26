@@ -32,6 +32,12 @@ Hand-place the lamp in port.tscn before planning. To test a conflict, edit pier.
 Apply will refuse the stale plan. Save and close the editor before applying or restoring changes.
 There is no live editor integration or protection against another process racing the final rename.
 
+## Game development and content
+
+See [individual production operations](production/README.md) for attack timing, a third-person
+practice scene, route construction and scoped resizing, Blender processing, quests, audio and ledger audits.
+The original world pier operation remains available.
+
 ## Stable boundaries
 
 Keep Agent instructions and CLI parsing thin. Both call the SDK. The host owns capability lookup,
@@ -139,3 +145,26 @@ The detour still ends with 6. Omit `--out` to receive the files inline as JSON.
   Cells accept identifiers or unsigned integers with optional double quotes.
   Review `candidate.csv` and the cell addresses in `audit.json`. Run the worksheet
   operation on `undo.json` in a fresh directory to restore the original CSV bytes.
+
+## Offline SDK selection
+
+Run `node harness/cli/lib/project/pack-sdk.mjs godot /tmp/godot-sdk` with a new
+destination. Choose godot, unity, unreal, gameplay, world, art, narrative, economy,
+qa, performance or release. Compare sdk-lock.json with the previous release for
+added, changed and removed files. Run `npm pack /tmp/godot-sdk` and install the
+resulting .tgz with `npm install --offline --ignore-scripts --save-exact ./<archive>`
+in the consuming workspace. Keep the archive, npm integrity lock and SDK digest together.
+An engine package contains only that adapter and local support code.
+
+~~~js
+import {open} from '@game-anything/godot';
+console.log(open('./harbor').execute('inspect', {}));
+~~~
+
+Use `invoke(operation, input)` for content. QA, performance and release expose
+`operations` and `invoke(action, request, {trusted:true})` for reviewed inputs.
+These three ship shared runtime and build adapters. No engine binary, network
+service, Hub or environment interface is needed to import them.
+Remove a tool with `npm uninstall --offline --ignore-scripts @game-anything/godot`.
+Keep generated game files and local journals. Restore a previous archive and its
+matching lock to downgrade. Engine projects are never migrated during installation.

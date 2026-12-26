@@ -1,0 +1,9 @@
+{
+  "rows": [
+    {"id":"Quay","from":15,"to":390,"side":"left","setback":0.5,"gap":1.2,"limit":8,"minimum":1,"maxRelief":4.5,"padDepth":3,
+     "styles":[
+       {"floors":2,"color":"f4dbac","roof":"hip","roofColor":"29636c","shutters":"326579"},
+       {"floors":1,"color":"d48c62","roof":"terrace","roofColor":"995238","shutters":"4e404b"}
+     ]}
+  ]
+}

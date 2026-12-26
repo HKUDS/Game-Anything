@@ -66,7 +66,9 @@ export function prepare(action, options) {
   const req = { action };
   if (action === 'plan' || action === 'test') {
     const edit = action === 'plan';
-    fields(input, edit ? ['scene', 'ops'] : ['scene', 'frames', 'checks'], edit ? ['scene','ops'] : ['checks']);
+    fields(input, edit ? ['scene', 'ops', 'sceneDigest'] : ['scene', 'frames', 'checks'], edit ? ['scene','ops'] : ['checks']);
+    if (edit && 'sceneDigest' in input) requireThat(typeof input.sceneDigest === 'string' &&
+      /^[0-9a-f]{64}$/.test(input.sceneDigest), 'Invalid scene digest');
     const list = edit ? input.ops : input.checks;
     requireThat(Array.isArray(list) && list.length > 0, 'Expected at least one operation or assertion');
     for (const item of list) {

@@ -658,6 +658,17 @@ async function main() {
     ...(args['lesson-platform'] && {platform:args['lesson-platform']})
   };
   if (cmd === 'help') { console.log(renderHelp('help', STUDIO_ROSTER.map(({ id }) => id), args.all)); return 0; }
+  if (cmd === 'component') {
+    try {
+      const { component } = await import('../../gamehub/extension-cli.mjs');
+      console.log(JSON.stringify(await component(args), null, args.json ? 0 : 2));
+      return 0;
+    } catch (err) {
+      if (args.json) console.log(JSON.stringify({status:'failed',message:err.message,code:err.code,retryAfterSeconds:err.retryAfterSeconds}));
+      else console.error(err.message);
+      return err.exit ?? 2;
+    }
+  }
   if (cmd === 'production') return (await import('./lib/production/index.mjs')).productionCommand(args);
   if (cmd === 'unreal' || cmd === 'unity' || cmd === 'godot' || cmd === 'project' || cmd === 'world') {
     const { projectCommand } = await import('./lib/project/commands.mjs');

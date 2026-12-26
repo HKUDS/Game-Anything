@@ -1,0 +1,11 @@
+{
+ "version":2,"start":"dock","aliases":[{"old":"worker","current":"rescue"}],
+ "nodes":[
+   {"id":"dock","event":"bell","material":"steel","requires":[],"reward":"arrived","amount":0,"next":["rescue","pursue"],"exit":"none"},
+   {"id":"rescue","event":"thanks","material":"wood","requires":["arrived"],"reward":"crew","amount":1,"next":[],"exit":"none"},
+   {"id":"pursue","event":"motor","material":"steel","requires":["arrived"],"reward":"battery","amount":3,"next":[],"exit":"none"}
+ ],
+ "zh":[{"event":"bell","subtitle":"救人，还是追船？"},{"event":"thanks","subtitle":"拉我一把！"},{"event":"motor","subtitle":"电池到手了。"}],
+ "en":[{"event":"bell","subtitle":"Rescue or pursuit?"},{"event":"thanks","subtitle":"Give me a hand!"},{"event":"motor","subtitle":"Battery secured."}],
+ "sounds":[{"event":"bell","material":"steel","clip":"tone","hz":880},{"event":"thanks","material":"wood","clip":"mute","hz":0},{"event":"motor","material":"steel","clip":"tone","hz":110}]
+}

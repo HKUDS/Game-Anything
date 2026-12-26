@@ -84,7 +84,7 @@ export function engineInventory({ cwd = process.cwd(), env = process.env, home =
   const godotCandidates = godotOverride ? [godotOverride] : [onPath('godot4'), onPath('godot'),
     ...apps.map((dir) => path.join(dir, 'Godot.app', 'Contents', 'MacOS', 'Godot'))];
   const godots = godotCandidates.filter((bin) => executable(bin)).map((bin) => {
-    const installedVersion = version(bin, ['--version'], cwd, env, /\b\d+\.\d+(?:\.\d+)?\.[a-z]+\d*(?:\.[a-z]+\d*)*\.[0-9a-f]{7,}\b/);
+    const installedVersion = version(bin, mac ? ['--version', '--headless'] : ['--version'], cwd, env, /\b\d+\.\d+(?:\.\d+)?\.[a-z]+\d*(?:\.[a-z]+\d*)*\.[0-9a-f]{7,}\b/);
     const [major, minor] = (installedVersion || '').split('.').map(Number);
     const key = installedVersion?.match(/^\d+\.\d+(?:\.\d+)?\.[a-z]+\d*/)?.[0];
     const root = configured('GA_GODOT_TEMPLATES') ?? (mac

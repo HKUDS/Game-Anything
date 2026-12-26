@@ -29,11 +29,15 @@ function validate(schema, value, key) {
     for (const name of Object.keys(value)) requireThat(Object.hasOwn(fields, name), 'Unknown field ' + name);
     for (const name of schema.required) {
       requireThat(Object.hasOwn(value, name), 'Missing ' + name);
-      validate(fields[name], value[name], key + '.' + name);
     }
+    for (const name of Object.keys(value)) validate(fields[name], value[name], key + '.' + name);
   } else if (schema.type === 'array') {
     requireThat(Array.isArray(value) && value.length >= schema.minItems && value.length <= schema.maxItems, 'Invalid ' + key);
-    value.forEach((item, index) => validate(schema.items, item, key + '[' + index + ']'));
+    for (let index = 0; index < value.length; index++) {
+      const field = key + '[' + index + ']';
+      requireThat(Object.hasOwn(value, index), 'Missing ' + field);
+      validate(schema.items, value[index], field);
+    }
   } else if (schema.type === 'integer' || schema.type === 'number') {
     if (schema.type === 'integer') requireThat(Number.isSafeInteger(value), 'Expected integer ' + key);
     requireThat(Number.isFinite(value) && value >= schema.minimum && value <= schema.maximum, 'Invalid ' + key);

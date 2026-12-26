@@ -87,18 +87,18 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
-- **2026-12-26** 🕹️ **Play with friends on different networks.** Create a real-time co-op or turn-based game with `ga online init`, then host it through a [temporary public tunnel](#play-with-a-friend-on-another-computer) with Cloudflare or Pinggy. Friends join by opening an invitation link in their browser and have 30 seconds to reclaim their seat after a disconnect.
-  - **Add multiplayer to an existing single-player game.** Use [`ga online add`](integrations/skills/ga-online/SKILL.md) to reuse your rules and keep the original single-player mode. Preview the changes before applying them.
-  - **Turn a native Godot scene into a game environment.** Use [`ga environment`](integrations/skills/ga-environment/SKILL.md) to package a headless scene or standalone rules as a versioned task. Replay the same inputs in JavaScript and Python to verify success, failure and what happens at the step limit. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+- **2026-12-27** 🧩 **Use [one `ga` CLI](integrations/skills/ga-project/SKILL.md) to develop and test Godot 4, Unity 6 and Unreal Engine 5 projects.** Preview or undo edits and [replay inputs to reproduce bugs and pinpoint stalls](harness/cli/lib/production/README.md). Choose from [five standalone SDKs](harness/cli/lib/project/production/README.md#single-package-and-tests). Tune combos with Gameplay, generate islands with World and retarget animations in Blender with Art. Narrative finds dead ends in branching stories. Economy shows when players first run short of funds and how much they need. Filter editable components by engine and check commercial use rights in [GameHub](gamehub/README.md#editable-components), then [pin a version and import community code](gamehub/README.md#install-a-web-component-from-agx) from [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) with credits and licenses intact.
+
+- **2026-12-26** 🕹️ **Play with friends on different networks.** Start a real-time co-op or turn-based game with `ga online init` and share a temporary invitation link via [Cloudflare or Pinggy](#play-with-a-friend-on-another-computer). Friends join in a browser and have 30 seconds to reconnect. Use [`ga online add`](integrations/skills/ga-online/SKILL.md) to preview multiplayer changes while keeping the original rules and single-player mode. With [`ga environment`](integrations/skills/ga-environment/SKILL.md), package a headless Godot scene or standalone rules as a versioned task and replay the same inputs in JavaScript and Python to check success, failure and the step limit. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **Reproduce bugs in fewer frames and catch brief stalls.** In our Godot test, [the replay tool](harness/cli/lib/production/README.md#automated-play-and-reproduction) shortened a 64-frame button hold to 15 frames while still reproducing the bug. [Per-zone timing budgets](harness/cli/lib/production/README.md#performance-comparison-and-optimization) caught a faster build that exceeded the 12 ms limit on one move in all five runs. The [economy audit](harness/cli/lib/project/README.md#audit-a-game-economy) also flags the first purchase a player can’t afford and lets you preview and undo CSV edits ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
+
+<details>
+<summary>View earlier updates</summary>
 
 - **2026-12-24** 🛠️ **Edit existing [Godot 4, Unity 6 and Unreal Engine 5 projects](integrations/skills/ga-project/SKILL.md).** Preview, apply or roll back changes. For browser games, invite an [independent AI player](integrations/HOSTS.md) and replay the same inputs after an edit. We also added [30 editable components](https://agx.cool/#/gamehub/assets).
 
 - **2026-12-23** 🚂 **20 playable Canvas scenes to remix.** In [鲸落驿](harness/reuse/community/folio-whalefall), collect three sparks, light the signal and board the night train. Thanks to [@TAN-Yiyang](https://github.com/TAN-Yiyang) for contributing all 20 scenes in [#93](https://github.com/HKUDS/Game-Anything/pull/93). Search for `鲸落驿` with `find_parts` to try the demo and edit the code.
-
-<details>
-<summary>December 24 in detail and earlier news</summary>
 
 **Can you beat level two by repeating level one?** The [level design guide](integrations/skills/ga-level-design/SKILL.md) shows how to test where players need a new strategy. In the [Three Glass Jars experiment](eval/independent-player/README.md), a pour preview let a fresh AI player predict when the water would stop. Changing the second target made the repeated opening strategy fail.
 

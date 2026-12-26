@@ -1,0 +1,108 @@
+{
+  "joints": [
+    {
+      "source": "root",
+      "target": "root"
+    },
+    {
+      "source": "hips",
+      "target": "hips"
+    },
+    {
+      "source": "spine",
+      "target": "spine"
+    },
+    {
+      "source": "chest",
+      "target": "chest"
+    },
+    {
+      "source": "head",
+      "target": "head"
+    },
+    {
+      "source": "upperarm.l",
+      "target": "upperarm.l"
+    },
+    {
+      "source": "lowerarm.l",
+      "target": "lowerarm.l"
+    },
+    {
+      "source": "wrist.l",
+      "target": "wrist.l"
+    },
+    {
+      "source": "hand.l",
+      "target": "hand.l"
+    },
+    {
+      "source": "upperleg.l",
+      "target": "upperleg.l"
+    },
+    {
+      "source": "lowerleg.l",
+      "target": "lowerleg.l"
+    },
+    {
+      "source": "foot.l",
+      "target": "foot.l"
+    },
+    {
+      "source": "toes.l",
+      "target": "toes.l"
+    },
+    {
+      "source": "upperarm.r",
+      "target": "upperarm.r"
+    },
+    {
+      "source": "lowerarm.r",
+      "target": "lowerarm.r"
+    },
+    {
+      "source": "wrist.r",
+      "target": "wrist.r"
+    },
+    {
+      "source": "hand.r",
+      "target": "hand.r"
+    },
+    {
+      "source": "upperleg.r",
+      "target": "upperleg.r"
+    },
+    {
+      "source": "lowerleg.r",
+      "target": "lowerleg.r"
+    },
+    {
+      "source": "foot.r",
+      "target": "foot.r"
+    },
+    {
+      "source": "toes.r",
+      "target": "toes.r"
+    }
+  ],
+  "motionBone": "hips",
+  "translationScale": 1,
+  "clips": [
+    {
+      "source": "Walking_A",
+      "target": "Walk"
+    },
+    {
+      "source": "Cheer",
+      "target": "Celebrate"
+    }
+  ],
+  "contacts": [
+    "foot.l",
+    "foot.r"
+  ],
+  "fps": 30,
+  "triangles": 30000,
+  "lodRatio": 0.5,
+  "plants": []
+}

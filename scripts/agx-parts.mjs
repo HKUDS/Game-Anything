@@ -114,14 +114,24 @@ async function importsFor(root,files){
   if(unresolved.length)throw fail('unresolved-dependencies','Archive has imports that are not bundled for offline use',{unresolved});
   return resolved;
 }
+async function detail(id,request,options){
+  const row=checked(JSON.parse(await request('/'+id,2*1024*1024)));
+  if(row.id!==id)throw fail('invalid-component','AGX detail id changed');
+  if((options.expectedHash && row.sha256!==options.expectedHash) ||
+     (options.expectedVersion && row.packVersion!==options.expectedVersion))
+    throw fail('component-changed','Component changed since search. Review a fresh online result before selecting it.');
+  return row;
+}
+export async function inspectAgxPart(id,options={}){
+  if(!/^[a-f0-9]{16}$/.test(id))throw fail('invalid-id','Use an AGX asset id');
+  return detail(id,api(options).request,options);
+}
 export async function getAgxPart(id,destination,options={}){
   if(!/^[a-f0-9]{16}$/.test(id))throw fail('invalid-id','Use an AGX asset id');
   const directory=path.resolve(destination);
   if(existsSync(directory))throw fail('destination-exists','Choose a new destination directory');
   const started=Date.now(),{endpoint,request,timing}=api(options);
-  const row=checked(JSON.parse(await request('/'+id,2*1024*1024)));
-  if(row.id!==id)throw fail('invalid-component','AGX detail id changed');
-  if(options.expectedHash&&row.sha256!==options.expectedHash)throw fail('component-changed','Component changed since search. Review a fresh online result before selecting it.');
+  const row=await detail(id,request,options);
   const bytes=await request('/'+id+'/download',row.bytes);
   if(bytes.length!==row.bytes||sha256(bytes)!==row.sha256)throw fail('archive-mismatch','AGX archive byte count or SHA-256 differs from its current metadata');
   const parent=path.dirname(directory);mkdirSync(parent,{recursive:true});

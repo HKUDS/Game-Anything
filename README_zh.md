@@ -87,18 +87,18 @@
 
 ## 📰 近况
 
-- **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，再通过 Cloudflare 或 Pinggy [开启临时公网隧道](#和朋友在不同电脑上玩)。朋友用浏览器打开邀请链接就能加入，掉线后可在 30 秒内回到原来的座位。
-  - **给已有单机游戏加联机模式。** 用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 接入原有规则，保留单机入口。可以先预览改动，再决定是否应用。
-  - **把原生 Godot 场景做成游戏环境。** 用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的场景或纯游戏规则打包成带版本号的任务。用 JavaScript 和 Python 重放同一组操作，核对任务成功、失败或达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+- **2026-12-27** 🧩 **用[同一套 `ga` 命令](integrations/skills/ga-project/SKILL.md)开发和测试 Godot 4、Unity 6 和 Unreal Engine 5 项目。** 预览或撤销改动，[回放操作、复现故障、定位卡顿](harness/cli/lib/production/README.md)。[五个 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 可按需独立安装，用 Gameplay 调整连招判定，用 World 生成群岛，用 Art 在 Blender 中迁移动画，用 Narrative 找出剧情死路，用 Economy 算出玩家首次买不起道具时还差多少钱。在 [GameHub](gamehub/README.md#editable-components) 按引擎筛选可编辑组件、查看商用权限，再从 [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) [锁定版本并导入社区源码](gamehub/README.md#install-a-web-component-from-agx)，改编时保留原作者署名和许可证。
+
+- **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，通过 [Cloudflare 或 Pinggy](#和朋友在不同电脑上玩) 分享临时邀请链接。朋友用浏览器就能加入，掉线后有 30 秒重连。已有单机游戏可以用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 预览联机改动，沿用原有规则并保留单机模式。用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的 Godot 场景或独立规则打包成带版本号的任务，在 JavaScript 和 Python 中重放相同操作，核对成功、失败和达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **用更短的操作复现故障，找出一瞬间的卡顿。** 在 Godot 测试中，[回放工具](harness/cli/lib/production/README.md#automated-play-and-reproduction)把按键时长从 64 帧缩到 15 帧，仍能复现同一故障。另一个版本整体跑得更快，但同一个动作连续 5 次超过 12 毫秒的上限，被[分区性能检查](harness/cli/lib/production/README.md#performance-comparison-and-optimization)拦下。[游戏经济检查](harness/cli/lib/project/README.md#audit-a-game-economy)还能找出玩家第一次买不起的物品，支持预览和撤销 CSV 修改（[#100](https://github.com/HKUDS/Game-Anything/pull/100)）。
+
+<details>
+<summary>查看往期更新</summary>
 
 - **2026-12-24** 🛠️ **AI 现在能直接修改已有的 [Godot 4、Unity 6 和 Unreal Engine 5 工程](integrations/skills/ga-project/SKILL.md)。** 先预览改动，再应用或回滚。网页游戏可以请[独立 AI 玩家](integrations/HOSTS.md)试玩，改完再回放同一组操作。另有 [30 个可编辑组件](https://agx.cool/#/gamehub/assets)。
 
 - **2026-12-23** 🚂 **新增 20 个可试玩、可改编的 Canvas 场景。** 在《[鲸落驿](harness/reuse/community/folio-whalefall)》里，收集三点星火，点亮信号灯，搭上夜车。用 `find_parts` 搜索“鲸落驿”，就能找到示例和源码。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 在 [#93](https://github.com/HKUDS/Game-Anything/pull/93) 中贡献这 20 个场景。
-
-<details>
-<summary>展开 12 月 24 日更新详情和往期近况</summary>
 
 **第二关还能照搬第一关的解法吗？** 新的[关卡设计指南](integrations/skills/ga-level-design/SKILL.md)教你检查玩家在哪一步需要换策略。在[《三只玻璃瓶》试玩实验](eval/independent-player/README.md)中，加入倒水预览后，新玩家能在动手前说出水会在哪儿停。调整第二关目标后，重复第一关的操作也过不了关了。
 
