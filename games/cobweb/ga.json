@@ -1,0 +1,31 @@
+{
+  "id": "cobweb",
+  "version": "0.3.3",
+  "title": "Hoflabor – Schweinezyklus",
+  "genre": "Wirtschaftssimulation",
+  "domain": "Systemdynamik, Angebot und Nachfrage",
+  "engine": "plain",
+  "entry": "game/index.html",
+  "contributors": [
+    {
+      "name": "Game-Anything contributors"
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "file": "LICENSE"
+  },
+  "contentRating": "everyone",
+  "original": true,
+  "platforms": ["desktop", "phone"],
+  "playerModes": ["single"],
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "i18n": {
+    "locales": ["en", "de", "es", "fr", "pt", "it", "zh-CN", "zh-TW", "ja", "ko", "ru", "ar", "fa"],
+    "default": "en",
+    "dir": "game/i18n"
+  }
+}
