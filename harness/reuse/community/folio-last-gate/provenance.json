@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-last-gate",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-last-gate/index.mjs",
+  "sha256": "1c4bdc9dea9385f8d3605563e0e3939be70e7556705ff7beeb4c2a5f8ab989db",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "76283c8d2548c8a532ec141524feec28b71cade089e55df596f60e3e8237a86e",
+    "index.mjs": "1c4bdc9dea9385f8d3605563e0e3939be70e7556705ff7beeb4c2a5f8ab989db",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

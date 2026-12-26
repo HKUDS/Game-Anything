@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-hot-springs",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-hot-springs/index.mjs",
+  "sha256": "edbd64512f8c475892a176508e1c4775a3fdd3cf47d972420077427d466bc39a",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "22688832585f1a38eac517b67c857b46858afdc369e835a44476a2ad678eeead",
+    "index.mjs": "edbd64512f8c475892a176508e1c4775a3fdd3cf47d972420077427d466bc39a",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

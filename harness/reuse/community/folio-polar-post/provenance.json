@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-polar-post",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-polar-post/index.mjs",
+  "sha256": "93113fc301c5eb86c3f9aa2a8698f5128b7ebd6a4e068253cd6c83beea5b4891",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "010c0c1375f6b5a17ce4fc1011bdd201c110d6cb0322ca8844eaf4d63823fdf5",
+    "index.mjs": "93113fc301c5eb86c3f9aa2a8698f5128b7ebd6a4e068253cd6c83beea5b4891",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}
