@@ -87,14 +87,34 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 
 ## 📰 Haberler
 
+- **2026-12-28** 🚀 **Tek başınıza oyun geliştirirken de profesyonel bir ekibin araçlarını kullanabilirsiniz.** [Beş aracı](harness/cli/lib/workshop/README.md) birlikte kullanabilir veya mevcut projenize yalnızca ekibinizin ihtiyaç duyduğu aracı ekleyebilirsiniz.
+  - Oyun türüne göre tasarım önerileri bulun, oyuncuların ne sıklıkla geri döndüğünü ölçün ve etkinlikleri planlayın. Yerel bir sunucuyla buluta kaydetme ve lonca özellikleri ekleyin, NPC davranış ağaçları oluşturun ve artımlı derlemeden önce oyun varlıklarındaki çakışmaları tespit edin.
+  - Araçları 24 oyunda test ettik. Bunların 13’ünde [her strateji için aynı başlangıç değerleriyle 416 tur simüle ettik](harness/cli/lib/workshop/README.md#compare-game-strategies). Oyuna özel yapay zekâ stratejileri 392 tur, oyunların mevcut stratejileri 376 tur, genel strateji ise 30 tur kazandı.
+
+- **2026-12-27** 🧩 **Godot 4, Unity 6 ve Unreal Engine 5 projelerini [aynı `ga` komutlarıyla](integrations/skills/ga-project/SKILL.md) geliştirin ve test edin.** Değişiklikleri önizleyin veya geri alın, [girdileri yeniden oynatarak hataları tekrarlayın ve takılmaların yerini bulun](harness/cli/lib/production/README.md). Godot’ta 32 bölgeyle yapılan deneyde yüksek yük altında kare işleme ve bölge yükleme süreleri hâlâ hedefleri aşıyor.
+
+  📦 [Beş SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) arasından yalnızca ihtiyacınız olanları kurun. Gameplay ile komboları ayarlayın, World ile takımadalar oluşturun ve Art ile Blender’da animasyonları karakterler arasında aktarın. Narrative hikâyedeki çıkmazları bulur. Economy oyuncunun ilk kez hangi alışverişte ne kadar parasının eksik kaldığını gösterir. Aynı çalışma ortamını kullanan ekipler [CLI’yi çevrimdışı kullanım için paketleyebilir](harness/cli/lib/project/production/README.md#offline-cli-for-a-team). SDK dosyaları yazmadan önce içeriklerini ve özet değerlerini doğrular.
+
+  ⛴️ **Mürettebatı mı kurtaracaksınız, sürat teknesini mi takip edeceksiniz?** [Godot senaryosunda](harness/cli/lib/project/README.md#build-a-bilingual-campaign) İngilizce ve Çince arasında geçiş yapabilir, ikinci kez feribot ücreti ödemeden kaldığınız yerden devam edebilirsiniz. [#109](https://github.com/HKUDS/Game-Anything/pull/109) ile birleştirilen [#104](https://github.com/HKUDS/Game-Anything/pull/104) için [@TAN-Yiyang](https://github.com/TAN-Yiyang) kullanıcısına teşekkürler.
+
+  🧰 [GameHub](gamehub/README.md#editable-components) üzerinden düzenlenebilir bileşenleri motora göre filtreleyip ticari kullanım izinlerini kontrol edin. [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) üzerinden [sürümü sabitleyip topluluğun kaynak kodunu içe aktarın](gamehub/README.md#install-a-web-component-from-agx). Yazar bilgileri ve lisans korunur. Yerel dosyalardaki değişiklikleri `ga component audit` ile kontrol edin.
+
+  🎭 **Folio’ya 15 etkileşimli sahne ve 15 illüstrasyon eklendi.** [Tavus Kuşu Tiyatrosu](harness/reuse/community/folio-palazzo)’nda perdeyi açın ve fareyi hareket ettirerek dansçıyı sahnede yönlendirin. 30 eseri de [#110](https://github.com/HKUDS/Game-Anything/pull/110) kapsamında MIT lisansıyla paylaşan [@TAN-Yiyang](https://github.com/TAN-Yiyang) kullanıcısına teşekkürler.
+
+  🛠️ **Ajan API’sinde iki düzeltme.** Python’da `VecEnv.step_selected()` çağrısı döndükten sonra eylem nesnesini yeniden kullansanız bile kuyruktaki eylem değişmez ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). JavaScript istemcisi, stdio veya HTTP üzerinden gönderilen bir istek 4 MiB sınırını aştığında bu sınırı bildirir ve sıradaki isteği işler ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Her iki düzeltme için [@asahikiko](https://github.com/asahikiko) kullanıcısına teşekkürler.
+
+  🔒 Artık [güvenlik açıklarını GitHub üzerinden gizli olarak bildirebilirsiniz](https://github.com/HKUDS/Game-Anything/security/advisories/new).
+
+- **2026-12-26** 🕹️ **Farklı ağlardaki arkadaşlarınızla oynayın.** `ga online init` ile gerçek zamanlı bir iş birliği oyunu veya sıra tabanlı bir karşılaşma oluşturup [Cloudflare ya da Pinggy](#başka-bir-bilgisayardaki-arkadaşınızla-oynayın) üzerinden geçici davet bağlantısını paylaşın. Arkadaşlarınız tarayıcıdan katılıp bağlantı koparsa 30 saniye içinde geri dönebilir. [`ga online add`](integrations/skills/ga-online/SKILL.md) ile mevcut kuralları ve tek oyunculu modu koruyarak çok oyunculu mod değişikliklerini önizleyin. [`ga environment`](integrations/skills/ga-environment/SKILL.md) ile grafik arayüzü olmadan çalışan bir Godot sahnesini veya oyun kurallarını sürümlü bir görev olarak paketleyin. Başarı, başarısızlık ve adım sınırına ulaşma sonuçlarını doğrulamak için aynı girdileri JavaScript ve Python’da yeniden oynatın. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
+<details>
+<summary>Önceki güncellemeleri görüntüle</summary>
+
 - **2026-12-25** 🎮 **Hataları daha az karede yeniden üretin ve kısa takılmaları yakalayın.** Godot testinde [tekrar oynatma aracı](harness/cli/lib/production/README.md#automated-play-and-reproduction), tuşa basılı tutma süresini 64 kareden 15 kareye indirerek aynı hatayı yeniden üretti. [Bölüm bazında performans denetimi](harness/cli/lib/production/README.md#performance-comparison-and-optimization), genel olarak daha hızlı bir sürümü tek bir hareket beş denemenin tamamında 12 ms sınırını aştığı için eledi. [Ekonomi denetimi](harness/cli/lib/project/README.md#audit-a-game-economy), oyuncunun bakiyesinin yetmediği ilk alışverişi bulur ve CSV değişikliklerini önizleyip geri almanızı sağlar ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
 - **2026-12-24** 🛠️ **Mevcut [Godot 4, Unity 6 ve Unreal Engine 5 projelerini](integrations/skills/ga-project/SKILL.md) düzenleyin.** Değişiklikleri önizleyin, uygulayın veya geri alın. Tarayıcı oyunlarında [bağımsız bir yapay zekâ oyuncusunu](integrations/HOSTS.md) davet edip düzenlemeden sonra aynı girdileri yeniden oynatın. Ayrıca [30 düzenlenebilir bileşen](https://agx.cool/#/gamehub/assets) ekledik.
 
 - **2026-12-23** 🚂 **Oynayıp düzenleyebileceğiniz 20 yeni Canvas sahnesi.** [鲸落驿](harness/reuse/community/folio-whalefall) oyununda üç kıvılcım toplayın, sinyal ışığını yakın ve gece trenine binin. Demoyu ve kaynak kodunu bulmak için `find_parts` ile `鲸落驿` araması yapın. 20 sahneyi de [#93](https://github.com/HKUDS/Game-Anything/pull/93) ile projeye kazandıran [@TAN-Yiyang](https://github.com/TAN-Yiyang) kullanıcısına teşekkürler.
-
-<details>
-<summary>24 Aralık güncellemesinin ayrıntıları ve önceki haberler</summary>
 
 **İlk bölümün çözümünü tekrarlayarak ikinci bölümü geçebilir misiniz?** [Bölüm tasarımı rehberi](integrations/skills/ga-level-design/SKILL.md), oyuncunun nerede strateji değiştirmesi gerektiğini sınamayı gösteriyor. [Üç Cam Kavanoz deneyinde](eval/independent-player/README.md) önizleme eklenince yeni bir yapay zekâ oyuncusu suyun ne zaman duracağını öngörebildi. İkinci bölümün hedefi değişince ilk çözümü tekrarlamak artık işe yaramadı.
 
@@ -438,6 +458,22 @@ Kurucu ayrıca ajanın yaptıklarını ekran görüntüsüyle denetleyebilmesi i
 
 </details>
 
+### Başka bir bilgisayardaki arkadaşınızla oynayın
+
+Araçları yalnızca oyunu barındıran kişinin kurması gerekir. İki bilgisayar da aynı güvenilir ağdaysa oyunu başlatmak için şu komutları çalıştırın.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Terminaldeki adresi açın, özel bir oda oluşturun ve davet bağlantısını kopyalayın. Arkadaşınız tarayıcıdan bağlantıyı açarak katılabilir. Terminali açık tutun. Yalnızca kendi bilgisayarınızda denemek için `--lan` seçeneğini kaldırın. Farklı ağlardaysanız cloudflared kurun ve oyunu Cloudflare üzerinden geçici olarak internete açmak için `--lan` yerine `--tunnel` kullanın.
+
+OpenSSH kuruluysa `--pinggy` ile Pinggy üzerinden geçici bir tünel de açabilirsiniz. Her iki yöntem de adresi göstermeden önce internetten erişimi doğrular.
+
+Sıra tabanlı oyunlar için `turn` kullanın. Kuralları `harbor/online/game.mjs`, arayüzü ise `ui.mjs` dosyasında düzenleyin. Mevcut oyunları uyarlamak ve ters vekil sunucuyu yapılandırmak için [geliştirme kılavuzuna](integrations/skills/ga-online/SKILL.md) bakın.
+
 ## Paket İçeriği
 
 [Native](modes/native/) ve [Guided](modes/guided/) aynı [çalışma zamanını](harness/core/), [üretim araçlarını](harness/tools/), [medya geri bildirimini](harness/feedback/) ve [değerlendirmeyi](harness/evaluation/) paylaşır.
@@ -507,6 +543,7 @@ Oyun, gözlemleri, eylemleri, zorluğu ve tohum bölünmelerini `ga.json` içind
 
 | Komut | Ne alırsınız |
 | --- | --- |
+| `ga environment init <dir>` | JS ve Python için [yeniden oynatılabilir bir görev oluşturun, doğrulayın ve paketleyin](integrations/skills/ga-environment/SKILL.md). |
 | `ga env <dir>` | JSON Lines üzerinde bir oturum veya `--http <port>` ile geri döngü HTTP. |
 | `ga arena <dir>` | Sabit ve bekletilen görevlerde politika çalıştırmalarının sonuçları. |
 | `ga window <dir>` | Bir politikanın çalıştırmalarının %20-80'ini kazandığı zorluk kademeleri. |

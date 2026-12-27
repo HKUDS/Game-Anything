@@ -1,0 +1,10 @@
+{
+  "inner":"Knight_Head","shell":"Knight_Helmet","fps":30,
+  "resolution":128,"minCovered":500,"toleranceMeters":0.002,"maxExposedFraction":0.02,
+  "samples":[
+    {"clip":"Walk","frame":0,"expressions":[{"name":"CheekLeft","weight":0.9}]},
+    {"clip":"Walk","frame":16,"expressions":[]},
+    {"clip":"Celebrate","frame":25,"expressions":[]}
+  ],
+  "views":[{"id":"front","eye":[1,0.34,-0.4]},{"id":"side","eye":[0,0,1]},{"id":"top","eye":[0,1,0]}]
+}

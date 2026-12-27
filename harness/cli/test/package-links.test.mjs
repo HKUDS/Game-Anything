@@ -120,6 +120,13 @@ const trackedFiles = () => execFileSync('git', ['ls-files', '-z'], { cwd: root, 
 test('npm run pack:archive ships every README with valid local links', async (t) => {
   const { paths, docs, read } = await openArchive(t);
   assert.deepEqual(paths.filter(file=>file.includes('/__pycache__/')||file.endsWith('.pyc')),[]);
+  assert.deepEqual(paths.filter(file => /^gamehub\/[^/]+\.test\.mjs$/.test(file)), []);
+  assert.ok(!paths.includes('harness/cli/test/hub-extensions.test.mjs'));
+  for (const id of ['pier', 'beacon', 'breaker']) {
+    const folder = 'gamehub/library/' + id + '/';
+    const manifest = JSON.parse(read(folder + 'extension.json'));
+    for (const file of manifest.files) assert.ok(paths.includes(folder + file.path), folder + file.path);
+  }
   assert.ok(paths.includes('integrations/skills/ga-game-design/SKILL.md'));
   assert.ok(!paths.some(file=>file.includes('/ga-craft/')));
   const entries = paths.filter(file => file.endsWith('/SKILL.md'));

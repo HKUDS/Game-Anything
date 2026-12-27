@@ -32,6 +32,12 @@ Hand-place the lamp in port.tscn before planning. To test a conflict, edit pier.
 Apply will refuse the stale plan. Save and close the editor before applying or restoring changes.
 There is no live editor integration or protection against another process racing the final rename.
 
+## Game development and content
+
+See [individual production operations](production/README.md) for attack timing, a third-person
+practice scene, route construction and scoped resizing, Blender processing, quests, audio and ledger audits.
+The original world pier operation remains available.
+
 ## Stable boundaries
 
 Keep Agent instructions and CLI parsing thin. Both call the SDK. The host owns capability lookup,
@@ -139,3 +145,68 @@ The detour still ends with 6. Omit `--out` to receive the files inline as JSON.
   Cells accept identifiers or unsigned integers with optional double quotes.
   Review `candidate.csv` and the cell addresses in `audit.json`. Run the worksheet
   operation on `undo.json` in a fresh directory to restore the original CSV bytes.
+
+## Build a bilingual campaign
+
+![Campaign preview with two choices at Lantern Harbour](production/examples/campaign.png)
+
+From the repository root, choose a new directory inside a Godot 4 project.
+The example uses built-in tones and needs no external map or voice pack.
+
+~~~sh
+node harness/cli/ga.mjs project invoke --tool narrative --operation campaign \
+  --input harness/cli/lib/project/production/examples/campaign.json --out path/to/game/story
+~~~
+
+Run the generated `journey.tscn` in Godot. Press **E** to talk, **1** to rescue
+the crew or **2** to pursue the boat, then **→** to visit Highland. Press **E**,
+**1**, **→**, **E**, then **F1** to pay for the ferry. The rescue route ends
+with zero cells and pursuit leaves one. **T** switches languages. Reopen the scene
+to resume, or choose another exported `slot` to try the other branch.
+The scene uses `res://atlas/archipelago.tscn` when present. Clear `world_scene`
+for standalone travel or set it to a [custom atlas](production/README.md).
+
+- **quest** accepts the smaller [quest example](production/examples/narrative.json).
+  It checks both subtitle tables, prerequisites and paths to an ending. The generated
+  `routes.json` records completion choices by node and acquired flags. Optional
+  voice entries need both languages. Use relative WAV or OGG paths or explicit
+  `mute`. Provide the audio separately in the output directory before importing.
+- **campaign** adds locations, rewards, purchases and local saves. Custom scenes
+  can call `sync_region(id, district)` to apply configured visibility changes
+  after loading a region or committing a transaction. Pass `audit_input("playtest")`
+  from a session with transactions to the economy replay operation.
+- **reprice** takes the previous campaign as `campaign`, a higher `version` and
+  `edits` such as `[{"key":"sail","from":6,"to":7}]`. Check the generated
+  `changes.json` before replacing a bundle. A completed payment keeps its original
+  amount. If an amount has recorded dialogue, include matching bilingual takes.
+
+Saves alternate between two files in `user://ga_campaign/<campaign>/<slot>`.
+When another local window commits first, press **R** to reload the winning save.
+For an interrupted writer, inspect the slot on the same machine and in the same
+PID namespace with `node recover-slot.mjs SLOT_DIRECTORY`. Only after confirming
+the writer has stopped, repeat with `--release OWNER` using the exact reported
+marker. This archives the banks and staged files before releasing the lock.
+Keep the recovery output private because it includes local paths and process IDs.
+
+## Offline SDK selection
+
+Run `node harness/cli/lib/project/pack-sdk.mjs godot /tmp/godot-sdk` with a new
+destination. Choose godot, unity, unreal, gameplay, world, art, narrative, economy,
+qa, performance or release. Compare sdk-lock.json with the previous release for
+added, changed and removed files. Run `npm pack /tmp/godot-sdk` and install the
+resulting .tgz with `npm install --offline --ignore-scripts --save-exact ./<archive>`
+in the consuming workspace. Keep the archive, npm integrity lock and SDK digest together.
+An engine package contains only that adapter and local support code.
+
+~~~js
+import {open} from '@game-anything/godot';
+console.log(open('./harbor').execute('inspect', {}));
+~~~
+
+Use `invoke(operation, input)` for content. QA, performance and release expose
+`operations` and `invoke(action, request, {trusted:true})` for reviewed inputs.
+These three ship shared runtime and build adapters. No engine binary, network
+service, Hub or environment interface is needed to import them.
+Remove a tool with `npm uninstall --offline --ignore-scripts @game-anything/godot`.
+Keep generated game files and local journals. Restore a previous archive and its
+matching lock to downgrade. Engine projects are never migrated during installation.

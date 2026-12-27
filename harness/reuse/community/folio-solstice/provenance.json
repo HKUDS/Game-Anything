@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-solstice",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-solstice/index.mjs",
+  "sha256": "7992f8893d67474ce9d6d87f4f11b2974005919ce3857ea48e679b2cf1f4c05f",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "a49967b1a2c0900b7440ec5a2488a405bf377374ddec794dd44997620d26316a",
+    "index.mjs": "7992f8893d67474ce9d6d87f4f11b2974005919ce3857ea48e679b2cf1f4c05f",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

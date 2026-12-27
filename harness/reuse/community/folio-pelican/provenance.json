@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-pelican",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-pelican/index.mjs",
+  "sha256": "7337e37523e9f1999846715321be7a702972c060930cbb5d58137095a4b7896e",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "f3a5aa01743f6e78f58ac775134ffbcea8688a30699062bf12550a5e6b0f31f0",
+    "index.mjs": "7337e37523e9f1999846715321be7a702972c060930cbb5d58137095a4b7896e",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

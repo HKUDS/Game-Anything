@@ -26,7 +26,7 @@ test('pack smoke follows declared looks and shared changes cover every pack', ()
   }
 });
 
-test('only a release PR or manual candidate requests all template reports', t => {
+test('release PRs, manual candidates and pushes without a reliable base request all template reports', t => {
   const cwd = mkdtempSync(path.join(tmpdir(), 'ga-ci-plan-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
@@ -57,4 +57,9 @@ test('only a release PR or manual candidate requests all template reports', t =>
   git('commit', '-qm', 'docs');
   assert.deepEqual(plan('pull_request'), { checks: [], packs: [], composition: false });
   assert.deepEqual(plan('push', before), { checks: [], packs: full.packs, composition: true });
+  assert.deepEqual(plan('push', git('rev-parse', 'HEAD^')), { checks: [], packs: [], composition: false });
+  const unrelated = git('commit-tree', 'HEAD^{tree}', '-m', 'previous branch tip');
+  for (const unavailable of ['', '0'.repeat(40), 'e'.repeat(40), unrelated]) {
+    assert.deepEqual(plan('push', unavailable), full);
+  }
 });

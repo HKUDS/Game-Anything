@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-farrier",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-farrier/index.mjs",
+  "sha256": "cbcf283c5820d7abf960cf444cb6873f1e7d1b7c5ac361231381da006a0d2840",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "a7fe0cd96ac162acfc616f1e57fe45487e015aff75e1e91c78ab4a4f08a0e4a6",
+    "index.mjs": "cbcf283c5820d7abf960cf444cb6873f1e7d1b7c5ac361231381da006a0d2840",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

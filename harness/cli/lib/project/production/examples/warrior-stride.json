@@ -1,0 +1,232 @@
+{
+  "joints": [
+    {
+      "source": "root",
+      "target": "root"
+    },
+    {
+      "source": "hips",
+      "target": "hips"
+    },
+    {
+      "source": "spine",
+      "target": "spine"
+    },
+    {
+      "source": "chest",
+      "target": "chest"
+    },
+    {
+      "source": "head",
+      "target": "head"
+    },
+    {
+      "source": "upperarm.l",
+      "target": "upperarm.l"
+    },
+    {
+      "source": "lowerarm.l",
+      "target": "lowerarm.l"
+    },
+    {
+      "source": "wrist.l",
+      "target": "wrist.l"
+    },
+    {
+      "source": "hand.l",
+      "target": "hand.l"
+    },
+    {
+      "source": "upperleg.l",
+      "target": "upperleg.l"
+    },
+    {
+      "source": "lowerleg.l",
+      "target": "lowerleg.l"
+    },
+    {
+      "source": "foot.l",
+      "target": "foot.l"
+    },
+    {
+      "source": "toes.l",
+      "target": "toes.l"
+    },
+    {
+      "source": "upperarm.r",
+      "target": "upperarm.r"
+    },
+    {
+      "source": "lowerarm.r",
+      "target": "lowerarm.r"
+    },
+    {
+      "source": "wrist.r",
+      "target": "wrist.r"
+    },
+    {
+      "source": "hand.r",
+      "target": "hand.r"
+    },
+    {
+      "source": "upperleg.r",
+      "target": "upperleg.r"
+    },
+    {
+      "source": "lowerleg.r",
+      "target": "lowerleg.r"
+    },
+    {
+      "source": "foot.r",
+      "target": "foot.r"
+    },
+    {
+      "source": "toes.r",
+      "target": "toes.r"
+    },
+    {
+      "source": "handslot.r",
+      "target": "handslot.r"
+    }
+  ],
+  "motionBone": "hips",
+  "translationScale": 1,
+  "clips": [
+    {
+      "source": "Walking_A",
+      "target": "Walk"
+    },
+    {
+      "source": "Interact",
+      "target": "Reach"
+    },
+    {
+      "source": "Hit_A",
+      "target": "Hurt"
+    },
+    {
+      "source": "Interact",
+      "target": "Cut"
+    }
+  ],
+  "contacts": [
+    "foot.l",
+    "foot.r",
+    "hips",
+    "hand.r",
+    "handslot.r"
+  ],
+  "fps": 120,
+  "triangles": 30000,
+  "lodRatio": 0.5,
+  "plants": [
+    {
+      "clip": "Walk",
+      "bone": "foot.l",
+      "start": 4,
+      "end": 52,
+      "release": 12,
+      "maxShift": 0.32
+    },
+    {
+      "clip": "Walk",
+      "bone": "foot.r",
+      "start": 68,
+      "end": 116,
+      "release": 12,
+      "maxShift": 0.32
+    }
+  ],
+  "soleFit": {
+    "feet": [
+      {
+        "bone": "foot.l",
+        "mesh": "Skeleton_Warrior_LegLeft"
+      },
+      {
+        "bone": "foot.r",
+        "mesh": "Skeleton_Warrior_LegRight"
+      }
+    ],
+    "floorY": 0,
+    "grade": {
+      "x": 0,
+      "z": 0
+    },
+    "selection": "footWeights",
+    "maxCorrection": 0.18,
+    "maxError": 0.0005,
+    "maxTiltDegrees": 75,
+    "minBendDegrees": 8,
+    "swing": {
+      "maxLift": 0.18,
+      "clearance": 0.003,
+      "substeps": 4
+    },
+    "lockLod": true,
+    "rigidBand": {
+      "height": 0.025,
+      "fade": 0.035
+    }
+  },
+  "strideFit": [
+    {
+      "clip": "Walk",
+      "maxSpeed": 3,
+      "maxResidual": 0.17,
+      "substeps": 8,
+      "maxDrift": 0.0005
+    }
+  ],
+  "constantSurfaces": [
+    "Skeleton_Warrior_Eyes"
+  ],
+  "preserveMeshes": [
+    "Skeleton_Warrior_Helmet",
+    "Skeleton_Warrior_Cloak",
+    "Skeleton_Warrior_Eyes",
+    "Skeleton_Warrior_Jaw",
+    "Skeleton_Warrior_Head"
+  ],
+  "rotationTracks": [
+    {
+      "clip": "Cut",
+      "bone": "upperarm.r",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "keys": [
+        {
+          "frame": 0,
+          "degrees": 0
+        },
+        {
+          "frame": 28,
+          "degrees": -54
+        },
+        {
+          "frame": 48,
+          "degrees": -50
+        },
+        {
+          "frame": 64,
+          "degrees": -25
+        },
+        {
+          "frame": 80,
+          "degrees": 8
+        },
+        {
+          "frame": 95,
+          "degrees": 12
+        },
+        {
+          "frame": 126,
+          "degrees": 0
+        }
+      ]
+    }
+  ]
+}

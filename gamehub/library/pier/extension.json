@@ -1,0 +1,72 @@
+{
+  "schema": "ga.hub.extension/1",
+  "id": "pier",
+  "version": "1.1.0",
+  "kind": "tool",
+  "source": null,
+  "authors": [
+    "game-anything"
+  ],
+  "parents": [],
+  "targets": [
+    {
+      "adapter": "godot",
+      "platform": "macos",
+      "tested": [
+        "4.7.2"
+      ]
+    }
+  ],
+  "permissions": {
+    "display": true,
+    "evaluate": true,
+    "reuse": true,
+    "distribute": true,
+    "modify": true,
+    "commercial": true,
+    "environment": true
+  },
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "dependencies": [],
+  "example": "project.godot",
+  "effects": [
+    "layout.pier"
+  ],
+  "files": [
+    {
+      "path": "pier.gd",
+      "license": "MIT"
+    },
+    {
+      "path": "LICENSE",
+      "license": "MIT"
+    },
+    {
+      "path": "demo.gd",
+      "license": "MIT"
+    },
+    {
+      "path": "demo.tscn",
+      "license": "MIT"
+    },
+    {
+      "path": "project.godot",
+      "license": "MIT"
+    }
+  ],
+  "title": {
+    "zh": "活动栈桥",
+    "en": "Timber pier"
+  },
+  "guide": {
+    "zh": "沿曲线锚点生成不会挡路的桥。改 anchors 和 width，打开 rail 变成矿道。",
+    "en": "Build a bridge along a path. Edit anchors and width, then set rail for a mine track."
+  },
+  "failure": {
+    "zh": "宽度低于 1.2 米或两端不等高会报错。",
+    "en": "Widths under 1.2 m and sloped spans fail."
+  },
+  "testedAt": "2026-12-26",
+  "changes": "Standalone component. Package and script checks only. Native runtime verification pending."
+}

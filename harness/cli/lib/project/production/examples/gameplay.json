@@ -1,0 +1,1 @@
+{"id":"sweep","tickRate":60,"startup":6,"active":3,"recovery":12,"cancel":[10,14],"cost":4,"damage":12,"hit":"impact","sound":"steel","effect":"arc"}

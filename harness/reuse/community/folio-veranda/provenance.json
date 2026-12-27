@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-veranda",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-veranda/index.mjs",
+  "sha256": "1ee7e3544016e8b470261ae07b4909805798e31085690341ac628505aa8acc3e",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0637855e3d330b78d1135028b9eee6a2256fc48c311ab36aa109d5ee56cdd030",
+    "index.mjs": "1ee7e3544016e8b470261ae07b4909805798e31085690341ac628505aa8acc3e",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

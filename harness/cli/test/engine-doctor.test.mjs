@@ -27,7 +27,7 @@ test('engine doctor selects the supported component editor with WebGL and detect
   file('editors/6000.0.25f1/Unity.app/Contents/MacOS/Unity');
   file('editors/6000.0.23f1/Unity.app/Contents/PlaybackEngines/WebGLSupport/module');
   file('Library/Unity/licenses/UnityEntitlementLicense.xml', 'fake fixture credential');
-  const godot = file('bin/godot', '#!/bin/sh\n[ "$1" = --version ] || exit 9\nprintf "4.5.1.stable.official.f62fdbde1\\n"\n');
+  const godot = file('bin/godot', '#!/bin/sh\n[ "$1" = --version ] && [ "$2" = --headless ] || exit 9\nprintf "4.5.1.stable.official.f62fdbde1\\n"\n');
   const template = 'Library/Application Support/Godot/export_templates/4.5.1.stable';
   file(template + '/web_nothreads_release.zip');
   const result = engineInventory(options);

@@ -1,0 +1,5 @@
+[
+  {"id":"HarbourBluff","from":-72,"to":43,"reach":6,"terrace":0.35},
+  {"id":"BasaltSteps","from":43,"to":188,"reach":21,"terrace":0.78},
+  {"id":"Cape","from":188,"to":245,"reach":15,"terrace":0.52}
+]

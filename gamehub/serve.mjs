@@ -1,3 +1,4 @@
+import { discover, library } from './extensions.mjs';
 import { createServer } from 'node:http';
 import { realpath } from 'node:fs/promises';
 import path from 'node:path';
@@ -150,6 +151,7 @@ export async function serveHub(port = 0, { root: workspace = process.cwd(), stan
       version: 1, games: [...catalog.values()].map(({ game }) => game).filter((game) => game.preview === true),
     }, lobbyHeaders);
     if (route === '/registry.json') return json(req, res, { version: 1, games: accepted }, lobbyHeaders);
+    if (route === '/hub/components.json') return json(req,res,discover(library()),lobbyHeaders);
     if (route === '/hub/mods.json') return json(req, res, hubCatalog(buildModCatalog().catalog), lobbyHeaders);
     const modFile = /^\/hub\/mod-downloads\/([a-z0-9-]+)\/(player\.zip)$/.exec(route);
     if (modFile) {

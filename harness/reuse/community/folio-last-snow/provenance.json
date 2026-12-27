@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-last-snow",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-last-snow/index.mjs",
+  "sha256": "77eedbb097c15755233f8142f8e31a36a164f28926c24757e1a79e4850a6b003",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "6821894b509f55af2764c87d5fa4667cb3944ffd10cecb2725667ba52b28514d",
+    "index.mjs": "77eedbb097c15755233f8142f8e31a36a164f28926c24757e1a79e4850a6b003",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

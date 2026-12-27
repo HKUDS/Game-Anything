@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-shutter",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-shutter/index.mjs",
+  "sha256": "82715a96d8d9444cb996b154353ac0c31b1ccabf66c557b659b56f5ab23809fa",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "efeeb4fe0d0e5c5acb2feef5e2f8e0ee0ea6ed9f12c05d08e0aef5660658ee86",
+    "index.mjs": "82715a96d8d9444cb996b154353ac0c31b1ccabf66c557b659b56f5ab23809fa",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

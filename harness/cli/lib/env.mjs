@@ -249,7 +249,7 @@ async function openEnvWorker(sources, manifest, identity, pixelSource) {
 
 export async function loadEnv(dir) {
   const root = await realpath(dir);
-  const { openPackageFile } = await import('../../core/runtime.mjs');
+  const { openPackageFile } = await import('../../core/package-file.mjs');
   async function read(parts, optional = false) {
     let opened;
     try { opened = await openPackageFile(root, parts); }
@@ -360,7 +360,7 @@ function protocol(env) {
           if (op.startsWith('pixels.')) {
             check(env.enqueue, 'Pixel-v1 requires a native environment');
             result = env.enqueue(op, args)();
-          } else result = env[op](...args);
+          } else result = await env[op](...args);
           break;
         }
         case 'legal': result = env.legal(p.seat); break;

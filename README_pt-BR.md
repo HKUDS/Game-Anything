@@ -87,14 +87,34 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
+- **2026-12-28** 🚀 **Ferramentas de estúdio para quem desenvolve jogos por conta própria.** Combine as [cinco ferramentas](harness/cli/lib/workshop/README.md) ou integre ao projeto atual só a ferramenta de que sua equipe precisa.
+  - Busque soluções de design por gênero, analise a retenção de jogadores e agende eventos. Use um backend local para oferecer salvamento na nuvem e guildas, crie árvores de comportamento para NPCs e detecte conflitos entre assets antes de uma build incremental.
+  - Testamos as ferramentas em 24 jogos. Em 13 deles, [simulamos 416 partidas por estratégia com as mesmas sementes](harness/cli/lib/workshop/README.md#compare-game-strategies). As estratégias de IA adaptadas a cada jogo venceram 392 partidas, as originais venceram 376 e a estratégia genérica venceu 30.
+
+- **2026-12-27** 🧩 **Desenvolva e teste projetos do Godot 4, Unity 6 e Unreal Engine 5 com [uma única CLI, `ga`](integrations/skills/ga-project/SKILL.md).** Visualize ou desfaça alterações e [repita comandos para reproduzir falhas e localizar travamentos](harness/cli/lib/production/README.md). Sob carga alta, o teste experimental com 32 distritos no Godot ainda excede os limites de tempo por quadro e de carregamento das regiões.
+
+  📦 Escolha quais dos [cinco SDKs](harness/cli/lib/project/production/README.md#single-package-and-tests) instalar. Ajuste combos com Gameplay, gere arquipélagos com World e transfira animações entre personagens no Blender com Art. Narrative identifica caminhos sem saída na história e Economy mostra quando o saldo do jogador fica insuficiente pela primeira vez e quanto falta. Equipes com ambientes idênticos podem [preparar a CLI para uso offline](harness/cli/lib/project/production/README.md#offline-cli-for-a-team). O SDK verifica o conteúdo e os hashes antes de gravar os arquivos.
+
+  ⛴️ **Resgatar a tripulação ou perseguir a lancha?** Na [campanha do Godot](harness/cli/lib/project/README.md#build-a-bilingual-campaign), alterne entre inglês e chinês e retome a rota escolhida sem pagar a travessia duas vezes. Agradecemos a [@TAN-Yiyang](https://github.com/TAN-Yiyang) pela contribuição no PR [#104](https://github.com/HKUDS/Game-Anything/pull/104), integrada no [#109](https://github.com/HKUDS/Game-Anything/pull/109).
+
+  🧰 No [GameHub](gamehub/README.md#editable-components), filtre componentes editáveis por motor e confira as permissões de uso comercial. No [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component), [fixe uma versão e importe o código da comunidade](gamehub/README.md#install-a-web-component-from-agx) mantendo os créditos e a licença. Use `ga component audit` para ver quais arquivos locais mudaram.
+
+  🎭 **O Folio ganhou 15 cenas interativas e 15 ilustrações.** Abra as cortinas do [Teatro do Pavão](harness/reuse/community/folio-palazzo) e mova o ponteiro para guiar a bailarina pelo palco. Agradecemos a [@TAN-Yiyang](https://github.com/TAN-Yiyang) por compartilhar as 30 obras sob a licença MIT no PR [#110](https://github.com/HKUDS/Game-Anything/pull/110).
+
+  🛠️ **Correções na API de agentes.** Em Python, após o retorno de `VecEnv.step_selected()`, você pode reutilizar o objeto sem alterar a ação que já está na fila ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). Quando uma requisição via stdio ou HTTP ultrapassa 4 MiB, o cliente JavaScript informa o limite e processa a próxima requisição ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Agradecemos a [@asahikiko](https://github.com/asahikiko) pelas duas correções.
+
+  🔒 Agora você pode [relatar uma vulnerabilidade em particular](https://github.com/HKUDS/Game-Anything/security/advisories/new) pelo GitHub.
+
+- **2026-12-26** 🕹️ **Jogue com amigos em redes diferentes.** Crie um jogo cooperativo em tempo real ou por turnos com `ga online init` e compartilhe um link temporário via [Cloudflare ou Pinggy](#jogue-com-alguém-em-outro-computador). Seus amigos entram pelo navegador e têm 30 segundos para se reconectar. Com [`ga online add`](integrations/skills/ga-online/SKILL.md), confira as mudanças antes de adicionar o modo multijogador e mantenha as regras e o modo solo. Use [`ga environment`](integrations/skills/ga-environment/SKILL.md) para empacotar uma cena do Godot sem interface gráfica ou só as regras como tarefa com controle de versão. Repita as ações em JavaScript e Python para verificar sucesso, falha e interrupção pelo limite de passos. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
+<details>
+<summary>Ver atualizações anteriores</summary>
+
 - **2026-12-25** 🎮 **Reproduza falhas em menos quadros e detecte travamentos breves.** Em um teste no Godot, a [ferramenta de reprodução](harness/cli/lib/production/README.md#automated-play-and-reproduction) reduziu de 64 para 15 quadros o tempo de pressão do botão e reproduziu a mesma falha. Os [limites por trecho](harness/cli/lib/production/README.md#performance-comparison-and-optimization) barraram uma versão mais rápida no geral porque uma ação ultrapassou 12 ms nas cinco execuções. A [auditoria da economia](harness/cli/lib/project/README.md#audit-a-game-economy) identifica a primeira compra que o saldo não cobre e permite visualizar e desfazer edições em CSV ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
 - **2026-12-24** 🛠️ **Edite projetos existentes em [Godot 4, Unity 6 e Unreal Engine 5](integrations/skills/ga-project/SKILL.md).** Visualize, aplique ou desfaça alterações. Em jogos de navegador, convide um [jogador de IA independente](integrations/HOSTS.md) e repita os comandos após a edição. Também adicionamos [30 componentes editáveis](https://agx.cool/#/gamehub/assets).
 
 - **2026-12-23** 🚂 **20 novas cenas em Canvas para jogar e adaptar.** Em [鲸落驿](harness/reuse/community/folio-whalefall), colete três faíscas, acenda o sinal e embarque no trem noturno. Busque `鲸落驿` com `find_parts` para encontrar a demonstração e o código-fonte. Agradecemos a [@TAN-Yiyang](https://github.com/TAN-Yiyang) pelas 20 cenas enviadas no PR [#93](https://github.com/HKUDS/Game-Anything/pull/93).
-
-<details>
-<summary>Detalhes de 24 de dezembro e novidades anteriores</summary>
 
 **Dá para passar da segunda fase repetindo a primeira?** O [guia de design de fases](integrations/skills/ga-level-design/SKILL.md) mostra como identificar onde o jogador precisa mudar de estratégia. No [experimento dos três frascos](eval/independent-player/README.md), uma prévia permitiu que outro jogador de IA previsse quando a água pararia de fluir. Com a nova meta da segunda fase, repetir a solução da primeira deixou de funcionar.
 
@@ -438,6 +458,22 @@ O instalador também baixa o Chromium para que o agente consiga tirar capturas d
 
 </details>
 
+### Jogue com alguém em outro computador
+
+Só quem hospeda a partida precisa instalar as ferramentas. Se os dois computadores estiverem na mesma rede de confiança, execute os comandos abaixo no computador que vai hospedar o jogo.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Abra o endereço exibido, crie uma sala privada e copie o link de convite. A outra pessoa entra pelo navegador. Mantenha o terminal aberto. Para testar apenas no seu computador, omita `--lan`. Se estiverem em redes diferentes, instale o cloudflared e troque `--lan` por `--tunnel` para publicar o jogo temporariamente pela Cloudflare.
+
+Com o OpenSSH instalado, você também pode usar `--pinggy` para abrir um túnel público temporário pelo Pinggy. As duas opções verificam o acesso pela internet antes de mostrar o endereço.
+
+Para criar um jogo por turnos, use `turn`. Edite as regras em `harbor/online/game.mjs` e a interface em `ui.mjs`. Consulte o [guia de criação](integrations/skills/ga-online/SKILL.md) para adaptar jogos existentes e configurar um proxy reverso.
+
 ## O que há dentro
 
 [Native](modes/native/) e [Guided](modes/guided/) compartilham o [runtime](harness/core/), as [ferramentas de produção](harness/tools/), o [feedback de mídia](harness/feedback/) e a [avaliação](harness/evaluation/).
@@ -507,6 +543,7 @@ O jogo declara observações, ações, dificuldade e divisões de sementes em `g
 
 | Comando | O que você recebe |
 | --- | --- |
+| `ga environment init <dir>` | [Crie, verifique e empacote uma tarefa reproduzível](integrations/skills/ga-environment/SKILL.md) em JS e Python. |
 | `ga env <dir>` | Uma sessão sobre JSON Lines, ou HTTP em loopback com `--http <port>`. |
 | `ga arena <dir>` | Resultados de execuções de políticas em tarefas fixas e reservadas. |
 | `ga window <dir>` | As faixas de dificuldade em que uma política vence de 20 a 80% das execuções. |

@@ -512,6 +512,13 @@ function changedPaths(before, after) {
 async function main() {
   useManagedRuntime();
   const argv = process.argv.slice(2);
+  if (['online', 'environment'].includes(argv[0])) {
+    try { return await (await import('./lib/author/index.mjs')).author(...argv); }
+    catch (error) {
+      if (argv[0] === 'online' && error.constructor === Error) throw new UsageError(error.message);
+      throw error;
+    }
+  }
   if (argv.length === 1 && argv[0] === '--version') {
     console.log(VERSION);
     return 0;
@@ -553,6 +560,9 @@ async function main() {
   }
   const { args } = parsed;
   const [cmd, dir, dir2] = args._;
+  if (Object.hasOwn((await import('./lib/workshop/catalog.mjs')).modules, cmd)) {
+    return (await import('./lib/workshop/cli.mjs')).command(args);
+  }
   const catalogOptions = { offline: args.offline === true, cacheDir: process.env.GA_REUSE_CACHE ??
     path.join((await import('node:os')).homedir(), '.cache/game-anything/reuse') };
   const checkRevision = async catalog => {
@@ -651,6 +661,17 @@ async function main() {
     ...(args['lesson-platform'] && {platform:args['lesson-platform']})
   };
   if (cmd === 'help') { console.log(renderHelp('help', STUDIO_ROSTER.map(({ id }) => id), args.all)); return 0; }
+  if (cmd === 'component') {
+    try {
+      const { component } = await import('../../gamehub/extension-cli.mjs');
+      console.log(JSON.stringify(await component(args), null, args.json ? 0 : 2));
+      return 0;
+    } catch (err) {
+      if (args.json) console.log(JSON.stringify({status:'failed',message:err.message,code:err.code,retryAfterSeconds:err.retryAfterSeconds}));
+      else console.error(err.message);
+      return err.exit ?? 2;
+    }
+  }
   if (cmd === 'production') return (await import('./lib/production/index.mjs')).productionCommand(args);
   if (cmd === 'unreal' || cmd === 'unity' || cmd === 'godot' || cmd === 'project' || cmd === 'world') {
     const { projectCommand } = await import('./lib/project/commands.mjs');

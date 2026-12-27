@@ -12,10 +12,14 @@ function json(filename) {
 
 async function execute(args) {
   const [group, action, dir] = args._;
-  if (args.out && !(group === 'project' && action === 'invoke')) {
+  if (args.out && dir) {
     const dest = path.join(fs.realpathSync(path.dirname(args.out)), path.basename(args.out));
     const relative = path.relative(fs.realpathSync(dir), dest);
     requireThat(relative.startsWith('..' + path.sep) || path.isAbsolute(relative), 'Place --out outside project');
+  }
+  if (group === 'world' && action === 'benchmark') {
+    const { benchmark } = await import('./production/offscreen.mjs');
+    return benchmark(dir, args.out, {trusted:args['trusted-package']});
   }
   const engines = { godot: openGodot, unity: openUnity, unreal: openUnreal };
   if (Object.hasOwn(engines, group)) {
@@ -29,8 +33,30 @@ async function execute(args) {
   const host = projectHost({ dataDir: process.env.GA_PROJECT_DATA });
   if (action === 'capabilities') return host.discover();
   if (action === 'invoke') {
-    requireThat(!args.out || args.tool === 'economy', '--out requires an economy operation');
-    const result = host.invoke(args.tool, args.operation, json(args.input));
+    const input = json(args.input);
+    if (args.model || args.low) {
+      requireThat(args.tool === 'art' && args.operation === 'fit' && !args.motion && !args.target && !args.blend && !args.derive,
+        'Use art fit with --model and --low');
+      const { inspectFit } = await import('./production/fit.mjs');
+      const { engineInventory } = await import('../doctor-engines.mjs');
+      return inspectFit(input,args.out,{trusted:args['trusted-package'],model:args.model,low:args.low,
+        godot:engineInventory({godotOnly:true}).godot?.bin});
+    }
+    if (args.motion || args.target) {
+      requireThat(args.tool === 'art' && args.operation === 'retarget' && !args.blend && !args.derive, 'Use art retarget with --motion and --target');
+      const { retargetAsset } = await import('./production/blender.mjs');
+      return retargetAsset(input,args.out,{ trusted:args['trusted-package'],source:args.motion,target:args.target });
+    }
+    if (args.tool === 'art' && args.operation === 'batch' && args.derive && !args.blend) {
+      const { deriveBatch } = await import('./production/blender.mjs');
+      return deriveBatch(input,args.out,{trusted:args['trusted-package'],root:path.dirname(path.resolve(args.input))});
+    }
+    if (args.derive || args.blend) {
+      requireThat(args.tool === 'art' && args.operation === 'prepare', 'Only art prepare accepts Blender options');
+      const { deriveAsset } = await import('./production/blender.mjs');
+      return deriveAsset(input, args.out, { trusted:args['trusted-package'], source:args.blend });
+    }
+    const result = host.invoke(args.tool, args.operation, input);
     if (!args.out) return result;
     const { writeBundle } = await import('./production/common.mjs');
     return writeBundle(args.out, result);

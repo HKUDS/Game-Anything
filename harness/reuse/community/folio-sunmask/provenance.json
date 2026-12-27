@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-sunmask",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-sunmask/index.mjs",
+  "sha256": "812ace48485e1ea3327ef6203efb5b390713b68d08d29e80edf6fee44f98bd5e",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "72b2a9461f4648e46169688194fa09e0f11e7b8d62ebdea25642cd3fade1b94d",
+    "index.mjs": "812ace48485e1ea3327ef6203efb5b390713b68d08d29e80edf6fee44f98bd5e",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

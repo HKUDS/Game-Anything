@@ -1,6 +1,6 @@
 name: Templates
 
-# Full reports run on version-changing PRs or a manually selected release candidate.
+# Run full reports for release PRs, manual candidates and pushes without a reliable base.
 on:
   workflow_dispatch:
   push:

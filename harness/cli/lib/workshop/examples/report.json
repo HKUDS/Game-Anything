@@ -1,0 +1,7 @@
+{
+  "origin": "simulation",
+  "asOf": "2026-03-09T00:00:00-07:00",
+  "zone": "America/Los_Angeles",
+  "steps": ["run", "jump", "land", "dock"],
+  "days": [1, 7]
+}

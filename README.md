@@ -87,14 +87,34 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
+- **2026-12-28** 🚀 **Professional game development tools for solo developers.** Use [five tools](harness/cli/lib/workshop/README.md) together or add just the one your team needs to an existing project.
+  - Find design recipes for your genre, measure player retention and schedule events. Run a local backend for cloud saves and guilds, build NPC behavior trees, and catch asset conflicts before an incremental build.
+  - We tested the tools across 24 games. In 13 of them, we [ran each strategy through the same 416 simulated games](harness/cli/lib/workshop/README.md#compare-game-strategies). Game-specific AI strategies won 392 times, the games’ existing strategies won 376 times, and the generic baseline won 30 times.
+
+- **2026-12-27** 🧩 **Use [one `ga` CLI](integrations/skills/ga-project/SKILL.md) to develop and test Godot 4, Unity 6 and Unreal Engine 5 projects.** Preview or undo edits and [replay inputs to reproduce bugs and pinpoint stalls](harness/cli/lib/production/README.md). The experimental 32-district Godot benchmark still exceeds its frame and streaming budgets under load.
+
+  📦 Choose from [five standalone SDKs](harness/cli/lib/project/production/README.md#single-package-and-tests). Tune combos with Gameplay, generate islands with World and retarget animations in Blender with Art. Narrative finds dead ends in branching stories. Economy shows when players first run short of funds and how much they need. Teams can [pack the CLI for offline use](harness/cli/lib/project/production/README.md#offline-cli-for-a-team) on matching systems. The SDK checks files and digests before writing a bundle.
+
+  ⛴️ **Rescue the crew or chase the boat?** In the [Godot campaign](harness/cli/lib/project/README.md#build-a-bilingual-campaign), switch between English and Chinese, then resume either route without paying the ferry fare twice. Thanks to [@TAN-Yiyang](https://github.com/TAN-Yiyang) for [#104](https://github.com/HKUDS/Game-Anything/pull/104), included in [#109](https://github.com/HKUDS/Game-Anything/pull/109).
+
+  🧰 Filter editable components by engine and check commercial use rights in [GameHub](gamehub/README.md#editable-components), then [pin a version and import community code](gamehub/README.md#install-a-web-component-from-agx) from [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) with credits and licenses intact. Run `ga component audit` to see which local files changed.
+
+  🎭 **Folio adds 15 interactive scenes and 15 illustrations.** Open the curtains in [Peacock Theatre](harness/reuse/community/folio-palazzo) and move the pointer to guide the dancer across the stage. Thanks to [@TAN-Yiyang](https://github.com/TAN-Yiyang) for sharing all 30 works under the MIT license in [#110](https://github.com/HKUDS/Game-Anything/pull/110).
+
+  🛠️ **Agent API fixes.** In Python, you can reuse an action object after `VecEnv.step_selected()` returns without changing the queued action ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). The JavaScript client now reports the 4 MiB request limit over both stdio and HTTP and continues with the next request ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Thanks to [@asahikiko](https://github.com/asahikiko) for both fixes.
+
+  🔒 [Report a vulnerability privately](https://github.com/HKUDS/Game-Anything/security/advisories/new) on GitHub.
+
+- **2026-12-26** 🕹️ **Play with friends on different networks.** Start a real-time co-op or turn-based game with `ga online init` and share a temporary invitation link via [Cloudflare or Pinggy](#play-with-a-friend-on-another-computer). Friends join in a browser and have 30 seconds to reconnect. Use [`ga online add`](integrations/skills/ga-online/SKILL.md) to preview multiplayer changes while keeping the original rules and single-player mode. With [`ga environment`](integrations/skills/ga-environment/SKILL.md), package a headless Godot scene or standalone rules as a versioned task and replay the same inputs in JavaScript and Python to check success, failure and the step limit. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
+<details>
+<summary>View earlier updates</summary>
+
 - **2026-12-25** 🎮 **Reproduce bugs in fewer frames and catch brief stalls.** In our Godot test, [the replay tool](harness/cli/lib/production/README.md#automated-play-and-reproduction) shortened a 64-frame button hold to 15 frames while still reproducing the bug. [Per-zone timing budgets](harness/cli/lib/production/README.md#performance-comparison-and-optimization) caught a faster build that exceeded the 12 ms limit on one move in all five runs. The [economy audit](harness/cli/lib/project/README.md#audit-a-game-economy) also flags the first purchase a player can’t afford and lets you preview and undo CSV edits ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 
 - **2026-12-24** 🛠️ **Edit existing [Godot 4, Unity 6 and Unreal Engine 5 projects](integrations/skills/ga-project/SKILL.md).** Preview, apply or roll back changes. For browser games, invite an [independent AI player](integrations/HOSTS.md) and replay the same inputs after an edit. We also added [30 editable components](https://agx.cool/#/gamehub/assets).
 
 - **2026-12-23** 🚂 **20 playable Canvas scenes to remix.** In [鲸落驿](harness/reuse/community/folio-whalefall), collect three sparks, light the signal and board the night train. Thanks to [@TAN-Yiyang](https://github.com/TAN-Yiyang) for contributing all 20 scenes in [#93](https://github.com/HKUDS/Game-Anything/pull/93). Search for `鲸落驿` with `find_parts` to try the demo and edit the code.
-
-<details>
-<summary>December 24 in detail and earlier news</summary>
 
 **Can you beat level two by repeating level one?** The [level design guide](integrations/skills/ga-level-design/SKILL.md) shows how to test where players need a new strategy. In the [Three Glass Jars experiment](eval/independent-player/README.md), a pour preview let a fresh AI player predict when the water would stop. Changing the second target made the repeated opening strategy fail.
 
@@ -438,6 +458,22 @@ Describe a game in your coding assistant and open its local preview. Try “Make
 
 </details>
 
+### Play with a friend on another computer
+
+Only the host needs the installed tools. For two computers on one trusted network run these commands.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Open the printed URL, create a private room and copy its invitation. Your friend opens the link in a browser and joins. Keep the terminal open. For local testing omit `--lan`. For different networks install cloudflared and replace `--lan` with `--tunnel` to temporarily expose the game site through Cloudflare.
+
+With OpenSSH installed, `--pinggy` provides a temporary public Pinggy tunnel. Both tunnel modes check the public endpoint before printing a link.
+
+Use `turn` for a turn-based starter. Edit `harbor/online/game.mjs` and `ui.mjs` for your own rules and presentation. See the [authoring guide](integrations/skills/ga-online/SKILL.md) for existing games and proxy hosting.
+
 ## What's Inside
 
 [Native](modes/native/) and [Guided](modes/guided/) share the [runtime](harness/core/), [production tools](harness/tools/), [media feedback](harness/feedback/) and [evaluation](harness/evaluation/).
@@ -507,6 +543,7 @@ The game declares observations, actions, difficulty and seed splits in `ga.json`
 
 | Command | What you get |
 | --- | --- |
+| `ga environment init <dir>` | [Author, check and pack a replayable task](integrations/skills/ga-environment/SKILL.md) for JS and Python. |
 | `ga env <dir>` | A session over JSON Lines, or loopback HTTP with `--http <port>`. |
 | `ga arena <dir>` | Results from policy runs on fixed and held-out tasks. |
 | `ga window <dir>` | The difficulty tiers where a policy wins 20–80% of its runs. |

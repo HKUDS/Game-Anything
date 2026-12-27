@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-glasswing",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-glasswing/index.mjs",
+  "sha256": "f32ff86f5dd2ac1d1155a9fb29fc78e9b86373ee355a498cb7a9ed76f2e16a54",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "912264efedea96e11a9a1ca1cf829055974ded92857f2ac0bdf631876a467abc",
+    "index.mjs": "f32ff86f5dd2ac1d1155a9fb29fc78e9b86373ee355a498cb7a9ed76f2e16a54",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

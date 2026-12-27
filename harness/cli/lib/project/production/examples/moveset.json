@@ -1,0 +1,16 @@
+{
+  "moves":[
+    {"id":"jab","tickRate":60,"startup":4,"active":3,"recovery":11,"cancel":[7,12],"cost":8,"damage":9,"hit":"tap","sound":"swish","effect":"spark"},
+    {"id":"sweep","tickRate":60,"startup":6,"active":4,"recovery":15,"cancel":[10,15],"cost":12,"damage":16,"hit":"cut","sound":"steel","effect":"arc"},
+    {"id":"slam","tickRate":60,"startup":10,"active":3,"recovery":22,"cancel":[20,26],"cost":22,"damage":32,"hit":"crush","sound":"thud","effect":"burst"}
+  ],
+  "openers":{"light":"jab","heavy":"sweep"},
+  "links":[
+    {"from":"jab","button":"heavy","to":"sweep","when":"hit"},
+    {"from":"jab","button":"light","to":"jab","when":"any"},
+    {"from":"sweep","button":"heavy","to":"slam","when":"hit"},
+    {"from":"sweep","button":"light","to":"jab","when":"miss"}
+  ],
+  "bufferTicks":3,
+  "energy":50
+}

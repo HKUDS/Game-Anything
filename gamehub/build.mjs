@@ -1,3 +1,4 @@
+import { discover, library } from './extensions.mjs';
 import { publishScenes } from './community-scenes.mjs';
 import {publishedAssets} from './published-assets.mjs';
 import { createHash } from 'node:crypto';
@@ -325,6 +326,7 @@ async function build() {
   writeReuseFeedback(path.join(hub, 'reuse'), feedback);
   for (const item of reuse.skipped) console.warn(`reuse ${item.kind} ${item.id ?? ''} skipped: ${item.reason}`);
   writeJson(path.join(hub, 'catalog.json'), catalog);
+  writeJson(path.join(hub, 'components.json'),discover(library()));
   writeJson(path.join(hub, 'catalog-fallback.json'), catalog);
   // Mods for games players already own, listed only when there is something to download: releases whose in-game
   // run passed, and previews marked as untested.

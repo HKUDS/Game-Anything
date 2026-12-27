@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-croissant",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-croissant/index.mjs",
+  "sha256": "81ca9d313aa5528e3db75a5b184d86b0b97628482b5b1ad71f899bdfeefe6a9e",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "d1e91be55834e7db69e81374054fe9d08dbda5ba1e2750a3577f8459eae32216",
+    "index.mjs": "81ca9d313aa5528e3db75a5b184d86b0b97628482b5b1ad71f899bdfeefe6a9e",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>好友联机</title>
+  <link rel="stylesheet" href="/style.css" />
+  <main>
+    <header>
+      <span id="scope">好友联机</span><span id="network">正在连接…</span>
+    </header>
+    <h1 id="title">好友联机</h1>
+    <p id="guide"></p>
+    <section id="board" aria-label="游戏区"></section>
+    <div id="players"></div>
+    <h2 id="status" aria-live="polite">正在加载房间…</h2>
+    <div id="actions"></div>
+    <div id="lobby" hidden>
+      <button id="create">创建好友房</button
+      ><button id="join">加入朋友的房间</button>
+    </div>
+    <div id="room" hidden>
+      <button id="again" hidden>再来一局</button>
+      <button id="copy">复制邀请链接</button>
+      <button id="leave">离开房间</button>
+    </div>
+    <input id="link" readonly hidden aria-label="邀请链接" />
+    <p id="notice" role="status"></p>
+    <details>
+      <summary>朋友连不上？</summary>
+      <p id="help"></p>
+      <p>
+        请保持房主的终端开启。掉线后在原标签页刷新，30
+        秒内可恢复席位。房间已满或服务重启后，请房主新开一局并重新邀请。
+      </p>
+    </details>
+  </main>
+  <script type="module" src="/browser.mjs"></script>
+</html>

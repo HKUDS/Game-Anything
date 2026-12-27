@@ -77,6 +77,8 @@ ga godot capture ./project --scene main.tscn --change "$id" --trusted-package --
 ga godot revert ./project --change "$id" --json
 ~~~
 
+An optional sceneDigest on an edit request pins the source .tscn SHA-256 before preview. If the file changed, repeat the survey and regenerate the edit. The normal project checks still apply after preview.
+
 Example assertions.json checks the running scene after startup, including script effects.
 
 ~~~json

@@ -1,0 +1,30 @@
+{
+  "bones": [
+    "upper_arm.L",
+    "forearm.L",
+    "upper_arm.R",
+    "forearm.R"
+  ],
+  "blendTicks": 3,
+  "attacks": [
+    {
+      "move": "jab",
+      "clip": "Reach",
+      "impactFrame": 64
+    },
+    {
+      "move": "sweep",
+      "clip": "Reach",
+      "impactFrame": 64
+    },
+    {
+      "move": "slam",
+      "clip": "Reach",
+      "impactFrame": 64
+    }
+  ],
+  "hurt": {
+    "clip": "Hurt",
+    "impactFrame": 36
+  }
+}

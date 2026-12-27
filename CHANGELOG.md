@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 2026-12-27
+
+- [GameHub and AGX](gamehub/README.md#install-a-web-component-from-agx) now share a CLI workflow for finding web components, installing a verified version and checking local edits. Installation preserves the original credit and license without running the downloaded code. The [local component library](gamehub/README.md#editable-components) also supports review and withdrawal notices.
+- Use [five production tools](harness/cli/lib/project/production/README.md#single-package-and-tests) through `ga project invoke` or install individual SDKs for gameplay, world building, art, narrative and economy. Teams can also [prepare an offline CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team) for a matching platform.
+- The harness rejects missing array entries and checks bundle contents and digests before creating the output directory.
+- **Experimental** · [Offscreen benchmarking](harness/cli/lib/project/production/README.md#offscreen-acceptance-on-apple-silicon) uses Metal on Apple Silicon with Godot 4.7.2. The 32-district route still exceeds its frame and paging budgets under load.
+
 ### 2026-12-25
 
 - [Production QA](harness/cli/lib/production/README.md#automated-play-and-reproduction) can shorten recorded button holds against a passing control build. Per-zone timing budgets in profile, optimize and tune keep an otherwise faster build from winning when a critical scene misses its target.

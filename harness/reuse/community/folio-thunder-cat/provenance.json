@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-thunder-cat",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-thunder-cat/index.mjs",
+  "sha256": "d7d9b8369bd0d441c14fdeb2d886dea27af8ffca1236d37f1d35bf6fc44ce377",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "33662a12c2adb6e67673015a249f0766473ead7d3f0483561310f5b01c7ab0a6",
+    "index.mjs": "d7d9b8369bd0d441c14fdeb2d886dea27af8ffca1236d37f1d35bf6fc44ce377",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}
