@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [简体中文](README_zh.md) · [Türkçe](README_tr.md) · [Português (Brasil)](README_pt-BR.md) · 한국어
+[English](README.md) · [简体中文](README_zh.md) · [Türkçe](README_tr.md) · [Português (Brasil)](README_pt-BR.md) · 한국어 · [العربية](README_ar.md)
 
 <img src="assets/readme/avatar.webp" width="96" height="96" alt="Game-Anything 로고">
 

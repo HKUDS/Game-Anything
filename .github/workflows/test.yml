@@ -31,7 +31,7 @@ jobs:
           docs=true
           while IFS= read -r -d '' file; do
             case "$file" in
-              README.md|README_zh.md|README_tr.md|README_ko.md|README_pt-BR.md|CONTRIBUTING.md|CHANGELOG.md|SECURITY.md) ;;
+              README.md|README_zh.md|README_tr.md|README_ko.md|README_ar.md|README_pt-BR.md|CONTRIBUTING.md|CHANGELOG.md|SECURITY.md) ;;
               *) docs=false; break ;;
             esac
           done < "$RUNNER_TEMP/paths"
