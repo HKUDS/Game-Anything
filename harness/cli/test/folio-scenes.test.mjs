@@ -7,8 +7,8 @@ const root = new URL('../../reuse/', import.meta.url);
 const readJSON = url => JSON.parse(readFileSync(url, 'utf8'));
 const {modules} = readJSON(new URL('community/index.json', root));
 
-test('Folio scenes include a working entry, preview and verified local dependencies', async () => {
-  const scenes = modules.filter(row => row.kind === 'scene' && row.id.startsWith('folio-'));
+test('Folio scenes and illustrations include a working entry, preview and verified local dependencies', async () => {
+  const scenes = modules.filter(row => ['scene', 'illustration'].includes(row.kind) && row.id.startsWith('folio-'));
   assert.ok(scenes.length);
   for (const row of scenes) {
     const receipt = new URL(row.provenance, root);

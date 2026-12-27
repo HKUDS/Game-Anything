@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-redline",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-redline/index.mjs",
+  "sha256": "6b9094caf930d7df44aeb0b20103416c872ffa96349d90120e51239899485f9d",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "745cfde388f900ff8e47b390e2d22405304249ea080beb7843e27184d574fb85",
+    "index.mjs": "6b9094caf930d7df44aeb0b20103416c872ffa96349d90120e51239899485f9d",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

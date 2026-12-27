@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-palazzo",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-palazzo/index.mjs",
+  "sha256": "e64416a6e1bb6188c533b4b1e44794d651a0623ccefaea0ea82fc5cdf3c3ccc3",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0a5e884b0abb90ca9a55492abd18bb18e1200bdc04b0ba023160761488aa03ac",
+    "index.mjs": "e64416a6e1bb6188c533b4b1e44794d651a0623ccefaea0ea82fc5cdf3c3ccc3",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

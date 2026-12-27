@@ -1,0 +1,7 @@
+config_version=5
+[application]
+config/name="Harbor Walk"
+config/features=PackedStringArray("4.3")
+run/main_scene="res://port.tscn"
+[rendering]
+renderer/rendering_method="gl_compatibility"

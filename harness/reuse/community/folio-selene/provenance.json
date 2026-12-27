@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-selene",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-selene/index.mjs",
+  "sha256": "8b95d16307570256cb730a8f94a101e5124266c262050b2ada5cf7135cf13ad3",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "986c55135d3f4a1fc3954a6ca37a0f6e7c2486a624ae21973603240f4bfc9532",
+    "index.mjs": "8b95d16307570256cb730a8f94a101e5124266c262050b2ada5cf7135cf13ad3",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-macaw",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-macaw/index.mjs",
+  "sha256": "9a5fe95dff17387b872e7e7b2c7b2f3fe7500fd9c0ffa3a19e6901faedf64408",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "8d5f11974a101f48e6dab5d4f1c55c2c2c9fe8c21b8bd3d1380aec854c199292",
+    "index.mjs": "9a5fe95dff17387b872e7e7b2c7b2f3fe7500fd9c0ffa3a19e6901faedf64408",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

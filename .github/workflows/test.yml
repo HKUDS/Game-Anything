@@ -27,6 +27,12 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
         run: |
+          # A replaced branch tip may be absent even after a full checkout.
+          if ! git merge-base --is-ancestor "$BASE" HEAD 2>/dev/null; then
+            echo "No reliable comparison base. Running all test shards."
+            echo "docs=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git diff --name-only --no-renames -z "$BASE" HEAD > "$RUNNER_TEMP/paths"
           docs=true
           while IFS= read -r -d '' file; do

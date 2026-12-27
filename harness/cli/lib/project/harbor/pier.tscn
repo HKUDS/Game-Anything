@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="BoxMesh" id="Deck"]
+size = Vector3(12, 0.4, 2)
+
+[sub_resource type="BoxShape3D" id="Floor"]
+size = Vector3(12, 0.4, 2)
+
+[node name="Pier" type="StaticBody3D"]
+metadata/owner_tool = "world.pier"
+
+[node name="Deck" type="MeshInstance3D" parent="."]
+mesh = SubResource("Deck")
+
+[node name="Floor" type="CollisionShape3D" parent="."]
+shape = SubResource("Floor")

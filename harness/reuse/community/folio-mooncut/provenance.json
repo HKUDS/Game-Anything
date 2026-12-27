@@ -1,0 +1,12 @@
+{
+  "id": "local-folio-mooncut",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-mooncut/index.mjs",
+  "sha256": "4f46a90c947e9fff8cedbf888ae44194d0edaf10c525eac55fc8b34d4f14ba90",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "795f7b54a430656792a8bb82eb187541921ec9b9c49cc299e09433bc2f8a8893",
+    "index.mjs": "4f46a90c947e9fff8cedbf888ae44194d0edaf10c525eac55fc8b34d4f14ba90"
+  }
+}

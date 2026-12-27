@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-ronin",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-ronin/index.mjs",
+  "sha256": "a94f96a21d49c2536b189a63aa588a83a6d4780e1a755477582a192914f8feeb",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "8a4a6313f548bdba4b1d1b37b8a2750214c223d9eb79ff14f7947f5116c99cbf",
+    "index.mjs": "a94f96a21d49c2536b189a63aa588a83a6d4780e1a755477582a192914f8feeb",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

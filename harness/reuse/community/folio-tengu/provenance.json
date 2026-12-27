@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-tengu",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-tengu/index.mjs",
+  "sha256": "67ad6e40144f8044fa77aaf33d820c5592d911fef92898b273c6f05657794bad",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "a2a88d6d4dce1db5aa489eb68b8377d3e5d0c2b22bf0bedffbf0fdbc3eb04761",
+    "index.mjs": "67ad6e40144f8044fa77aaf33d820c5592d911fef92898b273c6f05657794bad",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

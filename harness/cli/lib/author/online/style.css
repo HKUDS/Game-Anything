@@ -1,0 +1,174 @@
+:root {
+  font:
+    16px/1.55 "PingFang SC",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+  color: #133c47;
+  background: #f8f5e9;
+  --sea: #133c47;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  width: min(760px, 92%);
+  margin: auto;
+  padding: clamp(14px, 4vh, 50px) 0;
+  text-align: center;
+}
+header,
+#players {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  padding: 8px 0 12px;
+  border-bottom: 2px solid;
+}
+#network {
+  font-variant-numeric: tabular-nums;
+  color: #42625c;
+  font-size: 13px;
+}
+h1 {
+  font-size: clamp(30px, 6vw, 52px);
+  line-height: 1.2;
+  margin: 0.56em auto 0.22em;
+  letter-spacing: 0.03em;
+}
+p {
+  margin: 0 auto 1.2em;
+}
+#board {
+  border-radius: 22px;
+  overflow: hidden;
+  background: #d8ece1;
+}
+svg {
+  display: block;
+  width: 100%;
+}
+#players {
+  margin: 14px 4px;
+}
+#players span:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #208070;
+  margin-right: 7px;
+}
+#players span[data-state="empty"]:before {
+  background: #a0aca5;
+}
+#players span[data-state="away"]:before {
+  background: #dd6536;
+}
+h2 {
+  font-size: clamp(18px, 3.8vw, 23px);
+  margin: 16px 0 10px;
+}
+button,
+input {
+  font: inherit;
+  border: 0;
+  border-radius: 13px;
+  padding: 12px 24px;
+  color: inherit;
+  background: #e6e6d8;
+  font-weight: 650;
+  margin: 5px;
+  max-width: 95%;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#actions button,
+#lobby button,
+#again {
+  background: var(--sea);
+  color: white;
+  min-width: 132px;
+  box-shadow: 0 4px #071e27;
+}
+#copy {
+  background: #f6cb64;
+}
+#room {
+  margin-top: 12px;
+}
+#leave {
+  background: none;
+  text-decoration: underline;
+}
+button:hover {
+  filter: brightness(1.09);
+}
+button:active {
+  transform: translateY(2px);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #cb4b18;
+  outline-offset: 3px;
+}
+input {
+  width: 95%;
+  font-weight: 400;
+}
+#notice {
+  min-height: 1.6em;
+  color: #9b3d22;
+  margin: 8px 0;
+}
+details {
+  font-size: 14px;
+  color: #47615e;
+  text-align: left;
+  max-width: 540px;
+  margin: auto;
+}
+summary {
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+pre {
+  font: 15px/1.45 monospace;
+  max-height: 42vh;
+  overflow: auto;
+  text-align: left;
+  padding: 12px 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  button {
+    padding: 11px 16px;
+  }
+  #guide {
+    text-wrap: balance;
+    font-size: 14px;
+  }
+  #players {
+    font-size: 12px;
+  }
+  #board svg {
+    height: auto;
+  }
+}

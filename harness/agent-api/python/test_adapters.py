@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -79,6 +80,21 @@ def limit_fixture(package, simultaneous, *, solo=False, limit=2):
 
 
 class VecEnvTests(unittest.TestCase):
+    def test_step_selected_snapshots_actions_before_the_worker_runs(self):
+        with VecEnv(MARKET, 1) as env:
+            env.reset(seeds=[100001], options={"split": "train", "difficulty": 3})
+            action = {"id": "crate-half"}
+            # Keep the only thread busy until the caller has reused its action.
+            ready = threading.Event()
+            blocker = env._pool.submit(ready.wait, 10)
+            try:
+                pending = env.step_selected({0: action})[0]
+                action["id"] = "crate-full"
+            finally:
+                ready.set()
+            self.assertTrue(blocker.result())
+            self.assertEqual(pending.result()[1], -30.0)
+
     def test_step_selected_rejects_two_indices_for_one_worker(self):
         with VecEnv(MARKET, 2) as env:
             env.reset(seeds=[100001, 100002], options={"split": "train", "difficulty": 3})
@@ -381,9 +397,17 @@ class VerifiersTests(unittest.TestCase):
                     while not result["done"]:
                         legal = direct.legal()
                         action = next((item["id"] for item in legal if item["id"] == "crate-half"), "open")
-                        _, reward, _, _, info = direct.step(action)
+                        _, reward, terminated, _, info = direct.step(action)
                         total += reward
                         turn = result["turn"]
+                        if terminated:
+                            # The rules have committed the last move even if rendering its text fails.
+                            with patch.object(toolset.client, "observe", side_effect=ValueError("text unavailable")):
+                                with self.assertRaisesRegex(ValueError, "text unavailable"):
+                                    toolset.act(turn, action)
+                            self.assertEqual(asyncio.run(task.verified_success(trace)), 1.0)
+                            self.assertEqual(toolset.state.verifier_score, info["outcome"]["score"])
+                            self.assertEqual(toolset.state.episode_return, total)
                         result = toolset.act(turn, action)
                         self.assertEqual(toolset.act(turn, action), result)
                         if not result["done"]:

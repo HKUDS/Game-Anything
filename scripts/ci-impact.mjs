@@ -1,5 +1,5 @@
 // Resolve template checks against the merge result, including every declared look.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { discoverTemplates } from '../modes/guided/templates/registry.mjs';
@@ -45,9 +45,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const manual = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
   const pr = process.env.GITHUB_EVENT_NAME === 'pull_request';
   const base = pr ? 'HEAD^1' : process.env.BEFORE;
-  const files = manual ? [] : git('diff', '--name-only', '--no-renames', '-z', base, 'HEAD').split('\0').filter(Boolean);
+  // A missing or rewritten push base cannot prove which templates are unaffected.
+  const full = manual || (!pr && (!base || spawnSync('git', ['merge-base', '--is-ancestor', base, 'HEAD']).status !== 0));
+  const files = full ? [] : git('diff', '--name-only', '--no-renames', '-z', base, 'HEAD').split('\0').filter(Boolean);
   const versionChange = pr && files.includes('package.json') &&
     JSON.parse(git('show', base + ':package.json')).version !== JSON.parse(readFileSync('package.json')).version;
-  const plan = templatePlan(files, manual || versionChange);
+  const plan = templatePlan(files, full || versionChange);
   for (const [key, value] of Object.entries(plan)) console.log(key + '=' + JSON.stringify(value));
 }

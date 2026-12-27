@@ -1,0 +1,15 @@
+{
+  "assets": [
+    { "path": "index.html", "deps": ["game.css", "garden.js", "i18n/en.json", "i18n/zh-CN.json"] },
+    { "path": "game.css" },
+    { "path": "garden.js", "validate": "module", "deps": ["conservatory.js", "core.js"] },
+    { "path": "conservatory.js", "validate": "module", "deps": ["core.js"] },
+    { "path": "core.js", "validate": "module", "deps": ["vendor/three.js"] },
+    { "path": "i18n/en.json" },
+    { "path": "i18n/zh-CN.json" },
+    { "path": "vendor/three.js", "validate": "module", "deps": ["vendor/three.module.js"] },
+    { "path": "vendor/three.module.js", "validate": "module", "deps": ["vendor/three.core.js"] },
+    { "path": "vendor/three.core.js", "validate": "module", "deps": ["vendor/LICENSE"] },
+    { "path": "vendor/LICENSE" }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "stands": [
+    {
+      "id":"Harbour","polygon":[[-48,-45],[17,-45],[0,40],[-51,40]],
+      "perHectare":235,"spacing":2.4,"elevations":[1,26],"slope":34,"patchSize":14,
+      "mix":[
+        {"species":"cypress","weight":3,"scale":[0.8,1.4],"tint":"316d54"},
+        {"species":"pine","weight":2,"scale":[0.6,1.2],"tint":"537940"}
+      ]
+    },
+    {
+      "id":"Ridge","polygon":[[-85,18],[-50,18],[-50,40],[14,40],[12,122],[-74,122]],
+      "perHectare":250,"spacing":2.5,"elevations":[5,35],"slope":37,"patchSize":12,
+      "mix":[
+        {"species":"fir","weight":6,"scale":[0.78,2.05],"tint":"205749"},
+        {"species":"pine","weight":2,"scale":[0.67,1.3],"tint":"3d7455"},
+        {"species":"broadleaf","weight":1,"scale":[0.6,1.05],"tint":"9a531e"}
+      ]
+    },
+    {
+      "id":"Valley","polygon":[[-35,122],[16,122],[22,183],[-27,183]],
+      "perHectare":360,"spacing":2.3,"elevations":[1,27],"slope":32,"patchSize":11,
+      "mix":[
+        {"species":"broadleaf","weight":5,"scale":[0.65,1.55],"tint":"b43a19"},
+        {"species":"fir","weight":1,"scale":[1.3,1.85],"tint":"2b5244"}
+      ]
+    },
+    {
+      "id":"Cape","polygon":[[-28,184],[22,184],[39,239],[18,243],[-4,222]],
+      "perHectare":340,"spacing":2.4,"elevations":[1,28],"slope":35,"patchSize":15,
+      "mix":[
+        {"species":"fir","weight":7,"scale":[0.86,1.95],"tint":"265958"},
+        {"species":"cypress","weight":1,"scale":[1,1.5],"tint":"389481"}
+      ]
+    }
+  ],
+  "pinned":[{"id":"OldOak","at":[-2.8786,119.9142],"species":"broadleaf","scale":1.58,"yaw":112.66,"variation":55337446,"tint":"983927"}]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-pomegranate",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-pomegranate/index.mjs",
+  "sha256": "5155fd94149684f804da35063c3cf36c5b20d8cfb388fbf6435adf9240b8dcd9",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "98583b1efaf6d6f464fee0176129a90fa0ad903d61072e6782c0769b8922388d",
+    "index.mjs": "5155fd94149684f804da35063c3cf36c5b20d8cfb388fbf6435adf9240b8dcd9",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

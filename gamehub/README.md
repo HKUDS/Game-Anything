@@ -210,3 +210,99 @@ It requires a nonblank canvas and a visible text change after clicking, with an 
 Look for `Verified offline scene` or `Skipped community scene` in Deploy GameHub. Only passing entries
 produce scene records in the AGX bundle. AGX imports these alongside existing assets, retaining the last
 verified edition if a later submission fails. Coordinate withdrawals with the AGX operator.
+
+## Editable components
+
+Open `ga hub` and follow **Components**, or link to `/hub/?lang=zh-CN#part-pier`.
+The optional components.json feed is separate from the game catalogue. The CLI
+uses the same bundled recipes. Replace PIN below with the complete id@version#digest.
+
+~~~sh
+ga component find bridge --adapter godot --engine 4.7.2 --license MIT --require modify,commercial --budget 65536
+ga component try PIN
+ga component install PIN --out ./harbour
+ga component audit --project ./harbour
+ga component mirror --library team.json
+~~~
+
+Try runs the selected reviewed Godot sample with macOS sandbox-exec, no network,
+a temporary directory, a timeout and bounded output. No fallback runs on another
+platform. Review code before opening a copied example yourself. The offline
+sandbox can report a denied system certificate lookup. The installed set includes
+each unlocked source file for editing, its license and a separate hub-lock.json.
+Set rail to true in pier.gd, then open pier/project.godot to see the mine track.
+Copy the component script and its license into your game, keeping project.godot
+in the trial folder. Import into a new directory for upgrades and compare the locks.
+
+For an independent contribution use a copy of library/pier/extension.json as
+the selection manifest. Choose a new id and authors, set source to null, list
+only the selected files and give each a matching license. For a derivative add
+the upstream id, version, digest, authors and changes in parents. Retain the
+upstream license. For dependencies specify id, version and digest. The bundled
+pier, beacon and breaker each have their own script, demo, license and
+digest. Each installs without a parent project. For the standalone 1.1.0
+components, refresh the reference with `ga component find` and install into
+a new folder. Existing copies and their locks stay untouched.
+
+~~~sh
+ga component preview --project ./harbour/pier --input extension.json
+ga component submit --project ./harbour/pier --input extension.json --library team.json
+ga component review PIN --library team.json --status published --actor curator --reason "Checked files and trial"
+ga component history PIN --library team.json
+ga component sync --library team.json --input upstream.json
+ga component audit --project ./harbour --library team.json
+~~~
+
+The local selection is the draft. Submitting checks a fresh extraction and records
+a pending version without running code. The maintainer checks licenses, content,
+target and sample independently before publication. Other dispositions are
+rejected, deprecated, withdrawn, report and appeal. After withdrawal use a new
+version for a fix. Sync imports notices for matching pins, purges withdrawn bytes
+and preserves previously installed files. Keep private mirrors outside served
+folders. Restrict write access to maintainers. Actor names are local labels.
+Mirror operations stay local. They do not authenticate AGX users.
+
+### Install a web component from AGX
+
+Open **Components** in `ga hub` to browse [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component).
+To try the same workflow from the CLI, search for [Whalefall Station](../harness/reuse/community/folio-whalefall)
+by its original title. Run these commands from the source checkout after `npm ci`,
+or use `ga` in place of `node harness/cli/ga.mjs` with a CLI that includes `ga component`.
+
+~~~sh
+node harness/cli/ga.mjs component find "鲸落驿" --agx
+~~~
+
+Copy the complete `ref` from the result into the quotes below. It pins the
+component ID, version and ZIP digest. Choose a new output directory.
+
+~~~sh
+ref='PASTE_FULL_REF_HERE'
+node harness/cli/ga.mjs component install "$ref" --agx --out ./whalefall
+node harness/cli/ga.mjs component audit "$ref" --agx --project ./whalefall
+~~~
+
+The first audit should return `unchanged`. Add a comment to
+`whalefall/folio-whalefall/index.mjs` and repeat the audit. It should return
+`modified` and list only `folio-whalefall/index.mjs`. The audit checks the
+listing online and compares files locally. Your source files stay on your machine.
+
+Only search terms, page options and asset IDs are sent. Downloads count toward
+the AGX quota. The client uses AGX_API_KEY if configured. Installation checks
+live metadata, archive and member hashes, license, entry points and bundled
+imports before writing a new directory. It never runs the downloaded code.
+Audit compares current AGX metadata and files against the local installation
+receipt. Keep this receipt trusted. A changed or unavailable listing blocks
+installation without removing prior copies. AGX media submissions and reviewer
+access belong to the signed-in AGX site. Submit source through code review.
+
+### Record feedback for local components
+
+Admit feedback only from a separately reviewed public release with
+`ga component feedback --library team.json --input event.json --release release.json`.
+The event supplies kind (shown, selected, locked, used, retained or removed),
+sourceDigest, sourceVersion, downstreamRevision, evidenceRef and explicit consent.
+The maintainer supplies public=true, project and author handles, revision and
+proofs (ref, kind and evidence digest). Revisions and evidence references are
+SHA-256 digests. Review runtime observations or build diffs before admission.
+Repeated events share an ID. Local records do not establish public usage.

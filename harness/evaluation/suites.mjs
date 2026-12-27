@@ -93,6 +93,10 @@ async function episodes(ctx, trial, policy, requested, extra = {}, seed0 = 1000)
         errors.push({ seed: seed0, error: readinessError || 'browser agent did not start', httpStatus, pageErrors, url });
         return;
       }
+      if (policy === 'informed' && ctx.pkg.playtest.planningModel !== 'rules' &&
+          await page.evaluate(() => typeof window.__GA__.withoutNotifications !== 'function')) {
+        ctx.progress?.('window.__GA__ has no withoutNotifications(run), so simulated moves may also update the view. If the search is slow or uses much memory, see "Quiet search" in harness/core/schemas/game-api.md.');
+      }
       for (let i = 0; i < requested; i++) {
         const seed = seed0 + i;
         checkpoint(ctx, trial, policy, requested, items.length, seed);

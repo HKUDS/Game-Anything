@@ -823,7 +823,14 @@
   // Lines already over their fuse at this half hour, before the clock moves.
   const overLines = (st) => st.lines.filter((l) => l.open && !l.blown && l.amps > l.fuse + 1e-9);
   function overText(st) {
-    return overLines(st).map((l) => t('trip.over', { line: t(`line.${l.id}`), amps: fmt(l.amps), fuse: l.fuse }));
+    const warnings = [];
+    for (const l of st.lines) {
+      if (!l.open || l.blown) continue;
+      const line = t(`line.${l.id}`), amps = fmt(l.amps);
+      if (l.fuse > l.max && l.amps > l.max + 1e-9) warnings.push(t('trip.fireRisk', { line, amps, max: l.max }));
+      else if (l.amps > l.fuse + 1e-9) warnings.push(t('trip.over', { line, amps, fuse: l.fuse }));
+    }
+    return warnings;
   }
   // Amp chips on the street wall under each load of a line that is over or has just blown.
   const BODY = parseFloat(css.getPropertyValue('--ga-type-body'));

@@ -27,7 +27,7 @@ test('engine doctor selects the supported component editor with WebGL and detect
   file('editors/6000.0.25f1/Unity.app/Contents/MacOS/Unity');
   file('editors/6000.0.23f1/Unity.app/Contents/PlaybackEngines/WebGLSupport/module');
   file('Library/Unity/licenses/UnityEntitlementLicense.xml', 'fake fixture credential');
-  const godot = file('bin/godot', '#!/bin/sh\n[ "$1" = --version ] || exit 9\nprintf "4.5.1.stable.official.f62fdbde1\\n"\n');
+  const godot = file('bin/godot', '#!/bin/sh\n[ "$1" = --version ] && [ "$2" = --headless ] || exit 9\nprintf "4.5.1.stable.official.f62fdbde1\\n"\n');
   const template = 'Library/Application Support/Godot/export_templates/4.5.1.stable';
   file(template + '/web_nothreads_release.zip');
   const result = engineInventory(options);
@@ -64,4 +64,14 @@ test('engine doctor probes configured executables and reports an incompatible or
   reportEngines(inventory, (line) => lines.push(line));
   assert.match(lines.join('\n'), /install editor version 6 LTS with the WebGL Build Support module/);
   assert.match(lines.join('\n'), /Manage Export Templates/);
+});
+
+test('Unity standalone operation prefers pinned editor over unrelated WebGL install', t => {
+  const { file, options } = pathFixture(t);
+  const pinned = file('editors/6000.3.31f1/Unity.app/Contents/MacOS/Unity');
+  file('editors/6000.0.23f1/Unity.app/Contents/MacOS/Unity');
+  file('editors/6000.0.23f1/Unity.app/Contents/PlaybackEngines/WebGLSupport/module');
+  const { editor } = engineInventory({ ...options, unityVersion: '6000.3.31f1' }).unity;
+  assert.equal(editor.bin, pinned);
+  assert.equal(editor.webgl, false);
 });

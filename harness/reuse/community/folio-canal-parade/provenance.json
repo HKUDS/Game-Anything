@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-canal-parade",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-canal-parade/index.mjs",
+  "sha256": "5311ef3c8a8ebec98d73c6ce58e84e036ed573bd77250127d886949b76106a70",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "726828afc4527cb34e6f391f49a1c2d31b4e8b6cfae83da58f3629f264944c0a",
+    "index.mjs": "5311ef3c8a8ebec98d73c6ce58e84e036ed573bd77250127d886949b76106a70",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

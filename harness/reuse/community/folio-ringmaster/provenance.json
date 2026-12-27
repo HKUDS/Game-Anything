@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-ringmaster",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-ringmaster/index.mjs",
+  "sha256": "a442cad4878a4d3dfa55d2a1ff820fb01aff8a6a59f98abeeb6736d02875e553",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "961b948ab91acaa97d9d75949ff370eebd302d124f9012b7fae43a6a1dd2b2d3",
+    "index.mjs": "a442cad4878a4d3dfa55d2a1ff820fb01aff8a6a59f98abeeb6736d02875e553",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

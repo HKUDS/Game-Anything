@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-mandolin",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-mandolin/index.mjs",
+  "sha256": "8db8d5bf629ae660248b20b1a0f5bf8a8fbe680d4d3d78e3c27db0991f359569",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "c3b7662cde303ceb6743ee17e11a04df9ebd0e4a93d804fba7810fbbf26f7962",
+    "index.mjs": "8db8d5bf629ae660248b20b1a0f5bf8a8fbe680d4d3d78e3c27db0991f359569",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

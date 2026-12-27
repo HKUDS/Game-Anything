@@ -28,7 +28,7 @@ function version(bin, args, cwd, env, pattern) {
 
 /** Inspect installed engine executables and local artifacts without activating a license. */
 export function engineInventory({ cwd = process.cwd(), env = process.env, home = os.homedir(),
-  platform = process.platform } = {}) {
+  platform = process.platform, godotOnly = false, unityVersion } = {}) {
   const mac = platform === 'darwin';
   const win = platform === 'win32';
   const apps = mac ? [path.join(home, 'Applications'), '/Applications'] : [];
@@ -62,13 +62,14 @@ export function engineInventory({ cwd = process.cwd(), env = process.env, home =
     { bin: onPath('unity-editor') },
     ...(!mac && !win ? [{ bin: '/opt/unity/Editor/Unity' }] : []),
   ];
-  const editors = candidates.filter(({ bin }) => executable(bin)).map((editor) => {
+  const editors = (godotOnly ? [] : candidates).filter(({ bin }) => executable(bin)).map((editor) => {
     const data = path.resolve(path.dirname(realpathSync(editor.bin)), mac ? '../PlaybackEngines' : 'Data/PlaybackEngines');
     const installedVersion = editor.version ?? version(editor.bin, ['-version'], cwd, env, /\b\d+\.\d+\.\d+[abfp]\d+\b/);
     return { bin: editor.bin, version: installedVersion,
       supported: /^6000\./.test(installedVersion ?? ''), webgl: isDir(path.join(data, 'WebGLSupport')) };
   });
-  const editor = editors.find((item) => item.supported && item.webgl)
+  const editor = editors.find(item => unityVersion && item.version === unityVersion)
+    ?? editors.find((item) => item.supported && item.webgl)
     ?? editors.find((item) => item.supported) ?? editors[0] ?? null;
 
   const serial = mac ? '/Library/Application Support/Unity/Unity_lic.ulf'
@@ -83,7 +84,7 @@ export function engineInventory({ cwd = process.cwd(), env = process.env, home =
   const godotCandidates = godotOverride ? [godotOverride] : [onPath('godot4'), onPath('godot'),
     ...apps.map((dir) => path.join(dir, 'Godot.app', 'Contents', 'MacOS', 'Godot'))];
   const godots = godotCandidates.filter((bin) => executable(bin)).map((bin) => {
-    const installedVersion = version(bin, ['--version'], cwd, env, /\b\d+\.\d+(?:\.\d+)?\.[a-z]+\d*(?:\.[a-z]+\d*)*\.[0-9a-f]{7,}\b/);
+    const installedVersion = version(bin, mac ? ['--version', '--headless'] : ['--version'], cwd, env, /\b\d+\.\d+(?:\.\d+)?\.[a-z]+\d*(?:\.[a-z]+\d*)*\.[0-9a-f]{7,}\b/);
     const [major, minor] = (installedVersion || '').split('.').map(Number);
     const key = installedVersion?.match(/^\d+\.\d+(?:\.\d+)?\.[a-z]+\d*/)?.[0];
     const root = configured('GA_GODOT_TEMPLATES') ?? (mac

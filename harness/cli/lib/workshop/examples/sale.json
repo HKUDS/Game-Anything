@@ -1,0 +1,18 @@
+{
+  "base": 0,
+  "at": "2026-12-30T20:00:00Z",
+  "segment": "pad",
+  "basket": ["fuel", "fuel"],
+  "config": {
+    "prices": { "fuel": 10 },
+    "activities": [
+      {
+        "id": "sale",
+        "segment": "pad",
+        "start": "2026-12-30T20:00:00Z",
+        "end": "2026-12-31T00:00:00Z",
+        "prices": { "fuel": 5 }
+      }
+    ]
+  }
+}

@@ -186,3 +186,29 @@ test('a different archive than the selected offer is refused before download',as
  const installed=await getAgxPart(f.row.id,dest,{...f.options,expectedHash:f.row.sha256});
  assert.equal(installed.sha256,f.row.sha256);
 });
+
+test('unified AGX commands pin search, reject drift before download and audit without uploading local bytes',async t=>{
+  const f=await fixture(t);
+  const {onlineComponent}=await import('../../../gamehub/agx-components.mjs');
+  const dir=path.join(f.root,'checked');
+  const run=(action,value,flags={})=>onlineComponent({_:['component',action,value],agx:true,...flags},f.options);
+  const {items:[part]}=await run('find','texture',{limit:'1'});
+  assert.equal(part.ref,'agx-'+part.id+'@1.0.0#'+part.sha256);
+  await assert.rejects(run('review',part.ref),/supports/);
+  await assert.rejects(run('find','texture',{library:'private'}),/Unsupported/);
+  await assert.rejects(run('install',part.id,{out:dir}),/full ref/);
+  await assert.rejects(run('install',part.ref.replace('@1.0.0','@2.0.0'),{out:dir}),/changed/);
+  assert.equal(f.calls.filter(c=>c.url.endsWith('/download')).length,0);
+  await run('install',part.ref,{out:dir});
+  assert.equal((await run('audit',part.ref,{project:dir})).state,'unchanged');
+  const {writeFileSync}=await import('node:fs');
+  writeFileSync(path.join(dir,'private.txt'),'unpublished edit');
+  assert.deepEqual((await run('audit',part.ref,{project:dir})).changed,['private.txt']);
+  f.row.author='Other';
+  await assert.rejects(run('audit',part.ref,{project:dir}),/provenance/);
+  f.setStatus(404);
+  await assert.rejects(run('audit',part.ref,{project:dir}),/404/);
+  assert.equal(readFileSync(path.join(dir,'private.txt'),'utf8'),'unpublished edit');
+  assert.equal(f.calls.filter(c=>c.url.endsWith('/download')).length,1);
+  assert.ok(f.calls.every(c=>!c.url.includes('private')));
+});

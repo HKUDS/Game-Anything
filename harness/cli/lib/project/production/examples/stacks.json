@@ -1,0 +1,10 @@
+[
+  {"id":"Needle","at":[-25,-147],"radius":17,"height":39,"beds":7,"crown":0.22,"color":"665856"},
+  {"id":"Spur","at":[-10,-145],"radius":12,"height":22,"beds":5,"crown":0.32,"color":"71615c"},
+  {"id":"Shelf","at":[8,-140],"radius":18,"height":8,"beds":3,"crown":0.58,"color":"817065"},
+  {"id":"Skerry","at":[38,-114],"radius":10,"height":7,"beds":3,"crown":0.41,"color":"6e6463"},
+  {"id":"Keep","at":[78,-150],"radius":23,"height":32,"beds":6,"crown":0.59,"color":"776359"},
+  {"id":"Buttress","at":[56,-143],"radius":13,"height":16,"beds":4,"crown":0.38,"color":"635754"},
+  {"id":"Pillar","at":[86,-119],"radius":9,"height":25,"beds":5,"crown":0.35,"color":"655a58"},
+  {"id":"Toe","at":[94,-117],"radius":8,"height":9,"beds":3,"crown":0.31,"color":"6a605b"}
+]

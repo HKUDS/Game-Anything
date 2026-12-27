@@ -1,3 +1,8 @@
+import { workshopCommands } from './workshop/catalog.mjs';
+import { commands as productionCommands } from './production/index.mjs';
+import { commands as unrealCommands } from './project/unreal/request.mjs';
+import { commands as unityCommands } from './project/unity/request.mjs';
+import { commands as godotCommands } from './project/native/request.mjs';
 import { UsageError } from '../../core/runtime.mjs';
 
 // Flags ending in "=" take a value, and those ending in "*" take a value each time they repeat.
@@ -7,6 +12,11 @@ const review = 'host= model= run trusted-package builder= out= finish=';
 const roles = 'host= model= run trusted-package phase= evidence=';
 const judge = 'judge-plan= judge-host= judge-model= judge-ballots= judge-timeout= allow-same-judge-model out= json';
 export const commands = {
+  ...godotCommands,
+  ...unityCommands,
+  ...unrealCommands,
+  ...productionCommands,
+  ...workshopCommands,
   help: ['', 'Show commands and usage.', 'all'],
   kit: ['<dir> <name>', 'Add scene (offline Three.js), object-storage or pointer-drag to a game. Preserve local edits.', 'json'],
   where: ['[dir]', 'Print the installed harness directory, or use --timing with a game directory for observed stage intervals.', 'timing json'],
@@ -47,6 +57,8 @@ export const commands = {
   'assets blender': ['<dir> <recipe>', 'Build an original model with Blender and import its GLB.', 'author= json'],
   'build-id': ['<dir>', 'Print playable identity for an evidence record.', ''],
   replay: ['<dir> <file>', 'Replay an evaluator-only browser or parity divergence file.', '', 'Install the package’s browser.'],
+  online: ["<init|add|check|host|upgrade|undo> <dir>", "Create and host a browser game for friends.", "", "Run ga online --help."],
+  environment: ["<init|check|pack|replay|serve> <dir>", "Author and replay locked local tasks.", "", "Run ga environment --help."],
   env: ['<dir>', 'Serve the environment over JSON Lines or loopback HTTP. --http 0 picks a port.', 'http=', '`Node.js` and headless game rules.'],
   arena: ['<dir>', 'Evaluate policies on fixed seeds or a named split. Policy file paths are relative to the shell.',
     'policies= checkpoints= seeds= n= split= scenario= difficulty= offset= trace= ladder= model-timeout='],
@@ -73,6 +85,9 @@ export const commands = {
     'host= require-browser require-cli-reviewer json', 'Use --host <id> --require-cli-reviewer to require an automated reviewer.'],
   'registry check': ['[<root>]', 'Validate community or local preview listings.', 'registry= standalone-root= evidence-root= preview? json',
     'Stage a pinned standalone source with the community verifier before checking it.'],
+  component: ['<action> [reference]', 'Manage offline GameHub components or opt into live AGX discovery.',
+    'agx limit= offset= library= project= out= input= release= query= adapter= engine= platform= license= kind= source= budget= require= actor= reason= status= json',
+    'find [query], mirror, sync, preview, submit, review, history, feedback, try, install or audit. Use --agx with find [query] [--offset N --limit N], install REF --out DIR or audit REF --project DIR for live web components. Supply the full id@version#digest from find to lock a copy. Writes to a new --out or an explicit --library only.'],
   hub: ['', 'Serve the workspace catalogue and isolated game origins.', 'root= standalone-root= preview-registry=',
     'Local preview uses loopback. Stage pinned standalone sources before listing them.'],
   'assets lines': ['', 'Show code, open and generated asset availability.', ''],
@@ -114,6 +129,16 @@ export const commands = {
   ...Object.fromEntries(['review', 'art-review', 'blind'].map((kind) => [`session ${kind}`,
     ['[<dir>]', 'Prepare or import an independent review.', review]])),
   'session role': ['<dir>', 'Prepare a studio role session.', roles],
+  'project capabilities': ['', 'List installed project plugins and versioned operations.', 'json'],
+  'project invoke': ['', 'Run --tool and --operation from --input. Use --out for a new bundle. Trusted art accepts --derive, --blend, --motion and --target, or --model and --low with --trusted-package.', 'tool= operation= input= out= derive blend= motion= target= model= low= trusted-package json'],
+  'project inspect': ['<dir>', 'Read project metadata without running scripts.', 'json'],
+  'project plan': ['<dir>', 'Preview a registered --tool and --operation from --input.', 'tool= operation= input= out= json'],
+  'world benchmark': ['<dir>', 'Measure a trusted baked archipelago offscreen on Apple Silicon. Requires the official Godot 4.7.2 universal editor. No visible fallback.', 'trusted-package out= json'],
+  'world plan': ['<dir>', 'Preview a Harbor pier resize using --input and optional --out outside the project.', 'input= out= json'],
+  'project apply': ['<dir>', 'Apply an unchanged local preview from --plan after closing the editor.', 'plan= json'],
+  'project verify': ['<dir>', 'Recheck the saved files for --change without executing code.', 'change= json'],
+  'project revert': ['<dir>', 'Restore --change if the target is unchanged.', 'change= json'],
+  'project run': ['<dir>', 'Run a trusted native case in a copy. Use --change to pin the applied files.', 'case= change= trusted-package json'],
   'mod match': ['<request.json>', 'Find compatible mods for an owned game or a topic to design.', 'json',
     'Review the target, loader, content, install role and copied-save preflight before choosing a kit or ZIP.'],
   'mod init': ['<request.json> <dir>', 'Create a compatible workspace for an always-on enhancement mod.', 'template= id= json'],
@@ -128,7 +153,7 @@ export const commands = {
     'Use --preview for an untested player ZIP. Publishing a tested ZIP requires the independent host review. A failed exact listing is withdrawn with exit 1.'],
 };
 
-const parents = new Set(['style', 'content', 'registry', 'assets', 'art', 'session', 'mod', 'starter']);
+const parents = new Set(['production', 'godot', 'unity', 'unreal', 'project', 'world', 'style', 'content', 'registry', 'assets', 'art', 'session', 'mod', 'starter']);
 const minOptional = (usage) => usage.split(' ').filter((word) => word.startsWith('<') || word.includes('|')).length;
 const maxPositionals = (usage) => usage.split(' ').filter(Boolean).length;
 
@@ -136,10 +161,16 @@ const maxPositionals = (usage) => usage.split(' ').filter(Boolean).length;
 const MAIN = ['start', 'next', 'serve', 'verify', 'doctor'];
 const HELP_GROUPS = [
   ['Look and art', ['styles', 'style refresh', 'art cues', 'art bible', 'art tier', 'art studio', 'art plan', 'art assemble', 'art critique', 'art process', 'art family', 'art search', 'art use', 'art prompt', 'art gen', 'art add', 'art make', 'art recipes', 'assets lines', 'assets check', 'assets fetch', 'assets blender', 'assets import', 'assets gen', 'assets providers']],
+  ['Game development', Object.keys(workshopCommands)],
   ['Build', ['init', 'kit', 'reuse', 'starter card', 'team', 'edit', 'content check', 'shots', 'record', 'build', 'build-id', 'where']],
   ['Check and review', ['checkpoint', 'validate', 'playtest', 'playtest-summary', 'spec-check', 'replay', 'art-shots', 'art-board', 'art-check', 'judge', 'judge calibrate', 'blind-pack', 'blind-import', 'session review', 'session art-review', 'session blind', 'trust']],
   ['Agents and training', ['env', 'arena', 'window', 'evolve', 'runcard', 'wrap']],
-  ['Share and publish', ['export', 'pack', 'showcase', 'publish', 'hub', 'registry check']],
+  ['Share and publish', ['export', 'pack', 'showcase', 'publish', 'hub', 'component', 'registry check']],
+  ['Production tools', Object.keys(productionCommands)],
+  ['Unreal Engine', Object.keys(unrealCommands)],
+  ['Unity editor and runtime', Object.keys(unityCommands)],
+  ['Godot editor and runtime', Object.keys(godotCommands)],
+  ['Native projects', ['project capabilities', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
   ['Mods for games you own', ['mod match', 'mod init', 'mod remix', 'mod plan', 'mod build', 'mod verify', 'mod release']],
 ];
 

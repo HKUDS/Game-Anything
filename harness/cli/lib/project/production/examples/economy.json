@@ -1,0 +1,11 @@
+{
+  "ledger": [
+    {"route":"repair","time":0,"source":"dock","sink":"player","amount":10,"unit":"charge","key":"initial"},
+    {"route":"repair","time":1,"source":"player","sink":"pier","amount":7,"unit":"charge","key":"fix"},
+    {"route":"repair","time":2,"source":"player","sink":"light","amount":4,"unit":"charge","key":"end"},
+    {"route":"detour","time":0,"source":"dock","sink":"player","amount":10,"unit":"charge","key":"initial"},
+    {"route":"detour","time":3,"source":"player","sink":"light","amount":4,"unit":"charge","key":"end"}
+  ],
+  "combat":[{"id":"slash","cost":4,"unit":"charge","damage":12}],
+  "edits":[{"row":2,"amount":6}]
+}

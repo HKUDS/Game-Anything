@@ -1,0 +1,19 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://zone/district.tscn" id="1"]
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.83,0.15,0.05,1)
+[sub_resource type="BoxMesh" id="wall"]
+size = Vector3(2.5,2.2,0.45)
+material = SubResource("red")
+[sub_resource type="BoxShape3D" id="hull"]
+size = Vector3(2.5,2.2,0.45)
+[node name="Port" type="Node3D"]
+position = Vector3(7,3,11)
+rotation = Vector3(0,0.55,0)
+[node name="Bay" parent="." instance=ExtResource("1")]
+[node name="NorthGate" type="StaticBody3D" parent="."]
+position = Vector3(0,1.1,-6)
+[node name="Mesh" type="MeshInstance3D" parent="NorthGate"]
+mesh = SubResource("wall")
+[node name="Collision" type="CollisionShape3D" parent="NorthGate"]
+shape = SubResource("hull")

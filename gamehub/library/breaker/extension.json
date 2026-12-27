@@ -1,0 +1,72 @@
+{
+  "schema": "ga.hub.extension/1",
+  "id": "breaker",
+  "version": "1.1.0",
+  "kind": "component",
+  "source": null,
+  "authors": [
+    "game-anything"
+  ],
+  "parents": [],
+  "targets": [
+    {
+      "adapter": "godot",
+      "platform": "macos",
+      "tested": [
+        "4.7.2"
+      ]
+    }
+  ],
+  "permissions": {
+    "display": true,
+    "evaluate": true,
+    "reuse": true,
+    "distribute": true,
+    "modify": true,
+    "commercial": true,
+    "environment": true
+  },
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "dependencies": [],
+  "example": "project.godot",
+  "effects": [
+    "puzzle.rotate"
+  ],
+  "files": [
+    {
+      "path": "breaker.gd",
+      "license": "MIT"
+    },
+    {
+      "path": "LICENSE",
+      "license": "MIT"
+    },
+    {
+      "path": "demo.gd",
+      "license": "MIT"
+    },
+    {
+      "path": "demo.tscn",
+      "license": "MIT"
+    },
+    {
+      "path": "project.godot",
+      "license": "MIT"
+    }
+  ],
+  "title": {
+    "zh": "联动电闸",
+    "en": "Coupled relays"
+  },
+  "guide": {
+    "zh": "转动一个电闸会带动下一个。把 link 改成 -1 反向联动。",
+    "en": "Turning a relay moves its neighbour. Set link to -1 for reverse motion."
+  },
+  "failure": {
+    "zh": "必须传入三个旋钮的转数。",
+    "en": "Pass exactly three dial counts."
+  },
+  "testedAt": "2026-12-26",
+  "changes": "Standalone component. Package and script checks only. Native runtime verification pending."
+}

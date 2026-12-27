@@ -1,0 +1,194 @@
+{
+  "joints": [
+    {
+      "source": "hips",
+      "target": "spine"
+    },
+    {
+      "source": "spine",
+      "target": "spine.001"
+    },
+    {
+      "source": "chest",
+      "target": "spine.003"
+    },
+    {
+      "source": "head",
+      "target": "spine.006"
+    },
+    {
+      "source": "upperarm.l",
+      "target": "upper_arm.L"
+    },
+    {
+      "source": "lowerarm.l",
+      "target": "forearm.L"
+    },
+    {
+      "source": "wrist.l",
+      "target": "hand.L"
+    },
+    {
+      "source": "upperleg.l",
+      "target": "thigh.L"
+    },
+    {
+      "source": "lowerleg.l",
+      "target": "shin.L"
+    },
+    {
+      "source": "foot.l",
+      "target": "foot.L"
+    },
+    {
+      "source": "toes.l",
+      "target": "toe.L"
+    },
+    {
+      "source": "upperarm.r",
+      "target": "upper_arm.R"
+    },
+    {
+      "source": "lowerarm.r",
+      "target": "forearm.R"
+    },
+    {
+      "source": "wrist.r",
+      "target": "hand.R"
+    },
+    {
+      "source": "upperleg.r",
+      "target": "thigh.R"
+    },
+    {
+      "source": "lowerleg.r",
+      "target": "shin.R"
+    },
+    {
+      "source": "foot.r",
+      "target": "foot.R"
+    },
+    {
+      "source": "toes.r",
+      "target": "toe.R"
+    }
+  ],
+  "motionBone": "hips",
+  "translationScale": 1,
+  "clips": [
+    {
+      "source": "Walking_A",
+      "target": "Walk"
+    }
+  ],
+  "contacts": [
+    "foot.L",
+    "foot.R",
+    "spine"
+  ],
+  "fps": 120,
+  "triangles": 30000,
+  "lodRatio": 0.5,
+  "plants": [
+    {
+      "clip": "Walk",
+      "bone": "foot.L",
+      "start": 4,
+      "end": 52,
+      "release": 12,
+      "maxShift": 0.32
+    },
+    {
+      "clip": "Walk",
+      "bone": "foot.R",
+      "start": 68,
+      "end": 116,
+      "release": 12,
+      "maxShift": 0.32
+    }
+  ],
+  "restChains": [
+    {
+      "bones": [
+        "upperarm.l",
+        "lowerarm.l",
+        "wrist.l"
+      ],
+      "maxDegrees": 45
+    },
+    {
+      "bones": [
+        "upperleg.l",
+        "lowerleg.l",
+        "foot.l"
+      ],
+      "maxDegrees": 45
+    },
+    {
+      "bones": [
+        "upperarm.r",
+        "lowerarm.r",
+        "wrist.r"
+      ],
+      "maxDegrees": 45
+    },
+    {
+      "bones": [
+        "upperleg.r",
+        "lowerleg.r",
+        "foot.r"
+      ],
+      "maxDegrees": 45
+    }
+  ],
+  "alignment": {
+    "left": "upperarm.l",
+    "right": "upperarm.r",
+    "base": "hips",
+    "top": "head"
+  },
+  "translationFit": {
+    "starts": [
+      "upperleg.l",
+      "upperleg.r"
+    ],
+    "maxRelativeError": 0.02
+  },
+  "soleFit": {
+    "feet": [
+      {
+        "bone": "foot.L",
+        "mesh": "Rescue"
+      },
+      {
+        "bone": "foot.R",
+        "mesh": "Rescue"
+      }
+    ],
+    "floorY": 0,
+    "grade": {
+      "x": 0,
+      "z": 0
+    },
+    "selection": "footWeights",
+    "maxCorrection": 0.18,
+    "maxError": 0.0005,
+    "maxTiltDegrees": 75,
+    "minBendDegrees": 8,
+    "swing": {
+      "maxLift": 0.18,
+      "clearance": 0.003,
+      "substeps": 4
+    },
+    "lockLod": true
+  },
+  "strideFit": [
+    {
+      "clip": "Walk",
+      "maxSpeed": 3,
+      "maxResidual": 0.17,
+      "substeps": 8,
+      "maxDrift": 0.0005
+    }
+  ]
+}

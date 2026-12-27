@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-atlas-bear",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-atlas-bear/index.mjs",
+  "sha256": "2eee9b771afd1d07fadb7bc83680c9394a7efc4e401de619a2b4b50c8a1c0384",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "51410b8bb0d151fbcba963e0bdaaf3d3c1413acab86a70b74ae808a03a561a15",
+    "index.mjs": "2eee9b771afd1d07fadb7bc83680c9394a7efc4e401de619a2b4b50c8a1c0384",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}
