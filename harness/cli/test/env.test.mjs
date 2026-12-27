@@ -114,6 +114,25 @@ print("two workers passed")
   assert.equal(output.stdout.trim(), 'two workers passed');
 });
 
+test('restore accepts reordered task keys but rejects a changed task spec', async (t) => {
+  const env = await loadEnv(MARKET);
+  t.after(() => env.close());
+  const start = env.reset({ seed: 100004, split: 'train', difficulty: 3 });
+  const saved = env.snapshot();
+  const first = env.step({ action: 'crate-half' });
+
+  const reverseKeys = (object) => Object.fromEntries(Object.entries(object).reverse());
+  saved.task = reverseKeys(saved.task);
+  saved.task.spec = reverseKeys(saved.task.spec);
+  assert.deepEqual(env.restore(saved), start);
+  assert.deepEqual(env.step({ action: 'crate-half' }), first);
+
+  const current = env.snapshot();
+  saved.task.spec.rent++;
+  assert.throws(() => env.restore(saved), /Snapshot does not match its task/);
+  assert.deepEqual(env.snapshot(), current);
+});
+
 test('simultaneous structured moves commit atomically after validation', async (t) => {
   const dir = await scratch(t);
   await mkdir(path.join(dir, 'game'));

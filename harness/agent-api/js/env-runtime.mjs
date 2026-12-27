@@ -50,6 +50,17 @@ export function createEpisodeReset(tasks, extension, resetState) {
   return { generate, reset };
 }
 
+// Snapshot writers may reorder JSON object keys, but array order is significant.
+function sameJson(a, b) {
+  if (a === b) return true;
+  if (Array.isArray(a)) {
+    return Array.isArray(b) && a.length === b.length && a.every((value, i) => sameJson(value, b[i]));
+  }
+  if (!isRecord(a) || !isRecord(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => own(b, key) && sameJson(a[key], b[key]));
+}
+
 function validate(value, schema, label) {
   if (schema.enum) {
     check(schema.enum.some((item) => Object.is(item, value)), label + ' is outside its enum');
@@ -327,7 +338,7 @@ export function createRuntime(manifest, identity, makeKernel, rules) {
       .every((key) => saved.game?.[key] === identity[key]) && isRecord(saved.state), 'Incompatible snapshot');
     const nextTask = saved.task ? episode.generate(saved.task) : null;
     if (nextTask) check(saved.state.seed === nextTask.seed
-      && JSON.stringify(saved.task) === JSON.stringify(nextTask), 'Snapshot does not match its task');
+      && sameJson(saved.task, nextTask), 'Snapshot does not match its task');
     check(!clock || integer(saved.tick, 0, clock.maxTicks ?? Number.MAX_SAFE_INTEGER), 'Invalid snapshot tick');
     const previous = api.snapshot(), previousTick = tick, previousTask = task;
     try {
@@ -421,5 +432,5 @@ export const episodeResetSource = [
 ].join('\n');
 
 export const runtimeSource = [
-  episodeResetSource, stateHash, validate, toolSchema, actionTools, createRuntime,
+  episodeResetSource, stateHash, sameJson, validate, toolSchema, actionTools, createRuntime,
 ].join('\n');
