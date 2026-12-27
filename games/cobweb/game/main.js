@@ -104,13 +104,14 @@ drawFarm();
 function restart() {
   pause();
   const level = levels[value('mode') - 1];
+  if (level?.[4] && !market?.lastPriceOnly) $('own').value = 100;
   if (level) {
     ['delay', 'reaction', 'slope'].forEach((id, i) => ($(id).value = level[i]));
   }
-  market = createMarket(value('delay'), value('slope'), level ? 120 : Infinity, level?.[3]);
+  market = createMarket(value('delay'), value('slope'), level ? 120 : Infinity, level?.[3], level?.[4]);
   $('goal').textContent = level ? t.goal : t.intro;
   $('rules').textContent = t.rules.replace('{cost}', number(market.cost));
-  $('rivals').textContent = t.periods + ' · ' + windows.map(number).join(', ');
+  $('rivals').textContent = t.periods + ' · ' + (market.lastPriceOnly ? number(1) : windows.map(number).join(', '));
   $('initial').textContent = level ? t.opening + ' · ' + number(83) : t.initial;
   $('reaction').disabled = $('slope').disabled = !!level;
   render();

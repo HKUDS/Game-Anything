@@ -1,33 +1,63 @@
-# Hoflabor v0.3.3
+# Farm Lab v0.3.5
 
-Öffne game/index.html direkt im Browser oder starte im Repository
-`node harness/cli/ga.mjs serve games/cobweb`.
+Open `game/index.html` directly in your browser or run the following command from the repository root.
 
-## Zehn Level
+```sh
+node harness/cli/ga.mjs serve games/cobweb
+```
 
-Über das Auswahlfeld über dem Titel wechselst du zwischen freiem Labor und freigespielten Leveln.
-Ein Wechsel startet einen neuen Versuch. Der Browser speichert das höchste freigeschaltete Level.
-Nach 120 Monaten muss dein Kontostand auf den Cent genau höher sein als der jedes anderen Hofs.
-In der letzten Produktionsperiode gibt es für alle nur noch Verkäufe.
-Die zehn Parametersätze stehen in game/rules.js. Die Kosten pro Tier gelten für alle Höfe.
+## Ten levels
 
-## Freies Labor
+Use the menu above the title to switch between the free lab and any level you have unlocked.
+Switching modes starts a new run. Your browser saves the highest level you have unlocked.
 
-Verändere die Produktionszeit vor dem Start. Die übrigen Regler lassen sich jederzeit verändern.
-Der Versuch läuft ohne Zeitlimit. Im Büro pausiert die Simulation.
-Die neun Höfe mitteln die letzten 1, 2, 3, 4, 5, 6, 9, 12 oder 18 verfügbaren Monatspreise.
-Jeder Hof plant 100 Tiere plus ein Neuntel der eingestellten Gesamtreaktion je Euro Abweichung von 200 €.
-Die orange Linie zeigt den jeweils höchsten Kontostand der Konkurrenz.
-Jedes gezeichnete Tier steht für eine Gruppe derselben Altersstufe.
+To win, your balance after 120 months must be at least one cent higher than that of every other farm.
+During the final production cycle, all farms sell their remaining animals and stop buying new ones.
+The settings for all ten levels are in `game/rules.js`. All farms pay the same cost per animal within a level.
 
-## Quellcode
+## Level 6 – Converging cobweb diagram
 
-Die Marktregeln stehen in `game/rules.js`, die Hofzeichnung in `game/farm.js`. Die Datei `game/main.js` verbindet beide mit den Bedienelementen und den Diagrammen.
+All nine competing farms base their decisions solely on the most recent market price.
+Keep your production at 100 animals per month. In month 24, open the office and turn to the fourth page.
+With a six-month production delay, each delivery reduces the gap between market supply and equilibrium
+to at most 84% of its previous size.
+
+## Free lab
+
+Set the production time before you start. You can adjust the other sliders at any time.
+The simulation has no time limit and pauses when you enter the office.
+
+Each of the nine competing farms uses a different moving average based on the most recent
+1, 2, 3, 4, 5, 6, 9, 12, or 18 monthly prices available.
+Each farm starts with a production target of 100 animals. For every euro its average price rises above
+or falls below €200, the farm raises or lowers its target by one ninth of the total competitor response
+you set.
+
+The orange line shows the highest balance among your competitors each month.
+Each animal on screen represents a group of animals of the same age.
+
+## Source code
+
+`game/rules.js` defines the market rules, and `game/farm.js` draws the farm.
+`game/main.js` connects both to the controls and charts.
 
 ## Tests
 
-Mit `node games/cobweb/market.test.mjs` im Repository lassen sich die zehn Level, die Monatsabrechnung und das freie Labor ohne Browser prüfen.
+Run the following command from the repository root to test all ten levels, monthly settlements,
+and the free lab without a browser.
 
-## Sprachen und Version
+```sh
+node games/cobweb/market.test.mjs
+```
 
-Die Browsersprache bestimmt die Sprache, ersatzweise Englisch. Mit `?lang=fr` lässt sie sich überschreiben. Nach Änderungen an `game/i18n/*.json` oder der Version in `ga.json` im Repository `node games/cobweb/build-i18n.mjs` ausführen. Das erzeugt die auch offline nutzbare Datei `game/locales.js`.
+## Languages and version
+
+The game uses your browser language and falls back to English if that language is unavailable.
+To override the language, append a query parameter such as `?lang=fr` to the URL.
+
+After editing `game/i18n/*.json` or changing the version in `ga.json`, run the following command
+from the repository root to regenerate `game/locales.js` for offline use.
+
+```sh
+node games/cobweb/build-i18n.mjs
+```
