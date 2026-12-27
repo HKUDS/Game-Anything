@@ -32,6 +32,12 @@ test('pseudo-locale expands strings without changing the table shape or runtime 
   assert.equal(base.__proto__, 'Prototype');
 });
 
+test('pseudo-locale preserves angle brackets inside quoted HTML attributes', () => {
+  for (const tag of ['<span title="x > y" class="hint">', "<span title='x < y' class='hint'>"]) {
+    assert.equal(pseudoLocaleTable(`${tag}Go {count}</span>`), `⟦${tag}Gôː {count}</span>⟧`);
+  }
+});
+
 test('untranslated diagnostics find same-key copies and Latin-only Chinese copy, with narrow shared exceptions', (t) => {
   const pkg = tables(t, {
     en: { caption: ['Reel it in', 'Shop now'], model: 'ZX-90 Pro', numbers: '100', value: '{score}' },

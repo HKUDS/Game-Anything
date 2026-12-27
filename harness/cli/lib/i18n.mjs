@@ -38,7 +38,7 @@ export function scriptMatches(locale, text) {
 
 export function pseudoLocaleTable(value) {
   if (typeof value === 'string') {
-    const tokens = /\{\{[\w.-]+\}\}|\{[\w.-]+\}|<\/?[a-z][^<>]*>|&(?:#\d+|#x[\da-f]+|[a-z][\da-z]+);/giu;
+    const tokens = /\{\{[\w.-]+\}\}|\{[\w.-]+\}|<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>|&(?:#\d+|#x[\da-f]+|[a-z][\da-z]+);/giu;
     if (!LETTER.test(value.replace(tokens, ''))) return value;
     const expand = (text) => text.replace(/\p{L}+/gu, (word) => {
       const accented = word.replace(/[aeioucn]/gi, (ch) => {
