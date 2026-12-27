@@ -196,6 +196,22 @@ class GymnasiumTests(unittest.TestCase):
         self.assertEqual(codec.decode(obs), original)
         self.assertEqual(codec.decode(codec.encode({**original, "optional": -100}))["optional"], -100)
 
+    def test_missing_optional_fields_do_not_share_observation_buffers(self):
+        codec = _schema_codec({"type": "object", "required": [], "properties": {
+            "hand": {"type": "object", "properties": {
+                "cards": {"type": "array", "maxItems": 2, "items": {"enum": ["A", "B"]}},
+            }},
+        }})
+        first = codec.encode({})
+        second = codec.encode({})
+        first["hand"][1]["cards"][0] = 1
+        for observation in (second, codec.encode({})):
+            present, hand = observation["hand"]
+            self.assertEqual(present, 0)
+            self.assertEqual(hand["cards"].tolist(), [0, 0])
+            self.assertTrue(codec.space.contains(observation))
+            self.assertEqual(codec.decode(observation), {})
+
     def test_async_workers_use_independent_game_sessions(self):
         vector = gym.vector.AsyncVectorEnv([lambda: GymEnv(MARKET), lambda: GymEnv(MARKET)],
                                            shared_memory=False)

@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import threading
+from copy import deepcopy
 from dataclasses import dataclass
 from http.client import HTTPSConnection
 from pathlib import Path
@@ -174,7 +175,7 @@ def _schema_codec(schema):
         def encode_object(value):
             return {
                 key: field.encode(value[key]) if key in required else
-                (1, field.encode(value[key])) if key in value else (0, field.empty)
+                (1, field.encode(value[key])) if key in value else (0, deepcopy(field.empty))
                 for key, field in fields.items()
             }
 
