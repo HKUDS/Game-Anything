@@ -13,12 +13,15 @@ ENV GA_PYTHON=/opt/ga-python/bin/python
 COPY harness/cli/ ./harness/cli/
 COPY harness/agent-api/ ./harness/agent-api/
 COPY modes/ ./modes/
+COPY integrations/ ./integrations/
 COPY harness/core/ ./harness/core/
 COPY harness/tools/ ./harness/tools/
 COPY harness/feedback/ ./harness/feedback/
+COPY harness/reuse/ ./harness/reuse/
 COPY harness/evaluation/ ./harness/evaluation/
 COPY gamehub/ ./gamehub/
 COPY .github/verify-games.mjs ./.github/verify-games.mjs
+COPY .github/reviewed-policies.json ./.github/reviewed-policies.json
 COPY .github/check-verifier-environment.mjs ./.github/check-verifier-environment.mjs
 RUN if [ "$(dpkg --print-architecture)" = amd64 ]; then test -x /opt/google/chrome/chrome; fi \
     && node harness/cli/ga.mjs help

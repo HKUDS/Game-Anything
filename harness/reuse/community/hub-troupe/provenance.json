@@ -1,0 +1,47 @@
+{
+  "changes": "Manual scene adapter around original pose rig and Cast controller. Added host-owned clock, wardrobe, lifecycle and example stage.",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "ga.json": "738e6f0fcfb6d05bbb9486922815a61e897c443e65b27af373c35a6553032895",
+    "game/THIRD-PARTY-NOTICES.md": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e",
+    "game/assets/three/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "game/assets/three/three.core.js": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+    "game/assets/three/three.module.js": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+    "game/city.js": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+    "game/life/cast.js": "d7b9b19b6b3081b51cfd1e1de05a61e6868319bfc39010546c8973f63f4cba34"
+  },
+  "origin": {
+    "author": "Game-Anything contributors",
+    "files": {
+      "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+      "ga.json": "738e6f0fcfb6d05bbb9486922815a61e897c443e65b27af373c35a6553032895",
+      "game/THIRD-PARTY-NOTICES.md": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e",
+      "game/assets/three/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "game/assets/three/three.core.js": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+      "game/assets/three/three.module.js": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+      "game/city.js": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "game/life/cast.js": "d7b9b19b6b3081b51cfd1e1de05a61e6868319bfc39010546c8973f63f4cba34"
+    },
+    "game": "traffic",
+    "id": "traffic",
+    "license": "MIT",
+    "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "name": {
+      "en": "Green Wave",
+      "zh": "一路绿灯"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/3c255d3921248977d2cc79010ab8a7ee9ef60b2d/games/traffic",
+    "revision": "3c255d3921248977d2cc79010ab8a7ee9ef60b2d",
+    "sha256": "73e39c9f0a9c79f17047457190a410d2be662b01797c53d4e1bc6b737cbdc71c",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.1"
+  },
+  "ranges": [
+    {
+      "end": 135,
+      "file": "game/city.js",
+      "sha256": "049d25a88fd4b676a527e475402e18a3c045926d5ead943f67a9a9729dc29318",
+      "start": 63
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "extraction": "gamehub-js-v2",
+  "globals": [],
+  "origin": {
+    "author": "Wait-Again",
+    "buildDigest": "sha256:4d0b1cecc15ded519a24b0a13c5b290037c690f53821973bdd48e0e37182448c",
+    "download": "https://agx.cool/api/v1/gamehub/assets/a9660ca882545910/download",
+    "entry": {
+      "bytes": 39372,
+      "path": "game/art.js",
+      "sha256": "aeda52e4c80deb6ddcff9ceb17fd3e09779ef35d52a99741b4ec424c79046c02"
+    },
+    "files": {
+      "game/art.js": "aeda52e4c80deb6ddcff9ceb17fd3e09779ef35d52a99741b4ec424c79046c02"
+    },
+    "game": "os-clinic",
+    "id": "a9660ca882545910",
+    "license": "MIT",
+    "licenseSha256": "3ebd28212cfb1583ddc7b366514d2ee5e25900d2c76b44bce9394f32d9501abf",
+    "name": {
+      "en": "Clinic Scheduler",
+      "zh": "门诊调度室"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/os-clinic",
+    "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+    "sha256": "a9660ca882545910661637abb9b7ea5f67a7450e87df75a7f9c64f887dae38f4",
+    "sourceKind": "reviewed-source-zip",
+    "version": "0.1.0"
+  },
+  "ranges": [
+    {
+      "file": "game/art.js",
+      "from": 473,
+      "symbol": "clipToBox",
+      "to": 479
+    }
+  ]
+}

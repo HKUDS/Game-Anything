@@ -1,0 +1,45 @@
+{
+  "stations": 2,
+  "jobs": [
+    {
+      "id": 0,
+      "label": "Routine job 0",
+      "work": 3,
+      "progress": 3,
+      "patience": 12,
+      "urgent": false,
+      "state": "done",
+      "station": null
+    },
+    {
+      "id": 1,
+      "label": "Routine job 1",
+      "work": 8,
+      "progress": 5,
+      "patience": 14,
+      "urgent": false,
+      "state": "running",
+      "station": 0
+    },
+    {
+      "id": 2,
+      "label": "Routine job 2",
+      "work": 8,
+      "progress": 2,
+      "patience": 11,
+      "urgent": false,
+      "state": "running",
+      "station": 1
+    },
+    {
+      "id": 3,
+      "label": "Urgent job",
+      "work": 1,
+      "progress": 0,
+      "patience": 2,
+      "urgent": true,
+      "state": "ready",
+      "station": null
+    }
+  ]
+}

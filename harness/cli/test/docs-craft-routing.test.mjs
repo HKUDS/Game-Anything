@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { declaredLocaleProblems, portfolioLocaleProblems } from '../lib/presentation.mjs';
 
-const skills = new URL('../../../modes/guided/skills/', import.meta.url);
-const skill = (name) => readFileSync(new URL(`${name}/SKILL.md`, skills), 'utf8');
+const skills = new URL('../../../integrations/skills/', import.meta.url);
+const skill = (name) => readFileSync(new URL(`${name}/workflow.md`, skills), 'utf8');
 
 function scope(prose) {
   assert.doesNotMatch(prose, /(?:both (?:base |required )?locales|bilingual play from the first commit|in every package.*zh-CN|every package.*bilingual)/i);

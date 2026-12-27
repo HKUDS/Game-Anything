@@ -1,0 +1,117 @@
+{
+  "id": "sorter-sequence",
+  "source": "games/sorter/game/rules.js",
+  "sha256": "7127204b84039dcca9436cc72e486be381c795a9f333c5e9777ca7c2c809b6db",
+  "params": {
+    "run": [
+      "card",
+      "keys",
+      "opts = {}"
+    ],
+    "inversions": [
+      "keys"
+    ]
+  },
+  "example": "m.inversions([1,2,3]); m.run(\"bubble\",[3,1,2],{\"trace\":true});",
+  "spans": [
+    {
+      "symbol": "insertion",
+      "line": 34,
+      "endLine": 45
+    },
+    {
+      "symbol": "bubble",
+      "line": 46,
+      "endLine": 57
+    },
+    {
+      "symbol": "selection",
+      "line": 58,
+      "endLine": 66
+    },
+    {
+      "symbol": "mergeRange",
+      "line": 67,
+      "endLine": 77
+    },
+    {
+      "symbol": "mergeSort",
+      "line": 78,
+      "endLine": 82
+    },
+    {
+      "symbol": "naturalMerge",
+      "line": 83,
+      "endLine": 98
+    },
+    {
+      "symbol": "quickSort",
+      "line": 101,
+      "endLine": 121
+    },
+    {
+      "symbol": "heapSort",
+      "line": 122,
+      "endLine": 141
+    },
+    {
+      "symbol": "countingSort",
+      "line": 143,
+      "endLine": 151
+    },
+    {
+      "symbol": "run",
+      "line": 160,
+      "endLine": 177
+    },
+    {
+      "symbol": "inversions",
+      "line": 201,
+      "endLine": 205
+    }
+  ],
+  "calls": [
+    [
+      "inversions",
+      [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          3,
+          2,
+          1
+        ]
+      ]
+    ],
+    [
+      "run",
+      [
+        "bubble",
+        [
+          3,
+          1,
+          2
+        ],
+        {
+          "trace": true
+        }
+      ],
+      [
+        "merge",
+        [
+          2,
+          3,
+          1
+        ],
+        {
+          "trace": true
+        }
+      ]
+    ]
+  ]
+}

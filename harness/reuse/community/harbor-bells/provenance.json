@@ -1,0 +1,12 @@
+{
+  "id": "local-harbor-bells",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/harbor-bells/index.mjs",
+  "sha256": "0a9fb7814573634036a53735d2fc4726524d7626ef10cc29bd22b83f7e84e923",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "10fc648fb3f0589c35d230a6f9a78cc98881765f20295f3d3e9265fbb9ccace7",
+    "index.mjs": "0a9fb7814573634036a53735d2fc4726524d7626ef10cc29bd22b83f7e84e923"
+  }
+}

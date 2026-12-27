@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · 简体中文 · [Türkçe](README_tr.md) · [Português (Brasil)](README_pt-BR.md)
+[English](README.md) · 简体中文 · [Türkçe](README_tr.md) · [Português (Brasil)](README_pt-BR.md) · [한국어](README_ko.md)
 
 <img src="assets/readme/avatar.webp" width="96" height="96" alt="Game-Anything 标志">
 
@@ -14,13 +14,19 @@
 
 <p><a href="https://agx.cool/"><img src="assets/readme/agx-mark.svg" height="28" align="absmiddle" alt="AGX logo"></a> <a href="https://agx.cool/"><b>AGX: Agent-native Gaming Platform for Learning</b></a></p>
 
+<p align="center">
+  <a href="https://trendshift.io/repositories/399204"><img src="https://trendshift.io/api/badge/trendshift/repositories/399204/daily" height="55" alt="Trendshift 全球日榜"/></a>
+</p>
+
 <!-- BEGIN SITE BADGES -->
 
 [![Node.js 20.10 or later](https://img.shields.io/badge/Node.js-20.10%2B-339933?style=flat&logo=nodedotjs&logoColor=white)][node-requirement] [![Python 3.10 or later](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)][python-requirement] [![自动检查](https://img.shields.io/github/actions/workflow/status/HKUDS/Game-Anything/test.yml?style=flat&logo=githubactions&logoColor=white&label=CI)][ci-workflow] [![MIT 许可证](https://img.shields.io/badge/License-MIT-yellow?style=flat)][project-license] [![npm version](https://img.shields.io/npm/v/game-anything?style=flat&logo=npm&logoColor=white)](https://www.npmjs.com/package/game-anything)
 
 <!-- END SITE BADGES -->
 
-[![在 GameHub 直接玩](https://img.shields.io/badge/%E5%9C%A8%20GameHub-%E7%9B%B4%E6%8E%A5%E7%8E%A9-D97706?style=flat&logo=googlechrome&logoColor=white)][gamehub] [![做一款自己的](https://img.shields.io/badge/%E5%81%9A%E4%B8%80%E6%AC%BE-%E8%87%AA%E5%B7%B1%E7%9A%84-57534E?style=flat&logo=gnubash&logoColor=white)](#做一款自己的游戏) [![微信群](https://img.shields.io/badge/WeChat-%E5%BE%AE%E4%BF%A1%E7%BE%A4-07C160?style=flat&logo=wechat&logoColor=white)](#微信群)
+[![在 GameHub 直接玩](https://img.shields.io/badge/%E5%9C%A8%20GameHub-%E7%9B%B4%E6%8E%A5%E7%8E%A9-D97706?style=flat&logo=googlechrome&logoColor=white)][gamehub] [![素材库](https://img.shields.io/badge/%E7%B4%A0%E6%9D%90%E5%BA%93-0F766E?style=flat&logo=files&logoColor=white)](https://agx.cool/#/gamehub/assets) [![做一款自己的](https://img.shields.io/badge/%E5%81%9A%E4%B8%80%E6%AC%BE-%E8%87%AA%E5%B7%B1%E7%9A%84-57534E?style=flat&logo=gnubash&logoColor=white)](#做一款自己的游戏) [![微信群](https://img.shields.io/badge/WeChat-%E5%BE%AE%E4%BF%A1%E7%BE%A4-07C160?style=flat&logo=wechat&logoColor=white)](#微信群)
+
+[![关注 X – 追踪最新进展](https://img.shields.io/badge/%E5%85%B3%E6%B3%A8%20X-%E8%BF%BD%E8%B8%AA%E6%9C%80%E6%96%B0%E8%BF%9B%E5%B1%95-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
 [玩着学](#玩着学) · [自己做游戏](#做一款自己的游戏) · [逛逛 GameHub](#gamehub做一款游戏提一个-pr分享给所有人) · [快速上手](#快速上手) · [AI 练习场](#ai-练习场)
 
@@ -59,7 +65,7 @@
 
 ## 用 Game-Anything 能学什么
 
-从 [22 款网页游戏](#gamehub-上已有的游戏)里挑一款，试试下面这些学科。
+从 [22 款网页游戏][gamehub]里挑一款，试试下面这些学科。
 <table>
 <tr>
 <td>🤖 <strong>数学、AI 与计算机科学</strong></td>
@@ -81,6 +87,63 @@
 
 ## 📰 近况
 
+- **2026-12-28** 🚀 **一个人做游戏，也能用上专业团队的研发工具。** 个人开发者可以组合使用[五项工具](harness/cli/lib/workshop/README.md)，团队也能按需挑选一项，接入已有项目。
+  - 按玩法查找设计方案，分析玩家留存、安排限时活动，用本地后端接入云存档和公会，编写 NPC 行为树，在增量构建前发现资产冲突。
+  - 我们在 24 款游戏中实测了这些工具。其中 13 款游戏进行了[同种子模拟对照](harness/cli/lib/workshop/README.md#compare-game-strategies)。每种策略各跑 416 局，针对玩法优化的 AI 策略赢了 392 局，游戏原有策略赢了 376 局，通用策略赢了 30 局。
+
+- **2026-12-27** 🧩 **用[同一套 `ga` 命令](integrations/skills/ga-project/SKILL.md)开发和测试 Godot 4、Unity 6 和 Unreal Engine 5 项目。** 预览或撤销改动，[回放操作、复现故障、定位卡顿](harness/cli/lib/production/README.md)。Godot 的 32 区域压力测试尚未达标，帧耗时和分区加载耗时仍超出预算。
+
+  📦 [五个 SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) 可按需独立安装，用 Gameplay 调整连招判定，用 World 生成群岛，用 Art 在 Blender 中迁移动画，用 Narrative 找出剧情死路，用 Economy 算出玩家首次买不起道具时还差多少钱。团队可为相同运行环境[打包离线 CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team)。SDK 写入文件前会核对内容和摘要。
+
+  ⛴️ **先救船员，还是追上快艇？** 在 [Godot 双语剧情示例](harness/cli/lib/project/README.md#build-a-bilingual-campaign)中，按 T 切换中英文，读档后接着走原来的路线，已付的船费不会再扣。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 贡献 [#104](https://github.com/HKUDS/Game-Anything/pull/104)，已随 [#109](https://github.com/HKUDS/Game-Anything/pull/109) 合入。
+
+  🧰 在 [GameHub](gamehub/README.md#editable-components) 按引擎筛选可编辑组件、查看商用权限，再从 [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) [锁定版本并导入社区源码](gamehub/README.md#install-a-web-component-from-agx)，改编时保留原作者署名和许可证。运行 `ga component audit` 可查看本地改过哪些文件。
+
+  🎭 **Folio 新增 15 个互动场景和 15 幅插画。** 在《[孔雀剧场](harness/reuse/community/folio-palazzo)》里拉开帷幕，舞者会跟着鼠标在台上左右移动。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 在 [#110](https://github.com/HKUDS/Game-Anything/pull/110) 中以 MIT 许可分享这 30 件作品。
+
+  🛠️ **Agent API 修复。** 在 Python 中，`VecEnv.step_selected()` 返回后可以直接复用动作对象，已排队的动作不受影响（[#107](https://github.com/HKUDS/Game-Anything/pull/107)）。通过 stdio 或 HTTP 发送的请求超过 4 MiB 时，JavaScript 客户端会明确提示超限，并继续处理下一条请求（[#108](https://github.com/HKUDS/Game-Anything/pull/108)）。感谢 [@asahikiko](https://github.com/asahikiko) 提交这两项修复。
+
+  🔒 现可通过 GitHub [私密提交漏洞报告](https://github.com/HKUDS/Game-Anything/security/advisories/new)。
+
+- **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，通过 [Cloudflare 或 Pinggy](#和朋友在不同电脑上玩) 分享临时邀请链接。朋友用浏览器就能加入，掉线后有 30 秒重连。已有单机游戏可以用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 预览联机改动，沿用原有规则并保留单机模式。用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的 Godot 场景或独立规则打包成带版本号的任务，在 JavaScript 和 Python 中重放相同操作，核对成功、失败和达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
+<details>
+<summary>查看往期更新</summary>
+
+- **2026-12-25** 🎮 **用更短的操作复现故障，找出一瞬间的卡顿。** 在 Godot 测试中，[回放工具](harness/cli/lib/production/README.md#automated-play-and-reproduction)把按键时长从 64 帧缩到 15 帧，仍能复现同一故障。另一个版本整体跑得更快，但同一个动作连续 5 次超过 12 毫秒的上限，被[分区性能检查](harness/cli/lib/production/README.md#performance-comparison-and-optimization)拦下。[游戏经济检查](harness/cli/lib/project/README.md#audit-a-game-economy)还能找出玩家第一次买不起的物品，支持预览和撤销 CSV 修改（[#100](https://github.com/HKUDS/Game-Anything/pull/100)）。
+
+- **2026-12-24** 🛠️ **AI 现在能直接修改已有的 [Godot 4、Unity 6 和 Unreal Engine 5 工程](integrations/skills/ga-project/SKILL.md)。** 先预览改动，再应用或回滚。网页游戏可以请[独立 AI 玩家](integrations/HOSTS.md)试玩，改完再回放同一组操作。另有 [30 个可编辑组件](https://agx.cool/#/gamehub/assets)。
+
+- **2026-12-23** 🚂 **新增 20 个可试玩、可改编的 Canvas 场景。** 在《[鲸落驿](harness/reuse/community/folio-whalefall)》里，收集三点星火，点亮信号灯，搭上夜车。用 `find_parts` 搜索“鲸落驿”，就能找到示例和源码。感谢 [@TAN-Yiyang](https://github.com/TAN-Yiyang) 在 [#93](https://github.com/HKUDS/Game-Anything/pull/93) 中贡献这 20 个场景。
+
+**第二关还能照搬第一关的解法吗？** 新的[关卡设计指南](integrations/skills/ga-level-design/SKILL.md)教你检查玩家在哪一步需要换策略。在[《三只玻璃瓶》试玩实验](eval/independent-player/README.md)中，加入倒水预览后，新玩家能在动手前说出水会在哪儿停。调整第二关目标后，重复第一关的操作也过不了关了。
+
+**测试与发布。** [制作工具](harness/cli/lib/production/README.md)支持自动试玩、复现故障、调整数值平衡、对比性能和验证构建。[GameHub](gamehub/README.md#community-scenes-in-agx-assets) 收录社区场景前会离线打开示例，检查画面能否显示、点击后文字是否变化。
+
+**新增 30 个可编辑游戏素材** · [音效、3D 与仿真](eval/code-to-anything/README.md) · [Three.js 模型](eval/three-atelier/README.md) · [交互美术](eval/interactive-arts/README.md)
+
+- **2026-12-22** 🧠 **让 AI 更懂游戏设计。** 我们将 [38 个专业 Skills](integrations/skills) 整合为统一的技能库，并围绕核心玩法、操作手感、关卡设计、敌人行为、经济平衡和重玩性六大设计问题，加入了[可试玩的案例](integrations/skills/ga-game-design/SKILL.md#pick-one-question-from-play)。Agent 可以[在不同规则下重放同一组操作](integrations/skills/ga-game-design/references/tide-review.md)，对比结果，逐步打磨游戏体验。
+
+**2026-12-22** **🧩 先设计，再按需复用。** 只有当 Agent 主动搜索特定素材时，才会看到相关推荐，让创意自由展开。探索 [6 个支持交互预览的可编辑组件](harness/reuse/examples/salvage/README.md)，以及用 20 个可复用代码素材搭建的 [7 组可玩关卡设计案例](harness/reuse/examples/valley/README.md)。[浏览 GameHub 素材库](https://agx.cool/#/gamehub/assets)
+
+- **2026-12-21** 🚀 **[Game-Anything v0.1.4](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.4) — 从一句话到一款可玩的游戏。** 我们围绕专业 Skills 和原生 MCP 工具，重构了整个游戏创作 Harness。说出你想象中的游戏，剩下的交给你的编程 Agent。
+
+  **🎨 Code to Anything。** 为什么每次都要从零开始？Agent 可以从 [GameHub](https://agx.cool/#/gamehub/assets) 发现、预览和改造可编辑的源码，从程序化 3D 世界、角色动画，到光影、视觉特效和玩法机制。
+
+  **🎮 边玩、边学、边改。** Agent 可以亲自试玩自己创作的游戏，观察画面，邀请独立 AI 玩家盲玩，并在修改后回放相同的操作。经过验证的修复经验和组件复用经验，还能带到下一次创作中。
+
+- **2026-12-20** ⚡ **保险丝会熔断，还是电线会起火？**在[待验收版本](https://github.com/HKUDS/Game-Anything/pull/85)中，《点亮小镇》接入商店前就能预览电流变化，推进时间前还能看清是保险丝会熔断，还是电线有起火风险（[@khalad007](https://github.com/khalad007)，[#81](https://github.com/HKUDS/Game-Anything/pull/81)）。《点亮小镇》和《十个冬天》会把键盘焦点移到下一步，手机上的按钮也拉开了间距。
+
+  同批待验收的还有 16 款游戏的泰语版（[@ai9tui](https://github.com/ai9tui)，[#62](https://github.com/HKUDS/Game-Anything/pull/62)）和《点亮小镇》的巴西葡萄牙语版（[@SrCortez](https://github.com/SrCortez)，[#73](https://github.com/HKUDS/Game-Anything/pull/73)）。
+
+  **给贡献者。** 向已有 PR 追加提交时，[CI 会对照目标分支检查整个 PR 的改动](https://github.com/HKUDS/Game-Anything/pull/86)，修复了因找不到上次提交而无法启动测试的问题。
+
+- **2026-12-19** 🕹️ **直接说想做什么游戏，助手就用 Native 开工。** 想分阶段确认设计，仍可选 Guided。源码版新增 [`ga kit`](harness/reuse/COMPONENTS.md)，可按需加入离线 3D 场景、拖拽操作和物品栏。配置 [`play-host`](harness/README.md#local-playtesting) 后，助手还能在桌面浏览器和模拟手机上试玩，按住组合键、拖动物品，逐步截图给你看。
+
+- **2026-12-18** 🎬 **[GameHub 素材库](https://agx.cool/#/gamehub/assets)上线五套场景素材。** 点开[《朱门入秋》](https://agx.cool/#/gamehub/assets/6fa62b6449cc1666)，可以单独下载雨声和三个建筑模型，也可以改源码，换个角度拍这场秋雨。
+
+  **第一局能玩，就可以在本地试玩。** 在 Native 和 Guided 模式下，智能体会先发来试玩链接，再继续制作剩余内容。正式交付前仍会完成全部验证。今天还新增了[韩文版 README](README_ko.md)（[@leedoe](https://github.com/leedoe)，[#75](https://github.com/HKUDS/Game-Anything/pull/75)）。
+
 - **2026-12-17** 🌍 **README 现在有四种语言了。** 除了中文和英文，还可以读[土耳其语版](README_tr.md)（[@shiwng](https://github.com/shiwng)，[#44](https://github.com/HKUDS/Game-Anything/pull/44)）和[巴西葡萄牙语版](README_pt-BR.md)（[@SrCortez](https://github.com/SrCortez)，[#34](https://github.com/HKUDS/Game-Anything/pull/34)）。[GameHub][gamehub] 的游戏目录把首次上架日期和最近更新日期分开记录，也会列出游戏提供的预计时长和玩家模式（[@xiao-zi-chen](https://github.com/xiao-zi-chen)，[#31](https://github.com/HKUDS/Game-Anything/pull/31)）。
 
   **哪些电器烧断了保险丝？** 在[《点亮小镇》][play-circuits]里，电流标签会保留保险丝熔断那一刻的读数。在[《十个冬天》][play-ecology]里，投放干草时踩坏的草地不会再被误判为鹿群过度啃食（[@Flolu82](https://github.com/Flolu82)，[#67](https://github.com/HKUDS/Game-Anything/pull/67)，[#68](https://github.com/HKUDS/Game-Anything/pull/68)）。我们还改写了首发 16 款游戏里的 142 处简体中文文案（Haozhe Wu，[#70](https://github.com/HKUDS/Game-Anything/pull/70)）。
@@ -95,20 +158,17 @@
 
   **智能体评测。** `ga arena` 按座位 ID 计分，即使对局结果的返回顺序变了，分数也能记到正确的玩家名下（[@ZiyanZhuang](https://github.com/ZiyanZhuang)，[#59](https://github.com/HKUDS/Game-Anything/pull/59)）。A/B 评测平局时，分差精确为零（[@Egbertjing](https://github.com/Egbertjing)，[#63](https://github.com/HKUDS/Game-Anything/pull/63)）。PettingZoo 每回合只从合法动作中采样（[@Bortlesboat](https://github.com/Bortlesboat)，[#56](https://github.com/HKUDS/Game-Anything/pull/56)）。VecEnv 在执行前会检查同一批次是否重复指定了同一个环境。任务初始化超时，也不会再把上一个任务的模型调用次数算进来（[@Chen17-sq](https://github.com/Chen17-sq)，[#60](https://github.com/HKUDS/Game-Anything/pull/60)，[#61](https://github.com/HKUDS/Game-Anything/pull/61)）。
 
-<details>
-<summary>更早的近况</summary>
-
-- **2026-12-14** 🎮 **[GameHub 新增五款游戏](#gamehub-上已有的游戏)，现在有 21 款了。** 在[《飞进梵高的画》][play-brushwalk]里，跟着格里格和萨蒂的乐曲飞过十二幅画。想考考自己的耳朵？打开[《章鱼唱给你听》][play-reef]，弹一小段旋律，听听小章鱼唱回来时有没有改掉一个音。
+- **2026-12-14** 🎮 **[GameHub 新增五款游戏][gamehub]，现在有 21 款了。** 在[《飞进梵高的画》][play-brushwalk]里，跟着格里格和萨蒂的乐曲飞过十二幅画。想考考自己的耳朵？打开[《章鱼唱给你听》][play-reef]，弹一小段旋律，听听小章鱼唱回来时有没有改掉一个音。
 
   **[v0.1.3 已上线 npm](https://www.npmjs.com/package/game-anything) — 一条命令，两种游戏创作方式。** 在新目录运行 `npx --yes game-anything@latest init`，再用编程助手打开这个目录。安装器会配好 Chromium、独立的 Python 环境、音频检查和 FFmpeg，并保留已有的工作区指令。[快速上手](#快速上手) · [v0.1.3 发布说明](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.3)
 
-  **用同一句需求试试 [v0.1.2](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.2) 引入的两种模式。** 比如「赶在退潮前把渡轮开回港」。选 [Native 自主创作](modes/native/workflow.md)，AI 从零设计玩家怎么看水位、怎么掌舵、什么时候听到警报。选 [Guided 引导创作](modes/guided/SKILL.md)，你可以先和 AI 定玩法、挑画风，试玩第一幕，再决定后面怎么做。
+  **用同一句需求试试 [v0.1.2](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.2) 引入的两种模式。** 比如「赶在退潮前把渡轮开回港」。选 [Native 自主创作](modes/native/workflow.md)，AI 从零设计玩家怎么看水位、怎么掌舵、什么时候听到警报。选 [Guided 引导创作](modes/guided/creation.md)，你可以先和 AI 定玩法、挑画风，试玩第一幕，再决定后面怎么做。
 
   **两版可以直接对比。** 分别用 `--mode native` 和 `--mode guided` 建两个项目，用同一套工具录下失败的一局，检查键盘和触屏操作，再请新玩家独立试玩，看看画面和声音有没有把危险提示清楚。下次修改时，每个项目都会沿用原来的模式。[跟着渡轮示例试一遍](#选择创作模式)
 
   **3D 制作和社区修复。** Three.js 起步项目新增程序化道具、灯光和物理工具，还可以从 Blender 导入模型，或把 Godot、Unity 工程导出到网页。本版汇集了 18 位贡献者的工作，合并了 30 个 PR，修复了 Windows 安装、GameHub 键盘焦点和游戏中途切换语言等问题。[完整更新日志](CHANGELOG.md)
 
-- **2026-12-13** 🎨 **用 84 个离线素材搭出第一个可玩场景** — [`ga art studio`](modes/guided/skills/game-anything/references/generated-art.md#offline-studio) 可以浏览 13 类素材，包括角色动画、3D 道具和音效。用 `ga art plan` 列出玩家第一次操作需要的素材，再用 `ga art assemble` 把素材接进游戏，查看场景截图。
+- **2026-12-13** 🎨 **用 84 个离线素材搭出第一个可玩场景** — [`ga art studio`](integrations/skills/game-anything/references/generated-art.md#offline-studio) 可以浏览 13 类素材，包括角色动画、3D 道具和音效。用 `ga art plan` 列出玩家第一次操作需要的素材，再用 `ga art assemble` 把素材接进游戏，查看场景截图。
   还可以导出每帧位置固定的动画图集，或用 FFmpeg 把视频转成精灵图。可选服务包括用 Nano Banana 3 生成图片、用 HappyWan 和 Seedance 生成视频，以及用 MiniMax M4 评审画面。
 
 - **2026-12-12** 🛠️ **八位贡献者的十一个社区修复** — Street Band 点「再玩一次」不再留着上一局的结果，Twelve Months at the Bank 和 Auntie Chen's Pills 切换语言后每一行都换成新语言，病人名字也一样（[@XAE-A-Xii](https://github.com/XAE-A-Xii)，[#38](https://github.com/HKUDS/Game-Anything/pull/38)、[#39](https://github.com/HKUDS/Game-Anything/pull/39)、[#40](https://github.com/HKUDS/Game-Anything/pull/40)、[#41](https://github.com/HKUDS/Game-Anything/pull/41)；其中 [#41](https://github.com/HKUDS/Game-Anything/pull/41) 让 `ga init` 拒绝不是小写短名的游戏 id）。智能体在一批操作里跨进下一个工地时，Truss Me! 的画面照常绘制（[@StAr1e](https://github.com/StAr1e)，[#32](https://github.com/HKUDS/Game-Anything/pull/32)；[@Komorebi-GZM](https://github.com/Komorebi-GZM)，[#37](https://github.com/HKUDS/Game-Anything/pull/37)）；3D 起步模板里跑者的影子平贴在坡面上（[@HEOJUNFO](https://github.com/HEOJUNFO)，[#49](https://github.com/HKUDS/Game-Anything/pull/49)）。
@@ -199,23 +259,49 @@ Game-Anything 是一个简单的学习循环：
 
 [GameHub 指南](gamehub/README.md) · [投稿说明](CONTRIBUTING.md#提交流程)
 
-### GameHub 上已有的游戏
-
-点封面就能玩这五款新游戏。《章鱼唱给你听》要靠耳朵找出变化，记得打开声音。
-
-| [<img src="games/brushwalk/store/keyart-3x4.webp" width="156" alt="飞进梵高的画">][play-brushwalk] | [<img src="games/reef/store/keyart-3x4.jpg" width="156" alt="章鱼唱给你听">][play-reef] | [<img src="games/sky/store/keyart-3x4.jpg" width="156" alt="山谷邮差">][play-sky] | [<img src="games/garden/store/keyart-3x4.jpg" width="156" alt="三只玻璃瓶">][play-garden] | [<img src="games/relay/store/keyart-3x4.jpg" width="156" alt="09 号中继站">][play-relay] |
-| :---: | :---: | :---: | :---: | :---: |
-| [飞进梵高的画][play-brushwalk]<br>5 分钟 | [章鱼唱给你听][play-reef]<br>3 分钟 | [山谷邮差][play-sky]<br>3 分钟 | [三只玻璃瓶][play-garden]<br>5 分钟 | [09 号中继站][play-relay]<br>5 分钟 |
-
 下面这 16 款首发游戏还支持[智能体训练](#智能体训练)。
 
 [![16 款首发游戏的封面和实机画面](assets/readme/cover-wall.webp)][gamehub]
 
+### [GameHub 素材库](https://agx.cool/#/gamehub/assets)
+
+点击下方任一场景，就能观看短片、试听配乐或下载源码。
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/6fa62b6449cc1666"><img src="assets/readme/scenes/raincourt.webp" alt="朱门入秋" width="100%"><br><b>朱门入秋</b></a>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/632063c170008f07"><img src="assets/readme/scenes/sunset.webp" alt="夏末电车" width="100%"><br><b>夏末电车</b></a>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/d639bdf81032bd15"><img src="assets/readme/scenes/lujiazui.webp" alt="上海陆家嘴 · 浦江夜航" width="100%"><br><b>上海陆家嘴 · 浦江夜航</b></a>
+</td>
+<td width="33%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/d270804fd1e3f460"><img src="assets/readme/scenes/cascade.webp" alt="林涧瀑声" width="100%"><br><b>林涧瀑声</b></a>
+</td>
+<td width="33%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/9ecd81f37565b79d"><img src="assets/readme/scenes/watertown.webp" alt="水巷灯市" width="100%"><br><b>水巷灯市</b></a>
+</td>
+</tr>
+</table>
+
 ### 给你已经在玩的游戏装模组
 
-模组给你已经在玩的游戏加一条真实规则，直接作用在你自己的存档或世界里。GameHub 上的每个下载，在有人进游戏实际玩通之前都标为"未测试"。[怎么做、怎么装](modes/guided/skills/ga-mod/SKILL.md)
+模组给你已经在玩的游戏加一条真实规则，直接作用在你自己的存档或世界里。GameHub 上的每个下载，在有人进游戏实际玩通之前都标为"未测试"。[怎么做、怎么装](integrations/skills/ga-mod/SKILL.md)
 
 ## 做一款自己的游戏
+
+在受信任的项目中直接说想做什么。宿主负责编写与修改游戏。按需参考[玩法设计](integrations/skills/ga-game-design/SKILL.md)，通过 [MCP](integrations/HOSTS.md) 查找和取用组件、实机试玩并复测。以下模式供旧项目与明确选择的工作流使用。
+
+<details>
+<summary>旧项目可选的 Native 和 Guided 模式</summary>
 
 ### 选择创作模式
 
@@ -224,7 +310,7 @@ Game-Anything 是一个简单的学习循环：
 | 模式 | 说出需求后会发生什么 |
 | --- | --- |
 | [Native 自主创作](modes/native/workflow.md) | AI 从空项目开始，自行设计规则，选择引擎，制作画面、操作和声音。 |
-| [Guided 引导创作](modes/guided/SKILL.md) | 你和 AI 一起确认玩法、画风和第一段可玩场景，还能参考[类型模板](modes/guided/templates/)和[风格包](modes/guided/style-packs/)。 |
+| [Guided 引导创作](modes/guided/creation.md) | 你和 AI 一起确认玩法、画风和第一段可玩场景，还能参考[类型模板](modes/guided/templates/)和[风格包](modes/guided/style-packs/)。 |
 
 [安装完成](#快速上手)后，在工作区运行下面两条命令。想从引导创作开始，把 `native` 换成 `guided`。
 
@@ -287,6 +373,8 @@ Game-Anything 装在你的 AI 编程助手里，[快速上手](#快速上手)列
 
 </details>
 
+</details>
+
 ## 快速上手
 
 ### 一行安装工作区
@@ -297,9 +385,9 @@ Game-Anything 装在你的 AI 编程助手里，[快速上手](#快速上手)列
 npx --yes game-anything@latest init
 ```
 
-在编程助手中打开这个目录，直接说想用 Native 还是 Guided 做什么游戏。要查看安装状态，在工作区运行 `npx --no-install ga doctor --require-browser`。原有的 `ga init <目录>` 仍用于从模板创建游戏。
+用编程助手打开并信任这个目录，直接描述想做的游戏。[宿主配置](integrations/HOSTS.md)。要查看安装状态，在工作区运行 `npx --no-install ga doctor --require-browser`。原有的 `ga init <目录>` 仍用于从模板创建游戏。
 
-安装器会下载 CLI 依赖、无头 Chromium、音频工具、Gymnasium 和 FFmpeg。它会优先使用现有的 `uv`，在支持的平台上也能下载并校验 `uv`，按需准备 Python 3.12。请将 `.ga-tmp/` 和 `node_modules/` 留在本机。已有的工作区指令会保留，安装中断后可重复运行同一条命令。也可以用 `npx --yes game-anything@latest setup my-game-studio` 指定工作区目录。
+新工作区默认安装浏览器创作需要的依赖、Chromium、专业 Skills 和宿主配置。需要 Python 音频分析、Gymnasium 或 FFmpeg 时，在工作区运行 `npx --no-install game-anything setup .`。完整安装会使用已有的 `uv` 或在支持的平台校验并下载它，按需准备 Python 3.12。已有完整环境会随重装更新。请把 `.ga-tmp/` 和 `node_modules/` 留在本机。
 
 ### 从源码安装
 
@@ -341,11 +429,16 @@ cd "$workspace"
 
 Windows 上请在 Git Bash 或 WSL 里运行。每个工具都能做游戏；有「自动评审」的，`ga session --run` 会直接在里面启动独立评审；「模型裁判」可以担任首看测试和视觉评审。
 
-回到编程工具，打开工作区，说「用 `ga-start` 做一款关于……的游戏」。安装脚本会把 `ga` 和技能装进工作区。下文里的 `ga` 是在该工作区运行 `npx --no-install ga` 的简写。[各工具的安装说明](integrations/HOSTS.md)
+回到编程工具，打开工作区，说「做一款关于……的游戏」。安装脚本会把 `ga` 和技能装进工作区。下文里的 `ga` 是在该工作区运行 `npx --no-install ga` 的简写。[各工具的安装说明](integrations/HOSTS.md)
 
 安装脚本会一并下载 Chromium，智能体才能截图、检查自己做出的画面。如果下载失败，在工作区运行 `npx --no-install playwright install chromium`。
 
 ### 先玩第一局
+
+在宿主中描述游戏，打开生成的本地预览。比如“做一款关于赶集的游戏”。留意第一次操作改变了什么，直接把体验告诉助手。
+
+<details>
+<summary>可选的命令行模板演示</summary>
 
 1. 在装好的工作区，用经营模板开一家面包店。
 
@@ -363,13 +456,31 @@ Windows 上请在 Git Bash 或 WSL 里运行。每个工具都能做游戏；有
 
 3. 打开终端给出的地址，照订单提示去各个工位，做完这一班。在地址末尾加 `?lang=zh-CN` 或 `?lang=en` 可以切换语言。
 
+</details>
+
+### 和朋友在不同电脑上玩
+
+装好本地工具后，可以直接告诉助手「做一个双人合作游戏，一人驾驶一艘船，两艘都到港才赢。朋友只用浏览器加入」。也可以在终端创建可编辑的双人游戏。
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+同一可信网络下，房主打开显示的网址，点「创建好友房」和「复制邀请链接」。朋友打开链接加入，房主保持终端开启。两人异地时，可安装 cloudflared 后把最后一行的 `--lan` 换成 `--tunnel`，这会通过 Cloudflare 临时公开游戏站点。仅本机试玩时去掉 `--lan`。
+
+装有 OpenSSH 时，也可用 `--pinggy` 建立 Pinggy 临时公网隧道。两种隧道都会在显示邀请网址前验证公网回连。
+
+把第一行的 `live` 换成 `turn` 可从回合游戏起步。修改 `harbor/online/game.mjs` 和 `ui.mjs` 即可改变规则与画面。[连接排查和异地接入](harness/cli/lib/author/online/PLAY.md) · [已有游戏改造](integrations/skills/ga-online/SKILL.md)
+
 ## 项目构造
 
 [Native](modes/native/) 和 [Guided](modes/guided/) 共用[运行环境](harness/core/)、[制作工具](harness/tools/)、[影音反馈](harness/feedback/)和[验收工具](harness/evaluation/)。
 
 | 层 | 是什么 |
 | --- | --- |
-| [技能](modes/guided/skills/) | AI 照着干活的「工作室手册」。入口是 `game-anything` 和 [ga-start](modes/guided/skills/ga-start/)，其余按工作室分工，涉及玩法、关卡、叙事、美术、动画、音频、交互、无障碍、本地化、构建、领域知识、智能体环境、试玩和发布。 |
+| [专业技能](integrations/skills/) | 根据任务直接选用玩法、美术、动画、音效、经济、关卡或调试等知识。[玩法评审](integrations/skills/ga-game-design/SKILL.md)提供可玩的对照案例。 |
 | [`ga` 命令行](harness/cli/) | 新建、检查、打包，接入智能体，登记待发布的游戏。 |
 | [素材和模板](modes/guided/) | 选画风和模板，再写清游戏包的配置。<br>[风格包](modes/guided/style-packs/) · [类型模板](modes/guided/templates/) · [引擎模板](modes/guided/starters/) · [格式定义](harness/core/schemas/) |
 | [智能体接口](harness/agent-api/) | [JavaScript 客户端](harness/agent-api/js/)和 [`Python` 客户端](harness/agent-api/python/)，外加随机、贪心、Q-learning、PPO 等[基线策略](harness/agent-api/baselines/)。 |
@@ -377,7 +488,7 @@ Windows 上请在 Git Bash 或 WSL 里运行。每个工具都能做游戏；有
 
 | 想做什么 | 从哪里开始 |
 | --- | --- |
-| 用自己的规则或资料做游戏 | 装好 `ga-start`，说说你想做的游戏。[快速上手](#快速上手) |
+| 用自己的规则或资料做游戏 | 安装工作区，说说你想做的游戏。[快速上手](#快速上手) |
 | 试个模板或挑一种画风 | `ga init` 或 `ga styles --serve` |
 | 试玩和验收一个版本 | `ga serve` 和 `ga verify` |
 | 把游戏当作智能体环境 | `ga env` 和 `ga arena`。[智能体训练](#智能体训练) |
@@ -398,7 +509,7 @@ Windows 上请在 Git Bash 或 WSL 里运行。每个工具都能做游戏；有
 | `ga pack <dir>` | 商店封面。加 `--gif` 可做实机片段。 |
 | `ga publish <dir>` | 游戏满足发布条件时，写入目录登记。 |
 | `ga hub --root .` | 本地游戏大厅。 |
-| `ga mod init\|remix\|release` | 为自己的存档制作持续生效的增强 Mod，也可以搭配已有的 Mod，再发布到 GameHub 供人下载。 [支持的游戏与安装指南](modes/guided/skills/ga-mod/SKILL.md) |
+| `ga mod init\|remix\|release` | 为自己的存档制作持续生效的增强 Mod，也可以搭配已有的 Mod，再发布到 GameHub 供人下载。 [支持的游戏与安装指南](integrations/skills/ga-mod/SKILL.md) |
 
 <details>
 <summary>智能体、评审和维护命令</summary>
@@ -432,6 +543,7 @@ Windows 上请在 Git Bash 或 WSL 里运行。每个工具都能做游戏；有
 
 | 命令 | 能得到什么 |
 | --- | --- |
+| `ga environment init <dir>` | [创建、检查、打包和复放任务](integrations/skills/ga-environment/SKILL.md)，支持 JS 与 Python。 |
 | `ga env <dir>` | 用 JSON Lines 启动训练环境，加 `--http <port>` 可走本机 HTTP。 |
 | `ga arena <dir>` | 策略在固定任务和留出任务上的结果。 |
 | `ga window <dir>` | 策略胜率在 20% 到 80% 之间的难度区间。 |

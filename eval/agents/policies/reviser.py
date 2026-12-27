@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "harness/agent-api/baselines"))
-from policy import candidates, model_table, random_move, state_key
+from policy import candidates, model_table, random_move as random_move, state_key
 
 def seeded_random(seed):
     """Return the Mulberry32 generator used for the study's seed streams."""

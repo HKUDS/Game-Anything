@@ -33,6 +33,42 @@
         "report": "qa/verification.json",
         "level": "auto"
       }
+    },
+    {
+      "id": "ai-under-the-hood",
+      "title": "Goldfish in the Machine",
+      "domain": "How LLM apps work: stateless calls, token cost, context windows, RAG, system prompts, tools, agent loops, summaries, prompt caching and prompt injection",
+      "genre": "turn-based puzzle, 10 levels",
+      "engine": "plain",
+      "version": "0.2.0",
+      "digest": "sha256:68bf2df7648ef1c981f6e49e653ebe143fc0aa268bc128e03498389efc166adf",
+      "entry": "game/index.html",
+      "cover": "game/assets/cover.webp",
+      "contributors": [
+        {
+          "name": "Matzo02",
+          "url": "https://github.com/Matzo02"
+        }
+      ],
+      "license": {
+        "code": "MIT",
+        "file": "LICENSE"
+      },
+      "source": {
+        "kind": "standalone",
+        "source_url": "https://github.com/Matzo02/goldfish-in-the-machine.git",
+        "commit": "7e33c7e04f784694ea1f016815ae23dd05a72f6d"
+      },
+      "contentRating": "everyone",
+      "original": true,
+      "capabilities": [],
+      "verification": {
+        "report": "qa/verification.json",
+        "level": "auto",
+        "targets": [
+          "audio"
+        ]
+      }
     }
   ]
 }

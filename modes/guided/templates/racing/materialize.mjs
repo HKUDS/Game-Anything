@@ -179,7 +179,7 @@ export const { look, presentation } = createRacingLook(pack, painters, ${JSON.st
 `,
     ...Object.fromEntries([...lookFiles, ...lookStyles].map((file) =>
       ['game/look-packs/' + file, read('../../style-packs/' + file)])),
-    'game/tutorial.mjs': read('../../skills/ga-ux-flow/kit/tutorial.mjs'),
+    'game/tutorial.mjs': read('../../../../integrations/skills/ga-ux-flow/kit/tutorial.mjs'),
     'agents/model.mjs': model,
     ...Object.fromEntries(['policy.mjs', 'informed.mjs'].map((file) => ['agents/' + file, read('agents/' + file)])),
     ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'tutorial.css'].map((file) => [

@@ -166,7 +166,7 @@ async function captureInputs(root, entry, keepBytes) {
   return { hashes: Object.fromEntries([...hashes].sort(([a], [b]) => a.localeCompare(b))), files };
 }
 
-async function inspectPolicy(root, manifest, name, { override = false, keepBytes = false } = {}) {
+export async function inspectPolicy(root, manifest, name, { override = false, keepBytes = false } = {}) {
   const file = policyFile(manifest, name);
   try {
     const { hashes, files } = await captureInputs(root, file, keepBytes);

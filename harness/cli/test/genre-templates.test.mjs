@@ -12,7 +12,7 @@ import { tableProblems } from '../lib/i18n.mjs';
 import { lintRequirements } from '../../evaluation/suites.mjs';
 import { materializeTemplate } from '../../../modes/guided/templates/build.mjs';
 import { discoverTemplates, templateRoot } from '../../../modes/guided/templates/registry.mjs';
-import { checkRuleSources } from '../../../modes/guided/skills/ga-domain/rule-sources.mjs';
+import { checkRuleSources } from '../../../integrations/skills/ga-domain/rule-sources.mjs';
 
 const variants = {
   'room-management': ['default', 'bicycle', 'print'],

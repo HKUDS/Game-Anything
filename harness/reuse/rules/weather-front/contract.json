@@ -1,0 +1,70 @@
+{
+  "id": "weather-front",
+  "source": "games/weather/game/rules.js",
+  "sha256": "e807ab28a131cb1c02444c471cf6dcabb4656985bd830f103988fef25ddf9614",
+  "params": {
+    "pressure": [
+      "S",
+      "t"
+    ]
+  },
+  "example": "m.pressure({\"sea\":{\"flav\":[\"dry\",\"dry\",\"post\"],\"sys\":[{\"tc\":36,\"amp\":1}]}},10);",
+  "spans": [
+    {
+      "symbol": "lerpKeys",
+      "line": 81,
+      "endLine": 87
+    },
+    {
+      "symbol": "BASE_P",
+      "line": 93,
+      "endLine": 93
+    },
+    {
+      "symbol": "pressure",
+      "line": 94,
+      "endLine": 107
+    }
+  ],
+  "calls": [
+    [
+      "pressure",
+      [
+        {
+          "sea": {
+            "flav": [
+              "dry",
+              "dry",
+              "post"
+            ],
+            "sys": [
+              {
+                "tc": 36,
+                "amp": 1
+              }
+            ]
+          }
+        },
+        10
+      ],
+      [
+        {
+          "sea": {
+            "flav": [
+              "dry",
+              "dry",
+              "post"
+            ],
+            "sys": [
+              {
+                "tc": 36,
+                "amp": 1
+              }
+            ]
+          }
+        },
+        36
+      ]
+    ]
+  ]
+}

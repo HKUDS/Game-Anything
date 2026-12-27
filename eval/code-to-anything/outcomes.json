@@ -1,0 +1,34 @@
+{
+  "baseline": {
+    "readings": {
+      "signal": 0,
+      "metres": 1.7473488781663504,
+      "position": 120,
+      "roof": 11.992070876382352,
+      "failed": 0
+    },
+    "goals": {
+      "visible": false,
+      "gate": false,
+      "checkpoint": false,
+      "survey": false,
+      "demolition": false
+    }
+  },
+  "intervention": {
+    "readings": {
+      "signal": 1.0641276484988595,
+      "metres": 9.853776051920258,
+      "position": 440,
+      "roof": 7.804422584859624,
+      "failed": 118
+    },
+    "goals": {
+      "visible": true,
+      "gate": true,
+      "checkpoint": true,
+      "survey": true,
+      "demolition": true
+    }
+  }
+}

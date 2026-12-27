@@ -1,0 +1,37 @@
+{
+  "extraction": "gamehub-js-v2",
+  "globals": [],
+  "origin": {
+    "author": "Game-Anything Team",
+    "buildDigest": "sha256:df0e706c87c008e4677935ce54612c02c3bd42f7ff48b6ecdebdeec4e37126af",
+    "entry": {
+      "bytes": 33477,
+      "path": "game/main.js",
+      "sha256": "52b37e92c90662af0e5b7ef006a7f1e22b875a38dca1986f679ac38a5f525a99"
+    },
+    "files": {
+      "game/main.js": "52b37e92c90662af0e5b7ef006a7f1e22b875a38dca1986f679ac38a5f525a99"
+    },
+    "game": "glider",
+    "id": "glider",
+    "license": "MIT",
+    "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "name": {
+      "en": "Glide Home",
+      "zh": "滑翔回家"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/glider",
+    "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+    "sha256": "47f1b2f27ec5024f94349cada64443f5d7de864cecfb0b7cd36e80cca3d03290",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.1"
+  },
+  "ranges": [
+    {
+      "file": "game/main.js",
+      "from": 516,
+      "symbol": "thermalClimbs",
+      "to": 526
+    }
+  ]
+}

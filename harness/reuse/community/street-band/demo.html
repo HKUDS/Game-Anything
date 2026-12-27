@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toy workshop</title><style>
+body{margin:0;background:#fff0d4;color:#312634;font:17px system-ui}
+canvas{display:block;width:100%;height:100dvh}header,nav{position:absolute;left:5vw;top:5vh}
+header{font:italic bold 32px Georgia}nav{top:auto;bottom:6vh;display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 16px system-ui;padding:12px 19px;border:0;background:#224e48;color:white;border-radius:30px;cursor:pointer}
+</style><canvas></canvas><header>Night session</header><nav><button>Play jazz</button><button>Applause</button><button>Mute</button></nav>
+<script type="module">
+const canvas=document.querySelector('canvas'),buttons=document.querySelectorAll('button')
+import {createBand} from './index.mjs'
+const g=canvas.getContext('2d')
+canvas.width=960;canvas.height=520
+let audio,band,analyser,muted=false
+const bins=new Uint8Array(512)
+async function ready(){
+ if(!audio){
+  audio=new AudioContext();analyser=audio.createAnalyser();analyser.fftSize=1024;analyser.connect(audio.destination)
+  band=createBand({context:audio,output:analyser})
+ }
+ await audio.resume()
+}
+buttons[0].onclick=async()=>{await ready();band.chorus()}
+buttons[1].onclick=async()=>{await ready();band.cheer()}
+buttons[2].onclick=async()=>{await ready();band.setMuted(muted=!muted);buttons[2].textContent=muted?'Unmute':'Mute'}
+function draw(){
+ analyser?.getByteFrequencyData(bins);g.clearRect(0,0,960,520)
+ for(let i=0;i<72;i++){
+  g.fillStyle=['#d76543','#eba529','#207161'][i%3]
+  const h=14+bins[Math.floor(1.084**i)]
+  g.fillRect(48+i*12,260-h/2,9,h)
+ }
+ requestAnimationFrame(draw)
+}
+draw()
+</script></html>

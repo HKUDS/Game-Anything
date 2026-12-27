@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-sundial-dog",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-sundial-dog/index.mjs",
+  "sha256": "7c5d0278d4dc0a0d09d50f23845b772a358cbe83db14f26013e25bcd8d21805a",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "5d1a1deaf8a13bc479efca0d1c51bd05e0e27d5bf8c2f5195862a9d821a447b5",
+    "index.mjs": "7c5d0278d4dc0a0d09d50f23845b772a358cbe83db14f26013e25bcd8d21805a",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

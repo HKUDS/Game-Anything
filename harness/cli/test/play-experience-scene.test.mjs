@@ -68,7 +68,7 @@ async function fixture(t) {
       scene: { opening: claim(0), middle: claim(1), ending: claim(2), endingAlternate: { ...claim(2), route: 'b' } },
     },
   };
-  return { receipt, score: (value = receipt) => assessPlayExperience(value, root, expected), frame };
+  return { receipt, score: (value = receipt, options = {}) => assessPlayExperience(value, root, { ...expected, ...options }), frame };
 }
 
 test('input-linked scene receipt passes with object movement and a HUD-hidden outcome', async (t) => {
@@ -115,6 +115,9 @@ test('a readout-only middle is recorded independently of the opening and ending 
 
 test('the ending cannot pass from one route or two wins, and a failed loss scene blocks', async (t) => {
   const { receipt, score } = await fixture(t);
+  const missingHidden = structuredClone(receipt);
+  delete missingHidden.routes.b.end.sceneHidden;
+  assert.equal((await score(missingHidden)).details.sceneVerdicts.ending.status, 'NOT_RUN');
   delete receipt.review.scene.endingAlternate;
   assert.equal((await score()).details.sceneVerdicts.ending.status, 'NOT_RUN');
   receipt.review.scene.endingAlternate = { ...structuredClone(receipt.review.scene.ending), route: 'b' };
@@ -134,7 +137,7 @@ test('the ending cannot pass from one route or two wins, and a failed loss scene
   assert.equal(loss.status, 'FAIL');
 });
 
-test('receipt rejects malformed answers, unrelated steps, replaced frames and v1 evidence', async (t) => {
+test('receipt rejects malformed answers, unrelated steps and replaced frames', async (t) => {
   const { receipt, score } = await fixture(t);
   for (const corrupt of [
     (copy) => { delete copy.review.scene.opening.change.object; },
@@ -143,12 +146,24 @@ test('receipt rejects malformed answers, unrelated steps, replaced frames and v1
     (copy) => { copy.routes.a.inputs[0].scene.beforeHidden.sha256 = '0'.repeat(64); },
     (copy) => { copy.routes.a.inputs[0].scene.afterHidden = copy.routes.a.inputs[1].scene.afterHidden; },
     (copy) => { copy.routes.a.inputs[0].scene.layoutAfter.hud[0].width = 17; },
-    (copy) => { copy.version = 1; },
   ]) {
     const copy = structuredClone(receipt);
     corrupt(copy);
     const result = await score(copy);
     assert.equal(result.details.sceneVerdicts.opening.status, 'NOT_RUN');
     assert.equal(result.status, 'NOT_RUN');
+  }
+});
+
+test('only the current receipt version can be assessed, including historical scene requests', async (t) => {
+  const { receipt, score } = await fixture(t);
+  assert.equal((await score()).status, 'PASS');
+  for (const version of [undefined, 1, 2, PLAY_EXPERIENCE_VERSION + 1]) {
+    const copy = { ...receipt, version };
+    const result = await score(copy, { historicalScene: true });
+    assert.equal(result.status, 'NOT_RUN');
+    assert.match(result.summary, /current v3/);
+    assert.ok(Object.values(result.details.verdicts).every(({ status }) => status === 'NOT_RUN'));
+    assert.ok(Object.values(result.details.sceneVerdicts).every(({ status }) => status === 'NOT_RUN'));
   }
 });

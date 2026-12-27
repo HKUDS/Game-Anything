@@ -1,0 +1,121 @@
+{
+  "west": {
+    "routes": [
+      {
+        "id": "WestDeck",
+        "width": 2.6,
+        "points": [
+          [-1.6, 0, 0],
+          [1.6, 0, 0]
+        ]
+      }
+    ],
+    "previous": [],
+    "protected": [],
+    "obstacles": [],
+    "views": [],
+    "radius": 0.35,
+    "height": 1.8,
+    "slope": 35,
+    "jump": 3.5,
+    "density": 0,
+    "seed": 7,
+    "streamDistance": 32
+  },
+  "east": {
+    "routes": [
+      {
+        "id": "EastDeck",
+        "width": 2.6,
+        "points": [
+          [-3.6, 0, 0],
+          [3.6, 0, 0]
+        ]
+      },
+      {
+        "id": "Hurdle",
+        "width": 0.74,
+        "points": [
+          [-1.05, 0.74, -0.65],
+          [-1.05, 0.74, 0.65]
+        ]
+      }
+    ],
+    "previous": [],
+    "protected": [],
+    "obstacles": [],
+    "views": [],
+    "radius": 0.35,
+    "height": 1.8,
+    "slope": 35,
+    "jump": 3.5,
+    "density": 0,
+    "seed": 7,
+    "streamDistance": 32
+  },
+  "stream": {
+    "sectors": [
+      {
+        "id": "West",
+        "scene": "west/district.tscn",
+        "origin": [0, 0, 0],
+        "radius": 2.5
+      },
+      {
+        "id": "East",
+        "scene": "east/district.tscn",
+        "origin": [8, 0, 0],
+        "radius": 4.3
+      }
+    ],
+    "preloadDistance": 0,
+    "hysteresis": 0.25,
+    "survey": {
+      "start": "West",
+      "points": [
+        [0, 0.3, 0],
+        [1.4, 0.3, 0],
+        [4.6, 0.3, 0],
+        [6, 0.3, 0],
+        [8.5, 0.3, 0],
+        [10, 0.3, 0],
+        [7.9, 0.3, 0],
+        [5.4, 0.3, 0],
+        [4.6, 0.3, 0],
+        [1.4, 0.3, 0],
+        [0, 0.3, 0]
+      ],
+      "speed": 5,
+      "leadTicks": 0,
+      "rise": 1,
+      "drop": 1,
+      "mask": 1,
+      "actions": [
+        {
+          "segment": 1,
+          "kind": "jump",
+          "landing": "East",
+          "tolerance": 0.14
+        },
+        {
+          "segment": 3,
+          "kind": "vault",
+          "landing": "East",
+          "tolerance": 0.14
+        },
+        {
+          "segment": 6,
+          "kind": "vault",
+          "landing": "East",
+          "tolerance": 0.14
+        },
+        {
+          "segment": 8,
+          "kind": "jump",
+          "landing": "West",
+          "tolerance": 0.14
+        }
+      ]
+    }
+  }
+}

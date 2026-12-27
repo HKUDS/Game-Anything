@@ -92,7 +92,7 @@ export function roomManagementFiles(name, root, options, theme, config, styleFil
   if (options.title) theme.locales.en.title = options.title;
   if (options.titleZh || options.title) theme.locales['zh-CN'].title = options.titleZh || options.title;
   const lines = name === 'default' ? JSON.parse(readFileSync(path.join(repo,
-    'modes/guided/skills/ga-narrative/line-sets/room-management.json'), 'utf8')) : null;
+    'integrations/skills/ga-narrative/line-sets/room-management.json'), 'utf8')) : null;
   const copy = JSON.parse(readShared('copy.json'));
   const castKeys = ['castNell', 'castMia', 'castBen'];
   const locales = Object.fromEntries(languages.map((lang) => [lang, {
@@ -165,7 +165,7 @@ export function roomManagementFiles(name, root, options, theme, config, styleFil
     'design/levels.json': json(levels), 'design/knowledge.json': json(knowledge),
     'game/index.html': index, 'game/assets/manifest.json': json({ version: 1, assets: [] }),
     'game/graybox.css': css, 'game/ga-kernel.js': kernel, 'game/rules.js': rules,
-    'game/tutorial.mjs': readFileSync(path.join(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
+    'game/tutorial.mjs': readFileSync(path.join(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
     'game/shell.js': roomShell(readShared('shell.js')),
     'game/presentation.js': 'export default ' + JSON.stringify({ tutorial, cues: lines && { hud: lines.hud } }) + ';\n',
     'game/art-settings.js': 'export default ' + JSON.stringify({ slots: theme.art, pack: theme.pack }) + ';\n',

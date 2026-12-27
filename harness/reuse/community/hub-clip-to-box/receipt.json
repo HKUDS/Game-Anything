@@ -1,0 +1,22 @@
+{
+  "id": "a9f8e3e9ee5aaddc",
+  "pack": "auto-os-clinic-390551000e88",
+  "packVersion": "1.0.0+dfa51cb0147e",
+  "bytes": 6421,
+  "version": "1.0.0+dfa51cb0147e",
+  "license": "MIT",
+  "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+  "sha256": "10b96b593be5f8f2c8bdff2cc17a8d0dff20d197c28c73df6e0f5e740e57ae9c",
+  "entry": "behavior.mjs",
+  "author": "Wait-Again",
+  "origin": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/os-clinic",
+  "files": {
+    "behavior.mjs": "5bd065401141595d94633d86049eb6515d3728aa90c8be38fce006f2dd6a9e89",
+    "provenance.json": "f4d4083456c370e858f9561bea204a3fec4b7a0369bb1c830d92301933d8cccb",
+    "LICENSE": "3ebd28212cfb1583ddc7b366514d2ee5e25900d2c76b44bce9394f32d9501abf",
+    "README.md": "7c130fc1edc71b64d922e5a0e833cdff051cf6b138c7a8b94f38308e0d22aa87",
+    "demo.html": "425292f424daa3954d656ad20f2b8b44b5e56ba98ddbc225a33075f2ff5968b5"
+  },
+  "changes": "Original behavior, license and provenance. Preview instructions updated in README. Local demo.html uses the two archive inputs on the main thread.",
+  "archiveReadmeSha256": "1f062fed7b7efbf240e929d042c8a49e5abd56fffaab470c066e8d3fd58101f6"
+}

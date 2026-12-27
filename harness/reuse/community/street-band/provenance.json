@@ -1,0 +1,15 @@
+{
+  "id": "local-street-band",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "revision": "c0eec31ecdd1fc754245c0d2a94dd61375971474",
+  "source": "games/harmony/game/audio.js",
+  "sha256": "d77fd80f7a7e4e8f103ca607dcb85abc38d306bae50da63cd1bf2248a68cbe01",
+  "ranges": [
+    [
+      5,
+      209
+    ]
+  ],
+  "changes": "Preserve band, reverb, dynamics and crowd cues. New four-bar progression, injected audio context and output. No global listeners or storage."
+}

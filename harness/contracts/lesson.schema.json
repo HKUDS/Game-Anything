@@ -1,0 +1,113 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "context": {
+      "type": "object"
+    },
+    "problem": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fix": {
+      "type": "string",
+      "minLength": 1
+    },
+    "counterexamples": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "origins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "catalogRevision": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(sha256:)?[a-f0-9]{64}$"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(sha256:)?[a-f0-9]{64}$"
+              },
+              "entry": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/|.*\\\\|.*:|.*(?:^|/)\\.\\.?(?:/|$)).+$"
+              },
+              "fileDigest": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(sha256:)?[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "revision",
+              "entry",
+              "fileDigest"
+            ]
+          }
+        },
+        "required": [
+          "catalogRevision",
+          "kind",
+          "id",
+          "source"
+        ]
+      },
+      "minItems": 0
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(sha256:)?[a-f0-9]{64}$"
+      },
+      "minItems": 1
+    },
+    "expiresAt": {
+      "type": "string",
+      "minLength": 1,
+      "format": "date-time"
+    },
+    "scope": {
+      "enum": [
+        "local",
+        "shared"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "context",
+    "problem",
+    "fix",
+    "counterexamples",
+    "origins",
+    "evidence",
+    "expiresAt",
+    "scope"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://game-anything.invalid/contracts/r2/lesson.schema.json"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "local-fault-frame",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/fault-frame/index.mjs",
+  "sha256": "eb2c696ba61845658fe9e699069f815b830ce0a218b4a570726aaef4e8822dcd",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "54af3b399a7b7aac4347071a49e61f7e764a198650e7a7cf99a52e0b1c753419",
+    "index.mjs": "eb2c696ba61845658fe9e699069f815b830ce0a218b4a570726aaef4e8822dcd"
+  }
+}

@@ -31,7 +31,7 @@ for (const [pilot, model, options, operators] of fills) {
     const { domain, knowledgeGoal } = read(base, 'ga.json');
     const { roles } = read(base, 'game/data/content.json');
     const knowledge = read(base, 'design/knowledge.json');
-    const structureBytes = readFileSync(new URL('../../../modes/guided/skills/ga-game-design/structures/' + pilot + '.json', import.meta.url));
+    const structureBytes = readFileSync(new URL('../../../integrations/skills/ga-game-design/structures/' + pilot + '.json', import.meta.url));
     const structure = { id: pilot, version: JSON.parse(structureBytes).version,
       sha256: createHash('sha256').update(structureBytes).digest('hex') };
     const source = pilot === 'card-duel' ? read(base, 'game/data/knowledge-input.json').slots :

@@ -1,4 +1,4 @@
-// Generate the host tables in integrations/HOSTS.md, README.md, README_zh.md, README_tr.md and README_pt-BR.md from
+// Generate the host tables in integrations/HOSTS.md, README.md, README_zh.md, README_tr.md, README_pt-BR.md and README_ko.md from
 // harness/cli/lib/hosts.json, between <!-- hosts:NAME --> and <!-- /hosts:NAME --> markers.
 //   node scripts/sync-hosts.mjs          write them
 //   node scripts/sync-hosts.mjs --check  report drift without writing
@@ -24,6 +24,7 @@ const BLOCKS = {
   'README_zh.md': { readme: capabilities(['工具', '自动评审', '模型裁判']) },
   'README_tr.md': { readme: capabilities(['Araç', 'Otomatik inceleme', 'Model sunucusu']) },
   'README_pt-BR.md': { readme: capabilities(['Ferramenta', 'Revisão automatizada', 'Host de modelo']) },
+  'README_ko.md': { readme: capabilities(['도구', '자동 리뷰', '모델 호스트']) },
 };
 
 for (const [relative, blocks] of Object.entries(BLOCKS)) {

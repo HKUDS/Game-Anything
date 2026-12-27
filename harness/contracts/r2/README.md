@@ -1,0 +1,22 @@
+# R2 contracts
+
+Only the six new sibling schemas with matching examples here define R2. Additional JSON metadata allowed. Empty lists indicate no known facts. Include reasons in diagnostics for unavailable information. Preserve R1 shapes, guards, API and CLI compatibility. No test imports in shipped code. Paths relative to harness/cli/lib. All listed new functions awaitable. Return plain objects directly as below. Stable unavailable result is {unavailable:true,code,reason}, with code NO_MATCH, MISSING_PROVIDER, NOT_COMPARABLE or NO_SOURCE. Arrays may be empty. Unsafe writes or invalid identity throw an error with code UNSAFE_PATH, INVALID_SOURCE, CONFLICT or LICENSE_DENIED. Do not downgrade hard failures.
+
+## A capabilities/index.mjs
+- describeMechanics(game) → Mechanic[]. game = {root, capability?, catalogRevision?}, root absolute. No catalog means local unreviewed source, derive stable identity from actual tree and file digests, mark localOnly. Never fabricate a review or licence.
+- extractMechanic(game, selection) → {mechanic,root,entry}, selection = {symbol,outputDir}. Only write isolated output. previewCapability(resource, options) → {steps,diagnostics}, options may include initial and actions. resource = {root,capability,catalogRevision,mechanic?}, capability is R1.
+- inspectComposition(resources) → {compatible,edges,diagnostics}. Edges use composition schema, sender and receiver use node id (optional senderIndex and receiverIndex required on ambiguity). Do not credit planned edges.
+
+## B discovery/index.mjs
+- understandIntent(request,context={}) → GameplayIntent. Keep discoverCapabilities(request,options) R1, pass optional options.intent and options.lessons. exploreCapability(resource,options={}) → {mechanics,preview,diagnostics}. composeMechanics(project,plan) → Composition where project is absolute path and plan is Composition with optional resources. Distinguish plans from actual runtime execution. Preserve upstream identity and record derivedDigest for edits.
+- Resolve A and C using namespace imports or lazy import with feature detection, so B runs on P0 alone. Allow options.providers in tests only via JS injection. Production absence falls back to R1. No imports from A/C into shared contracts.
+
+## C experience/index.mjs and feedback/index.mjs respectively
+- analyzeGameplay(observation) → {trace,issues}, input R1 observation or PlayTrace. issues ordered array of {problem,fix,evidence} with optional metadata. compareStrategies(runs) → {differences,diagnostics}, runs is PlayTrace[].
+- evaluateInheritance(control,variant) → {level,dimensions,evidence}, level integer 0..4, each argument PlayTrace optionally extended with composition, original and restored traces. recordImprovement(before,after) → Improvement, same trace inputs with optional after.context. retrieveLessons(context) → Lesson[]. Context may contain workspace (absolute authorized local root), platform, caseId, engine, tags, origins (identity[]). No implicit global publication. Shared release requires independent approval. Context-based lessons never substitute for exact source credit.
+
+## Field meaning
+Source entry is relative to the original unpacked root. Identity compares catalogRevision, kind, id, source.revision, source.entry and source.fileDigest. Keep raw digest spelling on disk. A shared archive is not a shared vote. Ports name the value, unit and phase. Every conversion needs a known mapping, never eval a description. Run.initial includes seed when stochastic. Evidence strings are SHA-256 digests, attach optional evidencePaths for retrieval. Bind actual input, state and visible effects together. Compare only controlled runs. For no evidence return unavailable, never invent digests. Shared dimensions use visual, audio, interaction, mechanics and efficiency. Unknown, observed, improved, regressed, no-effect and not-applicable are distinct. An effect alone does not demonstrate improvement.
+
+## Test-only examples
+fixtures.mjs provides synthetic providers matching these signatures. baseline.json records actual local hashes. The manual example summarizes the garden/traffic experiment, court contains ordered state+text hashes, flash records source symbols only. They are diagnostics, never held-out prompts or automatic credit. Absolute original paths are in the master sheet. For local validation run python3 harness/contracts/check.py, python3 harness/contracts/r2/check.py and node --test harness/contracts/contracts.test.mjs harness/contracts/r2/contracts.test.mjs.

@@ -1,0 +1,131 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "catalogRevision": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(sha256:)?[a-f0-9]{64}$"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(sha256:)?[a-f0-9]{64}$"
+              },
+              "entry": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/|.*\\\\|.*:|.*(?:^|/)\\.\\.?(?:/|$)).+$"
+              },
+              "fileDigest": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(sha256:)?[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "revision",
+              "entry",
+              "fileDigest"
+            ]
+          }
+        },
+        "required": [
+          "catalogRevision",
+          "kind",
+          "id",
+          "source"
+        ]
+      },
+      "minItems": 1
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sender": {
+            "type": "string",
+            "minLength": 1
+          },
+          "output": {
+            "type": "string",
+            "minLength": 1
+          },
+          "receiver": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1
+          },
+          "conversion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "phase": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "sender",
+          "output",
+          "receiver",
+          "input",
+          "conversion",
+          "phase"
+        ]
+      },
+      "minItems": 0
+    },
+    "expected": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "executed",
+        "failed"
+      ]
+    },
+    "switches": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "nodes",
+    "edges",
+    "expected",
+    "status",
+    "switches"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://game-anything.invalid/contracts/r2/composition.schema.json"
+}

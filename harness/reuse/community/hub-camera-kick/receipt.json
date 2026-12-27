@@ -1,0 +1,22 @@
+{
+  "id": "188c5b3747be94fa",
+  "pack": "adapt-traffic-2176422ce330",
+  "packVersion": "1.0.0+4b365dc1542a",
+  "bytes": 6427,
+  "version": "1.0.0+4b365dc1542a",
+  "license": "MIT",
+  "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+  "sha256": "a378a7ef2bf273204b586e743b27aaf33a11386b9aae44b0e5715cd9091f417b",
+  "entry": "behavior.mjs",
+  "author": "Game-Anything Team",
+  "origin": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/traffic",
+  "files": {
+    "behavior.mjs": "480a673246269a376ab338b62e56ddce16a79ca531f228f52ef2ea869f8f6489",
+    "provenance.json": "ddb3ae6e537876968d620f21e36e9435cc3d343aaa1f83dc165eb966e7a608cd",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "README.md": "dfd88853db455e3248be83f373158145071b455afe37014b17368fc46e7cbbb9",
+    "demo.html": "bca90287b5321f5e2cbb6bb7ab92faa971845028c20da98cd35455c9119ada53"
+  },
+  "changes": "Original behavior, license and provenance. Preview instructions updated in README. Local demo.html uses the two archive inputs on the main thread.",
+  "archiveReadmeSha256": "8600b618ec7d7ceb4fe1a6de5ab49f27779d5cbd0e2806c8ee49dc7493694647"
+}

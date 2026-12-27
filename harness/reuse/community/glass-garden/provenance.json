@@ -1,0 +1,14 @@
+{
+  "id": "local-glass-garden",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/glass-garden/index.mjs",
+  "sha256": "76c7083f6099cfcdd073a4b122e80e341560acac4e0c1574913f38d83baf6675",
+  "files": {
+    "index.mjs": "76c7083f6099cfcdd073a4b122e80e341560acac4e0c1574913f38d83baf6675",
+    "demo.html": "796b80704df059604fa57bb94c6052ba734f5d515bc3bdc55596440d6595aedc",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788",
+    "../atelier/view.mjs": "77f7c2c8d553b6300947e028554778d2b31bc0ccae171629a551bc3bc6e3cfea"
+  }
+}

@@ -235,7 +235,7 @@ export function rtsFiles(name = 'default', options = {}) {
     'game/graybox.css': css,
     'game/shell.js': rtsShell(),
     'game/presentation.js': `export default ${JSON.stringify({ tutorial })};\n`,
-    'game/tutorial.mjs': read(path.join(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs')),
+    'game/tutorial.mjs': read(path.join(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs')),
   };
   for (const name of ['shell.css', 'tutorial.css', 'ga-kernel.js', 'draw.js', 'cast.js']) {
     files['game/' + name] = shared(name);

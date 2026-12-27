@@ -18,7 +18,7 @@ Cross a dusk orchard and pick two lantern fruits. The first fruit raises the gat
 
 ### 显示与触控
 
-1. 采用 [DPI 缩放与点击坐标换算](../../skills/ga-art-direction/references/retro-pixels.md#dpi缩放与输入)。本包把源高改成 96，使每一行可容纳完整的 8 px tile。起算时把布局盒四边向内取到设备整像素。可用宽度小于 320 设备像素时采用 144 px 的源宽，在 320 CSS px、DPR 1 的手机仍可保留 2 倍整数显示。
+1. 采用 [DPI 缩放与点击坐标换算](../../../../integrations/skills/ga-art-direction/references/retro-pixels.md#dpi缩放与输入)。本包把源高改成 96，使每一行可容纳完整的 8 px tile。起算时把布局盒四边向内取到设备整像素。可用宽度小于 320 设备像素时采用 144 px 的源宽，在 320 CSS px、DPR 1 的手机仍可保留 2 倍整数显示。
 2. 从设备可用空间取完整倍率 `k = floor(min(可用宽 / 源宽, 可用高 / 96))`。可见 Canvas 的 backing 固定为 `源宽 × k, 96 × k`，CSS 尺寸各除以 DPR。居中放置的原点也取到整数设备像素。最后一次 `drawImage` 在可见 Canvas 上以 `imageSmoothingEnabled = false` 绘制。尺寸和 DPR 变化时重算。小于 1 倍空间时先隐藏画布，外侧控件可用。
 3. 读取可见 Canvas 的实际 CSS 边界。点击分别除以显示宽高，乘源宽高并向下取整，再把上一帧实际使用的 `camera` 加回横坐标。网格移动使用这一个世界坐标；点在果轮廓上会先走到这棵果株，再采摘。触控也可按下方左右与采摘按钮。键盘用方向键和空格。角色轮廓的翻向和背景视差同样落在整数源像素上。
 4. 普通模式落脚后保持状态，只让远处的云分段移动。系统减动把每一步直接放到终点格，停止云和步行动画。闸杆的位置、碰撞短线、果株的空枝、果数和亮灯均随规则即时更新。采摘和交付共用短接触声，由玩家开启。

@@ -1,0 +1,81 @@
+{
+  "schema": "ga.forge.receipt/v1",
+  "id": "ecology-paper-seasons",
+  "game": "ecology",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "sources": [
+    {
+      "path": "games/ecology/game/scene.js",
+      "sha256": "43d11d7394fc2aaee0d3549cba78e4e1a16a4835a6f0b4aaf00730dc1b86739a",
+      "symbol": "hash",
+      "line": 8,
+      "endLine": 8
+    },
+    {
+      "path": "games/ecology/game/scene.js",
+      "sha256": "43d11d7394fc2aaee0d3549cba78e4e1a16a4835a6f0b4aaf00730dc1b86739a",
+      "symbol": "lerp",
+      "line": 9,
+      "endLine": 9
+    },
+    {
+      "path": "games/ecology/game/scene.js",
+      "sha256": "43d11d7394fc2aaee0d3549cba78e4e1a16a4835a6f0b4aaf00730dc1b86739a",
+      "symbol": "clamp",
+      "line": 10,
+      "endLine": 10
+    },
+    {
+      "path": "games/ecology/game/scene.js",
+      "sha256": "43d11d7394fc2aaee0d3549cba78e4e1a16a4835a6f0b4aaf00730dc1b86739a",
+      "symbol": "layout",
+      "line": 40,
+      "endLine": 59
+    },
+    {
+      "path": "games/ecology/game/scene.js",
+      "sha256": "43d11d7394fc2aaee0d3549cba78e4e1a16a4835a6f0b4aaf00730dc1b86739a",
+      "symbol": "depth",
+      "line": 81,
+      "endLine": 81
+    },
+    {
+      "path": "games/ecology/game/scene.js",
+      "sha256": "43d11d7394fc2aaee0d3549cba78e4e1a16a4835a6f0b4aaf00730dc1b86739a",
+      "symbol": "grass",
+      "line": 160,
+      "endLine": 183
+    },
+    {
+      "path": "games/ecology/game/scene.js",
+      "sha256": "43d11d7394fc2aaee0d3549cba78e4e1a16a4835a6f0b4aaf00730dc1b86739a",
+      "symbol": "clouds",
+      "line": 185,
+      "endLine": 198
+    },
+    {
+      "path": "games/ecology/game/scene.js",
+      "sha256": "43d11d7394fc2aaee0d3549cba78e4e1a16a4835a6f0b4aaf00730dc1b86739a",
+      "symbol": "snowfall",
+      "line": 376,
+      "endLine": 387
+    }
+  ],
+  "packageSha256": "9db2696f7e53c225de427a8443e80ea3e5828cdb869a7bca192f67e9f5d15fae",
+  "review": {
+    "status": "approved",
+    "note": "First-party source reviewed for extraction under repository MIT; vendored engines are supplied by the caller and retain their own license.",
+    "reviewedBy": "repository-maintainer-authorized-extraction"
+  },
+  "adaptations": [],
+  "dependencies": [],
+  "validation": {
+    "status": "passed",
+    "packageSha256": "9db2696f7e53c225de427a8443e80ea3e5828cdb869a7bca192f67e9f5d15fae",
+    "changedPixels": 32757,
+    "reacts": true,
+    "pass": true,
+    "errors": []
+  }
+}

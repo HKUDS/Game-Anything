@@ -163,7 +163,6 @@ def play(client, task, choose, protocol, deadline, search=None):
         try:
             reward = ep.step(move)
         except ValueError as exc:
-            message = str(exc)
             if not is_timeout(exc):
                 raise
             return {**ep.result("timeout"), "error": str(exc)}

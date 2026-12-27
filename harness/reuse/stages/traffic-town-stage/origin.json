@@ -1,0 +1,183 @@
+{
+  "game": "traffic",
+  "version": "0.1.1",
+  "fingerprint": "66b8b4cdd64999adf23854d7da2e6d1cb86d9bbb8373339b533256f17d9481be",
+  "sources": [
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "projection",
+      "lines": [
+        213,
+        213
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/post.js",
+      "symbol": "tilt shift, horizontal and vertical blur, composite",
+      "lines": [
+        5,
+        103
+      ],
+      "sha256": "3a0ad87c7767df2f7c7aa6069eb7fe19d54a1553fb9409d3a61e625d0fc6ecc0",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "junctions and pavements",
+      "lines": [
+        11,
+        15
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "palette, voxel batches, pedestrians and gait",
+      "lines": [
+        23,
+        135
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "software renderer detection",
+      "lines": [
+        199,
+        202
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "shadow cadence and lens",
+      "lines": [
+        204,
+        209
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "sky and haze",
+      "lines": [
+        211,
+        212
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "lighting, street plan, buildings and landmarks",
+      "lines": [
+        217,
+        396
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "character sockets",
+      "lines": [
+        528,
+        534
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "pedestrians",
+      "lines": [
+        543,
+        550
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "portrait and landscape camera fit and tween",
+      "lines": [
+        572,
+        604
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "morning sun",
+      "lines": [
+        840,
+        847
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "walk cycle",
+      "lines": [
+        863,
+        868
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "camera transition",
+      "lines": [
+        887,
+        901
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "symbol": "focus, dynamic fog and shadows",
+      "lines": [
+        907,
+        916
+      ],
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "license": "MIT"
+    }
+  ],
+  "contract": {
+    "camera": "follow",
+    "environment": "exclusive",
+    "actorSize": 2,
+    "anchors": [
+      [
+        -30,
+        0.21,
+        0
+      ],
+      [
+        0,
+        0.21,
+        0
+      ],
+      [
+        32,
+        0.21,
+        0
+      ]
+    ]
+  },
+  "changes": [
+    "Inject Three, host, time, extent and hour. Retain both voxel batches, pedestrian RNG offset, lens and camera. Add resource cleanup.",
+    "Remove traffic simulation, signals, construction, cast behaviour, HUD and controls. Expose original cast positions and junctions. Host controls resolution."
+  ]
+}

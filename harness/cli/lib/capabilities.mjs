@@ -3,6 +3,7 @@ import { statfs } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { browserLaunchFailure } from '../../core/runtime.mjs';
 import { engineInventory } from './doctor-engines.mjs';
 import { mediaKeys as providerKeys } from './providers/index.mjs';
 
@@ -41,7 +42,7 @@ async function versionedTool(candidates, args, pattern, options) {
   return { available: false, version: null };
 }
 
-async function browserProbe(env) {
+export async function browserProbe(env) {
   let browser;
   try {
     const { chromium } = await import('playwright');
@@ -61,8 +62,9 @@ async function browserProbe(env) {
     const h264Mp4 = await page.evaluate(() => globalThis.MediaRecorder?.isTypeSupported('video/mp4;codecs=avc1') === true);
     await page.screenshot({ timeout: 6000 });
     return { available: true, version: browser.version(), h264Mp4, ...gl };
-  } catch {
-    return { available: false, version: null, webgl2: false, renderer: null };
+  } catch (error) {
+    const { reason, diagnostic, message } = browserLaunchFailure(error, 'chromium', env.GA_CHROMIUM_CHANNEL);
+    return { available: false, version: null, webgl2: false, renderer: null, reason, diagnostic, message };
   } finally {
     await browser?.close().catch(() => {});
   }

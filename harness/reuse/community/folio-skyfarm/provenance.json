@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-skyfarm",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-skyfarm/index.mjs",
+  "sha256": "6f2d10b01b8dafe325ffb1aab5576fe8db869c0b45686f99edae62b41bd27bc6",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "81f812a5b0b22cea0fc6e6134b265a2b02d689e45cff71879aa07b96c471119e",
+    "index.mjs": "6f2d10b01b8dafe325ffb1aab5576fe8db869c0b45686f99edae62b41bd27bc6",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

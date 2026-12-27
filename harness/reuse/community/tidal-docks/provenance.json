@@ -1,0 +1,12 @@
+{
+  "id": "local-tidal-docks",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/tidal-docks/index.mjs",
+  "sha256": "0993bf8a44fb276a5cf277e0a432741008285269e545e38a5bc9399706ba29bb",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "92c74a06dc9c82a8d9aa822212c4ea1397a90a6d8f26fd9e0cf129f9b322cca9",
+    "index.mjs": "0993bf8a44fb276a5cf277e0a432741008285269e545e38a5bc9399706ba29bb"
+  }
+}

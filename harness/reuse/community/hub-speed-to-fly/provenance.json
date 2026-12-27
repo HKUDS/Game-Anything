@@ -1,0 +1,67 @@
+{
+  "extraction": "gamehub-js-v2",
+  "globals": [],
+  "origin": {
+    "author": "Game-Anything Team",
+    "buildDigest": "sha256:df0e706c87c008e4677935ce54612c02c3bd42f7ff48b6ecdebdeec4e37126af",
+    "entry": {
+      "bytes": 24063,
+      "path": "game/rules.js",
+      "sha256": "e340e151954e67be3a5c45ffd08d78cc79299734791d579caddd05ec6293df57"
+    },
+    "files": {
+      "game/rules.js": "e340e151954e67be3a5c45ffd08d78cc79299734791d579caddd05ec6293df57"
+    },
+    "game": "glider",
+    "id": "glider",
+    "license": "MIT",
+    "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "name": {
+      "en": "Glide Home",
+      "zh": "滑翔回家"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/glider",
+    "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+    "sha256": "b7ae749a2a39619c72a418f55354c54c132026bf34f567154f5c493db00c4315",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.1"
+  },
+  "ranges": [
+    {
+      "file": "game/rules.js",
+      "from": 12,
+      "symbol": "V_MAX",
+      "to": 12
+    },
+    {
+      "file": "game/rules.js",
+      "from": 13,
+      "symbol": "V_STEP",
+      "to": 13
+    },
+    {
+      "file": "game/rules.js",
+      "from": 19,
+      "symbol": "POLAR",
+      "to": 19
+    },
+    {
+      "file": "game/rules.js",
+      "from": 20,
+      "symbol": "MC",
+      "to": 20
+    },
+    {
+      "file": "game/rules.js",
+      "from": 26,
+      "symbol": "sink",
+      "to": 26
+    },
+    {
+      "file": "game/rules.js",
+      "from": 202,
+      "symbol": "speedToFly",
+      "to": 215
+    }
+  ]
+}

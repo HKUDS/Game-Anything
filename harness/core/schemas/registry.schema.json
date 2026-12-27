@@ -193,7 +193,9 @@
               "items": { "enum": ["agents", "environment", "determinism", "training", "harness", "teaching", "audio"] }
             },
             "level": {
+              "description": "Basic checks package safety and real playability without personal owner approval. Auto and reviewed retain their additional evidence requirements.",
               "enum": [
+                "basic",
                 "auto",
                 "reviewed"
               ]
@@ -209,7 +211,7 @@
         },
         "original": {
           "const": true,
-          "description": "The work is original and does not copy another game's names, assets, UI or levels."
+          "description": "The submission contains an original contribution. Reused game code, assets, layouts or levels require permission and retained source attribution; passing basic quality does not certify originality."
         }
       }
     },

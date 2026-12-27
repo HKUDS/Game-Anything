@@ -1,0 +1,900 @@
+{
+  "errors": [],
+  "intercepted": 0,
+  "log": [
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "brief",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 0,
+        "playerHp": 22,
+        "playerHpMax": 22,
+        "enemyHp": 12,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": null,
+        "clicks": 0,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 0,
+        "playerHp": 22,
+        "playerHpMax": 22,
+        "enemyHp": 12,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": null,
+        "clicks": 0,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 1,
+        "playerHp": 21,
+        "playerHpMax": 22,
+        "enemyHp": 12,
+        "enemyHpMax": 12,
+        "meter": 3,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 1,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 2,
+        "playerHp": 20,
+        "playerHpMax": 22,
+        "enemyHp": 12,
+        "enemyHpMax": 12,
+        "meter": 6,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 2,
+        "solutionKey": "",
+        "finisherReady": true
+      },
+      "action": "finisher",
+      "xy": [
+        980,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 3,
+        "playerHp": 20,
+        "playerHpMax": 22,
+        "enemyHp": 6,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "finisher",
+        "lastAction": "破框拳/finisher",
+        "clicks": 3,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 4,
+        "playerHp": 19,
+        "playerHpMax": 22,
+        "enemyHp": 6,
+        "enemyHpMax": 12,
+        "meter": 3,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 4,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 5,
+        "playerHp": 18,
+        "playerHpMax": 22,
+        "enemyHp": 6,
+        "enemyHpMax": 12,
+        "meter": 6,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 5,
+        "solutionKey": "",
+        "finisherReady": true
+      },
+      "action": "finisher",
+      "xy": [
+        980,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "chapterClear",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 6,
+        "playerHp": 18,
+        "playerHpMax": 22,
+        "enemyHp": 0,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "finisher",
+        "lastAction": "破框拳/finisher",
+        "clicks": 6,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "brief",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 0,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 14,
+        "enemyHpMax": 14,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": "破框拳/finisher",
+        "clicks": 6,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 0,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 14,
+        "enemyHpMax": 14,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": "破框拳/finisher",
+        "clicks": 6,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 1,
+        "playerHp": 19,
+        "playerHpMax": 20,
+        "enemyHp": 14,
+        "enemyHpMax": 14,
+        "meter": 3,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 7,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 2,
+        "playerHp": 18,
+        "playerHpMax": 20,
+        "enemyHp": 14,
+        "enemyHpMax": 14,
+        "meter": 6,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 8,
+        "solutionKey": "",
+        "finisherReady": true
+      },
+      "action": "finisher",
+      "xy": [
+        980,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 3,
+        "playerHp": 18,
+        "playerHpMax": 20,
+        "enemyHp": 8,
+        "enemyHpMax": 14,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "finisher",
+        "lastAction": "破框拳/finisher",
+        "clicks": 9,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 4,
+        "playerHp": 17,
+        "playerHpMax": 20,
+        "enemyHp": 8,
+        "enemyHpMax": 14,
+        "meter": 3,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 10,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 5,
+        "playerHp": 16,
+        "playerHpMax": 20,
+        "enemyHp": 8,
+        "enemyHpMax": 14,
+        "meter": 6,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 11,
+        "solutionKey": "",
+        "finisherReady": true
+      },
+      "action": "finisher",
+      "xy": [
+        980,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 6,
+        "playerHp": 16,
+        "playerHpMax": 20,
+        "enemyHp": 2,
+        "enemyHpMax": 14,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "finisher",
+        "lastAction": "破框拳/finisher",
+        "clicks": 12,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 7,
+        "playerHp": 15,
+        "playerHpMax": 20,
+        "enemyHp": 2,
+        "enemyHpMax": 14,
+        "meter": 3,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 13,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 8,
+        "playerHp": 14,
+        "playerHpMax": 20,
+        "enemyHp": 2,
+        "enemyHpMax": 14,
+        "meter": 6,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 14,
+        "solutionKey": "",
+        "finisherReady": true
+      },
+      "action": "finisher",
+      "xy": [
+        980,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "chapterClear",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 9,
+        "playerHp": 14,
+        "playerHpMax": 20,
+        "enemyHp": 0,
+        "enemyHpMax": 14,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "finisher",
+        "lastAction": "破框拳/finisher",
+        "clicks": 15,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "brief",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 0,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 16,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": null,
+        "lastAction": "破框拳/finisher",
+        "clicks": 15,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 0,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 16,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": null,
+        "lastAction": "破框拳/finisher",
+        "clicks": 15,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 1,
+        "playerHp": 19,
+        "playerHpMax": 20,
+        "enemyHp": 16,
+        "enemyHpMax": 16,
+        "meter": 3,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 16,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 2,
+        "playerHp": 18,
+        "playerHpMax": 20,
+        "enemyHp": 16,
+        "enemyHpMax": 16,
+        "meter": 6,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 17,
+        "solutionKey": "",
+        "finisherReady": true
+      },
+      "action": "finisher",
+      "xy": [
+        980,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 3,
+        "playerHp": 18,
+        "playerHpMax": 20,
+        "enemyHp": 10,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "finisher",
+        "lastAction": "破框拳/finisher",
+        "clicks": 18,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 4,
+        "playerHp": 17,
+        "playerHpMax": 20,
+        "enemyHp": 10,
+        "enemyHpMax": 16,
+        "meter": 3,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 19,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 5,
+        "playerHp": 16,
+        "playerHpMax": 20,
+        "enemyHp": 10,
+        "enemyHpMax": 16,
+        "meter": 6,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 20,
+        "solutionKey": "",
+        "finisherReady": true
+      },
+      "action": "finisher",
+      "xy": [
+        980,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 6,
+        "playerHp": 16,
+        "playerHpMax": 20,
+        "enemyHp": 4,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "finisher",
+        "lastAction": "破框拳/finisher",
+        "clicks": 21,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 7,
+        "playerHp": 15,
+        "playerHpMax": 20,
+        "enemyHp": 4,
+        "enemyHpMax": 16,
+        "meter": 3,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 22,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "guard",
+      "xy": [
+        765,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 8,
+        "playerHp": 14,
+        "playerHpMax": 20,
+        "enemyHp": 4,
+        "enemyHpMax": 16,
+        "meter": 6,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "guard",
+        "lastAction": "抱架蓄力/guard",
+        "clicks": 23,
+        "solutionKey": "",
+        "finisherReady": true
+      },
+      "action": "finisher",
+      "xy": [
+        980,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "won",
+        "phase": "won",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 9,
+        "playerHp": 14,
+        "playerHpMax": 20,
+        "enemyHp": 0,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "finisher",
+        "lastAction": "破框拳/finisher",
+        "clicks": 24,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "brief",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 0,
+        "playerHp": 22,
+        "playerHpMax": 22,
+        "enemyHp": 12,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": null,
+        "clicks": 0,
+        "solutionKey": "",
+        "finisherReady": false
+      }
+    }
+  ]
+}

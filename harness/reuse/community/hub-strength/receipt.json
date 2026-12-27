@@ -1,0 +1,22 @@
+{
+  "id": "3d798d168961404a",
+  "pack": "auto-glider-79dad2e75e96",
+  "packVersion": "1.0.0+054c4003f0d1",
+  "bytes": 6487,
+  "version": "1.0.0+054c4003f0d1",
+  "license": "MIT",
+  "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+  "sha256": "0ad51018c444d7f8a92babd304a6a3139055ee38825ebfd1992272133632feef",
+  "entry": "behavior.mjs",
+  "author": "Game-Anything Team",
+  "origin": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/glider",
+  "files": {
+    "behavior.mjs": "e11b0949157cd0d5b3d2de29a69576a3d88b135a1b4231349ace90c2b0aa3e10",
+    "provenance.json": "1ac02485dfabf16383133b58cff991080c83a7e09c9a585dee0651b3616eccc9",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "README.md": "b361e105b0939b0528bda679d30bbe185c8eb6762e75abaa14c236486660c2c4",
+    "demo.html": "8e585f3fc00e6d47fd65ab1cba57f8cff943f9463ccc99a7e796b7416cc3585d"
+  },
+  "changes": "Original behavior, license and provenance. Preview instructions updated in README. Local demo.html uses the two archive inputs on the main thread.",
+  "archiveReadmeSha256": "0245c9376b5008c834bec3c56b7c6f533896a7572f3cc1956d8323f569d08140"
+}

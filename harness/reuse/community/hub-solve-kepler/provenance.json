@@ -1,0 +1,37 @@
+{
+  "extraction": "gamehub-js-v2",
+  "globals": [],
+  "origin": {
+    "author": "Game-Anything Team",
+    "buildDigest": "sha256:c76aa2afa2e63c6b6012ae29058e26fa274c4cceb82f4e7af61052caf25c4016",
+    "entry": {
+      "bytes": 22507,
+      "path": "game/rules.js",
+      "sha256": "6deb69f98c0bb534e39c937b5475d320d0a960442399cbb027c7074fd8fbf332"
+    },
+    "files": {
+      "game/rules.js": "6deb69f98c0bb534e39c937b5475d320d0a960442399cbb027c7074fd8fbf332"
+    },
+    "game": "orbit",
+    "id": "orbit",
+    "license": "MIT",
+    "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "name": {
+      "en": "Space Courier",
+      "zh": "太空快递"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/orbit",
+    "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+    "sha256": "ee9458faae292e2392bf1ed283d84b5a389b83c645fa12657cc0cd666b148cc9",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.1"
+  },
+  "ranges": [
+    {
+      "file": "game/rules.js",
+      "from": 38,
+      "symbol": "solveKepler",
+      "to": 42
+    }
+  ]
+}

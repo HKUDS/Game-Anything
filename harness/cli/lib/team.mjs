@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { detectCapabilities } from './capabilities.mjs';
 import { UsageError } from '../../core/runtime.mjs';
 
-const rosterDir = new URL('../../../modes/guided/skills/ga-roles/', import.meta.url);
+const rosterDir = new URL('../../../integrations/roles/', import.meta.url);
 export const STUDIO_ROSTER = JSON.parse(await readFile(new URL('roster.json', rosterDir), 'utf8'));
 const teamFile = 'production/team.json';
 const engines = ['plain', 'scene', 'realtime', '3d', 'diorama', 'godot', 'unity'];

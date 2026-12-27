@@ -1,0 +1,13 @@
+{
+  "id": "local-pulp-strike",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/pulp-strike/index.mjs",
+  "sha256": "48b5aeb017f2007004aaf042b2465a61a862e47f3ed4d8e59e0349bedd156e4f",
+  "files": {
+    "index.mjs": "48b5aeb017f2007004aaf042b2465a61a862e47f3ed4d8e59e0349bedd156e4f",
+    "demo.html": "6724a85ada98931e3a8b62572ae575185dc90f90fba7e4eb0e46c891bc7151a2",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../printroom/stage.mjs": "2991d81d8f25778e0162adc9c8adcb4b1fa840fa7c0bde92e5e3e3c2d5a11294"
+  }
+}

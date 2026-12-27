@@ -1,0 +1,17 @@
+{
+  "sources": [
+    {
+      "path": "games/weather/game/audio.js",
+      "sha256": "2b508a3a2438b2ce574809f190ef8d6f82a7e561ada464689a054d1ddfdb1eea",
+      "lines": [
+        1,
+        66
+      ],
+      "license": "MIT"
+    }
+  ],
+  "anchors": [],
+  "adapterSha256": "866d12ba921848984180163467db9a51195f3d8b72c300afed973995498de89d",
+  "license": "MIT",
+  "review": "First-party MIT code, isolated from its original game. Caller owns supplied rendering/audio contexts."
+}

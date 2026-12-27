@@ -1,0 +1,95 @@
+{
+  "changes": "Manual scene adapter over pinned source blocks. Added independent timing, signals, palette, seed, inspection and disposal.",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "ga.json": "738e6f0fcfb6d05bbb9486922815a61e897c443e65b27af373c35a6553032895",
+    "game/THIRD-PARTY-NOTICES.md": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e",
+    "game/assets/three/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "game/assets/three/three.core.js": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+    "game/assets/three/three.module.js": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+    "game/city.js": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+    "game/post.js": "3a0ad87c7767df2f7c7aa6069eb7fe19d54a1553fb9409d3a61e625d0fc6ecc0"
+  },
+  "origin": {
+    "author": "Game-Anything contributors",
+    "files": {
+      "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+      "ga.json": "738e6f0fcfb6d05bbb9486922815a61e897c443e65b27af373c35a6553032895",
+      "game/THIRD-PARTY-NOTICES.md": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e",
+      "game/assets/three/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "game/assets/three/three.core.js": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+      "game/assets/three/three.module.js": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+      "game/city.js": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "game/post.js": "3a0ad87c7767df2f7c7aa6069eb7fe19d54a1553fb9409d3a61e625d0fc6ecc0"
+    },
+    "game": "traffic",
+    "id": "traffic",
+    "license": "MIT",
+    "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "name": {
+      "en": "Green Wave",
+      "zh": "一路绿灯"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/3c255d3921248977d2cc79010ab8a7ee9ef60b2d/games/traffic",
+    "revision": "3c255d3921248977d2cc79010ab8a7ee9ef60b2d",
+    "sha256": "545a6f534891e9ef0e876c3aee03d71f8670f0db7f01a123731dad78fc7510ce",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.1"
+  },
+  "ranges": [
+    {
+      "end": 60,
+      "file": "game/city.js",
+      "sha256": "40d255604ba996d45e939d7dd6fa7990b585cadc604e31519b34f435a1c92815",
+      "start": 11
+    },
+    {
+      "end": 194,
+      "file": "game/city.js",
+      "sha256": "2e587ed611ba4ec4993e2b0529ad9d0468b617f2929d78e07f78bcb7dae08eb9",
+      "start": 165
+    },
+    {
+      "end": 396,
+      "file": "game/city.js",
+      "sha256": "2ba15a521ad0e6f99370db8918aa9b3eaa9377966688f3f637701cafa90bd611",
+      "start": 235
+    },
+    {
+      "end": 459,
+      "file": "game/city.js",
+      "sha256": "4b8dbe6a9f540617713d79c97b473259b94a072698f28a57009cac2c5d1e6d75",
+      "start": 422
+    },
+    {
+      "end": 525,
+      "file": "game/city.js",
+      "sha256": "4705e7b21cf7b65d0929e932e4d5666b9362f889d0fc4a936d914596c46076ed",
+      "start": 479
+    },
+    {
+      "end": 665,
+      "file": "game/city.js",
+      "sha256": "dddd0e8c2ad97aa8ab86d7d0fbe2c25172226ba7011e70b129a9a76342a85839",
+      "start": 616
+    },
+    {
+      "end": 724,
+      "file": "game/city.js",
+      "sha256": "68c01c287242abd6af63e47f6f5a05f16d58d0d067798d33bebe7945a52a54b1",
+      "start": 694
+    },
+    {
+      "end": 813,
+      "file": "game/city.js",
+      "sha256": "b85c233b38f27626ffa9274fd9b1b6a4e59cacdc2fdc7c9bf64c2a71b8e2ddfa",
+      "start": 803
+    },
+    {
+      "end": 233,
+      "file": "game/city.js",
+      "sha256": "37ab264f28236d4aa038a23789c7e8d85e014b2e7cb0c1a4ce4e3bdd236ab879",
+      "start": 217
+    }
+  ]
+}

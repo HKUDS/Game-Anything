@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>从平近点角计算椭圆轨道偏近点角</title>
+<style>body{margin:6vh auto;width:84%;background:#f8f5ed;color:#253934;font:20px/1.55 system-ui}button{font:inherit;background:#1f594e;color:white;padding:6px 18px;border:0;border-radius:6px}pre{white-space:pre-wrap;max-height:38vh;overflow:auto;background:white;padding:14px}</style>
+<h2>从平近点角计算椭圆轨道偏近点角</h2><p>弧度制，仅椭圆，固定12次迭代，近抛物线需校验误差。</p><button>切换输入</button>
+<pre id="input"></pre><pre id="output"></pre>
+<script type="module">
+import {solveKepler} from './behavior.mjs';
+const samples=[[1, 0.2], [1, 0.6]];
+let i=0;
+function render(){
+ const args=structuredClone(samples[i]);
+ document.querySelector('#input').textContent='solveKepler('+JSON.stringify(args).slice(1,-1)+')';
+ document.querySelector('#output').textContent=JSON.stringify(solveKepler(...args),null,2);
+}
+document.querySelector('button').onclick=()=>{i=1-i;render()};
+render();
+</script>

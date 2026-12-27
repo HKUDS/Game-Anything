@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [简体中文](README_zh.md) · [Türkçe](README_tr.md) · Português (Brasil)
+[English](README.md) · [简体中文](README_zh.md) · [Türkçe](README_tr.md) · Português (Brasil) · [한국어](README_ko.md)
 
 <img src="assets/readme/avatar.webp" width="96" height="96" alt="Logo do Game-Anything">
 
@@ -14,13 +14,19 @@
 
 <p><a href="https://agx.cool/"><img src="assets/readme/agx-mark.svg" height="28" align="absmiddle" alt="Logo do AGX"></a> <a href="https://agx.cool/"><b>AGX: plataforma de jogos nativa para agentes, voltada ao aprendizado</b></a></p>
 
+<p align="center">
+  <a href="https://trendshift.io/repositories/399204"><img src="https://trendshift.io/api/badge/trendshift/repositories/399204/daily" height="55" alt="Trendshift daily ranking"/></a>
+</p>
+
 <!-- BEGIN SITE BADGES -->
 
 [![Node.js 20.10 or later](https://img.shields.io/badge/Node.js-20.10%2B-339933?style=flat&logo=nodedotjs&logoColor=white)][node-requirement] [![Python 3.10 or later](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)][python-requirement] [![Fluxo de CI](https://img.shields.io/github/actions/workflow/status/HKUDS/Game-Anything/test.yml?style=flat&logo=githubactions&logoColor=white&label=CI)][ci-workflow] [![Licença MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat)][project-license] [![npm version](https://img.shields.io/npm/v/game-anything?style=flat&logo=npm&logoColor=white)](https://www.npmjs.com/package/game-anything)
 
 <!-- END SITE BADGES -->
 
-[![Jogar no GameHub](https://img.shields.io/badge/Jogar-no%20GameHub-D97706?style=flat&logo=googlechrome&logoColor=white)][gamehub] [![Crie o seu](https://img.shields.io/badge/Criar-seu%20jogo-57534E?style=flat&logo=gnubash&logoColor=white)](#crie-o-seu-próprio-jogo) [![Grupo no WeChat](https://img.shields.io/badge/WeChat-Entrar%20no%20grupo-07C160?style=flat&logo=wechat&logoColor=white)](#grupo-no-wechat)
+[![Jogar no GameHub](https://img.shields.io/badge/Jogar-no%20GameHub-D97706?style=flat&logo=googlechrome&logoColor=white)][gamehub] [![Biblioteca de recursos](https://img.shields.io/badge/Biblioteca%20de%20recursos-0F766E?style=flat&logo=files&logoColor=white)](https://agx.cool/#/gamehub/assets) [![Crie o seu](https://img.shields.io/badge/Criar-seu%20jogo-57534E?style=flat&logo=gnubash&logoColor=white)](#crie-o-seu-próprio-jogo) [![Grupo no WeChat](https://img.shields.io/badge/WeChat-Entrar%20no%20grupo-07C160?style=flat&logo=wechat&logoColor=white)](#grupo-no-wechat)
+
+[![Siga no X – Acompanhe as novidades](https://img.shields.io/badge/Siga%20no%20X-Acompanhe%20as%20novidades-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
 [Aprender jogando](#aprender-jogando) · [Crie o seu jogo](#crie-o-seu-próprio-jogo) · [Conheça o GameHub](#gamehub-crie-um-jogo-envie-um-pr-compartilhe-com-todos) · [Início rápido](#início-rápido) · [Prática de IA](#prática-de-ia)
 
@@ -59,7 +65,7 @@ Reconheça <strong>boatos (hearsay), perguntas sugestivas e relevância</strong>
 
 ## O que você pode aprender com o Game-Anything
 
-Explore estes temas em [22 jogos de navegador](#jogos-que-já-estão-no-gamehub).
+Explore estes temas em [22 jogos de navegador][gamehub].
 <table>
 <tr>
 <td>🤖 <strong>Matemática, IA e Ciência da Computação</strong></td>
@@ -81,6 +87,63 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
+- **2026-12-28** 🚀 **Ferramentas de estúdio para quem desenvolve jogos por conta própria.** Combine as [cinco ferramentas](harness/cli/lib/workshop/README.md) ou integre ao projeto atual só a ferramenta de que sua equipe precisa.
+  - Busque soluções de design por gênero, analise a retenção de jogadores e agende eventos. Use um backend local para oferecer salvamento na nuvem e guildas, crie árvores de comportamento para NPCs e detecte conflitos entre assets antes de uma build incremental.
+  - Testamos as ferramentas em 24 jogos. Em 13 deles, [simulamos 416 partidas por estratégia com as mesmas sementes](harness/cli/lib/workshop/README.md#compare-game-strategies). As estratégias de IA adaptadas a cada jogo venceram 392 partidas, as originais venceram 376 e a estratégia genérica venceu 30.
+
+- **2026-12-27** 🧩 **Desenvolva e teste projetos do Godot 4, Unity 6 e Unreal Engine 5 com [uma única CLI, `ga`](integrations/skills/ga-project/SKILL.md).** Visualize ou desfaça alterações e [repita comandos para reproduzir falhas e localizar travamentos](harness/cli/lib/production/README.md). Sob carga alta, o teste experimental com 32 distritos no Godot ainda excede os limites de tempo por quadro e de carregamento das regiões.
+
+  📦 Escolha quais dos [cinco SDKs](harness/cli/lib/project/production/README.md#single-package-and-tests) instalar. Ajuste combos com Gameplay, gere arquipélagos com World e transfira animações entre personagens no Blender com Art. Narrative identifica caminhos sem saída na história e Economy mostra quando o saldo do jogador fica insuficiente pela primeira vez e quanto falta. Equipes com ambientes idênticos podem [preparar a CLI para uso offline](harness/cli/lib/project/production/README.md#offline-cli-for-a-team). O SDK verifica o conteúdo e os hashes antes de gravar os arquivos.
+
+  ⛴️ **Resgatar a tripulação ou perseguir a lancha?** Na [campanha do Godot](harness/cli/lib/project/README.md#build-a-bilingual-campaign), alterne entre inglês e chinês e retome a rota escolhida sem pagar a travessia duas vezes. Agradecemos a [@TAN-Yiyang](https://github.com/TAN-Yiyang) pela contribuição no PR [#104](https://github.com/HKUDS/Game-Anything/pull/104), integrada no [#109](https://github.com/HKUDS/Game-Anything/pull/109).
+
+  🧰 No [GameHub](gamehub/README.md#editable-components), filtre componentes editáveis por motor e confira as permissões de uso comercial. No [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component), [fixe uma versão e importe o código da comunidade](gamehub/README.md#install-a-web-component-from-agx) mantendo os créditos e a licença. Use `ga component audit` para ver quais arquivos locais mudaram.
+
+  🎭 **O Folio ganhou 15 cenas interativas e 15 ilustrações.** Abra as cortinas do [Teatro do Pavão](harness/reuse/community/folio-palazzo) e mova o ponteiro para guiar a bailarina pelo palco. Agradecemos a [@TAN-Yiyang](https://github.com/TAN-Yiyang) por compartilhar as 30 obras sob a licença MIT no PR [#110](https://github.com/HKUDS/Game-Anything/pull/110).
+
+  🛠️ **Correções na API de agentes.** Em Python, após o retorno de `VecEnv.step_selected()`, você pode reutilizar o objeto sem alterar a ação que já está na fila ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). Quando uma requisição via stdio ou HTTP ultrapassa 4 MiB, o cliente JavaScript informa o limite e processa a próxima requisição ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Agradecemos a [@asahikiko](https://github.com/asahikiko) pelas duas correções.
+
+  🔒 Agora você pode [relatar uma vulnerabilidade em particular](https://github.com/HKUDS/Game-Anything/security/advisories/new) pelo GitHub.
+
+- **2026-12-26** 🕹️ **Jogue com amigos em redes diferentes.** Crie um jogo cooperativo em tempo real ou por turnos com `ga online init` e compartilhe um link temporário via [Cloudflare ou Pinggy](#jogue-com-alguém-em-outro-computador). Seus amigos entram pelo navegador e têm 30 segundos para se reconectar. Com [`ga online add`](integrations/skills/ga-online/SKILL.md), confira as mudanças antes de adicionar o modo multijogador e mantenha as regras e o modo solo. Use [`ga environment`](integrations/skills/ga-environment/SKILL.md) para empacotar uma cena do Godot sem interface gráfica ou só as regras como tarefa com controle de versão. Repita as ações em JavaScript e Python para verificar sucesso, falha e interrupção pelo limite de passos. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
+<details>
+<summary>Ver atualizações anteriores</summary>
+
+- **2026-12-25** 🎮 **Reproduza falhas em menos quadros e detecte travamentos breves.** Em um teste no Godot, a [ferramenta de reprodução](harness/cli/lib/production/README.md#automated-play-and-reproduction) reduziu de 64 para 15 quadros o tempo de pressão do botão e reproduziu a mesma falha. Os [limites por trecho](harness/cli/lib/production/README.md#performance-comparison-and-optimization) barraram uma versão mais rápida no geral porque uma ação ultrapassou 12 ms nas cinco execuções. A [auditoria da economia](harness/cli/lib/project/README.md#audit-a-game-economy) identifica a primeira compra que o saldo não cobre e permite visualizar e desfazer edições em CSV ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
+
+- **2026-12-24** 🛠️ **Edite projetos existentes em [Godot 4, Unity 6 e Unreal Engine 5](integrations/skills/ga-project/SKILL.md).** Visualize, aplique ou desfaça alterações. Em jogos de navegador, convide um [jogador de IA independente](integrations/HOSTS.md) e repita os comandos após a edição. Também adicionamos [30 componentes editáveis](https://agx.cool/#/gamehub/assets).
+
+- **2026-12-23** 🚂 **20 novas cenas em Canvas para jogar e adaptar.** Em [鲸落驿](harness/reuse/community/folio-whalefall), colete três faíscas, acenda o sinal e embarque no trem noturno. Busque `鲸落驿` com `find_parts` para encontrar a demonstração e o código-fonte. Agradecemos a [@TAN-Yiyang](https://github.com/TAN-Yiyang) pelas 20 cenas enviadas no PR [#93](https://github.com/HKUDS/Game-Anything/pull/93).
+
+**Dá para passar da segunda fase repetindo a primeira?** O [guia de design de fases](integrations/skills/ga-level-design/SKILL.md) mostra como identificar onde o jogador precisa mudar de estratégia. No [experimento dos três frascos](eval/independent-player/README.md), uma prévia permitiu que outro jogador de IA previsse quando a água pararia de fluir. Com a nova meta da segunda fase, repetir a solução da primeira deixou de funcionar.
+
+**Testes e lançamento.** As [ferramentas de produção](harness/cli/lib/production/README.md) automatizam testes de jogo, reproduzem bugs, ajustam o equilíbrio, comparam o desempenho e verificam builds. Antes de incluir uma cena da comunidade, o [GameHub](gamehub/README.md#community-scenes-in-agx-assets) abre a demonstração offline e verifica se há uma imagem no canvas e se o texto muda após um clique.
+
+**30 componentes editáveis** · [Som, 3D e simulação](eval/code-to-anything/README.md) · [Modelos Three.js](eval/three-atelier/README.md) · [Arte interativa](eval/interactive-arts/README.md)
+
+- **2026-12-22** 🧠 **Ensinando a IA a criar jogos melhores.** Reunimos [38 Skills especializadas](integrations/skills) em uma única biblioteca. Os [exemplos jogáveis](integrations/skills/ga-game-design/SKILL.md#pick-one-question-from-play) abordam seis desafios de design que envolvem mecânicas centrais, resposta dos controles, progressão das fases, comportamento dos inimigos, equilíbrio da economia e rejogabilidade. Seu agente pode [repetir as mesmas jogadas com regras diferentes](integrations/skills/ga-game-design/references/tide-review.md), comparar resultados e ajustar a jogabilidade.
+
+**2026-12-22** **🧩 Primeiro crie, depois reutilize o que precisar.** Para dar espaço a ideias originais, o agente agora só recebe sugestões de recursos quando faz uma busca específica. Explore [seis componentes editáveis com prévias interativas](harness/reuse/examples/salvage/README.md) e [sete estudos jogáveis de design de fases](harness/reuse/examples/valley/README.md) criados com 20 módulos de código reutilizáveis. [Conheça a biblioteca de recursos do GameHub](https://agx.cool/#/gamehub/assets)
+
+- **2026-12-21** 🚀 **[Game-Anything v0.1.4](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.4) — De uma frase a um jogo pronto para jogar.** Reformulamos o ambiente de criação de jogos com Skills especializadas e ferramentas MCP nativas. Descreva o jogo que você imagina e deixe o resto com seu agente de programação.
+
+  **🎨 Code to Anything.** Por que começar sempre do zero? Seu agente pode encontrar, testar e combinar código editável do [GameHub](https://agx.cool/#/gamehub/assets), de mundos 3D gerados por algoritmos e personagens animados a iluminação, efeitos visuais e mecânicas de jogo.
+
+  **🎮 Jogue, aprenda e melhore.** Seu agente pode jogar o próprio jogo, observar a tela, convidar uma IA independente para testar e repetir as mesmas ações após uma correção. As soluções verificadas e a experiência de reutilizar componentes ajudam nos próximos projetos.
+
+- **2026-12-20** ⚡ **O fusível vai queimar ou o fio vai pegar fogo?** Na [versão em análise](https://github.com/HKUDS/Game-Anything/pull/85) de Light the Town, você pode ver como a corrente vai mudar antes de ligar uma loja. Antes de avançar o relógio, o aviso distingue a queima do fusível do risco de incêndio no fio ([@khalad007](https://github.com/khalad007), [#81](https://github.com/HKUDS/Game-Anything/pull/81)). Em Light the Town e Ten Winters, o foco do teclado passa para a próxima ação e os botões ficam mais espaçados no celular.
+
+  Também estão em análise as traduções de Light the Town para o português do Brasil ([@SrCortez](https://github.com/SrCortez), [#73](https://github.com/HKUDS/Game-Anything/pull/73)) e de 16 jogos para o tailandês ([@ai9tui](https://github.com/ai9tui), [#62](https://github.com/HKUDS/Game-Anything/pull/62)).
+
+  **Para quem contribui.** Ao enviar outro commit para um PR aberto, [a CI compara todas as alterações do PR com a branch de destino](https://github.com/HKUDS/Game-Anything/pull/86). Isso corrige o erro que impedia o início dos testes quando o commit anterior não estava disponível.
+
+- **2026-12-19** 🕹️ **Descreva o jogo e o assistente começa a criá-lo no modo Native.** Para revisar o projeto por etapas, escolha Guided. Na instalação pelo código-fonte, [`ga kit`](harness/reuse/COMPONENTS.md) adiciona cenas 3D offline, controles de arrastar ou inventário. Com o [`play-host`](harness/README.md#local-playtesting) configurado, o assistente pode testar combinações de teclas, arrastar objetos e capturar cada etapa no navegador de desktop ou na emulação de celular.
+
+- **2026-12-18** 🎬 **[Cinco novos pacotes de cenas no GameHub](https://agx.cool/#/gamehub/assets).** Assista a [Autumn at the Vermilion Gate](https://agx.cool/#/gamehub/assets/6fa62b6449cc1666), baixe o som da chuva e os três modelos 3D ou edite o código para mudar os ângulos da câmera.
+
+  **Teste o jogo assim que a primeira partida estiver pronta.** Nos modos Native e Guided, o agente compartilha um link para jogar localmente enquanto cria o restante do jogo. A verificação completa continua obrigatória antes da entrega final. O README agora também está disponível em [coreano](README_ko.md) ([@leedoe](https://github.com/leedoe), [#75](https://github.com/HKUDS/Game-Anything/pull/75)).
+
 - **2026-12-17** 🌍 **Leia o Game-Anything em quatro idiomas.** Agora, além do inglês e do chinês simplificado, o README está disponível em [turco](README_tr.md) ([@shiwng](https://github.com/shiwng), [#44](https://github.com/HKUDS/Game-Anything/pull/44)) e [português do Brasil](README_pt-BR.md) ([@SrCortez](https://github.com/SrCortez), [#34](https://github.com/HKUDS/Game-Anything/pull/34)). O catálogo do [GameHub][gamehub] distingue a data de estreia da última atualização e inclui a duração estimada e os modos de jogo quando disponíveis ([@xiao-zi-chen](https://github.com/xiao-zi-chen), [#31](https://github.com/HKUDS/Game-Anything/pull/31)).
 
   **O que queimou o fusível?** Em [Light the Town][play-circuits], os indicadores de corrente mostram quais aparelhos estavam ligados quando o fusível queimou. Em [Ten Winters][play-ecology], pisotear o pasto ao distribuir feno já não dispara o alerta de pastoreio excessivo ([@Flolu82](https://github.com/Flolu82), [#67](https://github.com/HKUDS/Game-Anything/pull/67), [#68](https://github.com/HKUDS/Game-Anything/pull/68)). Também reescrevemos 142 trechos em chinês simplificado nos 16 jogos de lançamento (Haozhe Wu, [#70](https://github.com/HKUDS/Game-Anything/pull/70)).
@@ -95,20 +158,17 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
   **Avaliação de agentes.** Corrigimos a pontuação por assento, os empates A/B, as ações do PettingZoo e a execução de tarefas no VecEnv. [@ZiyanZhuang](https://github.com/ZiyanZhuang) · [#59](https://github.com/HKUDS/Game-Anything/pull/59) · [@Egbertjing](https://github.com/Egbertjing) · [#63](https://github.com/HKUDS/Game-Anything/pull/63) · [@Bortlesboat](https://github.com/Bortlesboat) · [#56](https://github.com/HKUDS/Game-Anything/pull/56) · [@Chen17-sq](https://github.com/Chen17-sq) · [#60](https://github.com/HKUDS/Game-Anything/pull/60) · [#61](https://github.com/HKUDS/Game-Anything/pull/61)
 
-<details>
-<summary>Novidades anteriores</summary>
-
-- **2026-12-14** 🎮 Com [cinco novos jogos](#jogos-que-já-estão-no-gamehub), chegamos a **21**. Voe por pinturas em [A Flight Through Van Gogh][play-brushwalk] ou invente uma melodia em [Pip Sings][play-reef].
+- **2026-12-14** 🎮 Com [cinco novos jogos][gamehub], chegamos a **21**. Voe por pinturas em [A Flight Through Van Gogh][play-brushwalk] ou invente uma melodia em [Pip Sings][play-reef].
 
   **[v0.1.3 no npm](https://www.npmjs.com/package/game-anything)**. Execute `npx --yes game-anything@latest init` em uma pasta nova e abra a pasta no assistente de programação. [Notas da versão](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.3)
 
-  **Experimente os dois modos da [v0.1.2](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.2).** Deixe o agente criar o jogo em [Native](modes/native/workflow.md) ou revise a primeira cena em [Guided](modes/guided/SKILL.md).
+  **Experimente os dois modos da [v0.1.2](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.2).** Deixe o agente criar o jogo em [Native](modes/native/workflow.md) ou revise a primeira cena em [Guided](modes/guided/creation.md).
 
   **Compare as versões.** Use `--mode native` e `--mode guided` em projetos separados com o [exemplo da balsa](#escolha-o-modo-de-criação).
 
   **Ferramentas 3D e contribuições da comunidade.** Novos recursos para Three.js, modelos do Blender, exportação web de Godot e Unity e correções para Windows e GameHub. [Histórico](CHANGELOG.md)
 
-- **2026-12-13** 🎨 **84 recursos offline.** Explore 13 categorias com [`ga art studio`](modes/guided/skills/game-anything/references/generated-art.md#offline-studio). Use `ga art plan` e `ga art assemble` para preparar a primeira jogada.
+- **2026-12-13** 🎨 **84 recursos offline.** Explore 13 categorias com [`ga art studio`](integrations/skills/game-anything/references/generated-art.md#offline-studio). Use `ga art plan` e `ga art assemble` para preparar a primeira jogada.
   Também é possível exportar quadros de animação, converter vídeos em folhas de sprites e usar serviços opcionais de imagem e vídeo.
 
 - **2026-12-12** 🛠️ **Onze correções de oito colaboradores.** Corrigimos o reinício, a troca de idioma, os identificadores dos jogos, o desenho da ponte e a sombra em 3D. [@XAE-A-Xii](https://github.com/XAE-A-Xii) · [#38](https://github.com/HKUDS/Game-Anything/pull/38) · [#39](https://github.com/HKUDS/Game-Anything/pull/39) · [#40](https://github.com/HKUDS/Game-Anything/pull/40) · [#41](https://github.com/HKUDS/Game-Anything/pull/41) · [@StAr1e](https://github.com/StAr1e) · [#32](https://github.com/HKUDS/Game-Anything/pull/32) · [@Komorebi-GZM](https://github.com/Komorebi-GZM) · [#37](https://github.com/HKUDS/Game-Anything/pull/37) · [@HEOJUNFO](https://github.com/HEOJUNFO) · [#49](https://github.com/HKUDS/Game-Anything/pull/49)
@@ -199,23 +259,49 @@ O [GameHub][gamehub] é o hub da comunidade para jogos do Game-Anything. Você p
 
 [Guia do GameHub](gamehub/README.md) · [Guia de envio](CONTRIBUTING.md#submission-steps)
 
-### Jogos que já estão no GameHub
-
-Escolha uma capa para jogar um dos cinco jogos novos no navegador. Ative o som em **Pip Sings**.
-
-| [<img src="games/brushwalk/store/keyart-3x4.webp" width="156" alt="A Flight Through Van Gogh">][play-brushwalk] | [<img src="games/reef/store/keyart-3x4.jpg" width="156" alt="Pip Sings">][play-reef] | [<img src="games/sky/store/keyart-3x4.jpg" width="156" alt="Air Mail">][play-sky] | [<img src="games/garden/store/keyart-3x4.jpg" width="156" alt="Three Glass Jars">][play-garden] | [<img src="games/relay/store/keyart-3x4.jpg" width="156" alt="Relay 09">][play-relay] |
-| :---: | :---: | :---: | :---: | :---: |
-| [A Flight Through Van Gogh][play-brushwalk]<br>5 min | [Pip Sings][play-reef]<br>3 min | [Air Mail][play-sky]<br>3 min | [Three Glass Jars][play-garden]<br>5 min | [Relay 09][play-relay]<br>5 min |
-
 Os 16 jogos originais também estão disponíveis para [treinamento de agentes](#treinamento-de-agentes).
 
 [![Os 16 jogos de lançamento](assets/readme/cover-wall.webp)][gamehub]
 
+### [Biblioteca de recursos do GameHub](https://agx.cool/#/gamehub/assets)
+
+Clique em uma cena para assistir ao curta, ouvir a trilha sonora ou baixar o código-fonte.
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/6fa62b6449cc1666"><img src="assets/readme/scenes/raincourt.webp" alt="Autumn at the Vermilion Gate" width="100%"><br><b>Autumn at the Vermilion Gate</b></a>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/632063c170008f07"><img src="assets/readme/scenes/sunset.webp" alt="Late Summer Tram" width="100%"><br><b>Late Summer Tram</b></a>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/d639bdf81032bd15"><img src="assets/readme/scenes/lujiazui.webp" alt="Lujiazui · Huangpu River at Night" width="100%"><br><b>Lujiazui · Huangpu River at Night</b></a>
+</td>
+<td width="33%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/d270804fd1e3f460"><img src="assets/readme/scenes/cascade.webp" alt="Forest Cascade" width="100%"><br><b>Forest Cascade</b></a>
+</td>
+<td width="33%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/9ecd81f37565b79d"><img src="assets/readme/scenes/watertown.webp" alt="Lanterns on the Canal" width="100%"><br><b>Lanterns on the Canal</b></a>
+</td>
+</tr>
+</table>
+
 ### Mods para jogos que você já tem
 
-Os mods acrescentam uma regra de verdade a um jogo que você já joga, no seu próprio save ou mundo. Todo download do GameHub vem marcado como não testado até alguém jogar o mod até o fim no jogo. [Crie e instale um](modes/guided/skills/ga-mod/SKILL.md)
+Os mods acrescentam uma regra de verdade a um jogo que você já joga, no seu próprio save ou mundo. Todo download do GameHub vem marcado como não testado até alguém jogar o mod até o fim no jogo. [Crie e instale um](integrations/skills/ga-mod/SKILL.md)
 
 ## Crie o seu próprio jogo
+
+Descreva o jogo em um espaço de trabalho confiável. O assistente de programação edita os arquivos. [Skills](integrations/skills/ga-game-design/SKILL.md) · [MCP](integrations/HOSTS.md)
+
+<details>
+<summary>Native / Guided · Modos opcionais para projetos existentes</summary>
 
 ### Escolha o modo de criação
 
@@ -224,7 +310,7 @@ Em um jogo sobre marés, o jogador deve conduzir um navio por um canal estreito 
 | Modo | O que acontece depois de descrever o jogo |
 | --- | --- |
 | [Native](modes/native/workflow.md) | O agente começa com seu pedido e um projeto vazio. Ele escolhe as regras, a engine, os controles, o visual e o som. |
-| [Guided](modes/guided/SKILL.md) | Revise o design, o estilo e a primeira cena jogável com o agente. Ele pode usar [modelos](modes/guided/templates/) e [pacotes de estilo](modes/guided/style-packs/). |
+| [Guided](modes/guided/creation.md) | Revise o design, o estilo e a primeira cena jogável com o agente. Ele pode usar [modelos](modes/guided/templates/) e [pacotes de estilo](modes/guided/style-packs/). |
 
 Após a [instalação](#início-rápido), execute os comandos no workspace. Para experimentar o Guided, troque `native` por `guided`.
 
@@ -235,7 +321,7 @@ npx --no-install ga next harbor
 
 O comando `start` salva o pedido. Passe a próxima etapa ao agente de programação. Para comparar os modos, repita o primeiro comando em outra pasta com `--mode guided --again`.
 
-Os dois modos compartilham as ferramentas de [captura, revisão e verificação](harness/README.md). O projeto mantém o modo escolhido. Projetos antigos usam Guided. Com `--mode auto`, o [roteamento](modes/routing.json) consulta `--model`, `GA_MODEL` e `CODEX_MODEL`, nessa ordem. Os dois aliases Astra usam Native e os demais modelos usam Guided.
+Verificação básica de entrega para novos projetos `ga verify <dir> --profile portfolio --level basic`. Os dois modos compartilham as ferramentas de [captura, revisão e verificação](harness/README.md). O projeto mantém o modo escolhido. Projetos antigos usam Guided. Com `--mode auto`, o [roteamento](modes/routing.json) consulta `--model`, `GA_MODEL` e `CODEX_MODEL`, nessa ordem. Os dois aliases Astra usam Native e os demais modelos usam Guided.
 
 ### Passo a passo com Guided
 
@@ -287,6 +373,8 @@ Use `ga verify my-game --details` para ver os resultados e `--profile portfolio 
 
 </details>
 
+</details>
+
 ## Início rápido
 
 ### Configure o workspace com um comando
@@ -297,9 +385,9 @@ Com Node.js 20.10+ e npm, abra um terminal em uma pasta nova e execute o comando
 npx --yes game-anything@latest init
 ```
 
-Abra a pasta no assistente de programação e peça um jogo em Native ou Guided. Confira a instalação com `npx --no-install ga doctor --require-browser`. Use `ga init <dir>` para criar um jogo a partir de um modelo.
+Descreva o jogo em um espaço de trabalho confiável. O assistente de programação edita os arquivos. [MCP](integrations/HOSTS.md) · `npx --no-install ga doctor --require-browser`
 
-A instalação baixa as dependências da CLI, Chromium sem interface, Python 3.12 se necessário, ferramentas de áudio, Gymnasium e FFmpeg. Usa o `uv` existente ou baixa uma cópia com checksum verificado em sistemas compatíveis. Mantenha `.ga-tmp/` e `node_modules/` no computador. As instruções existentes são preservadas. Se houver interrupção, repita o comando. Para outro workspace, use `npx --yes game-anything@latest setup my-game-studio`.
+A instalação inclui Chromium e habilidades especializadas. Para análise de áudio com Python, Gymnasium e FFmpeg, execute o comando a seguir. `npx --no-install game-anything setup .`
 
 ### Instalar a partir do código-fonte
 
@@ -341,11 +429,16 @@ cd "$workspace"
 
 No Windows, rode o instalador pelo Git Bash ou pelo WSL. Qualquer ferramenta consegue criar jogos; com revisão automatizada, `ga session --run` inicia ali o revisor independente, e um host de modelo pode servir como juiz de primeiro contato e de aspecto visual.
 
-Abra o workspace na sua ferramenta e diga “Use `ga-start` para fazer um jogo sobre …”. O instalador coloca o `ga` e as skills no workspace. No restante deste README, `ga` é abreviação de `npx --no-install ga` lá. [Configuração dos hosts](integrations/HOSTS.md)
+Descreva o jogo em um espaço de trabalho confiável. O assistente de programação edita os arquivos. `ga` = `npx --no-install ga`. [MCP](integrations/HOSTS.md)
 
 O instalador também baixa o Chromium para que o agente consiga tirar capturas de tela e conferir o que constrói. Se esse download falhar, rode `npx --no-install playwright install chromium` no workspace.
 
 ### Jogue a sua primeira build
+
+“Faça um jogo sobre um dia de feira.” Na prévia, teste a primeira ação e observe o resultado.
+
+<details>
+<summary>CLI · Modos opcionais para projetos existentes</summary>
 
 1. No workspace instalado, crie um turno de padaria a partir do modelo room-management.
 
@@ -363,13 +456,31 @@ O instalador também baixa o Chromium para que o agente consiga tirar capturas d
 
 3. Abra o endereço que ele mostrar. Acompanhe os pedidos pelas estações de trabalho e termine o turno. Acrescente `?lang=en` ou `?lang=zh-CN` para trocar de idioma.
 
+</details>
+
+### Jogue com alguém em outro computador
+
+Só quem hospeda a partida precisa instalar as ferramentas. Se os dois computadores estiverem na mesma rede de confiança, execute os comandos abaixo no computador que vai hospedar o jogo.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Abra o endereço exibido, crie uma sala privada e copie o link de convite. A outra pessoa entra pelo navegador. Mantenha o terminal aberto. Para testar apenas no seu computador, omita `--lan`. Se estiverem em redes diferentes, instale o cloudflared e troque `--lan` por `--tunnel` para publicar o jogo temporariamente pela Cloudflare.
+
+Com o OpenSSH instalado, você também pode usar `--pinggy` para abrir um túnel público temporário pelo Pinggy. As duas opções verificam o acesso pela internet antes de mostrar o endereço.
+
+Para criar um jogo por turnos, use `turn`. Edite as regras em `harbor/online/game.mjs` e a interface em `ui.mjs`. Consulte o [guia de criação](integrations/skills/ga-online/SKILL.md) para adaptar jogos existentes e configurar um proxy reverso.
+
 ## O que há dentro
 
 [Native](modes/native/) e [Guided](modes/guided/) compartilham o [runtime](harness/core/), as [ferramentas de produção](harness/tools/), o [feedback de mídia](harness/feedback/) e a [avaliação](harness/evaluation/).
 
 | Camada | O que faz |
 | --- | --- |
-| [Skills](modes/guided/skills/) | O manual do estúdio. Comece por `game-anything` ou [ga-start](modes/guided/skills/ga-start/). As skills cobrem design, narrativa, arte, animação, áudio, interface, acessibilidade, localização, build, regras do domínio, ambientes para agentes, playtests e lançamento. |
+| [Skills](integrations/skills/) | Escolha a especialidade conforme a tarefa. |
 | [CLI `ga`](harness/cli/) | Cria, verifica e empacota jogos, executa ambientes para agentes e registra lançamentos. |
 | [Kits](modes/guided/) | Escolha um visual e um modelo, e então declare o contrato do jogo.<br>[Estilos](modes/guided/style-packs/) · [Modelos de gênero](modes/guided/templates/) · [Modelos de engine](modes/guided/starters/) · [Schemas](harness/core/schemas/) |
 | [API para agentes](harness/agent-api/) | Use o [cliente JavaScript](harness/agent-api/js/) ou o [cliente `Python`](harness/agent-api/python/). As [linhas de base](harness/agent-api/baselines/) incluem políticas aleatória, gulosa, Q-learning e PPO. |
@@ -377,7 +488,7 @@ O instalador também baixa o Chromium para que o agente consiga tirar capturas d
 
 | Tarefa | Comece por aqui |
 | --- | --- |
-| Fazer um jogo a partir das suas próprias regras ou fontes | Instale a skill `ga-start` e descreva o jogo. [Início rápido](#início-rápido) |
+| Fazer um jogo a partir das suas próprias regras ou fontes | Descreva o jogo em um espaço de trabalho confiável. O assistente de programação edita os arquivos. [Início rápido](#início-rápido) |
 | Testar um modelo ou escolher um visual | `ga init` ou `ga styles --serve` |
 | Visualizar e verificar uma build | `ga serve` e `ga verify` |
 | Rodar o jogo como ambiente para agentes | `ga env` e `ga arena`. [Treinamento de agentes](#treinamento-de-agentes) |
@@ -398,7 +509,7 @@ O instalador também baixa o Chromium para que o agente consiga tirar capturas d
 | `ga pack <dir>` | Capas da loja e, com `--gif`, um clipe da jogabilidade. |
 | `ga publish <dir>` | Uma entrada no registro quando o jogo passa nas verificações de lançamento. |
 | `ga hub --root .` | Um catálogo local do GameHub. |
-| `ga mod init\|remix\|release` | Cria uma melhoria sempre ativa para o seu save, ou acrescenta uma ao lado de um mod existente, e a publica para download no GameHub. [Jogos compatíveis e guia de instalação](modes/guided/skills/ga-mod/SKILL.md) |
+| `ga mod init\|remix\|release` | Cria uma melhoria sempre ativa para o seu save, ou acrescenta uma ao lado de um mod existente, e a publica para download no GameHub. [Jogos compatíveis e guia de instalação](integrations/skills/ga-mod/SKILL.md) |
 
 <details>
 <summary>Comandos de agentes, revisão e manutenção</summary>
@@ -432,6 +543,7 @@ O jogo declara observações, ações, dificuldade e divisões de sementes em `g
 
 | Comando | O que você recebe |
 | --- | --- |
+| `ga environment init <dir>` | [Crie, verifique e empacote uma tarefa reproduzível](integrations/skills/ga-environment/SKILL.md) em JS e Python. |
 | `ga env <dir>` | Uma sessão sobre JSON Lines, ou HTTP em loopback com `--http <port>`. |
 | `ga arena <dir>` | Resultados de execuções de políticas em tarefas fixas e reservadas. |
 | `ga window <dir>` | As faixas de dificuldade em que uma política vence de 20 a 80% das execuções. |

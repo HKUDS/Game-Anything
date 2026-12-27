@@ -1,0 +1,12 @@
+{
+  "id": "local-silk-lab",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/silk-lab/index.mjs",
+  "sha256": "715ba940a13ea08a5fe9cc4bfdc06e3aa4e1bbfa41143ec4b2a71377c131e566",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "7f4781efe12421bdea553142c74ed3d738f84eb786e67603a98a90a9cd2c4c0b",
+    "index.mjs": "715ba940a13ea08a5fe9cc4bfdc06e3aa4e1bbfa41143ec4b2a71377c131e566"
+  }
+}

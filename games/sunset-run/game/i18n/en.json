@@ -1,0 +1,11 @@
+{
+  "title":"Sunset Run","subtitle":"Cape Circuit • 2.42 km","pitch":"Drift through eight coastal bends and release the brake to boost past five rivals.",
+  "road":"Coastal road race","soundOn":"Audio on","soundOff":"Audio off","pause":"Pause","paused":"Paused","resume":"Resume",
+  "keys":"Auto throttle   ·   ← → or A D to steer   ·   Hold Space in a turn, release to boost   ·   R to restart",
+  "touch":"Auto throttle · Steer + brake, then release to boost","brake":"Brake",
+  "go":"Race ▶","again":"Race again","first":"Winner!","place":"Place {n}/6","best":"Best","hits":"Hits","mirror":"Mirror","normal":"Original",
+  "left":"◀ Left","right":"Right ▶","sharp":"Sharp","finish":"Finish","hit":"Contact!","recover":"Back to the road","drift":"Drift","boost":"Turbo!",
+  "goal":"Pass all five rivals!","tip":"Steer + Space, release to boost","tipTouch":"Steer + brake, release to boost",
+  "sprint":"180 m sprint","pick":"Choose your passing lane","leftLane":"◀ Left","rightLane":"Right ▶","home":"Menu",
+  "sprintDone":"Sprint complete","passing":"Find a gap and take the lead!","back":"Back"
+}

@@ -1,0 +1,109 @@
+{
+  "schema": "ga.forge.receipt/v1",
+  "id": "bridge-canyon-terrain",
+  "game": "bridge",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "sources": [
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "rgb",
+      "line": 24,
+      "endLine": 24
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "hex",
+      "line": 25,
+      "endLine": 25
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "mix",
+      "line": 26,
+      "endLine": 26
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "R0",
+      "line": 27,
+      "endLine": 27
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "C",
+      "line": 28,
+      "endLine": 48
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "TX",
+      "line": 55,
+      "endLine": 55
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "TY",
+      "line": 55,
+      "endLine": 55
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "ZD",
+      "line": 55,
+      "endLine": 55
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "hash",
+      "line": 208,
+      "endLine": 212
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "terrainCache",
+      "line": 216,
+      "endLine": 216
+    },
+    {
+      "path": "games/bridge/game/main.js",
+      "sha256": "178432f18063fff4415c92c1e3723f3eb91a4bfc5a8916239e1cee78d9e38dc9",
+      "symbol": "terrainFor",
+      "line": 217,
+      "endLine": 324
+    },
+    {
+      "path": "games/bridge/game/style-pack/tokens.css",
+      "sha256": "d220214a198fd8e81244eef5329acbf8d169b187d25ebeca8c958a351de24ea9",
+      "symbol": "palette",
+      "line": 1,
+      "endLine": 40
+    }
+  ],
+  "packageSha256": "9b15f34befe3909dd1acd570c41a7426cb0358ef9a2174e05a509826218ef3b0",
+  "review": {
+    "status": "approved",
+    "note": "First-party source reviewed for extraction under repository MIT; vendored engines are supplied by the caller and retain their own license.",
+    "reviewedBy": "repository-maintainer-authorized-extraction"
+  },
+  "adaptations": [],
+  "dependencies": [],
+  "validation": {
+    "status": "passed",
+    "packageSha256": "9b15f34befe3909dd1acd570c41a7426cb0358ef9a2174e05a509826218ef3b0",
+    "changedPixels": 614400,
+    "reacts": true,
+    "pass": true,
+    "errors": []
+  }
+}

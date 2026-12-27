@@ -1,0 +1,159 @@
+{
+  "sources": [
+    {
+      "path": "games/sky/game/valley.js",
+      "sha256": "9d201a23263450f1c14b1fd6577917d75e1a32dac9939b87f4b1ef3ba4cd4ff3",
+      "lines": [
+        1,
+        161
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "lines": [
+        1,
+        130
+      ],
+      "license": "MIT"
+    }
+  ],
+  "anchors": [
+    {
+      "path": "games/sky/game/valley.js",
+      "sha256": "9d201a23263450f1c14b1fd6577917d75e1a32dac9939b87f4b1ef3ba4cd4ff3",
+      "symbol": "glsl",
+      "lines": [
+        2,
+        6
+      ],
+      "sliceSha256": "cc7ec1b63be581291bd4b99e1a96c22e4143951b54f1881b72053e551e481cea",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/valley.js",
+      "sha256": "9d201a23263450f1c14b1fd6577917d75e1a32dac9939b87f4b1ef3ba4cd4ff3",
+      "symbol": "end",
+      "lines": [
+        8,
+        10
+      ],
+      "sliceSha256": "e2f62c6254d2945ca508b60595ffba5c8f841b653e9425473223d63cd4c14489",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/valley.js",
+      "sha256": "9d201a23263450f1c14b1fd6577917d75e1a32dac9939b87f4b1ef3ba4cd4ff3",
+      "symbol": "envelope",
+      "lines": [
+        130,
+        160
+      ],
+      "sliceSha256": "8e51a90fedfdb443bccacfb1e6d0a7ecb27fd635b7abbfea5b73c8dc17de79a6",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "pi",
+      "lines": [
+        3,
+        3
+      ],
+      "sliceSha256": "a060c95513fab8f406f8b7769805f34253a1083eb6f7e01e078cbd4109534db5",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "tau",
+      "lines": [
+        3,
+        3
+      ],
+      "sliceSha256": "4eb5d7c1a591f4f544a8bbae5ae9354da2b5429ff174379ab3a62f7bbfe86353",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "v",
+      "lines": [
+        3,
+        3
+      ],
+      "sliceSha256": "93bb02070662e03abca3b1108f2c881144cf31d44c933363b22322a2ac3417a5",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "mat",
+      "lines": [
+        18,
+        18
+      ],
+      "sliceSha256": "425e7d0abb978e04fff28b27f2e8e7062de421c4ca21e3550c79691d2fc199f6",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "mats",
+      "lines": [
+        19,
+        19
+      ],
+      "sliceSha256": "29cb3cd314b33cdf28c384b422d023927a71e2c33c0a16c7c04454e308bbba0c",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "pole",
+      "lines": [
+        25,
+        25
+      ],
+      "sliceSha256": "c761df55eea432c77e675843f5ba45ffb58d44ef2d5b979d7351a7d87f6c3db7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "mesh",
+      "lines": [
+        20,
+        24
+      ],
+      "sliceSha256": "69d4a493b50e5e2eba74a459fa034151cfee061a2e05fa1c49aee1c1d033f719",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "line",
+      "lines": [
+        32,
+        35
+      ],
+      "sliceSha256": "39c0f1d800ff26a499fcc0836504e89225cdd2665ca861608cd62300191c6e55",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sky/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "glow",
+      "lines": [
+        68,
+        73
+      ],
+      "sliceSha256": "47e5827f095ce0eaa04e1fd74faa2b2036686d18e44ab87dcaa9509b759ec317",
+      "license": "MIT"
+    }
+  ],
+  "adapterSha256": "1e7c78b5ad2e634cff1956d5988b05a713115d777057e861c77f05cdf02724b0",
+  "license": "MIT",
+  "review": "First-party MIT code, isolated from its original game. Caller owns supplied rendering/audio contexts."
+}

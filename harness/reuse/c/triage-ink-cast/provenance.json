@@ -1,0 +1,35 @@
+{
+  "sources": [
+    {
+      "path": "games/triage/game/art.js",
+      "sha256": "b264fd8f5bb2195414f5d1cdbc2f7f0ee514ccbe591ad4f2922ec81baae31a46",
+      "lines": [
+        1,
+        495
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/triage/game/style.css",
+      "sha256": "ff669b7361bb709b7b9e7160321de01b2de2167241d508f7e1c799b6d1911aee",
+      "lines": [
+        1,
+        203
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/triage/game/style-pack/tokens.css",
+      "sha256": "cdfe15ffda3ed8cd6b96d6b35b584f2a19074f70f505bda0f6b59d4482f13109",
+      "lines": [
+        1,
+        40
+      ],
+      "license": "MIT"
+    }
+  ],
+  "anchors": [],
+  "adapterSha256": "71ec4d8c50184e6be63d5674456225c2f9fa3f356b002675b9e01578b1fc860c",
+  "license": "MIT",
+  "review": "First-party MIT code, isolated from its original game. Caller owns supplied rendering/audio contexts."
+}

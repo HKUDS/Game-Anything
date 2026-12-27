@@ -12,7 +12,6 @@ import { runTool } from '../../../scripts/run-tool.mjs';
 import { HOSTS } from '../lib/hosts.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const entry = 'modes/guided/skills/ga-start/SKILL.md';
 const notes = 'integrations/HOSTS.md';
 
 const read = (dir, file) => readFile(path.join(dir, file), 'utf8');
@@ -27,7 +26,7 @@ async function temp(t) {
 test('source installation guides agree with the verified Node.js minimum', async () => {
   const { engines } = await readJSON(root, 'package.json');
   assert.equal(engines.node, '>=20.10.0');
-  for (const file of ['README.md', 'README_zh.md', 'README_tr.md', 'README_pt-BR.md', 'CONTRIBUTING.md', notes]) {
+  for (const file of ['README.md', 'README_zh.md', 'README_tr.md', 'README_pt-BR.md', 'README_ko.md', 'CONTRIBUTING.md', notes]) {
     const doc = await read(root, file);
     assert.match(doc, /Node\.js 20\.10\b/, file);
     assert.doesNotMatch(doc, /Node\.js 20\.9\b/, file);
@@ -49,15 +48,16 @@ async function insideFolder(folder, file) {
 test('one install serves every host from the packed package', async (t) => {
   const workspace = await temp(t);
   const output = install(workspace);
-  assert.match(output, /^installed:.*entry: ga-start/m);
+  assert.match(output, /^installed: package, workspace instructions and skill setup/m);
   assert.match(output, /^browser: download skipped.*ga doctor --require-browser/m);
   assert.doesNotMatch(output, /^ready:/m);
   const pkg = path.join(workspace, 'node_modules/game-anything');
   assert.equal((await lstat(pkg)).isSymbolicLink(), false);
-  const skills = (await readdir(path.join(pkg, 'modes/guided/skills'), { withFileTypes: true })).filter((dir) => dir.isDirectory());
+  const skills = (await readdir(path.join(pkg,'integrations/skills'))).sort();
   for (const host of HOSTS) {
     const folder = path.join(workspace, host.skills);
-    for (const { name } of skills) {
+    assert.deepEqual((await readdir(folder)).sort(),skills);
+    for (const name of skills) {
       assert.equal((await lstat(path.join(folder, name))).isSymbolicLink(), false, `${host.id} ${name}`);
       const file = path.join(folder, name, 'SKILL.md');
       if (await lstat(file).catch(() => null)) {
@@ -70,20 +70,17 @@ test('one install serves every host from the packed package', async (t) => {
     else assert.equal(instructions, await read(pkg, 'integrations/instructions.md'), host.id);
   }
   const prompt = await read(workspace, 'AGENTS.md');
-  assert.ok(prompt.includes(entry));
-  assert.ok(prompt.includes(notes));
-
+  assert.doesNotMatch(prompt,/ga (start|next|verify)|fresh_player/);
   const start = await read(workspace, '.agents/skills/ga-start/SKILL.md');
-  assert.match(start, /\]\(\.\.\/game-anything\/SKILL\.md#what-i-need-now\)/, 'links between skills stay relative');
-  const moved = [...start.matchAll(/\]\(([^)#\s]+)/g)].map((m) => m[1]).filter((href) => href.includes('node_modules/game-anything/'));
-  assert.ok(moved.length, 'package links are rewritten');
-  for (const href of moved) await lstat(path.join(workspace, '.agents/skills/ga-start', href));
+  assert.ok(start.includes('../ga-game-design/SKILL.md'));
+  assert.match(await read(workspace,'.codex/config.toml'),/mcp_servers.game_anything/);
+  assert.equal((await readJSON(workspace,'.mcp.json')).mcpServers.game_anything.args.at(-1),'creation-host');
 
-  const workflow = await read(pkg, 'modes/guided/skills/game-anything/SKILL.md');
+  const workflow = await read(pkg, 'integrations/skills/game-anything/workflow.md');
   assert.match(workflow, /ga checkpoint <dir> style/);
   assert.match(workflow, /ga checkpoint <dir> greybox/);
   assert.match(await read(pkg, notes), /--host manual/);
-  const guided = await read(workspace, '.agents/skills/ga-start/guided.md');
+  const guided = await read(pkg, 'integrations/skills/ga-start/guided.md');
   const check = guided.match(/## 1\.[\s\S]*?```sh\n([\s\S]*?)\n```/)[1];
   const nested = path.join(workspace, 'nested project');
   await mkdir(nested);
@@ -125,7 +122,7 @@ test('one install serves every host from the packed package', async (t) => {
       env: { ...process.env, PATH: shim + path.delimiter + process.env.PATH, GA_SKIP_BROWSER: '', GA_TEST_BROWSER_EXIT: String(downloadExit) },
     });
     assert.equal(attempt.status, 0, attempt.stderr);
-    assert.match(attempt.stdout, /^installed:.*entry: ga-start/m);
+    assert.match(attempt.stdout, /^installed: package, workspace instructions and skill setup/m);
     assert.doesNotMatch(attempt.stdout, /^ready:/m);
     if (downloadExit === 0) assert.match(attempt.stdout, /^browser: Chromium installed\./m);
     else {
@@ -176,11 +173,20 @@ test('the installer replaces its own earlier links with copies', async (t) => {
   const workspace = await temp(t);
   const folder = path.join(workspace, '.agents/skills');
   install(workspace);
-  const pkgSkill = path.join(workspace, 'node_modules/game-anything/modes/guided/skills/ga-start');
+  const pkgSkill = path.join(workspace, 'node_modules/game-anything/integrations/skills/ga-start');
   await rm(path.join(folder, 'ga-start'), { recursive: true });
   await symlink(path.relative(folder, pkgSkill), path.join(folder, 'ga-start'), 'dir');
   install(workspace);
   assert.equal((await lstat(path.join(folder, 'ga-start'))).isSymbolicLink(), false);
+});
+
+test('skill installation rejects mode-specific catalogs', async t => {
+  const workspace = await temp(t);
+  for (const mode of ['native','guided']) {
+    const old = spawnSync('bash',['scripts/install.sh',workspace,'--mode',mode],{cwd:root,encoding:'utf8'});
+    assert.equal(old.status,2);
+    assert.match(old.stderr,/usage:/);
+  }
 });
 
 test('the installer takes no host flag', () => {

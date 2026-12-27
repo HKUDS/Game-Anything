@@ -1,0 +1,135 @@
+{
+  "id": "glider-lighting-f84921598c",
+  "game": "glider",
+  "version": "0.1.1",
+  "fingerprint": "83d5a49595daa3f28bdbbfb65ad82bebcfb60303038f29d441c058c49d80e403",
+  "author": "Game-Anything contributors",
+  "kind": "lighting",
+  "license": "MIT",
+  "sceneDigest": "f84921598c0b19083ac1f93ed5a8de4797f3e317b5dbe483733f079392040881",
+  "entry": "rigs/glider-lighting-f84921598c/index.mjs",
+  "sources": [
+    {
+      "path": "games/glider/game/world.js",
+      "sha256": "76ee14699390d92f56c6f4d382800e0c9015449c9b66e55c9bef7eb07e5b1e28",
+      "lines": [
+        333,
+        333
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/glider/game/world.js",
+      "sha256": "76ee14699390d92f56c6f4d382800e0c9015449c9b66e55c9bef7eb07e5b1e28",
+      "lines": [
+        336,
+        336
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/glider/game/world.js",
+      "sha256": "76ee14699390d92f56c6f4d382800e0c9015449c9b66e55c9bef7eb07e5b1e28",
+      "lines": [
+        334,
+        334
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/glider/game/world.js",
+      "sha256": "76ee14699390d92f56c6f4d382800e0c9015449c9b66e55c9bef7eb07e5b1e28",
+      "lines": [
+        336,
+        336
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/glider/game/world.js",
+      "sha256": "76ee14699390d92f56c6f4d382800e0c9015449c9b66e55c9bef7eb07e5b1e28",
+      "lines": [
+        335,
+        335
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/glider/game/world.js",
+      "sha256": "76ee14699390d92f56c6f4d382800e0c9015449c9b66e55c9bef7eb07e5b1e28",
+      "lines": [
+        291,
+        291
+      ],
+      "license": "MIT"
+    }
+  ],
+  "description": "2灯·#efe2ff/#fff0d6 34°。原作初始布光，可对任意一组主体自动取景。",
+  "api": "m.arrange([{item:可放置模块实例,size:正数,depth:0,yaw:0},...]) 按相对尺寸排布并取景，返回 anchors 数组供交互定位。自由布局则自己摆放，再用 m.frame([物体.root,自建Three对象],[0,0.32,1],1.2) 传非空 Object3D 数组、从焦点指向相机的方向、留白倍数1至5，自动布光并取景，返回 {center,radius,distance}。只在布景或宽高比改变后调用。m.light(强度倍数0至4) 可单独布光或调光。避免叠加其他主光。",
+  "profile": {
+    "lights": [
+      {
+        "kind": "HemisphereLight",
+        "args": [
+          15721215,
+          13807758,
+          1.35
+        ],
+        "lines": [
+          [
+            333,
+            333
+          ],
+          [
+            336,
+            336
+          ]
+        ]
+      },
+      {
+        "kind": "DirectionalLight",
+        "args": [
+          16773334,
+          1.9
+        ],
+        "position": [
+          -1400,
+          2600,
+          1800
+        ],
+        "lines": [
+          [
+            334,
+            334
+          ],
+          [
+            336,
+            336
+          ],
+          [
+            335,
+            335
+          ]
+        ]
+      }
+    ],
+    "camera": {
+      "fov": 34,
+      "lines": [
+        291,
+        291
+      ]
+    }
+  },
+  "excerpts": [
+    "  const hemi = new THREE.HemisphereLight(0xefe2ff, 0xd2b08e, 1.35);",
+    "  scene.add(hemi, sun, sun.target);",
+    "  const sun = new THREE.DirectionalLight(0xfff0d6, 1.9);",
+    "  scene.add(hemi, sun, sun.target);",
+    "  sun.position.set(-1400, 2600, 1800);",
+    "  const camera = new THREE.PerspectiveCamera(34, 1, 20, FAR * 1.2);"
+  ],
+  "adapter": "886b29e1b8be28780b402e60007d49c972518bdd0adffc0ba54b7d5cf0a8f130",
+  "notice": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "scope": "static initial light and lens values only; framing is host code"
+}

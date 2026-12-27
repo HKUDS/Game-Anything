@@ -1,0 +1,13 @@
+{
+  "id": "local-prism-rose",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/prism-rose/index.mjs",
+  "sha256": "7495f3456d94e35f61015fc202281e622c3c5083a1a18d7527d791795fe22e4e",
+  "files": {
+    "index.mjs": "7495f3456d94e35f61015fc202281e622c3c5083a1a18d7527d791795fe22e4e",
+    "demo.html": "4537bea0c6fe4b0f30408b5bdde19791c14a8db0b988181f1d86d2877afabb90",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../printroom/stage.mjs": "2991d81d8f25778e0162adc9c8adcb4b1fa840fa7c0bde92e5e3e3c2d5a11294"
+  }
+}

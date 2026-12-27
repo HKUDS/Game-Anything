@@ -1,0 +1,2182 @@
+{
+  "source": "https://agx.cool/api/v1/gamehub/assets?type=source&category=component&limit=100",
+  "fetchedAt": "2026-12-21",
+  "items": [
+    {
+      "id": "dbbc2a27794ee9de",
+      "name": {
+        "zh": "可抢占队列 · 进度与耐心",
+        "en": "Preemptive queue · progress & patience"
+      },
+      "use": {
+        "zh": "从门诊调度室拆出的轮次调度机制。支持并行席位、紧急任务抢占、进度保留和耐心耗尽，输入与渲染由宿主控制。",
+        "en": "Turn-based scheduling extracted from Clinic Scheduler. Parallel stations, urgent preemption, preserved progress and patience expiry. Caller owns input and rendering."
+      },
+      "tags": [
+        "调度",
+        "队列",
+        "抢占",
+        "耐心",
+        "并行任务",
+        "交互",
+        "任务分配",
+        "scheduler",
+        "queue",
+        "scheduling",
+        "preemption",
+        "preemptive queue",
+        "patience",
+        "task allocation"
+      ],
+      "api": "createScheduler({jobs, stations, settings}) → {actions(), step(actionId), snapshot(), settings}",
+      "license": "MIT",
+      "bytes": 11424,
+      "entry": "scheduler.mjs",
+      "version": "1.0.0",
+      "sha256": "c9bdae24086dd2f94cc2cd892dc7e756ddca28000ba81e3965954bf608422c87",
+      "dependencies": [
+        "JavaScript structuredClone; no external packages"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "606400e44c876c84",
+      "name": {
+        "zh": "滑翔操控 · 能量与盘旋",
+        "en": "Glider control - energy and circling"
+      },
+      "use": {
+        "zh": "从 Glide Home 拆出的滑翔机积分与操控。调节空速和倾斜角，保留速度高度交换、转弯下沉、风漂与失速恢复。",
+        "en": "Glider integration and controls extracted from Glide Home. Speed-height exchange, turn sink, wind drift and stall recovery with caller-supplied air."
+      },
+      "tags": [
+        "滑翔",
+        "飞行",
+        "操控",
+        "物理",
+        "盘旋",
+        "能量交换",
+        "倾斜角",
+        "失速",
+        "glider",
+        "flight",
+        "flight controls",
+        "flight physics",
+        "soaring",
+        "bank angle",
+        "turn radius",
+        "energy exchange",
+        "stall recovery"
+      ],
+      "api": "createGlider({altitude,speed,targetSpeed,bank,wind,cloudbase,air,centring}) -> {controls({targetSpeed,bank}), step(seconds), snapshot()}",
+      "license": "MIT",
+      "bytes": 10647,
+      "entry": "glider.mjs",
+      "version": "1.0.0",
+      "sha256": "d6d63e60ae142a7456e188478d1d3ef7f4dbb415dd71dfd3fc15c5571990b752",
+      "dependencies": [
+        "JavaScript structuredClone; no external packages"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "6ef67a304f074f1e",
+      "name": {
+        "zh": "庭院雨幕 · 雨滴与地面溅水",
+        "en": "Courtyard rain · Falling drops and splashes"
+      },
+      "use": {
+        "zh": "通过宿主时钟驱动的确定性实例化雨幕，可调整粒子数，供自有 Three.js 场景使用。",
+        "en": "Deterministic instanced rainfall and small ground splashes, with caller-owned time and adjustable particle count."
+      },
+      "tags": [
+        "雨",
+        "雨效",
+        "雨滴",
+        "地面溅水",
+        "庭院雨幕",
+        "rain",
+        "rainfall",
+        "rain particles",
+        "rain effects",
+        "ground splashes",
+        "drizzle",
+        "add falling rain",
+        "给场景加雨"
+      ],
+      "api": "createRain({THREE, clock:{value:0}, count:1400}) → {object, clock, update(seconds), dispose()}",
+      "license": "MIT",
+      "bytes": 433302,
+      "entry": "rain.mjs",
+      "version": "1.0.0",
+      "sha256": "3ddba2d2efe0192f942a4fce828fa2194144193dade6222d07c76a8ed8e72f15",
+      "dependencies": [
+        "Three.js r187 (caller injection)",
+        "WebGL2 for the preview"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "427a40915ee8d5ee",
+      "name": {
+        "zh": "一镜之间 · 相机插值与视野缓动",
+        "en": "Between shots · Camera interpolation and FOV easing"
+      },
+      "use": {
+        "zh": "对调用者指定的相机位置、注视点和视野角做平滑采样，可选微幅手持晃动。",
+        "en": "Sample caller-defined camera position, look target and field of view with easing and optional subtle sway."
+      },
+      "tags": [
+        "镜头",
+        "运镜",
+        "相机移动",
+        "相机插值",
+        "视野角",
+        "视野缓动",
+        "camera motion",
+        "camera interpolation",
+        "camera easing",
+        "FOV",
+        "smooth camera movement",
+        "ease camera position",
+        "camera shot"
+      ],
+      "api": "sampleShot({THREE, camera, shot:{from,to,lookFrom,lookTo,fovFrom:44,fovTo:36}, progress:0.5, seconds:0, sway:0}) → target Vector3",
+      "license": "MIT",
+      "bytes": 438605,
+      "entry": "camera.mjs",
+      "version": "1.0.0",
+      "sha256": "c2af01a5e4989522cdead81d5939efa5eba73af4df197e420da12e5b5a62e21a",
+      "dependencies": [
+        "Three.js r187 (caller injection)",
+        "WebGL2 for the preview"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "9b75ef9215a894e0",
+      "name": {
+        "zh": "瀑边浮雾 · 三维水雾密度场",
+        "en": "Waterfall mist · Three-dimensional density field"
+      },
+      "use": {
+        "zh": "用确定性气团运动生成三维密度纹理，可独立用于自有体积材质，附可交互的体积预览。",
+        "en": "A seeded moving-parcel simulation deposits a 3D density texture for host volume materials, with an interactive ray-marched preview."
+      },
+      "tags": [
+        "水雾",
+        "体积雾",
+        "瀑布水雾",
+        "三维密度纹理",
+        "气团",
+        "mist",
+        "waterfall mist",
+        "mist density",
+        "volumetric mist",
+        "3d density texture",
+        "fog volume",
+        "3D texture",
+        "add local mist"
+      ],
+      "api": "createMist({THREE, seed:5533, packetCount:10000, density:1}) → {texture, dimensions, bounds, update(nonnegativeSeconds), dispose()}",
+      "license": "MIT",
+      "bytes": 435204,
+      "entry": "mist.mjs",
+      "version": "1.0.0",
+      "sha256": "c7205dc066cd91df9efad4450e6aa278764ad342f2f0ce4ad80152208bec8987",
+      "dependencies": [
+        "Three.js r187 Data3DTexture (caller injection)",
+        "WebGL2 sampler3D for rendering the texture"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "b726237d7278dccf",
+      "name": {
+        "zh": "芯片音乐 · 可调四小节循环",
+        "en": "Editable four-bar chiptune loop"
+      },
+      "use": {
+        "zh": "从桥梁游戏拆出的方波旋律、三角波低音和合成踩镲，支持速度、移调和显式音频调度。",
+        "en": "A bridge game’s square-wave melody, triangle bass and synthesised hi-hats with tempo, transposition and explicit audio scheduling."
+      },
+      "tags": [
+        "背景音乐",
+        "配乐",
+        "芯片音乐",
+        "循环音乐",
+        "程序化音乐",
+        "BGM",
+        "循环配乐",
+        "8位音乐",
+        "background music",
+        "chiptune",
+        "music loop",
+        "procedural music",
+        "synthesised music",
+        "square wave",
+        "triangle bass",
+        "hi hats"
+      ],
+      "api": "createChiptune({context,output,gain:0.5}) → {schedule({at,steps,fromStep,bpm,transpose,percussion}),stop,setGain,setMuted,dispose}",
+      "license": "MIT",
+      "bytes": 11567,
+      "entry": "chiptune.mjs",
+      "version": "1.0.0",
+      "sha256": "4ec723d6bfe5f84b9b60115b14e8a1fca8b822fac6657e8527799f12e2a5818a",
+      "dependencies": [
+        "Web Audio API",
+        "ES modules"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "5c483d90e78a6890",
+      "name": {
+        "zh": "合成音效 · 动作与结果提示",
+        "en": "Synthesised action and outcome cues"
+      },
+      "use": {
+        "zh": "21 种程序合成音效，可调音高、时长和音量，支持静音及独立混音输出。",
+        "en": "21 editable oscillator cues with adjustable pitch, timing, gain, mute and caller-owned mixer output."
+      },
+      "tags": [
+        "音效",
+        "程序音效",
+        "动作反馈",
+        "提示音",
+        "成功音效",
+        "失败音效",
+        "合成音频",
+        "sound effects",
+        "sfx",
+        "action cues",
+        "outcome sounds",
+        "audio feedback",
+        "oscillator sounds",
+        "synthesised audio"
+      ],
+      "api": "createCuePlayer({context,output,gain:0.7}) → {play(name,{pitch,timeScale,volume,at,impact}),setGain,setMuted,dispose}",
+      "license": "MIT",
+      "bytes": 10806,
+      "entry": "cue-player.mjs",
+      "version": "1.0.0",
+      "sha256": "3db000ee781f89ff9d5b2e9d2953d282d769df38248198d0a938a01b601cfc0f",
+      "dependencies": [
+        "Web Audio API",
+        "ES modules"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "baf9753d7ff6a5cd",
+      "name": {
+        "zh": "江南店屋生成器",
+        "en": "Tiled shopfront generator"
+      },
+      "use": {
+        "zh": "生成一座可独立摆放的茶楼、客栈、摊铺或砖房，包含筒瓦、格窗和木构细节。",
+        "en": "Generate one freestanding tea house, inn, stall or brick building with barrel tiles and timber latticework."
+      },
+      "tags": [
+        "建筑",
+        "店屋",
+        "古镇房屋",
+        "茶楼",
+        "茶馆",
+        "客栈",
+        "店铺",
+        "砖房",
+        "屋顶",
+        "格窗",
+        "瓦房",
+        "房屋",
+        "木屋",
+        "摊铺",
+        "building generator",
+        "buildings",
+        "shopfront",
+        "facade",
+        "tea house",
+        "teahouse",
+        "tiled roof",
+        "roof tiles",
+        "timber house",
+        "brick house",
+        "house generator",
+        "houses",
+        "inn",
+        "market stall",
+        "generate houses",
+        "generate a house",
+        "house facade",
+        "tiled houses",
+        "modular house",
+        "wooden house",
+        "traditional house",
+        "architectural generator",
+        "民居",
+        "楼房",
+        "房子"
+      ],
+      "api": "createBuilding({THREE, style:'tea', width:7.5, depth:5.4, seed:3711}) → {object, dispose()}",
+      "license": "MIT",
+      "bytes": 446101,
+      "entry": "building.mjs",
+      "version": "1.0.0",
+      "sha256": "2e7d87df13a3bcfe95603473f3670481191e6eb640732a4dc2e62a916b2cf951",
+      "dependencies": [
+        "Three.js r187",
+        "WebGL 2"
+      ]
+    },
+    {
+      "id": "9fc569ea0ee52780",
+      "name": {
+        "zh": "暮色灯组 · 冷暖布光",
+        "en": "Dusk lighting rig"
+      },
+      "use": {
+        "zh": "在任意坐标布置多盏点光源，配合半球光与方向光控制明暗和色温。",
+        "en": "Place point lights at custom positions and balance them with hemisphere and directional fill."
+      },
+      "tags": [
+        "灯光",
+        "点光源",
+        "布光",
+        "夜景照明",
+        "方向光",
+        "半球光",
+        "灯笼照明",
+        "灯组",
+        "打光",
+        "环境光",
+        "暖光",
+        "冷光",
+        "lighting",
+        "point light",
+        "point lights",
+        "hemisphere light",
+        "directional light",
+        "lantern light",
+        "warm light",
+        "light rig",
+        "ambient light",
+        "scene lights",
+        "night lights",
+        "light sources",
+        "灯笼光",
+        "光照",
+        "照明"
+      ],
+      "api": "createLighting({THREE, positions:[[0,2,1]], color:0xffefac, power:15.7}) → {object, sky, sun, lamps, dispose()}",
+      "license": "MIT",
+      "bytes": 436652,
+      "entry": "lighting.mjs",
+      "version": "1.0.0",
+      "sha256": "550e2e88c5fb87f7025d7f31d09d0d31863189b9593f7aaf547aa24a69bdf3a5",
+      "dependencies": [
+        "Three.js r187",
+        "WebGL 2"
+      ]
+    },
+    {
+      "id": "69370ac27acb6bef",
+      "name": {
+        "zh": "风化材质 · 木石与灰瓦",
+        "en": "Weathered timber, masonry & tile"
+      },
+      "use": {
+        "zh": "给自有网格添加程序化木纹、石纹、灰墙、瓦片、树皮或砖石表面。",
+        "en": "Apply procedural wood grain, granite, limewash, clay tiles, bark or masonry to a mesh."
+      },
+      "tags": [
+        "木纹",
+        "木材材质",
+        "石纹",
+        "砖石",
+        "灰墙",
+        "树皮",
+        "瓦片材质",
+        "wood grain",
+        "wooden material",
+        "wood texture",
+        "timber texture",
+        "timber material",
+        "stone texture",
+        "granite",
+        "masonry",
+        "tree bark",
+        "bark texture",
+        "limewash",
+        "tile material",
+        "procedural material",
+        "材质生成",
+        "程序化材质",
+        "木质",
+        "石材",
+        "风化材质",
+        "procedural textures",
+        "wood materials",
+        "stone material",
+        "weathered wood",
+        "wooden surface",
+        "wood shader"
+      ],
+      "api": "createMaterial({THREE, kind:'wood', color:0x785026, roughness:0.82}) → MeshStandardMaterial",
+      "license": "MIT",
+      "bytes": 437730,
+      "entry": "material.mjs",
+      "version": "1.0.0",
+      "sha256": "30f5738e86d673593bb7cfcb256451ae9fd47755a4a6bf15a770a2e505568f33",
+      "dependencies": [
+        "Three.js r187",
+        "WebGL 2"
+      ]
+    },
+    {
+      "id": "af9042f155c8d6fa",
+      "name": {
+        "zh": "动态水面 · 涟漪与倒影",
+        "en": "Rippling water & planar reflections"
+      },
+      "use": {
+        "zh": "在水平面上实时反射场景，用时间驱动波纹和雨滴，独立调整反射分辨率。",
+        "en": "Reflect a scene on a horizontal surface with animated waves and raindrop ripples at adjustable resolution."
+      },
+      "tags": [
+        "水面",
+        "水波",
+        "倒影",
+        "水中反射",
+        "涟漪",
+        "波纹",
+        "镜面反射",
+        "湖面",
+        "河面",
+        "平面反射",
+        "water surface",
+        "water shader",
+        "wave ripples",
+        "ripples",
+        "ripple",
+        "planar reflection",
+        "planar reflections",
+        "lake surface",
+        "pond surface",
+        "water reflections",
+        "reflective water",
+        "water reflection",
+        "animated water",
+        "rippled water",
+        "water plane",
+        "水体",
+        "水纹",
+        "河流反光"
+      ],
+      "api": "createWater({THREE, ripple:1, speed:1}) → {object, update(seconds,renderer,scene,camera), dispose()}",
+      "license": "MIT",
+      "bytes": 437985,
+      "entry": "water.mjs",
+      "version": "1.0.0",
+      "sha256": "e0e9777539a3116facfc370e24451723d67ddc3dfea026851126a97447571245",
+      "dependencies": [
+        "Three.js r187",
+        "WebGL 2"
+      ]
+    },
+    {
+      "id": "a5c3b7037b7587bf",
+      "name": {
+        "zh": "门诊调度室 · 回合模拟",
+        "en": "Clinic Scheduler · turn simulator"
+      },
+      "use": {
+        "zh": "门诊分诊，安排病人排队候诊和医生接诊。 复用《门诊调度室》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Schedule doctors and patients in an outpatient clinic. Run the turn-based outpatient clinic scheduling rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "门诊调度室",
+        "Clinic Scheduler",
+        "os-clinic",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "turn-based outpatient clinic scheduling",
+        "based",
+        "outpatient",
+        "clinic",
+        "scheduling"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 12223,
+      "entry": "turn.mjs",
+      "version": "1.0.0+a879e610e13d",
+      "sha256": "7d366ba6380c1d40d39900a50eb97003ca0fcadce499baf78ef2b1f9b1522c10",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "773cb3c34bde7f55",
+      "name": {
+        "zh": "机器里的金鱼 · 回合模拟",
+        "en": "Goldfish in the Machine · turn simulator"
+      },
+      "use": {
+        "zh": "在预算内选择对话记忆。 复用《机器里的金鱼》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Choose conversation memories within a budget. Run the turn-based puzzle, 10 levels rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "机器里的金鱼",
+        "Goldfish in the Machine",
+        "ai-under-the-hood",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "turn-based puzzle, 10 levels",
+        "based",
+        "puzzle",
+        "levels"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 12596,
+      "entry": "turn.mjs",
+      "version": "1.0.0+04439f4c70da",
+      "sha256": "b91ed9a2ae27247bbbeaedfbceaaeb4b5b84f5c961e257bece444a8736e98368",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "f0fcb01846a4b67a",
+      "name": {
+        "zh": "信我，桥能过 · 回合模拟",
+        "en": "Truss Me! · turn simulator"
+      },
+      "use": {
+        "zh": "搭桥，建造桥梁并模拟受力。 复用《信我，桥能过》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Build a bridge in a physics puzzle. Run the bridge-building physics puzzle rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "信我，桥能过",
+        "Truss Me!",
+        "bridge",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "bridge-building physics puzzle",
+        "building",
+        "physics",
+        "puzzle",
+        "truss me",
+        "信我 桥能过"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 14727,
+      "entry": "turn.mjs",
+      "version": "1.0.0+24f0dd4118ec",
+      "sha256": "26b262fa83e5eae20238bd7714f050b4b301132503d2f50cd0c2a0e6883e5edf",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "be8cfcbf3095ca2e",
+      "name": {
+        "zh": "十个冬天 · 回合模拟",
+        "en": "Ten Winters · turn simulator"
+      },
+      "use": {
+        "zh": "管理生态系统。 复用《十个冬天》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Manage an ecosystem. Run the turn-based ecosystem management rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "十个冬天",
+        "Ten Winters",
+        "ecology",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "turn-based ecosystem management",
+        "based",
+        "ecosystem",
+        "management"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 10638,
+      "entry": "turn.mjs",
+      "version": "1.0.0+25f2361b9857",
+      "sha256": "72385e9c73ee120506609822d16c705bbbb3c8c85c591330173cf74370c28477",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "c1d203ccfd40b142",
+      "name": {
+        "zh": "开什么花 · 回合模拟",
+        "en": "What Will Bloom · turn simulator"
+      },
+      "use": {
+        "zh": "温室育花，杂交亲本，培育花卉，观察后代花色和遗传性状，完成订单。 复用《开什么花》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Breed flowers in a greenhouse, cross parents and select offspring by inherited traits. Run the breeding sim (greenhouse order management) rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "开什么花",
+        "What Will Bloom",
+        "genetics",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "breeding sim (greenhouse order management)",
+        "breeding",
+        "greenhouse",
+        "order",
+        "management"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 11647,
+      "entry": "turn.mjs",
+      "version": "1.0.0+758d1608bfe0",
+      "sha256": "fcb71463573c51a76fcc5f746d001562115053014b752f7d4f9e3dcf8b56b542",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "3129b7aa3e2b8e51",
+      "name": {
+        "zh": "滑翔回家 · 回合模拟",
+        "en": "Glide Home · turn simulator"
+      },
+      "use": {
+        "zh": "越野滑翔竞速。 复用《滑翔回家》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Race gliders across country. Run the cross-country soaring race rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "滑翔回家",
+        "Glide Home",
+        "glider",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "cross-country soaring race",
+        "cross",
+        "country",
+        "soaring"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 13085,
+      "entry": "turn.mjs",
+      "version": "1.0.0+5f117a9e0549",
+      "sha256": "e4ee103077c409473f02d3d9d9b104cfb8252bab38b0a908d1cc403ae7d8b284",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "24deee640453e2e9",
+      "name": {
+        "zh": "滑翔回家 · angleLerp",
+        "en": "Glide Home · angle Lerp"
+      },
+      "use": {
+        "zh": "角度插值。 调节 a, b, k，实时查看 angleLerp 的计算结果。数值示例只演示调用方式。",
+        "en": "Interpolate angles. Compute angle Lerp independently of Glide Home. Vary each numeric input."
+      },
+      "tags": [
+        "滑翔回家",
+        "Glide Home",
+        "glider",
+        "anglelerp",
+        "angle lerp",
+        "数值计算",
+        "numeric function"
+      ],
+      "api": "angleLerp(a, b, k)",
+      "license": "MIT",
+      "bytes": 6044,
+      "entry": "mechanic.mjs",
+      "version": "1.0.0+5f117a9e0549",
+      "sha256": "84f179a2774845ad663d5156a1d438773ef3c57427d38c05da2214feff2b7a5a",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "3fdd1240866cb5c0",
+      "name": {
+        "zh": "拼出个字 · 回合模拟",
+        "en": "Piece by Piece · turn simulator"
+      },
+      "use": {
+        "zh": "组合偏旁部首，拼出汉字。 复用《拼出个字》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Assemble Chinese characters from radicals. Run the order-rush shop sim rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "拼出个字",
+        "Piece by Piece",
+        "hanzi",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "order-rush shop sim",
+        "order"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 12586,
+      "entry": "turn.mjs",
+      "version": "1.0.0+330ed898525e",
+      "sha256": "88152b61f6578d69a7a53345363adab20c64daf4c8e568bac832dfdc5d7736f2",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "aecb38b5de39d3c9",
+      "name": {
+        "zh": "街头乐队 · 回合模拟",
+        "en": "Street Band · turn simulator"
+      },
+      "use": {
+        "zh": "乐队节奏游戏。 复用《街头乐队》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Play a rhythm game. Run the rhythm rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "街头乐队",
+        "Street Band",
+        "harmony",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "rhythm"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 12535,
+      "entry": "turn.mjs",
+      "version": "1.0.0+0d025d1bf51a",
+      "sha256": "cfb6a80caaa817a72329f10aa767b8a35a3212e46d74da398b7e4d43490090c0",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "e74f8fc49fadf16f",
+      "name": {
+        "zh": "央行十二月 · 回合模拟",
+        "en": "Twelve Months at the Bank · turn simulator"
+      },
+      "use": {
+        "zh": "模拟央行货币政策。 复用《央行十二月》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Simulate central bank monetary policy. Run the turn-based management sim (central bank) rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "央行十二月",
+        "Twelve Months at the Bank",
+        "monetary",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "turn-based management sim (central bank)",
+        "based",
+        "management",
+        "central"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 10595,
+      "entry": "turn.mjs",
+      "version": "1.0.0+14e9294358b2",
+      "sha256": "9ef2e5f88e7dc1fa62d8248a810432a45a93c7856f2729f20fb687f842ddc8f4",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "3ed54ddb4b62ff91",
+      "name": {
+        "zh": "央行十二月 · routeAt",
+        "en": "Twelve Months at the Bank · route At"
+      },
+      "use": {
+        "zh": "调节 k，实时查看 routeAt 的计算结果。数值示例只演示调用方式。",
+        "en": "Compute route At independently of Twelve Months at the Bank. Vary each numeric input."
+      },
+      "tags": [
+        "央行十二月",
+        "Twelve Months at the Bank",
+        "monetary",
+        "routeat",
+        "route at",
+        "数值计算",
+        "numeric function"
+      ],
+      "api": "routeAt(k)",
+      "license": "MIT",
+      "bytes": 6196,
+      "entry": "mechanic.mjs",
+      "version": "1.0.0+14e9294358b2",
+      "sha256": "238adf18a8d7c314e3916fc9ce2805eeacc543a536c2418984512bad1b9bbf56",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "9fd54efefed5ab35",
+      "name": {
+        "zh": "太空快递 · 回合模拟",
+        "en": "Space Courier · turn simulator"
+      },
+      "use": {
+        "zh": "规划轨道运输，消耗燃料运送货物。 复用《太空快递》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Plan orbital deliveries with limited fuel and cargo. Run the orbital delivery puzzle rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "太空快递",
+        "Space Courier",
+        "orbit",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "orbital delivery puzzle",
+        "orbital",
+        "delivery",
+        "puzzle"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 12014,
+      "entry": "turn.mjs",
+      "version": "1.0.0+e08958f8735c",
+      "sha256": "30a34e7ac93ca5080f095303fc77d32333ce0be55b014c472fdf296441df967a",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "f9ce8ff9915cbbb2",
+      "name": {
+        "zh": "太空快递 · hohmann",
+        "en": "Space Courier · hohmann"
+      },
+      "use": {
+        "zh": "计算圆轨道之间的霍曼转移。 调节 r1, r2，实时查看 hohmann 的计算结果。数值示例只演示调用方式。",
+        "en": "Calculate a Hohmann transfer between circular orbits. Hohmann transfer between circular radii (K1). Vary each numeric input."
+      },
+      "tags": [
+        "太空快递",
+        "Space Courier",
+        "orbit",
+        "hohmann",
+        "数值计算",
+        "numeric function"
+      ],
+      "api": "hohmann(r1, r2)",
+      "license": "MIT",
+      "bytes": 6154,
+      "entry": "mechanic.mjs",
+      "version": "1.0.0+e08958f8735c",
+      "sha256": "8e1296212e90187d4db7e59d37b71e69ea05ced06baa351b36af0091dbac9cb7",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "520e085a3881fd29",
+      "name": {
+        "zh": "陈阿姨的药 · 回合模拟",
+        "en": "Auntie Chen's Pills · turn simulator"
+      },
+      "use": {
+        "zh": "病房管理，定时给药。 复用《陈阿姨的药》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Manage a ward and administer medication. Run the Turn-based ward management (one med round per hour) rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "陈阿姨的药",
+        "Auntie Chen's Pills",
+        "pharma",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "Turn-based ward management (one med round per hour)",
+        "based",
+        "management",
+        "round",
+        "auntie chen s pills"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 9572,
+      "entry": "turn.mjs",
+      "version": "1.0.0+41f9c063dd8c",
+      "sha256": "4766c3c9702524896d51ded7cb6835dc5ef0eacac285c788e134b5931197fa09",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "50ec26e0ce73e7cc",
+      "name": {
+        "zh": "一个原子都不浪费 · 回合模拟",
+        "en": "Not One Atom · turn simulator"
+      },
+      "use": {
+        "zh": "配平化学反应方程式，守恒原子数量。 复用《一个原子都不浪费》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Balance chemical equations and conserve atoms. Run the turn-based shop management rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "一个原子都不浪费",
+        "Not One Atom",
+        "reaction",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "turn-based shop management",
+        "based",
+        "management"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 10423,
+      "entry": "turn.mjs",
+      "version": "1.0.0+2721b5e1d85a",
+      "sha256": "cdfddf3ba7956a65be861916268e933ed894c93317c2bcf7cabe9eaa688e9da0",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "03b5ecfb6b152521",
+      "name": {
+        "zh": "下一位 · 回合模拟",
+        "en": "Who's Next · turn simulator"
+      },
+      "use": {
+        "zh": "限时前台分诊。 复用《下一位》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Handle front desk triage under time pressure. Run the time-pressure management (front-desk triage) rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "下一位",
+        "Who's Next",
+        "triage",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "time-pressure management (front-desk triage)",
+        "pressure",
+        "management",
+        "front",
+        "who s next"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 12690,
+      "entry": "turn.mjs",
+      "version": "1.0.0+dfcb5adc7e44",
+      "sha256": "68229deb7544fa820f81730e5df2f1d0388701749b6e59b0d8833b17a5c530e9",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "e572129167d3727c",
+      "name": {
+        "zh": "明日天空 · 回合模拟",
+        "en": "Tomorrow's Sky · turn simulator"
+      },
+      "use": {
+        "zh": "推断天气，逐日预报。 复用《明日天空》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Predict the weather in a forecasting duel. Run the daily forecasting duel (deduction under uncertainty) rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "明日天空",
+        "Tomorrow's Sky",
+        "weather",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "daily forecasting duel (deduction under uncertainty)",
+        "daily",
+        "forecasting",
+        "deduction",
+        "under",
+        "uncertainty",
+        "tomorrow s sky"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 13391,
+      "entry": "turn.mjs",
+      "version": "1.0.0+8944035feabd",
+      "sha256": "f2ba226e9d86b139fbc6d4434e0cd2c7173b70f060ee9248d6691c2d037f60ee",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "92a708bf57772940",
+      "name": {
+        "zh": "WRECK IT! · dash",
+        "en": "WRECK IT! · dash"
+      },
+      "use": {
+        "zh": "调节 time, distance，实时查看 dash 的计算结果。数值示例只演示调用方式。",
+        "en": "Accelerate out of the throw, then keep a fast, even sprint. Vary each numeric input."
+      },
+      "tags": [
+        "WRECK IT!",
+        "wreck-it",
+        "dash",
+        "数值计算",
+        "numeric function",
+        "wreck it"
+      ],
+      "api": "dash(time, distance)",
+      "license": "MIT",
+      "bytes": 6295,
+      "entry": "mechanic.mjs",
+      "version": "1.0.0+6401b1a0068b",
+      "sha256": "6c5fbadb1d2a575801facbdf55cac2619915ff7743aff46e65948a67a59873e3",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "a86e27d6fd2572c0",
+      "name": {
+        "zh": "点亮小镇 · 回合模拟",
+        "en": "Light the Town · turn simulator"
+      },
+      "use": {
+        "zh": "连接串联和并联电路，按电流选择保险丝。 复用《点亮小镇》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Wire series and parallel circuits with fuses sized for the current. Run the wiring puzzle / town management rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "点亮小镇",
+        "Light the Town",
+        "circuits",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "wiring puzzle / town management",
+        "wiring",
+        "puzzle",
+        "management"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 11566,
+      "entry": "turn.mjs",
+      "version": "1.0.0+e3a154b1737b",
+      "sha256": "15668a9f1283a15fa3fdf0f4d01472204a065523ce43c3c27366e88ceb8cb7bf",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "60b4dedc9a9cbc23",
+      "name": {
+        "zh": "异议！ · 回合模拟",
+        "en": "Objection! · turn simulator"
+      },
+      "use": {
+        "zh": "法庭质证，识别诱导提问和传闻证据，提出异议。 复用《异议！》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Object to leading questions and hearsay in a courtroom. Run the courtroom reaction game rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "异议！",
+        "Objection!",
+        "objection",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "courtroom reaction game",
+        "courtroom",
+        "reaction",
+        "异议"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 30471,
+      "entry": "turn.mjs",
+      "version": "1.0.0+311fcc6c0bba",
+      "sha256": "bf99ed85901f0a85834197e629d3c6da2d38c064249308af3295a62e0ff119ec",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "6efb806795c71431",
+      "name": {
+        "zh": "大O仓库 · 回合模拟",
+        "en": "Big-O Warehouse · turn simulator"
+      },
+      "use": {
+        "zh": "仓库分拣，比较不同排序算法的成本。 复用《大O仓库》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Compare sorting algorithms for warehouse orders. Run the roguelite deckbuilder rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "大O仓库",
+        "Big-O Warehouse",
+        "sorter",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "roguelite deckbuilder",
+        "roguelite",
+        "deckbuilder",
+        "big o warehouse"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 12735,
+      "entry": "turn.mjs",
+      "version": "1.0.0+611114e48d08",
+      "sha256": "478451b2cf4ce68776dc64e1710b63c99975206dd3498801b95679b7f76dbe42",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "d6560bd5e1e15c9c",
+      "name": {
+        "zh": "一路绿灯 · 回合模拟",
+        "en": "Green Wave · turn simulator"
+      },
+      "use": {
+        "zh": "调整路口红绿灯配时，协调信号周期，缓解交通拥堵。 复用《一路绿灯》的回合规则。选择合法动作，查看进度和状态变化，可用相同种子重演。",
+        "en": "Coordinate traffic signal timing and green lights at intersections. Run the traffic management sim rules with legal actions, seeded replay and state snapshots."
+      },
+      "tags": [
+        "一路绿灯",
+        "Green Wave",
+        "traffic",
+        "回合制",
+        "回合模拟",
+        "回合规则",
+        "合法动作",
+        "种子重放",
+        "turn based",
+        "turn simulator",
+        "turn engine",
+        "legal actions",
+        "seeded replay",
+        "turn simulation",
+        "traffic management sim",
+        "management"
+      ],
+      "api": "createTurns(seed = 1000) → {actions(), step(id), snapshot(), status(), progress()}",
+      "license": "MIT",
+      "bytes": 10358,
+      "entry": "turn.mjs",
+      "version": "1.0.0+e3249e611563",
+      "sha256": "81a84fcbd3121a6268f96085b8e579ea2fa3d43a35ebcffd7f89aadd80a3db5e",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "unlisted": true
+    },
+    {
+      "id": "9fb2f75c6cfba842",
+      "pack": "auto-bridge-5559ae59176e",
+      "packVersion": "1.0.0+2e65a31cbbe4",
+      "name": {
+        "zh": "沿桥面移动卡车并分配车轴载荷",
+        "en": "Distribute moving truck axle loads across a bridge"
+      },
+      "use": {
+        "zh": "沿桥面移动卡车并分配车轴载荷",
+        "en": "Distribute moving truck axle loads across a bridge"
+      },
+      "tags": [
+        "truckloads",
+        "桥梁",
+        "车辆",
+        "卡车",
+        "桥面",
+        "truck",
+        "axle",
+        "vehicle",
+        "truss me",
+        "信我 桥能过"
+      ],
+      "api": "truckLoads(nodes, bays, truck, xf)",
+      "license": "MIT",
+      "bytes": 6696,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+2e65a31cbbe4",
+      "sha256": "faae6633bf372b861e5595db078439df396b144e9c65d3ee82560688f0bba9c9",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "224d98a999c82de0",
+      "pack": "auto-glider-84a965c2e84e",
+      "packVersion": "1.0.0+054c4003f0d1",
+      "name": {
+        "zh": "从飞行高度记录统计连续爬升次数",
+        "en": "Count separate climbs from altitude history"
+      },
+      "use": {
+        "zh": "从飞行高度记录统计连续爬升次数",
+        "en": "Count separate climbs from altitude history"
+      },
+      "tags": [
+        "thermalclimbs",
+        "爬升",
+        "飞行记录",
+        "altitude",
+        "climbs"
+      ],
+      "api": "thermalClimbs(heights)",
+      "license": "MIT",
+      "bytes": 6271,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+054c4003f0d1",
+      "sha256": "1910d973e61a2d338f85c9e2146725c956ddd146648ca2689cabe47871487c6b",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "d6dcac00cf36925d",
+      "pack": "auto-glider-acc79357a73d",
+      "packVersion": "1.0.0+054c4003f0d1",
+      "name": {
+        "zh": "沿航线采样山脊地形高度和机场平地",
+        "en": "Sample ridge terrain elevation and flat runways"
+      },
+      "use": {
+        "zh": "沿航线采样山脊地形高度和机场平地",
+        "en": "Sample ridge terrain elevation and flat runways"
+      },
+      "tags": [
+        "ground",
+        "地形",
+        "山坡",
+        "山脉",
+        "高度场",
+        "terrain",
+        "heightmap",
+        "hills",
+        "ridge"
+      ],
+      "api": "ground(T, x)",
+      "license": "MIT",
+      "bytes": 6716,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+054c4003f0d1",
+      "sha256": "f65b31e0742550c106ae2d070d6486943aeecb61371d8483c062a0104a33c48c",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "3d798d168961404a",
+      "pack": "auto-glider-79dad2e75e96",
+      "packVersion": "1.0.0+054c4003f0d1",
+      "name": {
+        "zh": "随时间计算热气流上升速度和黄昏衰减",
+        "en": "Calculate thermal updraft strength and dusk fade"
+      },
+      "use": {
+        "zh": "随时间计算热气流上升速度和黄昏衰减",
+        "en": "Calculate thermal updraft strength and dusk fade"
+      },
+      "tags": [
+        "strength",
+        "上升气流",
+        "热气流",
+        "飞行",
+        "thermal",
+        "updraft"
+      ],
+      "api": "strength(S, th, t)",
+      "license": "MIT",
+      "bytes": 6487,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+054c4003f0d1",
+      "sha256": "0ad51018c444d7f8a92babd304a6a3139055ee38825ebfd1992272133632feef",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "079303e53e333a61",
+      "pack": "auto-glider-0ca771045188",
+      "packVersion": "1.0.0+054c4003f0d1",
+      "name": {
+        "zh": "根据风速和升降气流选择滑翔巡航空速",
+        "en": "Choose glider airspeed for headwind and lift"
+      },
+      "use": {
+        "zh": "根据风速和升降气流选择滑翔巡航空速",
+        "en": "Choose glider airspeed for headwind and lift"
+      },
+      "tags": [
+        "speedtofly",
+        "滑翔",
+        "飞行控制",
+        "逆风",
+        "风速",
+        "airspeed",
+        "headwind"
+      ],
+      "api": "speedToFly(S, w)",
+      "license": "MIT",
+      "bytes": 6533,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+054c4003f0d1",
+      "sha256": "f7addc32e431b3226442124c69a6a0eb08a2bb92d427d9352d8410a3dcbbf5d9",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "51a6e73d4d74efdb",
+      "pack": "auto-orbit-8f4624622085",
+      "packVersion": "1.0.0+2cca978f938b",
+      "name": {
+        "zh": "从平近点角计算椭圆轨道偏近点角",
+        "en": "Solve eccentric anomaly for elliptical orbit motion"
+      },
+      "use": {
+        "zh": "从平近点角计算椭圆轨道偏近点角",
+        "en": "Solve eccentric anomaly for elliptical orbit motion"
+      },
+      "tags": [
+        "solvekepler",
+        "轨道运动",
+        "开普勒",
+        "椭圆",
+        "kepler",
+        "elliptical"
+      ],
+      "api": "solveKepler(M, e)",
+      "license": "MIT",
+      "bytes": 6265,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+2cca978f938b",
+      "sha256": "0d4c1b6bb25f5042a2ed2b90a41bda689fc75bad1656a6ea85d5f18777532423",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "a9f8e3e9ee5aaddc",
+      "pack": "auto-os-clinic-390551000e88",
+      "packVersion": "1.0.0+dfa51cb0147e",
+      "name": {
+        "zh": "把屏幕外目标方向投到矩形边缘",
+        "en": "Project offscreen target indicators onto a rectangle"
+      },
+      "use": {
+        "zh": "把屏幕外目标方向投到矩形边缘",
+        "en": "Project offscreen target indicators onto a rectangle"
+      },
+      "tags": [
+        "cliptobox",
+        "屏幕边缘",
+        "方向指示",
+        "导航",
+        "指针",
+        "offscreen",
+        "indicator",
+        "waypoint"
+      ],
+      "api": "clipToBox(cx, cy, tx, ty, hw, hh)",
+      "license": "MIT",
+      "bytes": 6421,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+dfa51cb0147e",
+      "sha256": "10b96b593be5f8f2c8bdff2cc17a8d0dff20d197c28c73df6e0f5e740e57ae9c",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "932ff8b77fcc2e8c",
+      "pack": "adapt-traffic-cc80c90b6b70",
+      "packVersion": "1.0.0+4b365dc1542a",
+      "name": {
+        "zh": "车道跟车、红灯刹车与绿灯起步",
+        "en": "Follow cars, brake at red lights and accelerate on green"
+      },
+      "use": {
+        "zh": "车道跟车、红灯刹车与绿灯起步",
+        "en": "Follow cars, brake at red lights and accelerate on green"
+      },
+      "tags": [
+        "drivelane",
+        "汽车",
+        "车辆",
+        "跟车",
+        "道路",
+        "交通",
+        "刹车",
+        "出租车",
+        "红绿灯",
+        "driving",
+        "vehicle",
+        "car",
+        "braking",
+        "taxi",
+        "lane"
+      ],
+      "api": "driveLane(cars, stops, dt, light)",
+      "license": "MIT",
+      "bytes": 6951,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+4b365dc1542a",
+      "sha256": "2141e9402a8d26c65e87a2d946e2ffa4384285ceb3d02ac1eaf22f15d15579b9",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "d04a695edfe2865e",
+      "pack": "adapt-traffic-9dbcf8e3400b",
+      "packVersion": "1.0.0+4b365dc1542a",
+      "name": {
+        "zh": "碰撞火花粒子喷发、重力下落与反弹",
+        "en": "Emit impact sparks with gravity and bouncing particles"
+      },
+      "use": {
+        "zh": "碰撞火花粒子喷发、重力下落与反弹",
+        "en": "Emit impact sparks with gravity and bouncing particles"
+      },
+      "tags": [
+        "sparkburst",
+        "粒子",
+        "火花",
+        "碰撞",
+        "反弹",
+        "爆炸",
+        "特效",
+        "sparks",
+        "particles",
+        "impact",
+        "burst",
+        "gravity",
+        "bounce"
+      ],
+      "api": "sparkBurst(seed, count, speed, seconds)",
+      "license": "MIT",
+      "bytes": 6740,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+4b365dc1542a",
+      "sha256": "c289cec7495e2e0a38776b6b32ffc32414160c9a724a5890ca798f4b8712471e",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "188c5b3747be94fa",
+      "pack": "adapt-traffic-2176422ce330",
+      "packVersion": "1.0.0+4b365dc1542a",
+      "name": {
+        "zh": "受击镜头震动与衰减",
+        "en": "Shake the camera on impact and decay the kick"
+      },
+      "use": {
+        "zh": "受击镜头震动与衰减",
+        "en": "Shake the camera on impact and decay the kick"
+      },
+      "tags": [
+        "camerakick",
+        "震屏",
+        "镜头",
+        "震动",
+        "受击反馈",
+        "抖动",
+        "camera",
+        "shake",
+        "recoil",
+        "hit",
+        "feedback"
+      ],
+      "api": "cameraKick(seed, dt, shake)",
+      "license": "MIT",
+      "bytes": 6427,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+4b365dc1542a",
+      "sha256": "a378a7ef2bf273204b586e743b27aaf33a11386b9aae44b0e5715cd9091f417b",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "9cf035d00767dec2",
+      "pack": "auto-traffic-8cce8520b3ff",
+      "packVersion": "1.0.0+4b365dc1542a",
+      "name": {
+        "zh": "按路口周期分配主路和支路绿灯时间",
+        "en": "Split green light time between main road and cross traffic"
+      },
+      "use": {
+        "zh": "按路口周期分配主路和支路绿灯时间",
+        "en": "Split green light time between main road and cross traffic"
+      },
+      "tags": [
+        "greens",
+        "道路",
+        "红绿灯",
+        "路口",
+        "车流",
+        "traffic lights",
+        "junction",
+        "road"
+      ],
+      "api": "greens(S, k)",
+      "license": "MIT",
+      "bytes": 6426,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+4b365dc1542a",
+      "sha256": "1a657d197c7a1388104c08c66b28859d9410d1672e9a87035e4ac9c370477c86",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "e293875f09bc654d",
+      "pack": "auto-wreck-it-6f03bf8efa17",
+      "packVersion": "1.0.0+131796a9db0b",
+      "name": {
+        "zh": "按时间淡入粒子或受击闪光",
+        "en": "Time particle opacity or hit flash with cubic easing"
+      },
+      "use": {
+        "zh": "按时间淡入粒子或受击闪光",
+        "en": "Time particle opacity or hit flash with cubic easing"
+      },
+      "tags": [
+        "粒子淡入",
+        "闪光",
+        "受击反馈",
+        "particle fade",
+        "flash",
+        "opacity",
+        "wreck it"
+      ],
+      "api": "easeAt(t, a, b)",
+      "license": "MIT",
+      "bytes": 6499,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+131796a9db0b",
+      "sha256": "6297daebfdff9c7b34d52fab3e6fa71e2f02dd9e4ec8c02f1e5f8ad6c1665ed0",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "e112bda8416735a4",
+      "pack": "auto-wreck-it-edfb2f37169e",
+      "packVersion": "1.0.0+131796a9db0b",
+      "name": {
+        "zh": "检测角色或指针是否碰到矩形区域",
+        "en": "Test character or pointer collision with rectangular zones"
+      },
+      "use": {
+        "zh": "检测角色或指针是否碰到矩形区域",
+        "en": "Test character or pointer collision with rectangular zones"
+      },
+      "tags": [
+        "角色碰撞",
+        "碰撞检测",
+        "命中",
+        "触发区",
+        "hitbox",
+        "collision",
+        "pointer",
+        "trigger",
+        "wreck it"
+      ],
+      "api": "contains(rects, x, z)",
+      "license": "MIT",
+      "bytes": 6550,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+131796a9db0b",
+      "sha256": "c2ebe81000f71a1b01669db11fad01f4dc19d8af1671bb55252f4f9cd2ea91b1",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "2bf7571157660cce",
+      "pack": "auto-wreck-it-5c9550fa72a8",
+      "packVersion": "1.0.0+131796a9db0b",
+      "name": {
+        "zh": "镜头跟随和转场的五次平滑缓动",
+        "en": "Ease camera motion and transitions with quintic smoothing"
+      },
+      "use": {
+        "zh": "镜头跟随和转场的五次平滑缓动",
+        "en": "Ease camera motion and transitions with quintic smoothing"
+      },
+      "tags": [
+        "镜头",
+        "缓动",
+        "跟随",
+        "camera",
+        "easing",
+        "transition",
+        "wreck it"
+      ],
+      "api": "smootherstep(value, start, end)",
+      "license": "MIT",
+      "bytes": 6567,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+131796a9db0b",
+      "sha256": "34d29dce50ceeada8ae96b5af3f39bcf6b8b6dc86b7e90c2edc5453b673e8712",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "ef05e7c236ed2a67",
+      "pack": "auto-wreck-it-eebd88441829",
+      "packVersion": "1.0.0+131796a9db0b",
+      "name": {
+        "zh": "计算角色挥击的循环节拍",
+        "en": "Calculate a looping attack beat after approach"
+      },
+      "use": {
+        "zh": "计算角色挥击的循环节拍",
+        "en": "Calculate a looping attack beat after approach"
+      },
+      "tags": [
+        "攻击",
+        "节奏",
+        "挥击",
+        "attack",
+        "beat",
+        "swing",
+        "wreck it"
+      ],
+      "api": "swingBeat(job)",
+      "license": "MIT",
+      "bytes": 6603,
+      "entry": "behavior.mjs",
+      "version": "1.0.0+131796a9db0b",
+      "sha256": "66c4fb83a8f111cedb403c44a265af62d6781e18bce826a58e35f195e99cd074",
+      "dependencies": [
+        "ECMAScript modules",
+        "Browser module workers for the example"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "c8200f96da33e0d8",
+      "pack": "scene-green-wave",
+      "packVersion": "1.0.0",
+      "name": {
+        "en": "Miniature town with live traffic",
+        "zh": "微缩街区与实时车流"
+      },
+      "use": {
+        "en": "Build a voxel neighborhood with shops and trees. Retime three junctions to queue and release cars, taxis and buses.",
+        "zh": "生成店铺、街树和三座十字路口。调红绿灯，看公交、出租车和小汽车排队、制动和起步。"
+      },
+      "tags": [
+        "城市",
+        "街道",
+        "车流",
+        "交通",
+        "红绿灯",
+        "建筑",
+        "体素",
+        "路口",
+        "街景",
+        "出租车",
+        "town",
+        "traffic",
+        "intersection",
+        "streets",
+        "city",
+        "cars",
+        "taxi",
+        "voxel",
+        "buildings"
+      ],
+      "api": "createTown({THREE,seed,palette,flow,share,cycle,offsets,warmup}) → {object,configure,update,snapshot,dispose}",
+      "license": "MIT",
+      "bytes": 441488,
+      "entry": "town.mjs",
+      "version": "1.0.0",
+      "sha256": "015b2d9e1876c4fece71d1b316b37f5df1e3ad6a9e9103a22ef2c2df10162d68",
+      "dependencies": [
+        "Three.js r187 (bundled, MIT)",
+        "Browser with WebGL2 and Canvas2D"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "56aca0e3e75c66bc",
+      "pack": "cast-voxel-troupe",
+      "packVersion": "1.0.0",
+      "name": {
+        "en": "Voxel cast and choreography",
+        "zh": "体素演员与动作编排"
+      },
+      "use": {
+        "en": "Dress a voxel crew, walk waypoints and trigger timed gestures with synchronized brows, mouth, arms and legs.",
+        "zh": "组装可换装角色，沿路点行走、转身、工作、受惊、庆祝和沮丧，表情与肢体联动。"
+      },
+      "tags": [
+        "人物",
+        "角色",
+        "行走",
+        "表情",
+        "动画",
+        "工作",
+        "庆祝",
+        "剧情",
+        "体素",
+        "演员",
+        "NPC",
+        "actor",
+        "characters",
+        "animation",
+        "walk",
+        "gestures",
+        "crew",
+        "voxel"
+      ],
+      "api": "createTroupe({THREE,members,route,reduced}) → {object,move,cue,lookAt,update,snapshot,reset,dispose}",
+      "license": "MIT",
+      "bytes": 433963,
+      "entry": "troupe.mjs",
+      "version": "1.0.0",
+      "sha256": "f31f3f0395dfc6ed73e72f981dfbbd68eb3bb17c3325dbef497e4ed2abf13c3b",
+      "dependencies": [
+        "Three.js r187 (bundled, MIT)",
+        "Browser with WebGL2"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "2bc5a6b4fc0385d7",
+      "pack": "scene-glide-valley",
+      "packVersion": "1.0.0",
+      "name": {
+        "en": "Flyable glider over a faceted valley",
+        "zh": "滑翔机与动态山谷航线"
+      },
+      "use": {
+        "en": "Bank a piloted sailplane over patchwork fields, villages and runways. Air currents, climb motes, speed streaks and stall recovery respond to controls.",
+        "zh": "驾驶滑翔机盘旋爬升，越过村庄和林地。翼尖、座舱、飞行员、上升光点、速度线与失速恢复响应操控。"
+      },
+      "tags": [
+        "飞机",
+        "滑翔",
+        "飞行",
+        "山谷",
+        "地形",
+        "林地",
+        "村庄",
+        "气流",
+        "粒子",
+        "操控",
+        "失速",
+        "glider",
+        "flight",
+        "valley",
+        "terrain",
+        "banking",
+        "aircraft",
+        "pilot",
+        "soaring",
+        "particles"
+      ],
+      "api": "createFlight({THREE,paint,palette,wind,seed,x,altitude,speed,air,reduced}) → {object,player,controls,update,ground,dispose}",
+      "license": "MIT",
+      "bytes": 441048,
+      "entry": "flight.mjs",
+      "version": "1.0.0",
+      "sha256": "898bba4704eefaa6f72c3bc40257edb2210ba35259f5afa966441521c256e44c",
+      "dependencies": [
+        "Three.js r187 (bundled, MIT)",
+        "motion-glider (bundled, MIT)",
+        "Browser with WebGL2"
+      ],
+      "bundledOnly": true
+    },
+    {
+      "id": "c1648018f43fe8c3",
+      "name": {
+        "zh": "月桥水乡 · 动态倒影场景",
+        "en": "Moon Bridge · living river landscape"
+      },
+      "use": {
+        "zh": "程序生成远山、柳岸、拱桥、临水楼阁与灯塔。水面倒影随风破碎，点击落雨，前后景分层安放船与角色。",
+        "en": "Build a moonlit riverside town with a stone arch bridge, willow branches and a lantern pagoda. Wind distorts the water reflections. Inject rain rings between layers."
+      },
+      "tags": [
+        "江南",
+        "水乡",
+        "河岸",
+        "月夜",
+        "水面",
+        "倒影",
+        "涟漪",
+        "拱桥",
+        "石桥",
+        "灯塔",
+        "月亮",
+        "柳树",
+        "夜景",
+        "河流",
+        "山水",
+        "场景",
+        "moonlit",
+        "river",
+        "riverside",
+        "town",
+        "landscape",
+        "pagoda",
+        "arch bridge",
+        "willow",
+        "reflections",
+        "water",
+        "ripples",
+        "rain",
+        "parallax layers",
+        "canvas"
+      ],
+      "license": "MIT",
+      "bytes": 10543,
+      "sha256": "d0acc9c6f861051ed2c3dbcf7074eac3c7e29ede926e691c4e8c7abb88605ac8",
+      "version": "1.0.0",
+      "api": "createReach({seed,palette,wind,moonX,shore}) → {draw,foreground,update,ripple,snapshot,dispose}",
+      "entry": "reach.mjs",
+      "dependencies": [
+        "Canvas 2D",
+        "ink.mjs (bundled)"
+      ]
+    },
+    {
+      "id": "b86d352f00ce222a",
+      "name": {
+        "zh": "乌篷船 · 惯性操控与尾流",
+        "en": "Lantern skiff · inertia, oars and wake"
+      },
+      "use": {
+        "zh": "带船夫、斗笠、篷顶和船灯的小船。连续划桨、反向制动、横向漂移、俯仰和分离尾迹随操控联动。",
+        "en": "Pilot a covered wooden boat with a rowing ferryman, lantern, momentum, braking, bobbing, drift and a spreading wake. Read the moving lamp position."
+      },
+      "tags": [
+        "小船",
+        "船夫",
+        "划船",
+        "船只",
+        "乌篷船",
+        "木船",
+        "惯性",
+        "划桨",
+        "驾驶",
+        "尾迹",
+        "尾流",
+        "船灯",
+        "漂移",
+        "boat",
+        "rowing",
+        "skiff",
+        "ferryman",
+        "paddle",
+        "inertia",
+        "steer",
+        "drift",
+        "wake",
+        "oars",
+        "boat controls",
+        "lantern",
+        "brake",
+        "canvas"
+      ],
+      "license": "MIT",
+      "bytes": 9247,
+      "sha256": "cc767ee1eaff11d88a410d8d69bde3cc9073107cddcf24ac088dc89987391521",
+      "version": "1.0.0",
+      "api": "createSkiff({x,y,tint,speed,scale,bounds,onRipple}) → {update,draw,lamp,snapshot,dispose}",
+      "entry": "skiff.mjs",
+      "dependencies": [
+        "Canvas 2D",
+        "ink.mjs (bundled)"
+      ]
+    },
+    {
+      "id": "c8fdac1c5d5e1bcc",
+      "name": {
+        "zh": "萤火虫群 · 诱引、绕灯与收集",
+        "en": "Fireflies · lure, orbit and collect"
+      },
+      "use": {
+        "zh": "发光萤火虫分群飞舞，靠近光源后趋近、环绕并上浮。支持收集回调、一次性捕获和重生。",
+        "en": "Render glowing firefly swarms with separation, pulsing light, attraction, orbit dwell, collection events and rising motes."
+      },
+      "tags": [
+        "萤火虫",
+        "萤火",
+        "虫群",
+        "飞舞",
+        "粒子",
+        "吸引",
+        "聚拢",
+        "光点",
+        "上浮",
+        "环绕",
+        "收集",
+        "趋近",
+        "捕捉",
+        "firefly",
+        "fireflies",
+        "swarm",
+        "glowing",
+        "particles",
+        "flock",
+        "attract",
+        "orbit",
+        "lure",
+        "collect",
+        "collection",
+        "rising",
+        "motes",
+        "canvas"
+      ],
+      "license": "MIT",
+      "bytes": 8769,
+      "sha256": "0d0c4120a7c7948ca09d7dcd0c00003f270d3bb870e06954e11bcf5a1cb9cc76",
+      "version": "1.0.0",
+      "api": "createSwarm({seed,count,homes,radius,dwell,color,respawn,limit,onCatch}) → {update,draw,snapshot,dispose}",
+      "entry": "swarm.mjs",
+      "dependencies": [
+        "Canvas 2D",
+        "ink.mjs (bundled)"
+      ]
+    }
+  ],
+  "catalogSha256": "5aca30db8fe099bb0706bfe792a81f318b49499919d7104a6d9c9950a5842c2a",
+  "localAddition": {
+    "version": "20261221.2",
+    "catalogSha256": "40ddc745174d8f69f511ca97b1dbe66ba4b8c9334f00a08f4bcedd7fa1edc150",
+    "count": 3,
+    "manual": 3
+  }
+}

@@ -1,6 +1,7 @@
 cff-version: "1.2.0"
 message: "If you use Game-Anything, please cite it using this metadata."
 type: software
+version: "0.1.4"
 title: "Game-Anything"
 authors:
   - name: "Game-Anything contributors"

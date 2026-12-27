@@ -24,3 +24,9 @@ for (const [id, { url, sha256 }] of Object.entries(sources)) {
   if (createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Error(`Reference changed for ${id}`);
   writeFileSync(path.join(dest, 'design/refs', id + '.jpg'), bytes);
 }
+
+// Goldfish in the Machine ships separately. Keep its play-first decision and
+// audio route available for fresh CI runs, and its report for catalogue builds.
+const goldfish = 'ai-under-the-hood';
+// The submitted evidence digest includes pr-shots (release-evidence e5d475f).
+cpSync(path.resolve(source, '..', goldfish), path.resolve(root, goldfish), { recursive: true });

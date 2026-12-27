@@ -1,0 +1,51 @@
+{
+  "extraction": "gamehub-js-v2",
+  "globals": [
+    "Math"
+  ],
+  "origin": {
+    "author": "Game-Anything Team",
+    "buildDigest": "sha256:a093ff8f463219b816dc98681b12793b036700fe3736dd0f50aa822feaa3b224",
+    "entry": {
+      "bytes": 38493,
+      "path": "game/rules.js",
+      "sha256": "cfaececf9c5eddb788917311f440088eb760b6c3c4bf79b16b7bb4c350fb29ed"
+    },
+    "files": {
+      "game/rules.js": "cfaececf9c5eddb788917311f440088eb760b6c3c4bf79b16b7bb4c350fb29ed"
+    },
+    "game": "bridge",
+    "id": "bridge",
+    "license": "MIT",
+    "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "name": {
+      "en": "Truss Me!",
+      "zh": "信我，桥能过"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/bridge",
+    "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+    "sha256": "6211637bc14a6d2ca8517184c4edc28e3b60a45b4ea7f80318f5082e5c78be7a",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.1"
+  },
+  "ranges": [
+    {
+      "file": "game/rules.js",
+      "from": 12,
+      "symbol": "BAY",
+      "to": 12
+    },
+    {
+      "file": "game/rules.js",
+      "from": 13,
+      "symbol": "DEAD",
+      "to": 13
+    },
+    {
+      "file": "game/rules.js",
+      "from": 232,
+      "symbol": "truckLoads",
+      "to": 242
+    }
+  ]
+}

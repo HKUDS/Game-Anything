@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ffefc5;background:#102839;font:17px system-ui}
+canvas{width:100%;height:100dvh;display:block}header,footer{position:fixed;left:5vw;right:5vw;pointer-events:none}
+header{top:5vh}footer{bottom:6vh;display:flex;gap:12px;flex-wrap:wrap}
+h1{font:italic 600 clamp(30px,6vh,58px) Georgia;margin:0 0 8px}
+button{pointer-events:auto;font:600 16px system-ui;padding:13px 24px;background:#ffdf98;color:#162f38;border:0;border-radius:30px;cursor:pointer}
+button:is(:hover,:focus-visible){background:#86ebd4}output{color:#a9ebde}
+</style><title>The shoals</title><canvas></canvas><header><h1>The shoals</h1><output></output></header><footer><button>Low tide</button><button>High tide</button></footer>
+<script type="module">
+const canvas=document.querySelector('canvas'),out=document.querySelector('output'),buttons=document.querySelectorAll('button');
+
+import * as T from '../../../assets/three/three.module.js'
+const renderer=new T.WebGLRenderer({canvas,antialias:true}),scene=new T.Scene();
+const camera=new T.OrthographicCamera(-8,8,5,-5,.1,80);
+scene.background=new T.Color(0x16324b);
+scene.add(new T.HemisphereLight(0xffefdb,0x547898,1.7));
+const sun=new T.DirectionalLight(0xffdfa8,2.4);
+sun.position.set(-4,7,5);scene.add(sun);
+function resize(){
+  renderer.setSize(innerWidth,innerHeight,false);
+  const aspect=innerWidth/innerHeight,h=Math.max(5.4,7/aspect);
+  Object.assign(camera,{top:h,bottom:-h,left:-h*aspect,right:h*aspect});
+  camera.updateProjectionMatrix();
+}
+resize();addEventListener('resize',resize);
+
+import {createDocks} from './index.mjs'
+const port=createDocks(T);
+scene.add(port.object);
+camera.position.set(6,10,13);camera.lookAt(0,.4,0);
+let tide=0;
+buttons[0].onclick=()=>tide=-.45;
+buttons[1].onclick=()=>tide=.6;
+renderer.setAnimationLoop(ms=>{
+  const readings=port.update(tide,ms*.001);
+  out.value=readings.map(r=>(r.open?'Open ':'Closed ')+r.clearance.toFixed(2)+' m').join('   /   ');
+  renderer.render(scene,camera);
+});
+
+</script></html>

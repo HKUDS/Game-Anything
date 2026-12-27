@@ -40,6 +40,12 @@ export function playerSuites(m) {
   return [...names];
 }
 
+/** Distribution-safe checks of the ordinary player path, without extra capability claims. */
+export function basicSuites(manifest) {
+  return ['packageSafety', 'assets', ...(nativePlayer(manifest) ? ['player']
+    : ['launch', 'render', 'input', 'controls', 'restart', 'coreLoop'])];
+}
+
 export function verdict(suites, names) {
   const rows = names.map(name => suites?.[name]);
   if (rows.some(row => row?.status === 'FAIL')) return 'FAIL';
@@ -65,6 +71,14 @@ export function qualifications(manifest, report) {
   };
 }
 
+export function basicQualifications(manifest, report) {
+  const measured = qualifications(manifest, report);
+  const requested = requestedCapabilities(manifest);
+  return { safety: measured.safety, playability: measured.playability, review: 'PENDING',
+    capabilities: Object.fromEntries(Object.keys(capabilityGates).map((name) =>
+      [name, requested[name] ? 'NOT_RUN' : 'NOT_APPLICABLE'])) };
+}
+
 export function requiredCapabilities(entry) {
   return [...new Set([...(entry.capabilities?.length ? ['environment', 'determinism', 'training'] : []),
     ...(entry.verification.targets ?? [])])];
@@ -76,6 +90,7 @@ export function downgradeProblems(previous, next) {
   if (previous.verification.level === 'reviewed' && next.verification.level !== 'reviewed') {
     problems.push('cannot downgrade a reviewed listing');
   }
+  if (previous.verification.level === 'auto' && next.verification.level === 'basic') problems.push('cannot downgrade an auto listing to basic');
   for (const target of requiredCapabilities(previous)) {
     if (!requiredCapabilities(next).includes(target)) problems.push('cannot remove required verification target ' + target);
   }

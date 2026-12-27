@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-blue-hour",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-blue-hour/index.mjs",
+  "sha256": "462957b8d42674880190645b73b43466f9be3f572bb41c9255b2f58d0f30b44c",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "618656e9edd7ac1d739e114fffe151c0b78dee4fb81d6eae868d9030c143cbcc",
+    "index.mjs": "462957b8d42674880190645b73b43466f9be3f572bb41c9255b2f58d0f30b44c",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

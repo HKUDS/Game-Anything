@@ -1,0 +1,97 @@
+{
+  "rc1": "f87512460fefb5b817ce8722e20a752598630ebe",
+  "digests": {
+    "package": "sha256:9d43c77bbfff68704a9e97561a53b3e224f3bb3711543dc3a7505f958e556743",
+    "catalog": "sha256:17b793fa66b13578ec7ceb6b93f73264050350a5b9ed2b7be895a85876976d46",
+    "control": "sha256:355a00113e1c8dad818605bc1b41d945c6b586831eefee12680f9ebb9a49bdd2",
+    "variant": "sha256:00f785773f8b5fca18f1895e04e1b574ba93733a619b72618000e7a1352259fe",
+    "pair": "sha256:2108eed9f5fc1a6493962ff3f403bfe066af76c15d04205a20e6a9fb1e5d2657",
+    "court": "sha256:c5490a301402f8aebb174f444984e98eb97d1e15f2cfc4ddde070e511ec89d71",
+    "flash": "sha256:6080ebec1532c00877dcf178b7b8ee022ed2ad291d2b66568e972693596b728f",
+    "request": "sha256:2d4230cd450b155052c6082db8b1df53320efd8822d503d55bb9474ca54d7774",
+    "flashLicense": "sha256:bacef82d904c14e768bd5cb56c80debbe7e078d5e2d1664556c10bbe921a1ed1"
+  },
+  "catalogRevision": "sha256:f9ea57e9448e2d6d6990d8966d3969e42a6fe2ca627dc289d1c39f22cdbfec01",
+  "capabilities": 107,
+  "court": {
+    "control": [
+      "sha256:876df5f38392da352323ca34ee6fcfcfb59500b12b1d06794adcbd22d4dfc086",
+      "sha256:2f4ca2730aef8d64b3a67e048d7a83c8d7b7278daa8c118f41a5dabc532bbbb0",
+      "sha256:a0c5cdffe1305dba2f7f08e0fa5c41eb1a87067633ebefb5334dd9ca55c4239a",
+      "sha256:cff06e1b92863054fbf3724a4918280be849602e518365de6e25d8014d5c0bcc",
+      "sha256:d762697be771ebcba01fc5dd1e1142bac4c5847b3d6d445980fa1c318acf23d5",
+      "sha256:afdd4d38dde4cdcf5e83b7cddedddb6faf8cad86bebcb0fa0903bb73dea364b5",
+      "sha256:4abbc22ae4964eb9a6b4dc50c3d52382a44200542d8b5689c6772f6b19484169",
+      "sha256:5cbc765172eefe3052aaae1d733736ce01df5920e1fe77fe0b8ec7bcc0383cb4",
+      "sha256:b7debd87b045c6f807ee7d5dad4ee84192109fa72da9d33aa8eee81ede59759a",
+      "sha256:e27ea35b57dabd996b3b31f1d577272a2c4310a72c02d66b58b3c5aeb08d6935",
+      "sha256:96702401bce2dd7b8fd5e74c9b618d184a348a8dd30d5fc74a661398885d12f3",
+      "sha256:1087a44219df5d8673b78df4dd4014bb2853c4ee8891535fecbbdf3ebe2042d6",
+      "sha256:415dba8a78cb04b66e658a7c73af0ba9fa2bf1bd3550b7a5891bf279543d6b3d",
+      "sha256:790289cd8a963fc500fe877d21739bd7d9a31d31b0e9133f4e65f8211b226ea8"
+    ],
+    "variant": [
+      "sha256:876df5f38392da352323ca34ee6fcfcfb59500b12b1d06794adcbd22d4dfc086",
+      "sha256:2f4ca2730aef8d64b3a67e048d7a83c8d7b7278daa8c118f41a5dabc532bbbb0",
+      "sha256:a0c5cdffe1305dba2f7f08e0fa5c41eb1a87067633ebefb5334dd9ca55c4239a",
+      "sha256:cff06e1b92863054fbf3724a4918280be849602e518365de6e25d8014d5c0bcc",
+      "sha256:d762697be771ebcba01fc5dd1e1142bac4c5847b3d6d445980fa1c318acf23d5",
+      "sha256:afdd4d38dde4cdcf5e83b7cddedddb6faf8cad86bebcb0fa0903bb73dea364b5",
+      "sha256:4abbc22ae4964eb9a6b4dc50c3d52382a44200542d8b5689c6772f6b19484169",
+      "sha256:5cbc765172eefe3052aaae1d733736ce01df5920e1fe77fe0b8ec7bcc0383cb4",
+      "sha256:b7debd87b045c6f807ee7d5dad4ee84192109fa72da9d33aa8eee81ede59759a",
+      "sha256:e27ea35b57dabd996b3b31f1d577272a2c4310a72c02d66b58b3c5aeb08d6935",
+      "sha256:96702401bce2dd7b8fd5e74c9b618d184a348a8dd30d5fc74a661398885d12f3",
+      "sha256:1087a44219df5d8673b78df4dd4014bb2853c4ee8891535fecbbdf3ebe2042d6",
+      "sha256:415dba8a78cb04b66e658a7c73af0ba9fa2bf1bd3550b7a5891bf279543d6b3d",
+      "sha256:790289cd8a963fc500fe877d21739bd7d9a31d31b0e9133f4e65f8211b226ea8"
+    ]
+  },
+  "flash": {
+    "symbols": [
+      "stormTier",
+      "routeDamage",
+      "calculateFinale"
+    ],
+    "license": "MIT"
+  },
+  "manual": {
+    "capacities": [
+      6,
+      4,
+      2
+    ],
+    "initial": [
+      6,
+      0,
+      0
+    ],
+    "route": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "alternate": [
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "multiplier": 4,
+    "service": 10,
+    "limit": 5
+  }
+}

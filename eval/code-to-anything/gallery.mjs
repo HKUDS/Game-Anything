@@ -1,0 +1,7 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+const names=['裂帛 · 撕裂与碰撞','逆流 · 染料与涡旋','拉力赛 · 独立悬挂','山脊 · 六足行走','断层 · 应力坍塌','旋转灯塔','船笛与钟声','潮汐泊位','拖缆张力','回合推演']
+const notes=['拖过绸面切开缺口，调节阵风与断裂应变。','拖动注入染料，反转涡旋或移动障碍。','加速越坡，再制动，观察两轮的法向载荷。','点击山坡设定落脚方向，调节抬脚高度。','点击节点爆破，或拆掉下部支撑观察载荷重分布。','旋转灯束，切断光源。','试听靠岸、危险和损失，比较静音。','切换潮位，观察能否进港。','连续收绳，观察何时断裂。','选择补给目标，比较行动前后。']
+const rows=JSON.parse(readFileSync('rows.json'))
+let html='<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>可玩素材实验室</title><style>body{background:#faf5ec;color:#302922;max-width:1200px;margin:6vh auto;padding:0 5%;font:16px/1.6 system-ui}small{font:600 14px monospace;letter-spacing:.12em;color:#944724}h1{font:600 clamp(32px,5vw,58px) serif;letter-spacing:-.04em}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:30px}a{display:block;color:inherit;text-decoration:none}a:hover{color:#a44924}img{width:100%;aspect-ratio:882/288;border-radius:6px;object-fit:cover}h2{margin:8px 0 4px;font-size:21px}p{margin:0;color:#675849}span{float:right}</style><small>GAME ANYTHING　/　CODE TO ANYTHING</small><h1>可玩素材实验室</h1><main>'
+for(const [i,r] of rows.entries())html+='<a href="'+r.entry.slice(5)+'"><img src="'+r.id+'.jpg" alt="'+names[i]+'"><h2><span>↗</span>'+names[i]+'</h2><p>'+notes[i]+'</p></a>'
+writeFileSync('game/index.html',html+'</main></html>',{flag:'wx'})

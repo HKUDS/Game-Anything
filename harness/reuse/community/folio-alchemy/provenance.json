@@ -1,0 +1,16 @@
+{
+  "id": "local-folio-alchemy",
+  "version": "1.0.0",
+  "license": "MIT",
+  "contributor": "https://github.com/TAN-Yiyang",
+  "contribution": "https://github.com/HKUDS/Game-Anything/pull/93",
+  "source": "harness/reuse/community/folio-alchemy/index.mjs",
+  "sha256": "1aa813aff144dff44ff3a75d7794fcab34411fbf658f3a8f773afe522e31f197",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "5084ed08846f3948d1989ba3ff3c6cda943a99f2f7672e0b0f5240456b15a477",
+    "index.mjs": "1aa813aff144dff44ff3a75d7794fcab34411fbf658f3a8f773afe522e31f197",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/seek.mjs": "0f28a87798ecfa26f5939aec0f3cd866b7a0a9fa8fe80a4502095cb59c3492c1"
+  }
+}

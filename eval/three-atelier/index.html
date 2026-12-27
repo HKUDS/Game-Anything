@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小物志 · Three.js</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2ea;color:#261e1a;padding:0 4vw 4vw;font:15px system-ui}
+header,footer,main{max-width:1680px;margin:auto}
+header,footer,.caption{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:3vh 0 2vh;border-bottom:1px solid #39261f}
+h1{margin:0;font:600 clamp(33px,4vw,72px) serif;letter-spacing:.11em}
+small,b{font:500 12px ui-monospace,monospace;letter-spacing:.09em}
+small{color:#83523b}
+header div{text-align:right;line-height:2}
+main{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3vh 1vw;margin:3vh auto 4vh}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #d25c36}
+img{width:100%;aspect-ratio:1;display:block;object-fit:cover;object-position:left;border-radius:3px}
+@media(hover:hover){a:hover img{object-position:right}a:hover{color:#a34226}}
+.caption{padding-top:11px}
+strong{font:600 clamp(17px,1.3vw,25px) serif;letter-spacing:.04em}
+b{color:#a0482a}
+footer{padding-top:18px;border-top:1px solid #baafa1;color:#796552;font-size:13px}
+dialog{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#f5f2ea}
+body:has(dialog[open]){overflow:hidden}
+iframe{width:100%;height:100%;border:0;display:block}
+nav{position:absolute;right:4vw;top:5vh;display:flex;gap:5px}
+button{background:#211c27db;color:white;border:none;cursor:pointer;height:44px;width:44px;border-radius:50%;font:22px serif}
+button:hover{background:#a4442c}
+@media(max-width:1050px){main{grid-template-columns:repeat(3,1fr);gap:24px 12px}}
+@media(max-width:680px){main{grid-template-columns:repeat(2,1fr);gap:22px 10px}header div{font-size:11px}small{font-size:10px}footer{font-size:11px}button{height:36px;width:36px}header{padding-top:28px}}
+</style>
+<header><h1>小物志</h1><div><small>THREE.JS　/　VOL. 01</small><br>十件手作模型　·　点开查看细节</div></header>
+<main></main>
+<footer><span>GAME ANYTHING　 /　 3D ATELIER</span><span>MIT　·　可编辑源码</span></footer>
+<dialog><iframe title="交互式模型"></iframe><nav><button aria-label="上一件">←</button><button aria-label="下一件">→</button><button aria-label="关闭">×</button></nav></dialog>
+<script type="module">
+const list=await fetch('./rows.json').then(r=>r.json())
+const panel=document.querySelector('dialog'), frame=document.querySelector('iframe')
+let index=0
+function open(i){
+ index=(i+list.length)%list.length
+ frame.src=list[index].entry.slice(5)
+ if(!panel.open)panel.showModal()
+}
+for(const [i,row] of list.entries()){
+ const a=document.createElement('a')
+ a.href=row.entry.slice(5)
+ a.innerHTML='<img src="'+row.id+'.jpg" alt="'+row.query+'"><div class="caption"><strong>'+row.title+'</strong><b>'+String(i+1).padStart(2,'0')+' ↗</b></div>'
+ a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();open(i)}
+ document.querySelector('main').append(a)
+}
+const [prev,next,close]=document.querySelectorAll('button')
+prev.onclick=()=>open(index-1)
+next.onclick=()=>open(index+1)
+close.onclick=()=>panel.close()
+panel.onclose=()=>frame.src='about:blank'
+function keyboard(e){
+ if(!panel.open)return
+ if(e.key==='Escape')panel.close()
+ if(e.key==='ArrowRight')open(index+1)
+ if(e.key==='ArrowLeft')open(index-1)
+}
+frame.onload=()=>frame.contentWindow.addEventListener('keydown',keyboard)
+addEventListener('keydown',keyboard)
+</script>
+</html>

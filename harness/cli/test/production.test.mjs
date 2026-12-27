@@ -10,7 +10,7 @@ import { loadPackage } from '../../core/runtime.mjs';
 
 const fixtures = fileURLToPath(new URL('fixtures/', import.meta.url));
 const good = path.join(fixtures, 'prod-good');
-const workflows = new URL('../../../modes/guided/skills/ga-production/workflows/', import.meta.url);
+const workflows = new URL('../../../integrations/skills/ga-production/workflows/', import.meta.url);
 const check = (dir) => production({ pkg: loadPackage(dir) });
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 

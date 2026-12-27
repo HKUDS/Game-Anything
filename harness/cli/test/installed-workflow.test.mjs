@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
@@ -78,7 +78,8 @@ test('nested ledger keys are platform-independent, claims control the loader, an
   assert.equal(checkManifest(pkg).ok, true);
   save(ledger, { assets: [{ ...row, path: 'ui\\cards\\icon.webp' }] });
   assert.match(checkManifest(pkg).problems.join(' '), /ui\/cards\/icon.webp is shipped but not in the manifest/);
-  assert.equal(browserSettings(undefined, { manifest: { ...manifest, engine: 'godot' } }).channel, 'chrome');
+  assert.equal(browserSettings(undefined, { manifest: { ...manifest, engine: 'godot' } }).channel,
+    process.platform === 'linux' && process.arch === 'arm64' ? 'chromium' : 'chrome');
   assert.notEqual(browserSettings(undefined, { manifest, channel: 'chromium' }).channel, 'chrome');
   const timeout = browserLaunchFailure(Object.assign(new Error('deadline'), { name: 'TimeoutError' }), 'chromium', 'chrome');
   assert.equal(timeout.reason, 'startup_timeout');
@@ -346,10 +347,26 @@ test('ready `Chromium` proves starter parity and replays a browser-only state mi
   assert.equal(json(path.join(root, 'card/run-card.json')).sample.split, 'showcase');
   const verify = () => run(root, 'verify', game, '--only', 'env', '--json');
 
-  const absent = spawnSync(process.execPath, [cli, 'verify', game, '--only', 'env', '--json'], {
+  const withoutBrowser = () => spawnSync(process.execPath, [cli, 'verify', game, '--only', 'env', '--json'], {
     cwd: root, encoding: 'utf8', timeout: 60000,
     env: { ...process.env, GA_BROWSER_ENGINE: 'chromium', GA_CHROMIUM_CHANNEL: '', PLAYWRIGHT_BROWSERS_PATH: path.join(root, 'empty-cache') },
   });
+  const cold = withoutBrowser();
+  assert.equal(cold.status, 1, cold.stderr);
+  const { suites } = JSON.parse(cold.stdout);
+  assert.deepEqual(Object.keys(suites), ['launch']);
+  assert.equal(suites.launch.status, 'NOT_RUN');
+  assert.equal(suites.launch.details.reason, 'not_installed');
+  assert.match(suites.launch.summary, /npx playwright install chromium/);
+
+  const healthy = verify();
+  assert.equal(healthy.status, 0, healthy.stdout + healthy.stderr);
+  assert.equal(JSON.parse(healthy.stdout).suites.launch.status, 'PASS');
+  assert.ok(JSON.parse(healthy.stdout).suites.env.details.equivalence.steps > 0);
+
+  // After a real launch, the same build may run the headless tasks even
+  // when a new browser cannot be opened for equivalence.
+  const absent = withoutBrowser();
   assert.equal(absent.status, 1, absent.stderr);
   const headless = JSON.parse(absent.stdout).suites.env;
   assert.equal(headless.status, 'NOT_RUN', headless.summary);
@@ -357,9 +374,6 @@ test('ready `Chromium` proves starter parity and replays a browser-only state mi
   assert.match(headless.summary, /npx playwright install chromium/);
   assert.equal(headless.details.browser.reason, 'not_installed');
 
-  const healthy = verify();
-  assert.equal(healthy.status, 0, healthy.stdout + healthy.stderr);
-  assert.ok(JSON.parse(healthy.stdout).suites.env.details.equivalence.steps > 0);
   const script = path.join(game, 'game/main.js');
   const source = readFileSync(script, 'utf8');
   writeFileSync(script, source.replace('window.__GA__ = K.api;',

@@ -1,0 +1,29 @@
+{
+  "id": "8aac5c8b4e287fb1",
+  "name": {
+    "zh": "朱门入秋 · 可编辑源码",
+    "en": "Autumn at the Vermilion Gate · Editable source"
+  },
+  "author": "Game-Anything",
+  "license": "MIT",
+  "sha256": "a6b9cf13d3e6227abe6058e7ec70ec264bedd70eef1f7603bdfc0191456adb4f",
+  "version": "1.0.0",
+  "revision": "8612f71c7fe17a14805187f3a887f62e4a861070",
+  "page": "https://agx.cool/#/gamehub/assets/8aac5c8b4e287fb1",
+  "downloadedAt": "2026-12-19T17:23:19.293Z",
+  "source": "AGX verified download, cache miss",
+  "files": [
+    {
+      "path": "films/raincourt/rain.js",
+      "sha256": "dc5214c5b40e9478488564ff98fed637517dbe47b4d57cf90e90f3ed2b78117e"
+    },
+    {
+      "path": "films/raincourt/lighting.js",
+      "sha256": "59dbdfb2995b7745eda681fcaad60ea74f037536320d5a109f416c8d01532950"
+    }
+  ],
+  "adaptations": [
+    "rain.mjs injects the host THREE instance, accepts particle count, adds update/dispose; retains original shader and deterministic layout.",
+    "camera.mjs extracts smooth target interpolation, mixed linear/eased camera motion, FOV interpolation and subtle sway; shot endpoints and all scene rules come from caller."
+  ]
+}

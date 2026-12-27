@@ -1,0 +1,2 @@
+// Lanterns on the Canal 6.0.0 · MIT · see LICENSE
+export const noise = `float hs(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}float ns(vec3 p){vec3 q=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(q),hs(q+vec3(1,0,0)),f.x),mix(hs(q+vec3(0,1,0)),hs(q+vec3(1,1,0)),f.x),f.y),mix(mix(hs(q+vec3(0,0,1)),hs(q+vec3(1,0,1)),f.x),mix(hs(q+vec3(0,1,1)),hs(q+1.),f.x),f.y),f.z);}float fb(vec3 p){return .5*ns(p)+.27*ns(p*2.2)+.14*ns(p*5.2)+.06*ns(p*11.2)+.03*ns(p*28.);}`;

@@ -1,0 +1,11 @@
+{
+  "title":"落日海岬","subtitle":"SUNSET RUN • 2.42 km","pitch":"和五名对手飞驰过海岸八道弯，带刹入弯，松开加速超车。",
+  "road":"落日海岸公路赛车","soundOn":"音效 开","soundOff":"音效 关","pause":"暂停","paused":"已暂停","resume":"继续",
+  "keys":"自动油门　← → / A D 转向　空格刹车漂移　松开加速　R 重跑",
+  "touch":"自动油门　左右转向　带刹入弯，松开加速","brake":"刹车",
+  "go":"发车 ▶","again":"再跑一场","first":"冠军！","place":"第 {n} 名","best":"最佳","hits":"碰撞","mirror":"镜像赛道","normal":"原版赛道",
+  "left":"◀ 左弯","right":"右弯 ▶","sharp":"急弯","finish":"终点","hit":"碰撞！","recover":"驶回路面","drift":"漂移","boost":"涡轮加速！",
+  "goal":"冲线争第一！","tip":"转向时按空格，松开加速","tipTouch":"转向时按刹车，松开加速",
+  "sprint":"180 米冲刺","pick":"选择超车路线","leftLane":"◀ 左侧","rightLane":"右侧 ▶","home":"主菜单",
+  "sprintDone":"冲刺完成","passing":"找准空当冲到第一！","back":"返回"
+}

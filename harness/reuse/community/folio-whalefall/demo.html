@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>鲸落驿</title>
+<style>
+body{margin:0;background:#0e0d22;display:grid;place-items:center;height:100dvh}main{width:min(100vw,177.777dvh);position:relative}canvas{display:block;width:100%;image-rendering:pixelated;cursor:crosshair;touch-action:none}button{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);color:#ffe5ad;white-space:nowrap;background:#130f29eb;border:1px solid #fcb575;padding:7px 17px;font:bold clamp(11px,1.6vw,18px) serif;letter-spacing:.12em;cursor:pointer}button:hover{background:#803449}
+</style><main><canvas></canvas><button>收集星火 · 0/3</button></main>
+<script type=module>
+import {create,sound} from './index.mjs'
+const c=document.querySelector('canvas'),b=document.querySelector('button'),game=create(c)
+let audio
+function enable(){audio??=sound(new AudioContext())}
+addEventListener('pointerdown',enable);addEventListener('keydown',enable)
+b.onclick=game.action
+c.onpointerdown=e=>game.walk(e.offsetX/c.clientWidth)
+onkeydown=e=>{if(e.code==='ArrowLeft'||e.code==='ArrowRight')game.walk((game.state.x+(e.code==='ArrowLeft'?-45:45))/640);if(e.code==='Space'){e.preventDefault();game.action()}}
+let last=0
+function step(t){
+ game.draw((t-last)*.001);last=t
+ audio?.(game.state);const {phase,got,x}=game.state
+ const label={collect:'收集星火 · '+got+'/3',signal:Math.abs(x-510)<19?'点亮信号灯':'走向信号灯',arrive:'列车进站',board:Math.abs(x-412)<17?'登上夜车':'走到车门',depart:'驶往云海',end:'重返鲸落驿'}[phase]
+ if(b.textContent!==label)b.textContent=label
+ requestAnimationFrame(step)
+}
+requestAnimationFrame(step)
+</script></html>

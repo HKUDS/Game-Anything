@@ -341,7 +341,7 @@ function captureBounds({ include }, viewport) {
 }
 
 async function responseEvidence(views, viewport, snapshot, id) {
-  const [action, quiet] = views;
+  const [action] = views;
   await restoreBoth(views, snapshot);
   const before = await Promise.all(views.map((page) => layout(page)));
   const initial = await Promise.all(views.map(frame));

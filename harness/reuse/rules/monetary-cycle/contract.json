@@ -1,0 +1,82 @@
+{
+  "id": "monetary-cycle",
+  "source": "games/monetary/game/rules.js",
+  "sha256": "1313c234c7ecae85912241a5ef3af7b3c6c612883984d243035018d38859053d",
+  "params": {
+    "advance": [
+      "E",
+      "shock",
+      "fc"
+    ]
+  },
+  "example": "m.advance({\"gap\":0,\"core\":2,\"energy\":0,\"expect\":2,\"cred\":80,\"rate\":3,\"rr\":[2,2,2,2]},{\"demand\":0,\"supply\":0},0);",
+  "spans": [
+    {
+      "symbol": "TARGET",
+      "line": 7,
+      "endLine": 7
+    },
+    {
+      "symbol": "RSTAR",
+      "line": 8,
+      "endLine": 8
+    },
+    {
+      "symbol": "C",
+      "line": 21,
+      "endLine": 21
+    },
+    {
+      "symbol": "advance",
+      "line": 28,
+      "endLine": 39
+    }
+  ],
+  "calls": [
+    [
+      "advance",
+      [
+        {
+          "gap": 0,
+          "core": 2,
+          "energy": 0,
+          "expect": 2,
+          "cred": 80,
+          "rate": 3,
+          "rr": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "demand": 0,
+          "supply": 0
+        },
+        0
+      ],
+      [
+        {
+          "gap": 0,
+          "core": 2,
+          "energy": 0,
+          "expect": 2,
+          "cred": 80,
+          "rate": 3,
+          "rr": [
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "demand": 0,
+          "supply": 2
+        },
+        0
+      ]
+    ]
+  ]
+}

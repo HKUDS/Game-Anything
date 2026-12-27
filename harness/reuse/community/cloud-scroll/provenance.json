@@ -1,0 +1,13 @@
+{
+  "id": "local-cloud-scroll",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/cloud-scroll/index.mjs",
+  "sha256": "277122e701dcdf96ce53b3667274833a19ca107f9f9bdf455b98475156978242",
+  "files": {
+    "index.mjs": "277122e701dcdf96ce53b3667274833a19ca107f9f9bdf455b98475156978242",
+    "demo.html": "92b39e40924d3307b98718a2bafedb2872160596cbd1c3e736218ff3a79594d7",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../printroom/stage.mjs": "2991d81d8f25778e0162adc9c8adcb4b1fa840fa7c0bde92e5e3e3c2d5a11294"
+  }
+}

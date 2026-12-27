@@ -1,0 +1,72 @@
+[
+  {
+    "id": "cloud-scroll",
+    "before": "展开 0%　·　寻访 1 / 3",
+    "after": "◆ 展开 77%　·　寻访 3 / 3",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  },
+  {
+    "id": "neon-express",
+    "before": "距站台 295 m　·　停靠 0",
+    "after": "◆ 已停靠　·　停靠 1",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  },
+  {
+    "id": "pulp-strike",
+    "before": "连击记录 0",
+    "after": "◆ 命中 × 1",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  },
+  {
+    "id": "lantern-dragon",
+    "before": "骨节 32　·　追珠距离 115",
+    "after": "◆ 骨节 32　·　追珠距离 137",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  },
+  {
+    "id": "prism-rose",
+    "before": "光路未接通　·　转镜 0",
+    "after": "◆ 星门已开启　·　转镜 1",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  },
+  {
+    "id": "disk-palace",
+    "before": "青金珐琅　·　曲率 −1",
+    "after": "◆ 青花浪纹　·　曲率 −1",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  },
+  {
+    "id": "wave-orchestra",
+    "before": "已暂停　·　音符 0　·　亮度 46%",
+    "after": "◆ 演奏中　·　音符 19　·　亮度 80%",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  },
+  {
+    "id": "clay-maw",
+    "before": "吞下 0 颗　·　10 格 / 秒",
+    "after": "◆ 吞下 2 颗　·　10 格 / 秒",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  },
+  {
+    "id": "abbey-vault",
+    "before": "中殿 1 / 5　·　拱顶 10.9 m",
+    "after": "◆ 中殿 5 / 5　·　拱顶 13.1 m",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  },
+  {
+    "id": "paper-migration",
+    "before": "雁阵　·　33 羽",
+    "after": "◆ 环绕　·　33 羽",
+    "errors": [],
+    "chromium": "159.0.8154.6"
+  }
+]

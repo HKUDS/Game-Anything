@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { cp, link, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { cp, link, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -11,11 +11,36 @@ import { BROWSER_READY_MS, gameEntryURL, serve, UsageError } from '../../core/ru
 const firstPort = 22000;
 const portCount = 10000;
 
+// Check actual writes. A pre-existing directory can make recursive mkdir
+// succeed even when a workspace sandbox forbids creating its children.
+export async function previewOriginDirectory(env = process.env) {
+  const explicit = path.isAbsolute(env.XDG_STATE_HOME || '');
+  const state = explicit ? env.XDG_STATE_HOME : path.join(homedir(), '.local', 'state');
+  const primary = path.join(state, 'game-anything', 'preview-origins');
+  const writable = async directory => {
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    const probe = await mkdtemp(path.join(directory, '.write-'));
+    await rm(probe, { recursive: true, force: true });
+    return directory;
+  };
+  try { return await writable(primary); }
+  catch (error) {
+    if (explicit || !['EACCES', 'EPERM', 'EROFS'].includes(error.code)) throw error;
+  }
+  const owner = createHash('sha256').update(homedir()).digest('hex').slice(0, 16);
+  const fallback = path.join(tmpdir(), 'game-anything-preview-' + owner);
+  await mkdir(fallback, { recursive: true, mode: 0o700 });
+  const info = await lstat(fallback);
+  if (!info.isDirectory() || info.isSymbolicLink() ||
+      (process.getuid && (info.uid !== process.getuid() || (info.mode & 0o077)))) {
+    throw new UsageError('Preview state needs a private directory owned by the current user');
+  }
+  return writable(path.join(fallback, 'preview-origins'));
+}
+
 // Local previews keep a stable origin. Verification can still open ephemeral servers.
 export async function bindPreviewOrigin(source, listen, { scope, env = process.env } = {}) {
-  const stateHome = env.XDG_STATE_HOME;
-  const state = path.isAbsolute(stateHome || '') ? stateHome : path.join(homedir(), '.local', 'state');
-  const directory = path.join(state, 'game-anything', 'preview-origins');
+  const directory = await previewOriginDirectory(env);
   const identity = createHash('sha256').update(scope ? scope + '\0' : '').update(await realpath(source)).digest('hex');
   const address = path.join(directory, identity);
 
@@ -36,7 +61,6 @@ export async function bindPreviewOrigin(source, listen, { scope, env = process.e
     throw new UsageError(`Saved preview port ${port} is in use. Close the process using it before restarting this preview.`);
   });
 
-  await mkdir(directory, { recursive: true, mode: 0o700 });
   const existing = await assignedPort();
   if (existing !== null) return bind(existing);
 

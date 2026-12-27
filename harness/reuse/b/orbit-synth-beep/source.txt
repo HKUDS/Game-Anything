@@ -1,0 +1,11 @@
+function beep(f, ms, type = 'triangle', vol = 0.06, slide = 0) {
+    if (FAST || !AC) return;
+    try {
+      if (AC.state === 'suspended') AC.resume();
+      const o = AC.createOscillator(), v = AC.createGain();
+      o.type = type; o.frequency.value = f;
+      if (slide) o.frequency.linearRampToValueAtTime(f + slide, AC.currentTime + ms / 1000);
+      v.gain.value = vol; v.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + ms / 1000);
+      o.connect(v).connect(AC.destination); o.start(); o.stop(AC.currentTime + ms / 1000);
+    } catch { /* audio is optional */ }
+  }

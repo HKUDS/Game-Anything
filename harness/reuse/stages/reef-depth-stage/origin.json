@@ -1,0 +1,278 @@
+{
+  "sources": [
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "v",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "pi",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "tau",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "clamp",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "seed",
+      "lines": [
+        13,
+        13
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "rng",
+      "lines": [
+        14,
+        14
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "group",
+      "lines": [
+        15,
+        17
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "lit",
+      "lines": [
+        18,
+        18
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "mesh",
+      "lines": [
+        19,
+        22
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "glow",
+      "lines": [
+        23,
+        28
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "look",
+      "lines": [
+        29,
+        31
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/depth.js",
+      "symbol": "noise",
+      "lines": [
+        2,
+        6
+      ],
+      "sha256": "bd1e87643089c4b50553279d0a57982e3e89223ca5ed7448be1e979ec4e4a537",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/depth.js",
+      "symbol": "sea",
+      "lines": [
+        7,
+        104
+      ],
+      "sha256": "bd1e87643089c4b50553279d0a57982e3e89223ca5ed7448be1e979ec4e4a537",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "sea clock, lyre and palette",
+      "lines": [
+        3,
+        5
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "jewel shaders, lyre, strings, keys and render",
+      "lines": [
+        7,
+        149
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "particle pool",
+      "lines": [
+        152,
+        152
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "string impulse",
+      "lines": [
+        154,
+        155
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "spark emission",
+      "lines": [
+        157,
+        162
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "octopus",
+      "lines": [
+        164,
+        199
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "water and camera tick",
+      "lines": [
+        341,
+        342
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "octopus tick",
+      "lines": [
+        344,
+        350
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "string tick",
+      "lines": [
+        360,
+        361
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "vibration, halo and ripple",
+      "lines": [
+        364,
+        377
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "spark tick",
+      "lines": [
+        383,
+        391
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/reef.js",
+      "symbol": "locate",
+      "lines": [
+        393,
+        400
+      ],
+      "sha256": "0276a212c7960e3cba110311bc45a3be681f4a28b7bb1b09b01841087bf59735",
+      "license": "MIT"
+    }
+  ],
+  "contract": {
+    "camera": "follow",
+    "environment": "exclusive",
+    "actorSize": 1,
+    "anchors": [
+      "key0",
+      "key1",
+      "key2",
+      "key3",
+      "key4",
+      "octopus"
+    ],
+    "center": [
+      0,
+      -0.24,
+      0
+    ]
+  },
+  "changes": [
+    "Host group, injected perspective camera with original clip planes, aspect ratio and absolute clock in seconds, release on disposal.",
+    "Keep original underwater shader lighting and distance haze, no additional lights or shadows.",
+    "Expose key highlight, string impulse, octopus expression, subject visibility and world anchors. Accept NDC for original string ray test.",
+    "Exclude audio, HUD, input handlers, note sequences, judging and game loop."
+  ]
+}

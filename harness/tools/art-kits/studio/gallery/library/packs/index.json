@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "raincourt",
+      "version": "1.0.0",
+      "name": [
+        "朱门入秋",
+        "Autumn at the Vermilion Gate"
+      ],
+      "description": [
+        "秋雨中的双进庭院，包含四段运镜、独立音轨与三件静态建筑模型。",
+        "A rainy Chinese courtyard with four camera shots, separate audio tracks and three static architectural models."
+      ],
+      "tags": [
+        "国风",
+        "庭院",
+        "雨",
+        "建筑",
+        "写实",
+        "courtyard",
+        "rain"
+      ],
+      "author": "Game-Anything",
+      "license": "MIT",
+      "poster": "raincourt/poster.jpg",
+      "files": [
+        {
+          "path": "raincourt/film.mp4",
+          "media": "video",
+          "name": [
+            "朱门入秋",
+            "Autumn at the Vermilion Gate"
+          ],
+          "bytes": 81468422,
+          "sha256": "2e99b87abea8e45897f9c1a16562c5c0957d599b42cc6b3cc3cdd0c07a7b1c17",
+          "cat": "scene",
+          "seconds": 24,
+          "w": 1920,
+          "h": 1080,
+          "poster": "raincourt/poster.jpg"
+        },
+        {
+          "path": "raincourt/score.mp3",
+          "media": "audio",
+          "name": [
+            "秋雨配乐",
+            "Autumn rain score"
+          ],
+          "bytes": 769581,
+          "sha256": "8d48d9c29b383077ce958d35b6fb6ee929d712ae3cede357dc132a548d1ac64c",
+          "cat": "music",
+          "seconds": 24
+        },
+        {
+          "path": "raincourt/effects.mp3",
+          "media": "audio",
+          "name": [
+            "庭院雨声与脚步",
+            "Courtyard rain and footsteps"
+          ],
+          "bytes": 769581,
+          "sha256": "adfe696244679e9dd3e6726e5c19b707a904a044800b4dad2694cb4e75ec2c7a",
+          "cat": "sfx",
+          "seconds": 24
+        },
+        {
+          "path": "raincourt/mix.mp3",
+          "media": "audio",
+          "name": [
+            "庭院完整混音",
+            "Courtyard full mix"
+          ],
+          "bytes": 769581,
+          "sha256": "e6621200ca30ceda00b6230df4709c24dcb191576213b764688e06721dcba1e9",
+          "cat": "mix",
+          "seconds": 24
+        },
+        {
+          "path": "raincourt/shot-1.mp4",
+          "media": "video",
+          "name": [
+            "铜环听雨",
+            "Rain on the door ring"
+          ],
+          "bytes": 13489384,
+          "sha256": "fff0ae29b14febf8492a6b71159f155c4049cf456991b50ea6921195941600b5",
+          "cat": "scene",
+          "seconds": 4,
+          "w": 1920,
+          "h": 1080,
+          "poster": "raincourt/shot-1-poster.jpg"
+        },
+        {
+          "path": "raincourt/shot-2.mp4",
+          "media": "video",
+          "name": [
+            "雨落青石",
+            "Rain on stone"
+          ],
+          "bytes": 20075027,
+          "sha256": "64372b2ee42aebb6790ff8f627fe47c414ce143a0e414e718cc727a8c8760a4a",
+          "cat": "scene",
+          "seconds": 6,
+          "w": 1920,
+          "h": 1080,
+          "poster": "raincourt/shot-2-poster.jpg"
+        },
+        {
+          "path": "raincourt/shot-3.mp4",
+          "media": "video",
+          "name": [
+            "穿门入院",
+            "Entering the courtyard"
+          ],
+          "bytes": 26964416,
+          "sha256": "cab6aff5e31793266fc402073f86c03c27ec8a80990944218e1da7ad8b29f215",
+          "cat": "scene",
+          "seconds": 8,
+          "w": 1920,
+          "h": 1080,
+          "poster": "raincourt/shot-3-poster.jpg"
+        },
+        {
+          "path": "raincourt/shot-4.mp4",
+          "media": "video",
+          "name": [
+            "檐灯转焦",
+            "Eaves and lanterns"
+          ],
+          "bytes": 20163516,
+          "sha256": "a53d487c4cc4391b8c7ebd2b6c2156cb916bbab8b6dcdd309eb99b2c553fef67",
+          "cat": "scene",
+          "seconds": 6,
+          "w": 1920,
+          "h": 1080,
+          "poster": "raincourt/shot-4-poster.jpg"
+        },
+        {
+          "path": "raincourt/door.glb",
+          "media": "model",
+          "name": [
+            "朱漆双扇门",
+            "Vermilion double door"
+          ],
+          "bytes": 16182344,
+          "sha256": "ac4d738cd83fd8348fc34cf54400b40a06813ff40403aeab07f2e3757427fa71",
+          "cat": "prop",
+          "poster": "raincourt/door-poster.jpg"
+        },
+        {
+          "path": "raincourt/gate.glb",
+          "media": "model",
+          "name": [
+            "月洞门墙",
+            "Moon gate wall"
+          ],
+          "bytes": 14078196,
+          "sha256": "9189ee9f6b7ce612246a0bfbf4084b416b18d492b66b72ba0566a1fcded3fade",
+          "cat": "prop",
+          "poster": "raincourt/gate-poster.jpg"
+        },
+        {
+          "path": "raincourt/hall.glb",
+          "media": "model",
+          "name": [
+            "格扇厅堂",
+            "Timber hall"
+          ],
+          "bytes": 13715496,
+          "sha256": "36639fec969ce459f0267a426cdbacdab988b66012ece7df1f5e9c0ff538406f",
+          "cat": "prop",
+          "poster": "raincourt/hall-poster.jpg"
+        },
+        {
+          "path": "raincourt/source.zip",
+          "media": "source",
+          "name": [
+            "朱门入秋 · 可编辑源码",
+            "Autumn at the Vermilion Gate · Editable source"
+          ],
+          "bytes": 456187,
+          "sha256": "a6b9cf13d3e6227abe6058e7ec70ec264bedd70eef1f7603bdfc0191456adb4f",
+          "cat": "source",
+          "entry": "films/raincourt/main.js"
+        },
+        {
+          "path": "raincourt/package.zip",
+          "media": "package",
+          "name": [
+            "朱门入秋 · 完整素材包",
+            "Autumn at the Vermilion Gate · Complete pack"
+          ],
+          "bytes": 211959975,
+          "sha256": "72d0289ae2bfbcceeeb5d3c8a106c00c5a71575633b1ed66849ec1345488c77f",
+          "cat": "package"
+        }
+      ]
+    },
+    {
+      "id": "sunset",
+      "version": "1.0.0",
+      "name": [
+        "夏末电车",
+        "Late Summer Tram"
+      ],
+      "description": [
+        "纯代码绘制的日漫晚霞电车镜头，包含独立配乐和环境音。",
+        "A code-drawn anime sunset tram scene with separate music and ambient sound."
+      ],
+      "tags": [
+        "日漫",
+        "晚霞",
+        "电车",
+        "天空",
+        "anime",
+        "sunset",
+        "tram"
+      ],
+      "author": "Game-Anything",
+      "license": "MIT",
+      "poster": "sunset/poster.jpg",
+      "files": [
+        {
+          "path": "sunset/film.mp4",
+          "media": "video",
+          "name": [
+            "夏末电车",
+            "Late Summer Tram"
+          ],
+          "bytes": 40012824,
+          "sha256": "fb5e855103d7466c30f171130eb41006e8578ef3df68a4e2a89f65487670c989",
+          "cat": "scene",
+          "seconds": 12,
+          "w": 1920,
+          "h": 1080,
+          "poster": "sunset/poster.jpg"
+        },
+        {
+          "path": "sunset/score.mp3",
+          "media": "audio",
+          "name": [
+            "夏末配乐",
+            "Late summer score"
+          ],
+          "bytes": 385581,
+          "sha256": "46095957f4abad0992e8268cc9a1f2a2916f79b0604f0ae76dee0d45ffe3ec9d",
+          "cat": "music",
+          "seconds": 12
+        },
+        {
+          "path": "sunset/effects.mp3",
+          "media": "audio",
+          "name": [
+            "电车与城市环境音",
+            "Tram and city ambience"
+          ],
+          "bytes": 385581,
+          "sha256": "2f6c19f1e4337e1b8ff0349b00b2281f6836abe8ab316cacf8997e208ed3ee1c",
+          "cat": "sfx",
+          "seconds": 12
+        },
+        {
+          "path": "sunset/mix.mp3",
+          "media": "audio",
+          "name": [
+            "夏末完整混音",
+            "Late summer full mix"
+          ],
+          "bytes": 385581,
+          "sha256": "bbc902f5b08401e2ec089662bc7a3ce1979ce5a991b77556c382b1293ac7aa49",
+          "cat": "mix",
+          "seconds": 12
+        },
+        {
+          "path": "sunset/source.zip",
+          "media": "source",
+          "name": [
+            "夏末电车 · 可编辑源码",
+            "Late Summer Tram · Editable source"
+          ],
+          "bytes": 441740,
+          "sha256": "efee9c062d9a974e9776da177cb8d960cff2379cfd4a6cac1e17c5b33e9f8065",
+          "cat": "source",
+          "entry": "films/sunset/sunset.js"
+        },
+        {
+          "path": "sunset/package.zip",
+          "media": "package",
+          "name": [
+            "夏末电车 · 完整素材包",
+            "Late Summer Tram · Complete pack"
+          ],
+          "bytes": 42206695,
+          "sha256": "d2640c1651081443c611b9f457c92c88962f8f3d327aac4d388b468233b81bc2",
+          "cat": "package"
+        }
+      ]
+    },
+    {
+      "id": "lujiazui",
+      "version": "7.0.0",
+      "name": [
+        "上海陆家嘴 · 浦江夜航",
+        "Lujiazui · Huangpu River at Night"
+      ],
+      "description": [
+        "八秒夜景延时航拍，建筑、幕墙、交通、水面及音轨由代码生成。",
+        "An eight-second night timelapse with code-generated architecture, facades, traffic, water and sound."
+      ],
+      "tags": [
+        "上海",
+        "陆家嘴",
+        "城市",
+        "航拍",
+        "夜景",
+        "city",
+        "aerial",
+        "Shanghai"
+      ],
+      "author": "Game-Anything",
+      "license": "MIT",
+      "poster": "lujiazui/poster.jpg",
+      "files": [
+        {
+          "path": "lujiazui/film.mp4",
+          "media": "video",
+          "name": [
+            "上海陆家嘴 · 浦江夜航",
+            "Lujiazui · Huangpu River at Night"
+          ],
+          "bytes": 35997718,
+          "sha256": "f42e822b2cdc3764435698d816d934b4eb076416a91a66d7c4a0c832000308a4",
+          "cat": "scene",
+          "seconds": 8,
+          "w": 1920,
+          "h": 1080,
+          "poster": "lujiazui/poster.jpg"
+        },
+        {
+          "path": "lujiazui/mix.mp3",
+          "media": "audio",
+          "name": [
+            "浦江夜航环境混音",
+            "Huangpu night ambience"
+          ],
+          "bytes": 258093,
+          "sha256": "6cc9e6e6995e09442afff7ca339dbf4d95dcbf91f95b1b0bea97e6eab7aae3b7",
+          "cat": "mix",
+          "seconds": 8
+        },
+        {
+          "path": "lujiazui/source.zip",
+          "media": "source",
+          "name": [
+            "上海陆家嘴 · 浦江夜航 · 可编辑源码",
+            "Lujiazui · Huangpu River at Night · Editable source"
+          ],
+          "bytes": 471261,
+          "sha256": "a2c490d871e2d78e2aa1866e5d6dcd96bd753ea5f88d973eff489a65be533430",
+          "cat": "source",
+          "entry": "films/lujiazui/main.js"
+        },
+        {
+          "path": "lujiazui/package.zip",
+          "media": "package",
+          "name": [
+            "上海陆家嘴 · 浦江夜航 · 完整素材包",
+            "Lujiazui · Huangpu River at Night · Complete pack"
+          ],
+          "bytes": 37368054,
+          "sha256": "5f14253de46bb8f501e3c3462e9063fb4248e7ccc567be26d83ce49b8f99da14",
+          "cat": "package"
+        }
+      ]
+    },
+    {
+      "id": "cascade",
+      "version": "6.0.0",
+      "name": [
+        "林涧瀑声",
+        "Forest Cascade"
+      ],
+      "description": [
+        "不规则水粒下落、撞岩飞溅、体积水雾、湿岩与森林植被。",
+        "Irregular falling water, rock impacts, volumetric mist, wet stone and forest foliage."
+      ],
+      "tags": [
+        "瀑布",
+        "森林",
+        "水雾",
+        "山川",
+        "写实",
+        "waterfall",
+        "forest",
+        "mist"
+      ],
+      "author": "Game-Anything",
+      "license": "MIT",
+      "poster": "cascade/poster.jpg",
+      "files": [
+        {
+          "path": "cascade/film.mp4",
+          "media": "video",
+          "name": [
+            "林涧瀑声",
+            "Forest Cascade"
+          ],
+          "bytes": 57677291,
+          "sha256": "1cd895931c5511f1f3f3bd6842a6f442f342fe18c10995afbe16326b320bb794",
+          "cat": "scene",
+          "seconds": 12,
+          "w": 1920,
+          "h": 1080,
+          "poster": "cascade/poster.jpg"
+        },
+        {
+          "path": "cascade/mix.mp3",
+          "media": "audio",
+          "name": [
+            "林涧瀑布混音",
+            "Forest cascade sound mix"
+          ],
+          "bytes": 385581,
+          "sha256": "6ef30cafaa442194937f19c1b3b48fea7ef2bac1401f588f46d8554ee5182d8a",
+          "cat": "mix",
+          "seconds": 12
+        },
+        {
+          "path": "cascade/source.zip",
+          "media": "source",
+          "name": [
+            "林涧瀑声 · 可编辑源码",
+            "Forest Cascade · Editable source"
+          ],
+          "bytes": 447328,
+          "sha256": "c857553e2bbd756b36fb8b7bddbcefd49c544799bb3dc12b2e266eaee4239a35",
+          "cat": "source",
+          "entry": "films/cascade/main.js"
+        },
+        {
+          "path": "cascade/package.zip",
+          "media": "package",
+          "name": [
+            "林涧瀑声 · 完整素材包",
+            "Forest Cascade · Complete pack"
+          ],
+          "bytes": 59222337,
+          "sha256": "b2112b152fae153911563fbdf22dfcc255caac39dd614d0462c9c6bb1b88c410",
+          "cat": "package"
+        }
+      ]
+    },
+    {
+      "id": "watertown",
+      "version": "6.0.0",
+      "name": [
+        "水巷灯市",
+        "Lanterns on the Canal"
+      ],
+      "description": [
+        "参考乌镇构图的虚构水巷，包含临水建筑、木廊、乌篷船与夜景倒影。",
+        "A fictional Wuzhen-inspired canal with riverside buildings, wooden walkways, covered boats and night reflections."
+      ],
+      "tags": [
+        "江南",
+        "水巷",
+        "夜景",
+        "建筑",
+        "写实",
+        "canal",
+        "architecture",
+        "night"
+      ],
+      "author": "Game-Anything",
+      "license": "MIT",
+      "poster": "watertown/poster.jpg",
+      "files": [
+        {
+          "path": "watertown/film.mp4",
+          "media": "video",
+          "name": [
+            "水巷灯市",
+            "Lanterns on the Canal"
+          ],
+          "bytes": 57636994,
+          "sha256": "edf373a131869d891459546605d153d082497ed02a6f53fcaed0e892ac1a34db",
+          "cat": "scene",
+          "seconds": 12,
+          "w": 1920,
+          "h": 1080,
+          "poster": "watertown/poster.jpg"
+        },
+        {
+          "path": "watertown/mix.mp3",
+          "media": "audio",
+          "name": [
+            "水巷夜泊混音",
+            "Canal night sound mix"
+          ],
+          "bytes": 385581,
+          "sha256": "50961ed9a5a753439bcc1194247f2a4aa6185d774998eff674ddd94037e33737",
+          "cat": "mix",
+          "seconds": 12
+        },
+        {
+          "path": "watertown/source.zip",
+          "media": "source",
+          "name": [
+            "水巷灯市 · 可编辑源码",
+            "Lanterns on the Canal · Editable source"
+          ],
+          "bytes": 452365,
+          "sha256": "0236a719495ea6fa1a7d132ff8b9a209269450cb25a9004eeb2719f68e7f2ddb",
+          "cat": "source",
+          "entry": "films/watertown/main.js"
+        },
+        {
+          "path": "watertown/package.zip",
+          "media": "package",
+          "name": [
+            "水巷灯市 · 完整素材包",
+            "Lanterns on the Canal · Complete pack"
+          ],
+          "bytes": 59483574,
+          "sha256": "d663d3a40c8541af6b00cbe4927a28222db70774b279763b67e91a7e65d3fd5c",
+          "cat": "package"
+        }
+      ]
+    }
+  ]
+}

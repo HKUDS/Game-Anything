@@ -1,0 +1,43 @@
+{
+  "extraction": "gamehub-js-v2",
+  "globals": [],
+  "origin": {
+    "author": "TAN-Yiyang",
+    "buildDigest": "sha256:f714a6c586b27fd0b7ed82365cc87db84ee3efda63fb02bd88ccf2f168e3b672",
+    "entry": {
+      "bytes": 73049,
+      "path": "game/art.js",
+      "sha256": "13786a2d0fd84e9c3d2bb795f951e10a3f304ba47cbd0859ebedfdf48282717f"
+    },
+    "files": {
+      "game/art.js": "13786a2d0fd84e9c3d2bb795f951e10a3f304ba47cbd0859ebedfdf48282717f"
+    },
+    "game": "wreck-it",
+    "id": "wreck-it",
+    "license": "MIT",
+    "licenseSha256": "ea3b74a5ef7b74e585b4697bb180d0be806240766d61d8278ae058cc76258693",
+    "name": {
+      "en": "WRECK IT!",
+      "zh": "WRECK IT!"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/wreck-it",
+    "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+    "sha256": "60f8a15b2e4663e0d2f795250579d6515cf8b3d475a9a8f91db9cd0a25bbf321",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.0"
+  },
+  "ranges": [
+    {
+      "file": "game/art.js",
+      "from": 1580,
+      "symbol": "progressAt",
+      "to": 1580
+    },
+    {
+      "file": "game/art.js",
+      "from": 1581,
+      "symbol": "easeAt",
+      "to": 1584
+    }
+  ]
+}

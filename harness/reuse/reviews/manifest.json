@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "gamehub/resources/code-to-anything-reviewed.json",
+      "sha256": "b607788d1bf8a4dc8b9cc3d25a2994553ac0065b6336df3f0cc7f1202ae893f4"
+    },
+    {
+      "path": "gamehub/resources/code-to-anything-scenes/approved.json",
+      "sha256": "cecb39e1669d1d9ca7636c81df85c9235308cb7cdc0393c365f3ff4b54bc5175"
+    },
+    {
+      "path": "gamehub/resources/code-to-anything-scenes/proofs.json",
+      "sha256": "c4c30145a08da3895b443846fd842fcb15726a5abe759dd93c873b763c980188"
+    },
+    {
+      "path": "gamehub/resources/community-reviewed.json",
+      "sha256": "ae66720774a78f34d22e53a59979e9379fb537bd73bc666e116bb006870fc087"
+    }
+  ]
+}

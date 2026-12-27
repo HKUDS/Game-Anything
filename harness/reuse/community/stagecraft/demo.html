@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>水巷场景与镜头 · 可编辑源码</title>
+<style>body{margin:0;background:#f4efe3;color:#272c29;font:15px system-ui}canvas{display:block;width:100vw;height:100vh}aside{position:fixed;z-index:2;top:16px;left:16px;max-width:340px;padding:16px;background:#fffbedec;border-radius:10px;box-shadow:0 6px 30px #0002}button{font:inherit;padding:8px 11px;margin:8px 7px 0 0;background:#f4efe3;border:1px solid #bcb7a9;border-radius:6px}small{display:block;line-height:1.6}#state{font-size:12px}label{display:block;margin-top:12px}input{width:100%}</style>
+<aside><b>水巷灯市 · 场景与镜头</b><small>真实 AGX MIT 源码。建筑、船、水面和夜景材质均在可编辑代码中。拖动取景进度，或更改光照。</small><label>取景进度 <input id="shot" type="range" min="0" max="1" step="0.01" value="0.5"></label><button id="light">调亮环境</button><button id="material">换屋顶颜色</button><button id="pause">暂停水面</button><p id="state">正在建立场景…</p></aside>
+<script type="module">
+import {createCanalStage} from './canal.mjs';
+const inKit=!location.pathname.includes('/harness/reuse/community/stagecraft/');
+const THREE=await import(inKit?'../../../assets/three/three.module.js':'../../../../modes/guided/starters/3d/renderer-min/three.module.js');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);document.body.append(renderer.domElement);
+const stage=createCanalStage({THREE,renderer,width:innerWidth,height:innerHeight,reflectionSize:[480,270]});
+let bright=false,red=false,paused=false,time=0,last=performance.now(),frames=0;
+const state=document.querySelector('#state'),shot=document.querySelector('#shot');
+function status(){state.textContent=`镜头 ${shot.value} · 环境 ${bright?'明':'暗'} · 屋顶 ${red?'褐红':'青灰'} · ${paused?'暂停':'流动'} · ${stage.scene.children.length} 物体`}
+shot.oninput=status;
+document.querySelector('#light').onclick=()=>{bright=!bright;stage.setLighting({ambient:bright?1.5:.38,sunlight:bright?.9:.31});status()};
+document.querySelector('#material').onclick=()=>{red=!red;stage.materials.roof.color.set(red?0x99523f:0x323b3a);status()};
+document.querySelector('#pause').onclick=()=>{paused=!paused;status()};
+function resize(){renderer.setSize(innerWidth,innerHeight,false);stage.resize(innerWidth,innerHeight)}resize();addEventListener('resize',resize);
+function draw(ms){if(!paused)time+=(ms-last)/1000;last=ms;stage.render({seconds:time,progress:Number(shot.value)});frames++;requestAnimationFrame(draw)}
+status();window.demo={stage,renderer,get frames(){return frames}};requestAnimationFrame(draw);
+addEventListener('pagehide',()=>{stage.dispose();renderer.dispose()});
+</script></html>

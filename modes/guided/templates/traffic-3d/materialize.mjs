@@ -180,7 +180,7 @@ export function trafficFiles(data, theme, options = {}) {
     'game/data/rules.json': json(data), 'game/data/domain.source.txt': read('rules/domain.js'), 'game/rules.js': rules,
     'game/presentation.js': 'export default ' + json({ art: { ...theme.art, native: Boolean(options.pack) }, tutorial }),
     'game/ga-kernel.js': read('../_shared/ga-kernel.js'), 'game/shell.css': read('../_shared/shell.css'),
-    'game/tutorial.mjs': read('../../skills/ga-ux-flow/kit/tutorial.mjs'),
+    'game/tutorial.mjs': read('../../../../integrations/skills/ga-ux-flow/kit/tutorial.mjs'),
     'game/tutorial.css': read('../_shared/tutorial.css'),
     'agents/informed.mjs': read('agents/informed.mjs'),
     'agents/timing.mjs': 'export const timing = ' + json({ saturation, lanes, lostPerPhase, cycle, split, offsetStep }),

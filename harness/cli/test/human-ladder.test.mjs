@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
 import { chooseMatch, createRatingStore, expectedScore, replayChampion, scoreAgainst, stateHash, updateRating, validateLadder }
-  from '../../../modes/guided/skills/ga-environment/kit/human-ladder.js';
+  from '../../../integrations/skills/ga-environment/kit/human-ladder.js';
 import { loadEnv } from '../lib/env.mjs';
 import { openBrowser, serve } from '../../core/runtime.mjs';
 import { materializeFixture } from './fixtures/materialize.mjs';
@@ -203,5 +203,5 @@ test('browser rates a shop run and replays the same champion in the world in bot
 
 test('the standalone fixture ships the same browser kit', async () => {
   assert.equal(await read('game/human-ladder.js'),
-    await readFile(new URL('../../../modes/guided/skills/ga-environment/kit/human-ladder.js', import.meta.url), 'utf8'));
+    await readFile(new URL('../../../integrations/skills/ga-environment/kit/human-ladder.js', import.meta.url), 'utf8'));
 });

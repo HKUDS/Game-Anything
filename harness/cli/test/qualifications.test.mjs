@@ -113,7 +113,7 @@ test('finite native play reaches an ending, retries and publishes without advert
   ] });
   cpSync(path.join(repo, 'LICENSE'), path.join(dir, 'LICENSE'));
   const publish = () => spawnSync(process.execPath, ['harness/cli/ga.mjs', 'publish', dir,
-    '--registry', path.join(root, 'registry.json')], { cwd: repo, encoding: 'utf8', timeout: 90000 });
+    '--registry', path.join(root, 'registry.json'), '--level', 'auto'], { cwd: repo, encoding: 'utf8', timeout: 90000 });
   assert.match(publish().stdout, /missing play-first/);
   // Synthetic decision only for this isolated registry test.
   save(path.join(evidence, 'qa/acceptance.json'), { version: 1, buildDigest: playableIdentity(dir, m).digest,

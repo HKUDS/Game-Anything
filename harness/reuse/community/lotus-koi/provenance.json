@@ -1,0 +1,14 @@
+{
+  "id": "local-lotus-koi",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/lotus-koi/index.mjs",
+  "sha256": "a79c3ca1741b4b79a976039e257270fab2a6939e883d3856934a5c8b28a667bb",
+  "files": {
+    "index.mjs": "a79c3ca1741b4b79a976039e257270fab2a6939e883d3856934a5c8b28a667bb",
+    "demo.html": "8f791d5cb4d5eb62e12f397fc0c7599285527a05feb6754d38ac7c70153a06f4",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788",
+    "../atelier/view.mjs": "77f7c2c8d553b6300947e028554778d2b31bc0ccae171629a551bc3bc6e3cfea"
+  }
+}

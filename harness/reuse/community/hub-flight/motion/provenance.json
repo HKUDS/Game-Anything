@@ -1,0 +1,70 @@
+{
+  "origin": {
+    "id": "local-glider",
+    "name": {
+      "zh": "Glide Home",
+      "en": "Glide Home"
+    },
+    "author": "Game-Anything contributors",
+    "license": "MIT",
+    "version": "0.1.1",
+    "revision": "7ef5f16f8e2da20f0907f3ff2cada062ff8dc2d1",
+    "page": "https://github.com/HKUDS/Game-Anything/tree/7ef5f16f8e2da20f0907f3ff2cada062ff8dc2d1/games/glider",
+    "sha256": "204c91fe4e8520a28fced24e4d78f921ccc01768ceb1f382d2ebc906e6ed8319",
+    "entry": {
+      "path": "games/glider/game/rules.js",
+      "bytes": 24063,
+      "sha256": "e340e151954e67be3a5c45ffd08d78cc79299734791d579caddd05ec6293df57"
+    },
+    "snapshot": {
+      "kind": "local-source-snapshot",
+      "path": "original/source.zip",
+      "files": [
+        "LICENSE",
+        "ga.json",
+        "game/rules.js"
+      ],
+      "note": "A deterministic snapshot of three clean Git files. This game has no source asset entry in the observed public AGX catalog. The snapshot is local audit evidence, excluded from the runtime package."
+    }
+  },
+  "method": "manual-adaptation",
+  "automaticExtraction": false,
+  "sourceMechanisms": [
+    {
+      "file": "games/glider/game/rules.js",
+      "lines": [
+        5,
+        34
+      ],
+      "retained": "Polar curve, load factor, stall speed, turn radius, bank angle set and energy conversion constants."
+    },
+    {
+      "file": "games/glider/game/rules.js",
+      "lines": [
+        237,
+        278
+      ],
+      "retained": "Fly and roll math with 0.5 s integration. Wind remains a speed. Caller injects air and circle drift."
+    },
+    {
+      "file": "games/glider/game/rules.js",
+      "lines": [
+        386,
+        396
+      ],
+      "retained": "Stall loss of 60 or 120 metres, wings-level recovery at 85 km/h and target speed at least 100 km/h."
+    }
+  ],
+  "adaptations": [
+    "Exported caller-clocked createGlider and pure flight functions. Bank API uses degrees instead of source array indices.",
+    "Injected vertical air and circle drift functions. Source terrain, thermals, campaign, rival, scoring and render code are absent.",
+    "Recovery timer uses four seconds instead of two source turns. Continuous state is not rounded at the source two-second game turn boundary.",
+    "Added an independent Canvas demonstration, controls and parameter validation."
+  ],
+  "validation": {
+    "command": "node verify.mjs",
+    "sourceComparisons": 8640,
+    "tested": "Exact source fly step and pure functions across 12 speed/bank cases over 60 s each. Additional tests cover rising air, speed-height exchange, stall recovery and invalid input.",
+    "evidenceScope": "original/ and verify.mjs are local evidence excluded from the runtime archive."
+  }
+}

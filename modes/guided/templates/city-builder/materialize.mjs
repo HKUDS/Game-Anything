@@ -232,7 +232,7 @@ export function cityBuilderFiles(root, theme, opts, styleFiles, { compile, readS
   }
   const knowledge = bindKnowledge(authored, fill, charterFile, charter);
   const levels = JSON.parse(read('design/levels.json'));
-  const structure = readFileSync(path.join(repo, 'modes/guided/skills/ga-game-design/structures/city-builder.json'));
+  const structure = readFileSync(path.join(repo, 'integrations/skills/ga-game-design/structures/city-builder.json'));
   levels.structure = { id: 'city-builder', version: JSON.parse(structure).version,
     sha256: createHash('sha256').update(structure).digest('hex') };
   if (opts.content?.knowledge && !opts.content.witness) throw new Error('City-builder replacement knowledge needs its paired routes');

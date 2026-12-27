@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>镜头跟随和转场的五次平滑缓动</title>
+<style>body{margin:6vh auto;width:84%;background:#f8f5ed;color:#253934;font:20px/1.55 system-ui}button{font:inherit;background:#1f594e;color:white;padding:6px 18px;border:0;border-radius:6px}pre{white-space:pre-wrap;max-height:38vh;overflow:auto;background:white;padding:14px}</style>
+<h2>镜头跟随和转场的五次平滑缓动</h2><p>传入递增区间，返回0到1的权重，宿主更新镜头。</p><button>切换输入</button>
+<pre id="input"></pre><pre id="output"></pre>
+<script type="module">
+import {smootherstep} from './behavior.mjs';
+const samples=[[0.2, 0, 1], [0.8, 0, 1]];
+let i=0;
+function render(){
+ const args=structuredClone(samples[i]);
+ document.querySelector('#input').textContent='smootherstep('+JSON.stringify(args).slice(1,-1)+')';
+ document.querySelector('#output').textContent=JSON.stringify(smootherstep(...args),null,2);
+}
+document.querySelector('button').onclick=()=>{i=1-i;render()};
+render();
+</script>

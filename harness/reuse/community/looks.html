@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game-Anything · Scene studies</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f1e7;color:#263f38;margin:0;padding:16px;font:14px system-ui}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:18px 12px;max-width:1100px;margin:auto}
+article{display:block;position:relative;padding:0;background:transparent;color:inherit;font:inherit;border:none;text-align:left;}
+canvas{width:100%;display:block;border-radius:7px}span{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px}
+b{font:600 15px ui-monospace,monospace}small{color:#645f56}a{color:inherit}footer{margin-top:16px;text-align:center}
+</style>
+<main></main>
+<footer>GameHub · Rendered examples from editable MIT source · Three.js</footer>
+<script type="module">
+import * as T from '../../assets/three/three.module.js';
+import {example as building} from './hub-building/example.mjs';
+import {example as water} from './hub-water/example.mjs';
+import {example as material} from './hub-material/example.mjs';
+import {example as lighting} from './hub-lighting/example.mjs';
+import {createRain} from './raincourt/rain.mjs';
+import {sampleShot} from './raincourt/camera.mjs';
+
+const renderer=new T.WebGLRenderer({antialias:true});
+renderer.setSize(600,380);
+renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.3;
+function rain(T,scene,camera,alt){
+  lighting(T,scene,camera,true);
+  const layer=createRain({THREE:T,count:alt?1200:18500});
+  scene.add(layer.object);
+  camera.position.set(-1,1.1,5);
+  camera.fov=23;camera.updateProjectionMatrix();
+  camera.lookAt(0,1,0);
+  return seconds=>layer.update(seconds);
+}
+function shot(T,scene,camera,alt){
+  building(T,scene,camera,true);
+  sampleShot({THREE:T,camera,progress:alt?0:1,sway:0,
+    shot:{from:[-6,5,11],to:[3,2.2,8],lookFrom:[0,2,0],lookTo:[0,1.5,0],fovTo:50}});
+}
+const studies=[
+ ['createWater','mirror pass',water],['createBuilding','four styles',building],
+ ['sampleShot','camera move',shot],['createMaterial','surface detail',material],
+ ['createLighting','lamps & fill',lighting],['createRain','instanced drops',rain]
+];
+for(const [name,label,draw] of studies){
+  const card=document.createElement('article');
+  card.innerHTML='<canvas width="600" height="380"></canvas><span><b>'+name+'</b><small>'+label+'</small></span>';
+  document.querySelector('main').append(card);
+  const canvas=card.querySelector('canvas');
+  function render(alt){
+    const scene=new T.Scene(),camera=new T.PerspectiveCamera(44,600/380,.1,100);
+    scene.background=new T.Color(0x202836);
+    draw(T,scene,camera,alt)?.(1.2,renderer);
+    renderer.render(scene,camera);
+    canvas.getContext('2d').drawImage(renderer.domElement,0,0);
+    scene.traverse(o=>{
+      o.geometry?.dispose();
+      for(const m of [o.material].flat())if(m){m.map?.dispose();m.dispose();}
+      if(o.isLight)o.dispose?.();
+    });
+  }
+  render(location.search==="?alt");
+}
+document.body.dataset.ready='yes';
+</script>
+</html>

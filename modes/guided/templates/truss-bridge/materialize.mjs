@@ -210,7 +210,7 @@ export function trussBridgeFiles(config, theme, options = {}) {
     ...Object.fromEntries(['shell.css', 'tutorial.css'].map((file) => [
       'game/' + file, readFileSync(path.join(shared, file), 'utf8'),
     ])),
-    'game/tutorial.mjs': readFileSync(path.join(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
+    'game/tutorial.mjs': readFileSync(path.join(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
     ...Object.fromEntries(['scene.js', 'scene.css', 'shell.js'].map((file) => ['game/' + file, read('game/' + file)])),
     'game/presentation.js': 'export default ' + json({ tutorial, pack: pack.id }),
     'game/data/domain.source.txt': read('rules/domain.js'), 'game/data/rules.json': json(config), 'game/rules.js': compiled,

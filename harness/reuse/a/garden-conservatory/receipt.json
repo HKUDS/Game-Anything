@@ -1,0 +1,193 @@
+{
+  "schema": "ga.forge.receipt/v1",
+  "id": "garden-conservatory",
+  "game": "garden",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "sources": [
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "v",
+      "line": 3,
+      "endLine": 3
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "pi",
+      "line": 3,
+      "endLine": 3
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "h",
+      "line": 5,
+      "endLine": 5
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "seed",
+      "line": 13,
+      "endLine": 13
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "rng",
+      "line": 14,
+      "endLine": 14
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "group",
+      "line": 15,
+      "endLine": 17
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "mat",
+      "line": 18,
+      "endLine": 18
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "mats",
+      "line": 19,
+      "endLine": 19
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "mesh",
+      "line": 20,
+      "endLine": 24
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "cube",
+      "line": 25,
+      "endLine": 25
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "round",
+      "line": 25,
+      "endLine": 25
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "tube",
+      "line": 25,
+      "endLine": 25
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "pole",
+      "line": 25,
+      "endLine": 25
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "geos",
+      "line": 25,
+      "endLine": 25
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "box",
+      "line": 26,
+      "endLine": 26
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "orb",
+      "line": 26,
+      "endLine": 26
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "cyl",
+      "line": 27,
+      "endLine": 31
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "line",
+      "line": 32,
+      "endLine": 35
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "batch",
+      "line": 39,
+      "endLine": 56
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "world",
+      "line": 57,
+      "endLine": 67
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "symbol": "glow",
+      "line": 68,
+      "endLine": 73
+    },
+    {
+      "path": "games/garden/game/conservatory.js",
+      "sha256": "a643c5f99ee700e921d61c672a49357036f8ac936c2558a0c4aa05a9529b49f3",
+      "symbol": "conservatory",
+      "line": 16,
+      "endLine": 113
+    }
+  ],
+  "packageSha256": "aa7ba6df5c5569331958482091e9ff7694ab34620110b11323087587da99d495",
+  "review": {
+    "status": "approved",
+    "note": "First-party source reviewed for extraction under repository MIT; vendored engines are supplied by the caller and retain their own license.",
+    "reviewedBy": "repository-maintainer-authorized-extraction"
+  },
+  "adaptations": [
+    "仅在调用者提供renderer时写入shadowMap；不创建WebGLRenderer，不添加全局UI或事件。",
+    "将原环境background/fog应用到宿主Scene，dispose恢复之前值。"
+  ],
+  "dependencies": [
+    {
+      "name": "three",
+      "injected": true,
+      "license": "MIT",
+      "testedRevision": "187"
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "packageSha256": "aa7ba6df5c5569331958482091e9ff7694ab34620110b11323087587da99d495",
+    "threeRevision": "187",
+    "triangles": 1794306,
+    "geometries": 7,
+    "changedPixels": 562910,
+    "animated": true,
+    "detached": true,
+    "pass": true,
+    "errors": []
+  }
+}

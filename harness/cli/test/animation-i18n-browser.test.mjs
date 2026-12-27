@@ -25,8 +25,8 @@ async function fixture(t, name, edit) {
 test('animation passes a one-time first-click stall and catches a recurring stall', async (t) => {
   for (const once of [true, false]) {
     const ctx = await fixture(t, 'anim-good', async (html, root) => {
-      await cp(new URL('../../../modes/guided/skills/ga-animation/kit/', import.meta.url), path.join(root, 'game/animation'), { recursive: true });
-      await cp(new URL('../../../modes/guided/skills/ga-build/kit/life/', import.meta.url), path.join(root, 'game/life'), { recursive: true });
+      await cp(new URL('../../../integrations/skills/ga-animation/kit/', import.meta.url), path.join(root, 'game/animation'), { recursive: true });
+      await cp(new URL('../../../integrations/skills/ga-build/kit/life/', import.meta.url), path.join(root, 'game/life'), { recursive: true });
       return html.replace('data-variant="good"', 'data-variant="timing-fixture"');
     });
     ctx.pkg.manifest.anim.cases.length = 1;

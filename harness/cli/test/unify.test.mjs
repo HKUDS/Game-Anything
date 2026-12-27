@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { openBrowser, serve } from '../../core/runtime.mjs';
 
-const root = fileURLToPath(new URL('../../../modes/guided/skills/ga-art-direction/kit/', import.meta.url));
+const root = fileURLToPath(new URL('../../../integrations/skills/ga-art-direction/kit/', import.meta.url));
 const style = {
   ramps: { cloth: ['#152030', '#406082', '#78a4bd'], leather: ['#432825', '#976c45', '#f1ca89'] },
   defaultRamp: 'cloth',

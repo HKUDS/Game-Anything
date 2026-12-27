@@ -4,3 +4,8 @@
 **/vendor/** linguist-vendored
 **/assets/three/** linguist-vendored
 modes/guided/starters/3d/renderer-min/** linguist-vendored
+# Reviewed reuse packages are byte-pinned, including original license line endings.
+harness/reuse/** -text
+
+# Audio provenance checks use the distributed license bytes.
+integrations/skills/ga-audio/packs/assets/**/License.txt -text

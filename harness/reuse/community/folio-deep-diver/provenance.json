@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-deep-diver",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-deep-diver/index.mjs",
+  "sha256": "eb846dc2b0e6d0f1826b317a0dc4c455b2075ce384c93172423bfdcc0e74e4db",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "ad52192544a551a7ea5bc45a978103442e5fae82b9d6e889386041cc46ac8ecb",
+    "index.mjs": "eb846dc2b0e6d0f1826b317a0dc4c455b2075ce384c93172423bfdcc0e74e4db",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

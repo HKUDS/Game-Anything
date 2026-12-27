@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as T from '../../../modes/guided/starters/3d/game/assets/three/three.module.js';
 import * as C from '../../../modes/guided/starters/3d/game/vendor/cannon-es.js';
-import { makeDynamics } from '../../../modes/guided/skills/ga-build/kit/three/dynamics.js';
-import { turnedProfile } from '../../../modes/guided/skills/ga-build/kit/three/optics.js';
+import { makeDynamics } from '../../../integrations/skills/ga-build/kit/three/dynamics.js';
+import { turnedProfile } from '../../../integrations/skills/ga-build/kit/three/optics.js';
 import { openBrowser, pressStart, serve } from '../../core/runtime.mjs';
 
 test('profile matches dimensions and rigid bodies settle on the same ground at 30/60 Hz', () => {

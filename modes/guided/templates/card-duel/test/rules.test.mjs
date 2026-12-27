@@ -12,7 +12,7 @@ import { compileFill } from '../build-rules.mjs';
 import { place, grade } from '../rules/calibration.mjs';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
-const structureRaw = read('../../../skills/ga-game-design/structures/card-duel.json');
+const structureRaw = read('../../../../../integrations/skills/ga-game-design/structures/card-duel.json');
 const structure = JSON.parse(structureRaw);
 const fills = ['knowledge', 'pooling'].map((id) => JSON.parse(read('../design/' + id + '.json')));
 const authoredLevels = JSON.parse(read('../design/levels.json'));

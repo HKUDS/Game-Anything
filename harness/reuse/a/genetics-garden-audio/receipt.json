@@ -1,0 +1,52 @@
+{
+  "schema": "ga.forge.receipt/v1",
+  "id": "genetics-garden-audio",
+  "game": "genetics",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "sources": [
+    {
+      "path": "games/genetics/game/main.js",
+      "sha256": "96484e1b5c0bba3d30ae30ebcaa02165086a305cdee084087ddc3a3ba445663d",
+      "symbol": "tone",
+      "line": 42,
+      "endLine": 50
+    },
+    {
+      "path": "games/genetics/game/main.js",
+      "sha256": "96484e1b5c0bba3d30ae30ebcaa02165086a305cdee084087ddc3a3ba445663d",
+      "symbol": "SFX",
+      "line": 51,
+      "endLine": 62
+    }
+  ],
+  "packageSha256": "181febd2d80b222883268792544dd4210a4148ede0aedef8420d681d6ddd620b",
+  "review": {
+    "status": "approved",
+    "note": "First-party source reviewed for extraction under repository MIT; vendored engines are supplied by the caller and retain their own license.",
+    "reviewedBy": "repository-maintainer-authorized-extraction"
+  },
+  "adaptations": [
+    "使用注入AudioContext与独立输出增益；dispose只断开本能力输出，不关闭共享上下文。"
+  ],
+  "dependencies": [],
+  "validation": {
+    "status": "passed",
+    "packageSha256": "181febd2d80b222883268792544dd4210a4148ede0aedef8420d681d6ddd620b",
+    "rms": 0.0030991926503259725,
+    "disposedRms": 0,
+    "sharedContextPreserved": true,
+    "methods": [
+      "pick",
+      "buzz",
+      "bloom",
+      "yay",
+      "no",
+      "soft",
+      "page",
+      "dispose"
+    ],
+    "pass": true,
+    "errors": []
+  }
+}

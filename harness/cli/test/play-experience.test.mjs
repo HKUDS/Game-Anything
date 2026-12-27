@@ -164,6 +164,8 @@ test('play experience checks real browser play on both sides', async (t) => {
     const handoff = () => handoffExperienceProblems(pkg.root, pkg.manifest, valid.buildDigest, 'desktop');
     assert.deepEqual(handoff(), []);
     for (const [transform, problem] of [
+      [(data) => { data.version = 1; }, /current v3/],
+      [(data) => { data.version = 2; }, /current v3/],
       [(data) => { delete data.routes.a.retry; }, /physical Retry/],
       [(data) => { data.routes.b.inputs[1].input = data.routes.a.inputs[1].input; }, /distinct live inputs/],
       [(data) => { data.routes.b.effect.view.state.position = 'bridge'; }, /cited consequence does not differ/],

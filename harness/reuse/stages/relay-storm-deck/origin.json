@@ -1,0 +1,109 @@
+{
+  "sources": [
+    {
+      "path": "games/relay/game/ocean.js",
+      "symbol": "vertexShader",
+      "lines": [
+        4,
+        10
+      ],
+      "sha256": "f1dfc8a041b61bd4e5711e7d08ef2b9eb690d0494a589dd6b5087bb650f7c86f",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/ocean.js",
+      "symbol": "common",
+      "lines": [
+        11,
+        24
+      ],
+      "sha256": "f1dfc8a041b61bd4e5711e7d08ef2b9eb690d0494a589dd6b5087bb650f7c86f",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/ocean.js",
+      "symbol": "shader",
+      "lines": [
+        25,
+        30
+      ],
+      "sha256": "f1dfc8a041b61bd4e5711e7d08ef2b9eb690d0494a589dd6b5087bb650f7c86f",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/ocean.js",
+      "symbol": "ocean",
+      "lines": [
+        31,
+        152
+      ],
+      "sha256": "f1dfc8a041b61bd4e5711e7d08ef2b9eb690d0494a589dd6b5087bb650f7c86f",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "symbol": "rain",
+      "lines": [
+        9,
+        28
+      ],
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "symbol": "deck lights",
+      "lines": [
+        43,
+        47
+      ],
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "symbol": "walk fov",
+      "lines": [
+        66,
+        66
+      ],
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "symbol": "walk camera",
+      "lines": [
+        68,
+        70
+      ],
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "license": "MIT"
+    }
+  ],
+  "contract": {
+    "surface": {
+      "x": [
+        -4,
+        4
+      ],
+      "z": [
+        0,
+        18
+      ],
+      "y": 0
+    },
+    "actorSize": 1.7,
+    "originalCoordinates": [
+      "relay-station"
+    ],
+    "camera": "follow",
+    "environment": "exclusive"
+  },
+  "changes": [
+    "reflection sees composed scene",
+    "release render targets",
+    "extract walk camera without game rules",
+    "host dolly for controls"
+  ]
+}

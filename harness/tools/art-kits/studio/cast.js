@@ -65,7 +65,7 @@ const medic={...adventurer,skin:'#915744',hair:'#2f2430',shine:'#614457',shirt:'
 const cook={...adventurer,skin:'#f8c08f',hair:'#ad4b34',shine:'#e8844a',shirt:'#fff0cc',hem:'#df9460',accent:'#db4744',style:'crop',job:'cook'};
 const artist={...adventurer,skin:'#d99263',hair:'#473358',shine:'#866187',shirt:'#667fbd',hem:'#434570',accent:'#ffb040',style:'bob',job:'artist'};
 function face(b,t,p,mood='smile') {
-  const {oval:o,line:l,path:f,at,eye,star,seam}=b;
+  const {oval:o,line:l,path:f,eye,star,seam}=b;
   const {skin,hair,shine,style,job}=p;
   const blink=t>5.79&&t<5.99;
   if(style==='bun') {

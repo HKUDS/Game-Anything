@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glide Home · Miniature</title>
+<style>
+body{margin:0;background:#f8e2bc;color:#292d25;font:15px system-ui}canvas{width:100vw;height:100dvh;display:block}
+section,nav{position:absolute;background:#fffaebf2;box-shadow:0 4px 20px #361a0926;border-radius:15px;padding:14px 18px;left:3vw}
+section{top:4vh}nav{bottom:4vh;display:flex;flex-wrap:wrap;gap:6px;right:auto;max-width:84vw;padding:8px}
+b{font-size:21px;font-family:Georgia}output{display:block;font-variant-numeric:tabular-nums;margin-top:5px}
+button{font:inherit;font-weight:600;background:#eee5d2;color:inherit;border:0;border-radius:10px;padding:10px 15px;cursor:pointer}button:first-child{background:#255b48;color:white}button:hover{filter:brightness(.9)}
+</style><canvas></canvas><section><b>Glide Home</b><output></output></section><nav><button data-action>Bank 45° ↔ level</button><button>Accelerate</button><button>Slow down</button></nav><pre hidden data-ga-state></pre><script type="module">
+import * as THREE from '../../../assets/three/three.module.js';
+import {createFlight} from './flight.mjs';
+const alt=location.search.includes('alt');
+const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true});
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,5,23000);
+scene.background=new THREE.Color(alt?0xffccad:0xf4d7dd);
+scene.fog=new THREE.Fog(scene.background,1600,6500);
+const sun=new THREE.DirectionalLight(alt?0xffbf92:0xfff0d6,2);
+sun.position.set(380,590,90);scene.add(sun,new THREE.HemisphereLight(0xefe2ff,0xd2b08e,1.35));
+const flight=createFlight({THREE,...(alt?{seed:9,paint:{trim:0xe45137,cap:0xe45137,winglets:true},speed:150,x:4700,altitude:490}:{})});
+scene.add(flight.object);
+function size(){
+ camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?65:34;
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);
+}
+let state,frame,last=0;
+function render(dt){
+ state=flight.update(dt);
+ const p=flight.player.position;
+ camera.position.set(p.x-380,p.y+210,p.z+630);
+ camera.lookAt(p.x+55,p.y-42,p.z-18);
+ renderer.render(scene,camera);
+ document.querySelector('output').textContent=Math.round(state.altitude)+' m · '+Math.round(state.speed)+' km/h · '+state.bank+'° · '+(state.recovery?'STALL':state.netto.toFixed(1)+' m/s');
+ document.querySelector('pre').textContent=JSON.stringify(state);
+ document.body.dataset.ready='true';
+}
+const [turn,fast,slow]=document.querySelectorAll('button');
+turn.onclick=()=>{flight.controls({bank:state.bank?0:45});render(.65)};
+fast.onclick=()=>{flight.controls({targetSpeed:165});render(2)};
+slow.onclick=()=>{flight.controls({targetSpeed:60});render(2)};
+function loop(t){render(Math.min(.16,(t-last)/500));last=t;frame=requestAnimationFrame(loop)}
+size();render(.1);frame=requestAnimationFrame(loop);addEventListener('resize',size);
+addEventListener('pagehide',()=>{cancelAnimationFrame(frame);removeEventListener('resize',size);flight.dispose();renderer.dispose()},{once:true});
+
+</script></html>

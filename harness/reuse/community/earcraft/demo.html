@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可编辑音效与反馈 · Earcraft</title><link rel="stylesheet" href="feedback.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f0e6;color:#28453d;font:16px/1.6 system-ui}main{max-width:940px;margin:auto;padding:6vh 5vw}small{color:#8c6c4e;letter-spacing:.06em}h1{font-size:clamp(28px,4vw,45px);font-weight:600;margin:.2em 0}p{max-width:720px;color:#626d61}button{font:inherit;border:1px solid #9eaa92;border-radius:9px;padding:11px 18px;background:#fffdf7;color:inherit;cursor:pointer}button:active{transform:translateY(1px)}.controls{display:flex;gap:12px;flex-wrap:wrap}.controls button{flex:1;white-space:nowrap}#panel{padding:24px;background:#fffdf6;border:1px solid #d9cfb9;border-radius:14px;margin:28px 0}#display{min-height:72px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}#label{font-size:24px}canvas{display:block;width:100%;height:115px;background:#e8ebdf;border-radius:9px;margin-top:16px}label{display:inline-flex;gap:10px;align-items:center;margin:8px 18px 8px 0}input{accent-color:#36745e}footer{margin-top:30px;font-size:13px;color:#72776a}a{color:#36745e}output{font-variant-numeric:tabular-nums}
+</style><main><small>GAMEHUB　 /　可编辑声音与交互反馈</small><h1>同一个动作，可以有不同的回声</h1>
+<p>点击试听程序音效，同时查看结果印章。调整音高、音量或静音，画面提示仍可独立使用。声音在首次操作后启用。</p>
+<div id="panel"><div id="display"><strong id="label">等待试听</strong><span id="stamp" role="status" aria-live="polite"></span></div><canvas id="wave" width="800" height="115" aria-label="实时音频波形"></canvas></div>
+<div class="controls"><button data-cue="good" data-kind="good">上行双音</button><button data-cue="bad" data-kind="bad">下行低音</button><button data-cue="tide" data-kind="good">潮汐配乐</button><button data-cue="ask" data-kind="plum">短促提示</button></div>
+<div><label>音量 <input id="volume" type="range" min="0" max="1" value="0.7" step="0.05"></label><label>音高 <input id="pitch" type="range" min="0.5" max="2" value="1" step="0.05"><output id="pitch-value">1.00×</output></label><button id="mute" aria-pressed="false">静音</button></div>
+<output id="state">尚未开始</output><footer>改编自 <a href="https://github.com/Matzo02/goldfish-in-the-machine/tree/7e33c7e04f784694ea1f016815ae23dd05a72f6d">《机器里的金鱼》</a>，MIT 许可。原始源码与来源信息随目录保存。示例只展示音效与反馈，所有含义由使用者决定。</footer></main>
+<script type="module">
+import {createCuePlayer} from './cue-player.mjs';
+import {createFeedback} from './feedback.mjs';
+const $=s=>document.querySelector(s),feedback=createFeedback({element:$('#stamp'),stage:$('#panel')});
+let context,player,analyser,muted=false;
+const canvas=$('#wave'),ink=canvas.getContext('2d'),samples=new Float32Array(2048);
+async function ready(){
+ if(!context){context=new AudioContext();analyser=context.createAnalyser();analyser.fftSize=2048;analyser.connect(context.destination);player=createCuePlayer({context,output:analyser,gain:Number($('#volume').value)})}
+ await context.resume();return player;
+}
+for(const button of document.querySelectorAll('[data-cue]'))button.addEventListener('click',async()=>{
+ const sound=await ready(),name=button.dataset.cue;
+ $('#label').textContent=button.textContent;
+ feedback.show(button.textContent,button.dataset.kind,{shake:name==='bad'});
+ sound.play(name,{impact:$('#stamp'),pitch:Number($('#pitch').value)});
+ $('#state').textContent=button.textContent+' · '+(muted?'已静音':'正在试听');
+ $('#state').dataset.lastCue=name;
+});
+$('#volume').oninput=()=>player?.setGain(Number($('#volume').value));
+$('#pitch').oninput=()=>$('#pitch-value').textContent=Number($('#pitch').value).toFixed(2)+'×';
+$('#mute').onclick=async()=>{const sound=await ready();muted=!muted;sound.setMuted(muted);$('#mute').setAttribute('aria-pressed',String(muted));$('#mute').textContent=muted?'开启声音':'静音'};
+function draw(){
+ ink.clearRect(0,0,800,115);let rms=0;
+ if(analyser){analyser.getFloatTimeDomainData(samples);rms=Math.sqrt(samples.reduce((sum,x)=>sum+x*x,0)/samples.length)}
+ $('#wave').dataset.rms=String(rms);ink.strokeStyle='#36745e';ink.lineWidth=2;ink.beginPath();
+ for(let i=0;i<samples.length;i++){const x=i*800/samples.length,y=57.5+samples[i]*650;i?ink.lineTo(x,y):ink.moveTo(x,y)}
+ ink.stroke();requestAnimationFrame(draw);
+}
+draw();window.addEventListener('beforeunload',()=>{player?.dispose();feedback.dispose();context?.close()});
+</script></html>

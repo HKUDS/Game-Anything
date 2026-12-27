@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": "object-storage",
+      "kind": "interaction",
+      "entry": "components/storage/index.mjs",
+      "description": "Unique movable objects with bounded locations, plus divisible resources with bounded reservoirs. Rejected moves preserve state. No scoring, goals or presentation are prescribed.",
+      "api": "create({containers:[{id,capacity}],items:[{id,location,size:1}]}) -> {snapshot(),move(itemId,to)}. snapshot returns detached containers with used capacity and items with one location each. move returns {changed,reason?}. createReservoirs([{id,capacity,amount:0}]) -> {snapshot(),transfer(from,to,requested=Infinity)}. transfer returns {changed,moved} and conserves total amount. Capacity and amount use caller-chosen consistent units.",
+      "license": "MIT",
+      "version": "1.0.0"
+    },
+    {
+      "id": "pointer-drag",
+      "kind": "interaction",
+      "entry": "components/pointer-drag/index.mjs",
+      "description": "DOM pointer drag with capture, a screen-space drop target, cancellation and tap or keyboard button selection. Connect its drop callback to the game's state change and redraw. No answer checking or automatic mutation.",
+      "api": "create({root,onDrop,onPreview=()=>{},onCancel=()=>{},threshold:6}) -> {cancel(),dispose()}. Descendants use data-drag-id and data-drop-id. onDrop({id,target,x,y}) runs after a drag onto a target or source-then-target button activation. onPreview receives {id,target,x,y} while dragging. Set draggable buttons touch-action:none. Escape, pointer cancellation and outside drops cancel. Keep root stable when redrawing children. Coordinates and threshold are CSS pixels.",
+      "license": "MIT",
+      "version": "1.0.0"
+    }
+  ]
+}

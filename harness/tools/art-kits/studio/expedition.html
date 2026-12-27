@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山口调度 · Studio</title>
+<style>
+body{max-width:960px;margin:4vh auto;padding:0 16px;background:#f8f4eb;color:#233e43;font:16px/1.6 system-ui}
+canvas{display:block;width:100%;border-radius:12px}
+label,button,a{display:inline-block;margin:8px 8px 0 0}
+button{border:0;padding:8px 14px;border-radius:7px;background:#185568;color:white;cursor:pointer;font:inherit}
+a{color:#185568}output{display:block;margin-top:12px}input{vertical-align:middle}
+</style>
+<h1>山口调度</h1>
+<canvas width="960" height="540"></canvas>
+<label>日照 <input id="sun" type="range" value="80"></label>
+<label>衣色 <input id="shirt" type="color" value="#3f9997"></label>
+<label>音高 <input id="pitch" type="range" min="50" max="180" value="100"></label>
+<div><button id="run">放行 30 秒</button><button id="clear">放行 65 秒</button>
+<button id="voice">拟声试听</button><button id="stop">停止</button></div>
+<output>清空救援队列。调整滑块或衣色可重绘，拟声仅模拟两个音节。</output>
+<nav>编辑副本</nav>
+<script type="module">
+import {create} from '../../../reuse/generators/expedition/index.mjs';
+const $ = id => document.getElementById(id);
+const ctx = {scene:document.querySelector('canvas').getContext('2d')};
+let scene, frame;
+function stop(){
+  cancelAnimationFrame(frame);
+  scene?.dispose();
+}
+function redraw(){
+  stop();
+  scene = create(ctx,{sunlight:+$('sun').value/100,sunX:300+5*$('sun').value,shirt:$('shirt').value,pitch:+$('pitch').value/100});
+  scene.update(0,0);
+}
+for(const input of document.querySelectorAll('input')) input.oninput=redraw;
+for(const id of ['run','clear','voice']) $(id).onclick=()=>{
+  ctx.audioContext ??= new AudioContext();
+  ctx.audioContext.resume();
+  redraw();
+  if(id==='voice') return scene.sound.play('voice');
+  const result=scene.allocate(id==='run'?30:65);
+  document.querySelector('output').textContent='剩余等待人数 '+Math.round(result.waiting);
+  const start=performance.now();
+  let last=0;
+  function draw(now){
+    const t=(now-start)/1000;
+    scene.update(t,t-last);
+    last=t;
+    if(t<2.4) frame=requestAnimationFrame(draw);
+  }
+  frame=requestAnimationFrame(draw);
+};
+$('stop').onclick=stop;
+for(const name of ['index','world','actor','audio','queue','record']){
+  const a=document.createElement('a');
+  a.href='../../../reuse/generators/expedition/'+name+'.mjs';
+  a.textContent=name+'.mjs';
+  document.querySelector('nav').append(a);
+}
+redraw();
+</script>
+</html>

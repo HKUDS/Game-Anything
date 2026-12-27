@@ -38,7 +38,7 @@ export async function guidedExperience({ pkg, experienceProfile, fullVerificatio
       return unavailable('play experience must use a declared device and locale');
     }
     const reviewerBound = text(receipt.builder);
-    if (!reviewerBound && receipt.version === PLAY_EXPERIENCE_VERSION) {
+    if (!reviewerBound) {
       return unavailable('import the independent play experience session before verification');
     }
     const expected = { ...experienceIdentity({ ...pkg, manifest }), builder: receipt.builder,
@@ -53,16 +53,14 @@ export async function guidedExperience({ pkg, experienceProfile, fullVerificatio
     const sceneFailed = PLAY_EXPERIENCE_MOMENTS.filter((key) => sceneVerdicts[key].status === 'FAIL');
     const scenePending = PLAY_EXPERIENCE_MOMENTS.filter((key) => sceneVerdicts[key].status === 'NOT_RUN');
     const sceneStatus = sceneFailed.length ? 'FAIL' : scenePending.length ? 'NOT_RUN' : 'PASS';
-    if (receipt.version === PLAY_EXPERIENCE_VERSION) {
-      failed.push(...sceneFailed.map((key) => `${key} scene`));
-      pending.push(...scenePending.map((key) => `${key} scene`));
-    }
+    failed.push(...sceneFailed.map((key) => `${key} scene`));
+    pending.push(...scenePending.map((key) => `${key} scene`));
     const signals = (Array.isArray(receipt.review.signals) ? receipt.review.signals : []).filter((row) =>
       text(row?.signal) && ['objects', 'panels'].includes(row.activity) && text(row.reason));
     return {
       status: failed.length ? 'FAIL' : pending.length ? 'NOT_RUN' : 'PASS',
       summary: [failed.length && 'Failed: ' + failed.join(', '), pending.length && 'Pending: ' + pending.join(', '),
-        'Scene ' + sceneStatus, !reviewerBound && 'Current handover needs a fresh reviewer-bound receipt']
+        'Scene ' + sceneStatus]
         .filter(Boolean).join('. '),
       details: { ...assessment.details, sceneStatus, receiptDigest: experienceHash(bytes), version: receipt.version, signals, reviewerBound },
       diagnostic,

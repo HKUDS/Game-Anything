@@ -1,7 +1,9 @@
 // Shared plumbing: load a game package, serve it, open it in a headless browser.
+import { openPackageFile } from './package-file.mjs';
+export { openPackageFile };
 import { createServer } from 'node:http';
-import { lstat, open, realpath } from 'node:fs/promises';
-import { constants, existsSync, readFileSync } from 'node:fs';
+import { realpath } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { captureViewport, localeConfig, manifestOptionsProblems } from '../cli/lib/presentation.mjs';
@@ -74,9 +76,8 @@ export function loadPackage(dir, { evidenceDir } = {}) {
   const source = readFileSync(manifestPath, 'utf8');
   const manifest = JSON.parse(source);
   checkManifestKeys(source);
-  for (const field of ['id', 'title', 'genre', 'entry', 'version']) {
-    if (!manifest[field]) throw new UsageError(`ga.json is missing "${field}"`);
-  }
+  const missing = ['id', 'title', 'genre', 'entry', 'version'].filter(field => !manifest?.[field]);
+  if (missing.length) throw new UsageError(`ga.json is missing ${missing.map(field => JSON.stringify(field)).join(', ')}`);
   const options = manifestOptionsProblems(manifest);
   if (options.length) throw new UsageError(options.join('; '));
   const { knowledgeGoal } = manifest;
@@ -127,36 +128,6 @@ const TYPES = new Map(Object.entries({ '.html': 'text/html; charset=utf-8', '.js
   '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf',
   '.otf': 'font/otf', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.flac': 'audio/flac',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.wasm': 'application/wasm' }));
-
-// Shared by package readers. Refuse links and special files below the selected root.
-export async function openPackageFile(root, parts, { index = false } = {}) {
-  if (!parts.every((part) => part && part !== '.' && part !== '..' && !/[\\/:\0]/.test(part))) {
-    throw new Error('Invalid package path');
-  }
-  let file = root;
-  let info = await lstat(root);
-  for (const part of parts) {
-    if (!info.isDirectory()) throw new Error('Invalid package directory');
-    file = path.join(file, part);
-    info = await lstat(file);
-  }
-  if (index && info.isDirectory()) {
-    file = path.join(file, 'index.html');
-    info = await lstat(file);
-  }
-  if (!info.isFile() || await realpath(file) !== file) throw new Error('Expected a regular package file');
-  const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  try {
-    const opened = await handle.stat();
-    if (!opened.isFile() || opened.dev !== info.dev || opened.ino !== info.ino) {
-      throw new Error('Package file changed during lookup');
-    }
-    return { file, handle, size: opened.size, mtimeMs: opened.mtimeMs };
-  } catch (error) {
-    await handle.close();
-    throw error;
-  }
-}
 
 function webExportEncodings(accept = '') {
   const qualities = new Map(accept.toLowerCase().split(',').map((entry) => {
@@ -243,10 +214,13 @@ export async function serve(root, { scope, publicFiles = [], responseHeaders = {
 }
 
 export function browserSettings(engine, { manifest, channel } = {}) {
-  const needsChrome = ['3d', 'webgl', 'webgl2', 'godot', 'unity'].includes(manifest?.engine)
+  const fullBrowser = ['3d', 'webgl', 'webgl2', 'godot', 'unity'].includes(manifest?.engine)
     || manifest?.look?.dimension === '3d';
-  engine ??= needsChrome ? 'chromium' : process.env.GA_BROWSER_ENGINE || 'chromium';
-  if (engine === 'chromium') channel ??= needsChrome ? 'chrome' : process.env.GA_CHROMIUM_CHANNEL;
+  engine ??= fullBrowser ? 'chromium' : process.env.GA_BROWSER_ENGINE || 'chromium';
+  // The Linux arm64 verifier image installs Playwright's full Chromium
+  // browser but has no branded Chrome. Never retry a failed explicit channel.
+  const desktop = process.platform === 'linux' && process.arch === 'arm64' ? 'chromium' : 'chrome';
+  if (engine === 'chromium') channel ??= fullBrowser ? desktop : process.env.GA_CHROMIUM_CHANNEL;
   return { engine, channel };
 }
 
@@ -267,20 +241,36 @@ export async function launchBrowser(engine, options) {
 }
 
 export function browserLaunchFailure(error, engine, channel) {
-  const message = error.message.split('\n')[0];
-  const timedOut = error.name === 'TimeoutError';
+  const details = String(error?.message ?? error);
+  const message = details.split('\n')[0];
+  const timedOut = error?.name === 'TimeoutError';
   const branded = channel && !['chromium', 'firefox', 'webkit'].includes(channel);
   const edge = branded && channel.startsWith('msedge');
   const fix = branded
     ? `Install ${edge ? 'Microsoft Edge' : 'Google Chrome'} (\`npx playwright install ${edge ? 'msedge' : 'chrome'}\`)`
     : `Install with \`npx playwright install ${engine}\``;
-  const reason = timedOut ? 'startup_timeout' :
-    /Executable doesn't exist|Cannot find package/.test(error.message) ? 'not_installed' : 'launch_failed';
+  const missing = /Executable doesn't exist|Cannot find package|Cannot find module|Chromium distribution '[^']+' is not found at/.test(details);
+  const denied = /\bEPERM\b|\bEACCES\b|operation not permitted|permission denied|access is denied|No usable sandbox|Sandbox:[^\n]*\bdeny\(/i;
+  const permission = [...details.split('\n'), error?.code].find(line => line && denied.test(line));
+  const mach = permission && /bootstrap_check_in|mach_port|MachPortRendezvousServer/i.test(permission);
+  const closed = /Target (?:page, context or browser|browser|page|context) has been closed/i.test(details);
+  const label = `${engine}${channel ? `/${channel}` : ''}`;
+  const compare = 'Run the same ga doctor command in the host terminal to compare. Use a host execution environment that permits browser launch, or an explicitly authorized local isolated test environment.';
+  const reason = timedOut ? 'startup_timeout' : missing ? 'not_installed' : 'launch_failed';
+  const diagnostic = timedOut
+    ? { code: 'startup_timeout', recovery: 'Retry after checking machine load and the browser startup log.' }
+    : missing ? { code: 'not_installed', recovery: `${fix} and rerun the same command.` }
+      : permission ? { code: mach ? 'mach_permission_denied' : 'permission_denied',
+        evidence: permission.trim(), recovery: compare }
+        : closed ? { code: 'possible_host_restriction', recovery: `The browser closed during startup; a crash or host permission restriction is possible. ${compare}` }
+          : { code: 'launch_failed', recovery: 'Inspect the browser launch error and configuration, then rerun the same command.' };
   return { status: 'unsupported', engine, ...(channel && { channel }),
     reason,
     gateStatus: 'NOT_RUN',
-    message: timedOut ? `Browser startup timed out (${engine}${channel ? `/${channel}` : ''}). Retry after checking machine load. ${message}`
-      : `Browser failed to start (${engine}${channel ? `/${channel}` : ''}). ${fix} and rerun. ${message}` };
+    diagnostic,
+    message: `${timedOut ? 'Browser startup timed out' : 'Browser failed to start'} (${label}). ${
+      permission && !timedOut && !missing ? `${mach ? 'macOS Mach-port registration was denied' : 'The launch log reports a permission or sandbox denial'}. ${diagnostic.evidence}. ` : ''
+    }${diagnostic.recovery} ${message}` };
 }
 
 export async function openBrowser(engine, options) {
@@ -348,7 +338,10 @@ export async function openGame(browser, pkg, base, {
       }
       if (injectAgent) {
         phase = 'injecting the browser agent';
-        await page.addScriptTag({ content: AGENT_SCRIPT });
+        // The community verifier imposes the hosted CSP itself. Run its
+        // trusted driver through Playwright without relaxing that policy.
+        if (process.env.GA_COMMUNITY_GAME_HEADERS === '1') await page.evaluate(AGENT_SCRIPT);
+        else await page.addScriptTag({ content: AGENT_SCRIPT });
         agentReady = await page.evaluate(() => typeof window.__GA_AGENTS__?.episode === 'function');
         if (!agentReady) throw new Error('injected agent API is missing');
       }

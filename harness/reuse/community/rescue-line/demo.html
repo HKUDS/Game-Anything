@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ffefc5;background:#102839;font:17px system-ui}
+canvas{width:100%;height:100dvh;display:block}header,footer{position:fixed;left:5vw;right:5vw;pointer-events:none}
+header{top:5vh}footer{bottom:6vh;display:flex;gap:12px;flex-wrap:wrap}
+h1{font:italic 600 clamp(30px,6vh,58px) Georgia;margin:0 0 8px}
+button{pointer-events:auto;font:600 16px system-ui;padding:13px 24px;background:#ffdf98;color:#162f38;border:0;border-radius:30px;cursor:pointer}
+button:is(:hover,:focus-visible){background:#86ebd4}output{color:#a9ebde}
+</style><title>Tow across the bay</title><canvas></canvas><header><h1>Tow across the bay</h1><output></output></header><footer><button>Reel in</button><button>Pay out</button><button>Reset</button></footer>
+<script type="module">
+const canvas=document.querySelector('canvas'),out=document.querySelector('output'),buttons=document.querySelectorAll('button');
+
+import {createTow} from './index.mjs'
+canvas.width=1100;canvas.height=720;
+const g=canvas.getContext('2d'),a={x:170,y:284},b={x:930,y:300};
+let cable,last=0;
+function reset(){cable=createTow({a,b,length:830})}
+reset();
+buttons[0].onclick=()=>cable.reel(-110);
+buttons[1].onclick=()=>cable.reel(110);
+buttons[2].onclick=reset;
+function draw(t){
+  b.y=294+12*Math.sin(t*.003);
+  const {points,strain,broken,gap}=cable.update((t-last)/1000,18);last=t;
+  out.value=broken?'Line snapped · reset to reconnect':Math.round(strain*100)+'% span · snaps above 122%';
+  g.fillStyle='#102839';g.fillRect(0,0,1100,720);
+  for(let i=0;i<16;i++){
+    g.strokeStyle=i%2?'#26607c':'#245268';g.beginPath();
+    for(let x=0;x<=1100;x+=5)g.lineTo(x,312+i*23+9*Math.sin(i+x*.02+t*.002));
+    g.stroke();
+  }
+  g.lineWidth=5;g.strokeStyle=strain>1?'#ff745a':'#ffdf98';g.beginPath();
+  points.forEach((p,i)=>i===gap+1?g.moveTo(p.x,p.y):g.lineTo(p.x,p.y));g.stroke();
+  for(const p of [a,b]){
+    g.fillStyle='#e98559';g.fillRect(p.x-56,p.y,112,28);
+    g.fillStyle='#fff0d9';g.fillRect(p.x-25,p.y-34,50,34);
+    g.fillStyle='#163647';g.fillRect(p.x-17,p.y-25,34,12);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+</script></html>

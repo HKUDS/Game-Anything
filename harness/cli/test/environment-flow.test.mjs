@@ -5,8 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { playableIdentity } from '../lib/blind.mjs';
-import { openCheckpoint } from '../lib/checkpoint.mjs';
-import { ENVIRONMENT_PLAN, ENVIRONMENT_REPORT, environmentInputDigest, environmentReplayEvidence, greyboxReviewProblems, handoverReview,
+import { ENVIRONMENT_PLAN, ENVIRONMENT_REPORT, environmentInputDigest, environmentReplayEvidence, greyboxReviewProblems,
   inspectEnvironment, writeEnvironmentCard } from '../lib/flow.mjs';
 import { runtimeDigest } from '../lib/preview-runtime.mjs';
 import { evidenceSet, pendingEvidence, verificationDigest, verificationPlan } from '../lib/registry.mjs';
@@ -23,7 +22,7 @@ function fixture(t) {
   };
   const win = { success: true, outcome: 'won', score: 5 };
   const loss = { success: false, outcome: 'lost', score: 0 };
-  const flow = { version: 1, request: 'Route lanterns to the launch gates', lang: 'en' };
+  const flow = { version: 9, creationMode: 'native', request: 'Route lanterns to the launch gates', lang: 'en' };
   const manifest = { id: 'route', title: 'Route', version: '1.0.0', entry: 'game/index.html',
     env: { capabilities: [{ id: 'load-sequencing' }] }, baselines: { informed: 'agents/informed.mjs' } };
   const policy = 'export default () => "advance";';
@@ -67,42 +66,39 @@ function fixture(t) {
   return { root, flow, manifest, put, authored, report, win, loss, policy };
 }
 
-test('a complete current environment lets the greybox open and supplies measured handover scope', async (t) => {
-  const { root, flow, authored, put } = fixture(t);
+test('a complete current environment exposes measured scope and binds its generated card', (t) => {
+  const { root, authored, put } = fixture(t);
   assert.equal(writeEnvironmentCard(root), undefined);
-  assert.deepEqual(greyboxReviewProblems(root, flow, { checkpoint: true }), []);
-  const checkpoint = await openCheckpoint(root, 'greybox');
-  t.after(checkpoint.close);
-  assert.equal((await fetch(checkpoint.url)).status, 200);
-  assert.deepEqual(handoverReview(root, flow).environment.parity,
-    { steps: 8, scope: 'legacy-default-reset-and-step-hashes' });
-  assert.match(handoverReview(root, flow).environment.pythonReset, /#agent-training$/);
-  assert.equal(handoverReview(root, flow).environment.learning, 'not-measured');
+  const checked = inspectEnvironment(root);
+  assert.deepEqual(checked.problems, []);
+  assert.deepEqual(checked.measured.parity, { steps: 8, scope: 'legacy-default-reset-and-step-hashes' });
+  assert.match(checked.measured.pythonReset, /#agent-training$/);
+  assert.equal(checked.measured.learning, 'not-measured');
   assert.doesNotMatch(readFileSync(path.join(root, 'env-card.md'), 'utf8'), /seed=|\b(?:17|31)\b/);
   put(ENVIRONMENT_PLAN, { ...authored, limits: 'The simulation contains a single yard and no rerouting after departure' });
-  await assert.rejects(openCheckpoint(root, 'greybox'), /must be generated/);
+  assert.match(inspectEnvironment(root).problems[0], /must be generated/);
   assert.equal(writeEnvironmentCard(root), undefined);
-  const refreshed = await openCheckpoint(root, 'greybox');
-  t.after(refreshed.close);
-  assert.notEqual(refreshed.revision, checkpoint.revision);
+  const refreshed = inspectEnvironment(root);
+  assert.deepEqual(refreshed.problems, []);
+  assert.notEqual(refreshed.digest, checked.digest);
 });
 
-test('a stale subset, changed policy or dummy Markdown cannot support agent approval', async (t) => {
-  const { root, flow, report, put, policy, manifest } = fixture(t);
+test('a stale subset, changed policy or dummy Markdown cannot support the environment evidence', (t) => {
+  const { root, report, put, policy, manifest } = fixture(t);
   assert.equal(writeEnvironmentCard(root), undefined);
   put(ENVIRONMENT_REPORT, { ...report, buildDigest: 'sha256:old' });
-  await assert.rejects(openCheckpoint(root, 'greybox'), /no env subset result for the current build/);
+  assert.match(inspectEnvironment(root).problems[0], /no env subset result for the current build/);
   put(ENVIRONMENT_REPORT, report);
   put(manifest.baselines.informed, policy + '\n');
-  assert.match(greyboxReviewProblems(root, flow)[0], /current build and policy inputs/);
+  assert.match(inspectEnvironment(root).problems[0], /current build and policy inputs/);
   put(manifest.baselines.informed, policy);
   put('env-card.md', 'This card asserts that everything works.');
-  await assert.rejects(openCheckpoint(root, 'greybox'), /env-card\.md must be generated/);
+  assert.match(inspectEnvironment(root).problems[0], /env-card\.md must be generated/);
   const result = structuredClone(report);
   result.status = result.suites.env.status = 'FAIL';
   result.suites.env.summary = 'Opening replay solved the held-out tasks.';
   put(ENVIRONMENT_REPORT, result);
-  await assert.rejects(openCheckpoint(root, 'greybox'), /the env subset FAIL.*Opening replay/);
+  assert.match(inspectEnvironment(root).problems[0], /the env subset FAIL.*Opening replay/);
 });
 
 test('different seed labels alone cannot witness two case settings', (t) => {
@@ -111,41 +107,44 @@ test('different seed labels alone cannot witness two case settings', (t) => {
   report.suites.env.details.tasks[1].difficulty = 0;
   put(ENVIRONMENT_PLAN, authored);
   put(ENVIRONMENT_REPORT, report);
-  assert.match(greyboxReviewProblems(root, flow)[0], /at least two scenario or difficulty settings/);
+  assert.match(inspectEnvironment(root).problems[0], /at least two scenario or difficulty settings/);
   authored.caseFamilies[1].sample.difficulty = 2;
   report.suites.env.details.tasks[1].difficulty = 2;
   put(ENVIRONMENT_PLAN, authored);
   put(ENVIRONMENT_REPORT, report);
   assert.equal(writeEnvironmentCard(root), undefined);
-  assert.deepEqual(greyboxReviewProblems(root, flow, { checkpoint: true }), []);
+  assert.deepEqual(inspectEnvironment(root).problems, []);
 });
 
-test('a new guided flow requires a capability plan before the existing quick and experience checks', (t) => {
+test('a current guided environment requires its chosen capability and case families', (t) => {
   const { root, flow, put, authored } = fixture(t);
-  flow.version = 7;
+  flow.creationMode = 'guided';
   put('production/flow.json', flow);
   rmSync(path.join(root, ENVIRONMENT_PLAN));
-  assert.match(greyboxReviewProblems(root, flow)[0], /qa\/environment\.json: record the selected capability/);
+  assert.match(inspectEnvironment(root).problems[0], /qa\/environment\.json: record the selected capability/);
   put(ENVIRONMENT_PLAN, authored);
   put('design/concept-pick.json', { concept: 'paired' });
   put('design/concept-scores.json', { concepts: [{ id: 'paired', card: { agent: authored } }] });
   assert.equal(writeEnvironmentCard(root), undefined);
-  assert.match(greyboxReviewProblems(root, flow)[0], /no quick check of the current build and runtime/);
+  assert.deepEqual(inspectEnvironment(root).problems, []);
 });
 
-test('handover reports only a positive measured mastery comparison from the current full result', (t) => {
-  const { root, flow, report } = fixture(t);
-  writeEnvironmentCard(root);
-  const full = { ...report, scope: 'full', digest: verificationDigest(root), suites: { ...report.suites, mastery: {
-    status: 'PASS', details: { comparison: { n: 2, interval: [0.1, 0.5] }, stages: [
-      { policy: 'random', successRate: 0, runs: [{}, {}] },
-      { policy: 'informed', successRate: 0.5, runs: [{}, {}] },
-    ] },
-  } } };
-  assert.equal(handoverReview(root, flow, full).environment.mastery.pairs, 2);
-  assert.equal(handoverReview(root, flow, full).environment.learning, 'not-measured');
-  full.suites.mastery.details.comparison.interval[0] = -0.1;
-  assert.equal(handoverReview(root, flow, full).environment.mastery, undefined);
+test('explicit quality review requires current environment proof before its quick checks', (t) => {
+  const { root, flow, put, authored, report, manifest, policy } = fixture(t);
+  put('production/flow.json', flow);
+  rmSync(path.join(root, ENVIRONMENT_PLAN));
+  assert.match(inspectEnvironment(root).problems[0], /qa\/environment\.json/);
+  assert.match(greyboxReviewProblems(root, flow, { quality: true })[0], /qa\/environment\.json/);
+  put(ENVIRONMENT_PLAN, authored);
+  put('design/concept-pick.json', { concept: 'paired' });
+  put('design/concept-scores.json', { concepts: [{ id: 'paired', card: { agent: authored } }] });
+  assert.equal(writeEnvironmentCard(root), undefined);
+  assert.match(greyboxReviewProblems(root, flow, { quality: true })[0], /no quick check/);
+  put(ENVIRONMENT_REPORT, { ...report, buildDigest: 'sha256:old' });
+  assert.match(inspectEnvironment(root).problems[0], /current build/);
+  put(ENVIRONMENT_REPORT, report);
+  put(manifest.baselines.informed, policy + '\n// changed policy\n');
+  assert.match(inspectEnvironment(root).problems[0], /current build and policy inputs/);
 });
 
 test('family-holdout claims need positive family and terminal replay evidence', (t) => {

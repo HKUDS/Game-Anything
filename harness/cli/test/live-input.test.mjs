@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { validIdleInput, validWitnessCase } from '../lib/live-input.mjs';
-import { BROWSER_READY_MS } from '../lib/runtime.mjs';
+import { BROWSER_READY_MS } from '../../core/runtime.mjs';
 
 const stateExpect = { source: 'state', path: ['score'], atLeast: 10 };
 const keyEvent = { kind: 'key', key: 'Enter' };

@@ -7,7 +7,7 @@ export const PROP_KINDS = [...SKY_PROPS, 'table', 'desk', 'chair', 'stool', 'ben
   'cart', 'bed', 'stall', 'well', 'house', 'flower', 'board', 'clock', 'bread', 'pot', 'anvil', 'mailbox', 'easel', 'books'];
 
 export function addProps(kit, L) {
-  const { THREE, scene, part, geo, box, C, lod } = kit;
+  const { THREE, scene, part, geo, box, C } = kit;
   const live = [];
 
   function floorTexture(a, b, n = 8, line = 'rgba(160,110,60,.25)', planks = false) {

@@ -8,8 +8,8 @@ import test from 'node:test';
 
 import { lifeSuite } from '../lib/life.mjs';
 import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
-import { Cast } from '../../../modes/guided/skills/ga-build/kit/life/cast.js';
-import { Dialogue, diorama } from '../../../modes/guided/skills/ga-build/kit/life/stage.js';
+import { Cast } from '../../../integrations/skills/ga-build/kit/life/cast.js';
+import { Dialogue, diorama } from '../../../integrations/skills/ga-build/kit/life/stage.js';
 
 test('cast follows routed goals, faces partners and recovers from reactions', () => {
   const cast = new Cast([
@@ -60,7 +60,7 @@ test('dialogue plays in order, shares an exchange ID, and skips immediately', ()
 });
 
 test('ga init can ship self-contained, current copies of the life kit', () => {
-  const script = new URL('../../../modes/guided/skills/ga-build/kit/life/sync.mjs', import.meta.url);
+  const script = new URL('../../../integrations/skills/ga-build/kit/life/sync.mjs', import.meta.url);
   const result = spawnSync(process.execPath, [fileURLToPath(script), '--check'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
 });

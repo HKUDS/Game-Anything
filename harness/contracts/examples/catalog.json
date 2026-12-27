@@ -1,0 +1,1055 @@
+{
+  "schemaVersion": 1,
+  "revision": "sha256:eaef772fce474dd922c0b3021c3b4d8a3089d528c6d76619371aeca894576fe1",
+  "version": 1,
+  "starters": [
+    {
+      "id": "objection",
+      "labels": {
+        "localized": [
+          "异议！",
+          "Objection!",
+          "美国联邦庭审证据规则",
+          "U.S. evidence rules (federal courts)",
+          "听清检方的提问，找准理由，在证人回答前提出异议。",
+          "Hear the question, spot the grounds, and object before the witness answers."
+        ],
+        "mechanic": "courtroom reaction game",
+        "engine": "plain",
+        "dimension": "3d",
+        "view": "High three-quarter perspective over the whole courtroom; the camera punches in and shakes on an objection.",
+        "palette": [
+          "#f6e7cc",
+          "#1d2747",
+          "#c9864e",
+          "#7fb5a9",
+          "#e8483a",
+          "#f5c33b",
+          "#2f3f73",
+          "#fffdf6"
+        ]
+      },
+      "description": "Recognize when a prosecutor's question gives grounds for an objection, choose the specific ground promptly, and let proper questions stand.",
+      "fileMap": {
+        "entry": [
+          {
+            "path": "game/index.html",
+            "bytes": 6228,
+            "sha256": "74b5128acb00807d21f7b3932477cca91e16c9eb1d7133759c2cfed028459641"
+          }
+        ],
+        "rules": [
+          {
+            "path": "game/case-two.js",
+            "bytes": 38826,
+            "sha256": "ef27a825730dc25bc677a029ae6cd775d0a98bcf892f5323102c3483c51475c5"
+          },
+          {
+            "path": "game/case.js",
+            "bytes": 8994,
+            "sha256": "1fc7dfcd84d9a815bdc1695d2e2b2c716d998cf7d7763f0798a2261de7f1aee3"
+          },
+          {
+            "path": "game/environment.js",
+            "bytes": 9413,
+            "sha256": "c2c907e92363a228922775629cea00bd948bce5e1b17aa069c04dd7f0a4f4d90"
+          },
+          {
+            "path": "game/rules.js",
+            "bytes": 70518,
+            "sha256": "4b8f1a2b74b7f4d9c5d38e8fc97acb4798dfa46763562d395f9b7481371b9638"
+          }
+        ],
+        "scene": [
+          {
+            "path": "game/court.js",
+            "bytes": 38748,
+            "sha256": "a34d734205435e4dbefb9365e730d116868d56153e3ad84baa84c6ce93d3edfd"
+          }
+        ],
+        "copy": [
+          {
+            "path": "game/i18n/courtroom.js",
+            "bytes": 10450,
+            "sha256": "fb843b5da9c0f53a59b19190329ff672e257c19c84b0a89c781269ac5741f083"
+          },
+          {
+            "path": "game/i18n/en.json",
+            "bytes": 6297,
+            "sha256": "90478916c6928b6770f8f1ab7e2a27f6411b0e36745ce98269ba81598165b69f"
+          },
+          {
+            "path": "game/i18n/receipt.en.js",
+            "bytes": 5252,
+            "sha256": "82e8b804eacb901775bc4fd08497a1c030eb01063e0d6a0690f5567a1ddd0e50"
+          },
+          {
+            "path": "game/i18n/zh-CN.json",
+            "bytes": 6269,
+            "sha256": "a8837788b169ae4a638a846e1b9270d58d6abba8f467f12dfc542e794601a35a"
+          }
+        ],
+        "assets": [],
+        "code": [
+          {
+            "path": "agents/informed.mjs",
+            "bytes": 1484,
+            "sha256": "a39f1ed3f9b1afe375879e017477abc14c690d12c4b8062f766aa46a67d935f7"
+          },
+          {
+            "path": "game/audio.js",
+            "bytes": 3575,
+            "sha256": "15c3fa9559619e8e2447af40d00a20e02b5b469083d943441db26a3c0cdfc5a1"
+          },
+          {
+            "path": "game/ga-kernel.js",
+            "bytes": 5654,
+            "sha256": "742104a962447ecb90f39382223986323a625c3f16ad3443caaa18b63d3a9d0f"
+          },
+          {
+            "path": "game/hearing.js",
+            "bytes": 1749,
+            "sha256": "5c81e3b1eae7cb9f400c076d51e4f60d04b0c512152c7148e9240648510627c2"
+          },
+          {
+            "path": "game/main.js",
+            "bytes": 42763,
+            "sha256": "cd9595425cab402b6d90ac98e59639afaea1ffd8e13a446640989cdcc89e81d6"
+          },
+          {
+            "path": "game/trial.js",
+            "bytes": 6366,
+            "sha256": "7b8988f84a238a6f184552ded3d138a8ea90f28e271aa492481f8ac1fecadeb6"
+          },
+          {
+            "path": "game/vendor/three/three.core.js",
+            "bytes": 1474799,
+            "sha256": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
+          },
+          {
+            "path": "game/vendor/three/three.module.js",
+            "bytes": 658900,
+            "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+          }
+        ],
+        "licenses": [
+          {
+            "path": "LICENSE",
+            "bytes": 1083,
+            "sha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+          }
+        ],
+        "other": [
+          {
+            "path": "design/knowledge.json",
+            "bytes": 7376,
+            "sha256": "ccec94fec135581be546f7c6027c9015d51df1c97d51d2d85e3244d7dde60b7e"
+          },
+          {
+            "path": "design/levels.json",
+            "bytes": 61015,
+            "sha256": "70b0e4c3966ab4a72bd1e4b50e236daf29e6e456989473656a86c756b929e6b0"
+          },
+          {
+            "path": "ga.json",
+            "bytes": 8869,
+            "sha256": "5763f75add3f78fb02091cdd6e65a2ded7a93bb4be0d30b2154fa13577aabf84"
+          },
+          {
+            "path": "game/style.css",
+            "bytes": 29542,
+            "sha256": "6795b58caa6f95fd52553158b8ab20b2fae0a936437fd8866d6d643be591b2c3"
+          },
+          {
+            "path": "game/THIRD-PARTY-NOTICES.md",
+            "bytes": 875,
+            "sha256": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e"
+          },
+          {
+            "path": "game/vendor/three/LICENSE",
+            "bytes": 1081,
+            "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+          }
+        ]
+      },
+      "apiClues": {
+        "status": "clues-only",
+        "exports": [
+          {
+            "file": "agents/informed.mjs",
+            "line": 2,
+            "symbol": "ruleAware"
+          },
+          {
+            "file": "agents/informed.mjs",
+            "line": 18,
+            "symbol": "act"
+          },
+          {
+            "file": "game/audio.js",
+            "line": 4,
+            "symbol": "unlock"
+          },
+          {
+            "file": "game/audio.js",
+            "line": 11,
+            "symbol": "setMuted"
+          },
+          {
+            "file": "game/audio.js",
+            "line": 12,
+            "symbol": "isMuted"
+          },
+          {
+            "file": "game/audio.js",
+            "line": 41,
+            "symbol": "sfx"
+          },
+          {
+            "file": "game/case-two.js",
+            "line": 2,
+            "symbol": "words"
+          },
+          {
+            "file": "game/case-two.js",
+            "line": 4,
+            "symbol": "revealUnits"
+          },
+          {
+            "file": "game/case-two.js",
+            "line": 16,
+            "symbol": "RULES"
+          },
+          {
+            "file": "game/case-two.js",
+            "line": 57,
+            "symbol": "JURY_RECORD"
+          },
+          {
+            "file": "game/case-two.js",
+            "line": 62,
+            "symbol": "CASE_TWO"
+          },
+          {
+            "file": "game/case.js",
+            "line": 5,
+            "symbol": "REASONS"
+          },
+          {
+            "file": "game/case.js",
+            "line": 12,
+            "symbol": "CASE"
+          },
+          {
+            "file": "game/case.js",
+            "line": 80,
+            "symbol": "PEOPLE"
+          },
+          {
+            "file": "game/case.js",
+            "line": 90,
+            "symbol": "CHAT"
+          },
+          {
+            "file": "game/court.js",
+            "line": 5,
+            "symbol": "W"
+          },
+          {
+            "file": "game/court.js",
+            "line": 5,
+            "symbol": "H"
+          },
+          {
+            "file": "game/court.js",
+            "line": 7,
+            "symbol": "createCourt"
+          },
+          {
+            "file": "game/environment.js",
+            "line": 5,
+            "symbol": "TIERS"
+          },
+          {
+            "file": "game/environment.js",
+            "line": 15,
+            "symbol": "PRACTICE_GROUNDS"
+          },
+          {
+            "file": "game/environment.js",
+            "line": 186,
+            "symbol": "rules"
+          },
+          {
+            "file": "game/hearing.js",
+            "line": 3,
+            "symbol": "startQuestion"
+          },
+          {
+            "file": "game/hearing.js",
+            "line": 13,
+            "symbol": "revealQuestion"
+          },
+          {
+            "file": "game/hearing.js",
+            "line": 18,
+            "symbol": "openDecision"
+          },
+          {
+            "file": "game/hearing.js",
+            "line": 28,
+            "symbol": "armObjection"
+          },
+          {
+            "file": "game/hearing.js",
+            "line": 34,
+            "symbol": "timedOut"
+          },
+          {
+            "file": "game/hearing.js",
+            "line": 40,
+            "symbol": "callTiming"
+          },
+          {
+            "file": "game/hearing.js",
+            "line": 45,
+            "symbol": "nextQuestion"
+          },
+          {
+            "file": "game/i18n/courtroom.js",
+            "line": 115,
+            "symbol": "COURTROOM_TEXT"
+          },
+          {
+            "file": "game/i18n/receipt.en.js",
+            "line": 2,
+            "symbol": "receipt"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 5,
+            "symbol": "CASES"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 9,
+            "symbol": "HELD_OUT_SEEDS"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 10,
+            "symbol": "DIFF"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 11,
+            "symbol": "SCORE"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 12,
+            "symbol": "START"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 14,
+            "symbol": "ADVANCED_REASONS"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 21,
+            "symbol": "reasonsFor"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 42,
+            "symbol": "localizedTrial"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 54,
+            "symbol": "order"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 66,
+            "symbol": "judge"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 76,
+            "symbol": "resolve"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 87,
+            "symbol": "recordText"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 91,
+            "symbol": "verdictOf"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 99,
+            "symbol": "createEnvironment"
+          }
+        ],
+        "references": [
+          {
+            "file": "game/ga-kernel.js",
+            "line": 2,
+            "symbol": "__GA__"
+          },
+          {
+            "file": "game/ga-kernel.js",
+            "line": 42,
+            "symbol": "legalActions"
+          },
+          {
+            "file": "game/ga-kernel.js",
+            "line": 45,
+            "symbol": "legalActions"
+          },
+          {
+            "file": "game/ga-kernel.js",
+            "line": 65,
+            "symbol": "legalActions"
+          },
+          {
+            "file": "game/ga-kernel.js",
+            "line": 70,
+            "symbol": "actionTags"
+          },
+          {
+            "file": "game/main.js",
+            "line": 50,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 99,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 269,
+            "symbol": "legalActions"
+          },
+          {
+            "file": "game/main.js",
+            "line": 299,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 719,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 732,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 733,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 744,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 746,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 747,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 748,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 753,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 754,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 763,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 775,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 787,
+            "symbol": "__GA__"
+          },
+          {
+            "file": "game/main.js",
+            "line": 794,
+            "symbol": "legalActions"
+          },
+          {
+            "file": "game/main.js",
+            "line": 797,
+            "symbol": "legalActions"
+          },
+          {
+            "file": "game/main.js",
+            "line": 816,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/main.js",
+            "line": 819,
+            "symbol": "addEventListener"
+          },
+          {
+            "file": "game/rules.js",
+            "line": 124,
+            "symbol": "legalActions"
+          },
+          {
+            "file": "game/trial.js",
+            "line": 110,
+            "symbol": "legalActions"
+          }
+        ],
+        "parseProblems": [],
+        "excludedDirectories": [
+          "vendor"
+        ]
+      },
+      "declared": {
+        "entry": "game/index.html",
+        "engine": null,
+        "genre": "courtroom reaction game",
+        "dimension": "3d",
+        "camera": "High three-quarter perspective over the whole courtroom; the camera punches in and shakes on an objection.",
+        "coreVerb": "object-with-legal-grounds",
+        "firstAction": "call-to-order",
+        "actionSpace": {
+          "arm": {},
+          "wait": {},
+          "pass": {},
+          "leading": {},
+          "hearsay": {},
+          "relevance": {},
+          "speculation": {},
+          "character": {},
+          "expert": {},
+          "authentication": {}
+        }
+      },
+      "findings": {
+        "rulesSceneSeparation": {
+          "status": "unverified",
+          "distinctCandidateFiles": true,
+          "reason": "File roles are naming clues; separate filenames do not prove that rules and presentation are decoupled."
+        },
+        "localization": {
+          "status": "confirmed-files",
+          "files": [
+            {
+              "locale": "zh-CN",
+              "path": "game/i18n/zh-CN.json",
+              "present": true,
+              "validJson": true
+            },
+            {
+              "locale": "en",
+              "path": "game/i18n/en.json",
+              "present": true,
+              "validJson": true
+            }
+          ],
+          "coverage": "unverified",
+          "reason": "Only declared JSON file presence is checked, not whether every visible string uses it."
+        }
+      },
+      "source": {
+        "id": "objection",
+        "version": "0.1.1",
+        "buildDigest": "sha256:db23ec7601a7083e29292924c6239f5ae335b881ab436210563cec74139082e5",
+        "license": {
+          "code": "MIT",
+          "file": "LICENSE"
+        },
+        "author": null
+      },
+      "archive": {
+        "url": "starters/objection.zip",
+        "sha256": "1deef9b6d90820ee018b79fa00a2e83a5692aec439d873e1423d07562035a5ce",
+        "bytes": 538105
+      }
+    }
+  ],
+  "modules": [
+    {
+      "id": "bridge-chip-score",
+      "game": "bridge",
+      "kind": "audio",
+      "description": "轻快复古街机循环背景音乐，四小节 112 BPM 方波主旋律、三角波低音与镲声。另有变速引擎和金币、欢呼、碰撞等合成反馈。",
+      "api": "const s=create(ctx); s.music(true); s.play('coin'); s.engine(true,0.7); s.engine(false); s.music(false); music 开关仅控制 BGM，不必每帧调用。play 可选 place/remove/tool/deny/creak/snap/crash/whoosh/cheer/coin/fail/dusk/win。 s.setMuted(true); s.setMuted(false); s.dispose();",
+      "entry": "music/bridge-chip-score/index.mjs",
+      "sources": [
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "muted",
+          "lines": [
+            3,
+            3
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "musicTimer",
+          "lines": [
+            3,
+            3
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "engine",
+          "lines": [
+            3,
+            3
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "thud",
+          "lines": [
+            3,
+            3
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "NOTE",
+          "lines": [
+            4,
+            4
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "tone",
+          "lines": [
+            33,
+            42
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "noise",
+          "lines": [
+            43,
+            53
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "SFX",
+          "lines": [
+            55,
+            72
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "play",
+          "lines": [
+            74,
+            77
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "setEngine",
+          "lines": [
+            79,
+            94
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "LEAD",
+          "lines": [
+            97,
+            98
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "BASS",
+          "lines": [
+            99,
+            99
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        },
+        {
+          "path": "games/bridge/game/audio.js",
+          "symbol": "startMusic",
+          "lines": [
+            100,
+            114
+          ],
+          "sha256": "97ee0df5d9107f5b977fdb98699403c353d6db3ffdf53efd2a70e1cb931fb533",
+          "license": "MIT"
+        }
+      ],
+      "license": "MIT",
+      "author": "Game-Anything contributors",
+      "proof": "b9d6902d314fa7a723e6ad27d19c348cf9437b656db35ef78d12159f09a676df",
+      "verified": true,
+      "version": "0.1.1",
+      "fingerprint": "736e564036806ebeab1ea17ce964362bca0f69c145f84eb53065759e36be4575",
+      "revision": "1da43b2654949af0ddd03920bb50038839b14c858cc75a8d200b9897ff278a1e"
+    },
+    {
+      "id": "reef-fish-school",
+      "game": "reef",
+      "kind": "actor",
+      "description": "原作水下鱼群，三组各38条程序化挤出鱼形，透明蓝色剪影随时间平移并轻轻起伏。只提取鱼群构造和原动画，不启动原作海面、竖琴、相机或游戏循环。",
+      "api": "const fish=create(ctx); fish.update(seconds); fish.root.position.set(x,y,z); update使用秒，运行时每帧调用；ctx.THREE/ctx.scene必需，已验证Three.js r187。离开场景时fish.dispose()。",
+      "entry": "b/reef-fish-school/index.mjs",
+      "sources": [
+        {
+          "path": "games/reef/game/depth.js",
+          "lines": [
+            91,
+            103
+          ],
+          "sha256": "bd1e87643089c4b50553279d0a57982e3e89223ca5ed7448be1e979ec4e4a537",
+          "license": "MIT"
+        },
+        {
+          "path": "games/reef/game/harp-core.js",
+          "lines": [
+            13,
+            13
+          ],
+          "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+          "license": "MIT"
+        },
+        {
+          "path": "games/reef/game/harp-core.js",
+          "lines": [
+            14,
+            14
+          ],
+          "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+          "license": "MIT"
+        },
+        {
+          "path": "games/reef/game/harp-core.js",
+          "lines": [
+            15,
+            17
+          ],
+          "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+          "license": "MIT"
+        },
+        {
+          "path": "games/reef/game/harp-core.js",
+          "lines": [
+            19,
+            22
+          ],
+          "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+          "license": "MIT"
+        }
+      ],
+      "license": "MIT",
+      "verified": true,
+      "version": "1.0.0",
+      "fingerprint": "5d98ec437c38354364349b1e52891e48bbb30f8381beffed012335dd2cc8e560",
+      "revision": "cb51f603c25abdb61e5186d558a9f48df6f1e23755239f1c263d40adcb588793"
+    },
+    {
+      "game": "traffic",
+      "id": "traffic-queues",
+      "kind": "simulation",
+      "entry": "rules/traffic-queues/index.mjs",
+      "description": "放行时间、拥堵排队与消散模拟。",
+      "api": "m.approach({\"cycle\":90,\"junctions\":[{\"queues\":[2,0,0]}]},0,0,1800,10); approach(状态,路口号,方向号,每小时流量,绿灯秒数) 返回 q1 剩余队列、peak 峰值、cap 容量。绿灯秒数大于0且小于cycle。",
+      "license": "MIT",
+      "author": "Game-Anything Team",
+      "sources": [
+        {
+          "symbol": "PERIOD_S",
+          "lines": [
+            8,
+            8
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "SAT",
+          "lines": [
+            13,
+            13
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "SPEED",
+          "lines": [
+            20,
+            20
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "T_H",
+          "lines": [
+            22,
+            22
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "LANES",
+          "lines": [
+            25,
+            25
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "JUNCTIONS",
+          "lines": [
+            27,
+            31
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "clamp",
+          "lines": [
+            42,
+            42
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "mod",
+          "lines": [
+            44,
+            44
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "travel",
+          "lines": [
+            45,
+            45
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "idealOffset",
+          "lines": [
+            46,
+            46
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "circ",
+          "lines": [
+            47,
+            47
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "arrivalsOnGreen",
+          "lines": [
+            114,
+            119
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        },
+        {
+          "symbol": "approach",
+          "lines": [
+            123,
+            136
+          ],
+          "path": "games/traffic/game/rules.js",
+          "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+          "license": "MIT"
+        }
+      ],
+      "verified": true,
+      "version": "0.1.1",
+      "fingerprint": "66b8b4cdd64999adf23854d7da2e6d1cb86d9bbb8373339b533256f17d9481be",
+      "revision": "a0eda954b0c8811df8e9b48ddbbbd654f7f307aa6ede0ca6718d756055c814e8"
+    }
+  ],
+  "capabilities": [
+    {
+      "schemaVersion": 1,
+      "id": "bridge-chip-score",
+      "kind": "generator",
+      "domain": "audio",
+      "title": "bridge-chip-score",
+      "capabilities": [
+        "audio"
+      ],
+      "source": {
+        "game": "bridge",
+        "revision": "1da43b2654949af0ddd03920bb50038839b14c858cc75a8d200b9897ff278a1e",
+        "entry": "harness/reuse/music/bridge-chip-score/index.mjs",
+        "editable": true,
+        "author": "Game-Anything contributors"
+      },
+      "license": {
+        "code": "MIT",
+        "file": "harness/reuse/music/bridge-chip-score/LICENSE"
+      },
+      "lineage": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "reef-fish-school",
+      "kind": "generator",
+      "domain": "actor",
+      "title": "reef-fish-school",
+      "capabilities": [
+        "actor"
+      ],
+      "source": {
+        "game": "reef",
+        "revision": "cb51f603c25abdb61e5186d558a9f48df6f1e23755239f1c263d40adcb588793",
+        "entry": "harness/reuse/b/reef-fish-school/index.mjs",
+        "editable": true,
+        "author": null
+      },
+      "license": {
+        "code": "MIT",
+        "file": "harness/reuse/b/reef-fish-school/LICENSE"
+      },
+      "lineage": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "traffic-queues",
+      "kind": "system",
+      "domain": "simulation",
+      "title": "traffic-queues",
+      "capabilities": [
+        "simulation"
+      ],
+      "source": {
+        "game": "traffic",
+        "revision": "a0eda954b0c8811df8e9b48ddbbbd654f7f307aa6ede0ca6718d756055c814e8",
+        "entry": "harness/reuse/rules/traffic-queues/index.mjs",
+        "editable": true,
+        "author": "Game-Anything Team"
+      },
+      "license": {
+        "code": "MIT",
+        "file": "harness/reuse/rules/traffic-queues/LICENSE"
+      },
+      "lineage": []
+    },
+    {
+      "schemaVersion": 1,
+      "id": "objection",
+      "kind": "game",
+      "domain": "courtroom",
+      "title": "异议！",
+      "capabilities": [
+        "courtroom"
+      ],
+      "source": {
+        "game": "objection",
+        "revision": "sha256:db23ec7601a7083e29292924c6239f5ae335b881ab436210563cec74139082e5",
+        "entry": "games/objection/game/index.html",
+        "editable": true,
+        "author": null
+      },
+      "license": {
+        "code": "MIT",
+        "file": "games/objection/LICENSE"
+      },
+      "lineage": [],
+      "archive": {
+        "url": "starters/objection.zip",
+        "sha256": "1deef9b6d90820ee018b79fa00a2e83a5692aec439d873e1423d07562035a5ce",
+        "bytes": 538105
+      }
+    }
+  ]
+}

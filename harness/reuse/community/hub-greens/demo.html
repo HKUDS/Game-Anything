@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>按路口周期分配主路和支路绿灯时间</title>
+<style>body{margin:6vh auto;width:84%;background:#f8f5ed;color:#253934;font:20px/1.55 system-ui}button{font:inherit;background:#1f594e;color:white;padding:6px 18px;border:0;border-radius:6px}pre{white-space:pre-wrap;max-height:38vh;overflow:auto;background:white;padding:14px}</style>
+<h2>按路口周期分配主路和支路绿灯时间</h2><p>周期大于8秒，主路比例为百分数，双相位。</p><button>切换输入</button>
+<pre id="input"></pre><pre id="output"></pre>
+<script type="module">
+import {greens} from './behavior.mjs';
+const samples=[[{"cycle": 60, "junctions": [{"share": 50}]}, 0], [{"cycle": 60, "junctions": [{"share": 70}]}, 0]];
+let i=0;
+function render(){
+ const args=structuredClone(samples[i]);
+ document.querySelector('#input').textContent='greens('+JSON.stringify(args).slice(1,-1)+')';
+ document.querySelector('#output').textContent=JSON.stringify(greens(...args),null,2);
+}
+document.querySelector('button').onclick=()=>{i=1-i;render()};
+render();
+</script>

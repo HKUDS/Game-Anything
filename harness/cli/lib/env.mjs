@@ -2,7 +2,6 @@ import { installRenovationTasks, renovationRulesHash } from '../../agent-api/js/
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { realpath } from 'node:fs/promises';
-import path from 'node:path';
 import { createInterface } from 'node:readline';
 import vm from 'node:vm';
 import { MessageChannel, receiveMessageOnPort, Worker, workerData } from 'node:worker_threads';
@@ -250,7 +249,7 @@ async function openEnvWorker(sources, manifest, identity, pixelSource) {
 
 export async function loadEnv(dir) {
   const root = await realpath(dir);
-  const { openPackageFile } = await import('../../core/runtime.mjs');
+  const { openPackageFile } = await import('../../core/package-file.mjs');
   async function read(parts, optional = false) {
     let opened;
     try { opened = await openPackageFile(root, parts); }
@@ -361,7 +360,7 @@ function protocol(env) {
           if (op.startsWith('pixels.')) {
             check(env.enqueue, 'Pixel-v1 requires a native environment');
             result = env.enqueue(op, args)();
-          } else result = env[op](...args);
+          } else result = await env[op](...args);
           break;
         }
         case 'legal': result = env.legal(p.seat); break;

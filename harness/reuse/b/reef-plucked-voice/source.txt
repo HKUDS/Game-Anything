@@ -1,0 +1,52 @@
+const pi=Math.PI,tau=pi*2;
+let seed=195
+function rng(){seed=(seed*16807)%2147483647;return seed/2147483647}
+let ctx,out,room,muted=false
+const samples=new Map()
+function activate(){
+ if(!ctx){
+  ctx=new AudioContext()
+  out=ctx.createGain();out.gain.value=muted?0:.55
+  const limit=ctx.createDynamicsCompressor()
+  out.connect(limit);limit.connect(ctx.destination)
+  room=ctx.createConvolver()
+  const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.83),ctx.sampleRate)
+  for(let c=0;c<2;c++){
+   const a=ir.getChannelData(c)
+   for(let i=0;i<a.length;i++)a[i]=i<.021*ctx.sampleRate?0:(rng()-.5)*(1-i/a.length)**3.7
+  }
+  room.buffer=ir
+  const wet=ctx.createGain();wet.gain.value=.24;room.connect(wet);wet.connect(out)
+ }
+ if(ctx.state==='suspended')ctx.resume()
+}
+function pluck(f,vol=1,delay=0){
+ if(muted||!ctx)return
+ if(!samples.has(f)){
+  const sr=ctx.sampleRate,b=ctx.createBuffer(1,Math.floor(sr*3),sr),a=b.getChannelData(0)
+  for(let k=1;k<14;k++){
+   const w=tau*f*k*Math.sqrt(1+.000067*k*k)/sr
+   const damping=Math.exp(-(2.2+.21*k*k)/sr)
+   let gain=.44*Math.sin(pi*k*.23)/k**1.53,x=0,y=Math.sin(w),coef=2*Math.cos(w)
+   for(let i=0;i<a.length&&Math.abs(gain)>1e-6;i++){
+    a[i]+=y*gain;const z=y*coef-x;x=y;y=z;gain*=damping
+   }
+  }
+  for(let i=0;i<a.length;i++)a[i]*=Math.min(1,i/(sr*.004),(a.length-i)/(sr*.1))
+  samples.set(f,b)
+ }
+ const src=ctx.createBufferSource(),g=ctx.createGain()
+ src.buffer=samples.get(f);g.gain.value=vol;src.connect(g);g.connect(out);g.connect(room);src.start(ctx.currentTime+delay)
+}
+const quiet=()=>muted
+function sing(f){
+ if(!ctx||muted)return
+ const now=ctx.currentTime
+ for(const [k,amp] of [[1,.32],[2,.084],[3,.042],[4,.017]]){
+  const o=ctx.createOscillator(),g=ctx.createGain()
+  for(let j=0;j<=45;j++)o.frequency.linearRampToValueAtTime(k*f*(1-.037*Math.exp(-j*.8)+.003*Math.sin(j*.35)),now+j*.01)
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(amp,now+.045)
+  g.gain.setValueAtTime(amp*.78,now+.25);g.gain.exponentialRampToValueAtTime(.0001,now+.45)
+  o.connect(g);g.connect(out);g.connect(room);o.start(now);o.stop(now+.47)
+ }
+}

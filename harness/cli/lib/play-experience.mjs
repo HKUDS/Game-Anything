@@ -180,6 +180,9 @@ export function handoffExperienceProblems(root, manifest, digest, device) {
     const file = readFileSync(path.join(root, PLAY_EXPERIENCE_REPORT));
     const receipt = JSON.parse(file);
     const { routes, opening, fork, review } = receipt;
+    if (receipt.version !== PLAY_EXPERIENCE_VERSION) {
+      return refresh(`record the current v${PLAY_EXPERIENCE_VERSION} play experience session`);
+    }
     if (receipt.buildDigest !== digest || receipt.runtimeDigest !== runtimeDigest(manifest)) {
       return refresh('the independent review uses an older build or runtime');
     }
@@ -330,8 +333,7 @@ async function scoreScene(moment, receipt, profile, verified, claim = receipt.re
         !Number.isSafeInteger(trace.effect.inputs) ||
         outcomeStep >= trace.effect.inputs)) ||
       (moment === 'ending' && (!verified.has(trace.end) || !trace.end.view || trace.end.view.status === 'playing' ||
-        (receipt.version === PLAY_EXPERIENCE_VERSION && !trace.end.sceneHidden) ||
-        (trace.end.sceneHidden && (!verified.has(trace.end.sceneHidden) || trace.end.sceneHidden.atMs < trace.end.atMs)) ||
+        !trace.end.sceneHidden || !verified.has(trace.end.sceneHidden) || trace.end.sceneHidden.atMs < trace.end.atMs ||
         outcomeStep !== trace.end.inputs - 1 ||
         playMoves(trace.inputs.slice(step + 1, trace.end.inputs)).length > 0))) {
     return inconclusive('cite verified frames around the opening move, fork effect or final move of this moment');
@@ -348,10 +350,6 @@ async function scoreScene(moment, receipt, profile, verified, claim = receipt.re
 
 async function scoreEndingScene(receipt, profile, verified, expected) {
   const first = await scoreScene('ending', receipt, profile, verified);
-  if (receipt.version === 2) {
-    return expected.historicalScene || first.status !== 'PASS' ? first
-      : inconclusive('a fresh review needs scene evidence from both endings');
-  }
   const alternate = receipt.review.scene?.endingAlternate;
   const primaryRoute = receipt.review.scene?.ending?.route;
   if (!alternate || !['a', 'b'].includes(alternate.route) || alternate.route === primaryRoute) {
@@ -382,7 +380,10 @@ export async function assessPlayExperience(receipt, evidenceRoot, expected) {
     return { status: 'NOT_RUN', summary, details: { verdicts, sceneVerdicts: verdicts, sceneStatus: 'NOT_RUN' } };
   };
   const { sessionId, buildDigest, runtimeDigest: runtime, profile, review, routes, fork, opening } = receipt ?? {};
-  if (![1, 2, PLAY_EXPERIENCE_VERSION].includes(receipt?.version) || !text(sessionId) || buildDigest !== expected.buildDigest ||
+  if (receipt?.version !== PLAY_EXPERIENCE_VERSION) {
+    return unavailable(`a current v${PLAY_EXPERIENCE_VERSION} play experience session is required`);
+  }
+  if (!text(sessionId) || buildDigest !== expected.buildDigest ||
       runtime !== expected.runtimeDigest || (expected.sessionId && sessionId !== expected.sessionId) ||
       (expected.profile && !Object.entries(expected.profile).every(([key, value]) => same(profile?.[key], value)))) {
     return unavailable('missing or stale play experience session, build, runtime or profile');
@@ -416,8 +417,7 @@ export async function assessPlayExperience(receipt, evidenceRoot, expected) {
     ending: scoreEnding(a, b, review.ending, frame, expected.endingMode),
   };
   const sceneVerdicts = Object.fromEntries(await Promise.all(PLAY_EXPERIENCE_MOMENTS.map(async (key) =>
-    [key, receipt.version === 1 ? inconclusive('a fresh review with input-linked scene evidence is required')
-      : key === 'ending' ? await scoreEndingScene(receipt, profile, verified, expected)
+    [key, key === 'ending' ? await scoreEndingScene(receipt, profile, verified, expected)
         : await scoreScene(key, receipt, profile, verified)])));
   const sceneFailed = PLAY_EXPERIENCE_MOMENTS.filter((key) => sceneVerdicts[key].status === 'FAIL');
   const scenePending = PLAY_EXPERIENCE_MOMENTS.filter((key) => sceneVerdicts[key].status === 'NOT_RUN');

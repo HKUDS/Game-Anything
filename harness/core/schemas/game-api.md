@@ -23,6 +23,7 @@ window.__GA__ = {
   progress(),           // 0..1 heuristic of how close the player is to winning (for search agents)
   snapshot(),           // JSON copy of everything needed to resume
   restore(snap),        // resume from a snapshot exactly
+  withoutNotifications(run), // optional: call run() and return its result with view updates paused (see Quiet search)
   actionTags(action),   // knowledge tags for an action: ['K1:follow'], ['K2:violate'], [] ...
   phase(),              // id of the beat being played now, matching design/levels.json beats[].id
 };
@@ -39,6 +40,28 @@ Use requirement source `domain` when a result depends on a real
 rule. Older contracts may use `learning`. In the internal rule map, use `player` for the
 intended player. Existing maps may use `learner`. Keep rule IDs, requirements, owner words,
 and replays intact when changing metadata.
+
+## Quiet search
+
+Browser search plays many simulated moves through the live API before each real move. When
+the view redraws on every `step` or `restore`, those moves can take minutes and use gigabytes
+of memory. Games on the shared kernel already pause the view with `withoutNotifications(run)`.
+A game with its own engine can add the same method:
+
+```js
+let quiet = false;
+const changed = () => { if (!quiet) redraw(); }; // step, restore and reset call this
+function withoutNotifications(run) {
+  const previous = quiet;
+  quiet = true;
+  try { return run(); } finally { quiet = previous; }
+}
+```
+
+`run` is synchronous. The search restores its starting snapshot before `run` returns, so the
+view stays correct without an extra redraw. The method is optional. Without it the search
+still runs. `ga shots` then prints one notice, and so does `ga verify` with `--only` or
+`--details`.
 
 ## Optional search model
 
@@ -186,7 +209,7 @@ player or NPC role, projected head and pixel height, current pose, pose revision
 action ID for a visible reaction. Return the depth basis from the same projection used to
 draw the world. Anchor portrait dialogue to the visible speaker. The `life` gate samples
 normal-speed play, checks responses within 300 ms, and looks for barks and a reciprocal
-NPC conversation. The witness belongs to the view. [Life kit and witness contract](../../../modes/guided/skills/ga-build/kit/life/README.md#gate-witness)
+NPC conversation. The witness belongs to the view. [Life kit and witness contract](../../../integrations/skills/ga-build/kit/life/README.md#gate-witness)
 
 Use `life.dialogueSampleStartMs` to locate a longer staged opening's dialogue beat.
 It adds a 3,600 ms idle dialogue sample starting at the declared offset on a fresh

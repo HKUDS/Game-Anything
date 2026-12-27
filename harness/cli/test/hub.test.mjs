@@ -311,7 +311,12 @@ test('builds a validated listing, cover and isolated launcher together', async (
     assert.equal(delivered.receipt.sha256, createHash('sha256').update(bytes).digest('hex'));
     assert.equal(delivered.receipt.tested.length, 4);
   }
+  const cover = readFileSync(path.join(root, 'games/hub-fixture/game/assets/cover.png'));
   assert.deepEqual(listing, {
+    assets: [{
+      path: 'game/assets/cover.png', kind: 'background', type: 'image', author: 'Test',
+      license: 'CC0-1.0', bytes: cover.length, sha256: createHash('sha256').update(cover).digest('hex'),
+    }],
     id: 'hub-fixture', titles: { en: 'Hub fixture', 'zh-CN': '大厅测试' }, defaultLocale: 'en',
     cover: './catalog/hub-fixture/game/assets/cover.png', preview: false,
     contributors: [{ name: 'Test' }], community: true, updated: null, listedAt: null, playerModes: [], genre: { en: 'Timing' },

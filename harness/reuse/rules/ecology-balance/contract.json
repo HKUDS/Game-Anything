@@ -1,0 +1,52 @@
+{
+  "id": "ecology-balance",
+  "source": "games/ecology/game/rules.js",
+  "sha256": "dc8b5cd5578f9368c9c081d904a872d7f478e25eedf548ecc9a9f7fcb50cb1a7",
+  "params": {
+    "health": [
+      "S"
+    ]
+  },
+  "example": "m.health({\"deer\":120,\"wolves\":8,\"meadow\":85});",
+  "spans": [
+    {
+      "symbol": "P",
+      "line": 17,
+      "endLine": 30
+    },
+    {
+      "symbol": "clamp",
+      "line": 42,
+      "endLine": 42
+    },
+    {
+      "symbol": "deerCap",
+      "line": 45,
+      "endLine": 45
+    },
+    {
+      "symbol": "health",
+      "line": 216,
+      "endLine": 222
+    }
+  ],
+  "calls": [
+    [
+      "health",
+      [
+        {
+          "deer": 120,
+          "wolves": 8,
+          "meadow": 85
+        }
+      ],
+      [
+        {
+          "deer": 0,
+          "wolves": 8,
+          "meadow": 85
+        }
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ember-ramen",
+    "query": "拉面摊",
+    "title": "宵夜食堂",
+    "entry": "game/preview-ember-ramen.html",
+    "license": "MIT",
+    "integration": "import {createRamen} from './part-ember-ramen/reuse/community/ember-ramen/index.mjs';\nconst piece=createRamen(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 01 / 10\n宵夜食堂\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  },
+  {
+    "id": "iris-beetle",
+    "query": "珠宝甲虫",
+    "title": "金翠圣甲",
+    "entry": "game/preview-iris-beetle.html",
+    "license": "MIT",
+    "integration": "import {createBeetle} from './part-iris-beetle/reuse/community/iris-beetle/index.mjs';\nconst piece=createBeetle(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 02 / 10\n金翠圣甲\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  },
+  {
+    "id": "pocket-orbit",
+    "query": "天文台",
+    "title": "逐星台",
+    "entry": "game/preview-pocket-orbit.html",
+    "license": "MIT",
+    "integration": "import {createOrbit} from './part-pocket-orbit/reuse/community/pocket-orbit/index.mjs';\nconst piece=createOrbit(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 03 / 10\n逐星台\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  },
+  {
+    "id": "cloud-liner",
+    "query": "鲸鱼",
+    "title": "鲸空邮局",
+    "entry": "game/preview-cloud-liner.html",
+    "license": "MIT",
+    "integration": "import {createLiner} from './part-cloud-liner/reuse/community/cloud-liner/index.mjs';\nconst piece=createLiner(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 04 / 10\n鲸空邮局\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  },
+  {
+    "id": "lotus-koi",
+    "query": "锦鲤",
+    "title": "双锦",
+    "entry": "game/preview-lotus-koi.html",
+    "license": "MIT",
+    "integration": "import {createKoi} from './part-lotus-koi/reuse/community/lotus-koi/index.mjs';\nconst piece=createKoi(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 05 / 10\n双锦\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  },
+  {
+    "id": "moss-house",
+    "query": "蘑菇屋",
+    "title": "苔帽小屋",
+    "entry": "game/preview-moss-house.html",
+    "license": "MIT",
+    "integration": "import {createCottage} from './part-moss-house/reuse/community/moss-house/index.mjs';\nconst piece=createCottage(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 06 / 10\n苔帽小屋\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  },
+  {
+    "id": "fennec-mask",
+    "query": "狐狸面具",
+    "title": "稻荷之面",
+    "entry": "game/preview-fennec-mask.html",
+    "license": "MIT",
+    "integration": "import {createMask} from './part-fennec-mask/reuse/community/fennec-mask/index.mjs';\nconst piece=createMask(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 07 / 10\n稻荷之面\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  },
+  {
+    "id": "mint-camera",
+    "query": "复古相机",
+    "title": "薄荷半格",
+    "entry": "game/preview-mint-camera.html",
+    "license": "MIT",
+    "integration": "import {createCamera} from './part-mint-camera/reuse/community/mint-camera/index.mjs';\nconst piece=createCamera(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 08 / 10\n薄荷半格\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  },
+  {
+    "id": "glass-garden",
+    "query": "玻璃花房",
+    "title": "温室标本",
+    "entry": "game/preview-glass-garden.html",
+    "license": "MIT",
+    "integration": "import {createGarden} from './part-glass-garden/reuse/community/glass-garden/index.mjs';\nconst piece=createGarden(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 09 / 10\n温室标本\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  },
+  {
+    "id": "spring-gate",
+    "query": "鸟居",
+    "title": "花见瀑布",
+    "entry": "game/preview-spring-gate.html",
+    "license": "MIT",
+    "integration": "import {createShrine} from './part-spring-gate/reuse/community/spring-gate/index.mjs';\nconst piece=createShrine(THREE); scene.add(piece.object); piece.update(1);",
+    "steps": [
+      "button"
+    ],
+    "after": "OBJ. 10 / 10\n花见瀑布\n拖动旋转 · 滚轮缩放\n转向\n＋\n－\n巡览\n复位"
+  }
+]

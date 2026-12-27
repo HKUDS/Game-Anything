@@ -48,7 +48,7 @@ function adopt(parent, template, locale) {
     writeFileSync(path.join(root, source.source.file), source.material);
     write(root, 'requirements.json', {
       version: 1, frozen: true, ruleSources: [source.source], userWords: request + '\n' + choice,
-      requirements: [{ id: 'R1', text: 'Trace a wire', source: 'user', quote: choice, check: { kind: 'play' } }],
+      requirements: [{ id: 'R1', text: 'Trace a wire', source: 'user', quote: request, check: { kind: 'play' } }],
     });
     const evidence = ['follow a signal through bent rails', 'check current at the open socket',
       'swap neighboring wires before testing', 'the board shows a live copper trace',

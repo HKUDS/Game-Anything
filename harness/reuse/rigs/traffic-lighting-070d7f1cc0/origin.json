@@ -1,0 +1,135 @@
+{
+  "id": "traffic-lighting-070d7f1cc0",
+  "game": "traffic",
+  "version": "0.1.1",
+  "fingerprint": "66b8b4cdd64999adf23854d7da2e6d1cb86d9bbb8373339b533256f17d9481be",
+  "author": "Game-Anything contributors",
+  "kind": "lighting",
+  "license": "MIT",
+  "sceneDigest": "070d7f1cc07c447358758113c4aa3a8ebc2a802d2d848d86c0443bc3a86ddeb0",
+  "entry": "rigs/traffic-lighting-070d7f1cc0/index.mjs",
+  "sources": [
+    {
+      "path": "games/traffic/game/city.js",
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "lines": [
+        218,
+        218
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "lines": [
+        219,
+        219
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "lines": [
+        231,
+        231
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "lines": [
+        233,
+        233
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "lines": [
+        232,
+        232
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/traffic/game/city.js",
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a",
+      "lines": [
+        213,
+        213
+      ],
+      "license": "MIT"
+    }
+  ],
+  "description": "2灯·#cfe2f0/#ffc9a0 26°。原作初始布光，可对任意一组主体自动取景。",
+  "api": "m.arrange([{item:可放置模块实例,size:正数,depth:0,yaw:0},...]) 按相对尺寸排布并取景，返回 anchors 数组供交互定位。自由布局则自己摆放，再用 m.frame([物体.root,自建Three对象],[0,0.32,1],1.2) 传非空 Object3D 数组、从焦点指向相机的方向、留白倍数1至5，自动布光并取景，返回 {center,radius,distance}。只在布景或宽高比改变后调用。m.light(强度倍数0至4) 可单独布光或调光。避免叠加其他主光。",
+  "profile": {
+    "lights": [
+      {
+        "kind": "HemisphereLight",
+        "args": [
+          13624048,
+          14267532,
+          1.25
+        ],
+        "lines": [
+          [
+            218,
+            218
+          ],
+          [
+            219,
+            219
+          ]
+        ]
+      },
+      {
+        "kind": "DirectionalLight",
+        "args": [
+          16763296,
+          0.35
+        ],
+        "position": [
+          -40,
+          20,
+          -30
+        ],
+        "lines": [
+          [
+            231,
+            231
+          ],
+          [
+            233,
+            233
+          ],
+          [
+            232,
+            232
+          ]
+        ]
+      }
+    ],
+    "camera": {
+      "fov": 26,
+      "lines": [
+        213,
+        213
+      ]
+    }
+  },
+  "excerpts": [
+    "  const hemi = new THREE.HemisphereLight(0xcfe2f0, 0xd9b48c, 1.25);",
+    "  scene.add(hemi);",
+    "  const bounce = new THREE.DirectionalLight(0xffc9a0, 0.35);",
+    "  scene.add(bounce);",
+    "  bounce.position.set(-40, 20, -30);",
+    "  const camera = new THREE.PerspectiveCamera(26, 1, 1, 600);"
+  ],
+  "adapter": "886b29e1b8be28780b402e60007d49c972518bdd0adffc0ba54b7d5cf0a8f130",
+  "notice": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "scope": "static initial light and lens values only; framing is host code"
+}

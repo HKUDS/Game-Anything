@@ -1,0 +1,12 @@
+/* Adapted from Goldfish in the Machine style.css, MIT. Namespaced and configurable. */
+.earcraft-feedback{display:none;font-family:var(--earcraft-font,system-ui);font-weight:900;font-size:13px;padding:4px 12px;border-radius:8px;letter-spacing:.4px;border:2px solid var(--earcraft-ink,#203c36)}
+.earcraft-feedback.earcraft-show{display:inline-block;transform:rotate(-3deg)}
+.earcraft-feedback.earcraft-go{animation:earcraft-stamp .4s cubic-bezier(.3,1.6,.5,1)}
+.earcraft-feedback.good{background:var(--earcraft-good,#4f9a46);color:#fff}
+.earcraft-feedback.bad{background:var(--earcraft-bad,#e2522b);color:#fff}
+.earcraft-feedback.warn{background:var(--earcraft-warn,#eeb21e);color:var(--earcraft-ink,#203c36)}
+.earcraft-feedback.plum{background:var(--earcraft-neutral,#fff1c2);color:var(--earcraft-ink,#203c36)}
+.earcraft-shake{animation:earcraft-shake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes earcraft-stamp{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:rotate(-3deg);opacity:1}}
+@keyframes earcraft-shake{15%,85%{transform:translateX(-2px)}30%,70%{transform:translateX(5px)}45%,55%{transform:translateX(-7px)}}
+@media(prefers-reduced-motion:reduce){.earcraft-feedback.earcraft-go,.earcraft-shake{animation:none}}

@@ -1,0 +1,135 @@
+{
+  "id": "objection-lighting-b730df37e1",
+  "game": "objection",
+  "version": "0.1.1",
+  "fingerprint": "f6bf1b43d1a89abaebbe23b58c89a32ce452518faf5136435f0ff6006a292b69",
+  "author": "Game-Anything contributors",
+  "kind": "lighting",
+  "license": "MIT",
+  "sceneDigest": "b730df37e1b3ca255441e16b6496e691760b9a646aa73df2707639730825a56b",
+  "entry": "rigs/objection-lighting-b730df37e1/index.mjs",
+  "sources": [
+    {
+      "path": "games/objection/game/court.js",
+      "sha256": "a34d734205435e4dbefb9365e730d116868d56153e3ad84baa84c6ce93d3edfd",
+      "lines": [
+        131,
+        131
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/objection/game/court.js",
+      "sha256": "a34d734205435e4dbefb9365e730d116868d56153e3ad84baa84c6ce93d3edfd",
+      "lines": [
+        132,
+        132
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/objection/game/court.js",
+      "sha256": "a34d734205435e4dbefb9365e730d116868d56153e3ad84baa84c6ce93d3edfd",
+      "lines": [
+        133,
+        133
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/objection/game/court.js",
+      "sha256": "a34d734205435e4dbefb9365e730d116868d56153e3ad84baa84c6ce93d3edfd",
+      "lines": [
+        136,
+        136
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/objection/game/court.js",
+      "sha256": "a34d734205435e4dbefb9365e730d116868d56153e3ad84baa84c6ce93d3edfd",
+      "lines": [
+        134,
+        134
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/objection/game/court.js",
+      "sha256": "a34d734205435e4dbefb9365e730d116868d56153e3ad84baa84c6ce93d3edfd",
+      "lines": [
+        33,
+        33
+      ],
+      "license": "MIT"
+    }
+  ],
+  "description": "2灯·#fff4dc/#fff1d6 30°。原作初始布光，可对任意一组主体自动取景。",
+  "api": "m.arrange([{item:可放置模块实例,size:正数,depth:0,yaw:0},...]) 按相对尺寸排布并取景，返回 anchors 数组供交互定位。自由布局则自己摆放，再用 m.frame([物体.root,自建Three对象],[0,0.32,1],1.2) 传非空 Object3D 数组、从焦点指向相机的方向、留白倍数1至5，自动布光并取景，返回 {center,radius,distance}。只在布景或宽高比改变后调用。m.light(强度倍数0至4) 可单独布光或调光。避免叠加其他主光。",
+  "profile": {
+    "lights": [
+      {
+        "kind": "HemisphereLight",
+        "args": [
+          16774364,
+          13214330,
+          1.7
+        ],
+        "lines": [
+          [
+            131,
+            131
+          ],
+          [
+            132,
+            132
+          ]
+        ]
+      },
+      {
+        "kind": "DirectionalLight",
+        "args": [
+          16773590,
+          2.4
+        ],
+        "position": [
+          -6,
+          14,
+          9
+        ],
+        "lines": [
+          [
+            133,
+            133
+          ],
+          [
+            136,
+            136
+          ],
+          [
+            134,
+            134
+          ]
+        ]
+      }
+    ],
+    "camera": {
+      "fov": 30,
+      "lines": [
+        33,
+        33
+      ]
+    }
+  },
+  "excerpts": [
+    "  const hemi = new THREE.HemisphereLight('#fff4dc', '#c9a27a', 1.7);",
+    "  scene.add(hemi);",
+    "  const sun = new THREE.DirectionalLight('#fff1d6', 2.4);",
+    "  sun.shadow.bias = -0.0008; sun.shadow.radius = 4; scene.add(sun);",
+    "  sun.position.set(-6, 14, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);",
+    "  const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 200);"
+  ],
+  "adapter": "886b29e1b8be28780b402e60007d49c972518bdd0adffc0ba54b7d5cf0a8f130",
+  "notice": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "scope": "static initial light and lens values only; framing is host code"
+}

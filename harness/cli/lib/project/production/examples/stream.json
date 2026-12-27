@@ -1,0 +1,7 @@
+{
+  "sectors":[
+    {"id":"Port","scene":"zone/district.tscn","origin":[0,0,0],"radius":16},
+    {"id":"Island","scene":"zone/district.tscn","origin":[100,0,0],"radius":16}
+  ],
+  "preloadDistance":12, "hysteresis":5
+}

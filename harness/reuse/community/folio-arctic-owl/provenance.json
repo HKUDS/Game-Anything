@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-arctic-owl",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-arctic-owl/index.mjs",
+  "sha256": "06f17c4d10d2ee79abfb86317bc9d303e2fd0ddcd1882141e7e60c37e1c8a0a3",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "d47ece578d8b7f1e98186620180524a00bea7cc645d83717dd30a5308a448370",
+    "index.mjs": "06f17c4d10d2ee79abfb86317bc9d303e2fd0ddcd1882141e7e60c37e1c8a0a3",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

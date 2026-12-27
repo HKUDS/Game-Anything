@@ -79,7 +79,7 @@ export async function blenderModel(repo, root, recipe) {
   const base = path.join(engineSource(root), 'models');
   mkdirSync(base, { recursive: true });
   const output = mkdtempSync(path.join(base, 'asset-'));
-  const script = path.join(repo, 'modes/guided/skills/ga-assets/modeling/scripts/build_asset.py');
+  const script = path.join(repo, 'integrations/skills/ga-assets/modeling/scripts/build_asset.py');
   run(blender.command, ['-b', '-t', '4', '--factory-startup', '--python-exit-code', '2',
     '--python', script, '--', path.resolve(recipe), output, '--views', '320']);
   const metrics = JSON.parse(readFileSync(path.join(output, 'metrics.json'), 'utf8'));

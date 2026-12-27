@@ -6,7 +6,7 @@ import { checkManifest } from '../../tools/assets.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { tableProblems } from '../lib/i18n.mjs';
 import { loadPackage, openBrowser, openGame, pressStart, serve } from '../../core/runtime.mjs';
-import { buildDialogueRules, compileDialogue } from '../../../modes/guided/skills/ga-narrative/tools/compile-dialogue.mjs';
+import { buildDialogueRules, compileDialogue } from '../../../integrations/skills/ga-narrative/tools/compile-dialogue.mjs';
 import { setupBakery } from './fixtures/dialogue-bakery/setup.mjs';
 
 const read = (file) => readFile(file, 'utf8');

@@ -1,0 +1,14 @@
+{
+  "assets": [
+    {
+      "path": "cover.webp",
+      "kind": "ui",
+      "source": {
+        "kind": "code",
+        "author": "Game-Anything contributors",
+        "license": "MIT",
+        "tool": "ga pack"
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weft / tension study</title>
+<style>
+body{margin:0;background:#1a1425;color:#ffefdb;font:15px system-ui}
+canvas{display:block;width:100%;height:100dvh;touch-action:none;cursor:crosshair}
+aside{position:absolute;left:4vw;top:5vh;display:grid;gap:14px;text-shadow:0 2px 4px #221428}
+i{font:italic 52px Georgia}button{border:1px solid #fbd8bc;color:inherit;background:#361d30;padding:12px;font:bold 15px Georgia;cursor:pointer}
+input{width:117px;accent-color:#ff996e}label{display:grid;gap:6px}output{color:#ffbf93}
+</style><canvas></canvas><aside><i>Weft</i>Drag to cut<br>the hanging silk.
+<label>Gust<input id="wind" type="range" min="0" max="18" value="7"></label>
+<label>Break strain<input id="strain" type="range" min="1.15" max="2.2" value="1.9" step=".05"></label>
+<button>Slash</button><button>Resew</button><output></output></aside>
+<script type="module">
+import * as T from '../../../assets/three/three.module.js'
+import {createSilk} from './index.mjs'
+const canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true});
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,80);
+scene.background=new T.Color(0x20192b);
+camera.position.set(.25,.14,8.3);camera.lookAt(-.6,-.15,0);
+const light=new T.DirectionalLight(0xffdebc,3.2);light.position.set(-4,6,4);
+const rim=new T.DirectionalLight(0xa9d6ff,2);rim.position.set(3,-2,-2);
+scene.add(light,rim,new T.HemisphereLight(0xffefe3,0x957fa5,1.2));
+const silk=new T.BufferGeometry(),cols=48,rows=34;
+let sim=createSilk({cols,rows}),broken=-1;
+const pos=new T.BufferAttribute(new Float32Array(sim.nodes.length*3),3);
+silk.setAttribute('position',pos);
+const index=new T.BufferAttribute(new Uint16Array(6*cols*rows),1);silk.setIndex(index);
+const colors=[];
+sim.nodes.forEach((p,i)=>{
+ const u=i%(cols+1),v=Math.floor(i/(cols+1)),r=Math.abs(u-24)+Math.abs(v-17);
+ const border=Math.min(u,48-u,v,34-v);
+ const dye=border===1||border===3||r===12||r===7||r<=3?0xffad47:(u+v)%4===0?0xbe193f:0xae103a;
+ colors.push(...new T.Color(dye).toArray());
+});
+silk.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+const cloth=new T.Mesh(silk,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.43,metalness:.15}));
+cloth.frustumCulled=false;scene.add(cloth);
+const gold=new T.MeshStandardMaterial({color:0xe6a44c,metalness:.66,roughness:.24});
+const sphere=new T.Mesh(new T.SphereGeometry(.87,48,32),gold);scene.add(sphere);
+const rod=new T.Mesh(new T.CylinderGeometry(.052,.052,6.5),gold);
+rod.rotation.z=Math.PI/2;rod.position.y=2.14;scene.add(rod);
+const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),0),point=new T.Vector3();
+let prev=null;
+function slash(e){
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+ ray.ray.intersectPlane(plane,point);
+ const n=prev?Math.ceil(point.distanceTo(prev)/.08):1;
+ for(let i=0;i<n;i++){const q=point.clone().lerp(prev||point,i/n);sim.cut(q.x,q.y,.12)}
+ prev=point.clone();
+}
+canvas.onpointerdown=e=>{prev=null;canvas.setPointerCapture(e.pointerId);slash(e)};
+canvas.onpointermove=e=>{if(e.buttons)slash(e)};
+const buttons=document.querySelectorAll('button');
+buttons[0].onclick=()=>{for(let i=-3;i<1.2;i+=.1)sim.cut(i,.52-.15*i,.14)};
+buttons[1].onclick=()=>{sim=createSilk({cols,rows});elapsed=0;broken=-1};
+function resize(){
+ camera.aspect=innerWidth/innerHeight;camera.position.z=Math.max(8.3,11/camera.aspect);
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);
+}
+resize();addEventListener('resize',resize);
+let last=0,elapsed=0;
+renderer.setAnimationLoop(ms=>{
+ const dt=Math.min(.04,(ms-last)*.001);last=ms;elapsed+=dt;const t=elapsed;
+ sphere.position.set(1.64*Math.sin(t*1.27),-.47+.32*Math.sin(2*t),-.68-.72*Math.cos(t*2.1));
+ const state=sim.update(dt,{wind:+wind.value,tear:+strain.value,ball:{...sphere.position,r:.91}});
+ sim.nodes.forEach((p,i)=>pos.setXYZ(i,p.x,p.y,p.z));pos.needsUpdate=true;
+ if(broken!==state.broken){broken=state.broken;const live=sim.indices();index.array.fill(0);index.array.set(live);index.needsUpdate=true;silk.setDrawRange(0,live.length);document.querySelector('output').value=broken+' links cut'}
+ silk.computeVertexNormals();renderer.render(scene,camera);
+});
+</script></html>

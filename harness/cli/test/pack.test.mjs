@@ -10,7 +10,7 @@ import sharp from 'sharp';
 import { playableIdentity } from '../lib/blind.mjs';
 import { buildPack, readBoxes, readStyle, readTitles, readGame } from '../lib/pack.mjs';
 import { dominantShare, logoText, RATIOS } from '../lib/pack-cover.mjs';
-import { judgeMotion, MOTION, motionReport, sampleTimes, seededRandomScript } from '../lib/pack-gif.mjs';
+import { judgeMotion, MOTION, sampleTimes, seededRandomScript } from '../lib/pack-gif.mjs';
 import { openBrowser } from '../../core/runtime.mjs';
 import { verificationDigest } from '../lib/registry.mjs';
 

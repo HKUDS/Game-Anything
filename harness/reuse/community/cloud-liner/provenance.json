@@ -1,0 +1,14 @@
+{
+  "id": "local-cloud-liner",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/cloud-liner/index.mjs",
+  "sha256": "c796a20e749efd8eb5ac7787566336d1936160b650c9a07bd1078767c10bdb9d",
+  "files": {
+    "index.mjs": "c796a20e749efd8eb5ac7787566336d1936160b650c9a07bd1078767c10bdb9d",
+    "demo.html": "ba98b65039542775b0fd0998f393b4d2ff8c8be6a1c8c4e7534a58265d6f61f6",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788",
+    "../atelier/view.mjs": "77f7c2c8d553b6300947e028554778d2b31bc0ccae171629a551bc3bc6e3cfea"
+  }
+}

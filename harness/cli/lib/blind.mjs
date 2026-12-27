@@ -12,22 +12,24 @@ const json = (value) => JSON.stringify(value, null, 2) + '\n';
 const validPath = (value) => text(value) && value.split('/').every((part) =>
   part && part !== '.' && part !== '..' && !/[\\:\0]/.test(part));
 
-function filesBelow(root, relative, files = []) {
+function filesBelow(root, relative, files = [], budget) {
   const file = path.join(root, relative);
   const info = lstatSync(file);
+  if (budget && (--budget.entries < 0 || (info.isFile() && (info.nlink !== 1 || (budget.bytes -= info.size) < 0))))
+    throw new UsageError('Oversized or linked observer project');
   if (info.isDirectory()) {
-    for (const name of readdirSync(file).sort()) filesBelow(root, relative + '/' + name, files);
+    for (const name of readdirSync(file).sort()) filesBelow(root, relative + '/' + name, files, budget);
   } else if (info.isFile()) {
     files.push({ relative, file });
   } else throw new UsageError(`expected a regular playable file: ${relative}`);
   return files;
 }
 
-export function playableIdentity(root, manifest, fingerprints) {
+export function playableIdentity(root, manifest, fingerprints, restricted = false) {
   const { id, version, entry } = manifest;
   if (!validPath(entry) || !entry.includes('/')) throw new UsageError('entry must be inside a playable directory');
   const scope = entry.split('/')[0];
-  const files = filesBelow(root, scope);
+  const files = filesBelow(root, scope, [], restricted ? { entries: 8192, bytes: 128 * 1024 * 1024 } : undefined);
   const hash = createHash('sha256').update(JSON.stringify({ id, version, entry }));
   for (const { relative, file } of files) {
     const bytes = readFileSync(file);
@@ -65,7 +67,7 @@ export function makeBlindPack(pkg, repo, out) {
   writeFileSync(path.join(root, 'RUN.md'),
     '# Run the blind playtest\n\nOpen the entry URL and follow PLAYTEST.md.\n',
     { flag: 'wx' });
-  copyFileSync(path.join(repo, 'modes/guided/skills', 'ga-blind-playtest', 'PLAYTEST-V2.md'), path.join(root, 'PLAYTEST.md'));
+  copyFileSync(path.join(repo, 'integrations/skills', 'ga-blind-playtest', 'PLAYTEST-V2.md'), path.join(root, 'PLAYTEST.md'));
   return root;
 }
 

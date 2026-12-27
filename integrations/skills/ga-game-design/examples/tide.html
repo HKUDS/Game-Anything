@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heron Tide</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eee8d7;color:#203d38;font:16px/1.45 system-ui}
+main{width:min(94%,560px);margin:4vh auto}
+header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:italic 42px Georgia;margin:0}
+button{font:inherit;color:inherit;background:#fffaf0;cursor:pointer;border:1px solid #977f62;border-radius:12px;padding:10px}
+button:active{transform:translateY(2px)}
+section button{flex:1;background:#235c59;color:#fffaf0;padding:18px 0;border:0}
+section button.danger{background:#963e27}
+strong{display:block;font: bold 18px Georgia}
+svg{width:100%;height:94px;display:block}
+output{display:block;padding:12px 0;font-weight:bold;min-height:3em}
+nav{flex-wrap:wrap;border-top:1px solid #977f62;padding-top:14px}
+small{letter-spacing:.1em}
+#trail{font:16px monospace}
+</style>
+<main>
+<header><h1>Heron Tide</h1><b id="score"></b></header>
+<p>Land 18 fish in eight casts. Stay on a bank for +1. <span id="rule"></span> Cast into a dive and lose that catch and your streak.</p>
+<small id="phase"></small>
+<section><button id="west"></button><button id="east"></button></section>
+<output id="result"></output>
+<div id="forecast"></div>
+<p id="trail"></p>
+<nav><button id="retry">Retry</button><button id="swap">Next tide</button><button id="mode"></button></nav>
+</main>
+<script src="tide.js"></script>
+<script>
+const el = id => document.getElementById(id);
+let state = start(), route = '';
+function render() {
+  const {chart,threshold,turn,score,last,strike,hit,gain,bonus} = state;
+  const row = tides[chart][turn], next = tides[chart][turn+1];
+  el('score').textContent = score+' / 18';
+  el('phase').textContent = ['SPRING','NEAP','FLOOD'][chart]+' · '+(threshold===1?'EARLY · '+(chart===2?'ONE SOLUTION':'UNWINNABLE'):'TUNED')+' · '+(row?'CAST '+(turn+1):score>=18?'NET FULL':'SHORT BY '+(18-score));
+  el('mode').textContent = threshold===1?'Try tuned':'Try early';
+  el('rule').textContent = (threshold===1?'Any catch':'A 3-fish shoal (before bonus)')+' draws a dive there next turn.';
+  for (const [i,id] of ['west','east'].entries()) {
+    const button = el(id);
+    button.disabled = !row;
+    button.className = row && strike===i?'danger':'';
+    const fish = Array.from({length:Number(row?.[i]||0)},(_,j)=>
+      `<g transform="translate(${42+j%2*72} ${23+j*24})"><path fill="#fac575" d="M-29 -10L-16 0Q0 -19 23 0Q0 19 -16 0L-29 10Z"/><circle cx="12" cy="-2" r="2" fill="#203d38"/></g>`).join('');
+    button.innerHTML = (i?'East · D':'West · A')+`<svg viewBox="0 0 160 94" aria-hidden="true">${fish}</svg><strong>`+
+      (!row?'Closed':strike===i?'Dive! 0':row[i]+(last===i?' + 1':''))+'</strong>';
+  }
+  el('result').textContent = !turn?'Choose a bank to cast.':(route.endsWith('W')?'West':'East')+(hit?' · stolen! Streak lost.':' · +'+gain+(bonus?' including streak':''));
+  el('forecast').textContent = next?'Next shoals · West '+next[0]+' / East '+next[1]:row?'Last cast':'Try another route or switch tides.';
+  el('trail').textContent = 'Log · '+route.padEnd(8,'·').split('').join(' ');
+}
+function play(i) {
+  const after = cast(state,i);
+  if(after===state) return;
+  state=after;
+  route+=i?'E':'W';
+  render();
+}
+function reset(chart=state.chart,threshold=state.threshold) {
+  state=start(chart,threshold);
+  route='';
+  render();
+}
+el('west').onclick=()=>play(0);
+el('east').onclick=()=>play(1);
+el('retry').onclick=()=>reset();
+el('swap').onclick=()=>reset((state.chart+1)%tides.length);
+el('mode').onclick=()=>reset(state.chart,4-state.threshold);
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.code==='KeyA'||e.code==='KeyD')play(Number(e.code==='KeyD'));
+});
+render();
+</script>
+</html>

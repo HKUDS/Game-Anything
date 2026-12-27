@@ -1,0 +1,72 @@
+{
+  "schema": "ga.hub.extension/1",
+  "id": "beacon",
+  "version": "1.1.0",
+  "kind": "asset",
+  "source": null,
+  "authors": [
+    "game-anything"
+  ],
+  "parents": [],
+  "targets": [
+    {
+      "adapter": "godot",
+      "platform": "macos",
+      "tested": [
+        "4.7.2"
+      ]
+    }
+  ],
+  "permissions": {
+    "display": true,
+    "evaluate": true,
+    "reuse": true,
+    "distribute": true,
+    "modify": true,
+    "commercial": true,
+    "environment": true
+  },
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "dependencies": [],
+  "example": "project.godot",
+  "effects": [
+    "art.lighthouse"
+  ],
+  "files": [
+    {
+      "path": "beacon.gd",
+      "license": "MIT"
+    },
+    {
+      "path": "LICENSE",
+      "license": "MIT"
+    },
+    {
+      "path": "demo.gd",
+      "license": "MIT"
+    },
+    {
+      "path": "demo.tscn",
+      "license": "MIT"
+    },
+    {
+      "path": "project.godot",
+      "license": "MIT"
+    }
+  ],
+  "title": {
+    "zh": "岬角灯塔",
+    "en": "Cape light"
+  },
+  "guide": {
+    "zh": "改变塔高和灯色，用 lit 控制旋转探照灯。",
+    "en": "Adjust height and tint. Switch the rotating spotlight with lit."
+  },
+  "failure": {
+    "zh": "高度小于 3 米无法装配。",
+    "en": "Height must be at least 3 m."
+  },
+  "testedAt": "2026-12-26",
+  "changes": "Standalone component. Package and script checks only. Native runtime verification pending."
+}

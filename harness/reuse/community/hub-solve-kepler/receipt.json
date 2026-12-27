@@ -1,0 +1,22 @@
+{
+  "id": "51a6e73d4d74efdb",
+  "pack": "auto-orbit-8f4624622085",
+  "packVersion": "1.0.0+2cca978f938b",
+  "bytes": 6265,
+  "version": "1.0.0+2cca978f938b",
+  "license": "MIT",
+  "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+  "sha256": "0d4c1b6bb25f5042a2ed2b90a41bda689fc75bad1656a6ea85d5f18777532423",
+  "entry": "behavior.mjs",
+  "author": "Game-Anything Team",
+  "origin": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/orbit",
+  "files": {
+    "behavior.mjs": "b8320257ccb04bb23e553c561dd06aadf8f0fd880883bc6fd5f5e32f748e3361",
+    "provenance.json": "120e7c5843a91655d098160cec92eea462cb05a9c8f7b327917d7e9b6dd3ed51",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "README.md": "38d72e2098e188811bdff2597295cca41a31b87bfe5c833b0c6c97510e6c7cc9",
+    "demo.html": "49da486c2e9a114c6606937a5a4b91e6c9e2ef96d7cfb53bff3ef68dded12442"
+  },
+  "changes": "Original behavior, license and provenance. Preview instructions updated in README. Local demo.html uses the two archive inputs on the main thread.",
+  "archiveReadmeSha256": "a3e55b804c7e13dbae98e7e5e693f19e45c2305a50ff50fd09e73b3dbdbf95fd"
+}

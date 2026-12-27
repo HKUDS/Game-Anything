@@ -1,0 +1,534 @@
+{
+  "windows": [
+    [
+      0,
+      6,
+      11
+    ],
+    [
+      1,
+      8,
+      13
+    ],
+    [
+      3,
+      9,
+      14
+    ]
+  ],
+  "rows": [
+    0,
+    2,
+    4
+  ],
+  "log": [
+    {
+      "input": null,
+      "state": {
+        "outcome": "playing",
+        "level": 1,
+        "lastAction": "重开本局",
+        "clicks": 0,
+        "turn": 0,
+        "decisionsRemaining": 3,
+        "reserve": 0,
+        "payoff": {
+          "g1": 0,
+          "g2": 0,
+          "g3": 0,
+          "total": 0,
+          "reserve": 0,
+          "turn": 0,
+          "window": 0
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 0,
+          "rule": 0
+        }
+      },
+      "title": ""
+    },
+    {
+      "input": {
+        "point": [
+          550,
+          207
+        ]
+      },
+      "state": {
+        "outcome": "playing",
+        "level": 1,
+        "lastAction": "向「低轨导航」强播 7 拍",
+        "clicks": 2,
+        "turn": 1,
+        "decisionsRemaining": 2,
+        "reserve": 0,
+        "payoff": {
+          "g1": 7,
+          "g2": 1,
+          "g3": 1,
+          "total": 9,
+          "reserve": 0,
+          "turn": 1,
+          "window": 6
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 7
+        }
+      },
+      "title": ""
+    },
+    {
+      "input": {
+        "point": [
+          689,
+          512
+        ]
+      },
+      "state": {
+        "outcome": "playing",
+        "level": 1,
+        "lastAction": "向「中距信标」强播 7 拍",
+        "clicks": 4,
+        "turn": 2,
+        "decisionsRemaining": 1,
+        "reserve": 0,
+        "payoff": {
+          "g1": 8,
+          "g2": 8,
+          "g3": 2,
+          "total": 18,
+          "reserve": 0,
+          "turn": 2,
+          "window": 11
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 7
+        }
+      },
+      "title": ""
+    },
+    {
+      "input": {
+        "point": [
+          315,
+          466
+        ]
+      },
+      "state": {
+        "outcome": "playing",
+        "level": 1,
+        "lastAction": "向「远港载波」强播 7 拍",
+        "clicks": 6,
+        "turn": 3,
+        "decisionsRemaining": 0,
+        "reserve": 0,
+        "payoff": {
+          "g1": 9,
+          "g2": 9,
+          "g3": 9,
+          "total": 27,
+          "reserve": 0,
+          "turn": 3,
+          "window": -1
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 7
+        }
+      },
+      "title": ""
+    },
+    {
+      "input": "#transmit",
+      "state": {
+        "outcome": "cleared",
+        "level": 1,
+        "lastAction": "封盘发射",
+        "clicks": 7,
+        "turn": 3,
+        "decisionsRemaining": 0,
+        "reserve": 0,
+        "payoff": {
+          "g1": 9,
+          "g2": 9,
+          "g3": 9,
+          "total": 27,
+          "reserve": 0,
+          "turn": 3,
+          "window": -1
+        },
+        "settlement": {
+          "g1": 9,
+          "g2": 9,
+          "g3": 9,
+          "total": 27,
+          "base": 27,
+          "reserveUsed": 0,
+          "fulfilled": 3,
+          "score": 27
+        },
+        "solutionKey": "0S1|1S1|2S1",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 7
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": "#next",
+      "state": {
+        "outcome": "playing",
+        "level": 2,
+        "lastAction": "重开本局",
+        "clicks": 0,
+        "turn": 0,
+        "decisionsRemaining": 3,
+        "reserve": 3,
+        "payoff": {
+          "g1": 0,
+          "g2": 0,
+          "g3": 0,
+          "total": 0,
+          "reserve": 3,
+          "turn": 0,
+          "window": 1
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 0,
+          "rule": 0
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": {
+        "point": [
+          604,
+          219
+        ]
+      },
+      "state": {
+        "outcome": "playing",
+        "level": 2,
+        "lastAction": "向「医疗舱」强播 4 拍",
+        "clicks": 2,
+        "turn": 1,
+        "decisionsRemaining": 2,
+        "reserve": 3,
+        "payoff": {
+          "g1": 4,
+          "g2": 1,
+          "g3": 1,
+          "total": 6,
+          "reserve": 3,
+          "turn": 1,
+          "window": 8
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 4
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": {
+        "point": [
+          550,
+          575
+        ]
+      },
+      "state": {
+        "outcome": "playing",
+        "level": 2,
+        "lastAction": "向「采矿队列」强播 4 拍",
+        "clicks": 4,
+        "turn": 2,
+        "decisionsRemaining": 1,
+        "reserve": 3,
+        "payoff": {
+          "g1": 5,
+          "g2": 5,
+          "g3": 2,
+          "total": 12,
+          "reserve": 3,
+          "turn": 2,
+          "window": 13
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 4
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": {
+        "point": [
+          315,
+          254
+        ]
+      },
+      "state": {
+        "outcome": "playing",
+        "level": 2,
+        "lastAction": "向「殖民船」强播 7 拍",
+        "clicks": 6,
+        "turn": 3,
+        "decisionsRemaining": 0,
+        "reserve": 3,
+        "payoff": {
+          "g1": 6,
+          "g2": 6,
+          "g3": 9,
+          "total": 21,
+          "reserve": 3,
+          "turn": 3,
+          "window": -1
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 7
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": "#transmit",
+      "state": {
+        "outcome": "cleared",
+        "level": 2,
+        "lastAction": "封盘发射",
+        "clicks": 7,
+        "turn": 3,
+        "decisionsRemaining": 0,
+        "reserve": 3,
+        "payoff": {
+          "g1": 6,
+          "g2": 6,
+          "g3": 9,
+          "total": 21,
+          "reserve": 3,
+          "turn": 3,
+          "window": -1
+        },
+        "settlement": {
+          "g1": 6,
+          "g2": 6,
+          "g3": 9,
+          "total": 22,
+          "base": 21,
+          "reserveUsed": 1,
+          "fulfilled": 3,
+          "score": 22
+        },
+        "solutionKey": "0S0|1S0|2S1",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 7
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": "#next",
+      "state": {
+        "outcome": "playing",
+        "level": 3,
+        "lastAction": "重开本局",
+        "clicks": 0,
+        "turn": 0,
+        "decisionsRemaining": 3,
+        "reserve": 4,
+        "payoff": {
+          "g1": 0,
+          "g2": 0,
+          "g3": 0,
+          "total": 0,
+          "reserve": 4,
+          "turn": 0,
+          "window": 3
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 0,
+          "rule": 0
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": {
+        "point": [
+          680,
+          301
+        ]
+      },
+      "state": {
+        "outcome": "playing",
+        "level": 3,
+        "lastAction": "向「迷途探测器」强播 7 拍",
+        "clicks": 2,
+        "turn": 1,
+        "decisionsRemaining": 2,
+        "reserve": 4,
+        "payoff": {
+          "g1": 7,
+          "g2": 1,
+          "g3": 1,
+          "total": 9,
+          "reserve": 4,
+          "turn": 1,
+          "window": 9
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 7
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": {
+        "point": [
+          475,
+          559
+        ]
+      },
+      "state": {
+        "outcome": "playing",
+        "level": 3,
+        "lastAction": "向「难民渡轮」强播 4 拍",
+        "clicks": 4,
+        "turn": 2,
+        "decisionsRemaining": 1,
+        "reserve": 4,
+        "payoff": {
+          "g1": 8,
+          "g2": 5,
+          "g3": 2,
+          "total": 15,
+          "reserve": 4,
+          "turn": 2,
+          "window": 14
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 4
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": {
+        "point": [
+          370,
+          164
+        ]
+      },
+      "state": {
+        "outcome": "playing",
+        "level": 3,
+        "lastAction": "向「舰队旗舰」强播 7 拍",
+        "clicks": 6,
+        "turn": 3,
+        "decisionsRemaining": 0,
+        "reserve": 4,
+        "payoff": {
+          "g1": 9,
+          "g2": 6,
+          "g3": 9,
+          "total": 24,
+          "reserve": 4,
+          "turn": 3,
+          "window": -1
+        },
+        "settlement": null,
+        "solutionKey": "",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 7
+        }
+      },
+      "title": "班次接通"
+    },
+    {
+      "input": "#transmit",
+      "state": {
+        "outcome": "cleared",
+        "level": 3,
+        "lastAction": "封盘发射",
+        "clicks": 7,
+        "turn": 3,
+        "decisionsRemaining": 0,
+        "reserve": 4,
+        "payoff": {
+          "g1": 9,
+          "g2": 6,
+          "g3": 9,
+          "total": 24,
+          "reserve": 4,
+          "turn": 3,
+          "window": -1
+        },
+        "settlement": {
+          "g1": 9,
+          "g2": 6,
+          "g3": 9,
+          "total": 24,
+          "base": 24,
+          "reserveUsed": 0,
+          "fulfilled": 3,
+          "score": 24
+        },
+        "solutionKey": "0S1|1S0|2S1",
+        "partEffect": {
+          "id": "wave-orchestra",
+          "signal": 1,
+          "rule": 7
+        }
+      },
+      "title": "全频道黎明"
+    }
+  ],
+  "errors": []
+}

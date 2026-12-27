@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 import { actionRpgFiles } from '../materialize.mjs';
 
-const structureBytes = readFileSync(new URL('../../../skills/ga-game-design/structures/action-rpg.json', import.meta.url));
+const structureBytes = readFileSync(new URL('../../../../../integrations/skills/ga-game-design/structures/action-rpg.json', import.meta.url));
 const digest = createHash('sha256').update(structureBytes).digest('hex');
 
 for (const fill of ['default', 'area']) {

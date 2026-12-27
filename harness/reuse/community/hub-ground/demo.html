@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>沿航线采样山脊地形高度和机场平地</title>
+<style>body{margin:6vh auto;width:84%;background:#f8f5ed;color:#253934;font:20px/1.55 system-ui}button{font:inherit;background:#1f594e;color:white;padding:6px 18px;border:0;border-radius:6px}pre{white-space:pre-wrap;max-height:38vh;overflow:auto;background:white;padding:14px}</style>
+<h2>沿航线采样山脊地形高度和机场平地</h2><p>一维剖面，坐标和高度用米，宿主生成网格。</p><button>切换输入</button>
+<pre id="input"></pre><pre id="output"></pre>
+<script type="module">
+import {ground} from './behavior.mjs';
+const samples=[[{"base": 100, "a1": 50, "p1": 0, "a2": 10, "p2": 0, "a3": 20, "p3": 0, "ridgeH": 250, "ridgeX": 3000, "goal": 10000, "field": 25}, 0], [{"base": 100, "a1": 50, "p1": 0, "a2": 10, "p2": 0, "a3": 20, "p3": 0, "ridgeH": 250, "ridgeX": 3000, "goal": 10000, "field": 25}, 3000]];
+let i=0;
+function render(){
+ const args=structuredClone(samples[i]);
+ document.querySelector('#input').textContent='ground('+JSON.stringify(args).slice(1,-1)+')';
+ document.querySelector('#output').textContent=JSON.stringify(ground(...args),null,2);
+}
+document.querySelector('button').onclick=()=>{i=1-i;render()};
+render();
+</script>

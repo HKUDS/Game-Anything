@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -148,7 +149,16 @@ test('canvas-only the scene-editor export keeps the real browser and env gates, 
   assert.ok((await readFile(path.join(path.dirname(output), 'index.wasm'))).length > 100_000);
 
   const args = [cli, 'verify', root, '--only', 'launch,render,input,restart,i18n,copy,readability,env', '--json'];
-  const report = JSON.parse((await exec(process.execPath, args, { maxBuffer: 8 * 1024 * 1024 })).stdout);
+  // Exercise the declared sorting policy, not a policy trained from sparse rewards.
+  // Approve only the reviewed fixture bytes in a disposable, per-test store.
+  const env = { ...process.env, GA_TRUST_STORE: path.join(work, 'trust.json') };
+  assert.equal(manifest.baselines.informed, 'agents/sample.mjs');
+  const sample = await readFile(path.join(root, manifest.baselines.informed));
+  assert.equal(createHash('sha256').update(sample).digest('hex'),
+    '95f5cd173e7fc6bb3718254aa7759cfb7fb2643ed35bc167c3844442aa96ec12');
+  await exec(process.execPath, [cli, 'trust', root, '--policy', 'informed'], { env });
+  const report = JSON.parse((await exec(process.execPath, args, { env, maxBuffer: 8 * 1024 * 1024 })).stdout);
+  assert.deepEqual(report.suites.env.details.trustedPolicies.map(p => p.file), [manifest.baselines.informed]);
   for (const [name, suite] of Object.entries(report.suites)) {
     t.diagnostic(`${name} ${suite.status} · ${suite.summary}`);
     assert.equal(suite.status, ['copy', 'readability'].includes(name) ? 'NOT_APPLICABLE' : 'PASS', suite.summary);

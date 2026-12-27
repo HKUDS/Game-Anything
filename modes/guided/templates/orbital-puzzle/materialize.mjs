@@ -157,7 +157,7 @@ export function orbitalFiles(name = 'default', options = {}) {
   const cohorts = 'rules/' + name + '.cohorts.json';
   if (existsSync(path.join(root, cohorts))) levels.mortalityCohorts = load(cohorts);
   const domain = read('rules/domain.js');
-  const scoreStructure = load('../../skills/ga-game-design/structures/orbital-puzzle.json');
+  const scoreStructure = load('../../../../integrations/skills/ga-game-design/structures/orbital-puzzle.json');
   const score = rules.campaign.legs.map((_, i, legs) => {
     const index = Math.round(i / Math.max(1, legs.length - 1) * (scoreStructure.levels.length - 1));
     const { tension, rest } = scoreStructure.levels[index];
@@ -180,7 +180,7 @@ export function orbitalFiles(name = 'default', options = {}) {
     'game/data/environment.source.txt': '',
     'game/data/domain.source.txt': domain,
     'game/rules.js': compileRules(rules, '', domain),
-    'game/tutorial.mjs': read('../../skills/ga-ux-flow/kit/tutorial.mjs'),
+    'game/tutorial.mjs': read('../../../../integrations/skills/ga-ux-flow/kit/tutorial.mjs'),
     ...Object.fromEntries(['ga-kernel.js', 'shell.css', 'tutorial.css'].map((file) => ['game/' + file, shared(file)])),
     ...Object.fromEntries(['shell.js', 'scene.js', 'scene.css'].map((file) => ['game/' + file, read('game/' + file)])),
     'agents/informed.mjs': read('agents/informed.mjs'),

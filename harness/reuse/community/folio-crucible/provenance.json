@@ -1,0 +1,16 @@
+{
+  "id": "local-folio-crucible",
+  "version": "1.0.0",
+  "license": "MIT",
+  "contributor": "https://github.com/TAN-Yiyang",
+  "contribution": "https://github.com/HKUDS/Game-Anything/pull/93",
+  "source": "harness/reuse/community/folio-crucible/index.mjs",
+  "sha256": "f443c409768f71e9a79abe616b3f361e6b396527bd6fd77ee56802a143c2397d",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "d8f6d28324bdc84eedd67add2b7dc4491a8fe7afb785bdd6290206d83f07189b",
+    "index.mjs": "f443c409768f71e9a79abe616b3f361e6b396527bd6fd77ee56802a143c2397d",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

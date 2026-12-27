@@ -1,0 +1,22 @@
+{
+  "id": "9fb2f75c6cfba842",
+  "pack": "auto-bridge-5559ae59176e",
+  "packVersion": "1.0.0+2e65a31cbbe4",
+  "bytes": 6696,
+  "version": "1.0.0+2e65a31cbbe4",
+  "license": "MIT",
+  "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+  "sha256": "faae6633bf372b861e5595db078439df396b144e9c65d3ee82560688f0bba9c9",
+  "entry": "behavior.mjs",
+  "author": "Game-Anything Team",
+  "origin": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/bridge",
+  "files": {
+    "behavior.mjs": "94dcbb2f8d4a6a5e322d8a4ffa141eeed3e8c20ab63149561bd10d81a24eebdc",
+    "provenance.json": "a9dedc54a867d34a633d47e19e5e78291f24c3c89fdaba028e47b8ff7222dc42",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "README.md": "176c3b4f63b917cbbc37e6f33879adad85b6be6139e6aa130794d8f273657e32",
+    "demo.html": "e1c58cc4161098a16564b8020392f997a42146569ff5a8be0c2e7aa2088a61b4"
+  },
+  "changes": "Original behavior, license and provenance. Preview instructions updated in README. Local demo.html uses the two archive inputs on the main thread.",
+  "archiveReadmeSha256": "909a9df73bf3590baadac7fb4f3df18a114d0729fa63691156c67fa0309d08bb"
+}

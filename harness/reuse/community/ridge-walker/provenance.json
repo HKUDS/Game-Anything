@@ -1,0 +1,12 @@
+{
+  "id": "local-ridge-walker",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/ridge-walker/index.mjs",
+  "sha256": "a09489bef6094ce34e744975ccd2de743f6629c7d3e330eb7a59f0466f219255",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "e221cdbe366b8669999bcb345818650d4185455312ba589b2a8e84df8e402ca3",
+    "index.mjs": "a09489bef6094ce34e744975ccd2de743f6629c7d3e330eb7a59f0466f219255"
+  }
+}

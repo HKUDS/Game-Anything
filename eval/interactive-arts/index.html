@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十种动法 · Game Anything</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f0e6;color:#211f1b;font:15px/1.45 system-ui}
+header,main,footer{margin:auto;width:min(93vw,1520px)}
+header,footer,nav,div.line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:1px solid;padding:26px 0 18px;align-items:flex-end}
+h1{font:650 clamp(32px,4.4vw,66px)/1.1 serif;letter-spacing:.06em;margin:7px 0 0}
+small,em,b{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.1em;color:#9c3922}
+em{border-radius:50%;background:#b33318;color:#fff;padding:9px 10px}
+aside{max-width:320px;text-align:right;color:#614e40}
+main{display:grid;grid-template-columns:repeat(6,1fr);gap:32px 16px;margin:24px auto 42px}
+a{grid-column:span 2;display:block;text-decoration:none;color:inherit;min-width:0}
+a:nth-child(5n + 1),a:nth-child(5n + 2){grid-column:span 3}
+a:focus-visible{outline:3px solid #cd491c}
+a:hover strong{color:#a0351b}
+img{display:block;width:100%;aspect-ratio:5/3;object-fit:cover;object-position:left;transition:object-position .01s step-end}
+@media(hover:hover){a:hover img{object-position:right}}
+div.line{margin-top:12px}
+strong{font:600 clamp(19px,1.7vw,26px) serif}
+p{font-size:14px;color:#634f3c;margin:6px 0}
+b{margin-right:12px}
+footer{border-top:1px solid #a39687;padding:20px 0 34px;color:#5b4e42}
+dialog{padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#17171d;color:white}
+body:has(dialog[open]){overflow:hidden}
+nav{padding:0 3vw;height:58px;background:#191821}
+nav span{flex:1;color:#dbcab5;font-size:13px}
+button{border:0;background:#393640;color:white;border-radius:40px;padding:6px 16px;font:18px system-ui;cursor:pointer}
+button:hover{background:#ae4427}
+iframe{width:100%;height:calc(100dvh - 58px);display:block;border:0}
+@media(max-width:910px){main{grid-template-columns:1fr 1fr}main a:nth-child(n){grid-column:span 1}}
+@media(max-width:660px){main{grid-template-columns:1fr;gap:18px}header{display:block}aside{text-align:left;margin-top:12px}nav span{display:none}nav strong{flex:1}button{padding:6px 12px}}
+</style>
+<header><div><small>GAME ANYTHING　/　02　　INTERACTIVE ARTS</small><h1>十种动法</h1></div><aside>点击画面开始体验。每件都有一个小目标，达成时读数旁会亮起 ◆</aside></header>
+<main></main>
+<footer>THREE.JS　/　MIT　<span>实时生成 · 支持离线运行</span></footer>
+<dialog><nav><strong></strong><span></span><button aria-label="上一件">←</button><button aria-label="下一件">→</button><button aria-label="关闭">×</button></nav><iframe title="互动美术"></iframe></dialog>
+<script type="module">
+const list=await fetch('rows.json').then(r=>r.json())
+const goals=['探索全部三段山水','在亮色站台停稳一次','蓄力过半击中靶心','让游龙翻身两次','点亮右侧的星门','找到青花浪纹','奏出十六个音符','吃到两颗糖果','抵达第五处观景点','从雁阵变成环绕']
+const dialog=document.querySelector('dialog'),iframe=document.querySelector('iframe')
+let index=0
+function visit(i){
+ index=(i+list.length)%list.length
+ const row=list[index]
+ document.querySelector('nav strong').textContent=row.title
+ document.querySelector('nav span').textContent='◆　'+goals[index]
+ iframe.src=row.entry.slice(5)
+ if(!dialog.open)dialog.showModal()
+}
+for(const [i,row] of list.entries()){
+ const a=document.createElement('a')
+ a.href=row.entry.slice(5)
+ a.innerHTML='<img src="'+row.id+'.jpg" alt="'+row.query+'"><div class="line"><strong><b>'+String(i+1).padStart(2,'0')+'</b>'+row.title+'</strong><small>'+row.query+' ↗</small></div><p>'+row.hint+'</p>'
+ a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();visit(i)}}
+ document.querySelector('main').append(a)
+}
+const [prev,next,close]=document.querySelectorAll('button')
+prev.onclick=()=>visit(index-1)
+next.onclick=()=>visit(index+1)
+close.onclick=()=>dialog.close()
+dialog.onclose=()=>iframe.src='about:blank'
+function key(e){
+ if(!dialog.open)return
+ if(e.key==='ArrowLeft')visit(index-1)
+ if(e.key==='ArrowRight')visit(index+1)
+ if(e.key==='Escape')dialog.close()
+}
+iframe.onload=()=>iframe.contentWindow.addEventListener('keydown',key)
+addEventListener('keydown',key)
+</script></html>

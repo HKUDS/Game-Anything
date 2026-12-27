@@ -117,7 +117,7 @@ function inlineCss(source, base, resolve, parents) {
     });
 }
 
-export function prepareResources(gameDir, entry, { single, canvasImages, declarations: declared = {}, notices }) {
+export function prepareResources(gameDir, entry, { single, canvasImages, inlineFonts = false, declarations: declared = {}, notices }) {
   const root = realpathSync(gameDir);
   const entryUrl = pathToFileURL(entry);
   const declarations = new Set();
@@ -136,6 +136,19 @@ export function prepareResources(gameDir, entry, { single, canvasImages, declara
   }
   const files = gameFiles(root);
   const data = resourceTable(root, files, { single, canvasImages, declarations });
+  // file: fonts are cross-origin in Chromium, even when next to the stylesheet.
+  if (inlineFonts) {
+    for (const relative of files.filter(name => /\.(?:html?|css)$/i.test(name))) {
+      const file = path.join(root, relative);
+      const before = readFileSync(file, 'utf8');
+      const after = before.replace(/(url\(\s*|href\s*=\s*)(["']?)([^"'()\s]+\.(?:woff2?|otf|ttf))\2/gi,
+        (matched, prefix, quote, url) => {
+          const target = localResource(root, pathToFileURL(file), url).file;
+          return prefix + quote + dataUri(contentType(target), readFileSync(target)) + quote;
+        });
+      if (before !== after) writeFileSync(file, after);
+    }
+  }
   const html = readFileSync(entry, 'utf8');
   const relativeRoot = path.relative(path.dirname(entry), root);
   const boot = bootstrap(data, relativeRoot ? webPath(relativeRoot) + '/' : './', {

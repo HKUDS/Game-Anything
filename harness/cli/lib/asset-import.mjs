@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { ART_LINES, OPEN_ASSET_LICENSE, assetAttribution, checkManifest, loadManifest, manifestPath } from '../../tools/assets.mjs';
+import { ART_LINES, OPEN_ASSET_LICENSE, assetAttribution, loadManifest, manifestPath } from '../../tools/assets.mjs';
 import { escapeHTML, sha256 as digest } from './encoding.mjs';
 import { engineSource } from './package-layout.mjs';
 import { openBrowser } from '../../core/runtime.mjs';
@@ -17,7 +17,7 @@ const MAX_BYTES = 64 * 1024 * 1024;
 const IMAGES = { '.png': 'png', '.webp': 'webp' };
 const AUDIO = { '.wav': 'wav', '.ogg': 'ogg', '.oga': 'ogg', '.opus': 'ogg', '.mp3': 'mp3',
   '.flac': 'flac', '.m4a': 'mov', '.aac': 'aac' };
-const artKit = readFileSync(new URL('../../../modes/guided/skills/ga-art-direction/kit/unify.js', import.meta.url));
+const artKit = readFileSync(new URL('../../../integrations/skills/ga-art-direction/kit/unify.js', import.meta.url));
 const json = (value) => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
 const text = (value) => typeof value === 'string' && !!value.trim();
@@ -480,7 +480,7 @@ function modelMetrics(root, textures) {
 async function renderModelPreviews(body, previewClips) {
   const repo = new URL('../../../', import.meta.url);
   const modules = new Map([
-    ['/preview.mjs', 'modes/guided/skills/ga-assets/kit/model-preview.mjs'],
+    ['/preview.mjs', 'integrations/skills/ga-assets/kit/model-preview.mjs'],
     ...['three.module.js', 'three.core.js'].map((name) =>
       [`/three/${name}`, `modes/guided/starters/3d/game/assets/three/${name}`]),
     ...['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js'].map((name) =>
@@ -1094,7 +1094,7 @@ function publish(pkg, work) {
 }
 
 /**
- * Convert a local source into runtime assets. See modes/guided/skills/ga-assets for recipes and provenance.
+ * Convert a local source into runtime assets. See integrations/skills/ga-assets for recipes and provenance.
  * Identical input bytes, provenance and recipe reuse the owned bundle.
  */
 export async function importAsset(pkg, options = {}) {

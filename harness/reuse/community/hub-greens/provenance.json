@@ -1,0 +1,55 @@
+{
+  "extraction": "gamehub-js-v2",
+  "globals": [],
+  "origin": {
+    "author": "Game-Anything Team",
+    "buildDigest": "sha256:335c698c5cce47428e9476ce6d726b0d7522e076e37e3441baf37c0a3e014377",
+    "entry": {
+      "bytes": 16718,
+      "path": "game/rules.js",
+      "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4"
+    },
+    "files": {
+      "game/rules.js": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4"
+    },
+    "game": "traffic",
+    "id": "traffic",
+    "license": "MIT",
+    "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "name": {
+      "en": "Green Wave",
+      "zh": "一路绿灯"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/traffic",
+    "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+    "sha256": "4b87619eb430157de36f3a040939b7809345d0b54e4ad4bb2274406f5e8d9a6a",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.1"
+  },
+  "ranges": [
+    {
+      "file": "game/rules.js",
+      "from": 10,
+      "symbol": "LOST",
+      "to": 10
+    },
+    {
+      "file": "game/rules.js",
+      "from": 11,
+      "symbol": "PHASES",
+      "to": 11
+    },
+    {
+      "file": "game/rules.js",
+      "from": 12,
+      "symbol": "L",
+      "to": 12
+    },
+    {
+      "file": "game/rules.js",
+      "from": 84,
+      "symbol": "greens",
+      "to": 90
+    }
+  ]
+}

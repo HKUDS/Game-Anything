@@ -1,0 +1,44 @@
+{
+  "game": "brushwalk",
+  "version": "1.3.0",
+  "author": "Game-Anything contributors",
+  "roots": [
+    "harvest"
+  ],
+  "sources": [
+    {
+      "path": "games/brushwalk/game/touch.js",
+      "symbol": "wing",
+      "lines": [
+        2,
+        2
+      ],
+      "sha256": "4e0f4a4e918fc59c21fa88a1c730ec27f0b1d20e55b9c46a344bc31fed8f70e6",
+      "license": "MIT"
+    },
+    {
+      "path": "games/brushwalk/game/harvest.js",
+      "symbol": "harvest",
+      "lines": [
+        4,
+        222
+      ],
+      "sha256": "0aeb2d46987c5d59a92ded5c5a8558348640911f98da858768869263bc584482",
+      "license": "MIT"
+    }
+  ],
+  "api": "const item=create({THREE,scene,camera}); item.place(0,0,0,3,0); // 脚底中心x,y,z,最大边长,朝向弧度；自动加入场景。 每帧 item.update(t); t为秒。 item.root 为 Three.Group；item.dispose();",
+  "view": [
+    1,
+    2,
+    4.3,
+    0,
+    0.8,
+    0
+  ],
+  "engine": "THREE r187",
+  "source": "AST declaration closure",
+  "adapter": "reviewed host bindings",
+  "license": "MIT",
+  "licenseSHA256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+}

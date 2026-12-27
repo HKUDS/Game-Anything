@@ -1,0 +1,123 @@
+{
+  "id": "traffic-queues",
+  "source": "games/traffic/game/rules.js",
+  "sha256": "e0c8be2dbe42f847649b0ffa91f7e4bb14bd160c8fd153239517647d133f19d4",
+  "params": {
+    "approach": [
+      "S",
+      "k",
+      "i",
+      "v",
+      "g"
+    ]
+  },
+  "example": "m.approach({\"cycle\":90,\"junctions\":[{\"queues\":[2,0,0]}]},0,0,1800,10);",
+  "spans": [
+    {
+      "symbol": "PERIOD_S",
+      "line": 8,
+      "endLine": 8
+    },
+    {
+      "symbol": "SAT",
+      "line": 13,
+      "endLine": 13
+    },
+    {
+      "symbol": "SPEED",
+      "line": 20,
+      "endLine": 20
+    },
+    {
+      "symbol": "T_H",
+      "line": 22,
+      "endLine": 22
+    },
+    {
+      "symbol": "LANES",
+      "line": 25,
+      "endLine": 25
+    },
+    {
+      "symbol": "JUNCTIONS",
+      "line": 27,
+      "endLine": 31
+    },
+    {
+      "symbol": "clamp",
+      "line": 42,
+      "endLine": 42
+    },
+    {
+      "symbol": "mod",
+      "line": 44,
+      "endLine": 44
+    },
+    {
+      "symbol": "travel",
+      "line": 45,
+      "endLine": 45
+    },
+    {
+      "symbol": "idealOffset",
+      "line": 46,
+      "endLine": 46
+    },
+    {
+      "symbol": "circ",
+      "line": 47,
+      "endLine": 47
+    },
+    {
+      "symbol": "arrivalsOnGreen",
+      "line": 114,
+      "endLine": 119
+    },
+    {
+      "symbol": "approach",
+      "line": 123,
+      "endLine": 136
+    }
+  ],
+  "calls": [
+    [
+      "approach",
+      [
+        {
+          "cycle": 90,
+          "junctions": [
+            {
+              "queues": [
+                2,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        0,
+        0,
+        1800,
+        10
+      ],
+      [
+        {
+          "cycle": 90,
+          "junctions": [
+            {
+              "queues": [
+                2,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        0,
+        0,
+        1800,
+        80
+      ]
+    ]
+  ]
+}

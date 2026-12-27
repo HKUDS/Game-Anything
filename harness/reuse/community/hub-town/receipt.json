@@ -1,0 +1,22 @@
+{
+  "id": "c8200f96da33e0d8",
+  "pack": "scene-green-wave",
+  "packVersion": "1.0.0",
+  "version": "1.0.0",
+  "author": "Game-Anything contributors",
+  "revision": "3c255d3921248977d2cc79010ab8a7ee9ef60b2d",
+  "license": "MIT",
+  "origin": "https://github.com/HKUDS/Game-Anything/tree/3c255d3921248977d2cc79010ab8a7ee9ef60b2d/games/traffic",
+  "sha256": "015b2d9e1876c4fece71d1b316b37f5df1e3ad6a9e9103a22ef2c2df10162d68",
+  "bytes": 441488,
+  "entry": "town.mjs",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "README.md": "f3f753b2852f152198b3f981655b8d824f34a828e85141d1e2d0c9810782ce80",
+    "THIRD-PARTY-NOTICES.md": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e",
+    "demo.html": "cad36f88f2192a89b1cae9ce0b7a55906321cf3a7da6e0373736930fab06a710",
+    "provenance.json": "e373f406508f073d74ba6cbd04e383f818e1947e5055c3f33d9202ca0543fdde",
+    "town.mjs": "bcb4c3144890ebbf00b154c52e9d3111b89d11aae2e263901f7b2a747b2a8cd5"
+  },
+  "changes": "Original component and licenses. Local preview scripts inlined in demo.html. Three.js shared with host. Reduced preview raster work on software WebGL."
+}

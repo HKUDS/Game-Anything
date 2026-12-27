@@ -107,6 +107,12 @@ async function fixture(t, mode = 'healthy', { parity = false, benchmark = true }
     const runtime = createRuntime(manifest, { id: manifest.id, version: manifest.version }, window.GAKernel, window.GAME_RULES);
     runtime.reset(17);
     ${browserDefect}
+    ${mode === 'browser-render-error' ? `const step = runtime.step;
+      runtime.step = action => {
+        const result = step(action);
+        queueMicrotask(() => { throw new Error('feedback renderer crashed'); });
+        return result;
+      };` : ''}
     window.__GA__ = { ...runtime.api, env: runtime };
     </script>`;
   await Promise.all([
@@ -308,4 +314,11 @@ test('matched-domain evidence needs a measured intervention and an independent l
       }
     } finally { await close(); }
   }
+});
+
+test('env rejects uncaught feedback errors even when every state hash matches', async (t) => {
+  const verdict = await measure(t, 'browser-render-error', { browser: true });
+  assert.equal(verdict.details.equivalence.mismatchAt, -1, verdict.summary);
+  assert.equal(verdict.status, 'FAIL', verdict.summary);
+  assert.match(verdict.summary, /feedback renderer crashed/);
 });

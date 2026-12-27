@@ -1,0 +1,115 @@
+{
+  "id": "orbit-kepler",
+  "source": "games/orbit/game/rules.js",
+  "sha256": "6deb69f98c0bb534e39c937b5475d320d0a960442399cbb027c7074fd8fbf332",
+  "params": {
+    "elements": [
+      "p"
+    ],
+    "propagate": [
+      "p",
+      "dt",
+      "el = elements(p)"
+    ],
+    "hohmann": [
+      "r1",
+      "r2"
+    ]
+  },
+  "example": "m.propagate({\"x\":7000,\"y\":0,\"vx\":0,\"vy\":7.546},10); m.elements({\"x\":7000,\"y\":0,\"vx\":0,\"vy\":7.546}); m.hohmann(7000,8000);",
+  "spans": [
+    {
+      "symbol": "MU",
+      "line": 6,
+      "endLine": 6
+    },
+    {
+      "symbol": "TAU",
+      "line": 19,
+      "endLine": 19
+    },
+    {
+      "symbol": "vCirc",
+      "line": 24,
+      "endLine": 24
+    },
+    {
+      "symbol": "elements",
+      "line": 27,
+      "endLine": 37
+    },
+    {
+      "symbol": "solveKepler",
+      "line": 38,
+      "endLine": 42
+    },
+    {
+      "symbol": "anomalies",
+      "line": 44,
+      "endLine": 53
+    },
+    {
+      "symbol": "propagate",
+      "line": 54,
+      "endLine": 65
+    },
+    {
+      "symbol": "hohmann",
+      "line": 77,
+      "endLine": 82
+    }
+  ],
+  "calls": [
+    [
+      "propagate",
+      [
+        {
+          "x": 7000,
+          "y": 0,
+          "vx": 0,
+          "vy": 7.546
+        },
+        10
+      ],
+      [
+        {
+          "x": 7000,
+          "y": 0,
+          "vx": 0,
+          "vy": 7.546
+        },
+        120
+      ]
+    ],
+    [
+      "elements",
+      [
+        {
+          "x": 7000,
+          "y": 0,
+          "vx": 0,
+          "vy": 7.546
+        }
+      ],
+      [
+        {
+          "x": 7000,
+          "y": 0,
+          "vx": 0,
+          "vy": 8
+        }
+      ]
+    ],
+    [
+      "hohmann",
+      [
+        7000,
+        8000
+      ],
+      [
+        7000,
+        10000
+      ]
+    ]
+  ]
+}

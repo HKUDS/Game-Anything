@@ -1,0 +1,19 @@
+{
+  "id": "local-load-bearing",
+  "license": "MIT",
+  "licenseSha256": "ea3b74a5ef7b74e585b4697bb180d0be806240766d61d8278ae058cc76258693",
+  "revision": "c0eec31ecdd1fc754245c0d2a94dd61375971474",
+  "source": "games/wreck-it/game/rules.js",
+  "sha256": "24aa41508c37a81c92d34620984bd56b1ad92e09f2e67dfce58d324e185b85c9",
+  "ranges": [
+    [
+      3,
+      16
+    ],
+    [
+      38,
+      75
+    ]
+  ],
+  "changes": "Retain convex support margin. Added configurable single deck, fracture and falling debris."
+}

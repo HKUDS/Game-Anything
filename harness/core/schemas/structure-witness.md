@@ -2,7 +2,7 @@
 
 A game can opt into the built-in campaign structure contract in
 `design/levels.json`. Pin `structure: { id, version, sha256 }` to the installed
-`skills/ga-game-design/structures/<id>.json`. Hash the exact file bytes and
+`integrations/skills/ga-game-design/structures/<id>.json`. Hash the exact file bytes and
 write the lowercase hex digest. Keep the required phase IDs in their original
 order, end with a climax beat, map the scheduled slot IDs to unique entries in
 `design/knowledge.json`, and declare planned pacing and new concepts. Campaigns
@@ -117,4 +117,4 @@ intervals, anonymous participants, outcomes and a predeclared calibration
 protocol. Version 1 elapsed-only records remain diagnostic. The two-fill
 campaign verdict needs successful stock replays, a changed decision at a
 matched transfer slot, and a qualified active-time median of 900–1,200 seconds
-on both fills. See the [evidence procedure](../../../modes/guided/skills/ga-game-design/structures/difficulty-check-proposal.md#human-pacing-and-the-two-fill-verdict).
+on both fills. See the [evidence procedure](../../../integrations/skills/ga-game-design/structures/difficulty-check-proposal.md#human-pacing-and-the-two-fill-verdict).

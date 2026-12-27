@@ -1,0 +1,12 @@
+{
+  "id": "local-rally-rig",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/rally-rig/index.mjs",
+  "sha256": "4cd4d88ff624d6403c5a03e589be11dd0a6c0506282951d612224f233f6579bd",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "18300a91b43f4bfd74a0024d229f4f8aa2904a99b9d89699512e23f971f27dcc",
+    "index.mjs": "4cd4d88ff624d6403c5a03e589be11dd0a6c0506282951d612224f233f6579bd"
+  }
+}

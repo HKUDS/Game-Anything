@@ -1,0 +1,12 @@
+{
+  "id": "local-turn-ledger",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/turn-ledger/index.mjs",
+  "sha256": "b29d51137905c163ed611ff82d67748b7ac5838e2ee8a7c028643586f9f6c81d",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "69833cb0fdcfe891ad51f6b23822f148285b0a95730b0376dcc9e4932f6f03e3",
+    "index.mjs": "b29d51137905c163ed611ff82d67748b7ac5838e2ee8a7c028643586f9f6c81d"
+  }
+}

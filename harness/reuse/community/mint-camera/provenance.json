@@ -1,0 +1,14 @@
+{
+  "id": "local-mint-camera",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/mint-camera/index.mjs",
+  "sha256": "32852f03538bdaa23c3258fc0c508a8d84c4dc3f846f46a24ca77319dd4a1646",
+  "files": {
+    "index.mjs": "32852f03538bdaa23c3258fc0c508a8d84c4dc3f846f46a24ca77319dd4a1646",
+    "demo.html": "5265554576064f75a25a221716a552ab86a4389510964298a2ef28d6694b8ef9",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788",
+    "../atelier/view.mjs": "77f7c2c8d553b6300947e028554778d2b31bc0ccae171629a551bc3bc6e3cfea"
+  }
+}

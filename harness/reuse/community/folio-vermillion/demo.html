@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>枫渡拾灯</title>
+<style>
+body{margin:0;background:#0e0d22;display:grid;place-items:center;height:100dvh}main{width:min(100vw,177.777dvh);position:relative}canvas{display:block;width:100%;cursor:crosshair;touch-action:none}button{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);color:#ffe5ad;white-space:nowrap;background:#130f29eb;border:1px solid #fcb575;padding:7px 17px;font:bold clamp(11px,1.6vw,18px) serif;letter-spacing:.12em;cursor:pointer}button:hover{background:#803449}
+</style><main><canvas></canvas><button>拾灯 · 0/3</button></main>
+<script type=module>
+import {create} from './index.mjs'
+const c=document.querySelector('canvas'),b=document.querySelector('button'),game=create(c)
+
+b.onclick=game.action
+c.onpointerdown=e=>game.walk(e.offsetX/c.clientWidth)
+let last=0
+function step(t){
+ game.draw(Math.min(.08,(t-last)*.001));last=t
+ const {landed}=game.state
+ const text=landed===3?'三灯归渡 · 再泛一舟':'循灯划船 · '+landed+'/3'
+ if(b.textContent!==text)b.textContent=text
+ requestAnimationFrame(step)
+}
+requestAnimationFrame(step)
+</script></html>

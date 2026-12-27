@@ -75,6 +75,12 @@ test('cold input exercises the real Start, world, pause and retry on declared to
           snapshot: () => turn, restore: (saved) => { turn = saved; setFlow('playing'); },
         };
         setFlow(flow);
+        if (mode === 'covered-start') {
+          const cover = document.createElement('div');
+          cover.id = 'modal-cover';
+          cover.style.cssText = 'position:fixed;inset:0;z-index:99999';
+          document.body.append(cover);
+        }
         if (mode === 'keyboard-only' && touch) control('start').hidden = true;
         addEventListener('keydown', (event) => { if (event.key === 'Enter' && flow === 'ready') setFlow('playing'); });
         addEventListener('click', (event) => {
@@ -126,6 +132,9 @@ test('cold input exercises the real Start, world, pause and retry on declared to
   assert.equal(keyboardOnly.status, 'FAIL');
   assert.match(keyboardOnly.summary, /touch 400×860: .*no visible Start/);
   assert.equal(keyboardOnly.details.desktop.status, 'PASS');
+  const blocked = await check('covered-start');
+  assert.equal(blocked.status, 'FAIL');
+  assert.match(blocked.summary, /data-ga-ui.*start.*modal-cover.*intercepts pointer events/);
   const leaky = await check('leaky-pause');
   assert.equal(leaky.status, 'FAIL');
   assert.match(leaky.summary, /state advanced while paused/);

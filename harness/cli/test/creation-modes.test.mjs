@@ -13,7 +13,7 @@ test('only the configured model opts in automatically and project mode persists'
   assert.throws(() => creationMode({ mode: 'typo' }), /--mode/);
 });
 
-test('Native installation exposes one working entry without importing Guided skills', async t => {
+test('installation exposes one source for all projects', async t => {
   const { mkdtempSync, rmSync, readdirSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const path = await import('node:path');
@@ -21,9 +21,11 @@ test('Native installation exposes one working entry without importing Guided ski
   const { skillInventory } = await import('../lib/doctor.mjs');
   const root = mkdtempSync(path.join(tmpdir(), 'ga-native-host-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  installSkills(root, { mode: 'native', log() {} });
+  installSkills(root, { log() {} });
   const { source, skills } = skillInventory(root);
-  assert.equal(source.count, 1);
-  assert.deepEqual(readdirSync(skills.codex.root), ['ga-start']);
+  const names = readdirSync(source.path).sort();
+  assert.equal(source.count, names.length);
+  assert.ok(names.includes('ga-threejs') && names.includes('ga-engine-godot'));
+  assert.deepEqual(readdirSync(skills.codex.root).sort(), names);
   assert.ok(Object.values(skills).every(skill => skill.ok && skill.workingEntry));
 });

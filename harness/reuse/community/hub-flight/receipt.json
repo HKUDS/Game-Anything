@@ -1,0 +1,25 @@
+{
+  "id": "2bc5a6b4fc0385d7",
+  "pack": "scene-glide-valley",
+  "packVersion": "1.0.0",
+  "version": "1.0.0",
+  "author": "Game-Anything contributors",
+  "revision": "3c255d3921248977d2cc79010ab8a7ee9ef60b2d",
+  "license": "MIT",
+  "origin": "https://github.com/HKUDS/Game-Anything/tree/3c255d3921248977d2cc79010ab8a7ee9ef60b2d/games/glider",
+  "sha256": "898bba4704eefaa6f72c3bc40257edb2210ba35259f5afa966441521c256e44c",
+  "bytes": 441048,
+  "entry": "flight.mjs",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "README.md": "dc2cb447fdfdafa809b2657a0ad8119c8b00f4872a7d441d6fe409c0261bf5b3",
+    "THIRD-PARTY-NOTICES.md": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e",
+    "demo.html": "91cf7849c5f9bb3a966ae14b6104b2e5330eb771891ca884294e1c483c646a58",
+    "flight.mjs": "970e432ed0f6f2b95204405715d416507f0160f73723cdada5ea601b985fe969",
+    "glider.mjs": "95cf2c032ef33b7d25fd687645de1ad6742630486d55b5923d2d15bb974ac6ba",
+    "motion/LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "motion/provenance.json": "87effb5d4830ac18185804b6d89824acfb9def95fbd048f864ccdd5c809cfe65",
+    "provenance.json": "25b7c96aedc35d94c6b638d789ab11a472721ff1c4fcba3d1a3064fe691d65c8"
+  },
+  "changes": "Original component and licenses. Local preview scripts inlined in demo.html. Three.js shared with host."
+}

@@ -1,0 +1,17 @@
+{
+  "sources": [
+    {
+      "path": "games/traffic/game/audio.js",
+      "sha256": "d52f261424a2423adfc68d20f4c9159ffbcba0de4caa9a230af624dde7ed8003",
+      "lines": [
+        1,
+        55
+      ],
+      "license": "MIT"
+    }
+  ],
+  "anchors": [],
+  "adapterSha256": "562f6f3d736c8fbd69179150088fdb5068459a5d2e4d880b15ac69d252b41d31",
+  "license": "MIT",
+  "review": "First-party MIT code, isolated from its original game. Caller owns supplied rendering/audio contexts."
+}

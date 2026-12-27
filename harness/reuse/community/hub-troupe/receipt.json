@@ -1,0 +1,23 @@
+{
+  "id": "56aca0e3e75c66bc",
+  "pack": "cast-voxel-troupe",
+  "packVersion": "1.0.0",
+  "version": "1.0.0",
+  "author": "Game-Anything contributors",
+  "revision": "3c255d3921248977d2cc79010ab8a7ee9ef60b2d",
+  "license": "MIT",
+  "origin": "https://github.com/HKUDS/Game-Anything/tree/3c255d3921248977d2cc79010ab8a7ee9ef60b2d/games/traffic",
+  "sha256": "f31f3f0395dfc6ed73e72f981dfbbd68eb3bb17c3325dbef497e4ed2abf13c3b",
+  "bytes": 433963,
+  "entry": "troupe.mjs",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "README.md": "45bc994e51bd24f1c3f8b7203daf712a96b77413289576bf961fb871b6bd1fb8",
+    "THIRD-PARTY-NOTICES.md": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e",
+    "demo.html": "81f67e303997b4ec6f0bff9a0c9fa1af127301fc6cf3dd51617aafb97986dec0",
+    "life/cast.js": "d7b9b19b6b3081b51cfd1e1de05a61e6868319bfc39010546c8973f63f4cba34",
+    "provenance.json": "64373e1598463df6865f7528aaf868997c229e42a780e548a7b19d8c33c71f1b",
+    "troupe.mjs": "8e96baeada3a612ff33121c65e04c6af2f6ef7dac55816a41619ba78729ea51b"
+  },
+  "changes": "Original component and licenses. Local preview scripts inlined in demo.html. Three.js shared with host."
+}

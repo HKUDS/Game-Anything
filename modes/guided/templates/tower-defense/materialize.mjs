@@ -57,7 +57,7 @@ function validate(config, theme, pack) {
 export function towerDefenseFiles(root, config, theme, options = {}) {
   const from = (file) => read(path.join(root, file));
   const pack = parse(path.join(repo, 'modes/guided/style-packs', options.pack ?? theme.pack, 'pack.json'));
-  const structure = parse(path.join(repo, 'modes/guided/skills/ga-game-design/structures/tower-defense.json'));
+  const structure = parse(path.join(repo, 'integrations/skills/ga-game-design/structures/tower-defense.json'));
   validate(config, theme, pack);
   const locals = Object.fromEntries(langIds.map((lang) => [lang, { ...theme.locales[lang] }]));
   locals.en.title = options.title ?? locals.en.title;

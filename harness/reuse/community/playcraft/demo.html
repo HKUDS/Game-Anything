@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>调度中的选择 · 可编辑机制</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f0e6;color:#303a35;font:16px/1.5 system-ui}main{max-width:1080px;margin:auto;padding:30px}header,.tools,.summary{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}small{color:#866945;letter-spacing:.1em}h1{font-size:35px;letter-spacing:-.04em;font-weight:600;margin:7px 0}p{margin:6px 0;color:#6c7165;max-width:810px}.chip{border:1px solid #c9d2bf;padding:7px 13px;border-radius:20px}.layout{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;margin:22px 0}section{background:#fffdf6;border:1px solid #e1d8c7;border-radius:15px;padding:20px}h2{font-size:18px;margin:0 0 12px;font-weight:600}.job{background:#f3efe5;border-left:4px solid #a4bcb1;padding:12px 14px;margin:10px 0;border-radius:7px;transition:background .2s}.job[data-state=done]{background:#e7f1e2;border-color:#668664}.job[data-state=left]{background:#f4dfd5;border-color:#aa6048}.job[data-urgent=true]{box-shadow:0 0 0 1px #bc795f}.job strong{font-size:16px}.job .meta{color:#667262;font-size:13px;display:flex;justify-content:space-between}.bar{height:7px;background:#dfdfd0;border-radius:5px;margin:10px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:#7b9d88;transition:width .2s}.job[data-urgent=true] .bar i{background:#b68c58}.state{font-size:12px;float:right;color:#697664}button{border:1px solid #aab8a5;background:#fffdf8;color:#364d41;padding:10px 15px;border-radius:7px;font:inherit;cursor:pointer}button#preempt{background:#355b4b;color:#fff}button:disabled{opacity:.35;cursor:default}input{accent-color:#355b4b}#events{min-height:54px;padding:14px 18px;background:#e9e7d7;border-radius:9px;color:#52644f}footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px;font-size:13px;color:#7a796d;margin:17px 0}a{color:#476f58}#outcome{font-weight:600}#outcome[data-status=lost]{color:#a05b45}@media(max-width:650px){main{padding:20px}.layout{grid-template-columns:1fr}h1{font-size:29px}}
+</style>
+<main>
+<header><div><small>PLAYCRAFT · SOURCE MECHANISM</small><h1>一席空缺，几种选择</h1></div><div class="chip" id="time">第 0 轮</div></header>
+<p>正在处理的工作每轮推进一格。排队者每轮消耗一格耐心。调度操作也消耗一轮，被换出的工作保留已有进度。</p>
+<div class="layout"><section><h2>处理席位</h2><div id="stations"></div></section><section><h2>等待与结果</h2><div id="waiting"></div></section></div>
+<div class="tools"><div class="tools"><button id="preempt">抢占一席</button><button id="tick">推进一轮</button><button id="dispatch">派入空位</button></div><div class="summary"><span id="outcome">进行中</span><span id="strikes">警告 0 / 2</span></div></div>
+<p id="events" role="status">选择一个可用操作，观察队列、进度与耐心。</p>
+<footer><label>急件初始耐心　<input id="patience" type="range" min="1" max="8" value="2"> <span id="patience-value">2</span></label><button id="restart">恢复同一起点</button><span>提取自 Wait-Again · <a href="https://agx.cool/#/gamehub/assets/a9660ca882545910" target="_blank" rel="noopener">门诊调度室</a> · MIT</span></footer>
+<script type="application/json" data-ga-state>{}</script>
+</main>
+<script type="module">
+import {createScheduler} from './scheduler.mjs';
+const initial=await fetch('./example.json').then(r=>r.json());
+const names={0:'已完成的工作',1:'普通工作 · 木',2:'普通工作 · 石',3:'急件 · 朱'};
+const states={ready:'排队',running:'处理中',done:'完成',left:'离队'};
+let game;
+function card(job){
+ const el=document.createElement('div');el.className='job';el.dataset.job=job.id;el.dataset.state=job.state;el.dataset.urgent=job.urgent;
+ el.innerHTML='<span class="state">'+states[job.state]+'</span><strong>'+names[job.id]+'</strong><div class="bar"><i style="width:'+(job.progress/job.work*100)+'%"></i></div><div class="meta"><span>进度 '+job.progress+' / '+job.work+'</span><span>耐心 '+job.patience+'</span></div>';
+ return el;
+}
+function render(){
+ const s=game.snapshot(),active=document.querySelector('#stations'),waiting=document.querySelector('#waiting');active.replaceChildren();waiting.replaceChildren();
+ for(const [i,id] of s.stations.entries()){
+   const label=document.createElement('div');label.className='meta';label.textContent='席位 '+(i+1);active.append(label);
+   const job=s.jobs.find(job=>job.id===id);if(job)active.append(card(job));else{const empty=document.createElement('p');empty.textContent='空闲';active.append(empty);}
+ }
+ for(const job of s.jobs.filter(job=>job.state!=='running'))waiting.append(card(job));
+ document.querySelector('#time').textContent='第 '+s.tick+' 轮';
+ const outcome=document.querySelector('#outcome');outcome.textContent={playing:'进行中',lost:'警告已满',finished:'本轮结束'}[s.status];outcome.dataset.status=s.status;
+ document.querySelector('#strikes').textContent='警告 '+s.strikes+' / '+game.settings.maxStrikes;
+ const legal=game.actions();document.querySelector('#preempt').disabled=!legal.some(a=>a.id==='preempt');document.querySelector('#tick').disabled=!legal.some(a=>a.id==='tick');document.querySelector('#dispatch').disabled=!legal.some(a=>a.type==='dispatch');
+ const events=s.events.map(e=>({done:names[e.job]+' 完成，空出席位。',walkout:names[e.job]+' 耐心耗尽，离队。','preempt-out':names[e.job]+' 暂回队列，进度保留。',preempt:names[e.job]+' 接手席位。',dispatch:names[e.job]+' 进入席位。'}[e.kind]));
+ document.querySelector('#events').textContent=events.join(' ')||(s.tick?'工作推进，等待者耐心减少。':'选择一个可用操作，观察队列、进度与耐心。');
+ document.querySelector('[data-ga-state]').textContent=JSON.stringify(s);
+}
+function reset(){const args=structuredClone(initial);args.jobs.find(j=>j.urgent).patience=Number(document.querySelector('#patience').value);game=createScheduler(args);render();}
+document.querySelector('#preempt').onclick=()=>{game.step('preempt');render()};document.querySelector('#tick').onclick=()=>{game.step('tick');render()};document.querySelector('#dispatch').onclick=()=>{game.step(game.actions().find(a=>a.type==='dispatch').id);render()};document.querySelector('#restart').onclick=reset;
+document.querySelector('#patience').oninput=e=>{document.querySelector('#patience-value').textContent=e.target.value;reset()};reset();
+</script>
+</html>

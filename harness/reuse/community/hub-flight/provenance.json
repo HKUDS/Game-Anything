@@ -1,0 +1,101 @@
+{
+  "changes": "Manual adapter joins pinned valley, plane, flight cues and existing motion-glider physics. Host controls rendering and clock.",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "ga.json": "cad4c98494c732a1c906560d6ab7e9980e1fc3e19c4d16ade9892fd3e7563a88",
+    "game/THIRD-PARTY-NOTICES.md": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e",
+    "game/assets/three/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "game/assets/three/three.core.js": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+    "game/assets/three/three.module.js": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+    "game/rules.js": "e340e151954e67be3a5c45ffd08d78cc79299734791d579caddd05ec6293df57",
+    "game/world.js": "76ee14699390d92f56c6f4d382800e0c9015449c9b66e55c9bef7eb07e5b1e28",
+    "motion/LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "motion/glider.mjs": "95cf2c032ef33b7d25fd687645de1ad6742630486d55b5923d2d15bb974ac6ba",
+    "motion/provenance.json": "87effb5d4830ac18185804b6d89824acfb9def95fbd048f864ccdd5c809cfe65"
+  },
+  "origin": {
+    "author": "Game-Anything contributors",
+    "files": {
+      "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+      "ga.json": "cad4c98494c732a1c906560d6ab7e9980e1fc3e19c4d16ade9892fd3e7563a88",
+      "game/THIRD-PARTY-NOTICES.md": "a0bc715b0d65b327b5b0ae61044f05e01f6f9537f8c459bb566d5eb513c2063e",
+      "game/assets/three/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "game/assets/three/three.core.js": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+      "game/assets/three/three.module.js": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+      "game/rules.js": "e340e151954e67be3a5c45ffd08d78cc79299734791d579caddd05ec6293df57",
+      "game/world.js": "76ee14699390d92f56c6f4d382800e0c9015449c9b66e55c9bef7eb07e5b1e28",
+      "motion/LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+      "motion/glider.mjs": "95cf2c032ef33b7d25fd687645de1ad6742630486d55b5923d2d15bb974ac6ba",
+      "motion/provenance.json": "87effb5d4830ac18185804b6d89824acfb9def95fbd048f864ccdd5c809cfe65"
+    },
+    "game": "glider",
+    "id": "glider",
+    "license": "MIT",
+    "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "name": {
+      "en": "Glide Home",
+      "zh": "滑翔回家"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/3c255d3921248977d2cc79010ab8a7ee9ef60b2d/games/glider",
+    "revision": "3c255d3921248977d2cc79010ab8a7ee9ef60b2d",
+    "sha256": "bb8dbec075ce38906ffbc34ac436ff2a69225317ec211d4b57a574eec6d75a88",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.1"
+  },
+  "ranges": [
+    {
+      "end": 5,
+      "file": "game/world.js",
+      "sha256": "131112077034f489fddb5ef6577927db0795bf8fe1744418af710b73456cbbbf",
+      "start": 5
+    },
+    {
+      "end": 47,
+      "file": "game/world.js",
+      "sha256": "d90f62f63d750ab26dc55587fd87ae3ff8359bc0bb025af1d7ccb38b276adfdb",
+      "start": 9
+    },
+    {
+      "end": 163,
+      "file": "game/world.js",
+      "sha256": "74e59fbd5638c709212e70096bb9b192c9961ccfab627385254073f8edcb92f0",
+      "start": 106
+    },
+    {
+      "end": 79,
+      "file": "game/rules.js",
+      "sha256": "acd1118f6f2ddb5bb9289b088648ab09231df0848b76741fc83f4a8f4be8df63",
+      "start": 63
+    },
+    {
+      "end": 658,
+      "file": "game/world.js",
+      "sha256": "bfa2f41e692f8eba6a8a60342cef9db93e5a4eeb2493f140e964ed9ea47c9bf9",
+      "start": 653
+    },
+    {
+      "end": 568,
+      "file": "game/world.js",
+      "sha256": "2568ea712e49ad497b11251529ee3210562f9ab51d402b5239b9333b82d787b5",
+      "start": 405
+    },
+    {
+      "end": 381,
+      "file": "game/world.js",
+      "sha256": "b05fb51a11bba914f8f9095b3aca3085c4c9633436fbe4d0bdbdd2c8c1dbd385",
+      "start": 369
+    },
+    {
+      "end": 722,
+      "file": "game/world.js",
+      "sha256": "5aafe121d33fcafef3fdeeea32eb217a5bcab7cd206f880e479eca5dfdb6e2cd",
+      "start": 720
+    },
+    {
+      "end": 816,
+      "file": "game/world.js",
+      "sha256": "45e63ffc73a0a24a1d5092a12f410d8a658f90c8af17e331fbb7bd0c05f44602",
+      "start": 796
+    }
+  ]
+}

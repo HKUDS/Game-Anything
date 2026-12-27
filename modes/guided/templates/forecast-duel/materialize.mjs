@@ -259,7 +259,7 @@ export function forecastFiles(name = 'default', options = {}) {
     'build-rules.mjs': readShared('build-rules.mjs'),
     'game/ga-kernel.js': readShared('ga-kernel.js'),
     'game/shell.css': readShared('shell.css'), 'game/tutorial.css': readShared('tutorial.css'),
-    'game/tutorial.mjs': readFileSync(path.join(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
+    'game/tutorial.mjs': readFileSync(path.join(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
     'game/index.html': local('game/index.html'),
     ...Object.fromEntries(['shell.js', 'scene.js', 'scene.css'].map((file) => ['game/' + file, local('game/' + file)])),
     'game/assets/manifest.json': json({ assets: style.assets }),

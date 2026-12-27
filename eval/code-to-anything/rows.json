@@ -1,0 +1,120 @@
+[
+  {
+    "id": "silk-lab",
+    "query": "布料撕裂",
+    "entry": "game/preview-silk-lab.html",
+    "license": "MIT",
+    "integration": "import {createSilk} from './part-silk-lab/reuse/community/silk-lab/index.mjs';\nconst fabric=createSilk({cols:48,rows:34}); fabric.cut(0,0,.15); fabric.update(1/60,{wind:7,ball:{x:0,y:0,z:-.5,r:.9}});",
+    "steps": [
+      "button",
+      400
+    ],
+    "after": "Weft\nDrag to cut\nthe hanging silk.\nGust\nBreak strain\nSlash\nResew\n620 links cut"
+  },
+  {
+    "id": "vortex-ink",
+    "query": "流体涡旋",
+    "entry": "game/part-vortex-ink/reuse/community/vortex-ink/demo.html",
+    "license": "MIT",
+    "integration": "import {createInk} from './part-vortex-ink/reuse/community/vortex-ink/index.mjs';\nconst flow=createInk(160,96); flow.jet(24,40,80,0,[1,.2,.3],12,5); flow.step(1/48);",
+    "steps": [
+      "button",
+      320
+    ],
+    "after": "Countercurrent\nCounterclockwise\nReverse vortex\nSpin \nMove barrier"
+  },
+  {
+    "id": "rally-rig",
+    "query": "独立悬挂",
+    "entry": "game/part-rally-rig/reuse/community/rally-rig/demo.html",
+    "license": "MIT",
+    "integration": "import {createRally} from './part-rally-rig/reuse/community/rally-rig/index.mjs';\nconst car=createRally({height:x=>.3*Math.sin(x)}); const {body,wheels}=car.update(1/60,{throttle:1,grip:.92});",
+    "steps": [
+      "button",
+      850
+    ],
+    "after": "SHAKEDOWN / 02\nLAUNCH 12 km/h / 6810 N • 0 N\nLaunch\nBrake\nReset\nTire grip\nDamper"
+  },
+  {
+    "id": "ridge-walker",
+    "query": "多足越障",
+    "entry": "game/part-ridge-walker/reuse/community/ridge-walker/demo.html",
+    "license": "MIT",
+    "integration": "import {createWalker} from './part-ridge-walker/reuse/community/ridge-walker/index.mjs';\nconst bot=createWalker({ground:x=>310+28*Math.sin(x/67)}); bot.walkTo(440); const pose=bot.update(1/60);",
+    "steps": [
+      "button",
+      850
+    ],
+    "after": "Cairn / 06\nStride lift \nTraverse ridge →\nWAYPOINT 939 / Walking / 3 feet planted"
+  },
+  {
+    "id": "fault-frame",
+    "query": "桁架爆破",
+    "entry": "game/part-fault-frame/reuse/community/fault-frame/demo.html",
+    "license": "MIT",
+    "integration": "import {createFrame} from './part-fault-frame/reuse/community/fault-frame/index.mjs';\nconst frame=createFrame({stories:12,strength:.037}); frame.blast(2,1,1.2,7); const result=frame.update(1/60,{load:4});",
+    "steps": [
+      "button",
+      1100
+    ],
+    "after": "FAULT\nFRAME\n\nCut a joint. Follow the load as the bracing gives way.\n\nBlue / compression\nCoral / tension\n\nRoof load\nLateral gust\nDrop foundations\nRebuild\n88 / 300 fractured · 8.94 m"
+  },
+  {
+    "id": "watchtower",
+    "query": "Blender 灯塔",
+    "entry": "game/preview-watchtower.html",
+    "license": "MIT",
+    "integration": "import {loadBeacon} from './part-watchtower/reuse/community/watchtower/index.mjs';\nconst tower=await loadBeacon(THREE); scene.add(tower.object); tower.aim(Math.PI/4,true);",
+    "steps": [
+      "button"
+    ],
+    "after": "Breakwater light\nBeacon active · 45°\nSweep east\nBlackout"
+  },
+  {
+    "id": "harbor-bells",
+    "query": "船笛",
+    "entry": "game/part-harbor-bells/reuse/community/harbor-bells/demo.html",
+    "license": "MIT",
+    "integration": "import {createHarborBells} from './part-harbor-bells/reuse/community/harbor-bells/index.mjs';\nconst ctx=new AudioContext(); const cues=createHarborBells(ctx); // In a user gesture: await ctx.resume(); cues.play(\"risk\",-.5);",
+    "steps": [
+      "button",
+      90
+    ],
+    "after": "Bell & foghorn\nDock\nDock\nRisk\nLost\nMute"
+  },
+  {
+    "id": "tidal-docks",
+    "query": "潮汐码头",
+    "entry": "game/preview-tidal-docks.html",
+    "license": "MIT",
+    "integration": "import {createDocks} from './part-tidal-docks/reuse/community/tidal-docks/index.mjs';\nconst port=createDocks(THREE,{depths:[1.2,2.4,1.7],draft:1.6}); scene.add(port.object); const berths=port.update(-.45,0);",
+    "steps": [
+      "button"
+    ],
+    "after": "The shoals\nClosed -0.85 m / Open 0.35 m / Closed -0.35 m\nLow tide\nHigh tide"
+  },
+  {
+    "id": "rescue-line",
+    "query": "拖绳",
+    "entry": "game/part-rescue-line/reuse/community/rescue-line/demo.html",
+    "license": "MIT",
+    "integration": "import {createTow} from './part-rescue-line/reuse/community/rescue-line/index.mjs';\nconst tow=createTow({a:{x:30,y:60},b:{x:250,y:60},length:260}); const {points,strain,gap}=tow.update(1/60);",
+    "steps": [
+      "button",
+      "button",
+      320
+    ],
+    "after": "Tow across the bay\nLine snapped · reset to reconnect\nReel in\nPay out\nReset"
+  },
+  {
+    "id": "turn-ledger",
+    "query": "行动后果",
+    "entry": "game/part-turn-ledger/reuse/community/turn-ledger/demo.html",
+    "license": "MIT",
+    "integration": "import {forecast,renderLedger} from './part-turn-ledger/reuse/community/turn-ledger/index.mjs';\nconst rows=forecast({fuel:2},[1,2],(s,c)=>({fuel:s.fuel-c}),s=>s); renderLedger(root,rows,{choose:cost=>console.log(cost)});",
+    "steps": [
+      "button"
+    ],
+    "after": "One more crossing\nWatch 2 · Choose a refill. The others burn one unit.\nRefill Skiff\n↑ Skiff 3 → 5\n⚠ Ferry 1 → 0\n↓ Tug 2 → 1\nRefill Ferry\n↓ Skiff 3 → 2\n↑ Ferry 1 → 3\n↓ Tug 2 → 1\nRefill Tug\n↓ Skiff 3 → 2\n⚠ Ferry 1 → 0\n↑ Tug 2 → 4"
+  }
+]

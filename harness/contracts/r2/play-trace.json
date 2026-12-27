@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "run": {
+    "buildDigest": "sha256:028ba75ed78e7c3d45f896394a5b9567d722449c2136cb56aa77914c5d59183b",
+    "caseId": "rush",
+    "platform": "desktop",
+    "initial": {
+      "jars": [
+        6,
+        0,
+        0
+      ]
+    }
+  },
+  "steps": [
+    {
+      "action": "1→2",
+      "before": {
+        "jars": [
+          6,
+          0,
+          0
+        ]
+      },
+      "after": {
+        "queue": 6
+      },
+      "available": [
+        "1→2",
+        "1→3"
+      ],
+      "visible": [
+        "gridlock"
+      ],
+      "calls": [
+        "traffic-queues"
+      ]
+    }
+  ],
+  "errors": [],
+  "evidence": [
+    "sha256:00f785773f8b5fca18f1895e04e1b574ba93733a619b72618000e7a1352259fe"
+  ]
+}

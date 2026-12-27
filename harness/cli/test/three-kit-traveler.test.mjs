@@ -5,9 +5,9 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { launchGameHeaders } from '../../../gamehub/launch-catalog.mjs';
 import * as THREE from '../../../modes/guided/starters/3d/game/assets/three/three.module.js';
-import { boxEntry, makeCameraRig, terrainEntry } from '../../../modes/guided/skills/ga-build/kit/three/camera.js';
-import { advanceBody, gaitWeights, groundAt, MOTION, moveCommand, startBody } from '../../../modes/guided/skills/ga-build/kit/three/controller.js';
-import { COURSES, createCourse, stepCourse } from '../../../modes/guided/skills/ga-build/kit/three/course-layouts.js';
+import { boxEntry, makeCameraRig, terrainEntry } from '../../../integrations/skills/ga-build/kit/three/camera.js';
+import { advanceBody, gaitWeights, groundAt, MOTION, moveCommand, startBody } from '../../../integrations/skills/ga-build/kit/three/controller.js';
+import { COURSES, createCourse, stepCourse } from '../../../integrations/skills/ga-build/kit/three/course-layouts.js';
 import { openBrowser, serve } from '../../core/runtime.mjs';
 import { ownedResources } from './owned-resources.mjs';
 

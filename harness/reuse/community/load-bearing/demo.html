@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toy workshop</title><style>
+body{margin:0;background:#fff0d4;color:#312634;font:17px system-ui}
+canvas{display:block;width:100%;height:100dvh}header,nav{position:absolute;left:5vw;top:5vh}
+header{font:italic bold 32px Georgia}nav{top:auto;bottom:6vh;display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 16px system-ui;padding:12px 19px;border:0;background:#224e48;color:white;border-radius:30px;cursor:pointer}
+</style><canvas></canvas><header>Break the supports</header><nav><button>Break left</button><button>Reset</button></nav>
+<script type="module">
+const canvas=document.querySelector('canvas'),buttons=document.querySelectorAll('button')
+import {createSupports} from './index.mjs'
+const make=()=>createSupports({posts:[-2,-1,0,1,2].map(x=>[x,0]),loads:[[-.5,0,4]]})
+let deck=make()
+buttons[0].onclick=()=>{const n=deck.snapshot().removed.length;if(n<5)deck.breakPost(n)}
+buttons[1].onclick=()=>deck=make()
+import {showDeck} from './stage.mjs'
+showDeck(canvas,deck)
+</script></html>

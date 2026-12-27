@@ -1,0 +1,17 @@
+{
+  "sources": [
+    {
+      "path": "games/pharma/game/audio.js",
+      "sha256": "6910fba130d0ff709915382590ab04fcdd2fecdabe849d6c3fa42b91f1ee88c1",
+      "lines": [
+        1,
+        54
+      ],
+      "license": "MIT"
+    }
+  ],
+  "anchors": [],
+  "adapterSha256": "41d1d9f8a515ef83557d297fc2646469c75039a1c0e1e2791657bf83b1a8c562",
+  "license": "MIT",
+  "review": "First-party MIT code, isolated from its original game. Caller owns supplied rendering/audio contexts."
+}

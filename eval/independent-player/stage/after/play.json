@@ -1,0 +1,277 @@
+{
+  "calls": [
+    {
+      "requestedSteps": [],
+      "published": {
+        "level": 1,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            585,
+            228
+          ]
+        },
+        500
+      ],
+      "published": {
+        "level": 1,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            301,
+            318
+          ]
+        },
+        600
+      ],
+      "published": {
+        "level": 1,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        800
+      ],
+      "published": {
+        "level": 1,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            742,
+            145
+          ]
+        },
+        800
+      ],
+      "published": {
+        "level": 1,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            1015,
+            156
+          ]
+        },
+        900
+      ],
+      "published": {
+        "level": 1,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        1200
+      ],
+      "published": {
+        "level": 1,
+        "undoRemaining": 1,
+        "outcome": "won"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            600,
+            412
+          ]
+        },
+        1000
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            738,
+            493
+          ]
+        },
+        700
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            457,
+            255
+          ]
+        },
+        700
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "lost"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            547,
+            412
+          ]
+        },
+        800
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            738,
+            493
+          ]
+        },
+        {
+          "point": [
+            641,
+            367
+          ]
+        }
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            641,
+            367
+          ]
+        },
+        700
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            457,
+            255
+          ]
+        },
+        1000
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            1015,
+            156
+          ]
+        },
+        1200
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "lost"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            550,
+            413
+          ]
+        },
+        800
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            738,
+            493
+          ]
+        },
+        700
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    },
+    {
+      "requestedSteps": [
+        {
+          "point": [
+            641,
+            367
+          ]
+        },
+        700
+      ],
+      "published": {
+        "level": 2,
+        "undoRemaining": 1,
+        "outcome": "playing"
+      }
+    }
+  ]
+}

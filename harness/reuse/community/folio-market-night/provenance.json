@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-market-night",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-market-night/index.mjs",
+  "sha256": "64cb206486535ab88080bb01e2ded22347dd9c2698056d998f066e146de9f83d",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0c34f5f3cd4478fe722bc2f064867239610c000663644f9e6d2a147d70a7691b",
+    "index.mjs": "64cb206486535ab88080bb01e2ded22347dd9c2698056d998f066e146de9f83d",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

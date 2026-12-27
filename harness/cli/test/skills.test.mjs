@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../modes/guided/skills');
+const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../integrations/skills');
 for (const dir of readdirSync(SKILLS)) {
   const f = path.join(SKILLS, dir, 'SKILL.md');
   if (!existsSync(f)) continue;

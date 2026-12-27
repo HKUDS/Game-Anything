@@ -1,0 +1,139 @@
+{
+  "sources": [
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "lines": [
+        1,
+        1207
+      ],
+      "license": "MIT"
+    }
+  ],
+  "anchors": [
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "BAYER",
+      "lines": [
+        21,
+        21
+      ],
+      "sliceSha256": "6df450bbbac62d54d72a8e648f7680e049a4caa9fb231dcffb8eae49354a5bdb",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "patterns",
+      "lines": [
+        22,
+        22
+      ],
+      "sliceSha256": "4728d6d6f7a373628b4056b6809f56da6a3aeb2bc1b5def9a622c5e4548bb932",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "pat",
+      "lines": [
+        23,
+        38
+      ],
+      "sliceSha256": "945661a9cdac83d674516915092ffcdf3bdd3d6b500d0571fda7550638ec7711",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "fr",
+      "lines": [
+        39,
+        39
+      ],
+      "sliceSha256": "fe7a635af1074d69d9a86b7d42ed7005c02a256217eb0a92ce545e7cefc4c395",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "dr",
+      "lines": [
+        40,
+        40
+      ],
+      "sliceSha256": "ee8c420f8c57eaf0ce9c7b03a372d9715f87e4513a814fbf0d1220f9ea843c3b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "line",
+      "lines": [
+        41,
+        53
+      ],
+      "sliceSha256": "8edacfa4c29f7d2ad53042a772e69e84475a8c6e8f931d1a440cfae24b0fd69f",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "poly",
+      "lines": [
+        54,
+        60
+      ],
+      "sliceSha256": "2d67a756e62297fc02606e169132bd34dd98d9dfddd2eca44886a052640a326b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "disc",
+      "lines": [
+        61,
+        66
+      ],
+      "sliceSha256": "d7debef8d208111ccc2c2fee7b213561bda86302061fd13402f15b26c8daf635",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "ring",
+      "lines": [
+        67,
+        69
+      ],
+      "sliceSha256": "6b5c27fbfa88f6ab73708ce2d9f4daf34fea759da61478bed4ca7639cd74b702",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "FONT",
+      "lines": [
+        70,
+        74
+      ],
+      "sliceSha256": "381e8f6d75f0040f248964df16969446ef7ad3fdfb7828badbd92a5a723c543a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/sorter/game/main.js",
+      "sha256": "87fe57f15ab832d7dbe5aaf9076dad71fa8031fe8d6d9baccb6d4ba71b327fc5",
+      "symbol": "digits",
+      "lines": [
+        75,
+        83
+      ],
+      "sliceSha256": "8128220f10b8999b7b9b1460ac5eebbbc4cc72ddf2ee59255a2df601be2bd197",
+      "license": "MIT"
+    }
+  ],
+  "adapterSha256": "797033c30572f8953994198b816e33d7dbda6a917c886af9f611358444be8dec",
+  "license": "MIT",
+  "review": "First-party MIT code, isolated from its original game. Caller owns supplied rendering/audio contexts."
+}

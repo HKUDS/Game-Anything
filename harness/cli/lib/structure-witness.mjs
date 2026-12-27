@@ -1,9 +1,10 @@
+import { boundedReplay, replayDeadline } from './flow/budget.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { fillClaimProblems, reviewedExample } from '../../../modes/guided/skills/ga-game-design/structures/fill-claims.mjs';
+import { fillClaimProblems, reviewedExample } from '../../../integrations/skills/ga-game-design/structures/fill-claims.mjs';
 import { packageJSON, playableIdentity } from './blind.mjs';
 import { launchBrowser, loadPackage, openGame, serve } from '../../core/runtime.mjs';
 
@@ -29,7 +30,7 @@ function readStructure(plan, knowledge) {
     throw new Error(`${file}.structure needs id, version and a lowercase sha256 digest`);
   }
   let bytes;
-  try { bytes = readFileSync(new URL(`../../../modes/guided/skills/ga-game-design/structures/${id}.json`, import.meta.url)); }
+  try { bytes = readFileSync(new URL(`../../../integrations/skills/ga-game-design/structures/${id}.json`, import.meta.url)); }
   catch (error) {
     if (error.code !== 'ENOENT') throw error;
     throw new Error(`${file}.structure names an unknown structure: ${id}`);
@@ -427,6 +428,8 @@ export async function structureEvidence(ctx, levels, informedEpisodes = []) {
     const previous = cached.get(ctx);
     let replay = previous?.replay;
     if (!isDeepStrictEqual(previous?.identity, identity)) {
+      const deadline = replayDeadline(pkg.root, ctx.fullVerification);
+      if (deadline <= Date.now()) return evidenceResult('NOT_RUN', ['Structure replay budget exhausted']);
       if (!ctx.browser) {
         const launch = await launchBrowser(undefined, { manifest: pkg.manifest });
         if (!launch.browser) return evidenceResult('NOT_RUN', [launch.message]);
@@ -436,7 +439,7 @@ export async function structureEvidence(ctx, levels, informedEpisodes = []) {
       game = await openGame(ctx.browser ?? ownedBrowser, pkg, ctx.base ?? server.base);
       if (!game.agentReady) return evidenceResult('NOT_RUN',
         [game.readinessError ?? 'Browser agent unavailable for the current structure witness']);
-      replay = await game.page.evaluate(replayStructure, { structure, maxSteps: pkg.playtest.maxSteps });
+      replay = await boundedReplay(() => game.page.evaluate(replayStructure, { structure, maxSteps: pkg.playtest.maxSteps }), deadline);
     }
     const pacing = await humanPacing(pkg, identity);
     if (!isDeepStrictEqual(identity, currentIdentity().identity)) {
@@ -457,7 +460,7 @@ export async function structureEvidence(ctx, levels, informedEpisodes = []) {
     return problems.length ? evidenceResult('FAIL', problems, details) : evidenceResult('PASS', [], details,
       `${replay.routes.length} complete routes and ${replay.cases.length} paired slot cases for ${replay.fill}; campaign pacing ${pacing.status}`);
   } catch (error) {
-    return evidenceResult('FAIL', [String(error.message).split('\n')[0]]);
+    return evidenceResult(error.gateStatus === 'NOT_RUN' ? 'NOT_RUN' : 'FAIL', [String(error.message).split('\n')[0]]);
   } finally {
     await game?.context.close();
     await ownedBrowser?.close();

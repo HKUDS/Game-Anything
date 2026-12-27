@@ -1,0 +1,56 @@
+name: Reusable game or code / 复用游戏或代码
+description: Offer a whole game or independent code component for review / 提交整款游戏或独立代码组件供审核
+title: "[Reuse] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A complete game can provide a starting point; a component can add rules, characters or feedback. Review must preserve sources, licenses and evidence. An upload is not an approval or an automatic extraction job.
+        整款游戏可提供制作起点，独立组件可增加规则、角色或反馈。审核需保留来源、许可及证据；上传不等于批准，也不会自动拆解游戏。
+        [Contribution steps / 投稿步骤](https://github.com/HKUDS/Game-Anything/blob/main/CONTRIBUTING.md#reusable-code-submissions). For images/audio without a code API, use the style-pack contribution path in that guide. 独立图片或音频请按指南中的风格包素材入口提交。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Contribution type / 投稿类型
+      options:
+        - Whole browser game / 整款浏览器游戏
+        - Independent code component / 独立代码组件
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source URL, revision and author / 源码地址、版本与作者
+      description: Link the public source with its full commit SHA, or a proposed PR. Identify the original author and upstream works. 填公开源码及完整提交 SHA，或拟提交的 PR；注明原作者和上游作品。
+    validations:
+      required: true
+  - type: textarea
+    id: interface
+    attributes:
+      label: Entry, behavior and dependencies / 入口、能力与依赖
+      description: For a game give ga.json, entry, rules and text paths. For code give the module entry, create(ctx) API, parameters, state changes, host dependencies and cleanup. 整作填配置、入口、规则及文案路径；组件填模块入口、接口、参数、状态变化、宿主依赖和销毁方式。
+    validations:
+      required: true
+  - type: textarea
+    id: rights
+    attributes:
+      label: License and asset origins / 许可与素材来源
+      description: Give SPDX identifiers, nonempty LICENSE files, source authors/URLs and asset permissions. Missing licenses or unauthorized assets cannot enter reuse. 填 SPDX、非空 LICENSE 文件、原作者和来源网址及素材授权；缺许可或未经授权的素材不能进入复用目录。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Checks and actual reuse evidence / 检查与实际复用证据
+      description: Link commands/results, source or package hashes, before/after captures and an independent consumer if available. Separate import, input-time calls and useful contribution; mark untested items pending. 贴命令、结果、来源或包摘要、操作前后画面；有独立消费示例时附上。区分导入、输入期间调用和有效贡献，未测项写 pending。
+    validations:
+      required: true
+  - type: checkboxes
+    id: submission-scope
+    attributes:
+      label: Submission scope / 投稿范围
+      options:
+        - label: The submitted permissions cover redistribution and adaptation; uploading does not supply missing rights. 提供的许可涵盖再分发和改编；上传不能补足缺失权利。
+          required: true
+        - label: I understand maintainers must review and integrate this source before it enters a catalog or deployed build. 已理解来源需经维护者审核和接入，才会进入目录或部署产物。
+          required: true

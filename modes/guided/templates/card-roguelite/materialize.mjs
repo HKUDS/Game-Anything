@@ -117,9 +117,9 @@ export function cardRogueliteFiles(name, root, options, theme, config, styleFile
   const authoredTitles = Object.fromEntries(langs.map((lang) => [lang, theme.locales[lang].title]));
   if (options.title) theme.locales.en.title = options.title;
   if (options.titleZh) theme.locales['zh-CN'].title = options.titleZh;
-  const uxKit = path.join(repo, 'modes/guided/skills/ga-ux-flow/kit');
+  const uxKit = path.join(repo, 'integrations/skills/ga-ux-flow/kit');
   const lines = name === 'default'
-    ? JSON.parse(readFileSync(path.join(repo, 'modes/guided/skills/ga-narrative/line-sets/card-roguelite.json'), 'utf8')) : null;
+    ? JSON.parse(readFileSync(path.join(repo, 'integrations/skills/ga-narrative/line-sets/card-roguelite.json'), 'utf8')) : null;
   const { locales: lineCopy, ...cues } = lines ?? {};
   if (lineCopy) {
     for (const [lang, names] of Object.entries({ en: ['Scout', 'Rope handler', 'Lookout'], 'zh-CN': ['侦察员', '绳索员', '瞭望员'] })) {

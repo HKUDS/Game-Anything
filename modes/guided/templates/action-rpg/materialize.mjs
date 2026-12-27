@@ -302,7 +302,7 @@ export function actionRpgFiles(name = 'default', options = {}) {
   slots.K3 = { oppositionScale: 1, fitScale: 1, ...slots.K3 };
   Object.assign(config, { slots, opposition: .44 * slots.K4.input / slots.K4.limit,
     family: 'action-rpg', rounds: config.rooms.length });
-  const structureBytes = readFileSync(path.join(repo, 'modes/guided/skills/ga-game-design/structures/action-rpg.json'));
+  const structureBytes = readFileSync(path.join(repo, 'integrations/skills/ga-game-design/structures/action-rpg.json'));
   const structure = JSON.parse(structureBytes);
   const binding = { id: structure.template, version: structure.version, sha256: createHash('sha256').update(structureBytes).digest('hex') };
   const levels = JSON.parse(local('design/levels.json'));
@@ -384,7 +384,7 @@ export function actionRpgFiles(name = 'default', options = {}) {
       .replace('<canvas aria-hidden="true">', '<canvas aria-hidden="true" data-ga-action-object="drive">'),
     'game/graybox.css': stageStyle(pack),
     'game/shell.js': sharedShell(Boolean(typed)),
-    'game/tutorial.mjs': read(path.join(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs')),
+    'game/tutorial.mjs': read(path.join(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs')),
     'game/presentation.js': 'export default ' + json({ tutorial, cues: null }),
     'game/art-look.js': `import { createLook } from './look-packs/_shared/look/index.mjs';
 import { createContentBindings } from './look-packs/_shared/look/content.mjs';

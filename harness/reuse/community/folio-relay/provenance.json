@@ -1,0 +1,16 @@
+{
+  "id": "local-folio-relay",
+  "version": "1.0.0",
+  "license": "MIT",
+  "contributor": "https://github.com/TAN-Yiyang",
+  "contribution": "https://github.com/HKUDS/Game-Anything/pull/93",
+  "source": "harness/reuse/community/folio-relay/index.mjs",
+  "sha256": "499a29dd9d06d021e577320021c4fbc99188f372a914b078f74f8fced2108d29",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0da4d73ac37fba108553ad00ca4f052f8f51363ab77df99fd3b499e89bb5403b",
+    "index.mjs": "499a29dd9d06d021e577320021c4fbc99188f372a914b078f74f8fced2108d29",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/traverse.mjs": "e5571fc8a55d9d0931a14cf1374fffae7f6547523985624a0b7b7166d7e8315b"
+  }
+}

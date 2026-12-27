@@ -1,0 +1,14 @@
+diff --git a/games/garden/game/garden.js b/games/garden/game/garden.js
+index a0bf9d66..0d4291d0 100644
+--- a/games/garden/game/garden.js
++++ b/games/garden/game/garden.js
+@@ -35,3 +35,3 @@ batch(foreground)
+ batch(garden)
+-const puzzles=[[[6,4,2],[2,2,2]],[[5,3,2],[1,3,1]],[[10,7,3],[1,6,3]],[[8,5,3],[4,4,0]]]
++const puzzles=[[[6,4,2],[2,2,2]],[[5,3,2],[4,0,1]],[[10,7,3],[1,6,3]],[[8,5,3],[4,4,0]]]
+ const rim=mat(0xc8f4ee,{transparent:true,opacity:.69,roughness:.28})
+@@ -180,3 +180,3 @@ function menu(){
+  ui(tr('三只玻璃瓶','Three Glass Jars'),tr('花圃 ','Garden ')+(level+1)+' / 4   ·   '+tr('倒了 '+history.length+' 次',history.length+' pours')+tr('  ·  最少 '+best+' 次','  ·  Best possible '+best),
+- win?(end?tr('四片花圃都浇好了！','All four gardens watered! '):tr('蝴蝶都飞来了！','The butterflies are here! '))+(history.length===best?tr('一次也没多倒。','Perfect pours.'):tr('还能少倒 '+(history.length-best)+' 次。','Try saving '+(history.length-best)+' pours.')):move?tr('水正在往第 '+(move.b+1)+' 瓶里流。','Pouring into jar '+(move.b+1)+'.'):tip||(selected<0?tr('先点出水的瓶子，再点接水的。水面要对准红线。','Tap two jars to pour. Match the red marks.'):tr('虚线是倒完后的水位，选一只接水吧。','The dotted lines show the new levels. Pick a jar.')),
++ win?(end?tr('四片花圃都浇好了！','All four gardens watered! '):tr('蝴蝶都飞来了！','The butterflies are here! '))+(history.length===best?tr('一次也没多倒。','Perfect pours.'):tr('还能少倒 '+(history.length-best)+' 次。','Try saving '+(history.length-best)+' pours.')):move?tr('倒入第 '+(move.b+1)+' 瓶 · '+(move.to[move.a]===0?'第 '+(move.a+1)+' 瓶将倒空':'第 '+(move.b+1)+' 瓶将接满'),'Pouring into jar '+(move.b+1)+' · '+(move.to[move.a]===0?'Jar '+(move.a+1)+' will empty':'Jar '+(move.b+1)+' will fill')):tip||(selected<0?tr('先点出水瓶，再点接水瓶。倒空或接满才停，水位要对准红线。','Tap source, then receiver. Pour until empty or full. Match the red marks.'):tr('虚线是倒完后的水位，选一只接水吧。','The dotted lines show the new levels. Pick a jar.')),
+  win?[[end?tr('再玩一次','Play again'):tr('下一片花圃','Next garden'),()=>load((level+1)%4),true,'next'],[tr('再试这题','Retry'),()=>load(level),false,'again']]:[[tr('撤回','Undo'),undo,false,'undo'],[tr('提示','Hint'),help,false,'hint']])

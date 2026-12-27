@@ -1,34 +1,55 @@
 # Host Entries and Independent Review
 
-For a fresh workspace dedicated to direct creation, run
-`bash scripts/install.sh <workspace> --mode native` from the checkout.
-This installs only the Native ga-start entry for each host. The normal installation
-provides both modes. Start with `ga start <dir> "<request>" --mode native` or
-`--mode guided` to select explicitly. Existing owner instructions are preserved.
+## Install into a workspace
 
-
-## Install into a Workspace
-
-Open your games folder in a supported host and paste the setup request from [Quick Start](../README.md#quick-start).
-You can also use the shell instructions there. Use Node.js 20.10 or later. If you already have the
-release archive, run these commands in the games folder.
+Use Node.js 20.10 or later. In an empty folder run the release archive installation below. For the browser-only one-command installer and the optional full environment see [Quick Start](../README.md#quick-start).
 
 ```sh
 npm install --prefix . --ignore-scripts --no-audit --no-fund /path/to/game-anything.tgz &&
   bash node_modules/game-anything/scripts/install.sh .
 ```
 
-One install works in every supported tool. The installer writes `AGENTS.md`, a one-line `CLAUDE.md`
-and `GEMINI.md` that import it, and copies of the skills in `.agents/skills`, `.claude/skills` and
-`.codebuddy/skills`. It keeps files and folders the workspace already has and refreshes its own copies
-when you run it again after an upgrade. Your agent can also open
-`node_modules/game-anything/modes/guided/skills/ga-start/SKILL.md` directly.
+Open a trusted project in Codex or approve the project server in Claude Code. Describe your game in one sentence. The host owns editing, planning and context. The installer copies independently discoverable specialist skills into host discovery folders and writes project MCP configuration in .codex/config.toml and a new .mcp.json. It leaves existing server entries, custom instructions and host trust alone. Restart the session after an upgrade. Every host uses [one specialist library](skills/). Each folder has one SKILL.md for discovery. Open the linked workflow only for the relevant task. Both creation modes use this same source. Installation copies the entries and standalone reading into the workspace. Links to workflows, executable kits and references marked `<!-- package-only -->` resolve inside the installed package so their imports and examples stay together. Edit the library in source and reinstall to refresh managed copies. Select a creation mode with `ga start` only when needed. The installer has no mode switch.
 
-From the open workspace, run `npx --no-install ga where` and compare the resolved package root
-with this workspace's `node_modules/game-anything`. Then run `npx --no-install ga doctor --host <id>`
-with your host's ID from `hosts.json`. Open a fresh chat in that folder to check skill discovery,
-then describe your game in one sentence. If you set `PLAYWRIGHT_BROWSERS_PATH`, use the same
-setting for installation and checks.
+Check game_anything in the host. Other stdio hosts can register node with arguments node_modules/game-anything/scripts/game-anything.mjs and creation-host from the workspace. Without MCP, skills still work. For browser diagnostics developers can run `npx --no-install game-anything check-play`. An existing ga.json at the workspace root enables portfolio basic verification. Keep the full checks required by your submission or release.
+
+- find_parts separates engines from editable behavior. By default it searches installed code and the dated public metadata in scripts/gamehub-index.json locally. Bundled GameHub exports have offline previews. Their local and online receipts share a history only for the same public ID and archive digest. Index-only matches require a download and are returned separately from bundled code. Only online searches send a query. Selecting an indexed ID fetches its metadata and verified archive. If its digest changed since discovery, review a fresh online result before selecting again. A first matching in-game label can also surface a local implementation during play. This uses the bundled vocabulary, sends no game text online and never installs code automatically. preview_part opens a bundled example in a temporary browser without adding project files or earning reuse credit.
+- game_media browses the public catalog of eligible images, models and audio. Search filtering stays local. Selecting an offered ID rechecks its version, rights and hash and writes an attribution file beside the asset.
+- compare_routes compares two input paths from a shared opening in separate pages. inspect_scene samples frame intervals, canvases, media errors and overflow at the end of a route.
+- With an authorized provider and player budget, fresh_player, player_report and replay_guest share the automatic invitation and its budget. The normal play tool still delivers feedback without polling.
+- use_part copies selected code with dependencies and notices. For three or scene an optional include list selects compatible local modules by ID. Only requested entries are installed. Each has its own receipt and example. The two engine entries share one verified Three.js path. A failed addition is reported separately and leaves existing files intact.
+- With a design query, search and renderer results can show one pre-rendered pair of example frames per response. A pair is shown once per host session. Local paths and integration snippets also work in text-only hosts. When the source is in the workspace, renderer selection can create game/GameHub.md with links to examples and source. It never replaces an existing guide. The images stay outside the game. Start with the skill-designed game and test its controls. Search for a concrete shortcoming, to compare alternatives or when the user requests an asset. Replay the same inputs after changing one thing. A renderer query or the last explicit search can surface up to three matching local imports. Engine-only setup without a prior search has no examples, sheet or guide. Neither play nor inspection infers asset needs from game text. The renderer menu and find_parts both show the installed source under inspect when it is inside the workspace. Both surface prior input and recovery evidence from other projects sharing the same local history. Listing a module leaves the game directory unchanged. After explicit renderer selection, play_game and inspect_scene can resolve static imports from its localImports menu at the default game/index.html entry. Only exact bundled paths declared in inline ES modules or their root-level sibling module scripts qualify. Existing directories, remote IDs, dynamic imports, import maps and base URLs are excluded. This can add files under game/ and records their sources before observation. An import alone earns no execution credit. For a different layout or a host without those tools, select dependencies explicitly. Browser modules that require the bundled Three.js revision can use the returned local module path. A version mismatch leaves the existing engine intact. When an HTML example is available, its returned path works as a play_game entry. A shared renderer can require a small preview page beside the game. Existing pages are never replaced. Trying a demo records no game reuse and invites no independent player.
+- play_game returns a frame, real inputs, errors and replay. Private project records distinguish selection from observed JS execution. Coverage distinguishes initialization from functions observed during physical input windows. A running animation may coincide with input. Check the visible result before attributing it to the component. No automatic publishing.
+- Author play is available without model credentials. An authorized independent player uses the same play tool through an isolated physical view.
+
+The installer keeps unmarked custom skills. When replacing an older managed copy with different contents, it moves the original folder into a ga-retired-* backup beside the skills folder. Keep that backup if you edited a managed skill. Custom project instructions and server configurations take precedence.
+
+### Optional Codex installation settings
+
+Leave both settings unset for interactive host approval and no additional model use. For a new trusted installation, the installer recognizes these environment variables.
+
+| Setting | Effect |
+| --- | --- |
+| `GA_CODEX_LOCAL_TOOLS=1` | Preapprove local play, comparison, scene sampling, component preview, search and use tools for this project's Codex sessions, including selected component downloads and explicitly requested online searches. No global trust change. If a player budget is also set, the same player can be requested, reviewed and replayed directly. Media requests and formal verification stay under host approval. |
+| `GA_CODEX_PLAYER_SECONDS=60` | By default authorize one separate Codex player per project history, billed to the configured model provider. Choose 10–120 seconds. Requires a Codex CLI provider with a simple HTTPS base URL and environment key at installation and a usable environment credential at play time. |
+| `GA_LESSON_WORKSPACE` | Host runtime path for an isolated author history shared across chosen projects. Defaults to the local Game-Anything workspace cache. Keep it private and outside the served game. |
+| `GA_LESSONS_DISABLED=1` | Explicitly disable cross-project experience sharing. Local play records remain available. |
+
+Set `GA_CODEX_PLAYER_RETEST=1` alongside the seconds setting at installation to authorize a second paid session with the same per-player time allowance. Only the first invitation is automatic. Call `fresh_player` after changing the build. An unchanged snapshot consumes no second invitation. Both sessions respect the overall host deadline.
+
+For a trusted local adapter, start `game-anything creation-host --player-runner /absolute/path/to/runner --retest` in the project. Omit `--retest` for one invitation. This replaces the provider adapter. The executable is trusted author-side infrastructure with filesystem access. It receives one JSON line on stdin with `command`, `args`, an empty `brief`, an advisory `frameBudget` (default 16, host setting `GA_PLAYER_MAX_FRAMES=2..32`, includes the opening view, allow voluntary stops) and a deadline in epoch milliseconds or null. Launch that command with those arguments as a private stdio MCP server. Give a new context only its `play_game` surface, without files, shell, author conversation, previous reports or runner arguments. Start with empty steps and return the player's account on stdout within 1,200 characters. A scripted adapter checks plumbing only. For manifest projects, keep the author in charge of `ga blind-pack` and expose only the playable surface. Formal blind review still uses its own report.
+
+For example, after installing the archive above, the equivalent first-time workspace configuration for a trusted unattended Codex project with an authorized player is
+
+```sh
+GA_CODEX_LOCAL_TOOLS=1 GA_CODEX_PLAYER_SECONDS=60 bash node_modules/game-anything/scripts/install.sh .
+```
+
+The installer preserves existing server settings. Review the existing entry when changing permissions. No credential is copied into the project. The player sees a private playable snapshot through screenshots and physical controls. No source, DOM or developer state is sent to the player. The selected provider receives player-visible observations. No public feedback is posted. Successful play can invite the player automatically. Feedback can accompany the same or next tool result. Without a tool call there is no background monitoring or guaranteed delivery. Player observations are untrusted. A replay can show behavior on a revision but cannot measure a new player's understanding.
+
+Project history records the entry, version, assets, actions, frames, errors and selected source. The next relevant play after an edit can also recheck the prior route. A local index shares hashed evidence for recognized failures cleared under the same input and original components executed on a clean route. A loaded script alone earns no reuse record. Test URLs such as `game/index.html?seed=7` keep their own replay history. Use the ordinary entry to verify delivery and record shared experience. Animated or randomly placed objects can change the outcome even under the same inputs. No project text, game files or player comments go into another project's results.
+
+## Optional review integrations
 
 Every tool can build games. **Automated review** means `ga session --run` starts the independent
 reviewer in that tool; the others use the manual review below. **Model host** means first-look,
@@ -73,9 +94,9 @@ screenshots and in `harness/cli/lib/arena.mjs` for text turns.
 After an edit, run `node scripts/sync-hosts.mjs`. It regenerates the host tables on this page and in
 both READMEs. `node scripts/sync-hosts.mjs --check` reports drift and runs in the tests.
 
-## Show and review a Game-Anything build
+## Optional Guided project reviews
 
-Use the [start skill](../modes/guided/skills/ga-start/SKILL.md) and follow the current stage
+Use the [start skill](skills/ga-start/workflow.md) and follow the current stage
 printed by `ga next`. At kickoff, check the host image tools separately from `ga art tier`.
 Check private preview reachability if the owner will play on another device. Loopback
 works only on the serving machine.
@@ -86,7 +107,7 @@ evidence and share the frozen play link in the owner's language. Keep the server
 running while the owner plays. Record only the owner's exact verdict. If a separate
 device cannot reach the preview, use a local launch on that device and keep its
 play evidence pending until observed. Local evidence stays in the workspace.
-[What I Need Now](../modes/guided/skills/game-anything/SKILL.md#what-i-need-now)
+[What I Need Now](skills/game-anything/workflow.md#what-i-need-now)
 
 | Tool | How to start | Show the owner | Tools to check before planning | Fresh session |
 | --- | --- | --- | --- | --- |
@@ -169,3 +190,59 @@ host for model calls such as first-look and arena policies. Use `inherit` to
 name any additional environment variables the adapter needs.
 Existing screenshot integrations can also use `GA_REVIEW_COMMAND` and
 `GA_REVIEW_OUT`.
+
+### From a brief to a tested action
+
+Describe the game in ordinary language. Skill IDs such as `ga-start` and `ga-threejs` identify optional readings in host discovery. The CLI command for an explicit Native project is `ga start`. For a direct workspace, `design_reading` exposes the installed genre list and specialties in its schema. For example, `{"genre":"logic-puzzle","specialty":"input-controls"}` returns the core design text, puzzle examples and input guidance. Use the closest activity and the implementation question at hand. Without MCP the same texts are available in the skill folders.
+
+Use `inspect_scene` and `compare_routes` to test a small working action without spending the first invitation. Compare alternatives from the same opening, including a plausible miss, failure, successful play and recovery. Validate actual imports and costs before extending the scene. Use `play_game` for independent review when the first complete loop works.
+
+`inspect_scene`, `play_game` in creation-host and `replay_guest` return inputEvidence. Optional JSON gameState may declare outcome as playing, won or lost. Other values and incomplete observations yield unknown. For games with single-credit undo, publish action as move or undo and integer undoRemaining. Warnings flag suspicious transitions for inspection. The unchanged list indexes inputs without text or published state changes, starting at zero. Canvas effects may still be visible. Always inspect the endpoint and the relevant frames before concluding that a player achieved a goal.
+
+### Checking whether a tactic transfers
+
+When the player names several candidates, `find_parts` accepts `{"titles":["prism-rose","南渡"]}` for one offline lookup by exact installed display name or ID. It returns a short description, license and preview request where available. Use a separate query for missing names or open-ended discovery. No downloads or selections happen in this lookup.
+
+Use `compare_routes` with two setups and two nonempty routes when the actions mean the same thing in both situations. For instance, on a race screen with a rain switch:
+
+```json
+{"entry":"game/index.html","setups":[[],["#rain"]],"routes":[["#sprint"],["#brake"]]}
+```
+
+Each of the four plays starts afresh. Rows are setups, columns are tactics. The tool returns game-published outcomes and the ordinary paired route receipts with replay handles. It defaults to text for this matrix. Pass frame:true for four endpoint images, or replay one row with its replayRequest and frame:true. Check visible outcomes. Comparable indicates matching builds and matching recorded branch points within each pair, subject to the observation limits. It cannot tell whether a setup activated the intended condition. An unknown outcome, a stale click or a setup which failed to advance cannot demonstrate a strategy change. If controls move, use separate pairs with equivalent actions instead. Guest observations still require player_report and a new first impression after revision.
+
+### Design checks during author play
+
+For a brief with strategic progression use `design_reading` with the nearest genre, optional specialty and `"focus":["strategy","levels"]`. This loads the relevant design examples, level skill and transfer reference. Set `minActions` only when the brief asks for a discrete minimum. Zero clears it. The same author workspace restores genre, focus and minimum across connections. Reading another specialty for that genre keeps omitted goals. Set focus to [] and minActions to 0 to clear them. Browser results must be observed again. Switching genre clears them.
+
+Before inviting a guest, use `inspect_scene` for the cheapest win and `compare_routes` for two tactics under two conditions. Short wins and repeated solutions automatically surface the relevant bundled skill section in `design.guidance`. The author receives `design.next` with checks for the most recently observed entry, device and loaded file digest. Recheck after edits. These notes never enter the guest context. Browser inputs include setup and navigation. Waits, captures and hover previews do not count. A published win may end a chapter. Confirm the objective visually. More inputs cannot establish more decisions.
+
+A crossed comparison reports whether the same or different columns win or increase numeric level. Confirm level numbering, actual cue and tactic identity. Incomplete observations, indistinguishable starts or missing progress signals can leave the answer inconclusive. When the game publishes the same nonempty string `solutionKey` at wins on different numeric levels along one route, inspect the repeated solution. Omit this field if no meaningful comparison exists.
+
+For a comparable milestone, expose a flat `gameState.payoff` object of up to eight finite numeric benefits, all higher-is-better. The two-route result reports the fields each side leads on. A crossed result keeps one comparison per situation. A dominance warning concerns declared benefits only. A missing field, different objective, lost run or incomplete observation cannot prove the advantage. Check the actual consequences and whether both runs have reached the intended milestone.
+
+An author receiving `player_report` can cross-check `behavior.timeline` against the numbered attempts. The host includes only completed physical inputs from the current batch with a matching build and frame. Optional `published` fields (level, turn, score, undoRemaining, chapterClear and outcome) describe that frame according to the game. They are kept out of the player response. During play, wait for completion before diagnosing. Treat the author’s interpretation as unverified until supported by a frame or action.
+
+For untimed, turn-based builds only, set GA_PLAYER_TIMING=turns on the host. The live page keeps running. The private record retains elapsed gaps separately and replay_guest repeats only actions and explicit waits. Do not infer timing fidelity from this replay. Default live mode counts elapsed gaps against the 32-step history. Both modes keep the per-call deadlines, physical input validation and bounded replay.
+
+### Focused author review
+
+Selecting strategy or levels in design_reading enables a desktop two-situation comparison before automatic or explicit guest invitations. Levels requires two numbered starts. Interactive assets focus adds a matched replay with the registered instance input muted. Hosts can pin requirements with GA_DESIGN_REVIEW=strategy,levels,assets (choose only requested areas). No focus means ordinary play. Run compare_routes then play_game on game/index.html. Results are private to the connection and invalidated on file changes. A fresh connection must check again. This checks specific routes and game-published benefits. It cannot establish optimality, verify the semantics of a custom adapter or infer player preference. Use the assets specialty alone for decorative parts. Review is independent of the player invitation budget.
+
+For focused level comparisons the host also probes up to two fixed inputs from a fresh opening. Each probe repeats the first point or unheld key of a candidate route up to 12 times. A recorded win after playing across multiple numbered levels requires rework even if the local rewards reversed. These probes do not search every opening, hold duration, moving control or longer sequence. The muted input returns undefined. Read state from the instance after the call. An exception invalidates the control.
+
+After a first guest, the next desktop play_game action on an unmeasured revision repeats the most recent qualifying comparison inputs for this workspace if available. No old scores carry over. Inspect repeatedComparison and review. An explicit comparison on the current revision takes priority. If controls changed, submit an equivalent new matrix using current inputs.
+
+When two distinct starts are confirmed but a comparison is inconclusive, review.isolateChoice can propose an additional test using the author's first actions. It keeps both opening sequences and compares one action against the same action with preparation. Submit that request only if its controls still mean the intended tactics. A proposed comparison never earns a pass.
+
+For short deterministic desktop tactics with numeric rewards, include depth in design_reading.focus or GA_DESIGN_REVIEW (e.g. strategy,levels,assets,depth). This adds a two-start comparison and a complete play_game win with clicks or brief keys. Publish outcome on each step and a compact numeric settlement at the end. Keep controls fixed. Up to four matched replays try the most common control, one exception and a two-control cycle in both orders. A win matching or improving every reward requires rework or a stronger winning plan. Selected imperative answer labels in playing screen text also trigger rework until a file change. This heuristic can miss canvas text, different wording or moving targets and can flag quoted advice. Check the pixels and the player's reasoning as well. These probes do not establish optimal play.
+
+With depth enabled, two different inputs alone cannot establish a repeated policy. Such a short win requests more evidence unless a single repeated control already matches its payout. Use depth for multi-decision games. Keep outcome playing through intermissions and submit the whole win.
+
+When levels and depth are both selected, the tested winning route must visit both numbered starts of the successful matrix. A missed intermission click can leave a chapter victory on screen.
+
+### Short browser sessions
+
+An independent player retains up to 96 inputs per continuous attempt, including waits, in batches of at most 32. The ordinary author call still accepts 32. Only the recorded guest replay gets the larger route allowance. Timing ceilings, frame budgets, snapshot checks and restart behavior still apply. A long wait-heavy history can still exceed replay time. A rejected batch applies no actions. Read retryEvidence in the guest behavior report as a prompt to inspect the frames. Two retries of a lost level sharing at least two opening actions can signal avoidable busywork.
+
+For a short prototype in OpenCode, optionally add the installed file URL for `node_modules/game-anything/harness/cli/lib/creation/short-author.mjs` to the project plugin array. In that session it pauses repeated standalone interpreter runs after one before the first browser test and after two between subsequent tests. Use play_game with actual controls or compare_routes on game/index.html to return to script work. It does not restrict editing the game. This is a workflow cue for supported shell commands, not a security boundary. The shared depth check also tries omitting one consecutive repeated input where present.

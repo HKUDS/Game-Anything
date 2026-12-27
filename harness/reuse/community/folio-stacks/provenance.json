@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-stacks",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-stacks/index.mjs",
+  "sha256": "37816d7a16b3781ee0a9e8927caf8e61534cceb15e0d346f76a443637fad43bd",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "1d3e79ff5272563a6f02c16db860c83bd6c987830a640cc85e0494c550674081",
+    "index.mjs": "37816d7a16b3781ee0a9e8927caf8e61534cceb15e0d346f76a443637fad43bd",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

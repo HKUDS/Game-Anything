@@ -1,0 +1,16 @@
+{
+  "id": "local-folio-saint-malo",
+  "version": "1.0.0",
+  "license": "MIT",
+  "contributor": "https://github.com/TAN-Yiyang",
+  "contribution": "https://github.com/HKUDS/Game-Anything/pull/93",
+  "source": "harness/reuse/community/folio-saint-malo/index.mjs",
+  "sha256": "8b393c75086349ff05e8d247be2158fd4e2e2db045068bd3da02d6f8cd46f26c",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "3b51753e8555b6b78e68a57c64d0167e36530cc567fa29cd2aa1efb9fd94699b",
+    "index.mjs": "8b393c75086349ff05e8d247be2158fd4e2e2db045068bd3da02d6f8cd46f26c",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/seek.mjs": "0f28a87798ecfa26f5939aec0f3cd866b7a0a9fa8fe80a4502095cb59c3492c1"
+  }
+}

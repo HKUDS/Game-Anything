@@ -1,0 +1,214 @@
+{
+  "game": "relay",
+  "version": "1.0.0",
+  "author": "Game-Anything contributors",
+  "roots": [
+    "platform"
+  ],
+  "sources": [
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "iron",
+      "lines": [
+        2,
+        2
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "charcoal",
+      "lines": [
+        2,
+        2
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "zinc",
+      "lines": [
+        2,
+        2
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "rust",
+      "lines": [
+        2,
+        2
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "amber",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "warm",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "red",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "cyan",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "axis",
+      "lines": [
+        4,
+        4
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "cube",
+      "lines": [
+        5,
+        5
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "rod",
+      "lines": [
+        5,
+        5
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "paint",
+      "lines": [
+        6,
+        6
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "light",
+      "lines": [
+        7,
+        7
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "assembly",
+      "lines": [
+        8,
+        41
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "flareMap",
+      "lines": [
+        43,
+        49
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "glow",
+      "lines": [
+        50,
+        50
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "flare",
+      "lines": [
+        51,
+        54
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "signage",
+      "lines": [
+        55,
+        67
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/platform.js",
+      "symbol": "platform",
+      "lines": [
+        68,
+        291
+      ],
+      "sha256": "0e904bba314eb0cd468f0f7fbfe6742165ce35df70b037015e824bd0a1556bb7",
+      "license": "MIT"
+    }
+  ],
+  "api": "const item=create({THREE,scene,camera}); item.place(0,0,0,3,0); // 脚底中心x,y,z,最大边长,朝向弧度；自动加入场景。 每帧 item.update(t,phase); t秒，phase>0.5 通电。 item.root 为 Three.Group；item.dispose();",
+  "view": [
+    1.1,
+    1.6,
+    2.7,
+    0,
+    0.52,
+    0
+  ],
+  "engine": "THREE r187",
+  "source": "AST declaration closure",
+  "adapter": "reviewed host bindings",
+  "license": "MIT",
+  "licenseSHA256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+}

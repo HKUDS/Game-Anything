@@ -11,14 +11,19 @@ on:
       - THIRD_PARTY_NOTICES.md
       - 'games/**'
       - 'gamehub/**'
+      - 'mod-releases/**'
       - 'harness/cli/lib/**'
       - 'harness/core/**'
       - 'harness/tools/**'
       - 'harness/evaluation/**'
       - 'harness/feedback/**'
+      - 'harness/reuse/**'
       - 'modes/**'
       - '.github/verify-games.mjs'
       - '.github/prepare-clinic-evidence.mjs'
+      - '.github/prepare-release-evidence.mjs'
+      - '.github/prepare-community-catalog.mjs'
+      - '.github/game-verifier.Dockerfile'
       - '.github/workflows/deploy-hub.yml'
   workflow_dispatch:
 
@@ -62,14 +67,77 @@ jobs:
       - run: npm ci
       - if: env.GA_GAME_DOMAIN != ''
         run: npx playwright install --with-deps chromium
-      - name: Prepare clinic release evidence
+      - name: Prepare declared release evidence
         if: env.GA_RELEASE_EVIDENCE_ROOT == ''
         run: |
-          node .github/prepare-clinic-evidence.mjs "$RUNNER_TEMP/ga-release"
+          node .github/prepare-release-evidence.mjs "$RUNNER_TEMP/ga-release"
           echo "GA_RELEASE_EVIDENCE_ROOT=$RUNNER_TEMP/ga-release" >> "$GITHUB_ENV"
+      - name: Discover community publications
+        id: community
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          # Removal checks need the exact previous registry, even after a branch rewrite.
+          if [[ "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BEFORE_SHA" =~ ^0+$ ]] &&
+             ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BEFORE_SHA"
+          fi
+          node --input-type=module <<'JS'
+          import { appendFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          import { communityCandidates } from './.github/prepare-community-catalog.mjs';
+          import { publicationRemovalProblems } from './harness/cli/lib/publication.mjs';
+          import { packagePath, readCatalogConfig, readRegistry } from './harness/cli/lib/registry.mjs';
+          const before = process.env.BEFORE_SHA;
+          let publicationPaths = [];
+          if (/^[a-f0-9]{40}$/.test(before ?? '') && !/^0+$/.test(before)) {
+            const priorFile = execFileSync('git', ['ls-tree', '--name-only', before, '--', 'registry.json'], { encoding: 'utf8' }).trim();
+            const prior = priorFile ? JSON.parse(execFileSync('git', ['show', `${before}:registry.json`], { encoding: 'utf8' })) : { version: 1, games: [] };
+            const removals = publicationRemovalProblems(prior, readRegistry(process.cwd()), readCatalogConfig(process.cwd()),
+              relative => { try { packagePath({ source: { kind: 'in-repo', path: relative } }, process.cwd()); return true; }
+                catch (error) { if (error.code === 'ENOENT') return false; throw error; } });
+            if (removals.length) throw new Error(removals.join('\n'));
+            const added = execFileSync('git', ['diff', '--name-only', '--diff-filter=A', '-z', before, 'HEAD', '--', 'games/'], { encoding: 'utf8' });
+            publicationPaths = [...new Set(added.split('\0').filter(file => /^games\/[^/]+\/ga\.json$/.test(file)).map(file => file.slice(0, -'/ga.json'.length)))];
+          }
+          const found = communityCandidates(process.cwd(), { publicationPaths });
+          console.log(JSON.stringify({ candidates: found.candidates.map(({ id, path }) => ({ id, path })), skipped: found.skipped, failures: found.failures }, null, 2));
+          if (found.failures.length) throw new Error('Community publication metadata or package safety failed; see the candidate report above');
+          appendFileSync(process.env.GITHUB_OUTPUT, `count=${found.candidates.length}\n`);
+          appendFileSync(process.env.GITHUB_ENV, `GA_COMMUNITY_PUBLICATION_PATHS=${JSON.stringify(publicationPaths)}\n`);
+          JS
+      - name: Build isolated community verifier
+        if: steps.community.outputs.count != '0'
+        run: |
+          mkdir -p "$RUNNER_TEMP/ga-build/harness/cli"
+          cp -R harness/cli/ga.mjs harness/cli/lib "$RUNNER_TEMP/ga-build/harness/cli/"
+          cp -R harness/py harness/core harness/tools harness/evaluation harness/feedback harness/reuse harness/agent-api "$RUNNER_TEMP/ga-build/harness/"
+          cp -R modes integrations "$RUNNER_TEMP/ga-build/"
+          cp -R gamehub "$RUNNER_TEMP/ga-build/"
+          cp -R package.json npm-shrinkwrap.json .github "$RUNNER_TEMP/ga-build/"
+          docker build --platform linux/amd64 --tag ga-game-verifier \
+            --file .github/game-verifier.Dockerfile "$RUNNER_TEMP/ga-build"
+      - name: Verify and include community publications
+        run: |
+          node .github/prepare-community-catalog.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/ga-community"
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import path from 'node:path';
+          const result = JSON.parse(readFileSync(path.join(process.env.RUNNER_TEMP, 'ga-community/result.json'), 'utf8'));
+          if (!result.registryFile || result.failures.length) throw new Error('Community verification failed');
+          appendFileSync(process.env.GITHUB_ENV, `GA_EFFECTIVE_REGISTRY_FILE=${result.registryFile}\nGA_RELEASE_EVIDENCE_ROOT=${result.evidenceRoot}\n`);
+          JS
+      - name: Preserve community verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamehub-community-verification
+          path: ${{ runner.temp }}/ga-community/
+          if-no-files-found: ignore
       - name: Validate registry and build catalog, media and isolated packages
         env:
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          AGX_BUNDLE: ${{ vars.GA_AGX_BUNDLE }}
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           case "$DEPLOY_TARGET" in pages|s3) ;; *) exit 2 ;; esac
@@ -78,6 +146,10 @@ jobs:
           fi
           if [[ "$DEPLOY_TARGET" == pages && -n "$GA_HUB_ORIGIN" && "$GA_HUB_ORIGIN" == "$PAGES_ORIGIN" ]]; then
             export GA_HUB_SITE_URL="$PAGES_BASE_URL"
+          fi
+          if [[ "$DEPLOY_TARGET" == pages && "$AGX_BUNDLE" == true ]]; then
+            export GA_AGX_ARCHIVES="$RUNNER_TEMP/agx-downloads"
+            mkdir "$GA_AGX_ARCHIVES"
           fi
           node gamehub/build.mjs "$RUNNER_TEMP/gamehub"
       - uses: actions/upload-artifact@v4
@@ -107,6 +179,15 @@ jobs:
             aws "${args[@]}" s3 cp "$output/site/hub/catalog.json" "s3://$S3_BUCKET/site/hub/catalog.json" \
               --content-type application/json --cache-control no-cache
           fi
+      - name: Translate missing AGX pitches on the runner
+        if: env.DEPLOY_TARGET == 'pages' && vars.GA_AGX_BUNDLE == 'true'
+        timeout-minutes: 6
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/agx-translation"
+          python="$RUNNER_TEMP/agx-translation/bin/python"
+          "$python" -m pip install --only-binary=:all: onnxruntime==1.23.2 sentencepiece==0.2.1
+          "$python" gamehub/translate_agx.py "$RUNNER_TEMP/gamehub/site/hub/catalog.json" "$RUNNER_TEMP/opus-mt"
       - name: Pack the AGX bundle (agx/gamehub-manifest.json + agx/gamehub-<n>.tar.gz)
         # AGX pulls this every minute from <Pages site>/agx/ (agx rsi/gamehub_sync.py) and holds no GitHub
         # credential. <n> = commits on main, so it only grows and survives renames or moving the repository.
@@ -124,7 +205,8 @@ jobs:
           # Plain files and folders only, fixed order and owner, so the archive is easy to check on AGX's side.
           tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='@0' \
             -C "$output" -czf "$RUNNER_TEMP/$archive" site game-origins response-headers
-          mkdir "$output/site/agx"
+          # ZIPs are content-addressed siblings, outside the tar and its single-file limit.
+          mv "$RUNNER_TEMP/agx-downloads" "$output/site/agx"
           mv "$RUNNER_TEMP/$archive" "$output/site/agx/$archive"
           sha=$(sha256sum "$output/site/agx/$archive" | cut -d' ' -f1)
           bytes=$(stat -c %s "$output/site/agx/$archive")

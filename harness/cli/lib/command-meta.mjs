@@ -1,3 +1,8 @@
+import { workshopCommands } from './workshop/catalog.mjs';
+import { commands as productionCommands } from './production/index.mjs';
+import { commands as unrealCommands } from './project/unreal/request.mjs';
+import { commands as unityCommands } from './project/unity/request.mjs';
+import { commands as godotCommands } from './project/native/request.mjs';
 import { UsageError } from '../../core/runtime.mjs';
 
 // Flags ending in "=" take a value, and those ending in "*" take a value each time they repeat.
@@ -7,29 +12,40 @@ const review = 'host= model= run trusted-package builder= out= finish=';
 const roles = 'host= model= run trusted-package phase= evidence=';
 const judge = 'judge-plan= judge-host= judge-model= judge-ballots= judge-timeout= allow-same-judge-model out= json';
 export const commands = {
+  ...godotCommands,
+  ...unityCommands,
+  ...unrealCommands,
+  ...productionCommands,
+  ...workshopCommands,
   help: ['', 'Show commands and usage.', 'all'],
-  where: ['', 'Print the installed harness directory.', ''],
+  kit: ['<dir> <name>', 'Add scene (offline Three.js), object-storage or pointer-drag to a game. Preserve local edits.', 'json'],
+  where: ['[dir]', 'Print the installed harness directory, or use --timing with a game directory for observed stage intervals.', 'timing json'],
   start: ['<dir> "<request>"', 'Use --mode native|guided|auto and optional --model. Start a game from the person\'s exact words, or polish an existing game in a folder with ga.json.', 'mode= model= lang= again polish-scope= polish-from= json',
     'Run npx --no-install ga next <dir> after each step. For polish, use --polish-scope specified|clarify and override the first affected stage with --polish-from concept|style|slice. Use --again for a second game on the same topic.'],
-  next: ['<dir>', 'Check the current step of a game started with ga start and print what to do next.', 'json preview delivered= classroom-export= classroom-link=',
+  next: ['<dir>', 'Check the current step of a game started with ga start and print what to do next. Use --all for the full current-stage checklist.', 'all json preview delivered= classroom-export= classroom-link=',
     'For the classroom first play, use --classroom-export zip|html or --classroom-link <student-url> with the route described by ga export --help. After hand-over, use --delivered <package-relative JSON receipt> to record the verified file or link and current build.'],
   init: ['<dir>', 'Create a game from a template, or adopt one into a project after the owner picks a concept and the art route is recorded.',
-    'id= title= engine= template= theme= pack= content= knowledge= title-zh= style= style-overrides= adopt realtime',
-    'Use --adopt --template <name> --pack <compatible look> --content <package-relative JSON> with a version 1 content materializer and an installed browser. Use --knowledge with --template card-duel for a legacy authored fill. Existing --theme and --style none commands still work.'],
+    'id= title= engine= template= from= catalog= theme= pack= content= knowledge= title-zh= style= style-overrides= adopt realtime',
+    'Use --from <local game directory> or --from <id> --catalog <local/HTTPS index> with --id <new-id> --title <new-title> to adapt a playable game while preserving its sources and licenses. Use --adopt to keep an existing project’s requirements. Use --adopt --template <name> --pack <compatible look> --content <package-relative JSON> with a version 1 content materializer and an installed browser. Use --knowledge with --template card-duel for a legacy authored fill. Existing --theme and --style none commands still work.'],
   styles: ['', 'List, check, compare or select style packs.', 'list serve check question deal match= lang= out= engine= gallery= json',
     'Gallery assets use cached pins or HTTPS when a pin is unavailable.'],
+  reuse: ['<dir>', 'Find whole-game starting points and reviewed components together; choose mechanisms that change player decisions.',
+    'query= list use= status catalog= observe= starter-source= evidence-dir= feedback json',
+    'Use --list to inspect all choices, --use <component-id,...> to install selected code with its licenses, or --status to inspect provenance. A starting point uses ga init --from <id> --catalog <index>. --observe <JSON> runs live input witnesses and measures Chromium function coverage; an exact catalog source revision or --starter-source <original directory> also checks retained whole-game code. With the default offline index, a source checkout can match games/<id> by version and build digest. Use --observe @play to replay ga.json play.steps directly. --feedback exports current observations for source authors. Add --evidence-dir <external-directory> to --observe and --feedback for body-only packages. Imported, loaded or called code is not proof of a useful contribution.'],
+  'starter card': ['<dir>', 'Inspect source files and write a starter card and adaptation guide beside the project.', 'json',
+    'Paths, hashes and declared actions are clues for adaptation, not quality certification. Use ga verify <dir> --only starter to copy the body and check the copied browser entry.'],
   'style refresh': ['<dir>', 'Refresh a package’s installed style manifest.', ''],
   team: ['<dir>', 'Inspect the studio team or prepare a plan from a profile.', 'profile= plan lang= json'],
   serve: ['<dir>', 'Serve a frozen playable build at a persistent local address. Use --raw to serve a directory as-is.',
-    'raw lang= json', 'Use --lang <shipped locale> to choose the opening language. --json includes url, access, locale and buildDigest. This device is the local address. A host can provide a private link using the adapter described in ga checkpoint --help.'],
+    'raw last-playable lang= json', 'Use --last-playable for the saved local preview, without replacing work in progress. Use --lang <shipped locale> to choose the opening language. --json includes url, access, locale and buildDigest. This device is the local address. A host can provide a private link using the adapter described in ga checkpoint --help.'],
   edit: ['<dir>', 'Open the local content editor.', ''],
   'content check': ['<dir>', 'Validate authored levels and content packs.', 'json'],
   checkpoint: ['<dir> style|greybox', 'Show the art and live first move or the two-minute playtest, and record the exact review verdict.',
-    'target-set= still= art-capture= device= separate-device revision= verdict= note= owner-play= owner-device= shot* json',
-    'Open the frozen player link on the declared device. A host can set GA_CHECKPOINT_PREVIEW_ADAPTER to an absolute module path. Its openPreview receives one local origin, reviewPath and playPath when available, revision, device and stage. Forward both paths and their assets through the same private origin and return { origin, id, close? }, or return null if unavailable. Record actual owner play with --owner-play result|two-minutes and --owner-device for a separate device. Use --shot <image> for each revision screenshot.'],
+    'target-set= still= art-capture= device= separate-device revision= verdict= note= owner-play= owner-device= shot* quality json',
+    'Open the frozen player link on the declared device. For a guided flow, greybox --quality captures deferred art and motion evidence without an owner verdict. A host can set GA_CHECKPOINT_PREVIEW_ADAPTER to an absolute module path. Its openPreview receives one local origin, reviewPath and playPath when available, revision, device and stage. Forward both paths and their assets through the same private origin and return { origin, id, close? }, or return null if unavailable. Record actual owner play with --owner-play result|two-minutes and --owner-device for a separate device. Use --shot <image> for each revision screenshot.'],
   verify: ['<dir>', 'Check package safety, playability and requested capabilities. Portfolio adds catalogue requirements. A subset writes a separate report.',
     diagnostic + ' details path-shots profile= level= standalone-root= milestone= firstlook-provider= trusted-package evidence-dir= experience-device= experience-locale=',
-    'Install the browser selected by ga doctor <dir>. Use --only audio to measure an authored qa/audio-route.json with Chromium and the Python audio meter. A portfolio listing also needs play-first acceptance.'],
+    'Use --profile portfolio --level basic for community safety and playability without personal owner approval; auto and reviewed retain additional checks. Install the browser selected by ga doctor <dir>. Use --only audio to measure an authored qa/audio-route.json with Chromium and the Python audio meter.'],
   trust: ['<dir>', 'Approve reviewed local policies for verification, list their hashes or revoke an approval.',
     'policy= list revoke', 'Review the policy and its dependencies before granting access.'],
   validate: ['<dir>', 'Check launch, rendering, inputs and basic play.', diagnostic],
@@ -41,6 +57,8 @@ export const commands = {
   'assets blender': ['<dir> <recipe>', 'Build an original model with Blender and import its GLB.', 'author= json'],
   'build-id': ['<dir>', 'Print playable identity for an evidence record.', ''],
   replay: ['<dir> <file>', 'Replay an evaluator-only browser or parity divergence file.', '', 'Install the package’s browser.'],
+  online: ["<init|add|check|host|upgrade|undo> <dir>", "Create and host a browser game for friends.", "", "Run ga online --help."],
+  environment: ["<init|check|pack|replay|serve> <dir>", "Author and replay locked local tasks.", "", "Run ga environment --help."],
   env: ['<dir>', 'Serve the environment over JSON Lines or loopback HTTP. --http 0 picks a port.', 'http=', '`Node.js` and headless game rules.'],
   arena: ['<dir>', 'Evaluate policies on fixed seeds or a named split. Policy file paths are relative to the shell.',
     'policies= checkpoints= seeds= n= split= scenario= difficulty= offset= trace= ladder= model-timeout='],
@@ -67,6 +85,9 @@ export const commands = {
     'host= require-browser require-cli-reviewer json', 'Use --host <id> --require-cli-reviewer to require an automated reviewer.'],
   'registry check': ['[<root>]', 'Validate community or local preview listings.', 'registry= standalone-root= evidence-root= preview? json',
     'Stage a pinned standalone source with the community verifier before checking it.'],
+  component: ['<action> [reference]', 'Manage offline GameHub components or opt into live AGX discovery.',
+    'agx limit= offset= library= project= out= input= release= query= adapter= engine= platform= license= kind= source= budget= require= actor= reason= status= json',
+    'find [query], mirror, sync, preview, submit, review, history, feedback, try, install or audit. Use --agx with find [query] [--offset N --limit N], install REF --out DIR or audit REF --project DIR for live web components. Supply the full id@version#digest from find to lock a copy. Writes to a new --out or an explicit --library only.'],
   hub: ['', 'Serve the workspace catalogue and isolated game origins.', 'root= standalone-root= preview-registry=',
     'Local preview uses loopback. Stage pinned standalone sources before listing them.'],
   'assets lines': ['', 'Show code, open and generated asset availability.', ''],
@@ -104,10 +125,20 @@ export const commands = {
   judge: ['<dir>', 'Compare the current build with reference stills.', judge],
   'judge calibrate': ['', 'Prepare or score a reference calibration.', judge + ' judge-evidence-root='],
   publish: ['<dir>', 'Register a portfolio submission or use --preview for a local listing.',
-    'registry= level= preview? standalone-root= evidence-root=', 'Release evidence defaults to .ga-tmp/release-evidence/<id> beside registry.json.'],
+    'registry= level= preview? standalone-root= evidence-root=', 'New community submissions default to --level basic; an existing listing keeps its level and required capabilities. Release evidence defaults to .ga-tmp/release-evidence/<id> beside registry.json.'],
   ...Object.fromEntries(['review', 'art-review', 'blind'].map((kind) => [`session ${kind}`,
     ['[<dir>]', 'Prepare or import an independent review.', review]])),
   'session role': ['<dir>', 'Prepare a studio role session.', roles],
+  'project capabilities': ['', 'List installed project plugins and versioned operations.', 'json'],
+  'project invoke': ['', 'Run --tool and --operation from --input. Use --out for a new bundle. Trusted art accepts --derive, --blend, --motion and --target, or --model and --low with --trusted-package.', 'tool= operation= input= out= derive blend= motion= target= model= low= trusted-package json'],
+  'project inspect': ['<dir>', 'Read project metadata without running scripts.', 'json'],
+  'project plan': ['<dir>', 'Preview a registered --tool and --operation from --input.', 'tool= operation= input= out= json'],
+  'world benchmark': ['<dir>', 'Measure a trusted baked archipelago offscreen on Apple Silicon. Requires the official Godot 4.7.2 universal editor. No visible fallback.', 'trusted-package out= json'],
+  'world plan': ['<dir>', 'Preview a Harbor pier resize using --input and optional --out outside the project.', 'input= out= json'],
+  'project apply': ['<dir>', 'Apply an unchanged local preview from --plan after closing the editor.', 'plan= json'],
+  'project verify': ['<dir>', 'Recheck the saved files for --change without executing code.', 'change= json'],
+  'project revert': ['<dir>', 'Restore --change if the target is unchanged.', 'change= json'],
+  'project run': ['<dir>', 'Run a trusted native case in a copy. Use --change to pin the applied files.', 'case= change= trusted-package json'],
   'mod match': ['<request.json>', 'Find compatible mods for an owned game or a topic to design.', 'json',
     'Review the target, loader, content, install role and copied-save preflight before choosing a kit or ZIP.'],
   'mod init': ['<request.json> <dir>', 'Create a compatible workspace for an always-on enhancement mod.', 'template= id= json'],
@@ -122,7 +153,7 @@ export const commands = {
     'Use --preview for an untested player ZIP. Publishing a tested ZIP requires the independent host review. A failed exact listing is withdrawn with exit 1.'],
 };
 
-const parents = new Set(['style', 'content', 'registry', 'assets', 'art', 'session', 'mod']);
+const parents = new Set(['production', 'godot', 'unity', 'unreal', 'project', 'world', 'style', 'content', 'registry', 'assets', 'art', 'session', 'mod', 'starter']);
 const minOptional = (usage) => usage.split(' ').filter((word) => word.startsWith('<') || word.includes('|')).length;
 const maxPositionals = (usage) => usage.split(' ').filter(Boolean).length;
 
@@ -130,10 +161,16 @@ const maxPositionals = (usage) => usage.split(' ').filter(Boolean).length;
 const MAIN = ['start', 'next', 'serve', 'verify', 'doctor'];
 const HELP_GROUPS = [
   ['Look and art', ['styles', 'style refresh', 'art cues', 'art bible', 'art tier', 'art studio', 'art plan', 'art assemble', 'art critique', 'art process', 'art family', 'art search', 'art use', 'art prompt', 'art gen', 'art add', 'art make', 'art recipes', 'assets lines', 'assets check', 'assets fetch', 'assets blender', 'assets import', 'assets gen', 'assets providers']],
-  ['Build', ['init', 'team', 'edit', 'content check', 'shots', 'record', 'build', 'build-id', 'where']],
+  ['Game development', Object.keys(workshopCommands)],
+  ['Build', ['init', 'kit', 'reuse', 'starter card', 'team', 'edit', 'content check', 'shots', 'record', 'build', 'build-id', 'where']],
   ['Check and review', ['checkpoint', 'validate', 'playtest', 'playtest-summary', 'spec-check', 'replay', 'art-shots', 'art-board', 'art-check', 'judge', 'judge calibrate', 'blind-pack', 'blind-import', 'session review', 'session art-review', 'session blind', 'trust']],
   ['Agents and training', ['env', 'arena', 'window', 'evolve', 'runcard', 'wrap']],
-  ['Share and publish', ['export', 'pack', 'showcase', 'publish', 'hub', 'registry check']],
+  ['Share and publish', ['export', 'pack', 'showcase', 'publish', 'hub', 'component', 'registry check']],
+  ['Production tools', Object.keys(productionCommands)],
+  ['Unreal Engine', Object.keys(unrealCommands)],
+  ['Unity editor and runtime', Object.keys(unityCommands)],
+  ['Godot editor and runtime', Object.keys(godotCommands)],
+  ['Native projects', ['project capabilities', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
   ['Mods for games you own', ['mod match', 'mod init', 'mod remix', 'mod plan', 'mod build', 'mod verify', 'mod release']],
 ];
 

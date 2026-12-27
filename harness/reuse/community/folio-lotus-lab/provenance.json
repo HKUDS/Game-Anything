@@ -1,0 +1,15 @@
+{
+  "id": "local-folio-lotus-lab",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-lotus-lab/index.mjs",
+  "sha256": "8d95e23447857b7055490455d7355f6b023745f1a51b280933000d4a31bd2813",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "4920793cae10aa6fd96a2e4f15e68b725954ff1e991d313a452b39ddc810be92",
+    "index.mjs": "8d95e23447857b7055490455d7355f6b023745f1a51b280933000d4a31bd2813",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad",
+    "../folio-paint/water.mjs": "4083f19d19f660ab6f1ac36dd7436fdfbfb8bf85660e8091c67d7eca44b20a26"
+  }
+}

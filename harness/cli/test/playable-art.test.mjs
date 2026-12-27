@@ -32,7 +32,7 @@ async function fixture(t, { route = 'open', unused = false, inert = false } = {}
     genre: 'puzzle', claims: { knowledge: false }, platforms: ['desktop', 'phone'],
     i18n: { default: 'en', locales: ['en', 'zh-CN'] }, art: { line: route } };
   await write('ga.json', manifest);
-  await write('production/flow.json', { version: 2, lang: 'en' });
+  await write('production/flow.json', { version: 9, lang: 'en' });
   await write('design/art-play.json', plan);
   await write('design/art-route.json', { route, family: route === 'open' ? 'beds' : undefined });
   const still = route === 'gen' ? 'game/assets/gen/keyart.png' : 'production/evidence/target.png';
@@ -78,7 +78,7 @@ async function fixture(t, { route = 'open', unused = false, inert = false } = {}
 test('the current open-family art capture shows actionable desktop and touch views and gates the two outcomes', async (t) => {
   const { root, manifest, still, write } = await fixture(t);
   await assert.rejects(openCheckpoint(root, 'target', { still }), /art\.json/);
-  await assert.rejects(openCheckpoint(root, 'greybox'), /missing live art review/);
+  await assert.rejects(openCheckpoint(root, 'greybox', {quality:true}), /missing live art review/);
   const { stdout } = await run('shots', root, '--art');
   const [capture, ...images] = stdout.trim().split('\n');
   assert.equal(images.length, 10);
@@ -131,12 +131,12 @@ test('the current open-family art capture shows actionable desktop and touch vie
     failure: { shot: art.results.failure.shot, because: 'The seed wilted on the rocks.' } };
   const score = 'design/slice-scores.json';
   await write(score, { reviewer: 'Independent fixture observer', artReview: { ...review, failure: { ...review.failure, shot: review.success.shot } } });
-  await assert.rejects(openCheckpoint(root, 'greybox'), /cite the failure result/);
+  await assert.rejects(openCheckpoint(root, 'greybox', {quality:true}), /cite the failure result/);
   await write(score, { reviewer: 'Independent fixture observer', artReview: review });
   assert.deepEqual(sliceArtProblems(root, manifest), []);
-  await assert.rejects(openCheckpoint(root, 'greybox'), /write design\/animation\.md/);
+  await assert.rejects(openCheckpoint(root, 'greybox', {quality:true}), /write design\/animation\.md/);
   await write(review.failure.shot, 'altered result');
-  await assert.rejects(openCheckpoint(root, 'greybox'), /unchanged frames/);
+  await assert.rejects(openCheckpoint(root, 'greybox', {quality:true}), /unchanged frames/);
 
   await write(manifest.entry, '<h1>Updated working tree</h1>');
   assert.match(await (await fetch(link)).text(), /Planting beds/);

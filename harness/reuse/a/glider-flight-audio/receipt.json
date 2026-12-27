@@ -1,0 +1,52 @@
+{
+  "schema": "ga.forge.receipt/v1",
+  "id": "glider-flight-audio",
+  "game": "glider",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "sources": [
+    {
+      "path": "games/glider/game/audio.js",
+      "sha256": "368f486a11a6e141f2945280f232dc18ed58bba9c038048bfacdef85e8b6f716",
+      "symbol": "createAudio",
+      "line": 2,
+      "endLine": 97
+    }
+  ],
+  "packageSha256": "050815164d91adc575cb570c139caa6a14b3a2f5673fbb0ccb4f1f6babc84043",
+  "review": {
+    "status": "approved",
+    "note": "First-party source reviewed for extraction under repository MIT; vendored engines are supplied by the caller and retain their own license.",
+    "reviewedBy": "repository-maintainer-authorized-extraction"
+  },
+  "adaptations": [
+    "注入调用者AudioContext，增加节点停止与主增益断开，不关闭共享音频上下文。"
+  ],
+  "dependencies": [],
+  "validation": {
+    "status": "passed",
+    "packageSha256": "050815164d91adc575cb570c139caa6a14b3a2f5673fbb0ccb4f1f6babc84043",
+    "rms": 0.014493111429293033,
+    "disposedRms": 0,
+    "visibility": "visible",
+    "audioTime": 0.37866666666666665,
+    "sharedContextPreserved": true,
+    "methods": [
+      "dispose",
+      "prepare",
+      "unlock",
+      "toggle",
+      "update",
+      "radio",
+      "stall",
+      "lift",
+      "click",
+      "hawk",
+      "cloudbase",
+      "home",
+      "fail"
+    ],
+    "pass": true,
+    "errors": []
+  }
+}

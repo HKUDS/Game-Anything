@@ -1,14 +1,17 @@
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   PLAYER_CHECKS, REVIEW_GATES, cataloguePeers, checkEntryShape, checkRegistry, packagePath,
-  packageInventory, readRegistry, registryShapeProblems,
+  packageInventory, readCatalogConfig, readRegistry, registryShapeProblems,
 } from '../harness/cli/lib/registry.mjs';
 import { downgradeProblems, nativePlayer } from '../harness/cli/lib/qualifications.mjs';
 import { externalEvidenceDirectory, releaseEvidenceDirectory } from '../harness/cli/lib/package-layout.mjs';
+import { publicationEntry, publicationRemovalProblems } from '../harness/cli/lib/publication.mjs';
+import { sha256 } from '../harness/cli/lib/encoding.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
@@ -45,7 +48,9 @@ export function communitySummary({ status, packages, games }) {
     : 'Checks could not start. See the job log. / 检查未能开始，请查看运行日志。');
   else {
     lines.push(` · ${packages} package(s) / ${packages} 个游戏包`, '');
-    for (const { id, checks, qualifications, status: gameStatus } of games) {
+    for (const { id, checks, qualifications, level, withdrawn, status: gameStatus } of games) {
+      if (withdrawn) lines.push('', 'Explicitly withdrawn; no publication qualification was granted. / 已明确撤回，未授予发布资格。');
+      if (level === 'basic') lines.push('', 'Basic quality checks safety and playability; human review and additional capabilities are unverified. / 基础质量检查安全与可玩性；人工评审与额外能力未经验证。');
       lines.push(`### ${id} · ${labels[gameStatus]}`, '', '| Check / 验收 | Result / 结果 |', '| --- | --- |');
       if (qualifications) {
         const { safety, playability, review, capabilities } = qualifications;
@@ -130,28 +135,126 @@ export function gameShard(packages, index, count) {
   return new Map([...packages].filter(([, entry]) => entry !== null || next++ % count === index));
 }
 
-function verify(dir, level = 'auto', record = false, evidenceDir) {
-  if (!['auto', 'reviewed'].includes(level)) throw new Error(`Unknown admission level: ${level}`);
-  const reportFile = path.join(evidenceDir ?? dir, 'qa', 'verification.json');
-  const evidence = evidenceDir ? ['--evidence-dir', evidenceDir] : [];
-  const ga = (args) => run(process.execPath, ['harness/cli/ga.mjs', ...args], {
-    allowFailure: true, env: { ...process.env, GA_DISABLE_POLICY_TRUST: '1' },
-  });
-  const result = ga(['verify', dir, '--profile', 'portfolio', '--level', level, '--details', ...evidence]);
-  if (result.status !== 0) throw new Error(`Portfolio verification exited ${result.status ?? result.signal}; report: ${reportFile}`);
-  if (record && !nativePlayer(json(path.join(dir, 'ga.json'))) && ga(['record', dir, ...evidence]).status !== 0) console.log('Optional ga record clip could not be generated.');
+export function submissionVerification(entry, previousEntry, history = {}) {
+  const listing = entry ?? previousEntry;
+  const community = entry === null && !listing && typeof history.basePackageExists === 'boolean' &&
+    !history.currentFirstParty && !history.previousFirstParty;
+  return { admission: false, level: listing?.verification.level ?? (community ? 'basic' : 'auto'),
+    reportFile: 'qa/verification.json' };
 }
 
-function evidenceFiles(dir) {
+/** New or updated unlisted submissions need the same explicit public metadata as the post-merge catalog. */
+export function submissionPublicationProblems(manifest, inventory, relative) {
+  const entry = publicationEntry(manifest, { relative, digest: 'sha256:' + '0'.repeat(64), level: 'basic' });
+  const problems = [...checkEntryShape(entry).problems];
+  if (Object.hasOwn(manifest, 'material') || [manifest.title, manifest.titleZh].some(title =>
+    typeof title === 'string' && /^xxx$/i.test(title.normalize('NFKC').trim()))) {
+    problems.push('Template materials and placeholder titles cannot be publicly listed');
+  }
+  for (const [field, file] of [['entry', entry.entry], ['cover', entry.cover], ['code licence', entry.license?.file]]) {
+    if (typeof file === 'string' && !inventory.files.has(file)) problems.push(`Missing public ${field} file: ${file}`);
+  }
+  const licence = inventory.files.get(entry.license?.file);
+  if (licence && !readFileSync(licence, 'utf8').trim()) problems.push('Public code licence file is empty');
+  return problems;
+}
+
+export function submissionRemovalProblems(before, after, checkout) {
+  const config = readCatalogConfig(checkout);
+  const conflicts = (config.withdrawn ?? []).filter(id => config.firstParty.includes(id) || after.games.some(entry => entry.id === id));
+  return [...conflicts.map(id => `${id}: withdrawn games must be removed from registry and firstParty listings`),
+    ...publicationRemovalProblems(before, after, config, relative => {
+      try { packagePath({ source: { kind: 'in-repo', path: relative } }, checkout); return true; }
+      catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+    })];
+}
+
+export function withdrawnSubmission(entry, manifest, relative, registry, config) {
+  return entry === null && (config.withdrawn ?? []).includes(manifest.id) &&
+    !registry.games.some(row => row.id === manifest.id || row.source.kind === 'in-repo' && row.source.path === relative) &&
+    !config.firstParty.includes(manifest.id) && !config.firstParty.includes(path.basename(relative));
+}
+
+export function submissionHistory(base, checkout, relative, id) {
+  if (!/^[a-f0-9]{40}$/.test(base) || !/^games\/[^/\\:\0\r\n]+$/.test(relative)) {
+    throw new Error('Expected a trusted base commit and an in-repo game directory');
+  }
+  const queries = [`${base}^{commit}`, `${base}:${relative}/ga.json`, `${base}:gamehub/catalog.config.json`];
+  const git = (args, opts = {}) => run('git', args, { cwd: checkout, capture: true, ...opts }).stdout;
+  const rows = git(['cat-file', '--batch-check'], {
+    input: queries.join('\n') + '\n', stdio: ['pipe', 'pipe', 'inherit'],
+  }).trim().split('\n');
+  if (rows.length !== queries.length || !/^[a-f0-9]{40} commit \d+$/.test(rows[0])) {
+    throw new Error('Cannot inspect the trusted base commit');
+  }
+  const present = (index) => {
+    if (/^[a-f0-9]{40} (?:blob|tree|commit|tag) \d+$/.test(rows[index])) return true;
+    if (rows[index] === `${queries[index]} missing`) return false;
+    throw new Error(`Cannot inspect trusted base path: ${queries[index]}`);
+  };
+  const previousConfig = present(2) ? JSON.parse(git(['show', queries[2]])) : { firstParty: [] };
+  if (!Array.isArray(previousConfig.firstParty)) throw new Error('Invalid trusted base firstParty configuration');
+  const currentConfig = readCatalogConfig(checkout);
+  const identities = [id, path.posix.basename(relative)];
+  return { basePackageExists: present(1), currentFirstParty: identities.some(name => currentConfig.firstParty.includes(name)),
+    previousFirstParty: identities.some(name => previousConfig.firstParty.includes(name)) };
+}
+
+// A review covers the entry and every input captured by ga trust. Use a stable
+// byte order across development machines and the Linux verifier.
+export function policyDigest({ file, hashes }) {
+  const inputs = Object.keys(hashes).sort().map(key => [key, hashes[key]]);
+  return sha256(JSON.stringify([file, inputs]));
+}
+
+export async function reviewedPolicy(dir) {
+  const manifest = json(path.join(dir, 'ga.json'));
+  const pins = json(path.join(root, '.github/reviewed-policies.json'));
+  if (!Object.hasOwn(pins, manifest.id) || !manifest.baselines?.informed) return;
+  const pin = pins[manifest.id];
+  if (pin.file !== manifest.baselines.informed) return;
+  const { inspectPolicy } = await import('../harness/cli/lib/policy-trust.mjs');
+  const rootDir = realpathSync(dir);
+  const { identity, problem } = await inspectPolicy(rootDir, manifest, 'informed');
+  if (problem || !pin.digests.includes(policyDigest(identity))) return;
+  return { version: 1, packages: { [rootDir]: { informed: identity } } };
+}
+
+async function verify(dir, level = 'auto', record = false, evidenceDir) {
+  if (!['basic', 'auto', 'reviewed'].includes(level)) throw new Error(`Unknown admission level: ${level}`);
+  if (level === 'basic') {
+    const inventory = packageInventory(dir), manifest = json(inventory.files.get('ga.json'));
+    const problems = submissionPublicationProblems(manifest, inventory, `games/${manifest.id}`);
+    if (problems.length) throw new Error('Public submission metadata: ' + problems.join('; '));
+  }
+  const reportFile = path.join(evidenceDir ?? dir, 'qa', 'verification.json');
+  const evidence = evidenceDir ? ['--evidence-dir', evidenceDir] : [];
+  const tmp = mkdtempSync(path.join(tmpdir(), 'ga-review-'));
+  try {
+    const store = path.join(tmp, 'policies.json');
+    const review = level === 'basic' ? undefined : await reviewedPolicy(dir);
+    if (review) writeFileSync(store, JSON.stringify(review), { mode: 0o600, flag: 'wx' });
+    const ga = (args) => run(process.execPath, ['harness/cli/ga.mjs', ...args], {
+      allowFailure: true, env: { ...process.env, GA_TRUST_STORE: store, ...(level === 'basic' && { GA_COMMUNITY_GAME_HEADERS: '1' }), GA_DISABLE_POLICY_TRUST: review ? '0' : '1' },
+    });
+    const result = ga(['verify', dir, '--profile', 'portfolio', '--level', level, '--details', ...evidence]);
+    if (result.status !== 0) throw new Error(`Portfolio verification exited ${result.status ?? result.signal}; report: ${reportFile}`);
+    if (record && level !== 'basic' && !nativePlayer(json(path.join(dir, 'ga.json'))) && ga(['record', dir, ...evidence]).status !== 0) console.log('Optional ga record clip could not be generated.');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+export function evidenceFiles(dir) {
   return [...packageInventory(dir).files].filter(([relative]) =>
-    /^qa\/(?:verification\.json$|(?:shots|art|subsets\/[^/]+\/shots)\/.*\.(?:png|jpg|jpeg|webp)$|video\/.*\.(?:mp4|webm)$)/i.test(relative));
+    /^qa\/(?:(?:verification|admission)\.json$|(?:shots|art|subsets\/[^/]+\/shots)\/.*\.(?:png|jpg|jpeg|webp)$|video\/.*\.(?:mp4|webm)$)/i.test(relative));
 }
 
 function evidenceTime(file) {
   return lstatSync(file, { bigint: true }).ctimeNs;
 }
 
-function copyEvidence(dir, output, submitted) {
+export function copyEvidence(dir, output, submitted) {
   for (const [relative, source] of evidenceFiles(dir)) {
     if (submitted.get(relative) === evidenceTime(source)) continue;
     const dest = path.join(output, relative);
@@ -195,6 +298,8 @@ function ci(base, scratch, artifacts, checkout, games) {
   const after = readRegistry(checkout);
   const shapeProblems = registryShapeProblems(after);
   if (shapeProblems.length) throw new Error(shapeProblems.join('\n'));
+  const removalProblems = submissionRemovalProblems(before, after, checkout);
+  if (removalProblems.length) throw new Error(removalProblems.join('\n'));
   for (const entry of after.games) {
     const check = checkEntryShape(entry);
     if (!check.ok) throw new Error(check.problems.join('\n'));
@@ -231,7 +336,7 @@ function ci(base, scratch, artifacts, checkout, games) {
       scan('dir', [source]);
       cpSync(source, dest, {
         recursive: true,
-        filter: (file) => !fresh || path.relative(source, file) !== 'qa/verification.json',
+        filter: (file) => !fresh || !/^qa\/(?:verification|admission)\.json$/.test(path.relative(source, file).split(path.sep).join('/')),
       });
     }
     return dest;
@@ -248,7 +353,8 @@ function ci(base, scratch, artifacts, checkout, games) {
   for (const [relative, entry] of targets.packages) {
     const dir = entry?.source.kind === 'standalone' ? relative : path.join(checkout, relative);
     const stage = path.join(scratch, `game-${++number}`);
-    const level = entry?.verification.level ?? 'auto';
+    let verification = submissionVerification(entry);
+    let level = verification.level;
     const name = entry?.id ?? path.basename(relative);
     const id = /^[a-z\d]+(?:-[a-z\d]+)*$/.test(name) ? name : `game-${number}`;
     const game = { id, status: 'FAIL', checks: communityChecks(null, level) };
@@ -258,12 +364,30 @@ function ci(base, scratch, artifacts, checkout, games) {
       else packagePath({ source: { kind: 'in-repo', path: relative } }, checkout);
       const inventory = packageInventory(dir);
       const manifest = json(inventory.files.get('ga.json'));
+      if (withdrawnSubmission(entry, manifest, relative, after, readCatalogConfig(checkout))) {
+        game.withdrawn = true;
+        game.status = 'NOT_APPLICABLE';
+        game.qualifications = { safety: 'NOT_RUN', playability: 'NOT_RUN', review: 'NOT_RUN', capabilities: {} };
+        delete game.checks;
+        console.log(`${relative}: explicitly withdrawn; publication verification not requested.`);
+        continue;
+      }
+      const previous = prior.get(manifest.id) ?? before.games.find(row =>
+        row.source.kind === 'in-repo' && row.source.path === relative);
+      verification = submissionVerification(entry, previous,
+        entry === null ? submissionHistory(base, checkout, relative, manifest.id) : undefined);
+      level = verification.level;
+      game.level = level;
+      if (entry === null && !previous && level === 'basic') {
+        const metadata = submissionPublicationProblems(manifest, inventory, relative);
+        if (metadata.length) throw new Error('Public submission metadata: ' + metadata.join('; '));
+      }
       if (!/^game\/[a-zA-Z0-9._/-]+\.html$/.test(manifest.entry) ||
         !inventory.files.has(manifest.entry)) throw new Error('ga.json entry must point to a playable HTML file inside game/');
       scan('dir', [dir]);
       cpSync(dir, stage, {
         recursive: true,
-        filter: (file) => !/^(?:\.git$|qa\/(?:subsets\/[^/]+\/)?verification\.json$)/.test(path.relative(dir, file).split(path.sep).join('/')),
+        filter: (file) => !/^(?:\.git$|qa\/admission\.json$|qa\/(?:subsets\/[^/]+\/)?verification\.json$)/.test(path.relative(dir, file).split(path.sep).join('/')),
       });
       const evidenceDir = stageEvidence(dir, id, true,
         entry ? undefined : path.join(scratch, `unlisted-evidence-${number}`));
@@ -279,14 +403,15 @@ function ci(base, scratch, artifacts, checkout, games) {
           '--mount', `type=bind,source=${stage},target=/catalog/games/.candidate,readonly`,
           '--mount', `type=bind,source=${evidenceDir},target=/evidence`,
           process.env.GA_COMMUNITY_VERIFIER_IMAGE ?? 'ga-game-verifier',
-          'node', '.github/verify-games.mjs', 'stamp', '/catalog/games/.candidate', level, '--evidence-dir', '/evidence', '--record']);
+          'node', '.github/verify-games.mjs', 'stamp', '/catalog/games/.candidate', level, '--evidence-dir', '/evidence',
+          '--record']);
       } finally {
         const output = path.join(artifacts, `game-${number}`);
         copyEvidence(evidenceDir, output, submitted);
-        const reportFile = path.join(output, 'qa', 'verification.json');
+        const reportFile = path.join(output, verification.reportFile);
         if (existsSync(reportFile)) {
           const report = json(reportFile);
-          if (report.suites?.player) delete game.checks;
+          if (level === 'basic' || report.suites?.player) delete game.checks;
           else game.checks = communityChecks(report, level);
           game.qualifications = report.qualifications;
           if (['ENVIRONMENT_ERROR', 'PENDING', 'NOT_RUN'].includes(report.status)) game.status = report.status;
@@ -311,7 +436,8 @@ function ci(base, scratch, artifacts, checkout, games) {
   if (checked.ok) console.log(`Registry passed (${checked.count} listings).`);
   else failures.push(...checked.problems);
   if (failures.length) throw new Error(failures.join('\n'));
-  console.log(`Verified ${targets.packages.size} changed packages.`);
+  const withdrawn = games.filter(game => game.withdrawn).length;
+  console.log(`Verified ${targets.packages.size - withdrawn} changed packages.${withdrawn ? ` ${withdrawn} explicitly withdrawn.` : ''}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -323,7 +449,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const level = args[1] && !args[1].startsWith('--') ? args[1] : 'auto';
       const evidenceDir = option >= 0 ? path.resolve(args[option + 1]) :
         releaseEvidenceDirectory(path.join(process.cwd(), '.ga-tmp', 'release-evidence'), json(path.join(dir, 'ga.json')).id);
-      verify(dir, level, args.includes('--record'), evidenceDir);
+      if (args.includes('--admission')) throw new Error('Use stamp <package> basic for a full basic quality report');
+      await verify(dir, level, args.includes('--record'), evidenceDir);
     }
     else if (command === 'fetch' && args.length === 2) {
       const [registryRoot, destination] = args.map((name) => path.resolve(name));
@@ -359,7 +486,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         if (token) console.log(`::${token}::`);
       }
     }
-    else throw new Error('usage: verify-games.mjs stamp <package> [auto|reviewed] [--evidence-dir <dir>] [--record] or fetch <registry-root> <fresh-staging-root> or ci <base> <scratch> <artifacts> [checkout]');
+    else throw new Error('usage: verify-games.mjs stamp <package> [basic|auto|reviewed] [--evidence-dir <dir>] [--record] or fetch <registry-root> <fresh-staging-root> or ci <base> <scratch> <artifacts> [checkout]');
   } catch (error) {
     console.error(String(error.message).split(/\r\n|\r|\n/).map((line) => `Verification: ${line}`).join('\n'));
     process.exitCode = 1;

@@ -52,22 +52,28 @@ function lab(hex) {
 }
 const deltaE = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
 
+function comparePalette(mine, theirs, near = 10) {
+  // Inks and papers (near-greys) are shared by nature, so only count hues.
+  const hues = (p) => p.filter((c) => Math.hypot(lab(c)[1], lab(c)[2]) >= 12);
+  const a = hues(mine), b = hues(theirs);
+  const matches = a.filter((c) => b.some((t) => deltaE(c, t) < near));
+  return { matches, total: a.length, share: a.length ? matches.length / a.length : 0 };
+}
+
 /**
  * How much of palette `mine` is already in palette `theirs`: the share of my colours that have a
  * colour within `near` ΔE in theirs. A palette is a repeat when most of it is.
  */
 export function paletteOverlap(mine, theirs, near = 10) {
-  // Inks and papers (near-greys) are shared by nature; a look is its hues.
-  const hues = (p) => p.filter((c) => Math.hypot(lab(c)[1], lab(c)[2]) >= 12);
-  const a = hues(mine), b = hues(theirs);
-  if (!a.length || !b.length) return 0;
-  return a.filter((c) => Math.min(...b.map((t) => deltaE(c, t))) < near).length / a.length;
+  return comparePalette(mine, theirs, near).share;
 }
+
+export const BIBLE_FIELDS = Object.freeze(['source', 'medium', 'shape', 'line', 'shading', 'texture', 'camera', 'detail']);
 
 /** Problems with a bible; an empty list means it is specific and new. `others` adds looks to avoid. */
 export function checkBible(bible, { others = [], house = HOUSE.looks } = {}) {
   const problems = [];
-  const need = ['source', 'medium', 'shape', 'line', 'shading', 'texture', 'camera', 'detail'];
+  const need = BIBLE_FIELDS;
   for (const key of need) {
     const value = bible?.[key];
     if (typeof value !== 'string' || !value.trim() || PLACEHOLDER.has(value)) problems.push(`${key}: missing`);
@@ -88,8 +94,13 @@ export function checkBible(bible, { others = [], house = HOUSE.looks } = {}) {
   if (colours.length < 5 || colours.length > 9) problems.push(`palette: ${colours.length} colours; give 5 to 9 named roles`);
   if (colours.length >= 5) {
     for (const look of [...house, ...others]) {
-      const share = paletteOverlap(colours, look.palette);
-      if (share >= 0.6) problems.push(`palette repeats ${look.id}: ${Math.round(share * 100)}% of its colours are already there; find this subject's own colours`);
+      const { share, matches, total } = comparePalette(colours, look.palette);
+      if (share >= 0.6) {
+        const roles = Object.entries(bible.palette)
+          .filter(([, hex]) => matches.includes(String(hex).toLowerCase()))
+          .map(([role, hex]) => `${role} ${hex}`);
+        problems.push(`palette repeats ${look.id}: ${Math.round(share * 100)}% (${matches.length}/${total} non-neutral colours) overlap. Revisit ${roles.join(', ')} using this subject's own colours.`);
+      }
     }
   }
   return problems;
@@ -157,7 +168,6 @@ export async function cutSheet(file, { rows, cols, names, out, pad = 6, sharp, f
   let transparent = 0;
   for (let i = 3; i < px.length; i += 4) if (px[i] < 16) transparent++;
   const keyed = transparent / (W * H) < 0.15;
-  let residue = 0;
   if (keyed) {
     for (let i = 0; i < px.length; i += 4) {
       const [r, g, b] = [px[i], px[i + 1], px[i + 2]];

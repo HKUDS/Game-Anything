@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-baroque",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-baroque/index.mjs",
+  "sha256": "5061859b4b5b19e6241f04e9aa9f609a17a8393e67e8701071d534893431499d",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "1d9f427b539f1657566543c543f38fc7d1bdef416e249eb577ba7b2a633f9dc6",
+    "index.mjs": "5061859b4b5b19e6241f04e9aa9f609a17a8393e67e8701071d534893431499d",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

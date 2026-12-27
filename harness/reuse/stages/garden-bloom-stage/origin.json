@@ -1,0 +1,393 @@
+{
+  "game": "garden",
+  "version": "1.0.0",
+  "fingerprint": "686320ae3612b5436c11edddcbcc0821034a3359413f58afa5ebae9dadeb73ab",
+  "sources": [
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "v",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "pi",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "tau",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "clamp",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "ease",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "seed",
+      "lines": [
+        13,
+        13
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "rng",
+      "lines": [
+        14,
+        14
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "group",
+      "lines": [
+        15,
+        17
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "mat",
+      "lines": [
+        18,
+        18
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "lit",
+      "lines": [
+        18,
+        18
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "mats",
+      "lines": [
+        19,
+        19
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "mesh",
+      "lines": [
+        20,
+        24
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "cube",
+      "lines": [
+        25,
+        25
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "round",
+      "lines": [
+        25,
+        25
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "pebble",
+      "lines": [
+        25,
+        25
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "tube",
+      "lines": [
+        25,
+        25
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "pole",
+      "lines": [
+        25,
+        25
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "geos",
+      "lines": [
+        25,
+        25
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "box",
+      "lines": [
+        26,
+        26
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "orb",
+      "lines": [
+        26,
+        26
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "rock",
+      "lines": [
+        26,
+        26
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "cyl",
+      "lines": [
+        27,
+        31
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "line",
+      "lines": [
+        32,
+        35
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "ring",
+      "lines": [
+        36,
+        38
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "batch",
+      "lines": [
+        39,
+        56
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "world",
+      "lines": [
+        57,
+        67
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "glow",
+      "lines": [
+        68,
+        73
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "look",
+      "lines": [
+        74,
+        76
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/conservatory.js",
+      "symbol": "glass",
+      "lines": [
+        2,
+        15
+      ],
+      "sha256": "a643c5f99ee700e921d61c672a49357036f8ac936c2558a0c4aa05a9529b49f3",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/conservatory.js",
+      "symbol": "conservatory",
+      "lines": [
+        16,
+        113
+      ],
+      "sha256": "a643c5f99ee700e921d61c672a49357036f8ac936c2558a0c4aa05a9529b49f3",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "clip planes",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "flowers, foreground and conservatory",
+      "lines": [
+        3,
+        35
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "vessels, water shader, fluid geometry, pour animation and butterflies",
+      "lines": [
+        37,
+        126
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "height",
+      "lines": [
+        136,
+        136
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "camera, fog, liquid level, motion and selection",
+      "lines": [
+        194,
+        227
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "growth and butterfly flight",
+      "lines": [
+        236,
+        243
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    }
+  ],
+  "contract": {
+    "camera": "follow",
+    "environment": "exclusive",
+    "actorSize": 1.5,
+    "anchors": [
+      [
+        -2.28,
+        0.108,
+        0
+      ],
+      [
+        0,
+        0.108,
+        0
+      ],
+      [
+        2.28,
+        0.108,
+        0
+      ]
+    ]
+  },
+  "changes": [
+    "Inject host group, camera, renderer, time and aspect. Restore on disposal.",
+    "Expose vessel visibility, three sockets and animation state. Remove puzzles, solver, turn logic, forecasts, controls, sound and labels."
+  ]
+}

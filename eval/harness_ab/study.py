@@ -1,7 +1,7 @@
 from pathlib import Path
 import re
 
-from .io import REPO, compact, hash_file, read, require, sha
+from .io import compact, hash_file, read, require, sha
 
 BRIEFS = [
     {'id': 'counterweight-wharf', 'text': "Make Counterweight Wharf, a turn-based cargo-loading tactics game. I play a crane operator in a rain-lit ferry terminal. In a short shift I move freight directly onto mirrored berths and send the ferry out safely under tide pressure. A load's mass and distance from the centerline both matter. Show the ferry respond to how I position a load, make a poor loadout cost the player a run, and let later work be more demanding. Give it an original ink-and-paper look with a full-screen playable wharf, one visible dockworker, and a clear sailing or canceled-sailing result."},

@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>蛛网上的晨露</title>
+<style>body{background:#111321;margin:0;display:grid;place-items:center;height:100dvh}main{position:relative;width:min(100vw,177.777dvh)}canvas{width:100%;display:block;touch-action:none;cursor:crosshair}nav{position:absolute;left:3%;bottom:4%;display:flex;gap:6px}output:empty{display:none}output{position:absolute;left:3%;top:5%;color:white;background:#10142299;padding:7px 12px;font:16px serif}button{touch-action:none;user-select:none;padding:10px 20px;color:#fff3d8;background:#161221cc;border:1px solid #ffd59b;cursor:pointer;font:16px serif}</style>
+<main><canvas></canvas><nav><button>跳跃</button><button>◀</button><button>▶</button></nav><output></output></main>
+<script type=module>
+import {create} from './index.mjs'
+import {play} from './../folio-paint/traverse.mjs'
+play(create,"收集露珠")
+</script></html>

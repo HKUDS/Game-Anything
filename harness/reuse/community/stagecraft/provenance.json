@@ -1,0 +1,88 @@
+{
+  "id": "182ddb919c027b25",
+  "name": {
+    "zh": "水巷灯市 · 可编辑源码",
+    "en": "Lanterns on the Canal · Editable source"
+  },
+  "author": "Game-Anything",
+  "license": "MIT",
+  "version": "6.0.0",
+  "revision": "8612f71c7fe17a14805187f3a887f62e4a861070",
+  "page": "https://agx.cool/#/gamehub/assets/182ddb919c027b25",
+  "download": "https://agx.cool/api/v1/gamehub/assets/182ddb919c027b25/download",
+  "downloadedAt": "2026-12-20T04:06:01.172034+00:00",
+  "source": "Anonymous AGX HTTPS download, HTTP 200. SHA-256 verified against fetched public catalog metadata.",
+  "archive": {
+    "path": "original/source.zip",
+    "bytes": 452365,
+    "sha256": "0236a719495ea6fa1a7d132ff8b9a209269450cb25a9004eeb2719f68e7f2ddb"
+  },
+  "files": [
+    {
+      "path": "three.module.js",
+      "bytes": 658900,
+      "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1083,
+      "sha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+    },
+    {
+      "path": "films/watertown/audio.mjs",
+      "bytes": 2063,
+      "sha256": "7ed05819ed274b3a9706e027f263fea8603e96c5388150d473c8d5d9e7d25f0c"
+    },
+    {
+      "path": "films/watertown/render.mjs",
+      "bytes": 2865,
+      "sha256": "c714cb82114ef9289403df2b6b85fc658bdfc3cbda4ba912504855fda68091e1"
+    },
+    {
+      "path": "films/watertown/main.js",
+      "bytes": 40323,
+      "sha256": "4c931c107d8623cf52aff56c5af7464d0002e7e28f66487bb3c0cbe12bf84cf3"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 133093,
+      "sha256": "f1eee13929921f8e89496b9892cb80d2f7d9fb97a97c2f605439dbb345e591a4"
+    },
+    {
+      "path": "three.core.js",
+      "bytes": 1474799,
+      "sha256": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
+    },
+    {
+      "path": "README.md",
+      "bytes": 998,
+      "sha256": "0d525c09b873b87eb1004cab87e741a64bf3820284356a2c4883e9b4226b4e76"
+    },
+    {
+      "path": "package.json",
+      "bytes": 173,
+      "sha256": "dc787cdbf9719fc584c26706549d469845a896b9002af4f9e4042bb09726cf5f"
+    }
+  ],
+  "adaptations": [
+    "canal.mjs injects the host THREE module and renderer, retains all authored layout/geometry/material/reflection source, and removes renderer allocation.",
+    "The caller owns animation time, camera path, renderer size and loop. The optional authored postprocessing and camera framing can be disabled.",
+    "Reflection target defaults to 640x360 instead of the source 1728x972. Other geometry and material shader detail are retained.",
+    "Adds resize, lighting and material handles, idempotent disposal and restores host renderer options after each render.",
+    "camera.mjs makes source position/target/FOV/sway editable. Preserves the original linear shot and sine sway without scheduling a loop."
+  ],
+  "classification": "A complete authored cinematic 3D scene. No gameplay, controls or quality rank is inferred from the catalog.",
+  "testedDependencies": {
+    "threeRevision": "187",
+    "files": [
+      {
+        "path": "renderer-min/three.module.js",
+        "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b"
+      },
+      {
+        "path": "renderer-min/three.core.js",
+        "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b"
+      }
+    ]
+  }
+}

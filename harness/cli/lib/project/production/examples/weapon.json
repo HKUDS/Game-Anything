@@ -1,0 +1,8 @@
+{
+  "bone": "hand.R",
+  "base": [0, 0, 0],
+  "tip": [0, 0.55, 0],
+  "radius": 0.04,
+  "mask": 1,
+  "maxSubsteps": 32
+}

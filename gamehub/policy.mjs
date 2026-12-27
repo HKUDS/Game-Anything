@@ -57,6 +57,14 @@ export function launch(entry, table, origin, { locales, defaultLocale }, stats =
     locales, defaultLocale, stats };
 }
 
+export function applyTitleFallback(manifest, table) {
+  if (typeof manifest.titleZh === 'string' && !table['zh-CN']?.title && !table['zh-CN']?.ui?.title) {
+    table['zh-CN'] = { ...table['zh-CN'], title: manifest.titleZh };
+    return true;
+  }
+  return false;
+}
+
 function titles(entry, table, locales) {
   const value = typeof entry.title === 'string' ? entry.title : entry.id;
   return Object.fromEntries(locales.map((lang) => {

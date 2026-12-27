@@ -3,12 +3,12 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { checkParallelRule, replayBenchJob } from '../../../modes/guided/skills/ga-domain/examples/electronics/checks.mjs';
+import { checkParallelRule, replayBenchJob } from '../../../integrations/skills/ga-domain/examples/electronics/checks.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { loadPackage, openBrowser, serve } from '../../core/runtime.mjs';
 import { groundTruth } from '../../evaluation/suites.mjs';
 
-const example = new URL('../../../modes/guided/skills/ga-domain/examples/electronics/', import.meta.url);
+const example = new URL('../../../integrations/skills/ga-domain/examples/electronics/', import.meta.url);
 const kernel = new URL('../../../modes/guided/starters/browser/game/ga-kernel.js', import.meta.url);
 const rules = readFileSync(new URL('rules.js', example), 'utf8');
 

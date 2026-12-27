@@ -1,0 +1,12 @@
+{
+  "id": "local-rescue-line",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/rescue-line/index.mjs",
+  "sha256": "0ab370c94462f6c7050cf6512d8b2ee70f68acd594ff94a54fef5cada87dd016",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0bd0272f88394625483a8cee31e410e2181de6d4cf17a0b0868d434cb8cd9d4b",
+    "index.mjs": "0ab370c94462f6c7050cf6512d8b2ee70f68acd594ff94a54fef5cada87dd016"
+  }
+}

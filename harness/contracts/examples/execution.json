@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "buildDigest": "sha256:c473a9c55e210d4fcdebc12c303a0c9fd8729d01d241068b8fdbf161c69771ec",
+  "runtimeDigest": "e9d2b619bc3e8a8454f2593db96b42b3bf1d713a298ef71ed2a34f10cf23af3b",
+  "platform": "browser",
+  "scenario": "play",
+  "initial": {},
+  "events": [],
+  "frames": [],
+  "audio": [],
+  "stateChanges": [],
+  "resourceCalls": [
+    {
+      "id": "objection",
+      "revision": "sha256:db23ec7601a7083e29292924c6239f5ae335b881ab436210563cec74139082e5",
+      "caseId": "play",
+      "file": "game/court.js",
+      "count": 108
+    }
+  ],
+  "errors": [],
+  "result": "PASS",
+  "limitations": [
+    "One call record from a desktop browser observation. No outcome attribution."
+  ],
+  "sourceSha256": "56eabe715e5bb180c6e67ae21a39e253313c5ddbe6bc421ec39c61844a9591ae"
+}

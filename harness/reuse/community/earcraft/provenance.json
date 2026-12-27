@@ -1,0 +1,82 @@
+{
+  "id": "ab3792c10a3a69a0",
+  "type": "source",
+  "category": "source",
+  "name": {
+    "zh": "机器里的金鱼 · 游戏源码",
+    "en": "Goldfish in the Machine · Game source"
+  },
+  "use": {
+    "zh": "游戏代码，含许可，不含媒体。",
+    "en": "Game code with license, excluding media."
+  },
+  "tags": [
+    "机器里的金鱼",
+    "Goldfish in the Machine",
+    "ai-under-the-hood",
+    "source",
+    "源码"
+  ],
+  "format": "zip",
+  "bytes": 40900,
+  "author": "Matzo02",
+  "license": "MIT",
+  "sha256": "ab3792c10a3a69a0afb4d827961618c28724e86cf575be3b2e4939904922ccca",
+  "version": "0.2.0",
+  "revision": "8612f71c7fe17a14805187f3a887f62e4a861070",
+  "page": "https://agx.cool/#/gamehub/assets/ab3792c10a3a69a0",
+  "source": "Existing AGX verified local ZIP, rehashed against the public catalog. Upstream commit LICENSE fetched again without credentials and matched byte for byte.",
+  "origin": {
+    "game": "ai-under-the-hood",
+    "version": "0.2.0",
+    "buildDigest": "sha256:21142de94cef4b68801b8ece91be654730ad26e0ba51e5d59bd47cd566e7bc5e",
+    "license": "https://raw.githubusercontent.com/Matzo02/goldfish-in-the-machine/7e33c7e04f784694ea1f016815ae23dd05a72f6d/LICENSE",
+    "source": {
+      "kind": "standalone",
+      "source_url": "https://github.com/Matzo02/goldfish-in-the-machine.git",
+      "commit": "7e33c7e04f784694ea1f016815ae23dd05a72f6d"
+    }
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "710a9a4780932b973dab0244324c8036bccfb4538e0e83c959be67f087623f3a"
+    },
+    {
+      "path": "origin.json",
+      "sha256": "46effef2a2c49b2c5c2306bf43bad7919b410903e472446b4bd873b9f24de77d"
+    },
+    {
+      "path": "game/main.js",
+      "sha256": "50268c50ef76d5927dc7a0bc10afcfc69e3a07583b0554d7aeef1e5958f68ebe"
+    },
+    {
+      "path": "game/style.css",
+      "sha256": "031e724fac0b293b20fe1b8497ae7a0445cf9956c93d15eced6d94d043d92346"
+    }
+  ],
+  "adaptations": [
+    "Game-Anything added the original tide bass and melody generator and its preview button.",
+    "cue-player.mjs extracts main.js lines 38-90, injects the caller AudioContext/output, adds adjustable pitch, duration, level, mute and cleanup. Original cue frequencies, waves, envelopes and per-occurrence supersession retained.",
+    "feedback.mjs extracts burst/kick/shake from main.js lines 99-106. Element/stage and message, visual kind, motion choice are caller-owned. feedback.css adapts original stamp/shake styles to scoped class selectors.",
+    "demo.html is a new independent playground. It contains no original game rules."
+  ],
+  "adaptedFiles": [
+    {
+      "path": "cue-player.mjs",
+      "sha256": "9c5d05d1c25a117e5e11fb7ddcf4cc078a142ef97e63b3ef76d3cc1203fefd6e"
+    },
+    {
+      "path": "feedback.mjs",
+      "sha256": "0a26a61c6b9e58b7a99af816b73f6821b053449ad8c2751f85b601c4f097f9cd"
+    },
+    {
+      "path": "feedback.css",
+      "sha256": "0015211c6544c9f774359c2c730f335b96a22dcb657e0422c5fbde34f85e8333"
+    },
+    {
+      "path": "demo.html",
+      "sha256": "21153434419bd5884b9c059d7da2a786a37fddb4439e4199987458217b0e9e00"
+    }
+  ]
+}

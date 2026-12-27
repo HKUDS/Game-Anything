@@ -1,0 +1,43 @@
+{
+  "schema": "ga.forge.receipt/v1",
+  "id": "brushwalk-swallow",
+  "game": "brushwalk",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "sources": [
+    {
+      "path": "games/brushwalk/game/bird.js",
+      "sha256": "e204956d51cac2d560bf3dc763ca0b3e487c55f2300c364649a85e916b2c1d26",
+      "symbol": "makeBird",
+      "line": 3,
+      "endLine": 221
+    }
+  ],
+  "packageSha256": "968ef8343c83e9a5a5011407884e67d287c5fa22729a4785fe6556abbb9cf66e",
+  "review": {
+    "status": "approved",
+    "note": "First-party source reviewed for extraction under repository MIT; vendored engines are supplied by the caller and retain their own license.",
+    "reviewedBy": "repository-maintainer-authorized-extraction"
+  },
+  "adaptations": [],
+  "dependencies": [
+    {
+      "name": "three",
+      "injected": true,
+      "license": "MIT",
+      "testedRevision": "187"
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "packageSha256": "968ef8343c83e9a5a5011407884e67d287c5fa22729a4785fe6556abbb9cf66e",
+    "threeRevision": "187",
+    "triangles": 35540,
+    "geometries": 14,
+    "changedPixels": 57766,
+    "animated": true,
+    "detached": true,
+    "pass": true,
+    "errors": []
+  }
+}

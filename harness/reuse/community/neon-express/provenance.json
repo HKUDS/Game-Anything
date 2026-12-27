@@ -1,0 +1,13 @@
+{
+  "id": "local-neon-express",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/neon-express/index.mjs",
+  "sha256": "68917998365c4077631b1fdffcff664d321ad39367c776e965cc1d7e189374d5",
+  "files": {
+    "index.mjs": "68917998365c4077631b1fdffcff664d321ad39367c776e965cc1d7e189374d5",
+    "demo.html": "d32e60c5cb4f3a0fbb5bc8d1b08ce56249465baabcf886f9c0fabd35923d2ba2",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../printroom/stage.mjs": "2991d81d8f25778e0162adc9c8adcb4b1fa840fa7c0bde92e5e3e3c2d5a11294"
+  }
+}

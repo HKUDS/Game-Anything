@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>根据风速和升降气流选择滑翔巡航空速</title>
+<style>body{margin:6vh auto;width:84%;background:#f8f5ed;color:#253934;font:20px/1.55 system-ui}button{font:inherit;background:#1f594e;color:white;padding:6px 18px;border:0;border-radius:6px}pre{white-space:pre-wrap;max-height:38vh;overflow:auto;background:white;padding:14px}</style>
+<h2>根据风速和升降气流选择滑翔巡航空速</h2><p>风速与升力用米每秒，返回离散公里时速，沿用原机极曲线。</p><button>切换输入</button>
+<pre id="input"></pre><pre id="output"></pre>
+<script type="module">
+import {speedToFly} from './behavior.mjs';
+const samples=[[{"wind": 0}, 0], [{"wind": -20}, 0]];
+let i=0;
+function render(){
+ const args=structuredClone(samples[i]);
+ document.querySelector('#input').textContent='speedToFly('+JSON.stringify(args).slice(1,-1)+')';
+ document.querySelector('#output').textContent=JSON.stringify(speedToFly(...args),null,2);
+}
+document.querySelector('button').onclick=()=>{i=1-i;render()};
+render();
+</script>

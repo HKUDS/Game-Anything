@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Breakwater</title>
+<style>body{background:#14374a;color:white;font:20px system-ui;text-align:center}canvas{display:block;width:min(90vw,700px);margin:auto}button{font:inherit;padding:10px}</style>
+<h1>Breakwater</h1><p>Strike the ice twice to clear the passage.</p>
+<canvas width="600" height="300"></canvas><button id="hit">Strike</button> <button id="reset">Reset</button>
+<script type="module">
+import {createSlab} from './fracture.mjs';
+const ctx=document.querySelector('canvas').getContext('2d');
+const make=()=>createSlab({x:90,y:100,width:420,height:60,floor:290,columns:16});
+let slab=make(),last=performance.now();
+document.querySelector('#hit').onclick=()=>{
+  slab.hit(300,2);
+  document.querySelector('p').textContent=slab.solid?'Cracked':'Passage open';
+};
+document.querySelector('#reset').onclick=()=>{slab=make();document.querySelector('p').textContent='Ice restored'};
+function frame(now){
+  slab.update(Math.max(0,Math.min(.04,(now-last)/1000)));last=now;
+  ctx.clearRect(0,0,600,300);slab.draw(ctx);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>

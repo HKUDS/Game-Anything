@@ -1,0 +1,6 @@
+{
+  "registrySource":{"kind":"code","author":"Game-Anything contributors","license":"MIT"},
+  "title":{"en":"Sunset Run","zh-CN":"落日海岬"},
+  "colors":{"fill":"#fff5ce","stroke":"#150e35","rim":"#dc4451"},
+  "logo":{"tilt":-5,"scrim":0.2}
+}

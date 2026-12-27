@@ -1,8 +1,12 @@
+import { discover, library } from './extensions.mjs';
+import { publishScenes } from './community-scenes.mjs';
+import {publishedAssets} from './published-assets.mjs';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync,
   rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { packagePath, readCatalogConfig, readRegistry, registryAdmission, registryShapeProblems } from '../harness/cli/lib/registry.mjs';
@@ -10,11 +14,14 @@ import { packageBytes, playableIdentity } from '../harness/cli/lib/blind.mjs';
 import { buildCatalog as buildModCatalog, hubCatalog } from '../harness/cli/lib/mod/catalog.mjs';
 import { fetchStandalone } from '../.github/verify-games.mjs';
 import { GIF_BUDGET } from '../harness/cli/lib/pack-gif.mjs';
+import { agxArchive } from './offline/agx.mjs';
 import { exportOffline, offlineRouteFile } from './offline/export.mjs';
 import { matchesDownloadReceipt } from './strings.mjs';
 import { catalogModule, gameHeaders, hubHeaders, launch, localeConfig, safeHeaders } from './policy.mjs';
 import { bindLaunchReadiness, catalogCard, catalogData, catalogHistory, catalogSettings, discoverLaunch, launchGameHeaders,
   lobbyCatalogFallback } from './launch-catalog.mjs';
+import { buildReuseCatalog } from './reuse-catalog.mjs';
+import { admittedReuseFeedback, writeReuseFeedback } from './reuse-feedback.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const [destination, source = root] = process.argv.slice(2);
@@ -53,9 +60,28 @@ if (embed) {
   const url = new URL(embed);
   if (url.protocol !== 'https:' || url.origin !== embed) throw new Error('Set GA_AGX_ORIGIN to an HTTPS origin');
 }
-const registry = readRegistry(input);
+const declaredRegistry = readRegistry(input);
+const effectiveFile = process.env.GA_EFFECTIVE_REGISTRY_FILE;
+const registry = effectiveFile ? JSON.parse(readFileSync(path.resolve(effectiveFile), 'utf8')) : declaredRegistry;
 const shapeProblems = registryShapeProblems(registry);
 if (shapeProblems.length) throw new Error(shapeProblems.join('\n'));
+for (const id of config.withdrawn ?? []) {
+  if (registry.games.some(entry => entry.id === id) || config.firstParty.includes(id)) {
+    throw new Error(`withdrawn game must not remain in registry or firstParty: ${id}`);
+  }
+}
+if (effectiveFile) {
+  for (const entry of declaredRegistry.games) {
+    if (!isDeepStrictEqual(entry, registry.games.find(candidate => candidate.id === entry.id))) {
+      throw new Error(`effective registry must preserve the declared listing: ${entry.id}`);
+    }
+  }
+  for (const entry of registry.games.filter(candidate => !declaredRegistry.games.some(original => original.id === candidate.id))) {
+    if (config.firstParty.includes(entry.id) || entry.verification.level !== 'basic' || entry.source.kind !== 'in-repo') {
+      throw new Error(`effective registry additions must be new in-repo basic community games: ${entry.id}`);
+    }
+  }
+}
 const history = catalogHistory(input, registry.games);
 const tmp = path.join(root, '.ga-tmp');
 mkdirSync(tmp, { recursive: true });
@@ -136,6 +162,7 @@ async function build() {
     launcherHeaders['/hub/index.html'] = launcherHeaders['/hub/'];
   }
   const games = [];
+  const reuseGames = [];
   const downloads = new Map();
   let launchCount = 0;
   let originCount = 0;
@@ -155,7 +182,7 @@ async function build() {
     }
     const gameFile = path.join(gameRoot, entry.entry);
     const bound = bindLaunchReadiness(readFileSync(gameFile, 'utf8'), headers, {
-      id: entry.id, buildDigest, hubOrigin: origins.site,
+      id: entry.id, buildDigest, hubOrigin: origins.site, play: manifest.play,
     });
     writeFileSync(gameFile, bound.html);
     writeJson(path.join(target, 'launch.json'), {
@@ -175,6 +202,7 @@ async function build() {
     const packageDir = packagePath(entry, entry.source.kind === 'standalone' ? standaloneRoot : input);
     const catalog = path.join(hub, 'catalog', entry.id);
     const manifest = JSON.parse(readFileSync(path.join(packageDir, 'ga.json'), 'utf8'));
+    reuseGames.push({ manifest, packageDir, firstParty: false, registration: entry });
     const languages = localeConfig(manifest);
     const table = {};
     for (const [lang, file] of languages.files) {
@@ -192,6 +220,7 @@ async function build() {
     excluded: new Set(registry.games.map(({ id }) => id)) })) {
     const { game, directory, card, table, languages, publicFiles, html } = row;
     if (games.some((entry) => entry.id === game.id)) continue;
+    reuseGames.push({ manifest: game, packageDir: directory, firstParty: true });
     const catalog = path.join(hub, 'catalog', game.id);
     const optimized = new Map();
     for (const file of publicFiles) {
@@ -248,18 +277,56 @@ async function build() {
   }
   copy(path.join(root, 'THIRD_PARTY_NOTICES.md'), path.join(site, 'THIRD_PARTY_NOTICES.md'));
   let browser;
+  const openBrowser = async () => browser ??= await chromium.launch({ headless: true, timeout: 30000,
+    args: ['--use-mock-keychain', '--enable-unsafe-swiftshader'] });
   try {
+    if (process.env.GA_AGX_ARCHIVES) await publishScenes(root, hub, openBrowser);
     for (const card of games) {
       const item = downloads.get(card.id);
       if (!item) continue;
       Object.assign(card, { buildDigest: item.buildDigest, version: item.manifest.version });
-      await writeDownloads(item, hub, card, async () => browser ??= await chromium.launch({ headless: true, timeout: 30000 }));
+      const assets=publishedAssets(path.join(output,'game-origins',card.id),card.contributors);
+      if(assets.length) card.assets=assets;
+      await writeDownloads(item, hub, card, openBrowser);
+      if (process.env.GA_AGX_ARCHIVES) {
+        card.engine = item.manifest.engine;
+        if (card.download) {
+          card.download.bytes = card.download.receipt.bytes;
+        } else if (!item.manifest.offline?.zip) {
+          try {
+            card.agxArchive = await agxArchive(item, card, process.env.GA_AGX_ARCHIVES, openBrowser);
+            console.log(`${card.id}: AGX desktop ZIP opened offline (${card.agxArchive.bytes} bytes)`);
+          } catch (error) {
+            console.warn(`::warning::${card.id}: no AGX archive: ${error.message.split('\n')[0]}`);
+          }
+        }
+      }
     }
   } finally {
     await browser?.close();
   }
   const catalog = catalogData(games, meta, history);
+  const cards = new Map(games.map(card => [card.id, card]));
+  const feedback = admittedReuseFeedback(reuseGames);
+  const reuse = await buildReuseCatalog({ repo: root, feedback, out: path.join(hub, 'reuse'),
+    games: reuseGames.map(game => ({ ...game, card: cards.get(game.manifest.id) })) });
+  // An explicitly requested private inventory stays outside the site tree.
+  if (process.env.GA_LOCAL_MECHANICS) {
+    const file = path.resolve(process.env.GA_LOCAL_MECHANICS);
+    if (realpathSync(path.dirname(file)) !== path.dirname(file) || file.startsWith(output + path.sep)) {
+      throw Error('Choose a private inventory outside the public build');
+    }
+    const { localCandidates } = await import('./capabilities/index.mjs');
+    const resources = reuseGames.flatMap(({ manifest, packageDir }) => {
+      const capability = reuse.capabilities.find(c => c.kind === 'game' && c.id === manifest.id);
+      return capability ? [{ root: packageDir, capability, catalogRevision: reuse.revision }] : [];
+    });
+    writeFileSync(file, JSON.stringify(await localCandidates(resources)), { flag: 'wx', mode: 0o600 });
+  }
+  writeReuseFeedback(path.join(hub, 'reuse'), feedback);
+  for (const item of reuse.skipped) console.warn(`reuse ${item.kind} ${item.id ?? ''} skipped: ${item.reason}`);
   writeJson(path.join(hub, 'catalog.json'), catalog);
+  writeJson(path.join(hub, 'components.json'),discover(library()));
   writeJson(path.join(hub, 'catalog-fallback.json'), catalog);
   // Mods for games players already own, listed only when there is something to download: releases whose in-game
   // run passed, and previews marked as untested.

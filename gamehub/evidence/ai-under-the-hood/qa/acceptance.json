@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "buildDigest": "sha256:21142de94cef4b68801b8ece91be654730ad26e0ba51e5d59bd47cd566e7bc5e",
+  "grades": {
+    "stability": "A",
+    "playability": "B",
+    "visuals": "A",
+    "interactionFeedback": "B"
+  },
+  "visualReview": {
+    "reviewer": "Matzo02",
+    "verdict": "pass"
+  },
+  "ownerAcceptance": {
+    "owner": "Matzo02",
+    "verdict": "pass"
+  }
+}

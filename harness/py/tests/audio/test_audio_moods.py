@@ -55,7 +55,7 @@ def test_stage_copies_one_mood_and_keeps_existing_assets(tmp_path):
     assert manifest.read_bytes() == first
     check = """
         import { join } from 'node:path';
-        import { checkManifest } from './harness/cli/lib/assets.mjs';
+        import { checkManifest } from './harness/tools/assets.mjs';
         const result = checkManifest({ manifest: { art: { line: 'code' } },
           path: (...parts) => join(process.argv[1], ...parts) });
         console.log(JSON.stringify(result));

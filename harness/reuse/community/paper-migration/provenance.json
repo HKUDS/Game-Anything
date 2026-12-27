@@ -1,0 +1,13 @@
+{
+  "id": "local-paper-migration",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/paper-migration/index.mjs",
+  "sha256": "9f1e97e75d5097dc8521e1ec0595b2c95f5bb4ff7e806577430b869d2d9267a8",
+  "files": {
+    "index.mjs": "9f1e97e75d5097dc8521e1ec0595b2c95f5bb4ff7e806577430b869d2d9267a8",
+    "demo.html": "96f73696b0c017d30ffb356ff22bdd23c54ec6abab3e32e54a6cc05245aeeed2",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../printroom/stage.mjs": "2991d81d8f25778e0162adc9c8adcb4b1fa840fa7c0bde92e5e3e3c2d5a11294"
+  }
+}

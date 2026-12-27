@@ -161,7 +161,7 @@ export async function checkRuleSources(root, contract, options) {
 export async function runSourceCheck() {
   const [directory, flag] = process.argv.slice(2);
   if (!directory || (flag !== undefined && flag !== '--public')) {
-    console.error('Usage: node modes/guided/skills/ga-domain/rule-sources.mjs <package> [--public]');
+    console.error('Usage: node integrations/skills/ga-domain/rule-sources.mjs <package> [--public]');
     process.exitCode = 2;
   } else {
     try {

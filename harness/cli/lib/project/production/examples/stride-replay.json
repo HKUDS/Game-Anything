@@ -1,0 +1,47 @@
+{
+  "physicsHz": 60,
+  "ticks": 90,
+  "minDistance": 2.8,
+  "target": [
+    0.85342,
+    1.35911,
+    -0.84892
+  ],
+  "radius": 0.012,
+  "damage": 9,
+  "commands": [
+    {
+      "tick": 0,
+      "button": "light"
+    },
+    {
+      "tick": 5,
+      "button": "heavy",
+      "direction": [
+        0,
+        -1
+      ]
+    },
+    {
+      "tick": 15,
+      "hurt": 12
+    }
+  ],
+  "expect": [
+    {
+      "tick": 4,
+      "event": "tap"
+    },
+    {
+      "tick": 7,
+      "event": "cancel"
+    },
+    {
+      "tick": 15,
+      "event": "hurt"
+    }
+  ],
+  "requireVolume": true,
+  "requireWeapon": true,
+  "gripContacts": [{"mesh":"Rescue","radius":0.17}]
+}

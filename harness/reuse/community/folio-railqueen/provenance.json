@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-railqueen",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-railqueen/index.mjs",
+  "sha256": "cb6f94782a91e4a3f24400fd39fb2a8169a4ba6ae588c304d4b2584b492ecfb3",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0d09ec49692eb2634a7873cdc707c3903c5376d5bd5da56dd3cffe8b76943a90",
+    "index.mjs": "cb6f94782a91e4a3f24400fd39fb2a8169a4ba6ae588c304d4b2584b492ecfb3",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

@@ -178,7 +178,7 @@ const sanityProbe = {
 
 async function scoreWithJudge(rows, key, judge, unavailable) {
   const pending = [];
-  for (const { lang, phase, scores } of rows) {
+  for (const { lang, scores } of rows) {
     for (const [field, score] of Object.entries(scores ?? {})) {
       const expected = key[lang][field];
       if (score.correct || !usable(score.answer, lang, field) || (!judge && Array.isArray(expected))) continue;

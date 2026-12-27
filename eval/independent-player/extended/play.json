@@ -1,0 +1,418 @@
+{
+  "status": "reported",
+  "seconds": 56.65,
+  "guestBuild": "c23e56bcf568b145e613e7311df6577d1946f0cd69db4d071929f914ae4bd833",
+  "report": "观察：第1屏从红线和底部说明读出目标为三瓶各2。第2次左→中，预期倒4，文字提示中瓶将满，第3次看到左剩2、中满，接着中→右，第4次看到2/2/2、绿标和蝴蝶，正好两步。第5次进入第二关，目标4/0/1。第6、7次重复左→中→右，预期中余1，第8次确见1/3，右→左，第9次左已达4，再中→右，第10次确认四步达标。没用提示或撤回。判断：第一关容易，先倒右再左→中会让左空，所以选先倒中。第二关要暂时破坏中瓶的0再利用3和2的差，略难。两关起手完全相同，第二关后两步还有新意，愿继续看下一关是否要换起手。未试其他路线，不能断定解法唯一。",
+  "kind": "independent agent",
+  "calls": [
+    {
+      "attempt": 1,
+      "frame": "01.jpg",
+      "sha256": "cde5a0a384bf3ad8a6649a22621b4448ab7c47d2c1f4716c2b707bc6a568187d",
+      "requestedSteps": [],
+      "requestedCompleted": 0,
+      "interCallWaits": [],
+      "endpoint": "三只玻璃瓶\n花圃 1 / 4 · 倒了 0 次 · 最少 2 次\nEN\n静音\n↻\n6 / 6\n2\n0 / 4\n2\n0 / 2\n2\n\n先点出水瓶，再点接水瓶。倒空或接满才停，水位要对准红线。\n\n撤回\n提示"
+    },
+    {
+      "attempt": 2,
+      "frame": "02.jpg",
+      "sha256": "a6900cb0f371486fb8259cec4214a794ee50651ac2bf856b420065b2599ce4e5",
+      "requestedSteps": [
+        {
+          "point": [
+            311,
+            370
+          ]
+        },
+        {
+          "point": [
+            552,
+            378
+          ]
+        }
+      ],
+      "requestedCompleted": 2,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 1,
+          "milliseconds": 5253
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 1 / 4 · 倒了 1 次 · 最少 2 次\nEN\n静音\n↻\n0 / 4\n2\n0 / 2\n2\n\n倒入第 2 瓶 · 第 2 瓶将接满\n\n撤回\n提示"
+    },
+    {
+      "attempt": 3,
+      "frame": "03.jpg",
+      "sha256": "5707f240676aeca7cae8a930163b9d7c0b15d22a5ac766e63d85eb75ec45f645",
+      "requestedSteps": [
+        {
+          "point": [
+            552,
+            365
+          ]
+        },
+        {
+          "point": [
+            790,
+            381
+          ]
+        }
+      ],
+      "requestedCompleted": 2,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 1,
+          "milliseconds": 5253
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "milliseconds": 3813
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 1 / 4 · 倒了 2 次 · 最少 2 次\nEN\n静音\n↻\n2 / 6\n2\n0 / 2\n2\n\n倒入第 3 瓶 · 第 3 瓶将接满\n\n撤回\n提示"
+    },
+    {
+      "attempt": 4,
+      "frame": "04.jpg",
+      "sha256": "66ae45ff11fa63d70447867778b7c87bfd3f2dd2d916af1871ab8372a946182a",
+      "requestedSteps": [],
+      "requestedCompleted": 0,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 1,
+          "milliseconds": 5253
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "milliseconds": 3813
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "milliseconds": 2437
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 1 / 4 · 倒了 2 次 · 最少 2 次\nEN\n静音\n↻\n2 / 6\n2\n2 / 4\n2\n2 / 2\n2\n\n蝴蝶都飞来了！一次也没多倒。\n\n下一片花圃\n再试这题"
+    },
+    {
+      "attempt": 5,
+      "frame": "05.jpg",
+      "sha256": "701e9d825808169c7d0fbd92ac1d8beb9f6833aafc3327556633a5567b7dbfc0",
+      "requestedSteps": [
+        {
+          "point": [
+            502,
+            669
+          ]
+        }
+      ],
+      "requestedCompleted": 1,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 1,
+          "milliseconds": 5253
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "milliseconds": 3813
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "milliseconds": 2437
+        },
+        {
+          "from": 8,
+          "to": 8,
+          "milliseconds": 3719
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 2 / 4 · 倒了 0 次 · 最少 4 次\nEN\n静音\n↻\n5 / 5\n4\n0 / 3\n0\n0 / 2\n1\n\n先点出水瓶，再点接水瓶。倒空或接满才停，水位要对准红线。\n\n撤回\n提示"
+    },
+    {
+      "attempt": 6,
+      "frame": "06.jpg",
+      "sha256": "0232a60c550e4d6edf41e1eebcf7b3054aacd28f5d36dbe6b15bf83e6b16b373",
+      "requestedSteps": [
+        {
+          "point": [
+            307,
+            391
+          ]
+        },
+        {
+          "point": [
+            554,
+            395
+          ]
+        }
+      ],
+      "requestedCompleted": 2,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 1,
+          "milliseconds": 5253
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "milliseconds": 3813
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "milliseconds": 2437
+        },
+        {
+          "from": 8,
+          "to": 8,
+          "milliseconds": 3719
+        },
+        {
+          "from": 10,
+          "to": 10,
+          "milliseconds": 3298
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 2 / 4 · 倒了 1 次 · 最少 4 次\nEN\n静音\n↻\n0 / 3\n0\n0 / 2\n1\n\n倒入第 2 瓶 · 第 2 瓶将接满\n\n撤回\n提示"
+    },
+    {
+      "attempt": 7,
+      "frame": "07.jpg",
+      "sha256": "ba04e836f1d27eb8cef93dffc4a42827624b3c1cadf14837e801368491ebc3cd",
+      "requestedSteps": [
+        {
+          "point": [
+            551,
+            388
+          ]
+        },
+        {
+          "point": [
+            795,
+            396
+          ]
+        }
+      ],
+      "requestedCompleted": 2,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 1,
+          "milliseconds": 5253
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "milliseconds": 3813
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "milliseconds": 2437
+        },
+        {
+          "from": 8,
+          "to": 8,
+          "milliseconds": 3719
+        },
+        {
+          "from": 10,
+          "to": 10,
+          "milliseconds": 3298
+        },
+        {
+          "from": 13,
+          "to": 13,
+          "milliseconds": 3812
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 2 / 4 · 倒了 2 次 · 最少 4 次\nEN\n静音\n↻\n2 / 5\n4\n0 / 2\n1\n\n倒入第 3 瓶 · 第 3 瓶将接满\n\n撤回\n提示"
+    },
+    {
+      "attempt": 8,
+      "frame": "08.jpg",
+      "sha256": "0d7dc14e1d17ccc527225f141ee64f822101eef7786dd9cceddd86c51e5d75c1",
+      "requestedSteps": [
+        {
+          "point": [
+            800,
+            409
+          ]
+        },
+        {
+          "point": [
+            301,
+            395
+          ]
+        }
+      ],
+      "requestedCompleted": 2,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 1,
+          "milliseconds": 5253
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "milliseconds": 3813
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "milliseconds": 2437
+        },
+        {
+          "from": 8,
+          "to": 8,
+          "milliseconds": 3719
+        },
+        {
+          "from": 10,
+          "to": 10,
+          "milliseconds": 3298
+        },
+        {
+          "from": 13,
+          "to": 13,
+          "milliseconds": 3812
+        },
+        {
+          "from": 16,
+          "to": 16,
+          "milliseconds": 3096
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 2 / 4 · 倒了 3 次 · 最少 4 次\nEN\n静音\n↻\n2 / 5\n4\n1 / 3\n0\n\n倒入第 1 瓶 · 第 3 瓶将倒空\n\n撤回\n提示"
+    },
+    {
+      "attempt": 9,
+      "frame": "09.jpg",
+      "sha256": "e208070ebc2b3bb3f5b334d0e2c931e6811bec6c69eb83ed7780a07cd8ed225f",
+      "requestedSteps": [
+        {
+          "point": [
+            548,
+            394
+          ]
+        },
+        {
+          "point": [
+            790,
+            384
+          ]
+        }
+      ],
+      "requestedCompleted": 2,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 1,
+          "milliseconds": 5253
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "milliseconds": 3813
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "milliseconds": 2437
+        },
+        {
+          "from": 8,
+          "to": 8,
+          "milliseconds": 3719
+        },
+        {
+          "from": 10,
+          "to": 10,
+          "milliseconds": 3298
+        },
+        {
+          "from": 13,
+          "to": 13,
+          "milliseconds": 3812
+        },
+        {
+          "from": 16,
+          "to": 16,
+          "milliseconds": 3096
+        },
+        {
+          "from": 19,
+          "to": 19,
+          "milliseconds": 3710
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 2 / 4 · 倒了 4 次 · 最少 4 次\nEN\n静音\n↻\n4 / 5\n4\n0 / 2\n1\n\n倒入第 3 瓶 · 第 2 瓶将倒空\n\n撤回\n提示"
+    },
+    {
+      "attempt": 10,
+      "frame": "10.jpg",
+      "sha256": "6c61d86995a9fb18f7c5f9000f9b39337bb575c57609abb8fe8671e26ce17747",
+      "requestedSteps": [],
+      "requestedCompleted": 0,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 1,
+          "milliseconds": 5253
+        },
+        {
+          "from": 4,
+          "to": 4,
+          "milliseconds": 3813
+        },
+        {
+          "from": 7,
+          "to": 7,
+          "milliseconds": 2437
+        },
+        {
+          "from": 8,
+          "to": 8,
+          "milliseconds": 3719
+        },
+        {
+          "from": 10,
+          "to": 10,
+          "milliseconds": 3298
+        },
+        {
+          "from": 13,
+          "to": 13,
+          "milliseconds": 3812
+        },
+        {
+          "from": 16,
+          "to": 16,
+          "milliseconds": 3096
+        },
+        {
+          "from": 19,
+          "to": 19,
+          "milliseconds": 3710
+        },
+        {
+          "from": 22,
+          "to": 22,
+          "milliseconds": 2761
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 2 / 4 · 倒了 4 次 · 最少 4 次\nEN\n静音\n↻\n4 / 5\n4\n0 / 3\n0\n1 / 2\n1\n\n蝴蝶都飞来了！一次也没多倒。\n\n下一片花圃\n再试这题"
+    }
+  ]
+}

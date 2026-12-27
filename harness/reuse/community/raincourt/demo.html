@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Rain and camera · editable community example</title>
+<style>body{margin:0;background:#24332f;color:#f2e8cc;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}aside{position:absolute;top:18px;left:18px;padding:15px;background:#17251fe8;border:1px solid #7c8870;border-radius:8px;max-width:360px}button{padding:8px 12px;margin:8px 8px 0 0}small{display:block;line-height:1.5}</style>
+<canvas></canvas><aside>Rain and camera motion<small>MIT source · Autumn at the Vermilion Gate<br>Controls alter the extracted modules. Source and license are in this folder.</small><button id="density">More rain</button><button id="shot">Move camera</button><p id="state">1200 particles · camera at start</p></aside>
+<script type="module">
+import * as THREE from '../../../assets/three/three.module.js';
+import {createRain} from './rain.mjs';
+import {sampleShot} from './camera.mjs';
+const canvas=document.querySelector('canvas'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x354443);
+const camera=new THREE.PerspectiveCamera(44,innerWidth/innerHeight,.1,70);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(13,20),new THREE.MeshStandardMaterial({color:0x6c7769,roughness:.4}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+const object=new THREE.Mesh(new THREE.BoxGeometry(1,2,1),new THREE.MeshStandardMaterial({color:0xb68052}));object.position.set(0,1,-1.5);scene.add(object);
+scene.add(new THREE.HemisphereLight(0xe1ece4,0x304337,2));
+const sun=new THREE.DirectionalLight(0xffdfb2,2);sun.position.set(2,6,4);scene.add(sun);
+let rain=createRain({THREE,count:1200});scene.add(rain.object);
+let moving=false,started=0,moved=false;
+const shot={from:[0,3,8],to:[4,2.4,4],lookFrom:[0,1,-1.5],lookTo:[0,1,-1.5],fovFrom:44,fovTo:38};
+function status(){document.querySelector('#state').textContent=(rain.object.children[0].count)+' particles · camera '+(moved?'moved':'at start')}
+document.querySelector('#density').onclick=()=>{const count=rain.object.children[0].count===1200?3600:1200;scene.remove(rain.object);rain.dispose();rain=createRain({THREE,count});scene.add(rain.object);status()};
+document.querySelector('#shot').onclick=()=>{moving=true;started=performance.now();moved=true;status()};
+function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}resize();addEventListener('resize',resize);
+function frame(ms){const progress=moving?Math.min(1,(ms-started)/1500):0;rain.update(ms/1000);sampleShot({THREE,camera,shot,progress,seconds:ms/1000});renderer.render(scene,camera);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></html>

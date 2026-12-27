@@ -1,0 +1,70 @@
+{
+  "id": "garden-transfer",
+  "source": "games/garden/game/garden.js",
+  "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+  "params": {
+    "step": [
+      "cap",
+      "current",
+      "target",
+      "from=-1",
+      "to=-1"
+    ]
+  },
+  "example": "m.step([6,4,2],[6,0,0],[2,2,2],0,1);",
+  "spans": [
+    {
+      "symbol": "pour",
+      "line": 140,
+      "endLine": 144
+    },
+    {
+      "symbol": "solve",
+      "line": 145,
+      "endLine": 153
+    }
+  ],
+  "calls": [
+    [
+      "step",
+      [
+        [
+          6,
+          4,
+          2
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        0,
+        1
+      ],
+      [
+        [
+          6,
+          4,
+          2
+        ],
+        [
+          2,
+          4,
+          0
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        1,
+        2
+      ]
+    ]
+  ]
+}

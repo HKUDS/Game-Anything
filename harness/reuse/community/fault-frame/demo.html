@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fault / specimen 17</title>
+<style>
+body{margin:0;display:flex;color:#bde8ea;background:#10202e;font:14px monospace}aside{width:24vw;padding:4vw 2vw;display:flex;flex-direction:column;gap:20px}h1{font:800 34px system-ui;color:white;margin:0}button{background:#fc6941;color:#151b21;font:inherit;padding:14px;border:0;cursor:pointer}button+button{background:#bde8ea}canvas{width:72vw;height:100vh;object-fit:contain;cursor:crosshair}input{width:100%;accent-color:#fe8153}output{color:#ffba73;line-height:1.7}p{line-height:1.5}
+@media(max-width:600px){body{display:block}aside{width:92vw;display:grid;grid-template-columns:1fr 1fr;gap:8px}canvas{width:100vw;height:auto}p{display:none}}
+</style>
+<canvas width="850" height="800"></canvas>
+<aside><h1>FAULT<br>FRAME</h1><p>Cut a joint. Follow the load as the bracing gives way.<br><br>Blue / compression<br>Coral / tension</p>
+<label>Roof load<input id="roofLoad" type="range" min="1" max="20" value="4"></label>
+<label>Lateral gust<input id="wind" type="range" min="-15" max="15" value="2"></label>
+<button>Drop foundations</button><button>Rebuild</button><output></output></aside>
+<script type="module">
+import {createFrame} from './index.mjs'
+const c=document.querySelector('canvas'),g=c.getContext('2d'),buttons=document.querySelectorAll('button');
+const build=()=>createFrame({stories:12,bays:8,strength:.015});
+let sim=build(),last=0;
+buttons[0].onclick=()=>{for(let i=0;i<=6;i+=2)sim.blast(i,.95,1.19,6)};
+buttons[1].onclick=()=>sim=build();
+c.onclick=e=>{
+ const box=c.getBoundingClientRect(),s=Math.min(box.width/850,box.height/800);
+ sim.blast(4+(e.offsetX-box.width/2)/s/52,(336-(e.offsetY-box.height/2)/s)/52,1.22,7)
+};
+function draw(t){
+ const {failed,roof}=sim.update((t-last)/1000,{load:+roofLoad.value,wind:+wind.value});last=t;
+ g.fillStyle='#0b1926';g.fillRect(0,0,850,800);g.strokeStyle='#1c3547';g.lineWidth=1;
+ for(let i=-8;i<=8;i++){g.beginPath();g.moveTo(425+i*52,0);g.lineTo(425+i*52,800);g.stroke()}
+ for(let i=0;i<=14;i++){const y=736-52*i;g.fillStyle='#558597';g.fillText(i+'m',30,y-5);g.fillRect(0,y,850,1)}
+ g.save();g.translate(217,736);g.scale(52,-52);g.lineCap='round';
+ for(const b of sim.members){
+  if(b.broken)continue;
+  const amt=Math.min(1,Math.abs(b.stress)*1.8);
+  g.strokeStyle=b.stress<0?'hsl(196,85%,'+(83-32*amt)+'%)':'hsl(11,97%,'+(90-32*amt)+'%)';
+  g.lineWidth=b.type==='brace'?.045:b.type==='column'?.14:.1;
+  g.beginPath();g.moveTo(b.a.x,b.a.y);g.lineTo(b.b.x,b.b.y);g.stroke();
+ }
+ for(const p of sim.nodes){g.fillStyle=p.floor===12?'#ff7242':'#548496';g.fillRect(p.x-.112,p.y-.112,.224,.224)}
+ g.restore();document.querySelector('output').value=failed+' / '+sim.members.length+' fractured · '+roof.toFixed(2)+' m';
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>

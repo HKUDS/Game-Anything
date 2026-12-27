@@ -1,0 +1,34 @@
+{
+  "game": "brushwalk",
+  "version": "1.3.0",
+  "author": "Game-Anything contributors",
+  "roots": [
+    "constellations"
+  ],
+  "sources": [
+    {
+      "path": "games/brushwalk/game/constellations.js",
+      "symbol": "constellations",
+      "lines": [
+        3,
+        212
+      ],
+      "sha256": "cf84366b7568cb9d71ca0db50c59ab664f5023a8930cec608bf84766d077c9d8",
+      "license": "MIT"
+    }
+  ],
+  "api": "const item=create({THREE,scene,camera}); // 已自动加入世界。相机位置和朝向示例 0,0,0,0,0.32,-1。每帧 item.update(t,phase); t秒，phase=0到1。phase控制月光和星云，far>200。 item.root 为 Three.Group；item.dispose();",
+  "view": [
+    0,
+    0,
+    0,
+    0,
+    0.32,
+    -1
+  ],
+  "engine": "THREE r187",
+  "source": "AST declaration closure",
+  "adapter": "reviewed host bindings",
+  "license": "MIT",
+  "licenseSHA256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+}

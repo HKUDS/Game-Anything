@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const skills = new URL('../../../modes/guided/skills/', import.meta.url);
+const skills = new URL('../../../integrations/skills/', import.meta.url);
 const read = (file) => readFileSync(new URL(file, skills), 'utf8');
 const guide = read('game-anything/references/acceptance.md');
 const shared = guide.split('## Shared Play Capture\n')[1].split('## Agree on what to compare')[0];
@@ -26,16 +26,16 @@ function checkCapture({ buildDigest, device, locale, seed, source, moments }) {
 
 test('one shared capture connects all reviewers to the action, consequence and retry', () => {
   checkCapture(example());
-  for (const file of ['ga-game-design/references/mda.md', 'ga-ux-flow/SKILL.md',
-    'ga-playtest-research/SKILL.md', 'ga-blind-playtest/SKILL.md', 'ga-review/SKILL.md',
-    'ga-art-review/SKILL.md', 'ga-art-polish/SKILL.md']) {
+  for (const file of ['ga-game-design/references/mda.md', 'ga-ux-flow/workflow.md',
+    'ga-playtest-research/workflow.md', 'ga-blind-playtest/workflow.md', 'ga-review/workflow.md',
+    'ga-art-review/workflow.md', 'ga-art-polish/workflow.md']) {
     assert.match(read(file), /acceptance\.md#shared-play-capture/, file);
   }
   assert.match(shared, /below the fold/);
   assert.match(shared, /stake is unreadable/);
   assert.match(shared, /cause unrelated to play/);
   assert.match(shared, /voluntarily takes the retry opportunity/);
-  assert.match(read('ga-blind-playtest/SKILL.md'), /only the normal player-facing cues/);
+  assert.match(read('ga-blind-playtest/workflow.md'), /only the normal player-facing cues/);
 });
 
 test('a policy replay, forced choice, cause-free ending or undocumented retry cannot fill a human example', () => {

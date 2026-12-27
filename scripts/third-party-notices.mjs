@@ -328,7 +328,7 @@ const starter = 'modes/guided/starters/3d/game';
 const scene = 'modes/guided/starters/scene/game';
 const kaykit = 'modes/guided/starters/notices/kaykit.md';
 
-const audio = 'modes/guided/skills/ga-audio/packs';
+const audio = 'integrations/skills/ga-audio/packs';
 
 const kaykitSkeletons = `
 	KayKit Character Pack : Skeletons (1.0)

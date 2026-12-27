@@ -1,0 +1,14 @@
+{
+  "id": "local-watchtower",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/watchtower/index.mjs",
+  "sha256": "aea3dd0863ce5e19f1d5328c73077d4901eaff2d71d7b97334bfdd5e6fdc4ea5",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "beacon.glb": "8bc503d5128f932f89f94178c0fa1c232ea6ddee06768101721ea3235a74d87c",
+    "build.py": "ef85fd17f866715400631926fb1ebd952ab01c3e847fadc64ec8eb1492199370",
+    "demo.html": "8a96bbdff51a705eef1bfca89298cf85214ebd8d7f8359825a6f040dc39fb690",
+    "index.mjs": "aea3dd0863ce5e19f1d5328c73077d4901eaff2d71d7b97334bfdd5e6fdc4ea5"
+  }
+}

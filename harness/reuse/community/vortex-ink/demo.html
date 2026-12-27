@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chroma / countercurrent</title>
+<style>
+body{background:#070916;color:#efefff;margin:0;font:16px monospace}canvas{width:100vw;height:100dvh;display:block;image-rendering:auto;cursor:crosshair;touch-action:none}
+header,nav{position:absolute;left:4vw;right:4vw;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{top:4vh;pointer-events:none}b{font:900 clamp(28px,5vw,62px) system-ui;letter-spacing:-.08em}nav{bottom:5vh}
+button{background:#a5fff0;border:0;border-radius:2em;padding:15px 26px;cursor:pointer;font:700 15px monospace}input{accent-color:#ff6b93}label,output{background:#0c1020bb;padding:8px}
+</style>
+<canvas width="200" height="124"></canvas><header><b>Countercurrent</b><output>Drag to inject dye</output></header>
+<nav><button>Reverse vortex</button><label>Spin <input type="range" min="0" max="14" value="8"></label><button>Move barrier</button></nav>
+<script type="module">
+import {createInk} from './index.mjs'
+const c=document.querySelector('canvas'),g=c.getContext('2d'),w=c.width,h=c.height;
+const fluid=createInk(w,h),image=g.createImageData(w,h),{ink,solid}=fluid;
+let sign=1,barrier=96,pointer=null,t=0;
+const buttons=document.querySelectorAll('button'),out=document.querySelector('output');
+buttons[0].onclick=()=>{sign*=-1;fluid.jet(138,60,0,0,[1,.9,.2],27,sign*26);out.value=sign<0?'Counterclockwise':'Clockwise'};
+buttons[1].onclick=()=>{barrier=barrier===96?68:96;fluid.obstacle(barrier,62,16);out.value='Barrier x = '+barrier};
+function stir(e){
+ const x=e.offsetX*w/c.clientWidth,y=e.offsetY*h/c.clientHeight;
+ fluid.jet(x,y,pointer?Math.max(-140,Math.min(140,12*(x-pointer.x))):0,pointer?Math.max(-140,Math.min(140,12*(y-pointer.y))):0,[.9,.9,.36],11,sign*8);
+ pointer={x,y};
+}
+c.onpointerdown=e=>{pointer=null;c.setPointerCapture(e.pointerId);stir(e)};
+c.onpointermove=e=>{if(e.buttons)stir(e)};
+const spin=document.querySelector('input');
+function evolve(){
+ fluid.jet(14,48+16*Math.sin(t),68,8,[.03,.78,.98],8,sign*2);
+ fluid.jet(183,69+18*Math.cos(t*1.7),-66,-9,[1,.025,.19],9,-sign*2);
+ fluid.step(1/48,{iterations:15,swirl:+spin.value});t+=1/48;
+}
+for(let i=0;i<44;i++)evolve();
+let last=0,acc=0;
+function draw(ms){
+ acc+=Math.min(.065,(ms-last)/1000);last=ms;
+ while(acc>=1/48){evolve();acc-=1/48}
+ for(let i=0;i<w*h;i++){
+  const edge=solid[i]&&!solid[i-w-1];
+  for(let k=0;k<3;k++)image.data[4*i+k]=solid[i]?(edge?177:13):[7,9,22][k]+247*(1-Math.exp(-2*ink[k][i]));
+  image.data[4*i+3]=255;
+ }
+ g.putImageData(image,0,0);
+ g.strokeStyle='#9ba7d0';g.lineWidth=.65;g.beginPath();g.arc(barrier,62,15.4,0,Math.PI*2);g.stroke();
+ g.beginPath();g.arc(barrier,62,12.8,0,Math.PI*2);g.stroke();
+ g.lineWidth=.28;g.strokeStyle='rgba(255,255,255,.55)';g.beginPath();
+ for(let y=6;y<h;y+=6)for(let x=6;x<w;x+=6){
+   const k=x+y*w;if(solid[k])continue;
+   const u=fluid.u[k],v=fluid.v[k],speed=Math.hypot(u,v);
+   if(speed<5)continue;
+   const scale=3/(speed+20);g.moveTo(x,y);g.lineTo(x+u*scale,y+v*scale);
+ }
+ g.stroke();requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>

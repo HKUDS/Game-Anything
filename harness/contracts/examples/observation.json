@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "buildDigest": "sha256:f2e4455d852363d7996e427f4f8e5bf1cdf38b477cdec480979ccacce97792ed",
+  "runtimeDigest": "e9d2b619bc3e8a8454f2593db96b42b3bf1d713a298ef71ed2a34f10cf23af3b",
+  "platform": "phone",
+  "scenario": "player-portfolio-run-1",
+  "initial": {},
+  "events": [
+    {
+      "step": 0,
+      "observed": "第 1 / 3 案 · 凉菜夜班",
+      "hash": "c03baaa1"
+    },
+    {
+      "step": 1,
+      "observed": "冷柜记录 11.2°C，熟鸡 22:40 放入、02:10 取出，在危险温度带停留 3 小时 30 分。",
+      "hash": "ec6dc87e"
+    },
+    {
+      "step": 2,
+      "observed": "生熟砧板混用：同一块砧板先切生鸡，冲水后直接切熟鸡；刀痕中留着粉色汁液。",
+      "hash": "4162d0d3"
+    },
+    {
+      "step": 3,
+      "observed": "结论成立 · 储存失控 + 生熟接触",
+      "hash": "d6a5498a"
+    }
+  ],
+  "frames": [],
+  "audio": [],
+  "stateChanges": [],
+  "resourceCalls": [],
+  "errors": [
+    "phone run 1 play.steps[4] Missing visible result \"第 2 / 3 案 · 早餐三明治\" (check visibility and overflow clipping)"
+  ],
+  "result": "FAIL",
+  "limitations": [
+    "Only completed phone inputs and the failure summary retained. Resource attribution unavailable."
+  ]
+}

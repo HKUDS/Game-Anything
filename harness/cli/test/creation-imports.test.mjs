@@ -1,0 +1,31 @@
+import {checkAssetLicenses} from '../lib/registry.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {resolveImports} from '../lib/creation/imports.mjs';
+
+test('ordinary game imports select multiple reviewed rules and a local renderer without replacing edits',async t=>{
+  const root=mkdtempSync(path.join(tmpdir(),'ga-import-'));
+  t.after(()=>rmSync(root,{force:true,recursive:true}));
+  for(const dir of ['production','game']) mkdirSync(path.join(root,dir));
+  const write=(f,s)=>writeFileSync(path.join(root,f),s);
+  write('production/flow.json',JSON.stringify({engine:'creation',created:'test'}));
+  write('ga.json','{"id":"demo","version":"1.0.0"}');
+  write('game/index.html','<p>Independent game</p>');
+  assert.equal(await resolveImports(root),undefined);
+  assert.ok(!existsSync(path.join(root,'game/reuse')));
+  write('game/main.js',`import {createScene} from './ga-scene.mjs';
+    import {create as a} from './reuse/garden-transfer/index.mjs';
+    import {create as b} from './reuse/orbit-kepler/index.mjs';`);
+  const result=await resolveImports(root);
+  assert.deepEqual(result.modules,['garden-transfer','orbit-kepler']);
+  const read=f=>readFileSync(path.join(root,f),'utf8');
+  assert.equal(JSON.parse(read('game/reuse/sources.json')).modules.length,2);
+  assert.deepEqual(checkAssetLicenses(root,JSON.parse(read('ga.json'))),[]);
+  assert.match(read('game/assets/three/LICENSE'),/Permission is hereby granted/);
+  write('game/ga-scene.mjs','// mine');
+  assert.equal(await resolveImports(root),undefined);
+  assert.equal(read('game/ga-scene.mjs'),'// mine');
+});

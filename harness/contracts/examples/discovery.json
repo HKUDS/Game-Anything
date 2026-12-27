@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "request": "调查证据",
+  "status": "matched",
+  "catalogRevision": "sha256:eaef772fce474dd922c0b3021c3b4d8a3089d528c6d76619371aeca894576fe1",
+  "candidates": [
+    {
+      "id": "objection",
+      "revision": "sha256:db23ec7601a7083e29292924c6239f5ae335b881ab436210563cec74139082e5",
+      "kind": "game",
+      "matched": [
+        "evidence"
+      ],
+      "compatibility": "unknown",
+      "limitations": []
+    }
+  ],
+  "limitations": [
+    "Local P0 subset only"
+  ]
+}

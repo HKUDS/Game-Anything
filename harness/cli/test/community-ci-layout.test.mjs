@@ -12,6 +12,10 @@ test('the sparse checkout, CI context and image file lists assemble a CLI that r
   const tmp = await mkdtemp(path.join(os.tmpdir(), 'ga-community-ci-'));
   t.after(() => rm(tmp, { recursive: true, force: true }));
   const workflow = await readFile(path.join(repo, '.github/workflows/verify-games.yml'), 'utf8');
+  assert.match(workflow, /node \.github\/prepare-release-evidence\.mjs "\$GA_RELEASE_EVIDENCE_ROOT" "\$submission"/);
+  assert.doesNotMatch(workflow, /node "?\$submission\/\.github\//);
+  const deploy = await readFile(path.join(repo, '.github/workflows/deploy-hub.yml'), 'utf8');
+  assert.match(deploy, /node \.github\/prepare-release-evidence\.mjs "\$RUNNER_TEMP\/ga-release"/);
   const sparse = workflow.match(/sparse-checkout: \|\n((?: {12}[^\n]+\n)+)/)[1].trim().split(/\s+/);
   const verifier = path.join(tmp, 'verifier');
   await mkdir(verifier);

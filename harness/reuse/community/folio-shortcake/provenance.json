@@ -1,0 +1,16 @@
+{
+  "id": "local-folio-shortcake",
+  "version": "1.0.0",
+  "license": "MIT",
+  "contributor": "https://github.com/TAN-Yiyang",
+  "contribution": "https://github.com/HKUDS/Game-Anything/pull/93",
+  "source": "harness/reuse/community/folio-shortcake/index.mjs",
+  "sha256": "f4285453c02182286bc7471b84502a3334449af7d0a0fa693b4e34dc6167fccd",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "720700249e8aab01e7f31bf6f962c9c22ff5ba2baee57a4399a6613d9f918244",
+    "index.mjs": "f4285453c02182286bc7471b84502a3334449af7d0a0fa693b4e34dc6167fccd",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/traverse.mjs": "e5571fc8a55d9d0931a14cf1374fffae7f6547523985624a0b7b7166d7e8315b"
+  }
+}

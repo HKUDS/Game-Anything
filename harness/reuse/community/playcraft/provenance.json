@@ -1,0 +1,161 @@
+{
+  "id": "a9660ca882545910",
+  "type": "source",
+  "category": "source",
+  "name": {
+    "zh": "门诊调度室 · 游戏源码",
+    "en": "Clinic Scheduler · Game source"
+  },
+  "use": {
+    "zh": "游戏代码，含许可，不含媒体。",
+    "en": "Game code with license, excluding media."
+  },
+  "tags": [
+    "门诊调度室",
+    "Clinic Scheduler",
+    "os-clinic",
+    "source",
+    "源码"
+  ],
+  "format": "zip",
+  "bytes": 55252,
+  "author": "Wait-Again",
+  "license": "MIT",
+  "sha256": "a9660ca882545910661637abb9b7ea5f67a7450e87df75a7f9c64f887dae38f4",
+  "version": "0.1.0",
+  "revision": "8612f71c7fe17a14805187f3a887f62e4a861070",
+  "page": "https://agx.cool/#/gamehub/assets/a9660ca882545910",
+  "sourcePage": "https://agx.cool/#/gamehub/assets/a9660ca882545910",
+  "download": {
+    "url": "https://agx.cool/api/v1/gamehub/assets/a9660ca882545910/download",
+    "authentication": "none",
+    "httpStatus": 200,
+    "downloadedAt": "2026-12-20T04:03:21.306245+00:00",
+    "archive": "original/clinic-source.zip",
+    "archiveSha256": "a9660ca882545910661637abb9b7ea5f67a7450e87df75a7f9c64f887dae38f4",
+    "matchesPublishedSha256": true
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "3ebd28212cfb1583ddc7b366514d2ee5e25900d2c76b44bce9394f32d9501abf"
+    },
+    {
+      "path": "original/origin.json",
+      "sha256": "616cef071afdb8a48420d2e1d0ec9d9b742611b4d9964bfdf7354c19ae5505a3"
+    },
+    {
+      "path": "original/game/rules.js",
+      "sha256": "80954a83a9e001bbfbd35281ac94b7a5674ec2e179d2589e2a47441726a5b10e"
+    },
+    {
+      "path": "original/game/ga-kernel.js",
+      "sha256": "1b3d2c613f95504e9dac168e21c587f4a68e9512a00ae491560bf19e95b2523c"
+    },
+    {
+      "path": "original/preemption-state.json",
+      "sha256": "1435df0c58f105dc2e992cfbdaec144768e4a6ae0b06c6ed4e1ed56d4bd55a80"
+    },
+    {
+      "path": "scheduler.mjs",
+      "sha256": "a8f9c0fa276a3cba4c44ad8da0f55696496e4107cfbec855e08ae4a913f9d162"
+    },
+    {
+      "path": "demo.html",
+      "sha256": "784e144163c0100f6013c10a0cd7b7582b3b260df6c727ea4393f8222df3d418"
+    },
+    {
+      "path": "example.json",
+      "sha256": "60be27acadf5f0e3ca3e562dae1a34a26cdd9ee2617ab5347c2ae33dc7676c19"
+    },
+    {
+      "path": "verify.mjs",
+      "sha256": "a9369589b6cf3629a96ac1b6280d783ed35c416e4826bf777ff39f40a2caf278"
+    },
+    {
+      "path": "verify-browser.mjs",
+      "sha256": "a4675a5cc4124c48f9ce203fda35132da20a183a97494e1a786b6f0eec326548"
+    }
+  ],
+  "sourceMechanisms": [
+    {
+      "file": "game/rules.js",
+      "lines": [
+        169,
+        231
+      ],
+      "functions": [
+        "workRem",
+        "byState",
+        "sortForService",
+        "findPreemptCandidate"
+      ],
+      "retained": "Service priority and urgent/critical preemption selection, victim work preserved. Names changed to generic jobs and stations. Original thresholds exposed as settings."
+    },
+    {
+      "file": "game/rules.js",
+      "lines": [
+        444,
+        474
+      ],
+      "functions": [
+        "apply dispatch/preempt branches"
+      ],
+      "retained": "Assign challenger, return victim to ready, preserve progress and exempt moved jobs from same-turn patience cost."
+    },
+    {
+      "file": "game/rules.js",
+      "lines": [
+        520,
+        548
+      ],
+      "functions": [
+        "apply running work loop"
+      ],
+      "retained": "All running jobs advance one work unit per scheduling decision, done work frees its station."
+    },
+    {
+      "file": "game/rules.js",
+      "lines": [
+        570,
+        593
+      ],
+      "functions": [
+        "apply waiting patience loop"
+      ],
+      "retained": "Waiting consumes patience, expired jobs leave and add routine/urgent penalties."
+    }
+  ],
+  "adaptations": [
+    "Extracted scheduling and patience only. Lab blocking, memory, arrivals, narrative, reward shaping and chapter progression are absent.",
+    "Configured initial jobs, labels, station count and thresholds are owned by caller. String job IDs and snapshot copies are supported.",
+    "example.json is projected from the original kernel seed 1000 after eight recorded legal inputs. It is a standalone demonstration, not part of createScheduler defaults."
+  ],
+  "validation": {
+    "originalSeed": 1000,
+    "prefix": [
+      "admit",
+      "dispatch-0",
+      "admit",
+      "dispatch-0",
+      "admit",
+      "dispatch-1",
+      "dispatch-1",
+      "admit"
+    ],
+    "originalTick": 8,
+    "comparisons": [
+      "preempt matches original per-job state, progress and patience immediately after action",
+      "tick twice matches original urgent departure, strikes, loss and departure count"
+    ],
+    "node": "verify.mjs",
+    "nodeResult": "mechanism-check.json",
+    "browser": "verify-browser.mjs",
+    "browserResult": "browser-check.json",
+    "screenshots": [
+      "preempt.jpg",
+      "wait.jpg"
+    ],
+    "artifacts": "The browser checker reports its output directory."
+  }
+}

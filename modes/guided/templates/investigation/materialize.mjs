@@ -256,7 +256,7 @@ export function investigationFiles(root, config, theme, options, styleFiles, { c
     'game/structure-witness.js': 'export default ' + json(shippedWitness).trimEnd() + ';\n',
     'game/data/content.json': json(topicContent(locales)),
     'game/shell.js': investigationShell(readShared('shell.js')),
-    'game/tutorial.mjs': readFileSync(path.join(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
+    'game/tutorial.mjs': readFileSync(path.join(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
     'game/data/rules.json': json(config), 'game/data/environment.source.txt': common, 'game/data/domain.source.txt': domain,
     'game/rules.js': rules,
     ...Object.fromEntries(langs.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),

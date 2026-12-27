@@ -1,0 +1,17 @@
+{
+  "sources": [
+    {
+      "path": "games/reaction/game/audio.js",
+      "sha256": "f8c16c8cbfd6c19bffc9317666aea2dafe2f8275556f9467fd21a7795d4195c8",
+      "lines": [
+        1,
+        56
+      ],
+      "license": "MIT"
+    }
+  ],
+  "anchors": [],
+  "adapterSha256": "a20d721204e61ad1e43ebfa521778f9441679b026fe1152604ebac74c3cf6304",
+  "license": "MIT",
+  "review": "First-party MIT code, isolated from its original game. Caller owns supplied rendering/audio contexts."
+}

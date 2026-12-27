@@ -1,0 +1,43 @@
+{
+  "extraction": "manual-adapter-v1",
+  "globals": [],
+  "origin": {
+    "author": "Game-Anything Team",
+    "buildDigest": "sha256:335c698c5cce47428e9476ce6d726b0d7522e076e37e3441baf37c0a3e014377",
+    "entry": {
+      "bytes": 49718,
+      "path": "game/city.js",
+      "sha256": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a"
+    },
+    "files": {
+      "game/city.js": "bdda1751fe12bfee6a41a692a266ca220d648ba67993eb6f8b140ff2f530cf2a"
+    },
+    "game": "traffic",
+    "id": "traffic",
+    "license": "MIT",
+    "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "name": {
+      "en": "Green Wave",
+      "zh": "一路绿灯"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/traffic",
+    "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+    "sha256": "4ade7cf62635acfb1ca5e038221da59ed4cafc41765fd55aead8e5f86cc4c29c",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.1"
+  },
+  "ranges": [
+    {
+      "file": "game/city.js",
+      "from": 565,
+      "symbol": "sparkBurst",
+      "to": 570
+    },
+    {
+      "file": "game/city.js",
+      "from": 872,
+      "symbol": "sparkBurst",
+      "to": 877
+    }
+  ]
+}

@@ -97,3 +97,14 @@ test('blind pack never reveals the knowledge goal or genre', (t) => {
   assert.ok(!JSON.stringify(m).includes(real.knowledgeGoal));
   assert.ok(!JSON.stringify(m).includes(real.genre));
 });
+
+test('doctor distinguishes an unfinished native manifest from a browser failure', (t) => {
+  const dir = scratch(t);
+  writeFileSync(path.join(dir, 'ga.json'), JSON.stringify({ id: 'probe', title: 'Probe', version: '0.1.0' }));
+  const result = spawnSync(process.execPath, [GA, 'doctor', dir, '--require-browser'], { encoding: 'utf8' });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /ga.json is missing "genre", "entry"/);
+  assert.match(result.stderr, /Package browser probe: NOT RUN/);
+  assert.match(result.stderr, /ga doctor --require-browser/);
+  assert.doesNotMatch(result.stdout + result.stderr, /Browser: (PASS|FAIL)/);
+});

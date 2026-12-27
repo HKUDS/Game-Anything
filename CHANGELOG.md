@@ -2,6 +2,52 @@
 
 ## Unreleased
 
+### 2026-12-27
+
+- [GameHub and AGX](gamehub/README.md#install-a-web-component-from-agx) now share a CLI workflow for finding web components, installing a verified version and checking local edits. Installation preserves the original credit and license without running the downloaded code. The [local component library](gamehub/README.md#editable-components) also supports review and withdrawal notices.
+- Use [five production tools](harness/cli/lib/project/production/README.md#single-package-and-tests) through `ga project invoke` or install individual SDKs for gameplay, world building, art, narrative and economy. Teams can also [prepare an offline CLI](harness/cli/lib/project/production/README.md#offline-cli-for-a-team) for a matching platform.
+- The harness rejects missing array entries and checks bundle contents and digests before creating the output directory.
+- **Experimental** · [Offscreen benchmarking](harness/cli/lib/project/production/README.md#offscreen-acceptance-on-apple-silicon) uses Metal on Apple Silicon with Godot 4.7.2. The 32-district route still exceeds its frame and paging budgets under load.
+
+### 2026-12-25
+
+- [Production QA](harness/cli/lib/production/README.md#automated-play-and-reproduction) can shorten recorded button holds against a passing control build. Per-zone timing budgets in profile, optimize and tune keep an otherwise faster build from winning when a critical scene misses its target.
+
+- Find the first unaffordable transaction on each route, check recorded closing balances and preview reversible CSV edits with the [economy tools](harness/cli/lib/project/README.md#audit-a-game-economy) ([@TAN-Yiyang](https://github.com/TAN-Yiyang), [#100](https://github.com/HKUDS/Game-Anything/pull/100)).
+- Light the Town warns of a wire fire before advancing time when an oversized fuse leaves an overloaded wire unprotected. A correctly rated fuse still gets a fuse warning ([@khalad007](https://github.com/khalad007), [#81](https://github.com/HKUDS/Game-Anything/pull/81), [#80](https://github.com/HKUDS/Game-Anything/issues/80)).
+- If a browser dies during `ga verify`, later checks start a fresh one. `ga shots` points to the optional [quiet search API](harness/core/schemas/game-api.md#quiet-search) when simulated moves may redraw the game ([@Hany-R-Mahmoud](https://github.com/Hany-R-Mahmoud), [#92](https://github.com/HKUDS/Game-Anything/pull/92), [#94](https://github.com/HKUDS/Game-Anything/pull/94)).
+- The Python verifier keeps the final score if the last text observation fails. The JavaScript client snapshots queued requests at call time over HTTP and stdio ([@Chen17-sq](https://github.com/Chen17-sq), [#98](https://github.com/HKUDS/Game-Anything/pull/98), [#99](https://github.com/HKUDS/Game-Anything/pull/99)).
+
+### Earlier changes
+
+- With a player runner configured, authors can replay a first attempt after an edit and invite a fresh player. Continuous guest history holds 96 inputs including waits, in batches of up to 32. The [Three Glass Jars evaluation build](https://github.com/HKUDS/Game-Anything/blob/main/eval/independent-player/README.md) previews the stopping rule and changes the second target.
+- Optional design checks compare real inputs across situations and flag repeated solutions, dominated tactics and assets with no observed effect. [Recorded failures](https://github.com/HKUDS/Game-Anything/blob/main/eval/independent-player/cases.md) illustrate where these checks fall short.
+- Add Blender and simulation guides plus 30 editable components with demos covering sound, 3D, simulation and interactive art.
+
+- Game creation and CLI tools share one library of 40 skills. The racing guide includes [Sunset Run](integrations/skills/ga-game-design/examples/cape/index.html), a playable arcade sprint.
+- **Known gap · Learning through play**. Sunset Run rewards drifting but does not show whether players understand how speed and grip affect cornering. A later design pass should let players compare runs at different entry speeds, see why they left the road and apply what they learned on an unfamiliar bend. Learning outcomes remain unverified.
+
+## [0.1.4](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.4) — 2026-12-21
+
+- New workspaces install specialist skills and a project MCP server for game creation. The host handles planning and edits. Existing custom instructions and skills are preserved. Changed managed copies move to a backup outside skill discovery.
+- Default installation prepares browser play. Use `game-anything setup .` for the full Python, audio and Gymnasium environment. Explicit native and guided projects remain supported.
+- GameHub search separates engines from editable modules. Previews stay outside the game. Local records distinguish selected code, loaded modules, execution during play and later removal on a repeated route.
+- Browser checks retain input, frames and errors across edits. Optional independent play requires a configured provider and explicit budget. Formal submission checks still apply.
+
+- CLI and MCP share a versioned workspace for playthroughs, replays and recovery. Verification remains separate. Earlier record directories are no longer read.
+- Both command names support `--version`. The observer reports the same package version.
+
+- New flows now use version 9: community basic quality replaces mandatory personal owner play. `ga verify --profile portfolio --level basic` verifies safety, licensing and real playability; delivery keeps unverified disclosures and checks the actual served bytes.
+- `ga checkpoint <dir> greybox --quality` captures the final motion and result evidence in `qa/quality-review.json` without recording an owner verdict. Later “you decide” checkpoint replies require an explicit kickoff delegation scope (`none`, `style` or `all`) and the owner's exact recorded reply.
+- Use `ga next <dir> --all` for the current checklist and `ga where <dir> --timing` for observed stage intervals.
+- Workspace setup records installed-package identity against its selected archive. `ga doctor` reports file differences, and `ga verify` stops when a recorded installation has changed. Missing baselines remain untracked rather than adopting the current files as trusted.
+- Search permitted whole-game starting points and reviewed components together with `ga reuse`; preserve source versions, licenses and authors through initialization and component installation.
+- GameHub builds emit pinned reuse archives and an author usage report. Local Chromium input observations distinguish installed code from functions called during play; useful contribution still requires comparative review.
+- `ga init --from <local game directory>` copies a playable game for further development, preserves licenses and asset credits, and starts with fresh project identity and review records. `--adopt` retains the destination's requirements and chosen concept.
+- Runtime verification subsets check startup first and stop on a launch failure. A current passing launch result is reused; static diagnostics and ordinary webpage games retain their existing checks.
+- Changes under `mod-releases/` now trigger the GameHub deployment workflow on main.
+- Existing CLI projects can use [ga kit](harness/reuse/COMPONENTS.md) for local components.
+- `ga serve` keeps working when a workspace sandbox blocks writes to the default preview registry. It remembers the port in a private temporary directory.
 - Ten Winters warns that the herd ate the meadow down only when it did. The meadow trampled at a hay drop used to trigger the same warning, and replanting could hide real overgrazing.
 - `ga verify --evidence-dir` inside the game package, `ga publish` of a package whose id is not a lowercase slug, and `ga styles --match` with a missing or malformed file print a one-line `ga:` message instead of a stack trace.
 - `ga verify --only` with a mistyped suite names it and lists the valid suites, and an empty entry such as `--only launch,` says so instead of reporting a blank name.

@@ -3,7 +3,7 @@ import { posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const readmes = { 'README.md': 'en', 'README_zh.md': 'zh-CN', 'README_tr.md': 'tr', 'README_pt-BR.md': 'pt-BR' };
+const readmes = { 'README.md': 'en', 'README_zh.md': 'zh-CN', 'README_tr.md': 'tr', 'README_pt-BR.md': 'pt-BR', 'README_ko.md': 'ko' };
 // GameHub and the launch games ship English and Simplified Chinese only. A locale without its own
 // strings links with ?lang=en so a reader is not sent to a silent fallback.
 const gamehubLocales = new Set(['en', 'zh-CN']);
@@ -60,10 +60,10 @@ export function syncReadme(source, { hub, lobby = '', play = '', entries = {}, g
   const badgeSection = badgeBlock.test(source) ? badgeBlock : legacyBadges;
   if (!badgeSection.test(source)) throw new Error('Missing the README site badges block.');
   const body = source.replace(badgeSection, '');
-  const labels = [...body.matchAll(/\[(?:Play|试玩|Oyna|Jogar)\]\[play-([a-z0-9]+(?:-[a-z0-9]+)*)\]/g)];
+  const labels = [...body.matchAll(/\[(?:Play|试玩|Oyna|Jogar|플레이)\]\[play-([a-z0-9]+(?:-[a-z0-9]+)*)\]/g)];
   const ids = [...new Set(labels.map(([, id]) => id))].sort();
   if (ids.length === 0 || ids.length !== labels.length ||
-      ids.length !== [...body.matchAll(/\[(?:Play|试玩|Oyna|Jogar)\](?=[[(])/g)].length) {
+      ids.length !== [...body.matchAll(/\[(?:Play|试玩|Oyna|Jogar|플레이)\](?=[[(])/g)].length) {
     throw new Error('Each game must have one Play link using its play-<id> reference.');
   }
 
@@ -71,8 +71,8 @@ export function syncReadme(source, { hub, lobby = '', play = '', entries = {}, g
   const ciImage = github
     ? flat(`https://img.shields.io/github/actions/workflow/status/${github.replace('https://github.com/', '')}/${posix.basename(workflow)}`, 'githubactions') + '&label=CI'
     : flat(badge('CI', 'GitHub Actions', '2088FF'), 'githubactions');
-  const ciLabel = { 'zh-CN': '自动检查', tr: 'CI iş akışı', 'pt-BR': 'Fluxo de CI' }[locale] ?? 'CI workflow';
-  const licenseLabel = { 'zh-CN': 'MIT 许可证', tr: 'MIT Lisansı', 'pt-BR': 'Licença MIT' }[locale] ?? 'MIT License';
+  const ciLabel = { 'zh-CN': '自动检查', tr: 'CI iş akışı', 'pt-BR': 'Fluxo de CI', ko: 'CI 워크플로' }[locale] ?? 'CI workflow';
+  const licenseLabel = { 'zh-CN': 'MIT 许可证', tr: 'MIT Lisansı', 'pt-BR': 'Licença MIT', ko: 'MIT 라이선스' }[locale] ?? 'MIT License';
   const tech = [
     `[![Node.js ${minimum(node).slice(0, -1)} or later](${flat(badge('Node.js', minimum(node), '339933'), 'nodedotjs')})][node-requirement]`,
     ...(python ? [`[![Python ${minimum(python).slice(0, -1)} or later](${flat(badge('Python', minimum(python), '3776AB'), 'python')})][python-requirement]`] : []),

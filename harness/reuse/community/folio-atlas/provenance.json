@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-atlas",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-atlas/index.mjs",
+  "sha256": "fc17298f1a4e0c3afb9fd30de4628e5c0f3d986c620cb6550a72e7c9c0493dfb",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "1c74da67909a41499d542191d435378d848924721bc2e1b850e8b4f1ce23e2d9",
+    "index.mjs": "fc17298f1a4e0c3afb9fd30de4628e5c0f3d986c620cb6550a72e7c9c0493dfb",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

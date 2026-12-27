@@ -84,6 +84,7 @@
     "already": "没有新负载：本来就超了。",
     "town": "全镇总闸跳了：{sum} = {amps} 安，超过 {max} 安。",
     "over": "{line}：{amps} 安，保险丝只有 {fuse} 安。时间一走就会烧断。",
+    "fireRisk": "{line}：{amps} 安超过电线的 {max} 安上限。保险丝太大，电线可能着火！",
     "term": "{label} {amps}",
     "heater": "{name}的暖气",
     "chain": "{names}串联",

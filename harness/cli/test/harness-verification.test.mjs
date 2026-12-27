@@ -296,7 +296,7 @@ test('RPG preproduction remains usable and explicit vertical-slice exit checks t
   const manifest = { ...pkg.manifest, workflow: 'rpg' };
   cpSync(path.join(repo, 'harness/cli/test/fixtures/toy/game/index.html'), pkg.path(manifest.entry));
   write(pkg.path('ga.json'), manifest);
-  const spec = read(path.join(repo, 'modes/guided/skills', 'ga-production', 'workflows', 'rpg.json'));
+  const spec = read(path.join(repo, 'integrations/skills', 'ga-production', 'workflows', 'rpg.json'));
   writeFileSync(pkg.path('design', 'rpg.md'), Object.keys(spec.documents['design/rpg.md']).map((header) =>
     '## ' + header + '\nThe port council grants access through signed commitments held by recurring allies. Each promise exposes a different route, oath and fallback through the charter.\n').join('\n'));
   write(pkg.path('game/data/archetypes.json'), ['broker', 'scout'].map((id) =>
@@ -335,7 +335,7 @@ test('RPG preproduction remains usable and explicit vertical-slice exit checks t
 });
 
 test('genre index routes settlement and freight to the corresponding cards', () => {
-  const folder = path.join(repo, 'modes/guided/skills/ga-game-design/genres');
+  const folder = path.join(repo, 'integrations/skills/ga-game-design/genres');
   const index = readFileSync(path.join(folder, 'README.md'), 'utf8');
   assert.match(index, /^\| Domain \| Strongest genres/m);
   assert.match(index, /Physical and human geography.*city-builder\.md/);
@@ -343,7 +343,7 @@ test('genre index routes settlement and freight to the corresponding cards', () 
   assert.match(index, /Economics and industrial engineering.*builder-route\.md/);
   assert.match(readFileSync(path.join(folder, 'city-builder.md'), 'utf8'), /^# City builder/);
   assert.match(readFileSync(path.join(folder, 'builder-route.md'), 'utf8'), /held-out layouts/);
-  const workflows = readFileSync(path.join(repo, 'modes/guided/skills/ga-production/workflows/README.md'), 'utf8');
+  const workflows = readFileSync(path.join(repo, 'integrations/skills/ga-production/workflows/README.md'), 'utf8');
   assert.match(workflows, /\[(?:City builder|城市建造|流域建造)\]\([^)]*\/city-builder\.md\)/);
   assert.doesNotMatch(workflows, /\[(?:City builder|城市建造|流域建造)\]\([^)]*\/builder-route\.md\)/);
 });
@@ -431,4 +431,42 @@ test('a hung suite is cut by the per-suite watchdog and the next suite still run
   assert.match(suites.determinism.summary, /timed out/);
   const saved = JSON.parse(readFileSync(path.join(root, 'qa/subsets/production-launch-determinism/verification.json'), 'utf8'));
   assert.deepEqual(saved.suites, suites);
+});
+
+test('a browser that closes mid-run affects only the suite it interrupts', (t) => {
+  const pkg = game(t);
+  const manifest = read(pkg.path('ga.json'));
+  write(pkg.path('ga.json'), { ...manifest, playtest: { ...manifest.playtest, episodes: 1, randomEpisodes: 1, idleEpisodes: 1 } });
+  // The first browser closes when coreLoop opens its page. The second closes under render and leaves the call pending.
+  const closer = `import { chromium } from ${JSON.stringify(import.meta.resolve('playwright'))};
+    const launch = chromium.launch.bind(chromium);
+    let browsers = 0, launched = false;
+    const log = console.error;
+    console.error = (line) => { launched ||= /launch PASS/.test(line); log(line); };
+    chromium.launch = async (options) => {
+      const browser = await launch(options);
+      const index = ++browsers, open = browser.newContext.bind(browser);
+      browser.newContext = async (settings) => {
+        if (!launched || index > 2) return open(settings);
+        await browser.close();
+        return index === 1 ? open(settings) : new Promise(() => {});
+      };
+      return browser;
+    };`;
+  const preload = 'data:text/javascript;base64,' + Buffer.from(closer).toString('base64');
+  const only = 'launch,coreLoop,render,readability,outcome';
+  const run = spawnSync(process.execPath, ['--import', preload, path.join(repo, 'harness/cli', 'ga.mjs'), 'verify', pkg.root, '--only', only],
+    { encoding: 'utf8', timeout: 120_000 });
+  const { suites } = read(pkg.path('qa/subsets', only.replaceAll(',', '-'), 'verification.json'));
+  assert.equal(suites.launch.status, 'PASS', run.stderr);
+  assert.equal(suites.coreLoop.status, 'NOT_RUN');
+  assert.equal(suites.coreLoop.details.reason, 'browser_closed');
+  assert.match(suites.coreLoop.summary, /has been closed/);
+  assert.equal(suites.render.status, 'FAIL');
+  assert.match(suites.render.summary, /browser has been closed and the suite did not return/);
+  assert.equal(suites.readability.status, 'PASS', suites.readability.summary);
+  // outcome reads the replays that coreLoop could not finish.
+  assert.doesNotMatch(suites.outcome.summary, /has been closed/);
+  assert.equal(run.stderr.match(/browser started/g).length, 3, run.stderr);
+  assert.match(run.stdout, /coreLoop NOT_RUN .* Fix: The browser closed during this check\. Rerun it before changing the game\./);
 });

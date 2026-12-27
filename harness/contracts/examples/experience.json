@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "phone-visible-result",
+  "appliesTo": [
+    "phone",
+    "visible-text"
+  ],
+  "observation": "phone run 1 play.steps[4] Missing visible result \"第 2 / 3 案 · 早餐三明治\" (check visibility and overflow clipping)",
+  "suggestion": "Check that the new title is fully visible on the target screen.",
+  "evidence": [
+    {
+      "path": "observation.json",
+      "sha256": "d7e47325c34c2a9ee2aa909b6110dd797f9b65063b483971fbedcdb515102217"
+    }
+  ],
+  "confidence": "single-case",
+  "scope": "local",
+  "sources": [],
+  "counterexamples": []
+}

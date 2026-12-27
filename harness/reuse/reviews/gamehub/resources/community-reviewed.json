@@ -1,0 +1,20 @@
+[
+  {
+    "id": "prism-garden-optics",
+    "game": "prism-garden",
+    "kind": "simulation",
+    "status": "approved",
+    "version": "1.0.0",
+    "revision": "497270ceaa3cd4b979848c9a01eea7ea5f7e2642523f788607241afae06d7051",
+    "author": "工坊本地试作",
+    "entry": "game/prism.js",
+    "license": "MIT",
+    "notice": "game/LICENSE",
+    "review": "manifest.json",
+    "sha256": "d699bffdaed2bc927948b3b5d33b6462dd023eb0f8183c0fbba8d07162482bf2",
+    "fingerprint": "82ebefd1884f306c480b58c81744ca00b8529b54da75d3492b6a431f40a0cee5",
+    "description": "格子光学模拟，追踪光线反射、棱镜分光、循环和接收器点亮状态，适用光路解谜。",
+    "api": "m.tracePrism(board,start) 为纯函数。board 是等宽字符串数组，字符仅允许 . 空格、# 墙、/ 与反斜杠两种镜面、+ 向前和两侧分光、o 吸收光线的接收器。start 为 {x,y,dir}，起点必须在棋盘内，左上角为(0,0)，x向右，y向下，dir 取 N/E/S/W，光进入起点格即受作用。返回 {segments:[{x1,y1,x2,y2}],hits:[{x,y}],loops,solved}。solved 表示所有接收器已点亮且至少存在一个。",
+    "proof": "efa433c88d1c0877755af59823a5932e397e212f3fcd41224200e6dca85155c6"
+  }
+]

@@ -378,7 +378,7 @@ test('public registry refuses private rule sources and requires both portfolio l
 test('ga publish writes an entry checkRegistry accepts and leaves the registry intact on rejection', (t) => {
   const { root, dir, entry, manifest, report, put } = setup(t, { level: 'reviewed' });
   const registry = path.join(root, 'registry.json');
-  const publish = (...args) => ga('publish', dir, '--registry', registry, ...args);
+  const publish = (...args) => ga('publish', dir, '--registry', registry, '--level', 'auto', ...args);
   const originalDigest = report.buildDigest;
   unlinkSync(registry);
   delete manifest.original;
@@ -416,10 +416,13 @@ test('ga publish writes an entry checkRegistry accepts and leaves the registry i
   assert.equal(readFileSync(registry, 'utf8'), bytes);
 });
 
-test('public publish and registry checks require a complete, current play-first decision at both levels', (t) => {
+test('auto and reviewed keep current grading and visual review without requiring owner play', (t) => {
   const { root, dir, evidenceDir, entry, decision, put, refresh } = setup(t, { level: 'reviewed', writeRegistry: false });
   const registry = path.join(root, 'registry.json');
   const publish = (level) => ga('publish', dir, '--registry', registry, '--level', level);
+  delete decision.ownerAcceptance;
+  put('qa/acceptance.json', decision);
+  refresh();
   for (const level of ['auto', 'reviewed']) {
     const published = publish(level);
     assert.equal(published.status, 0, published.stdout + published.stderr);
@@ -434,7 +437,6 @@ test('public publish and registry checks require a complete, current play-first 
     ['below floor', /visuals grade C is below B/, (row) => { row.grades.visuals = 'C'; }],
     ['missing grade', /stability grade is missing, pending or invalid/, (row) => { delete row.grades.stability; }],
     ['pending visual review', /visual review requires a passing verdict/, (row) => { row.visualReview.verdict = 'pending'; }],
-    ['pending owner acceptance', /owner acceptance requires a passing verdict/, (row) => { row.ownerAcceptance.verdict = 'pending'; }],
   ];
   for (const [name, message, change] of cases) {
     if (change) {
@@ -712,7 +714,7 @@ test('publish and registry check share an explicit staging root for existing sta
   const file = path.join(local.root, 'registry.json');
   const original = JSON.stringify({ version: 1, games: [pinned.entry] });
   writeFileSync(file, original);
-  const publish = (...flags) => ga('publish', local.dir, '--registry', file, ...flags);
+  const publish = (...flags) => ga('publish', local.dir, '--registry', file, '--level', 'auto', ...flags);
   const missing = publish();
   assert.equal(missing.status, 1, missing.stderr);
   assert.match(missing.stdout, /court-rally:.*community-sources/);

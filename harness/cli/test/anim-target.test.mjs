@@ -23,8 +23,8 @@ async function run(t, variant, action, cases = [lower, win, loss]) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'ga-target-cue-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await cp(fixture, root, { recursive: true });
-  await cp(path.join(harnessDir, '../modes/guided/skills/ga-animation/kit'), path.join(root, 'game/animation'), { recursive: true });
-  await cp(path.join(harnessDir, '../modes/guided/skills/ga-build/kit/life'), path.join(root, 'game/life'), { recursive: true });
+  await cp(path.join(harnessDir, '../integrations/skills/ga-animation/kit'), path.join(root, 'game/animation'), { recursive: true });
+  await cp(path.join(harnessDir, '../integrations/skills/ga-build/kit/life'), path.join(root, 'game/life'), { recursive: true });
   const html = path.join(root, 'game/index.html');
   await writeFile(html, (await readFile(html, 'utf8'))
     .replace('</style>', `

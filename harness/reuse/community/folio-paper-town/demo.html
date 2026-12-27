@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>纸城迷邮</title>
+<style>body{margin:0;background:#121525;display:grid;height:100dvh;place-items:center}main{position:relative;width:min(100vw,177.777dvh)}canvas{display:block;width:100%;cursor:crosshair;touch-action:none}nav{position:absolute;bottom:4%;left:3%;display:flex;gap:6px}button,output{border:1px solid #edd7a4;background:#141325df;color:#ffe5b2;font:16px system-ui;padding:9px 13px}</style>
+<main><canvas></canvas><nav><output></output><button>提示</button></nav></main>
+<script type=module>
+import {create} from './index.mjs'
+import {play} from './../folio-paint/seek.mjs'
+play(create,'找出红信封')
+</script></html>

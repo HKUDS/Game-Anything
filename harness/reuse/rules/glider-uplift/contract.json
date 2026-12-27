@@ -1,0 +1,91 @@
+{
+  "id": "glider-uplift",
+  "source": "games/glider/game/rules.js",
+  "sha256": "e340e151954e67be3a5c45ffd08d78cc79299734791d579caddd05ec6293df57",
+  "params": {
+    "ground": [
+      "T",
+      "x"
+    ],
+    "strength": [
+      "S",
+      "th",
+      "t"
+    ]
+  },
+  "example": "m.ground({\"base\":100,\"a1\":80,\"p1\":0,\"a2\":40,\"p2\":1,\"a3\":20,\"p3\":0,\"ridgeH\":450,\"ridgeX\":6200,\"field\":120,\"goal\":15000},0); m.strength({\"tDusk\":100},{\"tb\":0,\"L\":90,\"W\":4},0);",
+  "spans": [
+    {
+      "symbol": "ground",
+      "line": 63,
+      "endLine": 79
+    },
+    {
+      "symbol": "strength",
+      "line": 164,
+      "endLine": 173
+    }
+  ],
+  "calls": [
+    [
+      "ground",
+      [
+        {
+          "base": 100,
+          "a1": 80,
+          "p1": 0,
+          "a2": 40,
+          "p2": 1,
+          "a3": 20,
+          "p3": 0,
+          "ridgeH": 450,
+          "ridgeX": 6200,
+          "field": 120,
+          "goal": 15000
+        },
+        0
+      ],
+      [
+        {
+          "base": 100,
+          "a1": 80,
+          "p1": 0,
+          "a2": 40,
+          "p2": 1,
+          "a3": 20,
+          "p3": 0,
+          "ridgeH": 450,
+          "ridgeX": 6200,
+          "field": 120,
+          "goal": 15000
+        },
+        6200
+      ]
+    ],
+    [
+      "strength",
+      [
+        {
+          "tDusk": 100
+        },
+        {
+          "tb": 0,
+          "L": 90,
+          "W": 4
+        },
+        0
+      ],
+      [
+        {
+          "tDusk": 100
+        },
+        {
+          "tb": 0,
+          "L": 90,
+          "W": 4
+        },
+        40
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-sushi",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-sushi/index.mjs",
+  "sha256": "bb360f2de8e4e2af692e42b9491bd52943680914ad9a14c0fedcdba0374b373c",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "9a97af5733ff4eed6e747b818378d6460f89fc2a34af076a8b42086f9e75ddf9",
+    "index.mjs": "bb360f2de8e4e2af692e42b9491bd52943680914ad9a14c0fedcdba0374b373c",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

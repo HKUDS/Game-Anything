@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-roulette",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-roulette/index.mjs",
+  "sha256": "20e3559c541acf2bfa3e6386b2864474cfc3e9cdc9f4f41e218e9c0bd18702fd",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "bf4ddce71c453809aa06ff669ce6c4772062832777b17e70ec74b9cfceb62f33",
+    "index.mjs": "20e3559c541acf2bfa3e6386b2864474cfc3e9cdc9f4f41e218e9c0bd18702fd",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

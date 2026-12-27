@@ -1,0 +1,15 @@
+{
+  "id": "local-folio-cypress",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-cypress/index.mjs",
+  "sha256": "dc2cde205295fec0f41c8b0d3c67caff3af4ca7802fa74ce6786bb2ae245e393",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "ce343cc11699d9d88a9de8703b931b41e7cedf3c5307a2516fe77978c2c69c5e",
+    "index.mjs": "dc2cde205295fec0f41c8b0d3c67caff3af4ca7802fa74ce6786bb2ae245e393",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad",
+    "../folio-paint/water.mjs": "4083f19d19f660ab6f1ac36dd7436fdfbfb8bf85660e8091c67d7eca44b20a26"
+  }
+}

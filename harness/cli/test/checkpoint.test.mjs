@@ -8,6 +8,10 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { openCheckpoint, recordCheckpoint } from '../lib/checkpoint.mjs';
+import { newProject, QUICK_CHECK } from '../lib/flow.mjs';
+import { playableIdentity } from '../lib/blind.mjs';
+import { runtimeDigest } from '../lib/preview-runtime.mjs';
+import { evidenceSet, suiteApplicability, verificationPlan } from '../lib/registry.mjs';
 
 async function fixture(t, { entry, i18n } = {}) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'checkpoint-test-'));
@@ -24,6 +28,34 @@ const reviewArt = (width, height, background) => sharp({
 }).composite([{ input: Buffer.from('<svg width="12" height="12"><circle cx="6" cy="6" r="6" fill="white"/></svg>'),
   gravity: 'centre' }]).png();
 const still = (root, background) => reviewArt(48, 30, background).toFile(path.join(root, 'production', 'evidence', 'target.png'));
+
+async function reviewProtocol(root) {
+  const manifest = { ...JSON.parse(await readFile(path.join(root, 'ga.json'))), platforms: ['desktop'], genre: 'checkpoint fixture',
+    claims: { agents: false, knowledge: false, audio: false } };
+  await writeFile(path.join(root, 'ga.json'), JSON.stringify(manifest));
+  const build = playableIdentity(root, manifest).digest;
+  const folder = 'qa/shots/00000000-0000-0000-0000-000000000000';
+  await mkdir(path.join(root, folder), { recursive: true });
+  const frames = {};
+  for (let i = 0; i < 3; i++) {
+    const file = `${folder}/path-${i}.png`;
+    const bytes = await reviewArt(48, 30, ['green', 'blue', 'gold'][i]).toBuffer();
+    await writeFile(path.join(root, file), bytes);
+    frames[file] = createHash('sha256').update(bytes).digest('hex');
+  }
+  await writeFile(path.join(root, folder, 'path.json'), JSON.stringify({ buildDigest: build,
+    runtimeDigest: runtimeDigest(manifest), status: 'won', frames }));
+  // Synthetic protocol prerequisites isolate feedback storage and presentation.
+  // The frozen review still loads the real fixture. These are not measured suite results.
+  const suites = Object.fromEntries(QUICK_CHECK.map(id => [id, suiteApplicability(manifest, id, { root }) ?? {
+    status: 'PASS', summary: 'Synthetic protocol prerequisite for feedback storage',
+    details: id === 'input' ? { target: '#advance' } : id === 'controls' ? { profiles: { desktop: { status: 'PASS' } } } : {},
+  }]));
+  await mkdir(path.join(root, 'qa/subsets/quick'), { recursive: true });
+  await writeFile(path.join(root, 'qa/subsets/quick/verification.json'), JSON.stringify({ version: 1, scope: 'subset',
+    profile: 'default', game: manifest.id, gameVersion: manifest.version, at: new Date().toISOString(),
+    buildDigest: build, runtimeDigest: runtimeDigest(manifest), evidenceSet: evidenceSet(verificationPlan(manifest), build), suites }));
+}
 
 test('a style revise rejects a bad or oversized feedback file and keeps earlier evidence', async (t) => {
   const root = await fixture(t);
@@ -56,10 +88,12 @@ test('greybox CLI saves repeatable feedback paths from the package and cwd and s
   await writeFile(path.join(root, 'game/index.html'), '<h1>First shift</h1>');
   const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
   const run = (verb, ...args) => spawnSync(process.execPath, [cli, verb, root, ...args], { cwd, encoding: 'utf8' });
-  const started = run('start', 'Make the first prompt larger');
+  const started = run('start', 'Make the first prompt larger', '--mode', 'guided', '--offline');
   assert.equal(started.status, 0, started.stderr);
-  const flow = path.join(root, 'production/flow.json');
-  await writeFile(flow, JSON.stringify({ ...JSON.parse(await readFile(flow)), version: 1 }));
+  const flow = JSON.parse(await readFile(path.join(root, 'production/flow.json')));
+  assert.equal(flow.version, 9);
+  assert.equal(flow.creationMode, 'guided');
+  await reviewProtocol(root);
   const review = await openCheckpoint(root, 'greybox');
   t.after(review.close);
   const image = (format) => sharp({ create: { width: 12, height: 12, channels: 3, background: 'gold' } }).toFormat(format).toBuffer();
@@ -74,13 +108,14 @@ test('greybox CLI saves repeatable feedback paths from the package and cwd and s
   const saved = JSON.parse(result.stdout).decision;
   assert.equal(saved.note, note);
   assert.equal(saved.round, 1);
+  assert.equal(saved.buildDigest, review.buildDigest);
   assert.deepEqual(saved.shots, expected.map((bytes, i) => ({
     path: `production/evidence/feedback/${review.revision}-${i + 1}.${['jpeg', 'webp'][i]}`,
     sha256: createHash('sha256').update(bytes).digest('hex'),
   })));
   const ledger = JSON.parse(await readFile(path.join(root, 'production/checkpoints.json'), 'utf8'));
   assert.deepEqual(ledger.decisions, [saved]);
-  // A stale score or a work-in-progress edit should not hide the most recent revision note.
+  // Editing the current flow must preserve its recorded feedback and screenshot paths.
   await writeFile(path.join(root, 'game/index.html'), '<h1>Revised shift</h1>');
   const next = run('next');
   assert.equal(next.status, 0, next.stderr);
@@ -243,7 +278,8 @@ test('greybox opens both actual HTML entries on an isolated frozen build', async
 
 test('a one-pixel style still is rejected and a real review image opens in the flow locale', async (t) => {
   const root = await fixture(t);
-  await writeFile(path.join(root, 'production/flow.json'), '{"lang":"zh-CN"}');
+  newProject(root, '字再放大一点，保留当前画面。', { lang: 'zh-CN', mode: 'guided' });
+  assert.equal(JSON.parse(await readFile(path.join(root, 'production/flow.json'))).version, 9);
   await sharp({ create: { width: 1, height: 1, channels: 3, background: 'red' } }).png()
     .toFile(path.join(root, 'placeholder.png'));
   await assert.rejects(openCheckpoint(root, 'target', { still: 'placeholder.png' }), /one-pixel/);

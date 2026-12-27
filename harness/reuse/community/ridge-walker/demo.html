@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cairn · Expedition 06</title>
+<style>
+body{margin:0;background:#221f34;color:#ffe9bd;font:16px monospace}canvas{display:block;width:100%;cursor:crosshair}header{padding:3vh 5%;display:flex;align-items:center;justify-content:space-between}strong{font:italic bold 32px Georgia}button{cursor:pointer;font:inherit;border:0;background:#faab66;padding:12px 17px;color:#291c26}output{padding:0 5%;display:block}
+</style>
+<header><strong>Cairn / 06</strong><label>Stride lift <input id="lift" type="range" min="5" max="45" value="22"></label><button>Traverse ridge →</button></header>
+<canvas width="1100" height="510"></canvas><output>Click a slope to place a waypoint.</output>
+<script type="module">
+import {createWalker} from './index.mjs'
+const c=document.querySelector('canvas'),g=c.getContext('2d'),out=document.querySelector('output');
+const ground=x=>367+38*Math.sin(x/82)+11*Math.sin(x/26)-x*.085-40*Math.exp(-1*((x-493)/53)**4);
+const bot=createWalker({ground,x:140,speed:148});
+let goal=320,last=0;bot.walkTo(goal);
+function go(x){goal=Math.max(85,Math.min(1010,x));bot.walkTo(goal)}
+c.onclick=e=>go(e.offsetX*1100/c.clientWidth);
+document.querySelector('button').onclick=()=>go(goal>550?140:939);
+function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function line(a,b,w,color){g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+function draw(ms){
+ const {x,y,angle,legs}=bot.update((ms-last)/1000,{lift:+lift.value});last=ms;
+ const sky=g.createLinearGradient(0,0,0,360);sky.addColorStop(0,'#a35e78');sky.addColorStop(1,'#ffbd78');g.fillStyle=sky;g.fillRect(0,0,1100,510);
+ dot(830,138,89,'#ffe19a');
+ for(let j=0;j<4;j++){
+   g.fillStyle=['#bc676c','#934f63','#643953','#292438'][j];g.beginPath();g.moveTo(0,510);
+   for(let i=0;i<=1100;i+=2)g.lineTo(i,j===3?ground(i):183+47*j+44*Math.sin(i/81+j)+14*Math.sin(i/24+j)+5*Math.sin(i/9));
+   g.lineTo(1100,510);g.fill();
+ }
+ for(let i=2;i<1100;i+=9)line([i,ground(i)],[i-8,ground(i)+8+14*Math.cos(i)**2],2,'#e48863');
+ line([goal,ground(goal)],[goal,ground(goal)-65],3,'#fff4ce');dot(goal,ground(goal)-65,7,'#fff4ce');
+ g.lineCap='round';
+ legs.forEach(({hip,knee,ankle,planted},i)=>{
+   const col=i<3?'#382333':'#ffd078';
+   line(hip,knee,8,col);line(knee,ankle,5,col);dot(...knee,5,'#191b29');dot(...ankle,5,planted?'#a7fce0':'#ea7756');
+ });
+ g.save();g.translate(x,y);g.rotate(angle);g.fillStyle='#171e2c';g.beginPath();g.roundRect(-45,-23,90,32,14);g.fill();
+ for(let i=-1;i<=1;i++)dot(i*23,-9,7,i===1?'#86fcd4':'#ef9965');
+ for(let i=-2;i<=2;i++){
+   line([i*15,-25],[i*15+4,-32],5,'#aa432c');
+ }
+ const beacon=goal>x?1:-1;
+ line([beacon*37,-12],[beacon*52,-24],6,'#171e2c');
+ dot(beacon*52,-24,7,'#93fff0');
+ line([0,-20],[9,-47],3,'#212231');dot(9,-47,5,'#fff7bd');g.restore();
+ out.value='WAYPOINT '+Math.round(goal)+'   /   '+(Math.abs(x-goal)<1?(x>900?'Survey complete':'Parked'):'Walking')+'   /   '+legs.filter(l=>l.planted).length+' feet planted';
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>

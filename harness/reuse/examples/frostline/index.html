@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frostline · Night rescue</title>
+<style>
+body{margin:0;background:#102434;color:#fff3d6;font:16px system-ui}
+main{max-width:700px;margin:auto;padding:3vh 5vw}
+header,nav,li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:italic 42px Georgia;margin:0}
+canvas{width:100%;border-radius:18px;margin:18px 0 0}
+ul{padding:0}li{padding:10px 0;border-bottom:1px solid #365261}
+strong{color:#ffb58a}button{font:inherit;color:#102434;background:#ffbc82;border:0;border-radius:24px;padding:12px 18px;cursor:pointer}
+button:last-child:not(:only-child){background:#c1e5eb}
+</style>
+<main><header><h1>Frostline</h1><output></output></header>
+<canvas width="840" height="300"></canvas>
+<p>One drill. Break both ice seals before oxygen runs out. Pausing keeps your progress.</p>
+<ul></ul><nav></nav></main>
+<script type="module">
+import {createScheduler} from './part-playcraft-preemptive-queue/reuse/community/playcraft/scheduler.mjs';
+import {createCuePlayer} from './part-earcraft-cue-player/reuse/community/earcraft/cue-player.mjs';
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+import {createSlab} from './part-frostline-slab/reuse/community/fracture/fracture.mjs';
+let queue,audio,cues,frame;
+function restart(){
+  cancelAnimationFrame(frame);
+  queue=createScheduler({jobs:[
+    {id:'North',work:4,progress:1,state:'running',station:0,patience:6},
+    {id:'East',work:2,patience:2,urgent:true}
+  ]});
+  render(queue.snapshot());
+}
+function paint(s){
+  const sky=ctx.createLinearGradient(0,0,0,300);
+  sky.addColorStop(0,'#19394f');sky.addColorStop(1,'#ecad96');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,840,300);
+  ctx.fillStyle='#ffe6ad';ctx.beginPath();ctx.arc(430,100,53,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<12;i++){
+    ctx.fillStyle=i%2?'#436679':'#325167';
+    ctx.beginPath();ctx.moveTo(i*80-160,260);ctx.lineTo(i*80,55+85*Math.sin(i)**2);ctx.lineTo(i*80+150,260);ctx.fill();
+  }
+  ctx.fillStyle='#a6d7df';ctx.fillRect(0,254,840,46);
+  s.jobs.forEach((job,i)=>{
+    const x=215+i*410;
+    ctx.fillStyle='#243746';ctx.fillRect(x-58,172,116,82);
+    ctx.fillStyle=job.state==='left'?'#666':'#ffb457';ctx.fillRect(x-30,192,60,62);
+    ctx.fillStyle='#e8fcff';ctx.font='bold 25px system-ui';ctx.textAlign='center';ctx.fillText(job.id,x,130);
+    const layers=job.work-job.progress;
+    for(let k=0;k<layers;k++){
+      ctx.fillStyle=['#548ca8','#7fc4d5','#d5f6f6'][k];ctx.fillRect(x-82,220-34*k,164,33);
+    }
+  });
+}
+function act(id){
+  audio??=new AudioContext(); audio.resume();
+  cues??=createCuePlayer({context:audio});
+  const before=queue.snapshot();
+  const s=queue.step(id);
+  if(s.tick===1)cues.play('tide',{volume:.55});
+  cues.play(s.status==='lost'?'lose':s.status==='finished'?'win':s.events.some(e=>e.kind==='done')?'good':'tool');
+  cancelAnimationFrame(frame);
+  render(s);
+  const i=s.jobs.findIndex((job,k)=>job.progress>before.jobs[k].progress);
+  if(i<0)return;
+  const x=215+i*410,y=220-34*(s.jobs[i].work-s.jobs[i].progress);
+  const ice=createSlab({x:x-82,y,width:164,height:33,floor:298});
+  ice.hit(x,4);
+  const start=performance.now();
+  let last=start;
+  function animate(now){
+    paint(s);
+    if(now-start>950)return;
+    ice.update(Math.max(0,(now-last)/1000));last=now;
+    ctx.globalAlpha=Math.min(1,(950-now+start)/300);
+    ice.draw(ctx);ctx.globalAlpha=1;
+    frame=requestAnimationFrame(animate);
+  }
+  frame=requestAnimationFrame(animate);
+}
+function render(s){
+  paint(s);
+  document.querySelector('output').textContent=s.status==='lost'?'Signal lost':s.status==='finished'?'Both rescued':'Turn '+(s.tick+1);
+  const list=document.querySelector('ul'),nav=document.querySelector('nav');
+  list.replaceChildren();nav.replaceChildren();
+  for(const job of s.jobs){
+    const li=document.createElement('li'),state=document.createElement('strong');
+    state.textContent=job.state==='ready'?'O₂ · '+job.patience:job.state==='running'?'Drilling':job.state==='done'?'Safe':'Lost';
+    li.append(job.id+' · '+job.progress+'/'+job.work,state);list.append(li);
+  }
+  function button(id,text,action){
+    const b=document.createElement('button');b.id=id;b.textContent=text;b.onclick=action;nav.append(b);
+  }
+  for(const a of queue.actions())button(a.id,a.type==='wait'?(s.stations[0]?'Keep drilling':'Wait'):(a.type==='preempt'?'Switch to ':'Drill ')+a.job,()=>act(a.id));
+  if(s.status!=='playing')button('retry','New rescue',restart);
+}
+restart();
+</script></html>

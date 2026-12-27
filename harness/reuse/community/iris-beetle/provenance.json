@@ -1,0 +1,14 @@
+{
+  "id": "local-iris-beetle",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/iris-beetle/index.mjs",
+  "sha256": "92436da0705a4187ee5b5301f1419bd2579927441dcb4dab2f57ae7d49dbb828",
+  "files": {
+    "index.mjs": "92436da0705a4187ee5b5301f1419bd2579927441dcb4dab2f57ae7d49dbb828",
+    "demo.html": "bf1546475706cd8bc60f517a64ddac5365fdbc9ea3f821f6a40df46a282e4b6d",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788",
+    "../atelier/view.mjs": "77f7c2c8d553b6300947e028554778d2b31bc0ccae171629a551bc3bc6e3cfea"
+  }
+}

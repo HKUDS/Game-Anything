@@ -1,0 +1,32 @@
+[
+  {
+    "id": "brushwalk-lighting-e79695855c",
+    "record": "d2e9498ba514f43d35abc4ba639a76163e83bb8d5ee00f6777a5740ac2ee7903",
+    "status": "approved",
+    "proof": "2f0e24ea3b05e9ca9af374b135bfcc382c8afc0409ab2e0f9a5a3f921d739de9"
+  },
+  {
+    "id": "glider-lighting-f84921598c",
+    "record": "d12be8e5c75e3490cbbfb74194bae844d4b1c49af9eeac426f6ce8a380b9eada",
+    "status": "approved",
+    "proof": "7af955fb9f3189201162e98fc4e36afa597054572519fabde5ebec4fbc6652fc"
+  },
+  {
+    "id": "objection-lighting-b730df37e1",
+    "record": "1d870b55b0931ec07c8dffd03c38b250afb9e9654cca964cd8daeb507c0e9f5f",
+    "status": "approved",
+    "proof": "3c8b765c520e625cb3fc73aa0e8cfaf44e5bccadf7b930b3f8b35e6ca61737d1"
+  },
+  {
+    "id": "relay-lighting-384ba163b7",
+    "record": "131a500a476b06424919197753e8d3aac1dbb3648dac41f437ec93b62ae4aeb1",
+    "status": "approved",
+    "proof": "1561f578abb7fbe7893d5783762e788e66dd9fc951ac2ce37a17a539460593ee"
+  },
+  {
+    "id": "traffic-lighting-070d7f1cc0",
+    "record": "5836ce6f449e45f9b1de792042cf6bf7dc5c123d71da18d088d6f0cd9b843506",
+    "status": "approved",
+    "proof": "7f0950fcaecf7d26f1353c44a4b83513e91b0521c6303acb31de250768b3dd91"
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "game": "brushwalk",
+  "version": "1.3.0",
+  "author": "Game-Anything contributors",
+  "roots": [
+    "bouquet"
+  ],
+  "sources": [
+    {
+      "path": "games/brushwalk/game/bouquet.js",
+      "symbol": "bouquet",
+      "lines": [
+        3,
+        143
+      ],
+      "sha256": "5b8b3594accb1e5e60a634c1633ef04f05d2ab510b15a0288ac6b34285dd9922",
+      "license": "MIT"
+    }
+  ],
+  "api": "const item=create({THREE,scene,camera}); item.place(0,0,0,3,0); // 脚底中心x,y,z,最大边长,朝向弧度；自动加入场景。 item.root 为 Three.Group；item.dispose();",
+  "view": [
+    1,
+    1.9,
+    5.1,
+    0,
+    1.5,
+    0
+  ],
+  "engine": "THREE r187",
+  "source": "AST declaration closure",
+  "adapter": "reviewed host bindings",
+  "license": "MIT",
+  "licenseSHA256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+}

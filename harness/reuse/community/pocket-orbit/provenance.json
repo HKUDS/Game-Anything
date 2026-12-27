@@ -1,0 +1,14 @@
+{
+  "id": "local-pocket-orbit",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/pocket-orbit/index.mjs",
+  "sha256": "eedecdb804172eda5616bc28dd9e7682d3308259a8fface6a2c6fb510f787a86",
+  "files": {
+    "index.mjs": "eedecdb804172eda5616bc28dd9e7682d3308259a8fface6a2c6fb510f787a86",
+    "demo.html": "949bc1c5db8c9ab4d2f60f116d34af15364ce1386a8393559ab114ee65acadb8",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788",
+    "../atelier/view.mjs": "77f7c2c8d553b6300947e028554778d2b31bc0ccae171629a551bc3bc6e3cfea"
+  }
+}

@@ -1,7 +1,7 @@
 import { copyFile, cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildDialogueRules } from '../../../../../modes/guided/skills/ga-narrative/tools/compile-dialogue.mjs';
+import { buildDialogueRules } from '../../../../../integrations/skills/ga-narrative/tools/compile-dialogue.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../../../..');
 const readJson = async (file) => JSON.parse(await readFile(file, 'utf8'));
@@ -13,7 +13,7 @@ export async function setupBakery() {
   await copyFile(path.join(import.meta.dirname, 'ga.json'), path.join(dir, 'ga.json'));
   await cp(path.join(import.meta.dirname, 'game'), path.join(dir, 'game'), { recursive: true });
   await copyFile(path.join(root, 'modes/guided/starters/scene/game/ga-kernel.js'), path.join(dir, 'game/ga-kernel.js'));
-  const kit = await readJson(path.join(root, 'modes/guided/skills/ga-narrative/line-sets/room-management.json'));
+  const kit = await readJson(path.join(root, 'integrations/skills/ga-narrative/line-sets/room-management.json'));
   const aliases = {
     'dialogue.line.ben_oven': kit.exchange.opening[0].line,
     'dialogue.line.nell_flour': kit.exchange.opening[1].line,

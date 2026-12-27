@@ -1,0 +1,237 @@
+[
+  {
+    "id": "brushwalk-lighting-e79695855c",
+    "record": "d2e9498ba514f43d35abc4ba639a76163e83bb8d5ee00f6777a5740ac2ee7903",
+    "entry": "8c88e8e02703a7fdf1c0e7f2d21081a54eb457bac0edcfb5c0255dde1c16ed50",
+    "fixture": true,
+    "selected": [
+      "brushwalk-lighting-e79695855c",
+      "relay-station",
+      "traffic-pedestrian"
+    ],
+    "calls": {
+      "create": 1,
+      "arrange": 1,
+      "light": 1
+    },
+    "visual": [
+      {
+        "id": "relay-station",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 2864,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "traffic-pedestrian",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 3983,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "brushwalk-lighting-e79695855c",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 108589,
+          "pixels": 268800
+        }
+      }
+    ],
+    "won": true,
+    "restart": true
+  },
+  {
+    "id": "glider-lighting-f84921598c",
+    "record": "d12be8e5c75e3490cbbfb74194bae844d4b1c49af9eeac426f6ce8a380b9eada",
+    "entry": "bf2eda622e5b38be952533da4b9e9df96137fe4c80a27ca274ceddda3c7b2700",
+    "fixture": true,
+    "selected": [
+      "glider-lighting-f84921598c",
+      "relay-station",
+      "traffic-pedestrian"
+    ],
+    "calls": {
+      "create": 1,
+      "arrange": 1,
+      "light": 1
+    },
+    "visual": [
+      {
+        "id": "relay-station",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 3318,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "traffic-pedestrian",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 3924,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "glider-lighting-f84921598c",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 92840,
+          "pixels": 268800
+        }
+      }
+    ],
+    "won": true,
+    "restart": true
+  },
+  {
+    "id": "objection-lighting-b730df37e1",
+    "record": "1d870b55b0931ec07c8dffd03c38b250afb9e9654cca964cd8daeb507c0e9f5f",
+    "entry": "4efa15ba364e2a862974a8ac5f5673ad75fee48680ba2a006c30fb495aae63fd",
+    "fixture": true,
+    "selected": [
+      "objection-lighting-b730df37e1",
+      "relay-station",
+      "traffic-pedestrian"
+    ],
+    "calls": {
+      "create": 1,
+      "arrange": 1,
+      "light": 1
+    },
+    "visual": [
+      {
+        "id": "relay-station",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 3439,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "traffic-pedestrian",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 3866,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "objection-lighting-b730df37e1",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 89308,
+          "pixels": 268800
+        }
+      }
+    ],
+    "won": true,
+    "restart": true
+  },
+  {
+    "id": "relay-lighting-384ba163b7",
+    "record": "131a500a476b06424919197753e8d3aac1dbb3648dac41f437ec93b62ae4aeb1",
+    "entry": "9d8a46fac54f3a18da626dac51ea32a6f28d0e41b36a3d7784229b912ba0ec10",
+    "fixture": true,
+    "selected": [
+      "relay-lighting-384ba163b7",
+      "relay-station",
+      "traffic-pedestrian"
+    ],
+    "calls": {
+      "create": 1,
+      "arrange": 1,
+      "light": 1
+    },
+    "visual": [
+      {
+        "id": "relay-station",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 2793,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "traffic-pedestrian",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 3972,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "relay-lighting-384ba163b7",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 109530,
+          "pixels": 268800
+        }
+      }
+    ],
+    "won": true,
+    "restart": true
+  },
+  {
+    "id": "traffic-lighting-070d7f1cc0",
+    "record": "5836ce6f449e45f9b1de792042cf6bf7dc5c123d71da18d088d6f0cd9b843506",
+    "entry": "05386fc76526c68c8cf82354bc8970444d49614808ad382b23baab65eb54b193",
+    "fixture": true,
+    "selected": [
+      "traffic-lighting-070d7f1cc0",
+      "relay-station",
+      "traffic-pedestrian"
+    ],
+    "calls": {
+      "create": 1,
+      "arrange": 1,
+      "light": 1
+    },
+    "visual": [
+      {
+        "id": "relay-station",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 3539,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "traffic-pedestrian",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 3803,
+          "pixels": 268800
+        }
+      },
+      {
+        "id": "traffic-lighting-070d7f1cc0",
+        "stable": 2,
+        "unstable": 0,
+        "peak": {
+          "changed": 86082,
+          "pixels": 268800
+        }
+      }
+    ],
+    "won": true,
+    "restart": true
+  }
+]

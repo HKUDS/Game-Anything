@@ -1,0 +1,84 @@
+{
+  "game": "reef",
+  "version": "1.0.0",
+  "author": "Game-Anything contributors",
+  "roots": [
+    "sea"
+  ],
+  "sources": [
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "seed",
+      "lines": [
+        13,
+        13
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "rng",
+      "lines": [
+        14,
+        14
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "group",
+      "lines": [
+        15,
+        17
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/harp-core.js",
+      "symbol": "mesh",
+      "lines": [
+        19,
+        22
+      ],
+      "sha256": "5f52c7928580769ac72fba3fa2081037fa57f0c8ec78731278843bbfdc7e0a16",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/depth.js",
+      "symbol": "noise",
+      "lines": [
+        2,
+        6
+      ],
+      "sha256": "bd1e87643089c4b50553279d0a57982e3e89223ca5ed7448be1e979ec4e4a537",
+      "license": "MIT"
+    },
+    {
+      "path": "games/reef/game/depth.js",
+      "symbol": "sea",
+      "lines": [
+        7,
+        104
+      ],
+      "sha256": "bd1e87643089c4b50553279d0a57982e3e89223ca5ed7448be1e979ec4e4a537",
+      "license": "MIT"
+    }
+  ],
+  "api": "const item=create({THREE,scene,camera}); // 已自动加入世界。相机位置和朝向示例 0,0,10,0,0,-8。每帧 item.update(t,phase); t秒，phase=0到1。按时间驱动，忽略phase；far>120。 item.root 为 Three.Group；item.dispose();",
+  "view": [
+    0,
+    0,
+    10,
+    0,
+    0,
+    -8
+  ],
+  "engine": "THREE r187",
+  "source": "AST declaration closure",
+  "adapter": "reviewed host bindings",
+  "license": "MIT",
+  "licenseSHA256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+}

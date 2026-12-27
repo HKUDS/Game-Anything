@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glide Home · 独立飞行模型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2ede2;color:#354841;font:15px/1.55 system-ui}main{max-width:1120px;margin:auto;padding:30px}header,.controls,.stats{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}small{color:#8c7454;letter-spacing:.14em}h1{font-size:34px;letter-spacing:-.04em;font-weight:600;margin:8px 0}p{color:#718072;max-width:800px;margin:5px 0 22px}.panels{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}.panel{border:1px solid #d7d1bf;border-radius:16px;background:#fffcf3;overflow:hidden}.caption{padding:13px 18px;border-top:1px solid #e4dece;font-size:13px;color:#738174}canvas{display:block;width:100%;height:345px}.stats{margin:22px 0}.stats>div{padding:14px 20px;border-left:2px solid #adbba9}.stats strong{display:block;font-size:26px;font-weight:500}button{font:inherit;background:#fffcf3;color:#405d4a;border:1px solid #b2b9a6;border-radius:8px;padding:10px 14px;cursor:pointer}button.active{background:#426451;color:white;border-color:#426451}input{accent-color:#426451}.controls{padding:18px;border-radius:12px;background:#e8e5d6}.group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#message{min-height:30px;margin:18px 0;color:#7e6248}.credit{font-size:12px;color:#8d8e7b;margin:25px 0}button:focus-visible,input:focus-visible{outline:3px solid #bf8b4c;outline-offset:3px}@media(max-width:700px){main{padding:18px}.panels{grid-template-columns:1fr}canvas{height:265px}h1{font-size:28px}.stats strong{font-size:23px}}
+</style>
+<main>
+<header><div><small>FLIGHT / 02 · 可组合物理</small><h1>用高度换速度，绕上升气流爬升</h1></div><button id="pause" data-action="pause">开始飞行</button></header>
+<p>控制目标速度与倾斜角，观察轨迹和高度。示例中整片空气以每秒 2 米上升，风向右。宿主可以换成自己的气流函数。</p>
+<div class="panels"><section class="panel"><canvas id="map" aria-label="俯视轨迹，水平为 X，竖直为 Z"></canvas><div class="caption">俯视轨迹 · 每格 100 米 · 留下最近 90 秒</div></section><section class="panel"><canvas id="height" aria-label="高度随模拟时间变化"></canvas><div class="caption">高度曲线 · 模型以 0.5 秒为积分子步</div></section></div>
+<div class="stats"><div>高度<strong id="altitude"></strong></div><div>空速<strong id="speed"></strong></div><div>倾斜角<strong id="bank"></strong></div><div>翼面下沉<strong id="sink"></strong></div></div>
+<div class="controls"><div class="group"><span>倾斜角</span><button data-action="bank-0" data-bank="0">0°</button><button data-action="bank-30" data-bank="30">30°</button><button data-action="bank-45" data-bank="45">45°</button><button data-action="bank-60" data-bank="60">60°</button></div><label>目标空速　<input id="target" type="range" min="60" max="180" value="100" step="5"> <output id="target-value">100 km/h</output></label><button data-action="reset" id="reset">重置</button></div>
+<div id="message" role="status"></div>
+<div class="credit">提取自 Game-Anything《Glide Home》0.1.1 · MIT。气流由本示例注入，地面、航路、任务与对手由宿主定义。无自动联网。</div>
+<script type="application/json" data-ga-state>{}</script>
+</main>
+<script type="module">
+import {createGlider} from './glider.mjs';
+const alt=new URLSearchParams(location.search).has('alt');
+let game,history=[],running=false,last=0,pending=0;
+const byId=id=>document.getElementById(id);
+function reset(){game=createGlider({altitude:900,speed:100,bank:alt?45:0,wind:1.5,air:()=>2});history=[game.snapshot()];running=false;pending=0;byId('pause').textContent='开始飞行';byId('target').value=100;byId('target-value').textContent='100 km/h';if(alt){for(let i=0;i<100;i++)advance();}render();}
+function advance(){const s=game.step(.5);history.push(s);if(history.length>181)history.shift();}
+function setupCanvas(id){const c=byId(id),r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio);c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);const ctx=c.getContext('2d');ctx.scale(dpr,dpr);return {ctx,w:r.width,h:r.height};}
+function grid(ctx,w,h){ctx.fillStyle='#fffcf3';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#e6e3d5';ctx.lineWidth=1;for(let x=25;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=25;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}}
+function render(){
+ const s=game.snapshot();byId('altitude').textContent=s.altitude.toFixed(1)+' m';byId('speed').textContent=s.speed.toFixed(0)+' km/h';byId('bank').textContent=s.bank+'°';byId('sink').textContent=s.sink.toFixed(2)+' m/s';
+ document.querySelectorAll('[data-bank]').forEach(b=>b.classList.toggle('active',Number(b.dataset.bank)===s.bank));
+ byId('message').textContent=s.recovery>0?'失速，损失高度。正在恢复直飞，等待 '+s.recovery.toFixed(1)+' 秒。':'模拟 '+s.time.toFixed(1)+' 秒 · 失速门槛 '+s.stallSpeed.toFixed(1)+' km/h · 每次失速保留原作的高度损失与恢复。';
+ document.querySelector('[data-ga-state]').textContent=JSON.stringify(s);
+ {
+  const {ctx,w,h}=setupCanvas('map');grid(ctx,w,h);const scale=.4,ox=w/2-s.x*scale,oy=h/2+s.z*scale;
+  ctx.fillStyle='#aac0a230';ctx.beginPath();ctx.arc(w/2,h/2,84,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#789b85';ctx.lineWidth=2.5;ctx.beginPath();history.forEach((p,i)=>{const x=ox+p.x*scale,y=oy-p.z*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(s.bank?s.angle:0);ctx.fillStyle='#936b46';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-9,-5);ctx.lineTo(-3,0);ctx.lineTo(-9,5);ctx.closePath();ctx.fill();ctx.strokeStyle='#936b46';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(0,14);ctx.stroke();ctx.restore();
+  ctx.fillStyle='#8b8e7a';ctx.font='12px system-ui';ctx.fillText('X → / Z ↑',17,24);ctx.fillText('风 → 1.5 m/s',17,h-16);
+ }
+ {
+  const {ctx,w,h}=setupCanvas('height');grid(ctx,w,h);const low=Math.min(850,...history.map(p=>p.altitude))-15,high=Math.max(950,...history.map(p=>p.altitude))+15;
+  ctx.strokeStyle='#b38b52';ctx.lineWidth=2.5;ctx.beginPath();history.forEach((p,i)=>{const x=25+(w-50)*(p.time-history[0].time)/Math.max(30,s.time-history[0].time),y=h-32-(h-70)*(p.altitude-low)/(high-low);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.font='12px system-ui';ctx.fillStyle='#8b8e7a';ctx.fillText(high.toFixed(0)+' m',12,22);ctx.fillText(low.toFixed(0)+' m',12,h-12);
+ }
+}
+document.querySelectorAll('[data-bank]').forEach(b=>b.onclick=()=>{game.controls({bank:Number(b.dataset.bank)});render();});
+byId('target').oninput=()=>{const value=Number(byId('target').value);game.controls({targetSpeed:value});byId('target-value').textContent=value+' km/h';render();};
+byId('pause').onclick=()=>{running=!running;byId('pause').textContent=running?'暂停':'继续飞行';};byId('reset').onclick=reset;
+function frame(t){const delta=Math.min(.1,(t-last)/1000);last=t;if(running){pending+=delta*8;while(pending>=.5){advance();pending-=.5;}render();}requestAnimationFrame(frame);}reset();requestAnimationFrame(frame);addEventListener('resize',render);
+</script>
+</html>

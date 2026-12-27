@@ -163,7 +163,7 @@ ${looks.includes(pack.id) ? `  <link rel="stylesheet" href="look-packs/${pack.id
     'game/data/rules.json': json(config), 'game/data/environment.source.txt': common, 'game/data/domain.source.txt': domain,
     'game/data/content.json': json(topicContent(theme)),
     'game/assets/manifest.json': json({ assets: [] }),
-    'game/tutorial.mjs': read(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs').replace(
+    'game/tutorial.mjs': read(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs').replace(
       '      if (!prompt.hidden) promptRect = place(prompt, activeRect, [activeRect, ...header], width, height);',
       `      const prop = targetId(active) === 'read' && window.__GA_ART_STAGE__?.()?.petition;
       const protectedArt = prop ? [{ left: prop.x, right: prop.x + prop.width, top: prop.y, bottom: prop.y + prop.height }] : [];

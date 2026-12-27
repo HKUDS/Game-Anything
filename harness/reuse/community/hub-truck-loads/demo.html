@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>沿桥面移动卡车并分配车轴载荷</title>
+<style>body{margin:6vh auto;width:84%;background:#f8f5ed;color:#253934;font:20px/1.55 system-ui}button{font:inherit;background:#1f594e;color:white;padding:6px 18px;border:0;border-radius:6px}pre{white-space:pre-wrap;max-height:38vh;overflow:auto;background:white;padding:14px}</style>
+<h2>沿桥面移动卡车并分配车轴载荷</h2><p>每跨4单位，桥面节点自重4。只分配载荷，宿主控制车辆。</p><button>切换输入</button>
+<pre id="input"></pre><pre id="output"></pre>
+<script type="module">
+import {truckLoads} from './behavior.mjs';
+const samples=[[[{"deck": true}, {"deck": true}, {"deck": true}], 2, {"axles": [0.4, 0.6], "spacing": 2, "weight": 20}, 2], [[{"deck": true}, {"deck": true}, {"deck": true}], 2, {"axles": [0.4, 0.6], "spacing": 2, "weight": 20}, 6]];
+let i=0;
+function render(){
+ const args=structuredClone(samples[i]);
+ document.querySelector('#input').textContent='truckLoads('+JSON.stringify(args).slice(1,-1)+')';
+ document.querySelector('#output').textContent=JSON.stringify(truckLoads(...args),null,2);
+}
+document.querySelector('button').onclick=()=>{i=1-i;render()};
+render();
+</script>

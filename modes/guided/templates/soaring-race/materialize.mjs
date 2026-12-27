@@ -273,7 +273,7 @@ export function soaringFiles(name, options = {}) {
     'game/index.html': pack ? html.replace('graybox.css" data-ga-graybox', 'style-pack/entry.css" data-ga-style') : html,
     'game/THIRD-PARTY-NOTICES.md': read('game/THIRD-PARTY-NOTICES.md'),
     'game/assets/manifest.json': json(library), 'game/art-settings.js': 'export default ' + json(themeView),
-    'game/tutorial.mjs': readFileSync(path.join(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
+    'game/tutorial.mjs': readFileSync(path.join(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8'),
     'game/rules.js': compileRules(config, '', domain), 'game/data/rules.json': json(config),
     'game/data/environment.source.txt': '', 'game/data/domain.source.txt': domain,
     'agents/informed.mjs': read('agents/informed.mjs'),

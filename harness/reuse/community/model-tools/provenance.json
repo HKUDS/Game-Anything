@@ -1,0 +1,15 @@
+{
+  "id": "local-model-tools",
+  "license": "MIT",
+  "licenseSha256": "ea3b74a5ef7b74e585b4697bb180d0be806240766d61d8278ae058cc76258693",
+  "revision": "c0eec31ecdd1fc754245c0d2a94dd61375971474",
+  "source": "games/wreck-it/game/art.js",
+  "sha256": "13786a2d0fd84e9c3d2bb795f951e10a3f304ba47cbd0859ebedfdf48282717f",
+  "ranges": [
+    [
+      3,
+      170
+    ]
+  ],
+  "changes": "Shared primitives and vertex-color batching. Local rounded geometry, seeded stream, cleanup and injected Three."
+}

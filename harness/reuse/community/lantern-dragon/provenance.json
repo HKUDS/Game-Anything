@@ -1,0 +1,13 @@
+{
+  "id": "local-lantern-dragon",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/lantern-dragon/index.mjs",
+  "sha256": "37c7dfb5019213a6cb5ab12eeb1f6d1826b0ed3a53498007862a33e347dd0143",
+  "files": {
+    "index.mjs": "37c7dfb5019213a6cb5ab12eeb1f6d1826b0ed3a53498007862a33e347dd0143",
+    "demo.html": "fe851f764d8171200806066f1468aa4a0b3a7d226144f48c289d25112378263d",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../printroom/stage.mjs": "2991d81d8f25778e0162adc9c8adcb4b1fa840fa7c0bde92e5e3e3c2d5a11294"
+  }
+}

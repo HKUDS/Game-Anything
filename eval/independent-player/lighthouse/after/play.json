@@ -1,0 +1,296 @@
+{
+  "status": "reported",
+  "seconds": 45.218,
+  "guestBuild": "a8d98c0e766b3b0e6db1c4f25ea21a11e610084c67ce7f5e23e41dd073f57100",
+  "report": "已玩到失败结局。画面1先点击“接班”，目标是开始值班；画面2判断两艘船同求雾号，优先使用群体信号，实际在画面4确认雾号生效。主要失误在画面4到画面5：我本想先悬停银星号看预览，却把点击船只当成了确认操作，直接给出灯光，导致第2更跳过；画面5显示银星号请求无线电且仅剩1海里，我再点无线电也已来不及。画面7结算为“灾难一夜”，救回0/3艘；其中明确说明银星号01:00因需要无线电却收到灯光而触礁，远洋号和归渔号02:00因最后回应类型不匹配而触礁。难度中等偏策略，关键是区分悬停预览与点击确认，并按信号类型、船只距离和群体收益安排四更。替代做法：第1更雾号；第2更应先照2海里的银星号；第3更用无线电同时回应银星号和远洋号；第4更再用雾号救远洋号，但归渔号的灯光需求仍需重新验算，可能第2更还需在银星号与远洋号之间做不同取舍。重复感来自每更都在比较同类请求和距离。已到达明确坏结局，退出；若继续会点画面7的“再值一班”重开。",
+  "actor": "Doubao independent agent",
+  "coordinates": "normalized to physical pixels",
+  "calls": [
+    {
+      "frame": "01.jpg",
+      "requestedSteps": [],
+      "requestedCompleted": 0,
+      "interCallWaits": [],
+      "errors": [],
+      "model": "doubao-seed-2-1-pro-260915",
+      "usage": {
+        "input_tokens": 1487,
+        "output_tokens": 54,
+        "total_tokens": 1541,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "frame": "02.jpg",
+      "requestedSteps": [
+        {
+          "point": [
+            550,
+            506
+          ]
+        }
+      ],
+      "requestedCompleted": 1,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 0,
+          "milliseconds": 3512
+        }
+      ],
+      "errors": [],
+      "model": "doubao-seed-2-1-pro-260915",
+      "usage": {
+        "input_tokens": 2832,
+        "output_tokens": 87,
+        "total_tokens": 2919,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "frame": "03.jpg",
+      "requestedSteps": [
+        {
+          "point": [
+            827,
+            680
+          ]
+        }
+      ],
+      "requestedCompleted": 1,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 0,
+          "milliseconds": 3512
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "milliseconds": 6247
+        }
+      ],
+      "errors": [],
+      "model": "doubao-seed-2-1-pro-260915",
+      "usage": {
+        "input_tokens": 4210,
+        "output_tokens": 78,
+        "total_tokens": 4288,
+        "input_tokens_details": {
+          "cached_tokens": 1848
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "frame": "04.jpg",
+      "requestedSteps": [
+        {
+          "point": [
+            827,
+            680
+          ]
+        }
+      ],
+      "requestedCompleted": 1,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 0,
+          "milliseconds": 3512
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "milliseconds": 6247
+        },
+        {
+          "from": 5,
+          "to": 5,
+          "milliseconds": 4513
+        }
+      ],
+      "errors": [],
+      "model": "doubao-seed-2-1-pro-260915",
+      "usage": {
+        "input_tokens": 5579,
+        "output_tokens": 100,
+        "total_tokens": 5679,
+        "input_tokens_details": {
+          "cached_tokens": 3896
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "frame": "05.jpg",
+      "requestedSteps": [
+        {
+          "point": [
+            171,
+            414
+          ]
+        }
+      ],
+      "requestedCompleted": 1,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 0,
+          "milliseconds": 3512
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "milliseconds": 6247
+        },
+        {
+          "from": 5,
+          "to": 5,
+          "milliseconds": 4513
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "milliseconds": 5246
+        }
+      ],
+      "errors": [],
+      "model": "doubao-seed-2-1-pro-260915",
+      "usage": {
+        "input_tokens": 6970,
+        "output_tokens": 129,
+        "total_tokens": 7099,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "frame": "06.jpg",
+      "requestedSteps": [
+        {
+          "point": [
+            998,
+            680
+          ]
+        }
+      ],
+      "requestedCompleted": 1,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 0,
+          "milliseconds": 3512
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "milliseconds": 6247
+        },
+        {
+          "from": 5,
+          "to": 5,
+          "milliseconds": 4513
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "milliseconds": 5246
+        },
+        {
+          "from": 10,
+          "to": 11,
+          "milliseconds": 5454
+        }
+      ],
+      "errors": [],
+      "model": "doubao-seed-2-1-pro-260915",
+      "usage": {
+        "input_tokens": 8390,
+        "output_tokens": 123,
+        "total_tokens": 8513,
+        "input_tokens_details": {
+          "cached_tokens": 6968
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "frame": "07.jpg",
+      "requestedSteps": [
+        {
+          "point": [
+            827,
+            680
+          ]
+        }
+      ],
+      "requestedCompleted": 1,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 0,
+          "milliseconds": 3512
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "milliseconds": 6247
+        },
+        {
+          "from": 5,
+          "to": 5,
+          "milliseconds": 4513
+        },
+        {
+          "from": 7,
+          "to": 8,
+          "milliseconds": 5246
+        },
+        {
+          "from": 10,
+          "to": 11,
+          "milliseconds": 5454
+        },
+        {
+          "from": 13,
+          "to": 13,
+          "milliseconds": 4943
+        }
+      ],
+      "errors": [],
+      "model": "doubao-seed-2-1-pro-260915",
+      "usage": {
+        "input_tokens": 9804,
+        "output_tokens": 305,
+        "total_tokens": 10109,
+        "input_tokens_details": {
+          "cached_tokens": 4920
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ]
+}

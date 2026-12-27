@@ -92,7 +92,9 @@ async function bundle(root, entry, script, imports) {
   if (remainingImports.length || exports.length) throw new Error('offline bundle still contains module syntax');
   // esbuild can bundle top-level await in ESM. The side-effect entry has no exports,
   // so the final body can run in an async function inside a classic script.
-  return `(async () => {\n"use strict";\n${output.text}\n})();\n`;
+  // esbuild's custom namespace comments otherwise leak the staging directory into each ZIP.
+  const body = output.text.replaceAll('ga-offline:' + root + path.sep, 'ga-offline:');
+  return `(async () => {\n"use strict";\n${body}\n})();\n`;
 }
 
 export async function bundleOfflineScripts(gameDir, entryFile) {

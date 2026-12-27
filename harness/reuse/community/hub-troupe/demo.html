@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Troupe · Miniature</title>
+<style>
+body{margin:0;background:#f8e2bc;color:#292d25;font:15px system-ui}canvas{width:100vw;height:100dvh;display:block}
+section,nav{position:absolute;background:#fffaebf2;box-shadow:0 4px 20px #361a0926;border-radius:15px;padding:14px 18px;left:3vw}
+section{top:4vh}nav{bottom:4vh;display:flex;flex-wrap:wrap;gap:6px;right:auto;max-width:84vw;padding:8px}
+b{font-size:21px;font-family:Georgia}output{display:block;font-variant-numeric:tabular-nums;margin-top:5px}
+button{font:inherit;font-weight:600;background:#eee5d2;color:inherit;border:0;border-radius:10px;padding:10px 15px;cursor:pointer}button:first-child{background:#255b48;color:white}button:hover{filter:brightness(.9)}
+</style><canvas></canvas><section><b>Troupe</b><output></output></section><nav><button data-action>Next cue</button><button>Walk forward</button><button>Reset</button></nav><pre hidden data-ga-state></pre><script type="module">
+import * as THREE from '../../../assets/three/three.module.js';
+import {createTroupe} from './troupe.mjs';
+const alt=location.search.includes('alt');
+const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true});
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFShadowMap;
+const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-5,5,3,-3,.1,80);
+scene.background=new THREE.Color(alt?0x405566:0xffdfae);
+const sun=new THREE.DirectionalLight(0xffecd3,2.65);
+sun.position.set(-4,8,5);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.02;
+scene.add(sun,new THREE.HemisphereLight(0xffffff,0xf6c499,1.75));
+camera.position.set(3.5,4,11);camera.lookAt(0,1,0);
+function size(){
+ const h=Math.max(2.35,4.3*innerHeight/innerWidth);
+ camera.top=h;camera.bottom=-h;camera.right=h*innerWidth/innerHeight;camera.left=-camera.right;
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);
+}
+function box(x,y,z,w,h,d,c){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));
+ m.position.set(x,y,z);m.receiveShadow=m.castShadow=true;scene.add(m);
+}
+for(let i=-4;i<=4;i++)for(let j=-2;j<=2;j++)
+ box(i,-.23,j,.99,.42,.99,(i+j)%2?0xe8b17c:0xf7c593);
+for(const x of [-3.7,3.7]){
+ box(x,.22,-1.6,.84,.5,.8,0xb45134);
+ box(x,.88,-1.6,.19,1,.19,0x8a492c);
+ box(x,1.57,-1.6,1.2,1.16,1.25,0x3d8566);
+ box(x,2.24,-1.6,.83,.68,.86,0x68a569);
+}
+const actors=createTroupe({THREE,members:[
+ {id:'Ada',at:[-2,0],style:{shirt:0x22557a,hat:0xe48930,vest:0xd95636}},
+ {id:'Bo',at:[0,.15],style:{shirt:0xffeece,hat:0x1b826f,vest:0x28a38a,skin:0xbf805a,scale:1.16}},
+ {id:'Cam',at:[2,0],style:{shirt:0xb84146,skin:0xffc79e,hair:0x814531,hat:0xedb235}}
+]});
+scene.add(actors.object);
+const ids=['Ada','Bo','Cam'];
+let take=alt?1:0,prev=0,frame;
+function cue(){
+ const poses=[['work','idle','react'],['celebrate','react','fail'],['fail','celebrate','work']][take];
+ ids.forEach((id,i)=>actors.cue(id,poses[i],30,[3,12]));
+ draw(0);
+}
+function draw(dt){
+ actors.update(dt);renderer.render(scene,camera);
+ const data=ids.map(id=>actors.snapshot(id));
+ document.querySelector('output').textContent=data.map(a=>a.state).join('  ·  ');
+ document.querySelector('pre').textContent=JSON.stringify({take,data});
+ document.body.dataset.ready='true';
+}
+const buttons=document.querySelectorAll('button');
+buttons[0].onclick=()=>{take=(take+1)%3;cue()};
+buttons[1].onclick=()=>{actors.reset();ids.forEach((id,i)=>actors.move(id,[(i-1)*2,1.85],'celebrate'));draw(0)};
+buttons[2].onclick=()=>{actors.reset();take=0;cue()};
+function loop(t){draw(Math.min((t-prev)/1000,.08));prev=t;frame=requestAnimationFrame(loop)}
+size();cue();frame=requestAnimationFrame(loop);addEventListener('resize',size);
+addEventListener('pagehide',()=>{
+ cancelAnimationFrame(frame);removeEventListener('resize',size);actors.dispose();
+ scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
+ sun.shadow.dispose();renderer.dispose()
+},{once:true});
+
+</script></html>

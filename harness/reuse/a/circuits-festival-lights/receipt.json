@@ -1,0 +1,74 @@
+{
+  "schema": "ga.forge.receipt/v1",
+  "id": "circuits-festival-lights",
+  "game": "circuits",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "sources": [
+    {
+      "path": "games/circuits/game/main.js",
+      "sha256": "1ab0febe8545870af3002efbc2e7f09c4ad32279718668390cb3ee702190f7dc",
+      "symbol": "css",
+      "line": 24,
+      "endLine": 24
+    },
+    {
+      "path": "games/circuits/game/main.js",
+      "sha256": "1ab0febe8545870af3002efbc2e7f09c4ad32279718668390cb3ee702190f7dc",
+      "symbol": "role",
+      "line": 25,
+      "endLine": 25
+    },
+    {
+      "path": "games/circuits/game/main.js",
+      "sha256": "1ab0febe8545870af3002efbc2e7f09c4ad32279718668390cb3ee702190f7dc",
+      "symbol": "wave",
+      "line": 43,
+      "endLine": 43
+    },
+    {
+      "path": "games/circuits/game/main.js",
+      "sha256": "1ab0febe8545870af3002efbc2e7f09c4ad32279718668390cb3ee702190f7dc",
+      "symbol": "catenary",
+      "line": 287,
+      "endLine": 290
+    },
+    {
+      "path": "games/circuits/game/main.js",
+      "sha256": "1ab0febe8545870af3002efbc2e7f09c4ad32279718668390cb3ee702190f7dc",
+      "symbol": "lineState",
+      "line": 292,
+      "endLine": 296
+    },
+    {
+      "path": "games/circuits/game/main.js",
+      "sha256": "1ab0febe8545870af3002efbc2e7f09c4ad32279718668390cb3ee702190f7dc",
+      "symbol": "bunting",
+      "line": 300,
+      "endLine": 326
+    },
+    {
+      "path": "games/circuits/game/style-pack/tokens.css",
+      "sha256": "e21abb3108cad2d2b15fa5665bbd598856f43ca6496e0a36faef9873f7a4d938",
+      "symbol": "palette",
+      "line": 1,
+      "endLine": 40
+    }
+  ],
+  "packageSha256": "9409b3bb9cf5df7d3572a454ee373b221e3fbfeb4a40f3e506462e8ac2fe451b",
+  "review": {
+    "status": "approved",
+    "note": "First-party source reviewed for extraction under repository MIT; vendored engines are supplied by the caller and retain their own license.",
+    "reviewedBy": "repository-maintainer-authorized-extraction"
+  },
+  "adaptations": [],
+  "dependencies": [],
+  "validation": {
+    "status": "passed",
+    "packageSha256": "9409b3bb9cf5df7d3572a454ee373b221e3fbfeb4a40f3e506462e8ac2fe451b",
+    "changedPixels": 12307,
+    "reacts": true,
+    "pass": true,
+    "errors": []
+  }
+}

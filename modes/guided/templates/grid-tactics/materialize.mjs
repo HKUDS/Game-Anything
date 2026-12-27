@@ -316,7 +316,7 @@ export const presentation = createPresentation(content, { motion: ${JSON.stringi
     else if (presentation.tutorial.steps[guideStep]) guidePending = 'skip';`)
       .replace("ui.news.hidden = !notice || status !== 'playing';",
         "ui.news.hidden = !notice || status !== 'playing' || (S.turn <= 2 && presentation.tutorial.steps[S.turn - 1]?.action === S.last && S.notice === 'moved');"),
-    'game/tutorial.mjs': read('../../skills/ga-ux-flow/kit/tutorial.mjs')
+    'game/tutorial.mjs': read('../../../../integrations/skills/ga-ux-flow/kit/tutorial.mjs')
       .replace('    let promptRect;', `    // Keep the cue beside the move without covering either rover or the marker.
     for (const { bounds } of window.__GA_ART_STAGE__?.()?.subjects ?? []) {
       const { x, y, width, height } = bounds;

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "before": {
+    "buildDigest": "sha256:cfad4b164a7ebd8c83c3ce1f44f2cec514e2af7effc5f06d811bd1dc35fcfae4",
+    "caseId": "rush",
+    "platform": "desktop",
+    "initial": {
+      "jars": [
+        6,
+        0,
+        0
+      ]
+    }
+  },
+  "after": {
+    "buildDigest": "sha256:028ba75ed78e7c3d45f896394a5b9567d722449c2136cb56aa77914c5d59183b",
+    "caseId": "rush",
+    "platform": "desktop",
+    "initial": {
+      "jars": [
+        6,
+        0,
+        0
+      ]
+    }
+  },
+  "change": "manual queue coupling",
+  "intervention": "restore traffic",
+  "dimensions": {
+    "visual": "unknown",
+    "audio": "unknown",
+    "interaction": "observed",
+    "mechanics": "observed",
+    "efficiency": "unknown"
+  },
+  "regressions": [],
+  "unknowns": [
+    "autonomous adoption"
+  ],
+  "evidence": [
+    "sha256:2108eed9f5fc1a6493962ff3f403bfe066af76c15d04205a20e6a9fb1e5d2657"
+  ]
+}

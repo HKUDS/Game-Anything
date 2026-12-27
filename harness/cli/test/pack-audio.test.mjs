@@ -13,7 +13,7 @@ import { workerBrowser } from './worker-browser.mjs';
 
 const packs = new URL('../../../modes/guided/style-packs/', import.meta.url);
 const load = (id) => JSON.parse(readFileSync(new URL(id + '/pack.json', packs)));
-const probe = new URL('../../../modes/guided/skills/ga-audio/probe/audio-probe.js', import.meta.url);
+const probe = new URL('../../../integrations/skills/ga-audio/probe/audio-probe.js', import.meta.url);
 const pilotIds = ['cozy-pixel', 'ink-and-paper', 'bold-comic'];
 const ledgerFile = 'game/assets/manifest.json';
 const getBrowser = workerBrowser(() => chromium.launch({ headless: true }));

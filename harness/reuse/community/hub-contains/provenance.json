@@ -1,0 +1,37 @@
+{
+  "extraction": "gamehub-js-v2",
+  "globals": [],
+  "origin": {
+    "author": "TAN-Yiyang",
+    "buildDigest": "sha256:f714a6c586b27fd0b7ed82365cc87db84ee3efda63fb02bd88ccf2f168e3b672",
+    "entry": {
+      "bytes": 15688,
+      "path": "game/plans.js",
+      "sha256": "2397ee2d70af61002572d675b47595333ebaf3f7fbce65ee414753a9065edcae"
+    },
+    "files": {
+      "game/plans.js": "2397ee2d70af61002572d675b47595333ebaf3f7fbce65ee414753a9065edcae"
+    },
+    "game": "wreck-it",
+    "id": "wreck-it",
+    "license": "MIT",
+    "licenseSha256": "ea3b74a5ef7b74e585b4697bb180d0be806240766d61d8278ae058cc76258693",
+    "name": {
+      "en": "WRECK IT!",
+      "zh": "WRECK IT!"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/wreck-it",
+    "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+    "sha256": "d9afc89e9219f102bad64b7572147efe6293723b0f24569a01d25c5fc9dea2a0",
+    "sourceKind": "pinned-file-inventory",
+    "version": "0.1.0"
+  },
+  "ranges": [
+    {
+      "file": "game/plans.js",
+      "from": 562,
+      "symbol": "contains",
+      "to": 564
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "local-folio-paper-sea",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-paper-sea/index.mjs",
+  "sha256": "3a83253e125ba1ce032725596a76b2daaa815c261339a989adbf06ad868f5d52",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "3a304857d7ecef4ef0d8aab9c3c52ddf9286eee640488473c1bbddea5b374d70",
+    "index.mjs": "3a83253e125ba1ce032725596a76b2daaa815c261339a989adbf06ad868f5d52",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad",
+    "../folio-paint/water.mjs": "4083f19d19f660ab6f1ac36dd7436fdfbfb8bf85660e8091c67d7eca44b20a26"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "e293875f09bc654d",
+  "pack": "auto-wreck-it-6f03bf8efa17",
+  "packVersion": "1.0.0+131796a9db0b",
+  "bytes": 6499,
+  "version": "1.0.0+131796a9db0b",
+  "license": "MIT",
+  "revision": "fa5a35315061762c60baa1bb9da56aff36297f93",
+  "sha256": "6297daebfdff9c7b34d52fab3e6fa71e2f02dd9e4ec8c02f1e5f8ad6c1665ed0",
+  "entry": "behavior.mjs",
+  "author": "TAN-Yiyang",
+  "origin": "https://github.com/HKUDS/Game-Anything/tree/fa5a35315061762c60baa1bb9da56aff36297f93/games/wreck-it",
+  "files": {
+    "behavior.mjs": "09466f21bcd9cdd57a796eca9cf9e73c23b29975646fbbe67dc2fe7125b52634",
+    "provenance.json": "3ff63fa7e221ee93ebdfba7cd0c50bd47045c0565394799799c2365752c39b1c",
+    "LICENSE": "ea3b74a5ef7b74e585b4697bb180d0be806240766d61d8278ae058cc76258693",
+    "README.md": "e1a349d2b8d990b5b2c9f3bec90e81e0197e1af84e2d465e0bf43e3fc9edb0de",
+    "demo.html": "d7c00f3d885391945a9ebd24afbb911b7b36c949efbfe0d0ef977c1695b64c7e"
+  },
+  "changes": "Original behavior, license and provenance. Preview instructions updated in README. Local demo.html uses the two archive inputs on the main thread.",
+  "archiveReadmeSha256": "f530559b027d8632b1f5a0a4887e7b936e37bbbe8855fad79f5fea4b03bfa3e6"
+}

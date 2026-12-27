@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { lifeSuite } from '../lib/life.mjs';
 import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
-import { buildDialogueRules } from '../../../modes/guided/skills/ga-narrative/tools/compile-dialogue.mjs';
+import { buildDialogueRules } from '../../../integrations/skills/ga-narrative/tools/compile-dialogue.mjs';
 import { setupBakery } from './fixtures/dialogue-bakery/setup.mjs';
 
 test('life checks actual character decisions only for declared forks', { timeout: 90000 }, async (t) => {

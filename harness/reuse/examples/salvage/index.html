@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Post · Salvage Co.</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8efd9;color:#342c2b;font:16px system-ui}
+main{height:100dvh;min-height:550px;display:flex;flex-direction:column}
+header,footer{padding:15px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{margin:0;font:italic bold clamp(28px,4vw,44px) Georgia}
+canvas{display:block;width:100%;height:0;flex:1;min-height:240px}
+button{padding:12px 17px;border:0;font:inherit;cursor:pointer;border-radius:24px;color:inherit;background:#eadaba;font-weight:650}
+button:hover:enabled{filter:brightness(1.1)}button:disabled{opacity:.45;cursor:auto}
+nav{display:flex;width:100%;gap:7px;justify-content:center}nav button,#bank{background:#20564c;color:#fff9e8;min-width:0}
+nav button{flex:1;max-width:120px;padding:12px 0}button.danger{background:#b73e24}
+footer{justify-content:center}p{width:100%;margin:0;text-align:center}output{font-weight:700}
+@media(max-width:600px){body{font-size:14px}header,footer{gap:8px;padding:12px}button{padding:10px}output{order:3;width:100%}}
+</style>
+<main><header><h1>Last Post</h1><output></output><button id="view">Basic view</button><button id="mute">Mute</button></header>
+<canvas></canvas>
+<footer><p></p><nav></nav><button id="scan">Inspect · −2 bonus</button><button id="bank">Bank</button><button id="reset">Restart</button></footer></main>
+<script type="module">
+import * as THREE from './part-three/three.module.js'
+import {createInterior} from './part-shop-interior/reuse/community/shop-interior/index.mjs'
+import {createBuilder} from './part-hammer-actor/reuse/community/hammer-actor/index.mjs'
+import {createLens} from './part-miniature-lens/reuse/community/miniature-lens/index.mjs'
+import {createBand} from './part-street-band/reuse/community/street-band/index.mjs'
+import {createSupports} from './part-load-bearing/reuse/community/load-bearing/index.mjs'
+import {createSalvage} from './part-salvage-run/reuse/community/salvage-run/index.mjs'
+const $=s=>document.querySelector(s)
+const game=createSalvage({createSupports})
+let s=game.snapshot(),basic=false,muted=false,context,band,nextBar=0
+const canvas=$('canvas'),renderer=new THREE.WebGLRenderer({canvas,antialias:true})
+const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-5,5,3,-3,.1,70)
+const lens=createLens({THREE,renderer}),actor=createBuilder({THREE})
+const rich=new THREE.Group(),deck=new THREE.Group(),debris=new THREE.Group()
+scene.add(deck,rich,debris);rich.add(actor.object)
+actor.object.position.set(-3.45,0,1.25);actor.move(-3.45,1.25);actor.update(0)
+scene.background=new THREE.Color(0xffdbac)
+renderer.shadowMap.enabled=true
+const sun=new THREE.DirectionalLight(0xffedcf,2.65)
+sun.position.set(-4,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+sun.shadow.normalBias=.022
+scene.add(sun,new THREE.HemisphereLight(0xfff8e6,0xffc9ad,1.67))
+camera.position.set(2.2,5.2,13);camera.lookAt(-.45,1.62,0)
+new ResizeObserver(()=>{
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=w/h,v=Math.max(2.6,4.9/r)
+ Object.assign(camera,{top:v,bottom:-v,right:v*r,left:-v*r})
+ camera.updateProjectionMatrix();renderer.setSize(w,h,false)
+}).observe(canvas)
+const cube=new THREE.BoxGeometry()
+function box(parent,color,x,y,z,w,h,d){
+ const m=new THREE.Mesh(cube,new THREE.MeshStandardMaterial({color}))
+ m.position.set(x,y,z);m.scale.set(w,h,d);m.castShadow=m.receiveShadow=true;parent.add(m)
+ return m
+}
+box(scene,0xc98a5d,0,-.18,0,10,.36,5.2)
+box(deck,0x8b402b,0,0,0,5.65,.22,3.1)
+const stand=box(deck,0x338780,0,.7,0,3.9,1.2,1.75)
+const shops=[]
+const marker=box(deck,0xffc21b,0,-.17,1.6,.26,.28,.16);marker.rotation.z=.785
+const supports=Array.from({length:5},(_,i)=>{
+ const root=new THREE.Group();root.position.x=i-2;scene.add(root)
+ box(root,i%2?0x277b76:0xba4f30,0,.8,0,.38,1.6,1.4)
+ for(const y of [.1,1.5])box(root,0x693942,0,y,0,.5,.17,1.5)
+ const label=document.createElement('canvas');label.width=label.height=128
+ const ink=label.getContext('2d');ink.fillStyle='#fff7db';ink.font='bold 104px system-ui'
+ ink.textAlign='center';ink.fillText('ABCDE'[i],64,100)
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(label)}))
+ sprite.position.set(0,.86,.78);sprite.scale.setScalar(.41);root.add(sprite)
+ const b=document.createElement('button');b.id='post'+i;b.onclick=()=>act(i);$('nav').append(b)
+ return root
+})
+const bits=Array.from({length:40},(_,i)=>box(debris,i%2?0xb55329:0xe3923d,0,0,0,.3,.17,.41))
+function draw(){
+ $('output').textContent='Contract '+(s.stage+1)+'/3   ·   Bank '+s.bank+'   ·   At risk '+s.pending
+ $('p').textContent=s.status==='lost'?'The shop fell. You kept '+s.bank+'.':s.status==='won'?'All three shops saved! Total '+s.bank+'.':
+ 'Remove '+s.quota+' posts, then bank or risk another cut. Keep the gold marker supported.'
+ $('#scan').disabled=s.probed||s.status!=='playing';$('#bank').disabled=!s.canBank
+ $('#bank').textContent='Bank '+(s.pending+(s.probed?0:2))
+ $('#view').textContent=basic?'Full view':'Basic view'
+ $('#mute').textContent=muted?'Sound on':'Mute'
+ marker.position.x=s.center.x
+ if(!basic&&!shops[s.stage]){
+   const shop=createInterior({THREE,style:['pastry','aquarium','catalog'][s.stage]})
+   shop.object.position.y=.12
+   deck.add(shop.object)
+   shops[s.stage]=shop
+ }
+ shops.forEach((shop,i)=>shop.object.visible=!basic&&i===s.stage)
+ stand.visible=basic;rich.visible=debris.visible=!basic
+ document.querySelectorAll('nav button').forEach((b,i)=>{
+  const post=s.remaining.find(r=>r.id===i)
+  b.disabled=!post||s.status!=='playing';b.classList.toggle('danger',post?.safe===false)
+  b.textContent='ABCDE'[i]+(post?' +'+post.value+(post.safe===false?' !':''):' ×')
+  supports[i].visible=!!post
+ })
+}
+let since=0
+function act(action){
+ s=action==='reset'?game.reset():game.step(action);since=0
+ actor.cue(action==='reset'?'idle':s.status==='lost'?'panic':action==='bank'?'celebrate':action==='probe'?'idle':'strike')
+ draw()
+ if(basic||muted||!window.AudioContext)return
+ context??=new AudioContext();context.resume()
+ band??=createBand({context})
+ if(context.currentTime>=nextBar)nextBar=band.chorus({tempo:118+s.stage*12})
+ if(s.status!=='playing')band.sting(s.status)
+ else if(action==='bank')band.cheer()
+ else band.tick()
+}
+$('#scan').onclick=()=>act('probe');$('#bank').onclick=()=>act('bank');$('#reset').onclick=()=>act('reset')
+$('#mute').onclick=()=>{muted=!muted;band?.setMuted(muted||basic);draw()}
+$('#view').onclick=()=>{basic=!basic;band?.setMuted(muted||basic);draw()}
+draw()
+let last=0
+renderer.setAnimationLoop(now=>{
+ const dt=Math.min(.08,(now-last)/1000);last=now;since+=dt
+ actor.update(dt)
+ const broken=game.advance(dt)
+ bits.forEach((b,i)=>{
+  const p=broken[i];b.visible=!!p
+  if(p){b.position.set(p.x,p.y,p.z);b.rotation.set(p.angle,0,p.angle*.6)}
+ })
+ const tilt=s.status==='lost'?Math.min(1,since*since*3):0
+ deck.position.y=1.71-.55*tilt
+ deck.rotation.z=Math.sign((s.remaining[0]?.id??2)-2-s.center.x||1)*.36*tilt
+ if(basic)renderer.render(scene,camera)
+ else{lens.set({focus:.51,band:.29,amount:.68,flash:s.removed.length?Math.max(0,.23-since*1.65):0});lens.render(scene,camera)}
+})
+</script></html>

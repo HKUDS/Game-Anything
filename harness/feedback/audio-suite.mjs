@@ -7,7 +7,7 @@ import { packageBytes, playableIdentity } from '../cli/lib/blind.mjs';
 
 export const AUDIO_ROUTE = 'qa/audio-route.json';
 const pythonRoot = fileURLToPath(new URL('../py/', import.meta.url));
-const probeDir = new URL('../../modes/guided/skills/ga-audio/probe/', import.meta.url);
+const probeDir = new URL('../../integrations/skills/ga-audio/probe/', import.meta.url);
 
 // Use the same PCM decoder, BS.1770 meter, and thresholds as the standalone probe.
 const meterCode = `

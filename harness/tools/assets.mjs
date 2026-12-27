@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describeProvider, loadProviders, resolveParams } from '../cli/lib/providers/index.mjs';
 import { FILE_LIMIT, MEDIA } from '../cli/lib/providers/media.mjs';
 
-// Source policy. Three art lines reach the same bar (modes/guided/skills/ga-art-direction/references/art-lines.md):
+// Source policy. Three art lines reach the same bar (integrations/skills/ga-art-direction/references/art-lines.md):
 // - code line: drawn by the game's own code (canvas / SVG / WebGL / procedural). Every host.
 // - open line: open-licence asset sets and open-source implementations (pack / reuse).
 // - gen line: output from an enabled image or video tool, with every asset guided by one hero

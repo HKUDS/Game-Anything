@@ -1,0 +1,13 @@
+const loose=[]
+ for(let j=0;j<3;j++){
+  const flock=group(),skin=new T.MeshBasicMaterial({color:0x045672,transparent:true,opacity:.41,side:T.DoubleSide})
+  const shape=new T.Shape()
+  shape.moveTo(-.31,.12);shape.lineTo(-.19,.03);shape.quadraticCurveTo(.06,.154,.234,.0);shape.quadraticCurveTo(.06,-.12,-.19,-.02);shape.lineTo(-.31,-.1);shape.lineTo(-.28,0)
+  const geo=new T.ExtrudeGeometry(shape,{depth:.021,bevelEnabled:false})
+  for(let i=0;i<38;i++){
+   const x=rng()*8,a=rng()*.7+.42
+   mesh(flock,geo,skin,x,Math.sin(x*.58)+rng()*.97,rng()*2,a,a,a).rotation.z=.22*Math.cos(x*.58)
+  }
+  loose.push(flock)
+ }
+ return t=>loose.forEach((o,i)=>o.position.set((t*.74+10+i*17)%50-29,2.2+i*.58+.31*Math.cos(.54*t+i),-12-i*2))

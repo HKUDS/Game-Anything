@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 // ga: the Game-Anything gate CLI. Exit 0 = pass, 1 = a check failed, 2 = usage / setup error.
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { VERSION } from '../core/version.mjs';
 import { useManagedRuntime } from '../core/managed-runtime.mjs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gameReady, AGENT_SCRIPT, BROWSER_READY_MS, launchBrowser, loadPackage, openBrowser, serve, UsageError } from '../core/runtime.mjs';
+import { listingMessage, listingPreview } from './lib/listing-preview.mjs';
 import { gamePlatforms, platformViewport } from './lib/presentation.mjs';
 import { openPlayablePreview, serveRawPreview, waitForPreviewStop } from './lib/preview-origin.mjs';
 import { SUITES, capturePath, lintRequirements } from '../evaluation/suites.mjs';
+import { lastPlayable } from './lib/creation/workspace.mjs';
+import { creationBudget, boundedReplay, replayDeadline } from './lib/flow/budget.mjs';
 import { runtimeDigest } from './lib/preview-runtime.mjs';
 import { artLines, checkManifest, checkPixels, generateAsset } from '../tools/assets.mjs';
 import { describeProvider, loadProviders } from './lib/providers/index.mjs';
@@ -40,17 +44,18 @@ import { generateMedia, mediaReadiness } from './lib/media-gen.mjs';
 import { detectTier } from './lib/art-tiers.mjs';
 import { videoProviders } from './lib/video-gen.mjs';
 
-import { nativePlayer, qualifications, downgradeProblems, verdict } from './lib/qualifications.mjs';
+import { basicQualifications, nativePlayer, qualifications, downgradeProblems, verdict } from './lib/qualifications.mjs';
 import { player, agent } from './lib/player.mjs';
 import { reviewEvidence, licenseProblems, checkAssetLicenses, checkPreviewEntry, checkRegistry, detachedEvidenceDigest, machinePortions, packageInventory, portfolioGateProblems, registryAdmission, evidenceSet, evidenceSetProblems, pendingEvidence, portfolioPeers, readRegistry, playerCheckResults, suiteApplicability, verificationDigest, verificationPlan, verificationStatus } from './lib/registry.mjs';
 import { externalEvidenceDirectory, packageLayoutProblems, releaseEvidenceDirectory } from './lib/package-layout.mjs';
-import { readCommand, renderHelp } from './lib/command-meta.mjs';
+import { commands, readCommand, renderHelp } from './lib/command-meta.mjs';
 import * as envCmds from './lib/commands-env.mjs';
 import { checkContent, serveEditor } from './lib/editor/index.mjs';
 import { artChecks } from './lib/artchecks.mjs';
 import { importBlindPack, makeBlindPack, packageBytes, packageJSON, playableIdentity } from './lib/blind.mjs';
 import { finishPreparedSession, finishSession, hostLogin, prepareSession, requireTrustedSessionPackage,
   runSession, runStudioRoleSession, SESSION_HOSTS } from './lib/session.mjs';
+import { runVerificationSubset, STATIC_SUITES } from './lib/verify.mjs';
 
 SUITES.assets = async (ctx) => {
   const r = checkManifest(ctx.pkg);
@@ -64,7 +69,7 @@ SUITES.assets = async (ctx) => {
 };
 SUITES.player = player;
 SUITES.agent = agent;
-SUITES.packageSafety = ({ pkg, portfolio }) => {
+SUITES.packageSafety = async ({ pkg, portfolio, basicQuality }) => {
   const { files } = packageInventory(pkg.root);
   const { entry, license } = pkg.manifest;
   const problems = [];
@@ -76,7 +81,11 @@ SUITES.packageSafety = ({ pkg, portfolio }) => {
     if (!license?.code || !files.has(license.file) || !readFileSync(files.get(license.file), 'utf8').trim()) {
       problems.push('Missing code licence');
     }
-    problems.push(...packageLayoutProblems(pkg.root, pkg.manifest).map(file => 'Process path: ' + file));
+    const { FLOW_RECORDS, isFlowProject } = basicQuality ? await import('./lib/flow.mjs') : {};
+    const localFlow = basicQuality && pkg.evidenceRoot === pkg.root && isFlowProject(pkg.root);
+    const ownEvidence = (file) => file === 'qa/verification.json' || /^qa\/(?:shots|subsets|video)\//.test(file) || FLOW_RECORDS?.test(file);
+    problems.push(...packageLayoutProblems(pkg.root, pkg.manifest)
+      .filter(file => !(localFlow && ownEvidence(file))).map(file => 'Process path: ' + file));
   }
   return { status: problems.length ? 'FAIL' : 'PASS',
     summary: problems.join('; ') || 'Package inventory and entry checked', details: { problems, portfolio } };
@@ -110,6 +119,7 @@ SUITES.anim = anim;
 SUITES.a11y = a11ySuite;
 SUITES.perf = perfSuite;
 SUITES.style = (ctx) => styleConformance(REPO, ctx);
+SUITES.starter = async (ctx) => (await import('./lib/starter-card.mjs')).verifyStarter(ctx.pkg.root);
 SUITES.art = async (ctx) => {
   const { pkg, portfolio } = ctx;
   const record = artSuite(pkg, { portfolio, peers: portfolio ? portfolioPeers(pkg, ctx.standaloneRoot) : [] });
@@ -169,6 +179,7 @@ const suiteFixes = {
   launch: 'Check the entry URL and page errors, then expose window.__GA__ when the first frame is ready.',
   render: 'Fix the opening frame or missing API on the reported viewport. Diagnose startup with --only launch.',
   input: 'Make the reported action clickable or fix the configured live input witness.',
+  controls: 'Check start, pause, resume and reset. Expose data-ga-state and data-ga-ui or declare native controlWitness paths in ga.json.',
   restart: 'Make reset and snapshot restoration reproduce initial state. Diagnose the API with --only launch.',
   coreLoop: 'Replay the reported policy seed and repair invalid state, missing actions or the terminal condition.',
   onboarding: 'Show the first decision in the playable scene and check onboarding.firstAction and design/levels.json.',
@@ -203,14 +214,39 @@ const suiteFixes = {
 
 const residueFix = 'Replace the template\'s sample domain, goal, rules, words and pictures with the requested topic (ga next <dir> walks the order).';
 
+function packageSafetyFix(problems, chinese = false) {
+  const steps = [];
+  if (problems.some(message => /^(?:license\b|Missing code licence)/.test(message))) {
+    steps.push(chinese ? '在 ga.json 填写真实的 license.code 和 license.file，许可文件不能为空。组件许可不覆盖游戏本身，发布前需确认授权。'
+      : 'Set ga.json license.code and license.file to the actual game code license and its nonempty file. Component licenses alone do not cover the game. Confirm missing rights before publication.');
+  }
+  if (problems.some(message => message.startsWith('Process path:'))) {
+    steps.push(chinese ? '把开发文件移到提交目录外。本地流程截图可放在 qa/shots/，独立验证输出可用 --evidence-dir。'
+      : 'Move development files outside the submission. Use --evidence-dir for separate verification output.');
+  }
+  if (problems.some(message => message.startsWith('Entry must'))) {
+    steps.push(chinese ? '把 ga.json 的 entry 指向 game/ 下可玩的 HTML 文件。'
+      : 'Point ga.json entry to the playable HTML file under game/.');
+  }
+  return steps.join(' ') || (chinese ? '检查包内文件，修复列出的路径。' : 'Inspect the package inventory and fix the reported paths.');
+}
+
 function printNextActions(results, context, log = console.log) {
   if (!context) return;
   const { reportPath, packageRoot, evidenceRoot, reruns, rerun } = context;
   log(`Report: ${reportPath}`);
   const failed = Object.entries(results.suites).filter(([, suite]) => ['FAIL', 'NOT_RUN'].includes(suite.status));
   for (const [name, suite] of failed) {
-    const hint = /timed out|TimeoutError/i.test(suite.summary) || suite.details?.reason === 'startup_timeout' ?
+    if (suite.details?.reason === 'prerequisite_failed') {
+      log(`${name} NOT_RUN · ${suite.summary} · Fix: Resolve ${suite.details.blockedBy} first, then rerun full verification.`);
+      continue;
+    }
+    const hint = name === 'packageSafety' && Array.isArray(suite.details?.problems)
+      ? packageSafetyFix(suite.details.problems)
+      : /timed out|TimeoutError/i.test(suite.summary) || suite.details?.reason === 'startup_timeout' ?
       'Retry the affected browser check once when the machine is less busy.'
+      : suite.details?.reason === 'browser_closed' ?
+      'The browser closed during this check. Rerun it before changing the game.'
       : suite.details?.reason === 'not_installed' ? suite.summary
       : name === 'i18n' && suite.summary.includes('replay prerequisite:') ? 'Replay the informed policy on the reported seed and get it to an ending.'
       : name === 'ux' && suite.status === 'NOT_RUN' && /initializ|Game API|waiting for window|Navigation|entry returned/i.test(suite.summary) ?
@@ -277,6 +313,14 @@ function printSuites(results, { json, details }, nextActions) {
   printDisclosure();
 }
 
+async function runLocalReplay(root,stage,env=process.env) {
+  try {
+    const budget=creationBudget(root);
+    if (budget && budget.phase!=='explore') return {status:'deferred',reason:budget.reason};
+    return await (await import('./lib/automatic.mjs')).automaticReplay(root,stage,env);
+  } catch(error) { return {status:'unavailable',reason:error.message}; }
+}
+
 const suiteTimeoutMs = () => Math.max(0.001, Number(process.env.GA_SUITE_TIMEOUT_MIN) || 60) * 60000;
 function withTimeout(promise, ms, name) {
   let timer;
@@ -286,39 +330,100 @@ function withTimeout(promise, ms, name) {
   return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
 }
 
+// Playwright calls can stay pending after the browser process dies. Give the suite a moment to report by itself.
+function untilBrowserCloses(browser, promise) {
+  if (!browser) return promise;
+  let timer, onClose;
+  const closed = new Promise((_, reject) => {
+    onClose = () => { timer = setTimeout(() => reject(new Error('browser has been closed and the suite did not return a result')), 5000).unref(); };
+    browser.once('disconnected', onClose);
+  });
+  return Promise.race([promise, closed]).finally(() => { clearTimeout(timer); browser.off('disconnected', onClose); });
+}
+
 async function runSuites(pkg, names, options) {
   const reportProgress = (message) => console.error(`[ga] ${message}`);
   const progress = options.quiet ? () => {} : reportProgress;
   const suites = {};
-  const ctx = { pkg, shotsDir: options.shotsDir, thresholds: pkg.thresholds,
+  const ctx = { pkg, shotsDir: options.shotsDir, playerRetry: options.playerRetry, thresholds: pkg.thresholds,
     progress, policyConcurrency: options.policyConcurrency,
     milestone: options.milestone, firstlookProvider: options.firstlookProvider,
     fullVerification: options.fullVerification, audioRequested: options.audioRequested,
-    portfolio: options.portfolio, trustedPackage: options.trustedPackage,
+    portfolio: options.portfolio, basicQuality: options.basicQuality, trustedPackage: options.trustedPackage,
     standaloneRoot: options.standaloneRoot, experienceProfile: options.experienceProfile,
     guided: existsSync(pkg.path('production', 'flow.json')) };
-  const staticSuites = new Set(['packageSafety', 'production', 'blind', 'mastery', 'coverage', 'audio', 'experience']);
-  let server, startup;
-  async function startRuntime() {
+  const staticSuites = STATIC_SUITES;
+  // Late launches may finish after a timeout. Only the current attempt owns ctx.
+  let server, startup, generation = 0;
+  async function closeRuntime() {
+    generation++;
+    const browser = ctx.browser, previousServer = server;
+    ctx.browser = ctx.base = server = startup = undefined;
+    await browser?.close().catch(() => {});
+    await previousServer?.close();
+  }
+  async function startRuntime(attempt = generation) {
     const { browser, ...availability } = await launchBrowser(undefined, { manifest: pkg.manifest });
+    if (attempt !== generation) { await browser?.close(); return; }
     if (!browser) { ctx.environmentError = availability; throw Object.assign(new Error(availability.message), availability); }
     ctx.browser = browser;
     ctx.browserChannel = availability.channel;
     progress(`browser started: ${availability.engine}${availability.channel ? ` (channel: ${availability.channel})` : ''}`);
-    server = await serve(pkg.root);
+    // Exercise the same restrictions as a community game origin. No parent
+    // frame is needed here, so use a reserved origin for frame-ancestors.
+    const community = process.env.GA_COMMUNITY_GAME_HEADERS === '1';
+    const responseHeaders = community
+      ? (await import('../../gamehub/policy.mjs')).gameHeaders('https://hub.example.invalid')
+      : undefined;
+    const started = await serve(pkg.root, community ? { scope: 'game', responseHeaders } : {});
+    if (attempt !== generation) { await started.close(); return; }
+    server = started;
     ctx.base = server.base;
   }
+  // A browser that crashed or ran out of memory must not fail the suites after it.
+  async function replaceClosedBrowser(suite) {
+    if (ctx.browser?.isConnected() !== false) return;
+    if (['FAIL', 'NOT_RUN'].includes(suite.status)) suite.details = { ...suite.details, reason: 'browser_closed' };
+    await closeRuntime().catch(() => {});
+    const { corpus = {}, trial } = ctx._runs ?? {};
+    // Keep finished replays. Episodes cut short by the closed browser run again.
+    for (const key of Object.keys(corpus)) {
+      if (corpus[key].completed >= corpus[key].requested) continue;
+      delete corpus[key];
+      delete trial?.policies[key];
+    }
+    progress('browser closed unexpectedly; the next browser check starts a new one');
+  }
   try {
+    // Detached basic admission cannot accept an earlier failed or missing
+    // gate. Keep its diagnostics instead of timing out in the policy corpus.
+    let blockedBy;
     for (const n of names) {
+      if (options.detachedBasic && n === 'coreLoop') {
+        blockedBy = Object.keys(suites).find(key => ['FAIL', 'NOT_RUN'].includes(suites[key].status));
+        if (blockedBy) {
+          const summary = `Skipped policy episodes and automatic path capture because ${blockedBy} did not pass`;
+          suites[n] = { status: 'NOT_RUN', summary, details: { reason: 'prerequisite_failed', blockedBy } };
+          reportProgress(`${n} NOT_RUN: ${summary}`);
+          continue;
+        }
+      }
       const start = performance.now();
-      reportProgress(`${n} started (suite timeout ${suiteTimeoutMs()} ms)`);
+      const deadline=replayDeadline(pkg.root,options.fullVerification);
+      const allowance=Math.max(0,Math.min(suiteTimeoutMs(),deadline-Date.now()));
+      if (allowance===0) {
+        suites[n]={status:'NOT_RUN',summary:'Exploration stopped. Preserve the playable build and report remaining checks.',details:{reason:'budget_exhausted'}};
+        reportProgress(n+' NOT_RUN: '+suites[n].summary);
+        continue;
+      }
+      reportProgress(`${n} started (suite timeout ${allowance} ms)`);
       try {
         const applicability = suiteApplicability(pkg.manifest, n, { portfolio: ctx.portfolio, root: pkg.root });
         if (applicability) suites[n] = applicability;
         else {
           let browserUnavailable;
           if (!staticSuites.has(n)) {
-            try { await (startup ??= startRuntime()); }
+            try { await boundedReplay(()=>startup ??= startRuntime(),deadline); }
             catch (error) {
               if (error.gateStatus !== 'NOT_RUN' || !['env', 'assets', 'spec'].includes(n)) throw error;
               browserUnavailable = error;
@@ -327,41 +432,48 @@ async function runSuites(pkg, names, options) {
           // A late result from a timed-out suite must not replace the shared replay cache.
           const suiteContext = { ...ctx, browserUnavailable };
           if (n === 'anim' && options.quiet) suiteContext.progress = reportProgress;
-          if (n === 'audio') suiteContext.startAudioRuntime = async () => {
-            await (startup ??= startRuntime());
-            return ctx;
-          };
-          suites[n] = await withTimeout(SUITES[n](suiteContext), suiteTimeoutMs(), n);
+          if (n === 'audio') {
+            const attempt = generation;
+            suiteContext.startAudioRuntime = async () => {
+              if (attempt !== generation) throw Error('Audio suite expired');
+              await (startup ??= startRuntime());
+              if (attempt !== generation) throw Error('Audio suite expired');
+              return ctx;
+            };
+          }
+          const runSuite = () => untilBrowserCloses(staticSuites.has(n) ? undefined : ctx.browser, SUITES[n](suiteContext));
+          suites[n] = deadline-Date.now() <= suiteTimeoutMs()
+            ? await boundedReplay(runSuite,deadline)
+            : await withTimeout(runSuite(),suiteTimeoutMs(),n);
           ctx._runs = suiteContext._runs;
         }
       } catch (error) {
-        if (error?.suiteTimeout) {
+        if (error?.suiteTimeout || error?.reason==='budget_exhausted') {
           // A hung suite must not hold the shared browser: drop it so the next suite starts fresh.
-          await ctx.browser?.close().catch(() => {});
-          await server?.close().catch?.(() => {});
-          ctx.browser = undefined; server = undefined; startup = undefined;
+          await closeRuntime().catch(() => {});
         }
         suites[n] = error?.gateStatus === 'NOT_RUN'
           ? { status: 'NOT_RUN', summary: error.message, details: { engine: error.engine, channel: error.channel, reason: error.reason } }
           : { status: 'FAIL', summary: `${error?.suiteTimeout ? "suite" : "suite crashed:"} ${String(error.message || error).split('\n')[0]}`,
             details: error?.suiteTimeout ? { reason: 'suite_timeout' } : {} };
       }
+      await replaceClosedBrowser(suites[n]);
       console.error(`[ga] ${n} ${suites[n].status} in ${Math.round(performance.now() - start)} ms${options.quiet ? '' : `: ${suites[n].summary}`}`);
     }
-    if (options.pathShots) {
+    if (options.pathShots && !blockedBy) {
       const start = performance.now();
       progress('path capture started');
       try {
-        await (startup ??= startRuntime());
-        ctx.pathShots = await capturePath(ctx);
+        const deadline=replayDeadline(pkg.root,options.fullVerification);
+        await boundedReplay(()=>startup ??= startRuntime(),deadline);
+        ctx.pathShots = await boundedReplay(()=>capturePath(ctx),deadline);
       }
       catch (error) { ctx.shotsError = String(error.message || error).split('\n')[0]; }
       progress(`path capture ${ctx.shotsError || `saved ${ctx.pathShots.length} shots`} in ${Math.round(performance.now() - start)} ms`);
     }
     return { suites, ctx };
   } finally {
-    await ctx.browser?.close().catch(() => {});
-    await server?.close();
+    await closeRuntime();
   }
 }
 
@@ -376,6 +488,23 @@ const cliInvocation = REPO.split(path.sep).includes('node_modules')
   ? ['npx', '--no-install', 'ga']
   : ['node', quoteWord(fileURLToPath(import.meta.url))];
 
+async function reuseInstructions(dir, catalog) {
+  const { regularFile } = await import('./lib/reuse-files.mjs');
+  let target;
+  try { target = JSON.parse(readFileSync(regularFile(dir, 'ga.json'), 'utf8')); }
+  catch { /* Catalog browsing also works without a project. */ }
+  const adopt = !target?.entry && [target?.id, target?.title, target?.version].every(value =>
+    typeof value === 'string' && value.trim() && !/[\r\n]/.test(value));
+  const command = cliInvocation.join(' ');
+  const index = quoteWord(catalog.location);
+  return row => {
+    if (row.kind === 'component') return row.api ?? `${command} reuse ${quoteWord(dir)} --use ${row.id} --catalog ${index}`;
+    const source = `--from ${row.id} --catalog ${index}`;
+    if (!adopt) return `For a separate project: ga init <new-dir> ${source} --id <new-id> --title "<new-title>"`;
+    return `After freezing requirements.json:\n  ${command} init ${quoteWord(dir)} --adopt ${source} --id ${quoteWord(target.id)} --title ${quoteWord(target.title)}`;
+  };
+}
+
 function changedPaths(before, after) {
   return [...new Set([...before.keys(), ...after.keys()])].filter((file) => before.get(file) !== after.get(file));
 }
@@ -383,6 +512,36 @@ function changedPaths(before, after) {
 async function main() {
   useManagedRuntime();
   const argv = process.argv.slice(2);
+  if (['online', 'environment'].includes(argv[0])) {
+    try { return await (await import('./lib/author/index.mjs')).author(...argv); }
+    catch (error) {
+      if (argv[0] === 'online' && error.constructor === Error) throw new UsageError(error.message);
+      throw error;
+    }
+  }
+  if (argv.length === 1 && argv[0] === '--version') {
+    console.log(VERSION);
+    return 0;
+  }
+  for (const command of ['start','next','reuse','init']) commands[command][2] += ' offline revision=';
+  commands.next[2] += ' select-lesson=';
+  commands.next[3] += ' Use --select-lesson <id> to record a repair choice for the current failed route. Rebuild and run ga next to check it.';
+  for (const command of ['start','next']) commands[command][2] += ' catalog=';
+  for (const command of ['start','next','reuse']) {
+    commands[command][2] += ' lesson-workspace= lesson-case= lesson-platform=';
+    commands[command][3] += ' Read applicable local lessons with --lesson-workspace <directory> --lesson-case <id> --lesson-platform <device>.';
+  }
+  commands.reuse[2] += ' freeze-request start= adopt= experience-platform= inspect= source-root= derive= changes= as= params= compose= explore= compare= abandon= plan= entry= symbol=';
+  commands.reuse[3] += ' Use --start <id> for an optional executable start shown by ga next. Add --freeze-request to explicitly freeze an untouched single creation request verbatim. Explore before freezing with --explore <id> or --compare <id> --params <JSON containing initial and choices>. Use --symbol <name> for isolated extraction and --entry <path> for an ambiguous ID. Choose --adopt <ids> after freezing (--use retains legacy preselection), --abandon <id> to decline, or --plan <composition.json> to validate connections. With --observe, add --experience-platform desktop|phone|tablet and --evidence-dir <runs> to save paired-run evidence. Inspect --inspect <id> [--source-root <local-root>] [--params <JSON>]. After installation use --derive <id> --as <new-id> --changes <JSON-file> or --compose <id,id>.';
+  commands.verify[2] += ' quick';
+  commands.verify[3] += ' Use --quick for local diagnostics only. Full verification always reruns.';
+  commands.serve[2] += ' feedback';
+  commands.serve[3] += ' Add --feedback for a background diagnostic replay.';
+  commands.start[2] += ' discover opening= feedback';
+  commands.start[3] += ' Empty by default. --opening ID or --opening spatial installs your choice. --feedback requests a diagnostic replay. --discover explicitly runs legacy matching.';
+  commands.next[2] += ' parts openings source= media feedback try= study= against= fork= back= prefer= because= discover experience-report= improvement-report=';
+  commands.next[3] += ' Request a diagnostic replay with --feedback. List local opening IDs with --openings, reviewed code with --parts, inspect an offered source archive as inert text with --source ID. List the current creation’s offered assets with --media --json for GameHub assets and sources. Play your own inputs with --try JSON (selectors, waits up to 10000 ms each, {"key":"ArrowLeft","hold":450} for sustained steering, key or click/stroke objects, or named arrays). Wrap inputs in {"routes":["#start"],"frames":true,"video":true} for step images and WebM. --try again replays the last inputs. Use --study bridge|glider|garden|starter-id to play a reference in isolation, optionally with --try JSON. Use --try again --against ID to replay a saved session, --fork ID for a separate editable copy, --back ID to recover a played game, or --prefer before|after --because TEXT to remember a comparison locally. Revisit candidates with --discover. Read detached observations with --experience-report <absolute-file> and --improvement-report <file>.';
+  commands.init[1] = 'Create or adopt a local game, a pinned source archive or a template. Existing staged projects retain their recorded decisions.';
   const parsed = readCommand(argv, STUDIO_ROSTER.map(({ id }) => id));
   if (parsed.help) {
     console.log(parsed.help);
@@ -401,7 +560,129 @@ async function main() {
   }
   const { args } = parsed;
   const [cmd, dir, dir2] = args._;
+  if (Object.hasOwn((await import('./lib/workshop/catalog.mjs')).modules, cmd)) {
+    return (await import('./lib/workshop/cli.mjs')).command(args);
+  }
+  const catalogOptions = { offline: args.offline === true, cacheDir: process.env.GA_REUSE_CACHE ??
+    path.join((await import('node:os')).homedir(), '.cache/game-anything/reuse') };
+  const checkRevision = async catalog => {
+    const {revisionOf} = await import('./lib/discovery/cache.mjs');
+    let pin = args.revision;
+    if (!pin && (args.study || args.use || cmd==="reuse" && args.adopt || args.explore || args.compare || args.derive || cmd === 'init' && args.from)) {
+      const file = path.join(dir,'qa/reuse/recommendation.json');
+      if (existsSync(file)) {
+        const previous = JSON.parse(readFileSync(file,'utf8'));
+        const ids = (args.study ?? args.use ?? (cmd==="reuse"?args.adopt:undefined) ?? args.explore ?? args.compare ?? args.derive ?? args.from).split(',');
+        if ([...(previous.candidates ?? []),...(previous.earlier ?? [])].some(row => ids.includes(row.id))) pin = previous.catalogRevision;
+      }
+    }
+    if (pin && pin !== revisionOf(catalog.index)) throw new UsageError('Catalog revision changed. Refresh discovery before choosing.');
+    return catalog;
+  };
+  const playEnv=args['lesson-workspace']?{...process.env,GA_LESSON_WORKSPACE:path.resolve(args['lesson-workspace'])}:process.env;
+  if(cmd==='next' && ['study','against','fork','back','prefer','because'].some(k=>args[k]!==undefined)) {
+    const modes=['study','against','fork','back','prefer'].filter(k=>args[k]!==undefined);
+    const mode=modes[0];
+    if(!dir || modes.length!==1 || args.delivered!==undefined || args.preview || args.media || args.parts || args.openings ||
+       args.source!==undefined || args.discover || args['select-lesson'] ||
+       (mode==='prefer')!==(args.because!==undefined) || (mode==='against' && !args.try) ||
+       (args.try!==undefined && !['study','against'].includes(mode)) || (mode==='study' && args.try==='again'))
+      throw new UsageError('Use one study, comparison or recovery operation at a time. --against requires --try. --prefer requires --because.');
+    if(mode!=='against') {
+      try {
+        if(mode==='study') {
+          const {loadReuseCatalog}=await import('./lib/reuse.mjs');
+          const {study}=await import('./lib/creation/study.mjs');
+          const {sessionText}=await import('./lib/creation/session.mjs');
+          const result=await study(dir,args.study,{env:playEnv,input:args.try===undefined?undefined:JSON.parse(args.try),
+            loadCatalog:async()=>checkRevision(await loadReuseCatalog(args.catalog,catalogOptions))});
+          console.log(args.json?JSON.stringify(result):sessionText(result,JSON.parse(readFileSync(path.join(dir,'production/flow.json'))).lang==='zh-CN'));
+          return result.routes.length===Object.keys(result.plan).length && result.routes.every(r=>!r.errors.length)?0:1;
+        }
+        const {goBack,remember,forkPlay}=await import('./lib/creation/variants.mjs');
+        const result=mode==='fork'?await forkPlay(dir,args.fork,{env:playEnv}):
+          mode==='back'?goBack(dir,args.back,{env:playEnv}):remember(dir,args.prefer,args.because,{env:playEnv});
+        console.log(JSON.stringify(result));
+        return 0;
+      } catch(error) {throw new UsageError(error.message);}
+    }
+  }
+  if(cmd==='next' && (args.parts || args.openings || args.source!==undefined)) {
+    if(!dir || args.try!==undefined || args.delivered!==undefined || args.preview || args.media ||
+       [args.parts,args.openings,args.source!==undefined].filter(Boolean).length!==1) throw new UsageError('Inspect separately from play or delivery.');
+    if(args.openings) {
+      const {openingList}=await import('./lib/discovery/start.mjs');
+      const rows=openingList();
+      console.log(args.json ? JSON.stringify(rows) : rows.map(row=>row.id+'\t'+row.title).join('\n'));
+      return 0;
+    }
+    if(args.parts) {
+      const {partsList}=await import('./lib/creation/imports.mjs');
+      const rows=partsList();
+      console.log(args.json?JSON.stringify(rows):rows.map(r=>[r.kind,r.entry,r.api].join('\t')).join('\n'));
+      return 0;
+    }
+    const {inspectSource}=await import('./lib/creation/agx.mjs');
+    const result=await inspectSource(dir,args.source,{offline:args.offline});
+    console.log(JSON.stringify(result));
+    return result.state==='inspected'?0:1;
+  }
+  if(cmd==='next' && args.media) {
+    if(!dir || args.try!==undefined || args.delivered!==undefined || args.preview) throw new UsageError('Use ga next <dir> --media separately.');
+    const {previousOffer,offerMedia}=await import('./lib/creation/agx.mjs');
+    const offer=previousOffer(dir) ?? await offerMedia(dir,{offline:args.offline});
+    const rows=offer?.choices ?? [];
+    console.log(args.json?JSON.stringify(offer??{state:'unavailable'}):
+      rows.length?rows.map(([kind,file,label])=>[kind,'assets/'+file,label].join('\t')).join('\n'):'No AGX offer for this creation.');
+    return 0;
+  }
+  if (dir && (cmd!=='next' || args.try!==undefined || args.feedback) && ['next','serve','verify','shots'].includes(cmd) && !args['evidence-dir'] &&
+      !args['last-playable'] && !args.delivered && existsSync(path.join(dir,'production/flow.json'))) {
+    const {resolveImports}=await import('./lib/creation/imports.mjs');
+    const resolved=await resolveImports(dir);
+    if(resolved) console.error('Local imports '+JSON.stringify(resolved));
+    const {resolveMedia}=await import('./lib/creation/agx.mjs');
+    const media=await resolveMedia(dir,{offline:args.offline});
+    if(media) console.error('AGX '+JSON.stringify(media));
+  }
+  if(cmd==='next' && args.try!==undefined) {
+    if(!dir || args.delivered!==undefined || args.preview) throw new UsageError('Play separately from preview and delivery.');
+    const {playSession,sessionText}=await import('./lib/creation/session.mjs');
+    try {
+      const result=await playSession(dir,{env:playEnv,against:args.against,input:args.try==='again'?undefined:JSON.parse(args.try)});
+      if(!result) throw Error('Play requires a current creation with game/index.html or a game entry and remaining exploration time.');
+      console.log(args.json?JSON.stringify(result):sessionText(result,JSON.parse(readFileSync(path.join(dir,'production/flow.json'))).lang==='zh-CN'));
+      return 0;
+    } catch(error) {throw new UsageError(error.message);}
+  }
+  const context={
+    ...(args['lesson-workspace'] && {workspace:path.resolve(args['lesson-workspace'])}),
+    ...(args['lesson-case'] && {caseId:args['lesson-case']}),
+    ...(args['lesson-platform'] && {platform:args['lesson-platform']})
+  };
   if (cmd === 'help') { console.log(renderHelp('help', STUDIO_ROSTER.map(({ id }) => id), args.all)); return 0; }
+  if (cmd === 'component') {
+    try {
+      const { component } = await import('../../gamehub/extension-cli.mjs');
+      console.log(JSON.stringify(await component(args), null, args.json ? 0 : 2));
+      return 0;
+    } catch (err) {
+      if (args.json) console.log(JSON.stringify({status:'failed',message:err.message,code:err.code,retryAfterSeconds:err.retryAfterSeconds}));
+      else console.error(err.message);
+      return err.exit ?? 2;
+    }
+  }
+  if (cmd === 'production') return (await import('./lib/production/index.mjs')).productionCommand(args);
+  if (cmd === 'unreal' || cmd === 'unity' || cmd === 'godot' || cmd === 'project' || cmd === 'world') {
+    const { projectCommand } = await import('./lib/project/commands.mjs');
+    return projectCommand(args);
+  }
+  if (cmd === 'starter' && dir === 'card') {
+    const { writeStarterGuide } = await import('./lib/starter-card.mjs');
+    const result = writeStarterGuide(dir2);
+    console.log(args.json ? JSON.stringify(result, null, 2) : `Starter card: ${result.card}\nAdaptation guide: ${result.guide}`);
+    return 0;
+  }
   if (cmd === 'mod') {
     const { modCommand } = await import('./lib/mod/commands.mjs');
     return modCommand(dir, args._.slice(2), args);
@@ -455,9 +736,10 @@ async function main() {
   }
 
   if (cmd === 'start' || cmd === 'next') {
-    const { flowStatus, formatNext, newProject, recordDelivery, tryClassroomEntry } = await import('./lib/flow.mjs');
+    const { flowStatus, formatNext, localPlaySteps, newProject, recordDelivery, tryClassroomEntry, pickedMechanic } = await import('./lib/flow.mjs');
     if (cmd === 'start') {
-      newProject(dir, args._.slice(2).join(' '), { lang: args.lang, again: args.again === true,
+      if(args.opening && args.discover) throw new UsageError('Choose an opening separately from discovery.');
+      newProject(dir, args._.slice(2).join(' '), { engine: 'creation', lang: args.lang, again: args.again === true,
         mode: args.mode, model: args.model, polishScope: args['polish-scope'], polishFrom: args['polish-from'] });
     }
     const classroom = args['classroom-export'] !== undefined || args['classroom-link'] !== undefined;
@@ -467,7 +749,56 @@ async function main() {
     }
     const status = classroom ? await tryClassroomEntry(dir, { format: args['classroom-export'], link: args['classroom-link'] })
       : args.delivered !== undefined ? await recordDelivery(dir, args.delivered) : flowStatus(dir);
-    if (status.current.id === 'style' && !existsSync(path.join(status.root, 'design', 'art-plan.json'))) {
+    status.budget=creationBudget(status.root);
+    const localEnv=context.workspace ? {...process.env,GA_LESSON_WORKSPACE:context.workspace} : process.env;
+    if(cmd==='next' && args.feedback && !args.preview && !classroom && !status.delivery && !args.all && !args.discover &&
+        !args['select-lesson'] && (!status.budget || status.budget.phase==='explore')) {
+      try {
+        const {playSession}=await import('./lib/creation/session.mjs');
+        const session=await playSession(dir,{automatic:true,env:localEnv});
+        if(session) status.selfPlay=session;
+      } catch(error) {status.selfPlay={unavailable:error.message};}
+    }
+    if (args['select-lesson']) {
+      if (status.delivery || classroom || args.preview) throw new UsageError('Select a repair before delivery.');
+      const {selectLesson}=await import('./lib/automatic.mjs');
+      status.selection=await selectLesson(status.root,args['select-lesson'],localEnv);
+      if(status.selection.status!=='selected') throw new UsageError('No matching suggestion shown for this failed build. Run ga next first.');
+    }
+    const {advanceCreation}=await import('./lib/creation/controller.mjs');
+    if (args.discover && status.stage) status.stage='discover';
+    await advanceCreation(status,{
+      dir,context,env:localEnv,record:true,start:cmd==='start',offline:catalogOptions.offline,next:cmd==='next',preview:args.preview,
+      opening:args.opening,feedback:args.feedback,discover:args.discover,all:args.all,json:args.json,compact:args.json && !args.all,
+      improvement:args['improvement-report'] && JSON.parse(readFileSync(args['improvement-report'])),
+      report:args['experience-report'],mechanic:pickedMechanic(dir),
+      loadCatalog:async()=>{
+        const {loadReuseCatalog}=await import('./lib/reuse.mjs');
+        return checkRevision(await loadReuseCatalog(args.catalog,catalogOptions));
+      }
+    });
+    if ((status.creationMode === 'native' || status.stage) && status.flowVersion >= 9 && !status.delivery &&
+        (existsSync(path.join(status.root, 'game/reuse/sources.json')) || existsSync(path.join(status.root, 'qa/reuse/observation.json')))) {
+      const { reusePlayback } = await import('./lib/reuse-observe.mjs');
+      try {
+        const {automaticEvidence}=await import('./lib/automatic.mjs');
+        status.reusePlayback = reusePlayback(status.root,{evidenceDir:automaticEvidence(status.root,localEnv)});
+      }
+      catch (error) { status.reusePlayback = { unavailable: error.message }; }
+    }
+    if ((status.creationMode === 'native' || status.stage) && status.flowVersion >= 9 && status.current.id === 'verify') {
+      // Read-only preview of the actual basic suite. No report, stage change or approval.
+      let problems;
+      try {
+        const check = await SUITES.packageSafety({ pkg: loadPackage(status.root), portfolio: true, basicQuality: true });
+        problems = check.details.problems;
+      } catch (error) { problems = [error.message]; }
+      if (problems.length) status.packagePreflight = { problems, fix: packageSafetyFix(problems, status.lang === 'zh-CN') };
+    }
+    // v9 can complete the optional style review immediately after adoption.
+    const guidedPlan = status.flowVersion >= 9 && status.creationMode === 'guided' &&
+      status.mode !== 'polish' && status.current.id === 'slice';
+    if ((status.current.id === 'style' || guidedPlan) && !existsSync(path.join(status.root, 'design', 'art-plan.json'))) {
       await planAssets(status.root);
     }
     let closePreview;
@@ -479,10 +810,21 @@ async function main() {
       status.handover.preview = preview;
       status.handover.link = preview.url;
     }
-    if (args.json) console.log(JSON.stringify({ ...status, current: status.current.id }, null, 2));
-    else {
+    if (status.delivery?.link) status.linkAvailability = 'unknown';
+    if (status.root) status.listingPreview = listingPreview(status.root);
+    if (args.json) {
+      const next = (!args.all && localPlaySteps(status)) || status.current.steps;
+      console.log(JSON.stringify({ loop: status.loop, ...status, current: status.current.id, next }, null, 2));
+    } else {
       if (cmd === 'start' && status.mode !== 'polish') console.log(`✓ ${status.lang === 'zh-CN' ? '已创建' : 'started'} ${dir}\n`);
-      console.log(formatNext(status, dir));
+      console.log(formatNext(status, dir, { all: args.all === true }));
+      const work=status.loop?.workspace;
+      if(work?.plays?.length || work?.verification?.length) {
+        const zh=status.lang==='zh-CN';
+        const label=current=>current?(zh?'当前':'current'):(zh?'历史':'previous');
+        for(const row of work.plays.slice(0,2)) console.log(label(row.current)+' · '+row.via+' · --try again --against '+row.id);
+        for(const report of work.verification.slice(0,3)) console.log(label(report.current)+' · '+report.file+' · '+report.status);
+      }
     }
     if (closePreview) await waitForPreviewStop(closePreview);
     return 0;
@@ -495,6 +837,10 @@ async function main() {
     return 0;
   }
   if (cmd === 'init') {
+    if (args.catalog !== undefined && args.from === undefined) throw new UsageError('--catalog requires --from <starting-point id>');
+    if (args.from !== undefined && ['engine', 'template', 'theme', 'pack', 'content', 'knowledge', 'style', 'style-overrides', 'realtime', 'title-zh'].some((key) => args[key] !== undefined)) {
+      throw new UsageError('--from copies the existing local game; do not combine it with engine, template, content or style options');
+    }
     if (args.content !== undefined && (!args.adopt || !args.template || !args.pack ||
         [args.theme, args.style, args['style-overrides'], args.knowledge].some((value) => value !== undefined))) {
       throw new UsageError('--content requires --adopt, --template and --pack. Use --theme, --style, --style-overrides or --knowledge on the legacy path.');
@@ -502,18 +848,282 @@ async function main() {
     if (!args.template && args.theme) throw new UsageError('--theme requires --template');
     if (args['title-zh'] && args.engine && args.engine !== 'plain') throw new UsageError('--title-zh requires the plain engine template or a genre template');
     if (args.template && args.engine && args.engine !== 'plain') throw new UsageError('--template uses the built-in Canvas engine');
-    const init = (destination, options, log) => options.template && !options.style && !options['style-overrides']
+    const init = (destination, options, log) => options.from !== undefined || options.template && !options.style && !options['style-overrides']
       ? initGame(REPO, destination, options, log)
       : initWithStyle(REPO, destination, options, log);
-    if (args.adopt) {
-      const { templateGate } = await import('./lib/flow.mjs');
-      const root = dir && path.resolve(dir);
-      const selection = () => root && templateGate(root);
-      if (args.content === undefined) selection();
-      await adoptTarget(dir, args, init, console.log, selection);
+    let stagedSource;
+    if (args.from !== undefined && (args.catalog !== undefined || !existsSync(path.resolve(args.from)))) {
+      const { loadReuseCatalog, stageStarter } = await import('./lib/reuse.mjs');
+      try {
+        const catalog = await checkRevision(await loadReuseCatalog(args.catalog, catalogOptions));
+        if (catalog.unavailable && !catalog.cached) throw new Error(`Whole-game catalog unavailable: ${catalog.unavailable}. Inspect bundled components with ga reuse <dir> --list or choose a built-in template with ga init --template <name>.`);
+        stagedSource = await stageStarter(catalog, args.from);
+      }
+      catch (error) { throw new UsageError(error.message); }
+      args.from = stagedSource.directory;
+      args.sourceAttribution = stagedSource.source;
     }
-    else await init(dir, args);
+    try {
+      let result;
+      if (args.adopt) {
+        const { templateGate } = await import('./lib/flow.mjs');
+        const root = dir && path.resolve(dir);
+        const selection = () => root && templateGate(root, { content: args.content !== undefined });
+        if (args.content === undefined) selection();
+        result = await adoptTarget(dir, args, init, console.log, selection);
+      }
+      else result = await init(dir, args);
+      if (result?.guide) console.log(`Starter card: ${result.guide.card}\nAdaptation guide: ${result.guide.guide}`);
+      if (args.sourceAttribution) (await import('./lib/reuse.mjs')).recordAction(dir,'adopted',args.sourceAttribution);
+      if (args.from) {
+        const preview = listingPreview(path.resolve(dir));
+        if (preview) console.log(listingMessage(preview, /[\p{Script=Han}]/u.test(preview.title)));
+      }
+      if (result?.guideError) console.error(`Starter guide unavailable: ${result.guideError}. Retry with ga starter card <dir>.`);
+    } finally { stagedSource?.close(); }
     return 0;
+  }
+
+  if (cmd === 'reuse') {
+    try {
+    const { loadReuseCatalog, searchReuse, installReuse, inspectReuse, recordReuseRecommendations, recordAction } = await import('./lib/reuse.mjs');
+    if ([args.start,args.adopt,args.explore,args.compare,args.abandon,args.plan,args.inspect,args.derive,args.compose,args.list, args.use !== undefined, args.status, args.observe !== undefined, args.feedback].filter(Boolean).length > 1) throw new UsageError('Choose one reuse operation');
+    if (args.symbol && !args.explore && !args.compare) throw new UsageError('--symbol requires --explore or --compare');
+    if (args.entry && ![args.explore,args.compare,args.inspect,args.use,args.adopt,args.derive].some(Boolean)) throw new UsageError('--entry needs a source selection');
+    if (args['starter-source'] !== undefined && args.observe === undefined) throw new UsageError('--starter-source requires --observe');
+    const evidenceDir = args['evidence-dir'];
+    const platform = args['experience-platform'];
+    if (platform !== undefined && (!['desktop','phone','tablet'].includes(platform) || !args.observe || !evidenceDir)) {
+      throw new UsageError('--experience-platform desktop|phone|tablet requires --observe and --evidence-dir');
+    }
+    if (evidenceDir !== undefined && (!evidenceDir || (args.observe === undefined && !args.feedback))) {
+      throw new UsageError('--evidence-dir needs a directory and --observe or --feedback');
+    }
+    if(args['freeze-request'] && !args.start) throw new UsageError('--freeze-request requires --start');
+    if (args.start) {
+      if (args.catalog || args.revision || args.query) throw new UsageError('--start uses an integrity-checked bundled start. Use --adopt for another catalog.');
+      const {mountStart}=await import('./lib/creation/entry.mjs');
+      const env=context.workspace ? {...process.env,GA_LESSON_WORKSPACE:context.workspace} : process.env;
+      const start=await mountStart(dir,args.start,args['freeze-request'],env);
+      console.log(JSON.stringify(start,null,2));
+      return 0;
+    }
+    if (args.observe !== undefined || args.feedback) {
+      const { observeReuse, reuseFeedback, idleComponentReason, checkoutStarter } = await import('./lib/reuse-observe.mjs');
+      let staged;
+      try {
+        let starterSource = args['starter-source'];
+        if (args.observe !== undefined && starterSource === undefined) {
+          const from = inspectReuse(dir).starter;
+          if (from) {
+            const catalog = await checkRevision(await loadReuseCatalog(args.catalog, catalogOptions));
+            const source = catalog.index.starters?.find(row => row.source.id === from.id &&
+              row.source.version === from.version && row.source.buildDigest === from.buildDigest);
+            if (source) {
+              const { stageStarter } = await import('./lib/reuse.mjs');
+              staged = await stageStarter(catalog, source.id);
+              starterSource = staged.directory;
+            } else if (catalog.offlineDefault) {
+              starterSource = checkoutStarter(REPO, from);
+            }
+            if (!starterSource) console.error('Whole-game execution remains unverified: the catalog has no matching source revision. Supply --starter-source <original directory>.');
+          }
+        }
+        async function learn(method, data) {
+          try {
+            const env = context.workspace ? {...process.env, GA_LESSON_WORKSPACE:context.workspace} : process.env;
+            const learning = await import('./lib/learning.mjs');
+            return await learning[method](dir, data, env);
+          } catch (error) {
+            console.warn('Local replay comparison unavailable: ' + error.message);
+            return {status:'unavailable'};
+          }
+        }
+        if (platform) {
+          const {observeExperience} = await import('./lib/experience/index.mjs');
+          const observation = await observeExperience(dir,{platform,scenarioFile:args.observe,starterSource,evidenceDir,preferFailure:true});
+          const report = path.join(observation.evidenceRoot,'experience.json');
+          const summary = { report, learning:await learn('learnFromReplay', observation), runId:observation.runId, scenario:observation.scenario, result:observation.result,
+            buildDigest:observation.buildDigest, errors:observation.errors };
+          console.log(JSON.stringify(summary,null,2));
+          return observation.result === 'PASS' ? 0 : 1;
+        }
+        const fallback=args.feedback && !evidenceDir && !existsSync(path.join(dir,'qa/reuse/observation.json'))
+          ? (await import('./lib/automatic.mjs')).automaticEvidence(dir,
+            context.workspace ? {...process.env,GA_LESSON_WORKSPACE:context.workspace} : process.env) : undefined;
+        const result = args.observe !== undefined ? await observeReuse(dir, args.observe, { starterSource, evidenceDir }) :
+          reuseFeedback(dir, {evidenceDir:evidenceDir ?? fallback,localRecommendations:Boolean(fallback)});
+        if(args.feedback && !evidenceDir) {
+          const {priorAdoptions}=await import('./lib/reuse.mjs');
+          const previous=priorAdoptions(dir).filter(r=>!result.modules.some(m=>
+            m.id===r.id && m.revision===r.revision && m.installed));
+          if(previous.length) result.previouslyAdoptedNotInstalled=previous;
+          const {compareOpening}=await import('./lib/creation/history.mjs');
+          const env=context.workspace ? {...process.env,GA_LESSON_WORKSPACE:context.workspace} : process.env;
+          const comparison=await compareOpening(dir,env);
+          if(comparison?.status==='compared') result.openingComparison=comparison;
+        }
+        if (args.observe) await learn('learnFromReport', result);
+        if (args.observe && !evidenceDir) {
+          const evidence=reuseFeedback(dir);
+          recordAction(dir,'observed',{buildDigest:result.buildDigest,observation:evidence.observation,
+            starter:evidence.starter,modules:evidence.modules.map(({id,revision,installed,executedDuringInput,calls})=>
+            ({id,revision,installed,executedDuringInput,calls}))});
+        }
+        if (args.observe === '@play' && !args.json) {
+          const [run] = result.cases;
+          console.log(`play.steps ${result.status} (${run.events.length}/${result.play.steps.length})`);
+          if (run.failure) console.log(run.failure);
+          for (const source of [run.starterInputExecution, ...run.inputExecution].filter(Boolean)) {
+            const reason = source !== run.starterInputExecution && idleComponentReason(result.cases, source);
+            console.log(`${source.id}: ${source.calls.length ? 'called during input' : 'no calls observed during input'}` +
+              (reason ? ` (${reason})` : ''));
+          }
+          console.log(result.limitation);
+        } else console.log(JSON.stringify(result, null, 2));
+        return args.observe !== undefined && result.status !== 'PASS' ? 1 : 0;
+      } finally { staged?.close(); }
+    }
+    if (args.abandon) {
+      recordAction(dir,'abandoned',{id:args.abandon});
+      console.log(JSON.stringify({declined:args.abandon,removed:false}));
+      return 0;
+    }
+    if (args.plan) {
+      const {composeMechanics}=await import('./lib/discovery/index.mjs');
+      const plan=await composeMechanics(path.resolve(dir),JSON.parse(readFileSync(args.plan)));
+      recordAction(dir,'composition',plan);
+      console.log(JSON.stringify(plan,null,2));
+      return 0;
+    }
+    if (args.status) {
+      const status=inspectReuse(dir);
+      if (existsSync(path.join(dir,'qa/reuse/observation.json'))) {
+        const {reuseFeedback}=await import('./lib/reuse-observe.mjs');
+        const feedback=reuseFeedback(dir);
+        status.buildDigest=feedback.buildDigest;
+        for (const row of status.modules) {
+          const evidence=feedback.modules.find(m=>m.id===row.id && m.revision===row.revision);
+          if (row.installed && evidence?.executedDuringInput) row.execution='called-during-input';
+        }
+      }
+      console.log(JSON.stringify(status, null, 2));
+      return 0;
+    }
+    if (/^local-[a-f0-9]{64}$/.test(args.inspect)) {
+      const {inspectLocalRule}=await import('./lib/creation/library.mjs');
+      const env=context.workspace ? {...process.env,GA_LESSON_WORKSPACE:context.workspace} : process.env;
+      const result=await inspectLocalRule(dir,args.inspect,args['source-root'],args.params && JSON.parse(args.params),env);
+      console.log(JSON.stringify(result,null,2));
+      return 0;
+    }
+    const catalog = await checkRevision(await loadReuseCatalog(args.catalog, catalogOptions));
+    if (catalog.unavailable) console.error(`Site catalog unavailable: ${catalog.unavailable}. Using ${catalog.cached ? 'cached catalog' : 'bundled components and generators'}.`);
+    if (args.explore || args.compare || args.inspect || args.derive || args.compose) {
+      const {resources,inspectSource,inspectArchive,deriveCapability,adapt} = await import('./lib/discovery/index.mjs');
+      const find = id => {
+        const matches = resources(catalog.index).filter(x=>x.id===id && (!args.entry || x.source.entry===args.entry));
+        if (matches.length !== 1) throw Error('Expected one capability for '+id);
+        return matches[0];
+      };
+      let result;
+      if (args.explore || args.compare) {
+        const {exploreCatalog}=await import('./lib/discovery/index.mjs');
+        const {initial,actions,choices}=JSON.parse(args.params ?? '{}');
+        if (args.compare && !choices) throw new UsageError('--compare needs --params with initial and choices');
+        const r=find(args.explore ?? args.compare);
+        result=await exploreCatalog(catalog,r,{initial,actions,symbol:args.symbol,choices:args.compare?choices:undefined});
+        recordAction(dir,args.compare?'compared':'explored',{id:r.id,identity:result.identity,
+          unavailable:result.unavailable || result.preview?.unavailable,diagnostics:result.diagnostics});
+      } else if (args.inspect) {
+        const r = find(args.inspect);
+        const legacy = catalog.index.modules.find(m=>m.id===r.id);
+        const root = args['source-root'] ?? (!r.schemaVersion ? catalog.root : undefined);
+        const capability = !r.schemaVersion && legacy ? {...r,license:{code:legacy.license,file:path.posix.dirname(legacy.entry)+'/LICENSE'}} : r;
+        result = root ? await inspectSource(capability,{root}) : await inspectArchive(catalog,capability,catalogOptions.cacheDir);
+        if (args.params) result.options = adapt(r,JSON.parse(args.params));
+      } else if (args.derive) {
+        if (!args.changes || !args.as) throw Error('Use --changes <file> --as <new-id>');
+        (await import('./lib/flow.mjs')).templateGate(path.resolve(dir));
+        result = await deriveCapability(dir,find(args.derive),{id:args.as,changes:JSON.parse(readFileSync(args.changes,'utf8'))});
+        recordAction(dir,'edited',{id:result.id,upstream:result.upstream,derivedDigest:result.derivedDigest});
+      } else {
+        const installed = inspectReuse(dir).modules;
+        const params = JSON.parse(args.params ?? '{}');
+        const ids = args.compose.split(',');
+        if (new Set(ids).size !== ids.length || Object.keys(params).some(id=>!ids.includes(id))) throw Error('Choose distinct IDs and parameters for selected sources only');
+        const parts = ids.map(id=>{
+          const r = find(id);
+          const row = installed.find(x=>x.id===id && x.revision===r.source.revision && x.installed);
+          if (!row) throw Error('Install the exact revision first: '+id);
+          return {id,entry:row.entry,revision:row.revision,interface:r.interface,parameters:r.parameters,options:adapt(r,params[id])};
+        });
+        const {compositionSource} = await import('./lib/discovery/composition.mjs');
+        result = {parts,source:compositionSource(parts)};
+        if (!args.json) { console.log(result.source); return 0; }
+      }
+      console.log(JSON.stringify(result,null,2));
+      return 0;
+    }
+    if (args.use !== undefined || args.adopt) {
+      const {adoptParts}=await import('./lib/init.mjs');
+      const ids=(args.use ?? args.adopt).split(',');
+      if (args.entry) {
+        const {resources}=await import('./lib/discovery/index.mjs');
+        if (ids.length!==1 || !resources(catalog.index).some(c=>c.id===ids[0] && c.kind!=='game' && c.source.entry===args.entry))
+          throw new UsageError('Selected entry does not match this component');
+      }
+      const preselect=args.use && existsSync(path.join(dir,'production/flow.json')) &&
+        JSON.parse(readProjectJsonBytes(path.resolve(dir),'production/flow.json','--use')).creationMode==='native' &&
+        JSON.parse(readProjectJsonBytes(path.resolve(dir),'requirements.json','--use')).frozen===false &&
+        !existsSync(path.join(dir,'game')) && !JSON.parse(readProjectJsonBytes(path.resolve(dir),'ga.json','--use')).entry;
+      const receipt=await (preselect?installReuse:adoptParts)(dir,ids,catalog);
+      if (!receipt.unchanged) recordAction(dir,preselect?'preselected':'adopted',receipt.modules.filter(m=>ids.includes(m.id)).map(({id,entry,revision,catalogRevision})=>({id,entry,revision,catalogRevision})));
+      console.log(JSON.stringify(receipt,null,2));
+      return 0;
+    }
+    let request = args.query;
+    if (!request && !args.list) {
+      try { request = JSON.parse(readFileSync(path.join(dir, 'production/flow.json'), 'utf8')).request; }
+      catch { request = ''; }
+    }
+    const mechanic = args.list || args.query ? '' : (await import('./lib/flow.mjs')).pickedMechanic(dir);
+    const {recommendations}=await import('./lib/flow/index.mjs');
+    const {candidates,discovery,gameplayIntent}=request && !args.list ?
+      await recommendations(dir,request,{catalog,context,mechanic,persist:true}) :
+      {candidates:searchReuse(catalog,request,{all:args.list,includeApi:Boolean(args.query),mechanic})};
+    // Old staged projects may supply only archive names and a selected
+    // concept. Keep their topic tie-break separate from capability evidence.
+    if (!args.list && !candidates.length && catalog.index.version===1 &&
+        !catalog.index.modules.length && !catalog.index.capabilities &&
+        catalog.index.starters?.length && catalog.index.starters.every(s=>!s.labels && !s.description) &&
+        (mechanic || (await import('./lib/flow.mjs')).pickedMechanic(dir))) {
+      candidates.push(...searchReuse(catalog,request,{mechanic,topicOnly:true})
+        .map(row=>({...row,scope:'topic-only'})));
+    }
+    const capabilities = args.list ? catalog.index.capabilities : undefined;
+    if (!args.list) recordReuseRecommendations(dir, catalog, request, candidates, discovery);
+    if (args.json) console.log(JSON.stringify({ discovery, gameplayIntent, capabilities, query: request, catalog: catalog.location, candidates,
+      ...(catalog.unavailable && { fallbackFrom: catalog.fallbackFrom, unavailable: catalog.unavailable }) }, null, 2));
+    else {
+      for (const c of capabilities ?? []) {
+        if (!candidates.some(row=>row.id===c.id)) console.log(c.kind,c.id,c.title);
+      }
+      for (const c of discovery?.candidates ?? []) {
+        if (!candidates.some(row=>row.id===c.id)) console.log(c.kind,c.id,c.description,c.compatibility,c.matched.join(', '));
+      }
+      for (const reason of discovery?.limitations ?? []) console.log(reason);
+      const instructions = await reuseInstructions(dir, catalog);
+      console.log(candidates.length ? candidates.map((row) =>
+        `${row.kind} ${row.id} — ${row.kind === 'component' && row.componentKind ? `[${row.componentKind}] ` : ''}${row.label}\n  ${instructions(row)}` +
+        (row.mechanicMatches?.length ? `\n  Selected mechanic terms used for ties: ${row.mechanicMatches.join(', ')}` : '') +
+        (row.viaStarter ? `\n  Called by ${row.viaStarter.id} during observed input.${row.viaStarter.inherited ? ' Inherited component.' : ''}` : '') +
+        (row.runtimeFeedback?.distinctBuilds ? `\n  ${row.runtimeFeedback.reason} (${row.runtimeFeedback.passingBuilds} passing / ${row.runtimeFeedback.failingBuilds} failing builds; tie-break ${row.evidenceTieBreak})` : '')).join('\n')
+        : discovery?.candidates.length || capabilities?.length ? '' : 'No matching starting point or component. Use --list to inspect the available mechanisms; choosing none is valid.');
+      console.log('Keep the source scene where it helps, change the rules when needed, and verify the new player decisions. Selection is not proof of execution or contribution.');
+    }
+    return 0;
+    } catch (error) { throw new UsageError(error.message); }
   }
 
   if (cmd === 'styles') {
@@ -579,7 +1189,27 @@ async function main() {
     return args.plan && plan.blockers.length ? 1 : 0;
   }
 
-  if (cmd === 'where') { console.log(REPO); return 0; }
+  if (cmd === 'kit') {
+    const { installKit } = await import('./lib/creation/kit.mjs');
+    const result = installKit(dir, dir2);
+    console.log(args.json ? JSON.stringify(result) : result.files.join('\n') + '\nImport from ' + result.entry + ' beside game/index.html');
+    return 0;
+  }
+  if (cmd === 'where') {
+    if (!args.timing) {
+      if (dir || args.json) throw new UsageError('use ga where <dir> --timing [--json] for flow timing');
+      console.log(REPO);
+      return 0;
+    }
+    if (!dir) throw new UsageError('ga where <dir> --timing [--json]');
+    const { flowTiming } = await import('./lib/flow.mjs');
+    const timing = flowTiming(dir);
+    console.log(args.json ? JSON.stringify(timing, null, 2) : [
+      'Observed wall-clock time (includes time waiting for replies; unobserved stages are omitted):',
+      ...timing.visits.map(row => `${row.round} · ${row.stage}: ${(row.elapsedMs / 60_000).toFixed(2)} min · ${row.enteredAt} → ${row.passedAt ?? row.leftAt ?? 'current'}`),
+    ].join('\n'));
+    return 0;
+  }
   if (cmd === 'registry') {
     // ga registry check [repo-root]: validate registry.json entries (community submissions)
     const file = args.registry ? path.resolve(args.registry) : path.resolve(dir2 || '.', 'registry.json');
@@ -696,6 +1326,16 @@ async function main() {
     return result.status === 'pass' ? 0 : result.status === 'fail' ? 1 : 2;
   }
 
+  if (cmd === 'serve' && args['last-playable']) {
+    if (args.raw) throw new UsageError('Use --last-playable without --raw');
+    const saved=lastPlayable(dir);
+    if (!saved) throw new UsageError('No intact replayed build available for local preview');
+    const {close,...preview}=await openPlayablePreview(saved.snapshot,{source:dir,lang:args.lang,
+      buildDigest:saved.build,runtimeDigest:saved.runtime});
+    console.log(args.json ? JSON.stringify({...preview,provisional:true}) : preview.url+' · provisional');
+    await waitForPreviewStop(close);
+    return 0;
+  }
   if (cmd === 'serve' && args.raw) {
     if (args.lang || args.json) throw new UsageError('preview locale and JSON are available for ga serve without --raw');
     const server = await serveRawPreview(dir);
@@ -712,6 +1352,16 @@ async function main() {
   }
   const pkg = cmd === 'assets' || cmd === 'art' || cmd === 'session' ? null : loadPackage(packageDir, { evidenceDir: args['evidence-dir'] });
 
+  let replayReview;
+  const reviewLocalPlay=async()=>{
+    if(args['evidence-dir'] || !existsSync(path.join(pkg.root,'production/flow.json'))) return;
+    const learning=await runLocalReplay(pkg.root,cmd);
+    replayReview=learning;
+    if(learning.strategyAdvice) console.error('[ga] '+learning.strategyAdvice);
+    if(learning.status==='recorded' || learning.issue || learning.reason)
+      console.error('[ga] Local replay · '+[learning.status,learning.issue,learning.reason,learning.fix].filter(Boolean).join(' · '));
+  };
+  if(cmd==='validate') await reviewLocalPlay();
   if (cmd === 'trust') {
     const { policyTrustCommand } = await import('./lib/policy-trust.mjs');
     console.log(JSON.stringify(await policyTrustCommand(pkg, args), null, 2));
@@ -742,7 +1392,14 @@ async function main() {
     console.log(args.json ? JSON.stringify(preview) : [
       preview.url, preview.reachability, preview.access === 'private' && `This device · ${preview.localUrl}`,
     ].filter(Boolean).join('\n'));
-    await waitForPreviewStop(close);
+    // The playable URL is usable immediately, independent of any browser diagnostics.
+    const stopped=waitForPreviewStop(close);
+    if (args.feedback && existsSync(path.join(pkg.root,'production/flow.json'))) {
+      void runLocalReplay(pkg.root,'serve').then(r=>{
+        if (r.issue || r.reason) console.error('[ga] '+[r.issue,r.fix,r.reason].filter(Boolean).join(' · '));
+      });
+    }
+    await stopped;
     return 0;
   }
 
@@ -1251,7 +1908,8 @@ async function main() {
         }
         return 0;
       }
-      const files = await capturePath({ pkg, browser, base: server.base, shotsDir, thresholds: pkg.thresholds });
+      const files = await capturePath({ pkg, browser, base: server.base, shotsDir, thresholds: pkg.thresholds,
+        progress: (message) => console.error(`[ga] ${message}`) });
       console.log(files.join('\n'));
     } finally { await Promise.all([browser.close(), server?.close()]); }
     return 0;
@@ -1259,8 +1917,6 @@ async function main() {
 
   if (cmd === 'publish') {
     const preview = args.preview === true || args.preview === 'yes';
-    const level = args.level ?? 'auto';
-    if (!['auto', 'reviewed'].includes(level)) throw new UsageError(`invalid --level ${level}`);
     const m = pkg.manifest;
     const file = path.resolve(args.registry || (preview ? 'registry.preview.json' : 'registry.json'));
     const name = path.basename(file);
@@ -1270,6 +1926,9 @@ async function main() {
     const reg = readRegistry(root, name);
     if (reg?.version !== 1 || !Array.isArray(reg.games)) throw new UsageError('expected a version 1 registry with a games array');
     if (preview && reg.games.some((game) => game?.preview !== true)) throw new UsageError('use a separate registry file for previews');
+    const previous = reg.games.find(game => game.id === m.id);
+    const level = args.level ?? previous?.verification?.level ?? 'basic';
+    if (!['basic', 'auto', 'reviewed'].includes(level)) throw new UsageError(`invalid --level ${level}`);
     const relative = path.relative(root, realpathSync(pkg.root)).split(path.sep).join('/');
     const standaloneRoot = args['standalone-root'] && path.resolve(args['standalone-root']);
     const evidenceRoot = path.resolve(args['evidence-root'] ?? process.env.GA_RELEASE_EVIDENCE_ROOT ??
@@ -1283,22 +1942,28 @@ async function main() {
       ...(evidenceDir !== pkg.root ? ['--evidence-dir', evidenceDir] : [])];
     const rerun = [...cliInvocation, 'verify', quoteWord(pkg.root), '--profile', 'portfolio', '--level', level,
       ...extra.map((arg, index) => index % 2 ? quoteWord(arg) : arg)].join(' ');
+    const cached = existsSync(path.join(evidenceDir, 'qa', 'verification.json'));
+    function verifyPublication(directory) {
+      const verify = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'verify', pkg.root,
+        '--profile', 'portfolio', '--level', level,
+        ...(standaloneRoot ? ['--standalone-root', standaloneRoot] : []), '--evidence-dir', directory], {
+        stdio: 'inherit',
+        env: level === 'basic' ? { ...process.env, GA_COMMUNITY_GAME_HEADERS: '1' } : process.env,
+      });
+      if (verify.error) throw verify.error;
+      return verify.status === 0;
+    }
     if (!preview) {
       const processPaths = packageLayoutProblems(pkg.root, m);
       if (processPaths.length) {
         for (const file of processPaths) console.log(`✗ ${file}: move this process path outside the game package`);
         return 1;
       }
-      if (!existsSync(path.join(evidenceDir, 'qa', 'acceptance.json'))) {
+      if (level !== 'basic' && !existsSync(path.join(evidenceDir, 'qa', 'acceptance.json'))) {
         console.log(`✗ missing play-first acceptance decision at ${path.join(evidenceDir, 'qa', 'acceptance.json')}`);
         return 1;
       }
-      if (!existsSync(path.join(evidenceDir, 'qa', 'verification.json'))) {
-        const verify = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'verify', pkg.root,
-          '--profile', 'portfolio', '--level', level, ...extra], { stdio: 'inherit' });
-        if (verify.error) throw verify.error;
-        if (verify.status !== 0) return 1;
-      }
+      if (!cached && !verifyPublication(evidenceDir)) return 1;
     }
     const v = await packageJSON(evidenceDir, 'qa/verification.json').catch((error) => {
       if (error.code !== 'ENOENT') throw error;
@@ -1318,13 +1983,9 @@ async function main() {
         verification: { status: current ? 'PASS' : 'NOT_RUN', at: v?.at || null,
           suites: Object.fromEntries(Object.entries(v?.suites || {}).map(([k, s]) => [k, s.status])) }, preview: true };
     } else {
-      entry = { id: m.id, title: m.title, domain: pkg.domain, genre: m.genre, engine: m.engine,
-        version: m.version, digest: v?.digest, entry: m.entry, cover: m.cover, contributors: m.contributors,
-        license: m.license, source: { kind: 'in-repo', path: relative }, contentRating: m.contentRating,
-        original: m.original, capabilities: m.env?.capabilities?.map(({ id }) => id) ?? [],
-        verification: { report: 'qa/verification.json', level } };
+      const { publicationEntry } = await import('./lib/publication.mjs');
+      entry = publicationEntry(m, { relative, digest: v?.digest, level });
     }
-    const previous = reg.games.find(game => game.id === m.id);
     if (!preview && previous?.verification.targets) entry.verification.targets = previous.verification.targets;
     reg.games = [...reg.games.filter((game) => game?.id !== m.id), entry];
     const checked = preview ? checkPreviewEntry(entry, root) : registryAdmission(root, { registry: reg, name, standaloneRoot, evidenceRoot });
@@ -1337,26 +1998,39 @@ async function main() {
       const problems = downgradeProblems(previous, entry);
       if (problems.length) { console.log(problems.join('; ')); return 1; }
     }
+    if (!preview && cached && level === 'basic') {
+      // A valid local report can predate the game-origin restrictions. Check
+      // the current package separately, without replacing submitted evidence.
+      const { mkdtempSync, rmSync } = await import('node:fs');
+      const { tmpdir } = await import('node:os');
+      const scratch = mkdtempSync(path.join(tmpdir(), 'ga-publication-'));
+      try {
+        if (!verifyPublication(scratch)) return 1;
+      } finally {
+        rmSync(scratch, { recursive: true, force: true });
+      }
+    }
     writeFileSync(regPath, JSON.stringify(reg, null, 2));
     console.log(`✓ ${m.id} → ${regPath}${preview ? ' (preview)' : ''}`);
     return 0;
   }
 
-  const selected = args.only?.split(',').map((name) => name.trim());
+  const {selectVerification,previousFailure} = await import('./lib/verification/index.mjs');
+  const {selected,portfolio,level,basicQuality,plan} = selectVerification(pkg.manifest,args);
+  if (cmd === 'verify') {
+    const { inspectInstallIntegrity } = await import('./lib/install-integrity.mjs');
+    const integrity = inspectInstallIntegrity(REPO);
+    if (integrity.status === 'modified') throw new UsageError(`${integrity.summary}\n${integrity.changed
+      .map(({ path: file, kind }) => `  ${kind}: ${file}`).join('\n')}`);
+  }
   const unknown = selected?.filter((name) => !Object.hasOwn(SUITES, name)) ?? [];
   if (unknown.length) {
     const named = unknown.filter(Boolean);
     const suites = Object.keys(SUITES).sort((a, b) => a.localeCompare(b, 'en')).join(', ');
     throw new UsageError(`${named.length ? `unknown --only suite: ${named.join(', ')}` : `--only has an empty suite name in "${args.only}"`}; choose from: ${suites}`);
   }
-  const portfolio = args.profile === 'portfolio';
-  const level = args.level ?? 'reviewed';
   const standaloneRoot = args['standalone-root'] && path.resolve(args['standalone-root']);
   if (standaloneRoot && !portfolio) throw new UsageError('--standalone-root requires --profile portfolio');
-  if (args.level && (!portfolio || !['auto', 'reviewed'].includes(args.level))) {
-    throw new UsageError('--level auto|reviewed requires --profile portfolio');
-  }
-  const plan = verificationPlan(pkg.manifest, { portfolio });
   const names = selected || (cmd === 'verify' ? [...plan.names] : GROUPS[cmd]);
   if (!GROUPS[cmd] || !names?.length || names.some((name) => !Object.hasOwn(SUITES, name))) {
     throw new UsageError(`unknown command or suite selection "${cmd}": ${names?.filter((name) => !Object.hasOwn(SUITES, name)).join(', ')}`);
@@ -1392,14 +2066,36 @@ async function main() {
     const locale = args['experience-locale'];
     experienceProfile = { ...(device && { device }), ...(locale && { locale }) };
   }
-  const { suites, ctx } = await runSuites(pkg, names, {
+  // A previous failed subset only changes replay order. Never reuse its
+  // observations or alter the order of a full admission check.
+  const playerRetry = await previousFailure(pkg.evidenceRoot,selected,partialLabel);
+  let diagnostic;
+  if (args.quick && !detached) {
+    const {diagnosticKey,previousDiagnostic} = await import('./lib/verification/cache.mjs');
+    diagnostic = diagnosticKey(pkg.root,argv);
+    const hit = await previousDiagnostic(pkg.root,partialLabel,diagnostic);
+    if (hit) {
+      if (!args.json) console.error('Reusing local diagnostic only. Run full verification before delivery.');
+      printSuites(hit,args);
+      return 0;
+    }
+  }
+  const suiteOptions = {
+    playerRetry,
     shotsDir: partial ? pkg.path('qa', 'subsets', partialLabel, 'shots') : pkg.path('qa', 'shots'),
     pathShots: (full && !nativePlayer(pkg.manifest)) || !!args['path-shots'], policyConcurrency: concurrency, milestone: args.milestone,
     quiet: full && !args.details,
-    firstlookProvider: args['firstlook-provider'], fullVerification: full, portfolio,
+    detachedBasic: full && basicQuality && detached && !args['path-shots'],
+    firstlookProvider: args['firstlook-provider'], fullVerification: full, portfolio, basicQuality,
     audioRequested: selected?.includes('audio'), experienceProfile,
     trustedPackage: args['trusted-package'] === true, standaloneRoot,
-  });
+  };
+  // Run the advisory replay alongside formal verification. Await both before
+  // checking the build and consuming the review. They use separate evidence.
+  const [{ suites, ctx }] = await Promise.all([cmd === 'verify' && selected
+    ? runVerificationSubset(pkg, names, suiteOptions,
+      { buildDigest: initialBuildDigest, runtimeDigest: runtimeDigest(pkg.manifest) }, runSuites)
+    : runSuites(pkg, names, suiteOptions), cmd === 'verify' && reviewLocalPlay()]);
   if (cmd === 'verify') {
     if (suites.launch) {
       // Leave out the screenshots and report verify writes itself; `ga publish` still refuses them in a release.
@@ -1421,8 +2117,10 @@ async function main() {
   }
   const results = { version: 1, game: pkg.manifest.id, gameVersion: pkg.manifest.version, at: new Date().toISOString(),
     scope: full ? 'full' : partial ? 'subset' : undefined, status: overall(suites), suites, digest, evidenceDigest };
+  if (replayReview?.agency) results.playReview={...replayReview.agency,needsRevision:!!replayReview.needsRevision};
   let nextActions;
   if (cmd === 'verify') {
+    if (basicQuality) results.listingPreview = listingPreview(pkg.root, pkg.manifest);
     results.profile = portfolio ? 'portfolio' : 'default';
     const currentFiles = new Map();
     const currentEvidenceFiles = new Map();
@@ -1465,12 +2163,13 @@ async function main() {
     }
     // The full art and spec suites include their machine checks.
     if (full) {
-      if (!nativePlayer(pkg.manifest)) results.checks = playerCheckResults(suites);
+      if (!basicQuality && !nativePlayer(pkg.manifest)) results.checks = playerCheckResults(suites);
       results.qualifications = qualifications(pkg.manifest, results);
       if (ctx.environmentError) results.environmentError = ctx.environmentError;
       if (portfolio) {
         results.level = level;
-        if (!nativePlayer(pkg.manifest)) results.community = machinePortions(suites, pkg.requirements ?? {});
+        if (basicQuality) results.qualifications = basicQualifications(pkg.manifest, results);
+        if (!basicQuality && !nativePlayer(pkg.manifest)) results.community = machinePortions(suites, pkg.requirements ?? {});
         results.admissionProblems = portfolioGateProblems(pkg.manifest, plan, suites, results.community, level, pkg.root);
         if (suites.packageSafety.status !== 'PASS') results.admissionProblems.push('Package safety failed');
         if (!results.infrastructureError) {
@@ -1485,7 +2184,7 @@ async function main() {
     }
 
     if (full && !results.infrastructureError) {
-      if (nativePlayer(pkg.manifest)) {
+      if (nativePlayer(pkg.manifest) && !basicQuality) {
         results.status = verdict(suites, plan.names.filter(name => name !== 'art'));
         if (results.status === 'PASS' && results.admissionProblems?.length) results.status = 'FAIL';
       }
@@ -1497,6 +2196,11 @@ async function main() {
       }
       if (ctx.environmentError) results.status = 'ENVIRONMENT_ERROR';
     }
+    if (full && basicQuality && results.playReview?.needsRevision && replayReview.build===results.buildDigest &&
+        replayReview.runtime===results.runtimeDigest && !results.infrastructureError) {
+      (results.admissionProblems ??= []).push('A complete observed route only graded answers despite an explicit request to avoid quiz-only play. Demonstrate a consequential choice and verify again.');
+      if (results.status==='PASS') results.status='FAIL';
+    }
     const base = ['verify', quoteWord(pkg.root)];
     if (portfolio) base.push('--profile', 'portfolio', '--level', level);
     if (standaloneRoot) base.push('--standalone-root', quoteWord(standaloneRoot));
@@ -1504,7 +2208,7 @@ async function main() {
     if (args['trusted-package']) base.push('--trusted-package');
     const experienceArgs = ['device', 'locale'].flatMap((field) => args[`experience-${field}`]
       ? [`--experience-${field}`, quoteWord(args[`experience-${field}`])] : []);
-    const suiteArgs = Object.fromEntries(names.map((name) => [name, [...base, '--only', name,
+    const suiteArgs = Object.fromEntries([...new Set([...names, ...Object.keys(suites)])].map((name) => [name, [...base, '--only', name,
       ...(name === 'production' && args.milestone ? ['--milestone', quoteWord(args.milestone)] : []),
       ...(name === 'firstlook' && args['firstlook-provider'] ? ['--firstlook-provider', quoteWord(args['firstlook-provider'])] : []),
       ...(name === 'experience' ? experienceArgs : []),
@@ -1533,9 +2237,31 @@ async function main() {
         }
         return ['npx', '--no-install', 'ga', ...(['env', 'groundTruth'].includes(name) ? rerunArgs : suiteArgs[name])].join(' ');
       }, lang);
+      if (basicQuality) {
+        const { basicEvidence, basicQualityDisclosure } = await import('./lib/basic-quality.mjs');
+        results.basicEvidence = basicEvidence(pkg.evidenceRoot, results.buildDigest, pkg.manifest, results);
+        results.notVerified = basicQualityDisclosure(pkg.manifest, lang);
+      }
     }
     mkdirSync(path.dirname(out), { recursive: true });
+    if (diagnostic && diagnostic === (await import('./lib/verification/cache.mjs')).diagnosticKey(pkg.root,argv)) results.diagnosticKey = diagnostic;
+    if (!detached && existsSync(out) && existsSync(pkg.path('production','flow.json'))) {
+      try {
+        const {archiveReport}=await import('./lib/creation/workspace.mjs');
+        archiveReport(pkg.root,partial?results.reportFile:'qa/verification.json',playEnv);
+      } catch(error) {console.error('[ga] Previous report archive unavailable: '+error.message);}
+    }
     writeFileSync(out, JSON.stringify(results, null, 2));
+    if (full && basicQuality && !detached && results.status==='PASS') {
+      try {
+        const {archivePlayable}=await import('./lib/creation/portfolio.mjs');
+        const stored=archivePlayable(pkg.root,context.workspace ? {...process.env,GA_LESSON_WORKSPACE:context.workspace}:process.env,replayReview?.strategy);
+        if(stored) console.error('[ga] Saved local playable '+stored);
+      } catch(error) { console.error('[ga] Local playable unavailable: '+error.message); }
+      const {indexVerifiedRules}=await import('./lib/creation/library.mjs');
+      const review=await indexVerifiedRules(pkg.root,context.workspace ? {...process.env,GA_LESSON_WORKSPACE:context.workspace}:process.env);
+      if(review) console.error('[ga] Local rule review candidates: '+review.candidates.length);
+    }
     if (envSubset && !detached && results.status === 'PASS' && existsSync(pkg.path(environmentFlow.ENVIRONMENT_PLAN))) {
       const problem = environmentFlow.writeEnvironmentCard(pkg.root);
       console.error(problem ? `[ga] Environment card pending: ${problem}` : '[ga] Derived env-card.md from the current environment evidence.');
@@ -1545,6 +2271,14 @@ async function main() {
       const archive = results.savedFullReport ? ` Saved full run: ${results.savedFullReport}.` : '';
       console.error(`[ga] Current subset report: ${results.reportFile}.${archive}`);
     }
+  }
+  if (results.listingPreview && !args.json) {
+    console.log(listingMessage(results.listingPreview, /[\p{Script=Han}]/u.test(results.listingPreview.title)));
+  }
+  const budget=creationBudget(pkg.root);
+  if (budget) {
+    results.budget=budget;
+    if (budget.phase!=='explore') console.error('[ga] '+budget.reason+' · Stop tuning. Keep the playable build and disclose remaining checks.');
   }
   printSuites(results, args, nextActions);
   const flowReviewOnly = full && !portfolio && ctx.guided && !results.infrastructureError && results.status === 'NOT_RUN' &&

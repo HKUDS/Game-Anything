@@ -1,0 +1,142 @@
+[
+  {
+    "id": "cloud-scroll",
+    "query": "水墨长卷",
+    "title": "江上有山",
+    "hint": "向左拖动画卷，寻找三段山水",
+    "entry": "game/preview-cloud-scroll.html",
+    "license": "MIT",
+    "integration": "import {createScroll} from './part-cloud-scroll/reuse/community/cloud-scroll/index.mjs';\nconst art=createScroll(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.visited===7;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "向左拖动画卷，寻找三段山水\n展开 42%　·　寻访 2 / 3\n展卷惊雁"
+  },
+  {
+    "id": "neon-express",
+    "query": "像素列车",
+    "title": "七号线末班车",
+    "hint": "按住左半屏刹车，右半屏加速，在亮色站台停稳",
+    "entry": "game/preview-neon-express.html",
+    "license": "MIT",
+    "integration": "import {createExpress} from './part-neon-express/reuse/community/neon-express/index.mjs';\nconst art=createExpress(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.stops>0;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "按住左半屏刹车，右半屏加速，在亮色站台停稳\n距站台 222 m　·　停靠 0\n超速穿城"
+  },
+  {
+    "id": "pulp-strike",
+    "query": "漫画重拳",
+    "title": "一拳打出画框",
+    "hint": "按住蓄力，瞄准后松开出拳",
+    "entry": "game/preview-pulp-strike.html",
+    "license": "MIT",
+    "integration": "import {createStrike} from './part-pulp-strike/reuse/community/pulp-strike/index.mjs';\nconst art=createStrike(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.hits>=1;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "按住蓄力，瞄准后松开出拳\n◆ 命中 × 1\n重击"
+  },
+  {
+    "id": "lantern-dragon",
+    "query": "皮影游龙",
+    "title": "灯下游龙",
+    "hint": "拖动火珠引导龙头，观察龙身逐节跟随",
+    "entry": "game/preview-lantern-dragon.html",
+    "license": "MIT",
+    "integration": "import {createDragon} from './part-lantern-dragon/reuse/community/lantern-dragon/index.mjs';\nconst art=createDragon(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.turns>=2;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "拖动火珠引导龙头，观察龙身逐节跟随\n骨节 32　·　追珠距离 580\n翻身"
+  },
+  {
+    "id": "prism-rose",
+    "query": "彩窗光路",
+    "title": "借一束光",
+    "hint": "点击圆镜旋转 90°，把光束导向星形接收器",
+    "entry": "game/preview-prism-rose.html",
+    "license": "MIT",
+    "integration": "import {createPrism} from './part-prism-rose/reuse/community/prism-rose/index.mjs';\nconst art=createPrism(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.lit;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "点击圆镜旋转 90°，把光束导向星形接收器\n◆ 星门已开启　·　转镜 1\n转动中央下镜"
+  },
+  {
+    "id": "disk-palace",
+    "query": "双曲镶嵌",
+    "title": "万花筒没有尽头",
+    "hint": "拖动圆盘移动中心，点击改变拼花",
+    "entry": "game/preview-disk-palace.html",
+    "license": "MIT",
+    "integration": "import {createPalace} from './part-disk-palace/reuse/community/disk-palace/index.mjs';\nconst art=createPalace(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.pattern===2;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "拖动圆盘移动中心，点击改变拼花\n蔷薇花结　·　曲率 −1\n更换纹样"
+  },
+  {
+    "id": "wave-orchestra",
+    "query": "音画合成器",
+    "title": "星环唱机",
+    "hint": "先播放，再点圆环上的节拍编曲，拖动改变音色",
+    "entry": "game/preview-wave-orchestra.html",
+    "license": "MIT",
+    "integration": "import {createOrchestra} from './part-wave-orchestra/reuse/community/wave-orchestra/index.mjs';\nconst art=createOrchestra(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.notes>=16;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "先播放，再点圆环上的节拍编曲，拖动改变音色\n演奏中　·　音符 5　·　亮度 46%\n播放 / 暂停"
+  },
+  {
+    "id": "clay-maw",
+    "query": "黏土生物",
+    "title": "只吃甜甜圈",
+    "hint": "点击空中糖果，捕捉移动目标",
+    "entry": "game/preview-clay-maw.html",
+    "license": "MIT",
+    "integration": "import {createMaw} from './part-clay-maw/reuse/community/clay-maw/index.mjs';\nconst art=createMaw(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.eaten>=2;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "点击空中糖果，捕捉移动目标\n吞下 0 颗　·　10 格 / 秒\n捕捉最近的糖果"
+  },
+  {
+    "id": "abbey-vault",
+    "query": "哥特穹顶",
+    "title": "玫瑰窗下",
+    "hint": "左右拖动视角，上下拖动改变拱顶高度",
+    "entry": "game/preview-abbey-vault.html",
+    "license": "MIT",
+    "integration": "import {createAbbey} from './part-abbey-vault/reuse/community/abbey-vault/index.mjs';\nconst art=createAbbey(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.bay===4;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "左右拖动视角，上下拖动改变拱顶高度\n中殿 2 / 5　·　拱顶 10.9 m\n穿过中殿"
+  },
+  {
+    "id": "paper-migration",
+    "query": "折纸群鸟",
+    "title": "南渡",
+    "hint": "拖动引领鸟群，点击令纸鸟展开和聚合",
+    "entry": "game/preview-paper-migration.html",
+    "license": "MIT",
+    "integration": "import {createFlock} from './part-paper-migration/reuse/community/paper-migration/index.mjs';\nconst art=createFlock(THREE); art.input('action',600,360); art.update(1/60,1); art.render(renderer); const goalReached=()=>art.formation===1;",
+    "steps": [
+      "button",
+      450
+    ],
+    "after": "拖动引领鸟群，点击令纸鸟展开和聚合\n◆ 环绕　·　33 羽\n变换队形"
+  }
+]

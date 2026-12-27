@@ -292,7 +292,7 @@ export function breedingFiles(name = 'default', options = {}) {
     ...lookFiles(adapter, style.pack.motion),
     'game/graybox.css': style.css,
     'game/assets/manifest.json': json(style.ledger), ...style.assets,
-    'game/tutorial.mjs': read(path.join(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs')),
+    'game/tutorial.mjs': read(path.join(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs')),
     'game/presentation.js': 'export default ' + json({ tutorial, art: theme.art }),
     'game/rules.js': compileRules(config, domain),
     'game/data/rules.json': json(config), 'game/data/domain.source.txt': domain, 'game/data/content.json': json(content),

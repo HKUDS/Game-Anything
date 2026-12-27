@@ -1,0 +1,15 @@
+{
+  "id": "local-miniature-lens",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "revision": "c0eec31ecdd1fc754245c0d2a94dd61375971474",
+  "source": "games/traffic/game/post.js",
+  "sha256": "3a0ad87c7767df2f7c7aa6069eb7fe19d54a1553fb9409d3a61e625d0fc6ecc0",
+  "ranges": [
+    [
+      1,
+      103
+    ]
+  ],
+  "changes": "Inject Three, default no MSAA, restore render target, define vignette smoothstep order, add disposal."
+}

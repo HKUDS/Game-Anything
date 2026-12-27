@@ -7,11 +7,14 @@ import { createServer } from 'node:http';
 import { networkInterfaces, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addresses } from '../lib/author/host.mjs';
 import { playableIdentity } from '../lib/blind.mjs';
 import { serve } from '../../core/runtime.mjs';
+import { basicQualifications, nativePlayer } from '../lib/qualifications.mjs';
+import { basicQualityDisclosure } from '../lib/basic-quality.mjs';
 import { runtimeDigest } from '../lib/preview-runtime.mjs';
 import { evidenceSet, packageDigest, suiteApplicability, verificationDigest, verificationPlan, verificationStatus } from '../lib/registry.mjs';
-import { QUICK_CHECK, STAGES, artProblems, conceptProblems, findProjects, flowStatus, handoverReview, kickoffProblems, newProject, pickProblems, recordDelivery, sliceProblems, sameTopic, styleProblems, templateGate, tryClassroomEntry, verificationDisclosure, verifyDeliveryLink, verifyProblems } from '../lib/flow.mjs';
+import { QUICK_CHECK, STAGES, deferredQualityProblems, artProblems, conceptProblems, findProjects, flowStatus, handoverReview, kickoffProblems, newProject, pickedMechanic, pickProblems, recordDelivery, sliceProblems, sameTopic, styleProblems, templateGate, tryClassroomEntry, verificationDisclosure, verifyDeliveryLink, verifyProblems } from '../lib/flow.mjs';
 
 const GA = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const REQUEST = '帮我做一个关于冒泡排序的一个游戏';
@@ -30,10 +33,20 @@ test('full disclosure retains manual accessibility gaps alongside measured resul
 });
 function write(root, file, value) {
   mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  if (file === 'design/concept-scores.json') value = structuredClone(value);
   if (file === 'design/concept-scores.json' && !Object.hasOwn(value, 'conceptDigest')) {
     value = { ...value, conceptDigest: sha(readFileSync(path.join(root, 'design/concept.md'))) };
   }
   writeFileSync(path.join(root, file), typeof value === 'string' ? value : JSON.stringify(value));
+  if (file === 'design/concept-scores.json') {
+    const problems = conceptProblems(root);
+    for (const [i, row] of (value.concepts ?? []).entries()) {
+      if (!row.sourceReview || row.sourceReview.digest) continue;
+      const issue = problems.find(message => message.startsWith(`concepts[${i}]`) && /record digest/.test(message));
+      if (issue) row.sourceReview.digest = issue.match(/record digest ([a-f0-9]{64})/)?.[1];
+    }
+    writeFileSync(path.join(root, file), JSON.stringify(value));
+  }
 }
 const read = (root, file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
 const run = (...args) => spawnSync(process.execPath, [GA, ...args], { encoding: 'utf8' });
@@ -77,12 +90,13 @@ const bible = {
 function project({ current = false } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'ga-flow-'));
   const root = newProject(path.join(dir, 'bubble'), REQUEST, { lang: current ? 'en' : 'zh-CN' });
-  if (!current) write(root, 'production/flow.json', { ...read(root, 'production/flow.json'), version: 5 });
+  write(root, 'requirements.json', { ...read(root, 'requirements.json'), ruleSources: [source] });
+  write(root, source.file, `Adjacent swap\n${passage.quote}\n`);
   return root;
 }
 
-const chosen = { focus: 'why bubble sort needs passes', audience: 'adults', primaryDevice: 'desktop', deliveryMode: 'self', length: '5 minutes', look: 'night gouache' };
-const alternatives = { focus: 'swap order', audience: 'teenagers', primaryDevice: 'phone', deliveryMode: 'offline-file', length: '10 minutes', look: 'daylight ink' };
+const chosen = { domainObject: 'numbered railway cars', learningEvidence: 'rules-only', focus: 'why bubble sort needs passes', audience: 'adults', primaryDevice: 'desktop', deliveryMode: 'self', length: '5 minutes', look: 'night gouache' };
+const alternatives = { domainObject: 'parcel labels', learningEvidence: 'assess-learning', focus: 'swap order', audience: 'teenagers', primaryDevice: 'phone', deliveryMode: 'offline-file', length: '10 minutes', look: 'daylight ink' };
 const optionMap = Object.entries(chosen).flatMap(([field, value]) => [
   { field, label: 'A', value, rendered: `${field} A) ${value}`, recommended: true },
   { field, label: 'B', value: alternatives[field], rendered: `${field} B) ${alternatives[field]}` },
@@ -100,7 +114,6 @@ const pickRecord = (concept, answer) => ({ question: pickOptions.map(({ rendered
 
 const requirements = { version: 1, frozen: true, userWords: `${REQUEST}\n你定`, requirements: [{ id: 'R1', text: 'adults, 5 minutes', source: 'user', quote: '你定', check: { kind: 'play' } }] };
 const decision = (stage, verdict, note) => ({ stage, source: 'x', revision: 'r', verdict, note, at: '2026-12-10T00:00:00Z' });
-const legacy = (root) => write(root, 'production/flow.json', { ...read(root, 'production/flow.json'), creationMode: undefined, version: 1 });
 const anim = { cases: [{ id: 'first', seed: 1, prefix: [], action: 'start' }] };
 const source = { id: 'yard-spec', publisher: 'Yard rules author', version: '2', scope: 'public',
   file: 'design/yard-spec.md', summary: 'Acceptance for an adjacent swap' };
@@ -126,6 +139,19 @@ const agentTask = {
   terminalWitness: 'The departure verifier checks the whole sequence and the remaining switch budget.',
 };
 
+for (const row of scores.concepts) {
+  row.card.knowledge = cardKnowledge;
+  row.card.agent = agentTask;
+  row.sourceReview = { ...independent };
+}
+for (const [index, option] of pickOptions.entries()) {
+  const row = scores.concepts[index];
+  const { normal, contrast, consequence } = cardKnowledge;
+  option.rendered += ` ${normal.situation}. ${normal.outcome}. ${contrast.situation}. ${contrast.outcome}. ${consequence}. ${agentTask.task}`;
+  option.cardDigest = sha(JSON.stringify({ id: row.id, title: row.title, card: row.card }, null, 2) + '\n');
+}
+requirements.ruleSources = [source];
+
 function sourceProject(t) {
   const root = project({ current: true });
   t.after(() => rmSync(path.dirname(root), { recursive: true, force: true }));
@@ -134,44 +160,39 @@ function sourceProject(t) {
     const other = { domainObject: 'parcel labels', focus: alternatives.focus, learningEvidence: 'assess-learning' }[field];
     return [{ field, label: 'A', value, rendered: `${field} A) ${value}`, recommended: true },
       { field, label: 'B', value: other, rendered: `${field} B) ${other}` }];
-  }).concat(optionMap.filter(({ field }) => field !== 'focus'));
-  const kickoffV6 = { ...kickoff, chosen: { ...kickoff.chosen, ...firstFields }, question: map.map(({ rendered }) => rendered).join('\n'),
+  }).concat(optionMap.filter(({ field }) => !Object.hasOwn(firstFields, field)));
+  const reviewedKickoff = { ...kickoff, chosen: { ...kickoff.chosen, ...firstFields }, question: map.map(({ rendered }) => rendered).join('\n'),
     optionMap: map, assumed: [...new Set([...Object.keys(firstFields), ...kickoff.assumed])] };
   const contract = { ...requirements, ruleSources: [source] };
   write(root, 'requirements.json', contract);
   write(root, source.file, `Adjacent swap\n${passage.quote}\n`);
-  write(root, 'design/kickoff.json', kickoffV6);
+  write(root, 'design/kickoff.json', reviewedKickoff);
   write(root, 'design/concept.md', conceptMd);
   const reviewed = { ...scores, concepts: scores.concepts.map((concept) => ({ ...concept,
     card: { ...concept.card, knowledge: cardKnowledge, agent: agentTask }, sourceReview: { ...independent } })) };
   write(root, 'design/concept-scores.json', reviewed);
-  const pending = conceptProblems(root);
-  reviewed.concepts.slice(0, 2).forEach((concept, index) => {
-    concept.sourceReview.digest = expectedDigest(pending[index]);
-    assert.match(concept.sourceReview.digest, /^[a-f0-9]{64}$/u);
-  });
-  write(root, 'design/concept-scores.json', reviewed);
-  return { root, kickoffV6, contract, reviewed };
+  Object.assign(reviewed, read(root, 'design/concept-scores.json'));
+  return { root, reviewedKickoff, contract, reviewed };
 }
 
 test('kickoff accepts both choices about a learning claim and records the judgement and object', (t) => {
-  const { root, kickoffV6, contract } = sourceProject(t);
-  assert.equal(read(root, 'production/flow.json').version, 7);
+  const { root, reviewedKickoff, contract } = sourceProject(t);
+  assert.equal(read(root, 'production/flow.json').version, 9);
   assert.deepEqual(kickoffProblems(root), []);
   const answer = 'A A B';
   write(root, 'requirements.json', { ...contract, userWords: `${REQUEST}\n${answer}`,
     learningClaim: 'Players identify a legal adjacent swap on a new board.',
     requirements: [{ ...contract.requirements[0], text: 'Assess whether players can judge an adjacent swap.', quote: answer }] });
-  write(root, 'design/kickoff.json', { ...kickoffV6, answer, assumed: kickoffV6.assumed.slice(3),
-    chosen: { ...kickoffV6.chosen, learningEvidence: 'assess-learning' } });
+  write(root, 'design/kickoff.json', { ...reviewedKickoff, answer, assumed: reviewedKickoff.assumed.slice(3),
+    chosen: { ...reviewedKickoff.chosen, learningEvidence: 'assess-learning' } });
   assert.deepEqual(kickoffProblems(root), []);
 });
 
 test('kickoff refuses a missing object or unrequested learning claim without restarting the interview', (t) => {
-  const { root, kickoffV6, contract } = sourceProject(t);
+  const { root, reviewedKickoff, contract } = sourceProject(t);
   write(root, 'requirements.json', { ...contract, learningClaim: 'Players identify a legal adjacent swap on a new board.' });
   assert.match(kickoffProblems(root).join(), /only if the kickoff requests a learning assessment/);
-  write(root, 'design/kickoff.json', { ...kickoffV6, chosen: { ...kickoffV6.chosen, domainObject: '' } });
+  write(root, 'design/kickoff.json', { ...reviewedKickoff, chosen: { ...reviewedKickoff.chosen, domainObject: '' } });
   const resume = run('next', root);
   assert.match(resume.stdout, /chosen.domainObject/);
   assert.match(resume.stdout, /Use the kickoff message already recorded/);
@@ -208,6 +229,7 @@ test('ga next accepts a source-reviewed pair and shows the chosen knowledge fit'
   assert.ok(fit.stdout.includes(cardKnowledge.fit));
   t.diagnostic(fit.stdout.match(/^Step .*$/m)[0]);
   t.diagnostic(fit.stdout.match(/^Knowledge shape .*$/m)[0]);
+  assert.equal(existsSync(path.join(root, 'design/art-plan.json')), false);
   const manifest = { ...read(root, 'ga.json'), template: 'card-duel', entry: 'game/index.html',
     env: { tasks: { scenarios: ['trials'], splits: { train: {}, heldout: {} } } } };
   write(root, 'ga.json', manifest);
@@ -216,10 +238,17 @@ test('ga next accepts a source-reviewed pair and shows the chosen knowledge fit'
   write(root, 'design/levels.json', { structure: { id: 'card-duel' } });
   write(root, 'design/knowledge.json', { slots: { K1: { shape: 'threshold', claim: 'Switch release changes the rail.' } } });
   write(root, 'tools/replay.mjs', 'export {};');
-  const adoption = next().stdout;
+  const adopted = next();
+  assert.equal(adopted.status, 0, adopted.stderr);
+  const adoption = adopted.stdout;
+  const status = flowStatus(root);
+  assert.equal(status.flowVersion, 9);
+  assert.equal(status.current.id, 'slice');
+  assert.equal(status.stages.find(row => row.id === 'style').status, 'done');
+  assert.equal(existsSync(path.join(root, 'production/checkpoints.json')), false);
   const plan = read(root, 'design/art-plan.json');
   assert.equal(plan.concept, 'yard');
-  assert.match(adoption, /ga art plan/);
+  assert.match(adoption, /Step 7\/9:/);
   write(root, 'design/art-plan.json', { ...plan, title: 'Edited by the artist' });
   assert.equal(next().status, 0);
   assert.equal(read(root, 'design/art-plan.json').title, 'Edited by the artist');
@@ -251,9 +280,32 @@ test('an agent-supported concept needs two concrete task families', (t) => {
   const card = reviewed.concepts[2].card;
   card.agent = { ...agentTask, caseFamilies: [agentTask.caseFamilies[0]] };
   write(root, 'design/concept-scores.json', reviewed);
-  assert.match(run('next', root).stdout, /card\.agent: .*two distinct case families/);
+  const guidance = run('next', root).stdout;
+  assert.match(guidance, /card\.agent: .*two distinct case families/);
+  assert.match(guidance, /publicInputs.*legalActions.*caseFamilies.*terminalWitness/);
+  assert.doesNotMatch(guidance, /--only env/);
   write(root, 'ga.json', { ...read(root, 'ga.json'), claims: { agents: false } });
   assert.deepEqual(conceptProblems(root), []);
+  assert.doesNotMatch(run('next', root).stdout, /trainable task|terminalWitness/);
+  assert.ok(!flowStatus(root).pickDraft.question.includes(agentTask.task));
+});
+
+test('Guided reports the location of a missing quote without relaxing the independent design checks', t => {
+  const { root, reviewed } = sourceProject(t);
+  write(root, 'production/flow.json', { ...read(root, 'production/flow.json'), lang: 'zh-CN' });
+  const reason = structuredClone(reviewed.concepts[0].choiceRationale);
+  reviewed.concepts[0].choiceRationale = reason;
+  reason.options[1].move = 'move the train to an unmentioned platform';
+  reason.payoff = 'short';
+  write(root, 'design/concept-scores.json', reviewed);
+  const guidance = run('next', root).stdout;
+  assert.match(guidance, /options\[1\]\.move does not match design\/concept.md/);
+  assert.match(guidance, /payoff needs 12 characters/);
+  assert.match(guidance, /card\.agent.*caseFamilies.*terminalWitness/);
+  assert.match(guidance, /choiceRationale.options.*move, consequence/);
+  assert.equal(flowStatus(root).pickDraft, undefined);
+  write(root, 'ga.json', { ...read(root, 'ga.json'), claims: { agents: false } });
+  assert.doesNotMatch(run('next', root).stdout, /训练任务|terminalWitness/);
 });
 function shotFixture(root, buildDigest) {
   const dir = 'qa/shots/00000000-0000-0000-0000-000000000000';
@@ -273,6 +325,43 @@ function verifyFixture(root, { scope = 'full', at = '2020-01-01T00:00:00Z', over
   return { version: 1, scope, profile: 'default', game: manifest.id, gameVersion: manifest.version, at,
     digest: verificationDigest(root), buildDigest, runtimeDigest: runtimeDigest(manifest),
     evidenceSet: evidenceSet(plan, buildDigest), status: verificationStatus(suites), suites };
+}
+
+// Static gate fixtures retain the current writer's profile, device observations
+// and artifact binding. Browser acceptance is covered in basic-flow-v9.test.mjs.
+function basicFixture(root, overrides = {}) {
+  let manifest = { genre: 'puzzle', ...read(root, 'ga.json') };
+  write(root, 'ga.json', manifest);
+  if (nativePlayer(manifest) && !manifest.play?.steps?.length) {
+    manifest = { ...manifest, play: { mode: 'finite', steps: [
+      { click: '#move', expect: 'Moved' }, { click: '#retry', expect: 'Ready' },
+    ] } };
+    write(root, 'ga.json', manifest);
+  }
+  const build = playableIdentity(root, manifest).digest;
+  const plan = verificationPlan(manifest, { portfolio: true, level: 'basic' });
+  const suites = Object.fromEntries(plan.names.map(id => [id, { status: 'PASS', summary: 'static gate fixture', details: {} }]));
+  const platforms = manifest.platforms ?? ['desktop', 'phone'];
+  const files = [];
+  for (const platform of platforms) {
+    const labels = ['opening', ...[0, 1].flatMap(run => [`${run}-start`, ...manifest.play.steps.map((_, i) => `${run}-${i}`)])];
+    for (const label of labels) {
+      const file = `qa/shots/player-${platform}-${label}.png`;
+      write(root, file, 'fixture');
+      files.push({ path: file, sha256: sha('fixture') });
+    }
+  }
+  suites.player.details.profiles = platforms.map(platform => ({ platform, errors: [], runs: [0, 1].map(() =>
+    manifest.play.steps.map((step, i) => ({ step: i, observed: step.expect, hash: sha('fixture'),
+      ...(step.stroke && { stroke: step.stroke }), ...(step.alsoVisible && { alsoVisible: step.alsoVisible }) }))) }));
+  Object.assign(suites, overrides);
+  const report = { version: 1, scope: 'full', profile: 'portfolio', level: 'basic', game: manifest.id,
+    gameVersion: manifest.version, at: new Date().toISOString(), status: 'PASS', suites,
+    buildDigest: build, runtimeDigest: runtimeDigest(manifest), digest: verificationDigest(root),
+    evidenceSet: evidenceSet(plan, build), basicEvidence: { version: 1, buildDigest: build, files },
+    notVerified: basicQualityDisclosure(manifest) };
+  report.qualifications = basicQualifications(manifest, report);
+  return report;
 }
 
 /** A project whose ask, concept, pick and art steps pass. */
@@ -297,17 +386,16 @@ test('ga start keeps the request word for word and points at the one question', 
   assert.equal(status.lang, 'zh-CN');
 });
 
-test('existing stage history moves into a generated flow record without invalidating its verification digest', () => {
+test('retired flow versions are rejected without rewriting the project', () => {
   const root = project({ current: true });
   const file = path.join(root, 'production/flow.json');
-  const old = { round: 1, stage: 'ask', at: new Date().toISOString(), reason: 'previous note' };
-  write(root, 'qa/sessions/flow-timeline.json', [old]);
-  const before = packageDigest(root);
-  const status = flowStatus(root);
-  const flow = JSON.parse(readFileSync(file, 'utf8'));
-  assert.deepEqual(flow.timeline, status.timeline);
-  assert.deepEqual(flow.timeline[0], old);
-  assert.equal(packageDigest(root), before);
+  const current = read(root, 'production/flow.json');
+  for (const version of [undefined, 1, 2, 3, 4, 5, 6, 7, 8]) {
+    write(root, 'production/flow.json', { ...current, version });
+    const before = readFileSync(file);
+    assert.throws(() => flowStatus(root), /version is no longer supported/);
+    assert.deepEqual(readFileSync(file), before);
+  }
 });
 
 test('stage history does not hide a changed flow request from verification', () => {
@@ -318,6 +406,21 @@ test('stage history does not hide a changed flow request from verification', () 
   const flow = JSON.parse(readFileSync(file, 'utf8'));
   write(root, 'production/flow.json', { ...flow, request: 'Changed request' });
   assert.notEqual(packageDigest(root), before);
+});
+
+test('kickoff reports the first mismatched row and keeps exact labels and displayed text mandatory', () => {
+  const root = project();
+  write(root, 'requirements.json', requirements);
+  const invalid = (change) => {
+    const rows = structuredClone(optionMap);
+    Object.assign(rows[rows.findIndex(row => row.field === 'focus') + 1], change);
+    write(root, 'design/kickoff.json', { ...kickoff, optionMap: rows });
+    return kickoffProblems(root).join('\n');
+  };
+  assert.match(invalid({ rendered: 'B) never shown' }), /optionMap\[5\] focus: rendered must be copied verbatim/);
+  assert.match(invalid({ label: 'X' }), /optionMap\[5\] focus: label must stand alone/);
+  assert.match(invalid({ value: '' }), /optionMap\[5\] focus: missing value/);
+  assert.equal(invalid({}), '');
 });
 
 test('the one question comes first, records every answer and freezes the requirements', () => {
@@ -341,13 +444,13 @@ test('the one question comes first, records every answer and freezes the require
   assert.ok(problems.some((p) => p.startsWith('chosen.musts')));
   write(root, 'requirements.json', { ...requirements, userWords: REQUEST + '\nB', requirements: [{ ...requirements.requirements[0], quote: 'B' }] });
   write(root, 'design/kickoff.json', { ...kickoff, answer: 'B' });
-  assert.match(kickoffProblems(root).join('\n'), /focus does not match reply B/);
+  assert.match(kickoffProblems(root).join('\n'), /domainObject does not match reply B/);
 });
 
 test('the kickoff accepts a classroom choice from the same device question and requires its target details', (t) => {
   const root = project();
   t.after(() => rmSync(path.dirname(root), { recursive: true, force: true }));
-  const answer = 'A A A B A A';
+  const answer = 'A A A A A B A A';
   const k = { ...kickoff, answer, assumed: [], chosen: { ...kickoff.chosen, deliveryMode: 'offline-file',
     deliveryTarget: { devices: ['desktop'], network: 'No school Internet', browserFloor: 'Chromium 115' } } };
   write(root, 'design/kickoff.json', k);
@@ -397,10 +500,15 @@ test('the design step needs a failing calibration, a separate reviewer and two p
   assert.match(conceptProblems(root).join('\n'), /distinct observable consequence/);
 });
 
-test('requirements are asked only at the start; later steps ask for choices and approvals', () => {
+test('requirements are asked only at kickoff and basic delivery uses the playable build', () => {
   const later = STAGES.filter((stage) => stage.id !== 'ask').flatMap((stage) => stage.steps).join('\n');
   assert.doesNotMatch(later, /who plays|how long|must have|must avoid/i);
-  for (const id of ['pick', 'style', 'slice', 'deliver']) {
+  for (const id of ['slice', 'verify']) {
+    const steps = STAGES.find(stage => stage.id === id).steps.join('\n');
+    assert.match(steps, /--profile portfolio --level basic/);
+    assert.doesNotMatch(steps, /--owner-play/);
+  }
+  for (const id of ['pick', 'deliver']) {
     assert.match(STAGES.find((stage) => stage.id === id).steps.join('\n'), /person/, id);
   }
 });
@@ -423,9 +531,8 @@ test('distinct short Chinese quotes pass and a bare keyword still fails the rubr
 
 test('an open look is ready for approval only after its licensed asset is in the package', () => {
   const root = readyForTemplate();
-  legacy(root);
   write(root, 'design/art-route.json', { route: 'open', family: 'yard' });
-  write(root, 'production/checkpoints.json', { decisions: [decision('target', 'approve', 'looks right')] });
+  write(root, 'production/checkpoints.json', { decisions: [{ ...decision('target', 'approve', 'looks right'), artCapture: 'qa/shots/art-00000000-0000-4000-8000-000000000000/art.json' }] });
   assert.match(styleProblems(root).join('\n'), /import the named open family/);
   const asset = 'family/yard/car.png';
   write(root, 'game/assets/manifest.json', { assets: [{ path: asset, source: { kind: 'reuse', license: 'CC0-1.0' } }] });
@@ -488,28 +595,16 @@ test('a template cannot be added before the kickoff, design, pick and art steps 
   assert.equal(flowStatus(ready).current.id, 'template', 'a static page is not an adopted starter');
 });
 
-test('the style is approved by the person, and a revise keeps the step open with their words', () => {
-  const root = project();
-  assert.ok(styleProblems(root).some((p) => p.includes('has not reviewed the style')));
-  write(root, 'production/checkpoints.json', { version: 1, game: 'bubble', decisions: [decision('target', 'revise', 'too dark')] });
-  assert.ok(styleProblems(root).some((p) => p.includes('too dark')));
-  write(root, 'production/checkpoints.json', { version: 1, game: 'bubble', decisions: [decision('target', 'revise', 'too dark'), decision('target', 'approve', '好')] });
-  assert.match(styleProblems(root).join('\n'), /needs the in-engine first move/);
-  legacy(root);
-  assert.deepEqual(styleProblems(root), []);
-});
-
-test('a legacy picked concept needs re-review without rewriting owner approvals', (t) => {
+test('a picked concept needs re-review without rewriting owner approvals', (t) => {
   const root = readyForTemplate();
   t.after(() => rmSync(path.dirname(root), { recursive: true, force: true }));
-  legacy(root);
   const review = 'design/concept-scores.json';
   writeFileSync(path.join(root, review), JSON.stringify(scores));
   const manifest = { id: 'bubble', title: 'Bubble', version: '0.1.0', entry: 'game/index.html' };
   write(root, 'ga.json', manifest);
   write(root, manifest.entry, '<!doctype html><title>Bubble</title>');
   write(root, 'production/adoption.json', { version: 1, game: manifest.id, entry: manifest.entry });
-  const checkpoints = { decisions: [decision('target', 'approve', 'looks right')] };
+  const checkpoints = { decisions: [{ ...decision('target', 'approve', 'looks right'), artCapture: 'qa/shots/art-00000000-0000-4000-8000-000000000000/art.json' }] };
   write(root, 'production/checkpoints.json', checkpoints);
   assert.match(conceptProblems(root).join('\n'), /conceptDigest/);
   assert.throws(() => templateGate(root), /conceptDigest/);
@@ -523,94 +618,89 @@ test('a legacy picked concept needs re-review without rewriting owner approvals'
   assert.equal(read(root, review).conceptDigest, sha(conceptMd));
 });
 
-test('new and invalid legacy reviews cannot backfill a missing digest', (t) => {
+test('new and invalid reviews cannot backfill a missing digest', (t) => {
   const root = readyForTemplate();
   t.after(() => rmSync(path.dirname(root), { recursive: true, force: true }));
   const review = 'design/concept-scores.json';
   writeFileSync(path.join(root, review), JSON.stringify(scores));
   assert.equal(flowStatus(root).current.id, 'concept');
-  legacy(root);
   write(root, 'design/concept.md', conceptMd.replace(quotes[0], 'a different scene'));
   assert.match(flowStatus(root).stages[1].problems.join('\n'), /not found/);
   assert.equal(read(root, review).conceptDigest, undefined);
 });
 
-test('the first playable is scored by a separate reviewer before the person plays it', () => {
+test('explicit quality review binds the independent score, frames, runtime and target devices', () => {
   const root = project();
   write(root, 'design/concept.md', conceptMd);
   write(root, 'design/concept-scores.json', scores);
   write(root, 'design/concept-pick.json', { question: 'q', answer: 'A', concept: 'yard' });
   for (const shot of ['a.png', 'b.png', 'c.png']) write(root, `qa/${shot}`, 'png');
   write(root, 'design/slice-scores.json', { scores: passing('yard').scores, evidence: quotes, shots: ['qa/a.png', 'qa/b.png', 'qa/c.png'], reviewer: 'me' });
-  assert.ok(sliceProblems(root).some((p) => p.includes('separate reviewer')));
+  assert.ok(deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('separate reviewer')));
   write(root, 'design/slice-scores.json', { scores: passing('yard').scores, evidence: quotes, shots: ['qa/a.png', 'qa/b.png', 'qa/c.png'], reviewer: 'fresh agent' });
   // Without a playable build there is no quick check yet, so the person is not asked to play.
-  assert.ok(sliceProblems(root).every((p) => !p.includes('has not reviewed')));
+  assert.ok(deferredQualityProblems(root, read(root, 'production/flow.json')).every((p) => !p.includes('has not reviewed')));
   // Scores belong to one build, and a first playable may lose at most one point per dimension.
   write(root, 'ga.json', { id: 'g', title: 'g', version: '0.1.0', entry: 'game/index.html', anim });
   write(root, 'game/index.html', '<!doctype html><title>g</title>');
   const slice = (extra) => write(root, 'design/slice-scores.json', { scores: passing('yard').scores, evidence: quotes, shots: ['qa/a.png', 'qa/b.png', 'qa/c.png'], reviewer: 'fresh agent',
     runtimeDigest: runtimeDigest(read(root, 'ga.json')), ...extra });
   slice({});
-  assert.ok(sliceProblems(root).some((p) => p.includes('"buildDigest"')));
+  assert.ok(deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('"buildDigest"')));
   slice({ buildDigest: 'sha256:old' });
-  assert.ok(sliceProblems(root).some((p) => p.includes('"buildDigest"')));
+  assert.ok(deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('"buildDigest"')));
   const { digest } = playableIdentity(root, JSON.parse(readFileSync(path.join(root, 'ga.json'), 'utf8')));
   const currentShots = shotFixture(root, digest);
   slice({ buildDigest: digest, shots: currentShots });
-  assert.ok(!sliceProblems(root).some((p) => p.includes('"buildDigest"')));
-  assert.ok(!sliceProblems(root).some((p) => p.includes('unchanged frames')));
+  assert.ok(!deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('"buildDigest"')));
+  assert.ok(!deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('unchanged frames')));
   const currentManifest = read(root, 'ga.json');
   write(root, 'ga.json', { ...currentManifest, title: 'A changed runtime' });
-  assert.match(sliceProblems(root).join('\n'), /re-review the current runtime/);
-  assert.match(sliceProblems(root).join('\n'), /unchanged frames/);
+  assert.match(deferredQualityProblems(root, read(root, 'production/flow.json')).join('\n'), /re-review the current runtime/);
+  assert.match(deferredQualityProblems(root, read(root, 'production/flow.json')).join('\n'), /unchanged frames/);
   write(root, 'ga.json', currentManifest);
   write(root, currentShots[1], 'different pixels');
-  assert.match(sliceProblems(root).join('\n'), /unchanged frames/);
+  assert.match(deferredQualityProblems(root, read(root, 'production/flow.json')).join('\n'), /unchanged frames/);
   shotFixture(root, digest);
   // One point down on a dimension is allowed; two is not.
   slice({ buildDigest: digest, shots: currentShots, scores: [2, 2, 2, 2, 1, 2, 1, 2] });
-  assert.ok(!sliceProblems(root).some((p) => p.includes('lost more than a point')));
+  assert.ok(!deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('lost more than a point')));
   slice({ buildDigest: digest, shots: currentShots, scores: [2, 2, 2, 2, 0, 2, 1, 2] });
-  assert.ok(sliceProblems(root).some((p) => p.includes('no zero') || p.includes('lost more than a point')));
+  assert.ok(deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('no zero') || p.includes('lost more than a point')));
   slice({ evidence: Array(8).fill('fine') });
-  assert.ok(sliceProblems(root).some((p) => p.includes('at least a phrase')));
+  assert.ok(deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('at least a phrase')));
   slice({ evidence: Array(8).fill('the same quoted line here') });
-  assert.ok(sliceProblems(root).some((p) => p.includes('its own evidence line')));
+  assert.ok(deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('its own evidence line')));
   // A phone must keeps phone among the platforms the checks run on.
   write(root, 'requirements.json', { version: 1, frozen: true, userWords: 'must work on a phone', requirements: [{ id: 'R1', text: 'works on a phone', source: 'user', quote: 'must work on a phone', check: { kind: 'play' } }] });
   write(root, 'ga.json', { id: 'g', title: 'g', version: '0.1.0', platforms: ['desktop'] });
-  assert.ok(sliceProblems(root).some((p) => p.includes('platforms leaves out "phone"')));
+  assert.ok(deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('platforms leaves out "phone"')));
   write(root, 'ga.json', { id: 'g', title: 'g', version: '0.1.0', platforms: ['desktop', 'phone'] });
-  assert.ok(!sliceProblems(root).some((p) => p.includes('platforms leaves out')));
+  assert.ok(!deferredQualityProblems(root, read(root, 'production/flow.json')).some((p) => p.includes('platforms leaves out')));
   write(root, 'requirements.json', { ...requirements, requirements: [{ id: 'R1', text: 'works on an iPad', source: 'user', quote: '你定', check: { kind: 'play' } }] });
-  assert.match(sliceProblems(root).join('\n'), /leaves out "tablet"/);
+  assert.match(deferredQualityProblems(root, read(root, 'production/flow.json')).join('\n'), /leaves out "tablet"/);
   write(root, 'ga.json', { id: 'g', title: 'g', version: '0.1.0', platforms: ['desktop', 'tablet'] });
-  assert.doesNotMatch(sliceProblems(root).join('\n'), /leaves out "tablet"/);
+  assert.doesNotMatch(deferredQualityProblems(root, read(root, 'production/flow.json')).join('\n'), /leaves out "tablet"/);
 });
 
-test('the verify step refuses a report with failing suites', () => {
+test('basic verification refuses failed suites, missing artifacts and stale identities', () => {
   const root = project();
   write(root, 'ga.json', { ...read(root, 'ga.json'), entry: 'game/index.html' });
   write(root, 'game/index.html', '<main>Ready</main>');
-  const healthy = verifyFixture(root);
-  write(root, 'qa/verification.json', healthy);
+  const healthy = basicFixture(root);
+  const save = data => write(root, 'qa/verification.json', data);
+  save(healthy);
   assert.deepEqual(verifyProblems(root), []);
-  write(root, 'qa/verification.json', { ...healthy, status: 'FAIL' });
-  assert.match(verifyProblems(root).join('\n'), /inconsistent overall status/);
-  write(root, 'qa/verification.json', { ...healthy, suites: {}, status: 'FAIL' });
-  assert.match(verifyProblems(root).join('\n'), /missing valid results/);
-  write(root, 'qa/verification.json', { status: 'FAIL', buildDigest: 'x', suites: {
-    launch: { status: 'PASS', summary: 'ok' }, art: { status: 'FAIL', summary: 'A9' }, blind: { status: 'NOT_RUN', summary: '' } } });
-  const problems = verifyProblems(root);
-  assert.ok(problems.some((p) => /failing checks: art\b/.test(p)), problems.join('\n'));
-  assert.ok(!problems.some((p) => /checks that did not run:.*blind/.test(p)));
-  // A check that did not run blocks, unless it waits for a person, a model host or ga trust.
-  write(root, 'qa/verification.json', { status: 'PASS', buildDigest: 'x', suites: {
-    launch: { status: 'PASS' }, ux: { status: 'NOT_RUN', summary: 'U3 no preview' }, firstlook: { status: 'NOT_RUN' }, mastery: { status: 'NOT_RUN' } } });
-  const notRun = verifyProblems(root);
-  assert.ok(notRun.some((p) => /did not run: ux$|did not run: ux;/.test(p)), notRun.join('\n'));
-  assert.ok(!notRun.some((p) => /checks that did not run:.*(?:firstlook|mastery)/.test(p)));
+  save({ ...healthy, status: 'FAIL' });
+  assert.match(verifyProblems(root).join('\n'), /passing ga report/);
+  save({ ...healthy, suites: { ...healthy.suites, player: { status: 'FAIL', summary: 'Broken Retry' } } });
+  assert.ok(verifyProblems(root).length);
+  save({ ...healthy, basicEvidence: { ...healthy.basicEvidence, files: [] } });
+  assert.match(verifyProblems(root).join('\n'), /artifact receipts/);
+  save({ ...healthy, runtimeDigest: 'stale' });
+  assert.match(verifyProblems(root).join('\n'), /runtime differs/);
+  save({ ...healthy, scope: 'subset' });
+  assert.match(verifyProblems(root).join('\n'), /full ga verify/);
 });
 
 test('handover discloses current source support, rule replays and the scope of human learning separately', (t) => {
@@ -626,7 +716,7 @@ test('handover discloses current source support, rule replays and the scope of h
   const fixture = { status: 'PASS', summary: 'Unit test result', details: { rules: [{ id: 'K1', ok: true }],
     ruleEvidence: { status: 'PASS', details: { identity, rows: [{ pass: true }, { pass: true }] } } } };
   const full = (groundTruth = fixture) => verifyFixture(root, { overrides: { groundTruth } });
-  const handover = (report = full()) => handoverReview(root, { version: 1 }, report).knowledge;
+  const handover = (report = full()) => handoverReview(root, { version: 9 }, report).knowledge;
   assert.equal(handover().sourceSupport, 'pending');
   assert.equal(handover().learning.status, 'not-claimed');
   assert.deepEqual(handover().rules, { status: 'PASS', cases: 2, policyComparison: true });
@@ -679,8 +769,10 @@ test('ga start and ga next from the command line, including a resumed session', 
   const dir = mkdtempSync(path.join(tmpdir(), 'ga-flow-cli-'));
   const r = spawnSync(process.execPath, [GA, 'start', 'bubble', REQUEST], { cwd: dir, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /步骤 1\/9: 一次确认所有需求/);
-  assert.match(r.stdout, /完成后运行 npx --no-install ga next bubble/);
+  assert.match(r.stdout, /Guided|Native/);
+  assert.ok(r.stdout.includes(REQUEST));
+  assert.match(r.stdout, /game\/index.html/);
+  assert.match(r.stdout, /ga next bubble/);
   assert.doesNotMatch(r.stdout, /<dir>/);
   // The same sentence again, in a new session with another folder name, resumes instead of starting over.
   const again = spawnSync(process.execPath, [GA, 'start', 'bubble-sort', REQUEST], { cwd: dir, encoding: 'utf8' });
@@ -736,6 +828,7 @@ test('a standalone game gets one polish question and resumes on the frozen reply
   assert.match(started.stdout, /一条带推荐的问题/);
   assert.doesNotMatch(started.stdout, /kickoff|concept cards|approve the style/i);
   assert.equal(read(root, 'production/flow.json').mode, 'polish');
+  assert.equal(read(root, 'production/flow.json').version, 9, 'a first flow on a standalone game uses the current basic-quality policy');
   const contract = read(root, 'requirements.json');
   assert.ok(contract.userWords.startsWith(original.userWords) && contract.userWords.endsWith(request));
   assert.equal(contract.frozen, false);
@@ -749,99 +842,11 @@ test('a standalone game gets one polish question and resumes on the frozen reply
   write(root, 'design/polish-1.json', { question, answer: '你定', chosen: '放大第一步提示', requirementId: 'R2' });
   write(root, 'requirements.json', { ...contract, frozen: true, userWords: `${contract.userWords}\n你定`,
     requirements: [...contract.requirements, { id: 'R2', source: 'user', text: '放大第一步提示', assumed: true, check: { kind: 'visual' } }] });
-  assert.match(run('next', root).stdout, /步骤 2\/4: 制作首个可玩版本并试玩/);
+  const nextPolish = run('next', root).stdout;
+  assert.match(nextPolish, /步骤 2\/4: 制作并验证可玩版本/);
+  assert.match(nextPolish, /--profile portfolio --level basic/);
   assert.equal(existsSync(path.join(root, 'design/kickoff.json')), false);
   assert.equal(existsSync(path.join(root, 'design/concept-pick.json')), false);
-});
-
-test('a delivered flow game starts a concrete polish round with fresh review and verification', async (t) => {
-  const root = readyForTemplate();
-  legacy(root);
-  t.after(() => rmSync(path.dirname(root), { recursive: true, force: true }));
-  const manifest = { id: 'bubble', title: 'Bubble', version: '0.1.0', entry: 'game/index.html', anim, claims: { agents: false } };
-  write(root, 'ga.json', manifest);
-  write(root, manifest.entry, '<!doctype html><title>Bubble</title>');
-  const buildDigest = playableIdentity(root, manifest).digest;
-  const shots = shotFixture(root, buildDigest);
-  const runtime = runtimeDigest(manifest);
-  const slice = { scores: passing('yard').scores, evidence: quotes, reviewer: 'independent reviewer', shots, buildDigest, runtimeDigest: runtime };
-  const checks = verifyFixture(root, { scope: 'subset' });
-  const decisions = [decision('target', 'approve', 'approve style'),
-    { ...decision('greybox', 'approve', 'played'), buildDigest, runtimeDigest: runtime }];
-  const overrides = { spec: { status: 'PENDING', summary: 'Waiting for reviewer.', details: {} } };
-  write(root, 'production/adoption.json', { version: 1, game: 'bubble', entry: manifest.entry });
-  write(root, 'design/slice-scores.json', slice);
-  write(root, 'qa/subsets/quick/verification.json', checks);
-  write(root, 'production/checkpoints.json', { version: 1, decisions });
-  const saved = verifyFixture(root, { overrides });
-  const disclosure = verificationDisclosure(saved.suites, (id) => `npx --no-install ga verify . --only ${id}`, 'zh-CN');
-  write(root, 'qa/verification.json', saved);
-  assert.equal(flowStatus(root).current.id, 'verify', 'a legacy report needs a rerun before hand-over');
-  write(root, 'qa/verification.json', { ...saved, notVerified: disclosure });
-  const handover = run('next', root);
-  assert.match(handover.stdout, /步骤 9\/9: 交付可玩版本/);
-  assert.match(handover.stdout, /逐字附上报告末尾的验证缺口/);
-  assert.match(handover.stdout, /出处支持待独立复核/);
-  assert.match(handover.stdout, /本项目未提出真人学习效果主张/);
-  assert.ok(handover.stdout.endsWith(`${disclosure}\n`));
-
-  const handoverReceipt = 'qa/sessions/hand-over.json';
-  const { deliveryIdentity, handover: { environment } } = JSON.parse(run('next', root, '--json').stdout);
-  assert.equal(environment.status, 'NOT_APPLICABLE');
-  assert.deepEqual(deliveryIdentity, { buildDigest, disclosureDigest: `sha256:${sha(disclosure)}` });
-  const server = await serve(root);
-  t.after(() => server.close());
-  const sent = { version: 1, ...deliveryIdentity, link: server.base + '/game/index.html',
-    route: 'loopback', verifiedAt: new Date().toISOString() };
-  write(root, handoverReceipt, { ...sent, buildDigest: 'sha256:older' });
-  const stale = run('next', root, '--delivered', handoverReceipt);
-  assert.equal(stale.status, 2, stale.stderr);
-  assert.match(stale.stderr, /delivery receipt needs.*buildDigest/);
-  assert.equal(existsSync(path.join(root, 'qa/sessions/flow-delivery-1.json')), false);
-  write(root, handoverReceipt, sent);
-  const delivered = await recordDelivery(root, handoverReceipt);
-  assert.equal(delivered.current.id, 'delivered');
-  assert.equal(delivered.delivery.link, sent.link);
-  assert.equal(delivered.delivery.preview.scope, server.base + '/');
-  assert.equal(delivered.delivery.preview.runtimeDigest, runtimeDigest(manifest));
-  assert.equal(delivered.stages.at(-1).status, 'done');
-  assert.deepEqual(JSON.parse(run('next', root, '--delivered', handoverReceipt, '--json').stdout).delivery, delivered.delivery);
-  assert.match(run('next', root).stdout, /已交付 http/);
-  rmSync(path.join(root, 'qa/verification.json'));
-  assert.equal(flowStatus(root).current.id, 'delivered', 'the verified delivery stays terminal after its working report is removed');
-  write(root, 'qa/verification.json', { ...saved, notVerified: disclosure });
-
-  const request = '把结算画面的字号放大';
-  const started = run('start', root, request, '--json');
-  assert.equal(started.status, 0, started.stderr);
-  const state = JSON.parse(started.stdout);
-  assert.equal(state.mode, 'polish');
-  assert.equal(state.round, 2);
-  assert.equal(state.current, 'slice');
-  assert.match(state.stages[1].problems[0], /score polish round 2/);
-  assert.equal(read(root, 'requirements.json').requirements.at(-1).quote, request);
-  assert.equal(read(root, 'requirements.json').frozen, true);
-  assert.deepEqual(read(root, 'design/kickoff.json'), kickoff);
-  assert.deepEqual(read(root, 'design/concept-scores.json'), { ...scores, conceptDigest: sha(conceptMd) });
-
-  write(root, 'design/slice-scores.json', { ...slice, round: 2 });
-  assert.match(flowStatus(root).stages[1].problems[0], /no quick check/);
-  const at = read(root, 'production/flow.json').startedAt;
-  write(root, 'qa/subsets/quick/verification.json', { ...checks, at });
-  assert.match(flowStatus(root).stages[1].problems[0], /independent reviewer must identify/);
-  write(root, 'production/checkpoints.json', { version: 1, decisions: [...decisions, { ...decisions[1], round: 2, at }] });
-  assert.match(flowStatus(root).stages[2].problems[0], /full verification for polish round 2/);
-  write(root, 'qa/verification.json', { ...verifyFixture(root, { at, overrides }), notVerified: disclosure });
-  assert.match(run('next', root).stdout, /outstanding independent requirements review/);
-  const reviewed = verifyFixture(root, { at });
-  const updated = verificationDisclosure(reviewed.suites, id => `npx --no-install ga verify . --only ${id}`, 'zh-CN');
-  write(root, 'qa/verification.json', { ...reviewed, notVerified: updated });
-  const polished = run('next', root);
-  assert.match(polished.stdout, /步骤 4\/4: 交付可玩版本/);
-  assert.match(polished.stdout, /方向是否合适，以及最想先改什么/);
-  assert.ok(polished.stdout.endsWith(`${updated}\n`));
-  assert.equal(run('start', root, 'Shorten the timer').status, 0);
-  assert.equal(read(root, 'production/flow.json').round, 3);
 });
 
 test('the delivery check binds the normal reachable link to both runtime and playable bytes', async (t) => {
@@ -868,11 +873,13 @@ test('the delivery check binds the normal reachable link to both runtime and pla
 
 function classroomProject(t, mode) {
   const root = readyForTemplate();
-  legacy(root); // Exercise classroom delivery with the existing v1 approval fixture.
   t.after(() => rmSync(path.dirname(root), { recursive: true, force: true }));
   const manifest = { id: 'bubble', title: 'Bubble', genre: 'Puzzle', version: '0.1.0', entry: 'game/index.html',
     platforms: ['desktop'], i18n: { default: 'en', locales: ['en'] }, claims: { knowledge: false, agents: false }, anim };
-  write(root, 'design/kickoff.json', { ...kickoff, chosen: { ...kickoff.chosen, deliveryMode: mode } });
+  const k = read(root, 'design/kickoff.json');
+  const answer = mode === 'offline-file' ? 'A A A A A B A A' : 'A A A A A C A A';
+  write(root, 'design/kickoff.json', { ...k, answer, assumed: [], chosen: { ...k.chosen, deliveryMode: mode } });
+  write(root, 'requirements.json', { ...requirements, userWords: `${requirements.userWords}\n${answer}`, requirements: [{ ...requirements.requirements[0], quote: answer }] });
   write(root, 'ga.json', manifest);
   write(root, 'LICENSE', 'Private test fixture distribution terms.');
   write(root, manifest.entry, `<!doctype html><html lang="en"><title>Bubble</title>
@@ -894,20 +901,8 @@ function classroomProject(t, mode) {
   write(root, 'qa/offline-route.json', { version: 1, first: [click('#move')], finish: [click('#finish')],
     restart: [click('#retry')], firstState: { source: 'state', path: ['turn'], equals: 1 }, result: { target: '#result', text: 'Complete' } });
   write(root, 'production/adoption.json', { version: 1, game: manifest.id, entry: manifest.entry });
-  const decisions = [decision('target', 'approve', 'approve style')];
   const refresh = () => {
-    const flow = read(root, 'production/flow.json');
-    const { digest: buildDigest } = playableIdentity(root, read(root, 'ga.json'));
-    const shots = shotFixture(root, buildDigest);
-    const at = new Date().toISOString();
-    const runtime = runtimeDigest(read(root, 'ga.json'));
-    write(root, 'design/slice-scores.json', { scores: passing('yard').scores, evidence: quotes,
-      reviewer: 'independent reviewer', shots, buildDigest, runtimeDigest: runtime, round: flow.round });
-    write(root, 'production/checkpoints.json', { version: 1, decisions: [...decisions,
-      { ...decision('greybox', 'approve', 'played'), round: flow.round, buildDigest, runtimeDigest: runtime, at }] });
-    write(root, 'qa/subsets/quick/verification.json', verifyFixture(root, { scope: 'subset', at }));
-    const report = verifyFixture(root, { at });
-    write(root, 'qa/verification.json', { ...report, notVerified: verificationDisclosure(report.suites, () => 'ga verify .', 'zh-CN') });
+    write(root, 'qa/verification.json', basicFixture(root));
   };
   refresh();
   return { root, manifest, refresh };
@@ -950,8 +945,8 @@ test('a classroom hand-over sends the real exported file and re-exports for a ne
 
   const fullReport = read(root, 'qa/verification.json');
   write(root, 'qa/verification.json', { ...fullReport, scope: 'subset' });
-  assert.equal(flowStatus(root).current.id, 'verify');
-  assert.match(verifyProblems(root).join('\n'), /full default-profile ga verify/);
+  assert.equal(flowStatus(root).current.id, 'slice');
+  assert.match(verifyProblems(root).join('\n'), /full ga verify/);
   write(root, 'qa/verification.json', fullReport);
 
   rmSync(artifact);
@@ -1012,7 +1007,10 @@ test('the classroom link trial rejects same-machine URLs before recording a firs
 });
 
 test('a reachable classroom link opens and accepts the first real move before hand-over', async (t) => {
-  const address = Object.values(networkInterfaces()).flat().find((row) => row.family === 'IPv4' && !row.internal)?.address;
+  // A tunnel can appear before the LAN interface and intercept the fixture's own requests.
+  const interfaces = networkInterfaces();
+  const address = addresses(interfaces)[0]?.ip ??
+    Object.values(interfaces).flat().find((row) => row.family === 'IPv4' && !row.internal)?.address;
   if (!address) return t.skip('no non-loopback IPv4 interface for the local classroom link fixture');
   const { root, manifest } = classroomProject(t, 'classroom-link');
   const served = new Map([['/ga.json', 'application/json'], [`/${manifest.entry}`, 'text/html'], ['/game/play.js', 'text/javascript']]);
@@ -1038,7 +1036,7 @@ test('a reachable classroom link opens and accepts the first real move before ha
 });
 
 test('a recorded delivery can open a scoped round after a working copy edit', (t) => {
-  for (const [request, stage] of [['Make the result text larger', 'slice'], ['Change the visual style', 'style'], ['Add a new mechanic', 'concept']]) {
+  for (const [request, stage] of [['Make the result text larger', 'slice'], ['Change the visual style', 'slice'], ['Add a new mechanic', 'concept']]) {
     const root = readyForTemplate();
     t.after(() => rmSync(path.dirname(root), { recursive: true, force: true }));
     const manifest = { id: 'bubble', title: 'Bubble', version: '0.1.0', entry: 'game/index.html', anim };
@@ -1058,4 +1056,41 @@ test('a recorded delivery can open a scoped round after a working copy edit', (t
     assert.equal(result.round, 2);
     assert.deepEqual(result.historicalDelivery, historical.historicalDelivery);
   }
+});
+
+test('next prepares public passing cards without inventing a choice or replacing the actual question', t => {
+  const { root } = sourceProject(t);
+  const get = () => JSON.parse(run('next', root, '--json').stdout);
+  const { pickDraft } = get();
+  assert.deepEqual(pickDraft.optionMap.map(r => r.concept), ['yard', 'bath']);
+  assert.deepEqual(Object.keys(pickDraft).sort(), ['optionMap', 'question']);
+  assert.ok(!pickDraft.question.includes(passage.quote));
+  assert.ok(pickDraft.question.includes(agentTask.task));
+  assert.match(pickDraft.question, /recommended/);
+  assert.match(run('next', root).stdout, /pickDraft/);
+  assert.ok(!existsSync(path.join(root, 'design/concept-pick.json')));
+  assert.equal(pickedMechanic(root), '');
+  const selected = pickDraft.optionMap[1];
+  const receipt = { ...pickDraft, answer: 'B', concept: selected.concept, cardDigest: selected.cardDigest };
+  write(root, 'design/concept-pick.json', receipt);
+  assert.deepEqual(pickProblems(root), []);
+  const mechanic = pickedMechanic(root);
+  assert.match(mechanic, /neighbours to swap/);
+  assert.ok(mechanic.includes(cardKnowledge.consequence));
+  assert.ok(!mechanic.includes(passage.quote));
+  const catalog = path.join(root, 'catalog.json');
+  write(root, 'catalog.json', { version: 1, modules: [], starters: ['a-sorting', 'z-sorting-swap'].map(id =>
+    ({ id, source: { buildDigest: sha(id) }, archive: { url: id + '.zip' } })) });
+  const ranked = (...args) => JSON.parse(run('reuse', root, '--catalog', catalog, '--json', ...args).stdout);
+  const suggested = ranked();
+  assert.equal(suggested.query, REQUEST);
+  assert.equal(suggested.candidates[0].id, 'z-sorting-swap');
+  assert.deepEqual(read(root, 'qa/reuse/recommendation.json').candidates[0].mechanicMatches, ['swap']);
+  assert.equal(ranked('--query', REQUEST).candidates[0].id, 'a-sorting');
+  write(root, 'design/concept-pick.json', { ...receipt, cardDigest: 'stale' });
+  assert.equal(pickedMechanic(root), '');
+  write(root, 'design/concept-pick.json', { ...receipt, answer: 'A' });
+  assert.match(pickProblems(root).join(), /does not match/);
+  assert.equal(pickedMechanic(root), '');
+  assert.equal(get().pickDraft, undefined);
 });

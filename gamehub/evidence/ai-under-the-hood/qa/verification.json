@@ -1,0 +1,749 @@
+{
+  "version": 1,
+  "game": "ai-under-the-hood",
+  "gameVersion": "0.2.0",
+  "at": "2026-12-17T19:19:38.193Z",
+  "scope": "full",
+  "status": "PASS",
+  "suites": {
+    "packageSafety": {
+      "status": "PASS",
+      "summary": "Package inventory and entry checked",
+      "details": {
+        "problems": [],
+        "portfolio": true
+      }
+    },
+    "assets": {
+      "status": "PASS",
+      "summary": "1 asset files (code 1)",
+      "details": {
+        "problems": [],
+        "notes": [
+          "1 asset files (code 1)"
+        ],
+        "stats": {
+          "files": 1,
+          "pixelFiles": 0,
+          "bySource": {
+            "code": 1
+          }
+        }
+      }
+    },
+    "player": {
+      "status": "PASS",
+      "summary": "Repeated visible input transitions on each declared platform",
+      "details": {
+        "mode": "open",
+        "profiles": [
+          {
+            "platform": "desktop",
+            "errors": [],
+            "runs": [
+              [
+                {
+                  "step": 0,
+                  "observed": "Just say hi first: send the new message as it is.",
+                  "hash": "dfa3b66e"
+                },
+                {
+                  "step": 1,
+                  "observed": "🧾 Call #1: read 1k tokens · paid 1¢",
+                  "hash": "134e41f4"
+                },
+                {
+                  "step": 2,
+                  "observed": "It won't remember Maya. Tap this line so her name goes into the request.",
+                  "hash": "124fb506"
+                },
+                {
+                  "step": 3,
+                  "observed": "Now send it: the model sees the old chat again.",
+                  "hash": "dcf48f2e"
+                },
+                {
+                  "step": 4,
+                  "observed": "🧾 Call #3: read 3k tokens · paid 3¢",
+                  "hash": "13b111f4"
+                }
+              ],
+              [
+                {
+                  "step": 0,
+                  "observed": "Just say hi first: send the new message as it is.",
+                  "hash": "f5bb68c6"
+                },
+                {
+                  "step": 1,
+                  "observed": "🧾 Call #1: read 1k tokens · paid 1¢",
+                  "hash": "820b0a98"
+                },
+                {
+                  "step": 2,
+                  "observed": "It won't remember Maya. Tap this line so her name goes into the request.",
+                  "hash": "663048c3"
+                },
+                {
+                  "step": 3,
+                  "observed": "Now send it: the model sees the old chat again.",
+                  "hash": "5781dd7f"
+                },
+                {
+                  "step": 4,
+                  "observed": "🧾 Call #3: read 3k tokens · paid 3¢",
+                  "hash": "3386ee90"
+                }
+              ]
+            ],
+            "start": {
+              "variance": 3253.921868654761,
+              "colors": 106,
+              "hash": "484f8067"
+            }
+          },
+          {
+            "platform": "phone",
+            "errors": [],
+            "runs": [
+              [
+                {
+                  "step": 0,
+                  "observed": "Just say hi first: send the new message as it is.",
+                  "hash": "e044dc69"
+                },
+                {
+                  "step": 1,
+                  "observed": "🧾 Call #1: read 1k tokens · paid 1¢",
+                  "hash": "938845e"
+                },
+                {
+                  "step": 2,
+                  "observed": "It won't remember Maya. Tap this line so her name goes into the request.",
+                  "hash": "fd9d59ae"
+                },
+                {
+                  "step": 3,
+                  "observed": "Now send it: the model sees the old chat again.",
+                  "hash": "3f4c7bee"
+                },
+                {
+                  "step": 4,
+                  "observed": "🧾 Call #3: read 3k tokens · paid 3¢",
+                  "hash": "e248a330"
+                }
+              ],
+              [
+                {
+                  "step": 0,
+                  "observed": "Just say hi first: send the new message as it is.",
+                  "hash": "ab902671"
+                },
+                {
+                  "step": 1,
+                  "observed": "🧾 Call #1: read 1k tokens · paid 1¢",
+                  "hash": "297a184f"
+                },
+                {
+                  "step": 2,
+                  "observed": "It won't remember Maya. Tap this line so her name goes into the request.",
+                  "hash": "e57167c2"
+                },
+                {
+                  "step": 3,
+                  "observed": "Now send it: the model sees the old chat again.",
+                  "hash": "220b781"
+                },
+                {
+                  "step": 4,
+                  "observed": "🧾 Call #3: read 3k tokens · paid 3¢",
+                  "hash": "e248a330"
+                }
+              ]
+            ],
+            "start": {
+              "variance": 2010.8514169988339,
+              "colors": 169,
+              "hash": "bd2c948f"
+            }
+          }
+        ]
+      }
+    },
+    "audio": {
+      "status": "PASS",
+      "summary": "Verified live cue identity, visible impact, muted replay, and master true peak through both endings and retry.",
+      "details": {
+        "buildDigest": "sha256:21142de94cef4b68801b8ece91be654730ad26e0ba51e5d59bd47cd566e7bc5e",
+        "route": "qa/audio-route.json",
+        "skipped": {
+          "music": "A9 score transitions require the standalone music probe and a score sheet.",
+          "loudness": "A7 integrated loudness requires loudness: true and a representative 60 s mix."
+        },
+        "routeDigest": "d11efdf1c5c35c8e377dd2f4f1814fdbb7eade33a88a4ed6c4cb783a00fe52bd",
+        "mode": "on-start",
+        "scenes": [
+          {
+            "seed": 1001,
+            "muted": false,
+            "failures": [],
+            "errors": [],
+            "events": [
+              {
+                "event": "start",
+                "selector": "[data-ga-ui=\"start\"]",
+                "clickMs": 1532.2000000029802,
+                "reveal": {
+                  "id": "0-start-1",
+                  "at": 1571.4000000059605,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "cue": {
+                  "id": "start",
+                  "role": "ack",
+                  "observed": [
+                    {
+                      "id": "start",
+                      "t": 1572.5999999940395,
+                      "scheduledAt": 1601.9333333273728,
+                      "peakDb": -23.49960128169659,
+                      "audibleAt": 1584.0999999940395,
+                      "role": "ack",
+                      "occurrence": "0-start-1"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -24.414751415657857
+              },
+              {
+                "event": "success",
+                "selector": "#send",
+                "clickMs": 2123.0999999940395,
+                "reveal": {
+                  "id": "1-good-2",
+                  "at": 2587.0999999940395,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "cue": {
+                  "id": "good",
+                  "role": "contact",
+                  "observed": [
+                    {
+                      "id": "good",
+                      "t": 2554.2000000029802,
+                      "scheduledAt": 2583.5333333363137,
+                      "peakDb": -23.250618571690993,
+                      "audibleAt": 2563.5999999940395,
+                      "role": "contact",
+                      "occurrence": "1-good-2"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -24.165768696531977
+              },
+              {
+                "selector": "#send",
+                "clickMs": 3306,
+                "status": "playing",
+                "failures": []
+              },
+              {
+                "selector": "[data-card=\"mem-0\"]",
+                "clickMs": 4561,
+                "status": "playing",
+                "failures": []
+              },
+              {
+                "selector": "#send",
+                "clickMs": 4614.9000000059605,
+                "status": "playing",
+                "failures": []
+              },
+              {
+                "selector": "[data-card=\"mem-1\"]",
+                "clickMs": 5870.70000000298,
+                "status": "playing",
+                "failures": []
+              },
+              {
+                "event": "win",
+                "selector": "#send",
+                "clickMs": 5924.9000000059605,
+                "reveal": {
+                  "id": "5-win-6",
+                  "at": 7155.70000000298,
+                  "status": "won"
+                },
+                "status": "won",
+                "failures": [],
+                "cue": {
+                  "id": "win",
+                  "role": "win",
+                  "observed": [
+                    {
+                      "id": "win",
+                      "t": 7155.9000000059605,
+                      "scheduledAt": 7185.2333333392935,
+                      "peakDb": -23.122418172088665,
+                      "audibleAt": 7164,
+                      "role": "win",
+                      "occurrence": "5-win-6"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -24.0375681893238
+              },
+              {
+                "event": "retry",
+                "selector": "#again",
+                "clickMs": 7927.79999999702,
+                "reveal": {
+                  "id": "6-retry-7",
+                  "at": 7936,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "cue": {
+                  "id": "retry",
+                  "role": "ack",
+                  "observed": [
+                    {
+                      "id": "retry",
+                      "t": 7936,
+                      "scheduledAt": 7965.333333333333,
+                      "peakDb": -23.638500553186116,
+                      "audibleAt": 7944,
+                      "role": "ack",
+                      "occurrence": "6-retry-7"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -24.553650583033235
+              }
+            ],
+            "statusBeforeRetry": "won",
+            "startup": {
+              "firstInputMs": 1531.5,
+              "unlockInputMs": 1532.2000000029802,
+              "runningAtMs": [
+                1533.9000000059605,
+                1574.7000000029802
+              ],
+              "contaminated": false
+            },
+            "mix": {
+              "lufs": -37.65140510325848,
+              "momentary": -32.9865042869562,
+              "shortTerm": -37.14563642814625,
+              "peakDBFS": -21.804532579760462,
+              "dBTP": -21.78308381715056,
+              "seconds": 6.912
+            },
+            "capturedSampleRates": [
+              48000
+            ],
+            "uncapturedMedia": []
+          },
+          {
+            "seed": 1001,
+            "muted": true,
+            "failures": [],
+            "errors": [],
+            "events": [
+              {
+                "event": "start",
+                "selector": "[data-ga-ui=\"start\"]",
+                "clickMs": 1528.2999999970198,
+                "reveal": {
+                  "id": "0-start-1",
+                  "at": 1557.8999999910593,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "cue": {
+                  "id": "start",
+                  "role": "ack",
+                  "observed": [
+                    {
+                      "id": "start",
+                      "t": 1558.699999988079,
+                      "scheduledAt": 1564.0333333214123,
+                      "peakDb": -23.49960128169659,
+                      "audibleAt": 1585,
+                      "role": "ack",
+                      "occurrence": "0-start-1"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -24.414751415657857
+              },
+              {
+                "event": "success",
+                "selector": "#send",
+                "clickMs": 2213,
+                "reveal": {
+                  "id": "1-good-2",
+                  "at": 2670.5,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "selector": "#send",
+                "clickMs": 3392.8999999910593,
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "selector": "[data-card=\"mem-0\"]",
+                "clickMs": 4648.0999999940395,
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "selector": "#send",
+                "clickMs": 4702.0999999940395,
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "selector": "[data-card=\"mem-1\"]",
+                "clickMs": 5957.199999988079,
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "event": "win",
+                "selector": "#send",
+                "clickMs": 6009.699999988079,
+                "reveal": {
+                  "id": "5-win-6",
+                  "at": 7237.5,
+                  "status": "won"
+                },
+                "status": "won",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "event": "retry",
+                "selector": "#again",
+                "clickMs": 7994.29999999702,
+                "reveal": {
+                  "id": "6-retry-7",
+                  "at": 8003.0999999940395,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              }
+            ],
+            "statusBeforeRetry": "won",
+            "startup": {
+              "firstInputMs": 1527.7999999970198,
+              "unlockInputMs": 1528.2999999970198,
+              "runningAtMs": [
+                1529.7999999970198,
+                1559.7999999970198
+              ],
+              "contaminated": false
+            }
+          },
+          {
+            "seed": 1001,
+            "muted": false,
+            "failures": [],
+            "errors": [],
+            "events": [
+              {
+                "event": "start",
+                "selector": "[data-ga-ui=\"start\"]",
+                "clickMs": 1527.9000000059605,
+                "reveal": {
+                  "id": "0-start-1",
+                  "at": 1551.7999999970198,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "cue": {
+                  "id": "start",
+                  "role": "ack",
+                  "observed": [
+                    {
+                      "id": "start",
+                      "t": 1552.5,
+                      "scheduledAt": 1557.8333333333333,
+                      "peakDb": -23.49960128169659,
+                      "audibleAt": 1584.7000000029802,
+                      "role": "ack",
+                      "occurrence": "0-start-1"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -24.414751415657857
+              },
+              {
+                "selector": "#send",
+                "clickMs": 2110.2999999970198,
+                "status": "playing",
+                "failures": []
+              },
+              {
+                "selector": "#send",
+                "clickMs": 3370.4000000059605,
+                "status": "playing",
+                "failures": []
+              },
+              {
+                "event": "costly",
+                "selector": "#send",
+                "clickMs": 4627.0999999940395,
+                "reveal": {
+                  "id": "3-bad-4",
+                  "at": 5053.5999999940395,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "cue": {
+                  "id": "bad",
+                  "role": "mistake",
+                  "observed": [
+                    {
+                      "id": "bad",
+                      "t": 5053.79999999702,
+                      "scheduledAt": 5083.133333330353,
+                      "peakDb": -26.614088377953195,
+                      "audibleAt": 5064.70000000298,
+                      "role": "mistake",
+                      "occurrence": "3-bad-4"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -27.529238112176344
+              },
+              {
+                "event": "loss",
+                "selector": "#send",
+                "clickMs": 5806.5,
+                "reveal": {
+                  "id": "5-lose-6",
+                  "at": 7036.9000000059605,
+                  "status": "lost"
+                },
+                "status": "lost",
+                "failures": [],
+                "cue": {
+                  "id": "lose",
+                  "role": "loss",
+                  "observed": [
+                    {
+                      "id": "lose",
+                      "t": 7036.9000000059605,
+                      "scheduledAt": 7066.2333333392935,
+                      "peakDb": -23.199201292863272,
+                      "audibleAt": 7044.5999999940395,
+                      "role": "loss",
+                      "occurrence": "5-lose-6"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -24.11435141585318
+              },
+              {
+                "event": "retry",
+                "selector": "#again",
+                "clickMs": 7791.4000000059605,
+                "reveal": {
+                  "id": "6-retry-7",
+                  "at": 7803.5,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "cue": {
+                  "id": "retry",
+                  "role": "ack",
+                  "observed": [
+                    {
+                      "id": "retry",
+                      "t": 7803.5999999940395,
+                      "scheduledAt": 7832.933333327373,
+                      "peakDb": -23.638500553186116,
+                      "audibleAt": 7824.0999999940395,
+                      "role": "ack",
+                      "occurrence": "6-retry-7"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -24.553650583033235
+              }
+            ],
+            "statusBeforeRetry": "lost",
+            "startup": {
+              "firstInputMs": 1527.5999999940395,
+              "unlockInputMs": 1527.9000000059605,
+              "runningAtMs": [
+                1528.5999999940395,
+                1553.4000000059605
+              ],
+              "contaminated": false
+            },
+            "mix": {
+              "lufs": -38.842586670663685,
+              "momentary": -35.66858050268278,
+              "shortTerm": -38.47893947392795,
+              "peakDBFS": -19.65465428642581,
+              "dBTP": -19.555464445473703,
+              "seconds": 6.741333333333333
+            },
+            "capturedSampleRates": [
+              48000
+            ],
+            "uncapturedMedia": []
+          },
+          {
+            "seed": 1001,
+            "muted": true,
+            "failures": [],
+            "errors": [],
+            "events": [
+              {
+                "event": "start",
+                "selector": "[data-ga-ui=\"start\"]",
+                "clickMs": 1530.5,
+                "reveal": {
+                  "id": "0-start-1",
+                  "at": 1555.5,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "cue": {
+                  "id": "start",
+                  "role": "ack",
+                  "observed": [
+                    {
+                      "id": "start",
+                      "t": 1556.2000000029802,
+                      "scheduledAt": 1561.5333333363135,
+                      "peakDb": -23.49960128169659,
+                      "audibleAt": 1583.9000000059605,
+                      "role": "ack",
+                      "occurrence": "0-start-1"
+                    }
+                  ]
+                },
+                "masterPeakDBFS": -24.414751415657857
+              },
+              {
+                "selector": "#send",
+                "clickMs": 2215.7000000029802,
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "selector": "#send",
+                "clickMs": 3471.7000000029802,
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "event": "costly",
+                "selector": "#send",
+                "clickMs": 4725.79999999702,
+                "reveal": {
+                  "id": "3-bad-4",
+                  "at": 5154.29999999702,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "event": "loss",
+                "selector": "#send",
+                "clickMs": 5905.5,
+                "reveal": {
+                  "id": "5-lose-6",
+                  "at": 7136.600000008941,
+                  "status": "lost"
+                },
+                "status": "lost",
+                "failures": [],
+                "masterPeakDBFS": -200
+              },
+              {
+                "event": "retry",
+                "selector": "#again",
+                "clickMs": 7890.600000008941,
+                "reveal": {
+                  "id": "6-retry-7",
+                  "at": 7903.4000000059605,
+                  "status": "playing"
+                },
+                "status": "playing",
+                "failures": [],
+                "masterPeakDBFS": -200
+              }
+            ],
+            "statusBeforeRetry": "lost",
+            "startup": {
+              "firstInputMs": 1530.1000000089407,
+              "unlockInputMs": 1530.5,
+              "runningAtMs": [
+                1531.6000000089407,
+                1557.1000000089407
+              ],
+              "contaminated": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "digest": "sha256:68bf2df7648ef1c981f6e49e653ebe143fc0aa268bc128e03498389efc166adf",
+  "evidenceDigest": "sha256:bcbae3819615d6a398fb28ade524026c386b4dc506f8366a25f7e619666afb44",
+  "profile": "portfolio",
+  "buildDigest": "sha256:21142de94cef4b68801b8ece91be654730ad26e0ba51e5d59bd47cd566e7bc5e",
+  "runtimeDigest": "4d68dc668d7e62b9691cbcc216cb90b2058845d2e9e68bdcff4cfe85b7e9ed28",
+  "evidenceSet": {
+    "id": "player",
+    "version": 4,
+    "buildDigest": "sha256:21142de94cef4b68801b8ece91be654730ad26e0ba51e5d59bd47cd566e7bc5e"
+  },
+  "qualifications": {
+    "safety": "PASS",
+    "playability": "PASS",
+    "review": "PENDING",
+    "capabilities": {
+      "agents": "NOT_APPLICABLE",
+      "environment": "NOT_APPLICABLE",
+      "determinism": "NOT_APPLICABLE",
+      "training": "NOT_APPLICABLE",
+      "harness": "NOT_APPLICABLE",
+      "teaching": "NOT_APPLICABLE",
+      "audio": "PASS"
+    }
+  },
+  "level": "auto",
+  "admissionProblems": [],
+  "notVerified": "Not verified\n- audio.music (NOT_RUN) — A9 score transitions require the standalone music probe and a score sheet.\n  Run: '/tmp/claude-501/gim/py/bin/python' -m ga_harness.audio.audio_check '/tmp/claude-501/gim/goldfish-in-the-machine' --ceremonies '/private/tmp/claude-501/gim/release-evidence/ai-under-the-hood/qa/audio/ceremonies.json' --music '/private/tmp/claude-501/gim/release-evidence/ai-under-the-hood/qa/audio/music-cues.json'\n- audio.loudness (NOT_RUN) — A7 integrated loudness requires loudness: true and a representative 60 s mix.\n  Run: npx --no-install ga verify '/tmp/claude-501/gim/goldfish-in-the-machine' --profile portfolio --level auto --evidence-dir '/private/tmp/claude-501/gim/release-evidence/ai-under-the-hood' --only audio\nBeyond these checks: real players’ learning, long play sessions, and devices outside the platforms declared in ga.json."
+}

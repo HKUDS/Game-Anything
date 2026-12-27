@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>计算角色挥击的循环节拍</title>
+<style>body{margin:6vh auto;width:84%;background:#f8f5ed;color:#253934;font:20px/1.55 system-ui}button{font:inherit;background:#1f594e;color:white;padding:6px 18px;border:0;border-radius:6px}pre{white-space:pre-wrap;max-height:38vh;overflow:auto;background:white;padding:14px}</style>
+<h2>计算角色挥击的循环节拍</h2><p>以帧计，周期须为正，接近阶段可能返回负值。</p><button>切换输入</button>
+<pre id="input"></pre><pre id="output"></pre>
+<script type="module">
+import {swingBeat} from './behavior.mjs';
+const samples=[[{"tick": 12, "approach": 10, "tempo": {"rapid": false, "cycle": 8}}], [{"tick": 17, "approach": 10, "tempo": {"rapid": false, "cycle": 8}}]];
+let i=0;
+function render(){
+ const args=structuredClone(samples[i]);
+ document.querySelector('#input').textContent='swingBeat('+JSON.stringify(args).slice(1,-1)+')';
+ document.querySelector('#output').textContent=JSON.stringify(swingBeat(...args),null,2);
+}
+document.querySelector('button').onclick=()=>{i=1-i;render()};
+render();
+</script>

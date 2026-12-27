@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "resourceId": "objection",
+  "revision": "sha256:db23ec7601a7083e29292924c6239f5ae335b881ab436210563cec74139082e5",
+  "derivativeBuild": "sha256:c473a9c55e210d4fcdebc12c303a0c9fd8729d01d241068b8fdbf161c69771ec",
+  "executed": true,
+  "dimensions": {
+    "visual": "unverified",
+    "audio": "unverified",
+    "interaction": "unverified",
+    "mechanics": "unverified",
+    "efficiency": "unknown"
+  },
+  "evidence": [
+    {
+      "path": "execution.json",
+      "sha256": "d09840f3b0d789e5c8bfd55dc9a97187c6f7b2acc20aa7e314d90e85e26fc97d"
+    }
+  ],
+  "limitations": [
+    "Execution alone gives no benefit estimate."
+  ]
+}

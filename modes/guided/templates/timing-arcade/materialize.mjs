@@ -197,7 +197,7 @@ export function timingArcadeFiles(sourceConfig, sourceTheme, options = {}) {
     'game/assets/manifest.json': json({ assets: pinned.assets }),
     'game/ga-kernel.js': kernel,
     'game/shell.css': read('../_shared/shell.css'), 'game/tutorial.css': read('../_shared/tutorial.css'),
-    'game/tutorial.mjs': read('../../skills/ga-ux-flow/kit/tutorial.mjs'),
+    'game/tutorial.mjs': read('../../../../integrations/skills/ga-ux-flow/kit/tutorial.mjs'),
     ...Object.fromEntries(['shell.js', 'scene.js'].map((file) => ['game/' + file, read('game/' + file)])),
     'game/scene.css': read('game/scene.css') + (pack.id === 'bold-comic' ?
       '\n.target.contact { line-height: 1.2; }\n.target.contact .action-sub { margin-top: 7px; }\n' : ''),

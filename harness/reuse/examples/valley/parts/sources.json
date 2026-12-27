@@ -1,0 +1,100 @@
+{
+  "truss": {
+    "id": "f0fcb01846a4b67a",
+    "pack": "auto-bridge-9da1ee323140",
+    "license": "MIT",
+    "archive": "26b262fa83e5eae20238bd7714f050b4b301132503d2f50cd0c2a0e6883e5edf",
+    "input": "mechanic.mjs",
+    "sourceSHA256": "f32d32fcfe3ecf0ed22d3b12b62b9e26444ef273730fdb753aaa160443a38215",
+    "ranges": [
+      [
+        1,
+        15
+      ],
+      [
+        23,
+        46
+      ],
+      [
+        48,
+        195
+      ],
+      [
+        207,
+        241
+      ]
+    ],
+    "outputSHA256": "8560e5a98ef301dcf908176f1dd9e7ef2de5589b9f691cbca97b72579e347e86",
+    "changes": "Import the axle load pack and add a uniform static load comparison. Export layout, truck tests and constants. After a live repair resume checks from the next metre sample."
+  },
+  "lamps": {
+    "id": "a86e27d6fd2572c0",
+    "pack": "auto-circuits-009694e97574",
+    "license": "MIT",
+    "archive": "15668a9f1283a15fa3fdf0f4d01472204a065523ce43c3c27366e88ceb8cb7bf",
+    "input": "mechanic.mjs",
+    "sourceSHA256": "88f65af4e8d3114f82ee3b911313258d8a798d9e673f1e1129f6b23f2ad416b7",
+    "ranges": [
+      [
+        1,
+        4
+      ],
+      [
+        31,
+        31
+      ],
+      [
+        81,
+        110
+      ]
+    ],
+    "outputSHA256": "3c56318d7343512056a648c27edc893b443425fd65d7bb064c330ea644126abf",
+    "changes": "Expose the load and lamp equations for player-selected circuits."
+  },
+  "music": {
+    "id": "b726237d7278dccf",
+    "pack": "sound-chiptune",
+    "license": "MIT",
+    "archive": "4ec723d6bfe5f84b9b60115b14e8a1fca8b822fac6657e8527799f12e2a5818a",
+    "input": "public entry",
+    "sourceSHA256": "7e2a5d76ce32d85873b188a963acfa3e58a6b3776c89c10440099d94b593923b",
+    "ranges": [],
+    "outputSHA256": "7e2a5d76ce32d85873b188a963acfa3e58a6b3776c89c10440099d94b593923b"
+  },
+  "cues": {
+    "id": "5c483d90e78a6890",
+    "pack": "sound-cues",
+    "license": "MIT",
+    "archive": "3db000ee781f89ff9d5b2e9d2953d282d769df38248198d0a938a01b601cfc0f",
+    "input": "public entry",
+    "sourceSHA256": "352b331ad6a230434115b9f8c023ef528c582e40f3f4e2e7e1aa89ccc9a69d0f",
+    "ranges": [],
+    "outputSHA256": "352b331ad6a230434115b9f8c023ef528c582e40f3f4e2e7e1aa89ccc9a69d0f"
+  },
+  "transfer": {
+    "id": "f9ce8ff9915cbbb2",
+    "pack": "auto-orbit-525e967b5549",
+    "license": "MIT",
+    "archive": "8e1296212e90187d4db7e59d37b71e69ea05ced06baa351b36af0091dbac9cb7",
+    "input": "public entry",
+    "sourceSHA256": "921446e007ffa3b9017d1ed1df3c9fc5be5918459ae0eb177fe24fc9aa196b68",
+    "ranges": [],
+    "outputSHA256": "921446e007ffa3b9017d1ed1df3c9fc5be5918459ae0eb177fe24fc9aa196b68"
+  },
+  "type": {
+    "id": "3fdd1240866cb5c0",
+    "pack": "auto-hanzi-366a6c4ba5ad",
+    "license": "MIT",
+    "archive": "88152b61f6578d69a7a53345363adab20c64daf4c8e568bac832dfdc5d7736f2",
+    "input": "mechanic.mjs",
+    "sourceSHA256": "8e07175af26ef09868c49eab2001e1a3e6a9d71a487e6d95a7ae4815b8987f3b",
+    "ranges": [
+      [
+        1,
+        186
+      ]
+    ],
+    "outputSHA256": "39b52c3f880a5e5cb2764f694867c1e4966ec375a85c2e04ffd7b733b0e9aef2",
+    "changes": "Export the original seeded level generator, data, rack and controller before the duplicate adapter."
+  }
+}

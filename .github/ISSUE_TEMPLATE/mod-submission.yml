@@ -1,0 +1,64 @@
+name: Enhancement mod / 自有游戏增强模组
+description: Request review of a mod for a game the player owns / 提交自有游戏模组供审核
+title: "[Mod] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share an always-on change to ordinary play, with its source and permissions. This form requests review; it does not publish a download or mark a ZIP as tested.
+        提交日常游玩中持续生效的改动，并附源码及授权。本表单用于审核，不会发布下载或自动标记实机通过。
+        [Contribution steps / 投稿步骤](https://github.com/HKUDS/Game-Anything/blob/main/CONTRIBUTING.md#mods-for-games-you-own)
+  - type: input
+    id: target
+    attributes:
+      label: Owned game and host target / 自有游戏与运行目标
+      description: Game ID, edition, game version, platform, loader/version and required owned content. 游戏 ID、版本、平台、加载器及版本、所需已拥有内容。
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source URL and exact revision / 源码地址与确切版本
+      description: Link the public source and full commit SHA, or the proposed PR. Include the player ZIP SHA-256 if built. 填公开源码和完整提交 SHA，或拟提交的 PR；已构建时附玩家 ZIP 的 SHA-256。
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Player action and changed consequence / 玩家操作与新后果
+      description: Describe the normal save/world, changed rule, visible feedback and a control comparison. 写清常规存档或世界中的规则改动、可见反馈及对照。
+    validations:
+      required: true
+  - type: textarea
+    id: rights
+    attributes:
+      label: Code and asset permissions / 代码与素材授权
+      description: Give the SPDX license, LICENSE path/link, authors and permissions for every reused asset or base mod. Do not attach base-game files or private saves. 填 SPDX、LICENSE 路径或链接、作者及复用素材和底层模组的授权；不附原游戏文件或私人存档。
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Build and exact-ZIP host checks / 构建与确切 ZIP 的实机检查
+      description: Paste mod match/build/verify commands and actual results. For host checks include the target, reviewer, ZIP hash and case evidence; write not_run for anything not tested. 贴命令及真实结果；实机检查附目标、评审者、ZIP 摘要和用例证据，未测项写 not_run。
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Requested review status / 申请审核的状态
+      options:
+        - Source review; no release yet / 源码待审，尚无发布
+        - Untested player ZIP preview / 未经实机验证的玩家 ZIP 预览
+        - Exact player ZIP tested in its host / 确切玩家 ZIP 已在目标游戏实测
+    validations:
+      required: true
+  - type: checkboxes
+    id: submission-scope
+    attributes:
+      label: Submission scope / 投稿范围
+      options:
+        - label: I provide the submitted code's license and asset permissions; uploading does not grant rights to someone else's content. 已提供代码许可及素材授权；上传不会获得他人内容的权利。
+          required: true
+        - label: I have labelled pending host checks honestly; maintainer review, merge and deployment are separate steps. 已如实标出未测项；维护者审核、合并与部署是不同步骤。
+          required: true

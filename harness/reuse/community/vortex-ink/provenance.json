@@ -1,0 +1,12 @@
+{
+  "id": "local-vortex-ink",
+  "license": "MIT",
+  "version": "1.0.0",
+  "source": "harness/reuse/community/vortex-ink/index.mjs",
+  "sha256": "6ac9446287f5bf8d913ad889692e80feb8003e5614eb84b8e99a79403472810e",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "63a7b8ad74cee551c42b26bec04187cbc94fc1f75d13289a2ff800ff951c8044",
+    "index.mjs": "6ac9446287f5bf8d913ad889692e80feb8003e5614eb84b8e99a79403472810e"
+  }
+}

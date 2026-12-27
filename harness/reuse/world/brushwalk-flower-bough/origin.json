@@ -1,0 +1,34 @@
+{
+  "game": "brushwalk",
+  "version": "1.3.0",
+  "author": "Game-Anything contributors",
+  "roots": [
+    "almond"
+  ],
+  "sources": [
+    {
+      "path": "games/brushwalk/game/almond.js",
+      "symbol": "almond",
+      "lines": [
+        3,
+        138
+      ],
+      "sha256": "d1e65a1a05fa4837a0a28544866e75616dd03e13d562d31bc32124555a4a7bd5",
+      "license": "MIT"
+    }
+  ],
+  "api": "const item=create({THREE,scene,camera}); item.place(0,0,0,3,0); // 脚底中心x,y,z,最大边长,朝向弧度；自动加入场景。 item.root 为 Three.Group；item.dispose();",
+  "view": [
+    0,
+    1.6,
+    4,
+    0,
+    0.9,
+    0
+  ],
+  "engine": "THREE r187",
+  "source": "AST declaration closure",
+  "adapter": "reviewed host bindings",
+  "license": "MIT",
+  "licenseSHA256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+}

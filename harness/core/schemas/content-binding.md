@@ -10,7 +10,7 @@ ga init <dir> --adopt --id <id> --title "<title>" \
 ```
 
 The [input schema](content-binding.schema.json) defines the authored JSON. Pin `structure` to the
-template’s installed `modes/guided/skills/ga-game-design/structures/<template>.json` using its template ID,
+template’s installed `integrations/skills/ga-game-design/structures/<template>.json` using its template ID,
 version and the SHA-256 of the file bytes. Fill every slot with one operator, unit and the named
 parameters declared by that structure. Put translated art nouns, visual asset or symbol IDs and any
 cue copy in `roles`. The template owns the permitted roles and the set of locales it ships. An optional

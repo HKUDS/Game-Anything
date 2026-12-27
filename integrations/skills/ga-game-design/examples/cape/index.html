@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>落日海岬 · Sunset Run</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+body{margin:0;background:#211840;color:#fff8d9;overflow:hidden;font-family:system-ui,sans-serif;font-weight:700}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+button{color:inherit;background:#1b1838d9;border:0;font:inherit;cursor:pointer;padding:.6em 1em;box-shadow:0 3px #100e2b}
+button:active,.on{color:#191432;background:#ffda58;transform:translateY(2px)}
+#menu{display:flex;gap:8px;position:absolute;right:3%;top:max(18px,env(safe-area-inset-top));font-size:13px}
+#title{position:absolute;left:6%;top:7%;transform:skew(-10deg);pointer-events:none;filter:drop-shadow(3px 4px #251844)}
+h1{font-size:clamp(46px,min(8.5vw,13vh),142px);line-height:1;margin:0;letter-spacing:-.07em;font-weight:1000;color:#ffefd1;text-shadow:0 .05em #f34748,0 .09em #871e53}
+#title b{display:inline-block;background:#ed404b;padding:3px 12px;margin-top:12px;font-size:clamp(14px,2.4vh,26px);font-weight:950;letter-spacing:.17em}
+#title b:after{content:'';position:absolute;width:14%;height:100%;max-height:1.55em;background:repeating-linear-gradient(90deg,#ffe066 0 24%,transparent 24% 34%);margin-left:18px}
+#launch{position:absolute;bottom:max(3.4%,env(safe-area-inset-bottom));width:100%;text-align:center;text-shadow:1px 2px 2px #130e28}
+#go,#mirror{font-size:clamp(16px,2.3vh,24px);transform:skew(-9deg);padding:.57em 2em;letter-spacing:1px}
+#go{color:#211436;background:#ffdf5b;box-shadow:0 4px #dd6332,4px 7px #191433}
+#keys{margin-top:14px;font-size:clamp(12px,1.7vh,18px)}
+[hidden]{display:none!important}
+#hud{position:absolute;top:max(15px,env(safe-area-inset-top));left:3%;pointer-events:none;font-size:clamp(12px,2vh,20px);text-shadow:2px 2px #281a48;font-variant-numeric:tabular-nums}
+em{font:bold italic 2.4em/1 Arial;color:#ffe264}
+#clock{margin-left:1em}
+#track{margin-top:7px;background:#211734bf;width:min(40vw,300px);height:6px;position:relative}
+#track i{position:absolute;width:3px;height:10px;top:-2px;background:white}
+#track i:last-child{background:#ffdd43;width:6px;height:14px;top:-4px}
+#speed{position:absolute;bottom:5%;right:4%;text-align:right;font:bold italic clamp(15px,2.7vh,25px) Arial;text-shadow:2px 3px #24132e}
+#speed em{color:white}
+#tank{margin-top:6px;background:#211837;height:10px;transform:skew(-15deg);overflow:hidden}
+#fill{height:100%;background:#48faff}
+#call{position:absolute;top:23%;width:100%;text-align:center;font-size:clamp(18px,3.2vh,34px);font-style:italic;text-shadow:2px 2px #291337,0 0 8px #38132a}
+#turn{position:absolute;top:11%;width:100%;text-align:center;pointer-events:none}
+#turn span{display:inline-block;transform:skew(-10deg);background:#2a163de8;color:#ffdf56;padding:5px 14px;font-size:clamp(15px,2.3vh,20px)}
+#turn span:empty{display:none}
+#touch{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:4%;right:4%;display:none;gap:12px}
+#touch button{width:clamp(63px,11vw,94px);height:64px;font-size:25px;padding:0;border-radius:14px;border:2px solid #ffe6ba72}
+#touch button:last-child{margin-left:auto;font-size:17px;width:84px}
+#record{font-size:clamp(14px,2vh,20px);margin-bottom:14px}
+@media(pointer:coarse),(max-width:700px){
+ #touch{display:flex}#speed{top:18%;right:4%;bottom:auto;font-size:12px}#turn{top:12%}#call{top:27%}
+ #title{top:11%;left:7%}#title b{font-size:12px}#menu{font-size:12px;gap:5px}#menu button{padding:8px 11px}
+}
+@media(max-height:510px){#title{top:5%}#title h1{font-size:40px}#keys{display:none}#go,#mirror{font-size:14px;padding:.45em 2em}#record{margin-bottom:6px}#touch{bottom:12px}#touch button{height:54px}#speed{top:23%}#turn{top:4%}#call{top:18%}}
+</style>
+<canvas aria-label="落日海岸公路赛车"></canvas>
+<div id="title"><h1>落日海岬</h1><b>SUNSET RUN</b></div>
+<div id="hud" hidden><em id="rank">6</em> / 6 <span id="clock"></span><div id="track"></div></div>
+<div id="speed" hidden><em id="km">0</em> km/h<div id="tank"><div id="fill"></div></div></div>
+<div id="turn"><span></span></div><div id="call" role="status"></div>
+<div id="menu"><button id="sound">音效 开</button><button id="pause" hidden>暂停</button></div>
+<div id="launch"><div id="record"></div><button id="go">发车　▶</button> <button hidden id="mirror">反向弯道</button><div id="keys"></div></div>
+<div id="touch" hidden><button data-key="left">◀</button><button data-key="right">▶</button><button data-key="brake">刹车</button></div>
+<script src="race.js"></script><script src="scene.js"></script><script src="game.js"></script>
+</html>

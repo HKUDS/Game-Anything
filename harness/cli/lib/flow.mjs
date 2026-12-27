@@ -1,5 +1,12 @@
+import { listingMessage } from './listing-preview.mjs';
+import { safeRelative } from './reuse-files.mjs';
 import { creationMode } from '../../core/mode.mjs';
+import { creationLines } from './flow/next.mjs';
 import { nativeStages } from '../../../modes/native/workflow.mjs';
+import { lightweight, creationStage } from './flow/creation.mjs';
+import { FLOW_FILE, read } from './flow/state.mjs';
+import { recordHandover, deliveryFile, disclosureDigest, deliveryRecordShape, validDelivery, verifyDeliveryLink } from './flow/delivery.mjs';
+export { FLOW_FILE, verifyDeliveryLink };
 // The making flow behind `ga start` and `ga next`. A request such as "make a game about bubble sort"
 // becomes a project whose next step is always one command away. Each stage names the files it
 // expects, checks them, and only then hands out the next step, so a template is never applied
@@ -10,7 +17,7 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { inspectBuildSourceReview, inspectSourcePassage, SOURCE_REVIEW, sourceReviewProblem } from '../../evaluation/rule-sources.mjs';
-import { checkBible } from './art-recipe.mjs';
+import { BIBLE_FIELDS, checkBible } from './art-recipe.mjs';
 import { playableIdentity } from './blind.mjs';
 import { checkpointRuntimeDigest, greyboxMotionProblems, motionPlanProblems, sliceArtProblems } from './checkpoint.mjs';
 import { experienceGate, experienceSignals } from './experience-gate.mjs';
@@ -20,17 +27,15 @@ import { driveWitness, witnessMatches, witnessObservation } from './live-input.m
 import { boundAdoptionProblem, readProjectJsonBytes } from './init.mjs';
 import { lintRequirements } from '../../evaluation/suites.mjs';
 import { inputProfiles } from './cold-input.mjs';
-import { AUDIO_ROUTE } from './audio-suite.mjs';
 import { animPlanProblem } from './anim.mjs';
 import { canonicalLocale, gamePlatforms, localeConfig, platformViewport, readingUnits, tabletViewports } from './presentation.mjs';
 import { topicMatch } from './residue.mjs';
 import { nativePlayer, requestedCapabilities } from './qualifications.mjs';
-import { evidenceSetProblems, suiteApplicability, verificationDigest, verificationPlan, verificationStatus } from './registry.mjs';
+import { basicQualityProblems } from './basic-quality.mjs';
+import { evidenceSetProblems, suiteApplicability, verificationDigest, verificationPlan } from './registry.mjs';
 
-export const FLOW_FILE = 'production/flow.json';
-const FLOW_TIMELINE = 'qa/sessions/flow-timeline.json';
 // Records the flow writes into the game folder while it is made; `ga publish` still keeps them out of a release.
-export const FLOW_RECORDS = /^(?:production\/(?:flow|checkpoints|adoption)\.json|production\/evidence\/.+|design\/(?:kickoff|concept-scores|concept-pick|slice-scores|art-family|art-play|polish-\d+)\.json|design\/sources\/.+|design\/(?:concept|animation)\.md|qa\/audio(?:-route\.json|\/.+)|qa\/(?:environment|offline-route|play-experience|source-review)\.json|qa\/experience\/.+|qa\/sessions\/(?:flow-(?:timeline|delivery-\d+|classroom-\d+)\.json|classroom-[\w-]+\/.+))$/;
+export const FLOW_RECORDS = /^(?:production\/(?:flow|checkpoints|adoption)\.json|production\/evidence\/.+|design\/(?:kickoff|concept-scores|concept-pick|slice-scores|art-plan|art-family|art-play|polish-\d+)\.json|design\/sources\/.+|design\/(?:concept|animation)\.md|qa\/audio(?:-route\.json|\/.+)|qa\/(?:environment|offline-route|play-experience|source-review|quality-review)\.json|qa\/reuse\/(?:(?:recommendation|observation)\.json|case-\d+-(?:before|after|failure)\.png)|qa\/experience\/.+|qa\/sessions\/(?:creation-(?:budget|trial|replay-[0-9a-f-]{36})\.json|flow-creation\.jsonl|flow-discovery\.json|delivery-input\.json|flow-(?:timeline|delivery-\d+|classroom-\d+)\.json|classroom-[\w-]+\/.+))$/;
 export const ENVIRONMENT_REPORT = 'qa/subsets/env/verification.json';
 export const ENVIRONMENT_PLAN = 'qa/environment.json';
 const ENVIRONMENT_CARD = 'env-card.md';
@@ -40,20 +45,13 @@ const RUBRIC = ['experience target', 'dynamics chain', 'real decisions', 'knowle
 const PASS_TOTAL = 13;
 const DECISIONS = 2; // index of "real decisions" in RUBRIC
 const ROUTES = ['gen', 'local', 'open', 'code'];
-const SKILLS = fileURLToPath(new URL('../../../modes/guided/skills', import.meta.url));
+const SKILLS = fileURLToPath(new URL('../../../integrations/skills', import.meta.url));
 
-const read = (root, file) => {
-  const full = path.join(root, file);
-  if (!existsSync(full)) return undefined;
-  try { return JSON.parse(readFileSync(full, 'utf8')); } catch (error) { return { __error: error.message }; }
-};
 const text = (value) => typeof value === 'string' && value.trim().length > 0;
 const delegated = (value) => /^(?:你定|您定|你决定|你来定|听你的|you decide|up to you)[.!。！\s]*$/iu.test(value ?? '');
 const total = (scores) => scores.reduce((sum, score) => sum + score, 0);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const cardDigest = ({ id, title, card }) => createHash('sha256').update(json({ id, title, card })).digest('hex');
-const currentHandoff = (root) => read(root, FLOW_FILE)?.version >= 4;
-const sourceCards = (root) => read(root, FLOW_FILE)?.version >= 6;
 const agentSupport = (manifest) => manifest?.entry && nativePlayer(manifest)
   ? requestedCapabilities(manifest).environment : manifest?.claims?.agents !== false;
 const knowledgeShapes = new Set(JSON.parse(readFileSync(new URL('../../core/schemas/structure.schema.json', import.meta.url))).$defs.shape.enum);
@@ -147,8 +145,8 @@ function checkConcept(root) {
     problems.push('calibration: the obvious design must fail with "real decisions" at 0; if it does not, the scoring is too generous — rescore everything more strictly');
   }
   const concepts = Array.isArray(s.concepts) ? s.concepts : [];
-  const requiresPassage = sourceCards(root);
-  const agentCards = read(root, FLOW_FILE)?.version >= 7 && agentSupport(read(root, 'ga.json'));
+  const requiresPassage = isFlowProject(root);
+  const agentCards = isFlowProject(root) && agentSupport(read(root, 'ga.json'));
   const contract = requiresPassage ? read(root, 'requirements.json') : undefined;
   if (concepts.length < 3) problems.push('concepts: draft and score at least three different concepts');
   const ids = new Set();
@@ -169,13 +167,24 @@ function checkConcept(root) {
     }
     if (!scoreShape(c?.scores, label).length && passes(c.scores)) {
       const { options, why, payoff } = c.choiceRationale ?? {};
-      if (!Array.isArray(options) || options.length !== 2 || !text(why) || !substantiveQuote(why) || !text(payoff) ||
-          !options.every((option) => text(option?.move) && text(option?.consequence)) ||
-          flat(options[0].move) === flat(options[1].move) ||
-          flat(options[0].consequence) === flat(options[1].consequence) ||
-          ![...options.flatMap(({ move, consequence }) => [move, consequence]), payoff]
-            .every((phrase) => substantiveQuote(phrase) && flat(conceptText).includes(flat(phrase)))) {
-        problems.push(`${label}: choiceRationale needs two reachable moves, a distinct observable consequence for each and a payoff quoted from design/concept.md, plus why a player would choose either line`);
+      const issues = [];
+      if (!Array.isArray(options) || options.length !== 2) issues.push('options needs exactly two entries');
+      else {
+        for (const key of ['move', 'consequence']) {
+          if (flat(options[0]?.[key]) === flat(options[1]?.[key])) issues.push(`options must differ in ${key}`);
+        }
+      }
+      const quotes = [['payoff', payoff]];
+      if (Array.isArray(options)) options.forEach((option, i) => {
+        for (const key of ['move', 'consequence']) quotes.push([`options[${i}].${key}`, option?.[key]]);
+      });
+      for (const [field, phrase] of quotes) {
+        if (!text(phrase) || !substantiveQuote(phrase)) issues.push(`${field} needs 12 characters or 8 Chinese reading units`);
+        else if (!flat(conceptText).includes(flat(phrase))) issues.push(`${field} does not match design/concept.md`);
+      }
+      if (!text(why) || !substantiveQuote(why)) issues.push('why needs 12 characters or 8 Chinese reading units');
+      if (issues.length) {
+        problems.push(`${label}: choiceRationale needs two reachable moves, a distinct observable consequence for each and a payoff quoted from design/concept.md, plus why a player would choose either line. ${issues.join('. ')}`);
       }
       if (requiresPassage) problems.push(...conceptSourceProblems(root, c, digest, contract).map((problem) => `${label}: ${problem}`));
     }
@@ -186,7 +195,7 @@ function checkConcept(root) {
       if (!text(c?.card?.[field])) problems.push(`${label}: card.${field} is missing`);
     }
     if (agentCards) problems.push(...agentPlanProblems(c?.card?.agent).map((problem) => `${label}: card.agent: ${problem}`));
-    if (currentHandoff(root)) {
+    if (isFlowProject(root)) {
       const { device, object, cue, choice } = c?.card?.opening ?? {};
       const primary = read(root, 'design/kickoff.json')?.chosen?.primaryDevice ??
         (read(root, FLOW_FILE)?.mode === 'polish' ? gamePlatforms(read(root, 'ga.json') ?? {})[0] : undefined);
@@ -214,12 +223,12 @@ export function kickoffProblems(root) {
   for (const field of ['focus', 'audience', 'length', 'look']) if (!text(k.chosen?.[field])) problems.push(`chosen.${field} is missing`);
   if (!Array.isArray(k.chosen?.musts)) problems.push('chosen.musts: list what the person said the game must or must not have (empty list if none)');
   if (!Array.isArray(k.assumed)) problems.push('assumed: list the choices you made for the person (empty list if none)');
-  if (currentHandoff(root)) {
+  if (isFlowProject(root)) {
     if (!DEVICES.includes(k.chosen?.primaryDevice)) {
       problems.push('chosen.primaryDevice: record desktop, phone or tablet');
     }
     const fields = ['focus', 'audience', 'primaryDevice', 'length', 'look'];
-    if (read(root, FLOW_FILE)?.version >= 5 || k.chosen?.deliveryMode !== undefined) {
+    if (isFlowProject(root) || k.chosen?.deliveryMode !== undefined) {
       fields.splice(3, 0, 'deliveryMode');
       if (!DELIVERY_MODES.includes(k.chosen?.deliveryMode)) {
         problems.push('chosen.deliveryMode: record self, offline-file or classroom-link from the device question');
@@ -231,11 +240,18 @@ export function kickoffProblems(root) {
         problems.push('chosen.deliveryTarget: record devices including primaryDevice, school network constraints and the lowest browser/version. Record unknown details as "unknown".');
       }
     }
-    if (sourceCards(root)) fields.splice(0, 1, 'domainObject', 'focus', 'learningEvidence');
+    if (isFlowProject(root)) fields.splice(0, 1, 'domainObject', 'focus', 'learningEvidence');
     const map = k.optionMap;
-    if (!Array.isArray(map) || map.some((row) => !fields.includes(row?.field) ||
-      !text(row.value) || !shownOption(row, k.question))) {
-      problems.push('kickoff.optionMap: save the exact rendered options with field, label, value and rendered text');
+    const invalid = Array.isArray(map) ? map.findIndex(row => !fields.includes(row?.field) ||
+      !text(row.value) || !shownOption(row, k.question)) : -1;
+    if (!Array.isArray(map) || invalid >= 0) {
+      const row = map?.[invalid];
+      const why = !Array.isArray(map) ? 'missing array' : !fields.includes(row?.field) ? 'unknown field'
+        : !text(row.value) ? 'missing value' : !optionLabel.test(row.label ?? '') ? 'label must be one uppercase letter'
+        : !text(row.rendered) || !k.question?.includes?.(row.rendered) ? 'rendered must be copied verbatim from question'
+        : 'label must stand alone in the displayed text, e.g. A) option';
+      const at = invalid < 0 ? '' : `[${invalid}] ${row?.field ?? ''}`;
+      problems.push(`kickoff.optionMap${at}: ${why}. Save the actual options with field, label, value and rendered text. Never invent a choice.`);
     } else {
       const letters = delegated(k.answer) ? [] : (/^[A-Z](?:[A-Z]|[ ,，\/]+[A-Z])*[.!。！]?$/iu.test(k.answer?.trim() ?? '')
         ? k.answer.trim().toUpperCase().match(/[A-Z]/gu) : null);
@@ -257,7 +273,7 @@ export function kickoffProblems(root) {
     }
   }
   const req = read(root, 'requirements.json');
-  if (sourceCards(root)) {
+  if (isFlowProject(root)) {
     if (!text(k.chosen?.domainObject)) problems.push('chosen.domainObject: name the object or situation the player will judge');
     if (!['rules-only', 'assess-learning'].includes(k.chosen?.learningEvidence)) {
       problems.push('chosen.learningEvidence: record rules-only or assess-learning from the kickoff reply');
@@ -282,6 +298,38 @@ export function kickoffProblems(root) {
   return problems;
 }
 
+// Build only the public question and its exact option mapping. The host
+// must still ask the person and record their reply before choosing a card.
+function conceptPickDraft(root, flow, manifest) {
+  const previous = read(root, 'design/concept-pick.json');
+  if (previous && (flow.mode !== 'polish' || previous.round === flow.round)) return;
+  const scores = read(root, 'design/concept-scores.json');
+  if (!Array.isArray(scores?.concepts)) return;
+  const passing = scores.concepts.filter(c => !scoreShape(c?.scores, '').length && passes(c.scores));
+  const recommended = passing.find(c => c.id === scores.recommended);
+  if (!recommended || passing.length < 2) return;
+  const cards = passing.slice(0, 3);
+  if (!cards.includes(recommended)) cards[2] = recommended;
+  const zh = flow.lang === 'zh-CN';
+  const optionMap = cards.map((concept, i) => {
+    const { id, title, card } = concept;
+    const label = 'ABC'[i];
+    const { opening, knowledge } = card;
+    const mark = concept === recommended ? (zh ? '（推荐）' : ' (recommended)') : '';
+    const lines = [`${label}. ${title || id}${mark}`, card.role, card.decision,
+      card.firstScreenshot, [opening.object, opening.cue, opening.choice].join(' → '),
+      ...[knowledge.normal, knowledge.contrast].map(row => `${row.situation} → ${row.outcome}`),
+      knowledge.consequence, card.best10s];
+    if (agentSupport(manifest)) lines.push(card.agent.task);
+    return { label, concept: id, rendered: lines.join('\n'), cardDigest: cardDigest(concept) };
+  });
+  const prompt = zh ? '请回复选项字母，或回复“你定”采用推荐方案。'
+    : 'Reply with a letter or say “you decide” to choose the recommendation.';
+  const question = [...optionMap.map(row => row.rendered), prompt].join('\n\n');
+  return { question, optionMap, ...(flow.mode === 'polish' && { round: flow.round }) };
+}
+
+
 export function pickProblems(root) {
   const p = read(root, 'design/concept-pick.json');
   if (!p) return ['design/concept-pick.json is missing: show the person the passing concept cards and record their choice'];
@@ -294,7 +342,7 @@ export function pickProblems(root) {
     .filter((c) => !scoreShape(c?.scores, '').length && passes(c.scores)).map((c) => [c.id, c]));
   if (!passing.has(p.concept)) problems.push('concept must be the id of a passing concept from design/concept-scores.json');
   if (delegated(p.answer) && p.concept !== scores?.recommended) problems.push('a delegated concept pick must use the recommended concept');
-  if (currentHandoff(root)) {
+  if (isFlowProject(root)) {
     const chosen = passing.get(p.concept);
     const map = p.optionMap;
     if (!Array.isArray(map) || map.length < 2 || map.length > 3 ||
@@ -303,7 +351,7 @@ export function pickProblems(root) {
         map.some((row) => !shownOption(row, p.question) || !passing.has(row.concept))) {
       problems.push('concept-pick.optionMap: save the label, concept ID and exact rendered text for every card shown');
     } else {
-      const label = /^([A-Z])[.!。！]?$/iu.exec(p.answer?.trim() ?? '')?.[1]?.toUpperCase();
+      const label = /^([A-Z])[.!。！]?$/iu.exec(text(p.answer) ? p.answer.trim() : '')?.[1]?.toUpperCase();
       if (!map.some(({ concept }) => concept === p.concept) ||
           label && map.find((row) => row.label === label)?.concept !== p.concept) {
         problems.push('concept-pick: the recorded concept does not match the option shown for the reply');
@@ -316,7 +364,7 @@ export function pickProblems(root) {
           return !['object', 'cue', 'choice'].every((key) => text(opening?.[key]) && flat(rendered).includes(flat(opening[key])));
         });
         if (missing) problems.push(`concept-pick.optionMap: show the opening object, cue and choice on card ${missing.label}`);
-        if (sourceCards(root)) {
+        if (isFlowProject(root)) {
           const omitted = map.find(({ concept, rendered }) => {
             const { normal, contrast, consequence } = passing.get(concept).card?.knowledge ?? {};
             return ![normal?.situation, normal?.outcome, contrast?.situation, contrast?.outcome, consequence]
@@ -324,7 +372,7 @@ export function pickProblems(root) {
           });
           if (omitted) problems.push(`concept-pick.optionMap: show both cases and the visible consequence on card ${omitted.label}`);
         }
-        if (read(root, FLOW_FILE)?.version >= 7 && agentSupport(read(root, 'ga.json'))) {
+        if (isFlowProject(root) && agentSupport(read(root, 'ga.json'))) {
           const omitted = map.find(({ concept, rendered }) => {
             const task = passing.get(concept).card?.agent?.task;
             return !text(task) || !flat(rendered).includes(flat(task));
@@ -338,6 +386,17 @@ export function pickProblems(root) {
     }
   }
   return problems;
+}
+
+// Only a reviewed choice can refine the original request. Keep the card text local.
+export function pickedMechanic(root) {
+  const flow = read(root, FLOW_FILE);
+  if (flow?.creationMode !== 'guided' || flow.version !== 9 || pickProblems(root).length) return '';
+  const pick = read(root, 'design/concept-pick.json');
+  const row = read(root, 'design/concept-scores.json')?.concepts?.find(c => c.id === pick?.concept);
+  if (!row?.card || cardDigest(row) !== pick?.cardDigest) return '';
+  const { decision, opening, knowledge } = row.card;
+  return [decision, opening?.choice, knowledge?.consequence].filter(text).join(' ');
 }
 
 /** The latest owner decision for a checkpoint stage ('target' is the style review). */
@@ -364,9 +423,9 @@ function approved(d, label, how, digest, runtimeDigest) {
 
 export function artProblems(root) {
   const problems = [];
-  if (read(root, FLOW_FILE)?.version >= 3) problems.push(...motionPlanProblems(root));
+  if (isFlowProject(root)) problems.push(...motionPlanProblems(root));
   const bible = read(root, 'design/art-bible.json');
-  if (!bible) problems.push('design/art-bible.json is missing: run ga art bible <dir> and fill it');
+  if (!bible) problems.push('design/art-bible.json is missing: write it directly or use ga art bible <dir> for a blank template');
   else if (bible.__error) problems.push(`design/art-bible.json is not JSON: ${bible.__error}`);
   else problems.push(...checkBible(bible).map((p) => `art bible: ${p}`));
   const r = read(root, 'design/art-route.json');
@@ -387,6 +446,7 @@ export function artProblems(root) {
 }
 
 export function styleProblems(root, flow) {
+  flow ??= read(root, FLOW_FILE);
   const route = read(root, 'design/art-route.json');
   const problems = [];
   if (route?.route === 'open') {
@@ -402,8 +462,11 @@ export function styleProblems(root, flow) {
   }
   const round = flow?.mode === 'polish' ? flow.round : undefined;
   const decision = lastDecision(root, 'target', round);
+  // Personal reviews remain available, but new community flows do not require
+  // a named owner's approval or manufacture one when the checks pass.
+  if (!decision) return problems;
   const how = 'run ga shots <dir> --art, then open ga checkpoint <dir> style --still <key art> and record their verdict';
-  if (read(root, FLOW_FILE)?.version >= 2 && decision?.verdict === 'approve' &&
+  if (decision?.verdict === 'approve' &&
       !/^qa\/shots\/art-[a-f0-9-]{36}\/art\.json$/u.test(decision.artCapture ?? '')) {
     problems.push(`the style approval needs the in-engine first move: ${how}`);
   }
@@ -450,10 +513,7 @@ function templateProblems(root, flow) {
     const problem = boundAdoptionProblem(root, manifest, adopted, adoptionSelection(root, flow));
     if (problem) return [problem];
   }
-  const starter = [1, 2].includes(adopted?.version) && adopted.game === manifest.id && adopted.entry === manifest.entry ||
-    // Older projects have no receipt. Their starter rules and authored contract survive adoption.
-    existsSync(path.join(root, 'design/levels.json')) &&
-      (text(manifest.template) || existsSync(path.join(root, 'game/rules.js')) || ['godot', 'unity'].includes(manifest.engine));
+  const starter = [1, 2].includes(adopted?.version) && adopted.game === manifest.id && adopted.entry === manifest.entry;
   if (starter && ['godot', 'unity'].includes(manifest.engine) && !existsSync(path.join(root, 'game/web/index.html'))) {
     return ['Web export missing. Build trusted editor sources with ga build <dir>, then run ga verify <dir>.'];
   }
@@ -472,29 +532,48 @@ function capturedFrame(root, shot, digest, runtime) {
   return index.frames?.[shot] === createHash('sha256').update(readFileSync(file)).digest('hex');
 }
 
+/** Current pictures and target devices needed to invite the first player. */
+export function firstPlayableProblems(root) {
+  const manifest = read(root, 'ga.json');
+  const problems = targetDeviceProblems(root, manifest);
+  let digest, runtime;
+  try {
+    digest = playableIdentity(root, manifest).digest;
+    runtime = checkpointRuntimeDigest(manifest);
+  } catch (error) { return [...problems, `Cannot identify the build: ${error.message}`]; }
+  const folder = path.join(root, 'qa/shots');
+  const frames = existsSync(folder) ? readdirSync(folder).filter((name) => /^[a-f0-9-]{36}$/u.test(name))
+    .flatMap((name) => Object.keys(read(root, `qa/shots/${name}/path.json`)?.frames ?? {})) : [];
+  if (new Set(frames.filter((shot) => capturedFrame(root, shot, digest, runtime))).size < 3) {
+    problems.push('capture opening, mid-play and result images of the current build: run npx --no-install ga shots <dir>');
+  }
+  return problems;
+}
+
+function targetDeviceProblems(root, manifest) {
+  const problems = [];
+  const req = read(root, 'requirements.json');
+  if (classroomMode(root) && Array.isArray(kickoffChoice(root).deliveryTarget?.devices)) {
+    const missing = kickoffChoice(root).deliveryTarget.devices.filter((device) => !gamePlatforms(manifest ?? {}).includes(device));
+    if (missing.length) problems.push(`ga.json platforms must include the classroom targets ${missing.join(', ')}`);
+  }
+  for (const [device, words] of [['phone', /phone|mobile|手机|移动端/i], ['tablet', /tablet|ipad|平板/i]]) {
+    const requested = Array.isArray(req?.requirements) && req.requirements.some((r) => words.test(`${r?.text ?? ''} ${r?.quote ?? ''}`));
+    const missing = device === 'phone' ? Array.isArray(manifest?.platforms) && !manifest.platforms.includes(device)
+      : !(Array.isArray(manifest?.platforms) && manifest.platforms.includes(device));
+    if (requested && missing) problems.push(`a requirement asks for a ${device}, but ga.json platforms leaves out "${device}": add it so the ${device} checks run`);
+  }
+  return problems;
+}
+
 function sliceBuildProblems(root, round) {
   const s = read(root, 'design/slice-scores.json');
   if (!s) return ['design/slice-scores.json is missing: score the rubric again on the build'];
   if (s.__error) return [`design/slice-scores.json is not JSON: ${s.__error}`];
   const problems = scoreShape(s.scores, 'slice');
   if (round !== undefined && s.round !== round) problems.push(`slice: score polish round ${round} and set "round": ${round} in design/slice-scores.json`);
-  // A must that names a phone is checked on the phone screen, so the game has to keep phone as a platform.
-  const req = read(root, 'requirements.json');
-  const phone = /phone|mobile|手机|移动端/i;
-  const tablet = /tablet|ipad|平板/i;
   const manifest = read(root, 'ga.json');
-  if (classroomMode(root) && Array.isArray(kickoffChoice(root).deliveryTarget?.devices)) {
-    const missing = kickoffChoice(root).deliveryTarget.devices.filter((device) => !gamePlatforms(manifest ?? {}).includes(device));
-    if (missing.length) problems.push(`ga.json platforms must include the classroom targets ${missing.join(', ')}`);
-  }
-  if (Array.isArray(req?.requirements) && req.requirements.some((r) => phone.test(`${r?.text ?? ''} ${r?.quote ?? ''}`)) &&
-      Array.isArray(manifest?.platforms) && !manifest.platforms.includes('phone')) {
-    problems.push('a requirement asks for a phone, but ga.json platforms leaves out "phone": add it so the phone checks run');
-  }
-  if (Array.isArray(req?.requirements) && req.requirements.some((r) => tablet.test(`${r?.text ?? ''} ${r?.quote ?? ''}`)) &&
-      !(Array.isArray(manifest?.platforms) && manifest.platforms.includes('tablet'))) {
-    problems.push('a requirement asks for a tablet, but ga.json platforms leaves out "tablet": add it so the tablet checks run');
-  }
+  problems.push(...targetDeviceProblems(root, manifest));
   if (read(root, 'production/flow.json') && manifest?.entry) {
     const problem = animPlanProblem(manifest.anim);
     if (problem) problems.push(`animation preflight: ${problem}`);
@@ -535,43 +614,34 @@ function sliceBuildProblems(root, round) {
 
 export function sliceProblems(root, flow) {
   flow ??= read(root, FLOW_FILE);
-  const round = flow?.mode === 'polish' ? flow.round : undefined;
-  const problems = sliceBuildProblems(root, round);
-  const environment = !problems.length && flow && inspectEnvironment(root, { flow });
-  if (!problems.length) problems.push(...greyboxReviewProblems(root, flow, { environment }));
-  const d = lastDecision(root, 'greybox', round);
-  const manifest = read(root, 'ga.json');
-  const digest = problems.length ? undefined : playableIdentity(root, manifest).digest;
-  const runtime = digest && checkpointRuntimeDigest(manifest);
-  const legacyApproval = flow?.version === 1 && !d?.artCapture && d?.verdict === 'approve' &&
-    d.buildDigest === digest && d.runtimeDigest === runtime;
-  const artReview = flow?.version >= 1 && !legacyApproval;
-  if (!problems.length && artReview) problems.push(...sliceArtProblems(root, manifest));
-  if (!problems.length && artReview && d?.verdict !== 'approve') problems.push(...motionPlanProblems(root));
+  const problems = [...targetDeviceProblems(root, read(root, 'ga.json')),
+    ...basicQualityProblems(root, undefined, { since: flow?.mode === 'polish' ? flow.startedAt : undefined })];
   if (!problems.length) problems.push(...classroomProblems(root, flow, { firstOnly: true }));
-  const how = 'open npx --no-install ga checkpoint <dir> greybox and record their verdict';
-  if (!problems.length || d?.verdict === 'revise') {
-    problems.push(...approved(d, 'playable build', how, digest, runtime));
-    if (!problems.length && artReview && d.artCapture !== read(root, 'design/slice-scores.json').artReview.capture) {
-      problems.push(`the playable build approval is for an older build or review: ${how}`);
-    }
-    if (!problems.length && flow?.version >= 4 && (d.experienceDigest !==
-      createHash('sha256').update(readFileSync(path.join(root, 'qa/play-experience.json'))).digest('hex') ||
-      !['owner-played', 'owner-delegated'].includes(d.participation?.kind))) {
-      problems.push('refresh review for this revision: the owner verdict must use the current independent ticket and identify owner play or delegation');
-    }
-    if (!problems.length && environment?.required && d.environmentDigest !== environment.digest) {
-      problems.push('request review for this revision: the owner verdict must match the current environment evidence');
-    }
-    if (!problems.length && (d.motionCapture || flow?.version >= 3)) problems.push(...greyboxMotionProblems(root, manifest, d));
-  }
   return problems;
+}
+
+/** All deferred quality requirements retain their current-build checks. */
+export function deferredQualityProblems(root, flow) {
+  const round = flow.mode === 'polish' ? flow.round : undefined;
+  const problems = sliceBuildProblems(root, round);
+  if (problems.length) return problems;
+  problems.push(...greyboxReviewProblems(root, flow, { quality: true }));
+  if (problems.length) return problems;
+  const manifest = read(root, 'ga.json');
+  problems.push(...sliceArtProblems(root, manifest), ...motionPlanProblems(root));
+  if (problems.length) return problems;
+  const measured = read(root, 'qa/quality-review.json');
+  if (measured?.version !== 1 || measured.buildDigest !== playableIdentity(root, manifest).digest ||
+      measured.runtimeDigest !== checkpointRuntimeDigest(manifest) || measured.artCapture !== read(root, 'design/slice-scores.json')?.artReview?.capture ||
+      (round !== undefined && measured.round !== round)) {
+    return ['capture the current quality and motion evidence: run ga checkpoint <dir> greybox --quality'];
+  }
+  return greyboxMotionProblems(root, manifest, measured);
 }
 
 // Checks a player meets in the first two minutes; they pass before the person is asked to play.
 export const QUICK_CHECK = ['launch', 'render', 'input', 'controls', 'onboarding', 'readability', 'ux', 'outcome', 'difficulty', 'groundTruth', 'i18n'];
 // Checks that need a person, a model host or `ga trust`; the full run may leave them NOT_RUN.
-const WAITS_FOR_OTHERS = new Set(['blind', 'firstlook', 'mastery']);
 const statusOf = (suite) => suite?.status ?? suite;
 function measuredLearning(suite, buildDigest) {
   const { status, details } = suite?.details?.evidence ?? {};
@@ -614,6 +684,7 @@ export function verificationDisclosure(suites, commandFor, lang) {
 
 const hasDisclosure = (v) => {
   const block = String(v?.notVerified ?? '');
+  if (v?.level === 'basic') return block.trim().length > 0;
   const commands = [...block.matchAll(/^  (?:Run|运行): (.+)$/gm)].map((match) => match[1]);
   const pending = disclosureRows(v.suites).length;
   return commands.length === pending && block === verificationDisclosure(v.suites, () => commands.shift(), block.startsWith('尚未验证') ? 'zh-CN' : 'en');
@@ -730,19 +801,6 @@ function environmentScope(manifest, suite) {
   };
 }
 
-function measuredMastery(suite) {
-  const { comparison, stages, scenario, difficulty } = suite?.details ?? {};
-  if (suite?.status !== 'PASS' || !Array.isArray(stages) || stages.length < 2 ||
-      !Number.isSafeInteger(comparison?.n) || comparison.n < 1 ||
-      !Array.isArray(comparison.interval) || comparison.interval.length !== 2 ||
-      !comparison.interval.every(Number.isFinite) || comparison.interval[0] <= 0) return;
-  const policies = [stages[0], stages.at(-1)];
-  if (!policies.every((stage) => text(stage?.policy) && Number.isFinite(stage.successRate) &&
-      stage.runs?.length === comparison.n)) return;
-  return { policies: policies.map(({ policy, successRate }) => ({ policy, successRate })),
-    pairs: comparison.n, interval: comparison.interval, scenario, difficulty, split: 'heldout' };
-}
-
 function currentEnvironmentReport(root, context, since) {
   const file = localFile(root, ENVIRONMENT_REPORT);
   const report = file && lstatSync(file).isFile() && read(root, ENVIRONMENT_REPORT);
@@ -795,7 +853,7 @@ export function inspectEnvironment(root, { flow = read(root, FLOW_FILE), context
   if (!agentSupport(manifest)) return { required: false, problems: [], measured: { status: 'NOT_APPLICABLE' } };
   const authoredFile = localFile(root, ENVIRONMENT_PLAN);
   const authored = authoredFile && lstatSync(authoredFile).isFile() && read(root, ENVIRONMENT_PLAN);
-  const required = flow?.version >= 7 || Boolean(authored);
+  const required = Boolean(flow) || Boolean(authored);
   const problems = [];
   try { context ??= reportContext(root); } catch { return { required, problems: ['identify the playable build before measuring the environment'] }; }
   const report = currentEnvironmentReport(root, context, flow?.mode === 'polish' ? flow.startedAt : undefined);
@@ -813,7 +871,7 @@ export function inspectEnvironment(root, { flow = read(root, FLOW_FILE), context
   }
   const picked = read(root, 'design/concept-pick.json')?.concept;
   const selected = read(root, 'design/concept-scores.json')?.concepts?.find((candidate) => candidate.id === picked)?.card?.agent;
-  if (flow?.creationMode !== 'native' && flow?.version >= 7 && (selected?.capability !== authored.capability ||
+  if (flow?.creationMode !== 'native' && (selected?.capability !== authored.capability ||
       !caseFamilies(selected?.caseFamilies).every(({ id }) => authored.caseFamilies.some((row) => row.id === id)))) {
     problems.push(`${ENVIRONMENT_PLAN}: keep the capability and case family ids from the selected concept's agent task`);
   }
@@ -867,27 +925,29 @@ function currentReports(root, { manifest, plan, buildDigest, runtimeDigest }) {
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
-function currentExperience(root, context, suite, { signals, phase, since, guided }) {
+function currentExperience(root, context, suite, { signals, phase, since }) {
   const file = path.join(root, PLAY_EXPERIENCE_REPORT);
   const receipt = lstatSync(file, { throwIfNoEntry: false })?.isFile() ? readFileSync(file) : undefined;
   let startedAt;
   try { startedAt = receipt && JSON.parse(receipt).startedAt; } catch { /* The suite reports the invalid receipt. */ }
-  const device = kickoffChoice(root)?.primaryDevice ?? (guided ? gamePlatforms(context.manifest)[0] : undefined);
+  const device = kickoffChoice(root)?.primaryDevice ?? gamePlatforms(context.manifest)[0];
   const problems = experienceGate(suite, { ...context, receiptDigest: receipt && sha256(receipt),
     device, since, startedAt, signals, phase });
-  if (guided && phase === 'greybox' && !problems.length) {
+  if (phase === 'greybox' && !problems.length) {
     problems.push(...handoffExperienceProblems(root, context.manifest, context.buildDigest, device));
   }
   return problems;
 }
 
-export function greyboxReviewProblems(root, flow, { checkpoint = false, measuredExperience, environment } = {}) {
+export function greyboxReviewProblems(root, flow, { measuredExperience, environment, quality = false } = {}) {
   if (!flow) return [];
   let context;
   try { context = reportContext(root); } catch (error) { return [`Cannot identify the build: ${error.message}`]; }
   const { manifest } = context;
-  environment ??= inspectEnvironment(root, { flow, context });
-  if (environment.required && environment.problems.length) return environment.problems;
+  if (quality) {
+    environment ??= inspectEnvironment(root, { flow, context });
+    if (environment.required && environment.problems.length) return environment.problems;
+  }
   const since = flow.mode === 'polish' ? flow.startedAt : undefined;
   const diagnostics = currentReports(root, context);
   const reports = since ? diagnostics.filter((report) => Date.parse(report.at) >= Date.parse(since)) : diagnostics;
@@ -896,8 +956,6 @@ export function greyboxReviewProblems(root, flow, { checkpoint = false, measured
   const signals = [...new Set([...reviewSignals(diagnostics), ...experienceSignals(
     full?.runtimeDigest === context.runtimeDigest && full.buildDigest === context.buildDigest &&
       !full.infrastructureError ? full.suites : {})])].sort();
-  const guided = flow.version >= 4;
-  if (checkpoint && !guided && !signals.length) return [];
   const latest = reports.find((v) => QUICK_CHECK.every((id) => validReportSuite(manifest, id, v.suites?.[id], root)));
   const how = `run npx --no-install ga verify <dir> --only ${QUICK_CHECK.join(',')} before the person plays`;
   if (!latest) return [`no quick check of the current build and runtime (${context.buildDigest}): ${how}`];
@@ -916,15 +974,15 @@ export function greyboxReviewProblems(root, flow, { checkpoint = false, measured
     problems.push(`launch for ${context.buildDigest}: ${cause}${launch.url ? ' at ' + launch.url : ''}`);
   }
   if (input.status === 'PASS' && !live) problems.push(`the quick check lacks a live input result: ${how}`);
-  if (guided && latest.suites.controls.status === 'PASS') {
+  if (latest.suites.controls.status === 'PASS') {
     const profiles = Object.keys(inputProfiles(loadPackage(root)));
     const missing = profiles.filter((name) => latest.suites.controls.details.profiles?.[name]?.status !== 'PASS');
     if (missing.length) problems.push(`controls lacks measured results on ${missing.join(', ')}: ${how}`);
   }
-  if (!problems.length && (guided || signals.length)) {
+  if (!problems.length && quality) {
     const measured = reports.find((report) => report.suites?.experience);
     problems.push(...currentExperience(root, context, measuredExperience ?? measured?.suites.experience,
-      { signals, phase: 'greybox', since, guided }));
+      { signals, phase: 'greybox', since }));
   }
   return problems;
 }
@@ -970,82 +1028,14 @@ function handoverKnowledge(root, context, report) {
 export function handoverReview(root, flow, report) {
   const context = reportContext(root);
   const since = flow?.mode === 'polish' ? flow.startedAt : undefined;
-  const reportCurrent = report?.runtimeDigest === context.runtimeDigest && report.buildDigest === context.buildDigest;
-  const current = currentReports(root, context);
-  const signals = [...new Set([...reviewSignals(current), ...experienceSignals(reportCurrent ? report.suites : {})])].sort();
-  const guided = flow?.version >= 4;
-  const suite = reportCurrent ? report.suites?.experience : undefined;
-  const problems = guided || signals.length
-    ? currentExperience(root, context, suite, { signals, phase: 'handover', since, guided })
-    : [];
-  const environment = inspectEnvironment(root, { flow, context });
-  const full = reportCurrent && report.scope === 'full' && report.profile === 'default' && !report.infrastructureError &&
-    report.digest === verificationDigest(root) && report.suites;
-  const mastery = full && measuredMastery(full.mastery);
-  const measured = agentSupport(context.manifest) && full?.env
-    ? { ...environmentScope(context.manifest, full.env), capability: environment.measured?.capability,
-      ...(mastery && { mastery }),
-      ...(environment.digest && !environment.problems.length && { card: ENVIRONMENT_CARD }) }
-    : environment.measured;
-  if (environment.required) problems.push(...environment.problems);
-  const receipt = path.join(root, PLAY_EXPERIENCE_REPORT);
-  const sceneCurrent = suite?.details?.receiptDigest && lstatSync(receipt, { throwIfNoEntry: false })?.isFile() &&
-    suite.details.receiptDigest === sha256(readFileSync(receipt)) && suite.details.runtimeDigest === context.runtimeDigest &&
-    suite.details.buildDigest === context.buildDigest;
-  return { state: problems.length ? 'preview' : 'reviewed', problems, signals,
+  const problems = basicQualityProblems(root, report, { since });
+  return { state: problems.length ? 'preview' : 'verified', quality: 'basic', problems, signals: [],
     buildDigest: context.buildDigest, runtimeDigest: context.runtimeDigest,
-    knowledge: handoverKnowledge(root, context, report),
-    ...(measured && { environment: measured }),
-    ...(sceneCurrent && suite.details.sceneVerdicts && { scene: suite.details.sceneVerdicts, answers: suite.details.signals }) };
+    knowledge: handoverKnowledge(root, context, report) };
 }
 
 export function verifyProblems(root, flow, { includeClassroom = true } = {}) {
-  const v = read(root, 'qa/verification.json');
-  if (!v) return ['run ga verify <dir> (the full run, not --only)'];
-  if (v.__error) return [`qa/verification.json is not JSON: ${v.__error}`];
-  const problems = [];
-  if (v.infrastructureError) problems.push(`the full run was interrupted (${v.buildDigest ?? 'unknown build'}): ${v.infrastructureError}. Run npx --no-install ga verify <dir> again.`);
-  if (flow?.mode === 'polish' && !(Date.parse(v.at) >= Date.parse(flow.startedAt))) {
-    problems.push(`run a full verification for polish round ${flow.round}`);
-  }
-  const manifest = read(root, 'ga.json');
-  try {
-    const buildDigest = playableIdentity(root, manifest).digest;
-    if (v.buildDigest !== buildDigest || v.digest !== verificationDigest(root) ||
-        (flow?.version >= 4 && v.runtimeDigest !== checkpointRuntimeDigest(manifest))) {
-      problems.push('the report is for an older build or verification inputs: run ga verify again');
-    }
-    const plan = verificationPlan(manifest);
-    if (v.version !== 1 || v.scope !== 'full' || v.profile !== 'default' || v.game !== manifest.id ||
-        v.gameVersion !== manifest.version || !Number.isFinite(Date.parse(v.at))) {
-      problems.push('the report must come from a full default-profile ga verify run of this game');
-    }
-    if (v.suites?.spec?.status === 'PENDING' && flow?.creationMode) {
-      problems.push('Complete the outstanding independent requirements review before handover.');
-    }
-    const missing = plan.names.filter((id) => !validReportSuite(manifest, id, v.suites?.[id], root));
-    if (missing.length) problems.push(`the full report is missing valid results for ${missing.join(', ')}: run ga verify again`);
-    const audioRoute = path.join(root, AUDIO_ROUTE);
-    if (!existsSync(audioRoute) && flow?.version >= 7 && plan.names.includes('audio')) {
-      problems.push('Author qa/audio-route.json for on-start, opt-in or quiet play and run full verification.');
-    }
-    if (existsSync(audioRoute)) {
-      const audio = v.suites?.audio;
-      const routeDigest = createHash('sha256').update(readFileSync(audioRoute)).digest('hex');
-      if (audio?.status !== 'PASS' || audio.details?.buildDigest !== buildDigest || audio.details?.routeDigest !== routeDigest) {
-        problems.push('the full report needs a passing audio result for the current route and playable build');
-      }
-    }
-    problems.push(...evidenceSetProblems(plan, v, buildDigest));
-    const status = verificationStatus(Object.fromEntries(Object.entries(v.suites ?? {}).filter(([, suite]) => suite && typeof suite === 'object')));
-    if (v.status === 'FAIL' || v.status !== (status === 'NOT_APPLICABLE' ? 'PASS' : status)) {
-      problems.push('the full verification report failed or has an inconsistent overall status');
-    }
-  } catch (error) { problems.push(`cannot identify the build: ${error.message}`); }
-  const failing = Object.entries(v.suites ?? {}).filter(([id, suite]) => statusOf(suite) === 'FAIL' && id !== 'experience').map(([id]) => id);
-  if (failing.length) problems.push(`failing checks: ${failing.join(', ')}; fix the game (never the check) and run ga verify again`);
-  const notRun = Object.entries(v.suites ?? {}).filter(([id, suite]) => statusOf(suite) === 'NOT_RUN' && id !== 'experience' && !WAITS_FOR_OTHERS.has(id)).map(([id]) => id);
-  if (notRun.length) problems.push(`checks that did not run: ${notRun.join(', ')}; read each summary for what is missing and run ga verify again`);
+  const problems = basicQualityProblems(root, undefined, { since: flow?.mode === 'polish' ? flow.startedAt : undefined });
   if (includeClassroom && !problems.length) problems.push(...classroomProblems(root, flow));
   return problems;
 }
@@ -1217,6 +1207,10 @@ export async function tryClassroomEntry(dir, { format, link }) {
   const missing = chosen.deliveryTarget.devices.filter((device) => !gamePlatforms(pkg.manifest).includes(device));
   if (missing.length) throw new UsageError(`ga.json platforms must include the classroom targets ${missing.join(', ')}`);
   const identity = classroomIdentity(root, pkg.manifest, chosen);
+  for (const dir of [path.join(root, 'qa'), path.join(root, 'qa/sessions')]) {
+    try { mkdirSync(dir); } catch (error) { if (error.code !== 'EEXIST') throw error; }
+    if (!lstatSync(dir).isDirectory()) throw new UsageError('classroom evidence needs real qa/sessions directories');
+  }
   const stage = mkdtempSync(path.join(root, 'qa/sessions/classroom-'));
   let saved = false;
   try {
@@ -1262,22 +1256,28 @@ function withFlowLock(root, action) {
 }
 
 const ref = (file) => path.join(SKILLS, file);
-const shotsStep = 'Run `npx --no-install ga shots <dir>` after each visible change. Use only the printed paths or the current qa/shots/path.json frame list; open the opening, mid-play and result images.';
-const reviewSteps = [
-  `Run \`npx --no-install ga verify <dir> --only ${QUICK_CHECK.join(',')}\` and fix every FAIL and NOT_RUN.`,
-  'Replay the normal and boundary or misconception lines from the same starting state where possible. Record both public action sequences and the resulting visible state and outcome. Run `ga verify <dir> --only copy` and repair the locale key or copy path it identifies.',
-  'Author qa/audio-route.json with trusted Start and sound enable where needed, a successful action, a costly move, both endings and Retry. Show each consequence in the scene, then run `ga verify <dir> --only audio` and check the same route muted. Follow ga-audio’s route guide for a deliberately quiet game.',
-  'Add live success and failure traces to design/art-play.json and run `ga shots <dir> --art`. Give a separate reviewer a playable link and the current frames. Have them play both outcomes, score the same rubric and cite the object at contact and what made each result visible.',
-  '  In design/slice-scores.json keep scores, evidence, shots, reviewer, buildDigest and runtimeDigest (from the shot index). Add "artReview": { "capture": "<printed art.json>", "object": { "shot": "<contact>", "what": "..." }, "success": { "shot": "<success>", "because": "..." }, "failure": { "shot": "<failure>", "because": "..." } }.',
-  'Use `ga session blind <dir> --host manual` for an independent ticket. On the kickoff device, record the opening object, two reachable branches from the same state, both results and a physical Retry. Record which fork option the player chose without help and why in review.middle.unguided. Run the scene observations around the opening, fork and both results. For every printed UX or art signal, add review.signals with signal (the printed text), activity (objects or panels), and reason (what the reviewer saw). Import the session, then run `ga verify <dir> --only experience` before opening the owner checkpoint.',
-  'Use design/animation.md and the ga-animation skill to add the representative motion rejection and any alternate accepted input to design/art-play.json. Reuse the success and failure traces.',
-  'Then let the person play. Open `ga checkpoint <dir> greybox` and inspect the first input, motion and result evidence. Keep the preview running. Use the host’s private preview for another device. Ask them to play for two minutes or to the first result and tell you the cue they saw or heard.',
-  'Record their exact words with `ga checkpoint <dir> greybox --revision <Revision> --verdict approve|revise --note "<their words>"`. Add --owner-play result|two-minutes when they played and --owner-device <device> for a separate device. Their exact delegation is recorded separately. On revise, attach --shot <image> for each owner screenshot and review it before reopening.',
-];
+const artFields = BIBLE_FIELDS.join(', ');
+const artRoutes = ROUTES.join(' / ');
+function artSteps(zh) {
+  const art = ref('game-anything/references/generated-art.md');
+  const motion = ref('ga-animation/workflow.md');
+  return zh ? [
+    `阅读 ${art} 和 ${motion}。沿用选定方案与画风，直接写齐以下三份文件，已有内容只补缺项。`,
+    `design/art-bible.json 写 ${artFields}、light.key、palette 和 avoid。source 用至少 8 个词说明题材依据，medium 用至少 4 个具体词描述媒介与笔触。palette 用 5–9 个角色名映射到 #rrggbb，avoid 是非空数组。`,
+    `design/art-route.json 的 route 四选一（${artRoutes}），用 why 说明为何适合玩法和当前工具（可查 ga art tier <dir>）。可直接选 code。open 还需 family 和对应的素材搜索或成功的素材包记录。`,
+    'design/animation.md 用五列 Markdown 表，每行首尾保留 |，首列逐行写 decision、mistake、ending 各一次。其余四列依次写反馈对象、操作前画面、操作后画面、减弱动态时的等效反馈。',
+  ] : [
+    `Read ${art} and ${motion}. Use the selected concept and look to write all three files together, preserving existing work.`,
+    `design/art-bible.json needs ${artFields}, light.key, palette and avoid. Ground source in the subject in at least 8 words. Describe the medium and marks in at least 4 specific words. Map 5–9 named palette roles to #rrggbb and give a nonempty avoid array.`,
+    `In design/art-route.json choose one route (${artRoutes}) and use the why field to explain its fit for gameplay and available tools (see ga art tier <dir>). Code can be the first choice. For open assets include family and the corresponding search or successful family record.`,
+    'In design/animation.md use a five-column Markdown table with leading and trailing |. Start one row each with decision, mistake and ending. Follow with target, visible before, visible after and reduced-motion equivalent.',
+  ];
+}
+
 const handoverSteps = [
   'Include the evidence summary below and copy the Not verified block as-is into the hand-over message.',
   'Ask once whether the direction is right and what should change first. Start another polish round with `npx --no-install ga start <dir> "<their reply, word for word>"` when they ask for changes.',
-  'After sending, copy deliveryIdentity from `ga next <dir> --json` into a version 1 receipt with link, route and verifiedAt. Run `ga next <dir> --delivered qa/sessions/<receipt>.json`.',
+  'After sending, copy deliveryIdentity from `ga next <dir> --json` into a version 1 receipt with link, route and verifiedAt. Run `ga next <dir> --delivered qa/sessions/delivery-input.json`.',
 ];
 
 const classroomSteps = {
@@ -1286,14 +1286,14 @@ const classroomSteps = {
     verify: 'Verify against the current classroom trial. For files, check the ga export receipt for offline play through result and restart. Keep the full verification report and its disclosure.',
     deliver: ['Send the file or student link printed below, together with the languages, tested devices, two steps and any unknowns. Describe the game, assumed choices and art route.',
       ...handoverSteps.slice(0, 2),
-      'After sending, copy deliveryIdentity from `ga next <dir> --json` into a version 1 receipt with route and verifiedAt. Use route offline-file or classroom-link. Run `ga next <dir> --delivered qa/sessions/<receipt>.json`.'],
+      'After sending, copy deliveryIdentity from `ga next <dir> --json` into a version 1 receipt with route and verifiedAt. Use route offline-file or classroom-link. Run `ga next <dir> --delivered qa/sessions/delivery-input.json`.'],
   },
   'zh-CN': {
     slice: '先按下方命令，从学生实际收到的文件或链接试做第一步。仍用冻结的预览完成原有试玩确认。',
     verify: '核对本轮课堂试跑。离线文件按 ga export 回执核对首步、结算和重开，交付须保留完整验证报告及其中的缺口。',
     deliver: ['把下方文件或学生链接发给老师，并附上游戏语言、实测设备、两步说明和待确认项。说明玩法、代选项及美术来源。',
       '逐字附上报告末尾的验证缺口。只问一次方向是否合适，以及最想先改什么。需要修改时，用 `npx --no-install ga start <dir> "<回复原话>"` 开启新一轮。',
-      '发送后，将 `ga next <dir> --json` 的 deliveryIdentity 写入第 1 版回执，加入 route（offline-file 或 classroom-link）和 verifiedAt，再运行 `ga next <dir> --delivered qa/sessions/<回执>.json`。'],
+      '发送后，将 `ga next <dir> --json` 的 deliveryIdentity 写入第 1 版回执，加入 route（offline-file 或 classroom-link）和 verifiedAt，再运行 `ga next <dir> --delivered qa/sessions/delivery-input.json`。'],
   },
 };
 
@@ -1319,6 +1319,7 @@ export const STAGES = [
       '    "chosen": { "focus": "...", "audience": "...", "primaryDevice": "desktop|phone|tablet", "length": "...", "look": "...", "musts": [ ... ] }, "assumed": [ ... ] }',
       'Also save chosen.deliveryMode (self, offline-file or classroom-link) and chosen.deliveryTarget { devices: ["desktop", "phone", "tablet"] using just the requested devices, network, browserFloor }. Record unknown details as "unknown". Freeze these answers in requirements.json.',
       'Record the object in chosen.domainObject and the judgement goal in chosen.focus. Set chosen.learningEvidence to rules-only or assess-learning. Only for assess-learning, put the claimed improvement in requirements.json.learningClaim.',
+      'Show one lettered choice per field in one message, using labels like A) and B). Ask separately whether to assess learning. A topic choice cannot answer that question. Keep the original wording when recording responses.',
       'For new projects save optionMap rows in reply order (domainObject, focus, learningEvidence, audience, primaryDevice, deliveryMode, length, look). Use field, label, value, rendered (the exact text shown) and recommended: true on one row per field.',
     ],
   },
@@ -1337,7 +1338,7 @@ export const STAGES = [
       '                    "scores": [8 numbers], "evidence": [8 distinct quotes of at least 12 characters or 8 Chinese reading units], "reviewer": "..." } ],',
       '    In each card include opening with device, object, cue and choice for the opening-to-first-choice plan.',
       '    For each passing concept record choiceRationale with options [{move, consequence}, {move, consequence}], payoff and why. Quote both moves, their visible consequences and the payoff from design/concept.md. Explain when each move is attractive.',
-      `For each passing card include knowledge with its claim, findable source passage, normal and boundary or misconception cases, visible consequence, rule shape and why the pair fits this topic. Follow ${ref('ga-domain/SKILL.md')} for the passage and sourceReview formats. Ask a separate reviewer to read the source and judge whether it supports this bounded claim.`,
+      `For each passing card include knowledge with its claim, findable source passage, normal and boundary or misconception cases, visible consequence, rule shape and why the pair fits this topic. Follow ${ref('ga-domain/workflow.md')} for the passage and sourceReview formats. Ask a separate reviewer to read the source and judge whether it supports this bounded claim.`,
       '    "conceptDigest": "<SHA-256 of design/concept.md, printed here after the file is written>",',
       '    "recommended": "<id of the passing concept you recommend>" }',
       `Scores are 0, 1 or 2 in this order: ${RUBRIC.join(', ')}.`,
@@ -1357,13 +1358,7 @@ export const STAGES = [
   {
     id: 'art', title: 'Write the art bible and choose the art route',
     check: artProblems,
-    steps: [
-      `Read ${ref('game-anything/references/generated-art.md')}.`,
-      `Follow ${ref('ga-animation/SKILL.md')} to plan one real decision, a common mistake and the decisive ending in design/animation.md. Name each target, the visible before and after states, and its reduced-motion equivalent.`,
-      'Run `ga art bible <dir>`, fill every field from the topic\'s own world and the chosen look, and run it again until it passes.',
-      'Choose gen, local, open or code for fit. Code and procedural work can be the first choice.',
-      'Write design/art-route.json with route and why. For open assets include the selected family and its search or family record.',
-    ],
+    steps: artSteps(false),
   },
   {
     id: 'template', title: 'Add the template that carries the concept',
@@ -1380,37 +1375,27 @@ export const STAGES = [
     ],
   },
   {
-    id: 'style', title: 'Make the art and let the person approve the style',
+    id: 'style', title: 'Make the art and offer an optional style review',
     check: styleProblems,
     steps: [
       'Open design/art-plan.json (ga art plan <dir>). Match each asset to a real object or event. Produce and bind the first move first. Use the fallback for unavailable or unapproved tools. Compare the captured action with the chosen look, remake the weakest asset and replay before expanding.',
       'Check `ga art studio --json` for offline actors, props, effects and other assets. For a fitting scene or planned media, add the canvas or media slots described in generated-art.md and run `ga art assemble <dir>`. Inspect the selected frame and remaining issues. Keep the actual game controls visible and replay after changes.',
       'Make the art on the chosen route: gen or local — show the world and main action in the key art and render the title and interface separately; use `ga art prompt` / `ga art gen` / `ga art add`. Open — `ga art family <dir> <id> --only <groups>`. Code — use the bible’s palette and light.',
-      `Follow ${ref('ga-audio/SKILL.md')} to audition the audio palette against the signature event and write the score plan for pressure and rest beats.`,
-      `Follow ${ref('ga-art-direction/SKILL.md')} to capture the actual first move on desktop and each target layout with \`ga shots <dir> --art\`. Record the key-art anchor and decisive live bindings in the asset ledger. Set ga.json art.line to the route (a local model counts as gen).`,
+      `Follow ${ref('ga-audio/workflow.md')} to audition the audio palette against the signature event and write the score plan for pressure and rest beats.`,
+      `Follow ${ref('ga-art-direction/workflow.md')} to capture the actual first move on desktop and each target layout with \`ga shots <dir> --art\`. Record the key-art anchor and decisive live bindings in the asset ledger. Set ga.json art.line to the route (a local model counts as gen).`,
       'On the still and first contact, point out the first term the player needs to understand and the world object it acts on. Show the visible feedback that gives the term its meaning.',
-      'Show the person key art beside the in-engine opening and first contact. `ga checkpoint <dir> style --still <image>` prints the scoped review link, device reachability and a Revision. Ask whether this look fits.',
-      'Record their words with the same key art and capture ID: `ga checkpoint <dir> style --still <image> --art-capture <printed art.json> --revision <Revision> --verdict approve|revise --note "<their words>"`. On revise, attach their screenshots with --shot.',
+      'Offer a personal style review if requested.',
     ],
   },
   {
-    id: 'slice', title: 'Build the first playable and let the person play it',
+    id: 'slice', title: 'Build and play',
     check: sliceProblems,
-    steps: [
-      'Replace the inherited domain, rules, goals, copy, art and sample actions. Update ga.json, design/knowledge.json, design/levels.json, game/data, agents and the shipped locale tables. Follow the starter’s own rebuild instructions if it ships a rule compiler.',
-      'Before owner play, point the deciding rules and their cases at the project’s registered sources. Check the citations and populate anim.cases.',
-      shotsStep,
-      'Use the printed moment images to see the largest swings. Capture a losing ending in the independent play session. `npx --no-install ga record <dir> --losing` can also record a loss.',
-      `Check the page markers and levels plan in ${ref('../../../harness/core/schemas/game-api.md')}. Put [data-ga-preview] inside the action or point to it with aria-describedby. Put the visible [data-ga-delta] and data-ga-value inside the preview.`,
-      'The slice must score at least 13/16 with no zero and real decisions at 2/2. Each other dimension can drop at most one point from the concept.',
-      ...reviewSteps,
-    ],
+    steps: basicQualitySteps('en'),
   },
   {
     id: 'verify', title: 'Verify the build',
     check: verifyProblems,
-    steps: ['Have the independent domain reviewer record source support and boundaries for the current playable build in qa/source-review.json. If the evidence is incomplete, report what is pending.',
-      'Run `npx --no-install ga verify <dir>`. Fix the game for every FAIL and run it again. Keep the Not verified block for hand-over.'],
+    steps: basicQualitySteps('en'),
   },
   {
     id: 'deliver', title: 'Hand over the playable build',
@@ -1462,11 +1447,7 @@ function polishStages(root, flow) {
     },
     ...(reviseConcept || []),
     ...(flow.polishFrom === 'style' ? stages('style') : []),
-    {
-      ...slice, title: 'Polish the build and let the person play it',
-      steps: ['Make the frozen change to the existing game. Consult the previous build and the owner’s last verdict. Update any requirements the person explicitly changed, keeping their IDs and the history in userWords.',
-        shotsStep, `Set "round": ${flow.round} when you write design/slice-scores.json.`, ...reviewSteps],
-    },
+    slice,
     verify,
     {
       ...deliver,
@@ -1499,6 +1480,7 @@ function startPolish(root, request, lang, polishScope, polishFrom, creation) {
   try {
     const flow = read(root, FLOW_FILE);
     if (flow?.__error) throw new UsageError(`cannot read ${FLOW_FILE}: ${flow.__error}`);
+    if (flow && flow.version !== 9) throw new UsageError('This flow version is no longer supported. Start a new v9 project.');
     const previousDelivery = flow && read(root, deliveryFile(flow.round));
     const sent = deliveryRecordShape(previousDelivery) && Number.isFinite(Date.parse(previousDelivery.deliveredAt));
     if (flow && !sent && inspectFlow(root, flow, false).current.id !== 'deliver') {
@@ -1519,8 +1501,8 @@ function startPolish(root, request, lang, polishScope, polishFrom, creation) {
       req.requirements.push({ id: `R${nextId}`, text: request, source: 'user', quote: request, check: { kind: 'play' } });
     }
     const startedAt = new Date().toISOString();
-    const next = { ...flow, creationMode: creation, version: flow?.version ?? 4, originalRequest: flow?.originalRequest ?? (flow?.mode !== 'polish' ? flow?.request : undefined),
-      ...(creation === 'native' && { previousIds }), request, lang, created: flow?.created ?? startedAt, mode: 'polish', round, polishScope, polishFrom, startedAt };
+    const next = { ...flow, creationMode: creation, version: 9, originalRequest: flow?.originalRequest ?? (flow?.mode !== 'polish' ? flow?.request : undefined),
+      ...((creation === 'native' || lightweight(flow)) && { previousIds }), request, lang, created: flow?.created ?? startedAt, mode: 'polish', round, polishScope, polishFrom, startedAt };
     const reqPath = path.join(root, 'requirements.json');
     const reqDraft = path.join(lock, 'requirements.json');
     const flowDraft = path.join(lock, 'flow.json');
@@ -1543,7 +1525,7 @@ function startPolish(root, request, lang, polishScope, polishFrom, creation) {
 }
 
 /** Start a project from one request. */
-export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'zh-CN' : 'en', again = false, mode, model, polishScope, polishFrom } = {}) {
+export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'zh-CN' : 'en', again = false, engine, mode, model, polishScope, polishFrom } = {}) {
   if (!dir || !text(request)) throw new UsageError('ga start <dir> "<the person\'s request, word for word>"');
   const root = path.resolve(dir);
   const prior = read(root, FLOW_FILE);
@@ -1555,8 +1537,7 @@ export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'z
     if (polishFrom !== undefined && !['concept', 'style', 'slice'].includes(polishFrom)) {
       throw new UsageError('--polish-from requires concept, style or slice');
     }
-    const version = read(root, FLOW_FILE)?.version;
-    const first = polishFrom ?? (version >= 4 ? earliestPolishStage(request) : 'slice');
+    const first = polishFrom ?? earliestPolishStage(request);
     const scope = polishScope ?? (namesChange(request) || first !== 'slice' ? 'specified' : 'clarify');
     startPolish(root, request, lang, scope, first, creation);
     return root;
@@ -1576,7 +1557,7 @@ export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'z
   for (const sub of ['design', 'production']) mkdirSync(path.join(root, sub), { recursive: true });
   writeFileSync(path.join(root, 'ga.json'), json({ id, title: id, version: '0.1.0' }), { flag: 'wx' });
   writeFileSync(path.join(root, 'requirements.json'), json({ version: 1, frozen: false, userWords: request, requirements: [] }), { flag: 'wx' });
-  writeFileSync(path.join(root, FLOW_FILE), json({ version: 7, creationMode: creation, request, lang, created: new Date().toISOString() }), { flag: 'wx' });
+  writeFileSync(path.join(root, FLOW_FILE), json({ version: 9, engine, creationMode: creation, request, lang, created: new Date().toISOString() }), { flag: 'wx' });
   return root;
 }
 
@@ -1614,7 +1595,7 @@ export function findProjects(dir) {
 }
 
 /** The first stage whose files do not pass yet, with every stage's status. */
-export function flowStatus(dir) {
+export function flowStatus(dir, { record = true } = {}) {
   let root = path.resolve(dir);
   // Typing the project's own name from inside it still finds it.
   if (!isFlowProject(root) && isFlowProject(process.cwd()) && path.basename(process.cwd()) === path.basename(root)) root = process.cwd();
@@ -1626,19 +1607,50 @@ export function flowStatus(dir) {
   if (!text(flow?.request)) throw new UsageError(`cannot read a request from ${FLOW_FILE}`);
   const status = inspectFlow(root, flow, true);
   status.creationMode = creationMode({ previous: flow.creationMode ?? 'guided' });
-  status.timeline = recordStageBoundary(root, flow, status);
+  if (lightweight(flow)) status.stage = creationStage(status.current.id);
+  // A revision note remains useful after an edit, even though approval evidence
+  // belongs to the earlier build. Keep the original version and round with it.
+  if (!status.delivery) {
+    const round = flow.mode === 'polish' ? flow.round : undefined;
+    const revisions = ['target', 'greybox'].map(stage => lastDecision(root, stage, round))
+      .filter(d => d?.verdict === 'revise' && d.round === round && text(d.note));
+    if (revisions.length) status.revisions = revisions;
+  }
+  if (record) status.timeline = recordStageBoundary(root, flow, status);
   return status;
+}
+
+/** Read observed stage intervals without changing the flow or verification identity. */
+export function flowTiming(dir, { now = Date.now() } = {}) {
+  const root = path.resolve(dir);
+  const flow = read(root, FLOW_FILE);
+  if (!text(flow?.request)) throw new UsageError(`${dir} was not started with ga start`);
+  if (flow.version !== 9) throw new UsageError('This flow version is no longer supported. Start a new v9 project.');
+  const timeline = flow.timeline ?? [];
+  if (!Array.isArray(timeline)) throw new UsageError('flow timeline must be a JSON array');
+  const order = ['ask', 'concept', 'pick', 'art', 'template', 'style', 'create', 'slice', 'verify', 'deliver', 'delivered'];
+  const visits = [];
+  for (const row of timeline) {
+    if (!order.includes(row?.stage) || !Number.isFinite(Date.parse(row.at))) continue;
+    const round = row.round ?? 1;
+    const prior = visits.at(-1);
+    if (prior?.stage === row.stage && prior.round === round) continue;
+    if (prior) {
+      prior.leftAt = row.at;
+      if (prior.round === round && order.indexOf(row.stage) > order.indexOf(prior.stage)) prior.passedAt = row.at;
+    }
+    visits.push({ round, stage: row.stage, enteredAt: row.at });
+  }
+  for (const visit of visits) visit.elapsedMs = visit.stage === 'delivered' ? 0
+    : Math.max(0, (visit.leftAt ? Date.parse(visit.leftAt) : now) - Date.parse(visit.enteredAt));
+  return { version: 1, clock: 'wall', observedAt: new Date(now).toISOString(), visits };
 }
 
 function recordStageBoundary(root, flow, status) {
   const stage = status.delivery ? 'delivered' : status.current.id;
   const first = status.stages.find((item) => item.id === stage)?.problems[0];
   const reason = status.delivery ? 'delivery recorded' : first ?? 'waiting for the delivery receipt';
-  const timelineOf = (current) => {
-    if (Array.isArray(current.timeline)) return current.timeline;
-    const entries = read(root, FLOW_TIMELINE);
-    return Array.isArray(entries) ? entries : [];
-  };
+  const timelineOf = current => Array.isArray(current.timeline) ? current.timeline : [];
   const timeline = timelineOf(flow);
   const round = flow.round ?? 1;
   const isCurrent = (row) => row?.stage === stage && row.round === round && row.reason === reason;
@@ -1659,32 +1671,39 @@ function recordStageBoundary(root, flow, status) {
     const entry = { round, stage, reason, at: new Date(now).toISOString(),
       ...(Number.isFinite(from) && { elapsedMs: Math.max(0, now - from) }) };
     const next = isCurrent(last) ? entries : [...entries, entry];
-    const flowFile = path.join(root, FLOW_FILE);
-    // Keep the verification digest of legacy flow files with hand-edited formatting.
-    if (Array.isArray(latest.timeline) || readFileSync(flowFile, 'utf8') === json(latest)) {
-      const draft = path.join(lock, 'flow.json');
-      writeFileSync(draft, json({ ...latest, timeline: next }));
-      renameSync(draft, flowFile);
-      return next;
-    }
-    if (next === entries) return next;
-    const file = path.join(root, FLOW_TIMELINE);
-    for (const dir of [path.join(root, 'qa'), path.dirname(file)]) {
-      try { mkdirSync(dir); } catch (error) { if (error.code !== 'EEXIST') throw error; }
-      if (!lstatSync(dir).isDirectory()) throw new UsageError('flow timing needs real qa/sessions directories');
-    }
-    const draft = path.join(lock, 'timeline.json');
-    writeFileSync(draft, json(next));
-    renameSync(draft, file);
+    const draft = path.join(lock, 'flow.json');
+    writeFileSync(draft, json({ ...latest, timeline: next }));
+    renameSync(draft, path.join(root, FLOW_FILE));
     return next;
   } finally { rmSync(lock, { recursive: true, force: true }); }
 }
 
+function basicQualitySteps(lang) {
+  return lang === 'zh-CN' ? [
+    '实现需求中的真实操作、规则与可见后果；检查当前画面、核心循环和重试，保留来源与素材许可。',
+    '判断类玩法试一次固定位置盲选，再从相同起点改变一个关键选择，对比画面和结果。复用场景时，对照原作检查操作中能否看清反馈。先写完 RUN.md 再验证。',
+    '运行 `ga verify <dir> --profile portfolio --level basic`，修复安全、启动、输入、核心玩法和重开失败。基础质量通过即可交付，无需用户本人试玩或补写批准。',
+    '保留报告中的未验证说明。训练、领域保真与独立评审只有实际通过才标注；双 loop 实验另需原作对照和组件运行证据。',
+  ] : [
+    'Implement the requested actions, rules and visible consequences. Inspect the live scene, core loop and Retry; retain source and asset licences.',
+    'For judgement games, try picking by position alone. From the same start, change one key choice and compare visible results. Compare reused scenes with the original during play for obscured feedback. Finish RUN.md before verification.',
+    'Run `ga verify <dir> --profile portfolio --level basic` and fix safety, launch, input, core-loop and restart failures. Passing basic quality permits delivery without a personal owner play session or an approval record.',
+    'Keep the report’s unverified disclosures. Training, rule fidelity and independent review earn labels only from actual checks. Dual-loop experiments also need source comparisons and component execution evidence.',
+  ];
+}
+
 function inspectFlow(root, flow, requireDisclosure) {
   const polish = flow.mode === 'polish';
-  const plan = flow.creationMode === 'native'
+  if (flow.version !== 9) throw new UsageError('This flow version is no longer supported. Start a new v9 project.');
+  let plan = lightweight(flow) || flow.creationMode === 'native'
     ? nativeStages(flow, Object.fromEntries(STAGES.map(stage => [stage.id, stage])))
     : polish ? polishStages(root, flow) : STAGES;
+  plan = plan.map((stage) => ['slice', 'verify'].includes(stage.id) ? { ...stage,
+    ...(stage.id === 'slice' && { title: polish ? 'Polish and verify the playable build' : 'Build and verify the first playable' }), steps: basicQualitySteps(flow.lang) }
+    : stage.id === 'style' ? { ...stage, title: 'Inspect the art and first action', steps: [flow.lang === 'zh-CN'
+      ? '检查实际画面与首次操作；保留所用素材的许可。个人画风审阅可选，不需要生成 owner 批准。'
+      : 'Inspect the live scene and first action; retain asset licences. A personal style review is optional and needs no invented owner approval.'] }
+    : stage);
   const report = requireDisclosure && read(root, 'qa/verification.json');
   const recorded = requireDisclosure && read(root, deliveryFile(flow.round));
   const historical = deliveryRecordShape(recorded) && Number.isFinite(Date.parse(recorded.deliveredAt)) ? recorded : undefined;
@@ -1694,7 +1713,7 @@ function inspectFlow(root, flow, requireDisclosure) {
     if (historical?.preview && historical.verificationDigest === verificationDigest(root) &&
         historical.preview.runtimeDigest === checkpointRuntimeDigest(read(root, 'ga.json')) &&
         (!historical.artifact || sha256(readFileSync(path.join(root, historical.artifact))) === historical.artifactSha256)) {
-      return { root, request: flow.request, lang: flow.lang, current: { id: 'delivered' },
+      return { root, flowVersion: flow.version, request: flow.request, lang: flow.lang, current: { id: 'delivered' },
         stages: plan.map(({ id, title }) => ({ id, title, status: 'done', problems: [] })),
         delivery: historical, handover: historical.handover, notVerified: historical.notVerified,
         ...(polish && { mode: 'polish', round: flow.round }) };
@@ -1716,7 +1735,7 @@ function inspectFlow(root, flow, requireDisclosure) {
       if (report?.scope === 'full' && hasDisclosure(report)) {
         notVerified = report.notVerified;
         handover = handoverReview(root, flow, report);
-        if (handover.state === 'reviewed') {
+        if (['reviewed', 'verified'].includes(handover.state)) {
           deliveryIdentity = { buildDigest: report.buildDigest, disclosureDigest: disclosureDigest(report),
             ...(classroom?.artifact && { artifact: classroom.artifact, artifactSha256: classroom.sha256 }),
             ...(classroom?.link && { link: classroom.link }) };
@@ -1728,13 +1747,7 @@ function inspectFlow(root, flow, requireDisclosure) {
     stages.push({ id: stage.id, title: stage.title, status: done ? 'done' : current ? 'waiting' : 'current', problems: problems ?? [] });
     if (!done && !current) {
       current = stage;
-      if (stage.id === 'slice') {
-        const awaitingPlay = problems.some((problem) => problem.startsWith('the person has not reviewed') ||
-          problem.includes('approval is for an older build') || problem.includes('request review for this revision') ||
-          problem.includes('owner verdict must use the current independent ticket'));
-        current = { ...stage, awaitingPlay, steps: awaitingPlay ? reviewSteps.slice(-2) :
-          stage.steps.filter((step) => !step.startsWith('Then let the person play') && !step.startsWith('Record their exact words')) };
-      } else if (stage.id === 'ask' && !polish && text(read(root, 'design/kickoff.json')?.question)) {
+      if (stage.id === 'ask' && !polish && text(read(root, 'design/kickoff.json')?.question)) {
         current = { ...stage, waitingForKickoff: true, steps: [
           'Use the kickoff message already recorded. If the person has replied, finish the frozen requirements and record their exact reply. Otherwise wait for that reply.',
           ...stage.steps.slice(-7),
@@ -1765,15 +1778,14 @@ function inspectFlow(root, flow, requireDisclosure) {
   const manifest = read(root, 'ga.json');
   const adoption = ['template', 'style', 'slice'].includes(current.id) &&
     inheritedEnvironment(root, manifest, read(root, 'production/adoption.json'));
-  const environment = requireDisclosure && manifest?.entry && !handover && inspectEnvironment(root, { flow });
-  return { root, request: flow.request, lang: flow.lang, stages, current, notVerified, deliveryIdentity, agentSupport: agentSupport(manifest),
+  const pickDraft = current.id === 'pick' &&
+    stages.some(stage => stage.id === 'concept' && stage.status === 'done') && conceptPickDraft(root, flow, manifest);
+  return { root, flowVersion: flow.version, request: flow.request, lang: flow.lang, stages, current, notVerified, deliveryIdentity, agentSupport: agentSupport(manifest),
+    ...(pickDraft && { pickDraft }),
     ...(cardKnowledge && { knowledgeFit: { shape: cardKnowledge.shape, normal: cardKnowledge.normal,
       contrast: cardKnowledge.contrast, consequence: cardKnowledge.consequence, fit: cardKnowledge.fit } }),
     ...(handover && { handover }),
     ...(adoption && { inheritedEnvironment: adoption }),
-    ...(environment?.measured && { environment: { ...environment.measured,
-      ...(environment.digest && !environment.problems.length && { card: ENVIRONMENT_CARD }),
-      ...(environment.required && environment.problems.length && { pending: environment.problems[0] }) } }),
     ...(classroomMode(root) && { classroomMode: classroomMode(root) }),
     ...(classroom && { classroom }),
     ...((historical || priorDelivery) && { historicalDelivery: historical ?? priorDelivery }),
@@ -1781,72 +1793,25 @@ function inspectFlow(root, flow, requireDisclosure) {
 }
 
 /** Refuse to add a template to a flow project before its design, kickoff and art route pass. */
-export function templateGate(root) {
+export function templateGate(root, { content = false } = {}) {
   if (!isFlowProject(root)) return;
   const flow = read(root, FLOW_FILE);
   if (flow?.mode === 'polish') throw new UsageError('a polish round uses the existing game. Continue with npx --no-install ga next <dir>.');
+  if (lightweight(flow) || flow?.creationMode === 'native') {
+    const requirements = read(root, 'requirements.json');
+    const problems = lintRequirements(requirements ?? {});
+    if (requirements?.frozen !== true || !requirements.userWords?.includes(flow.request) ||
+        !requirements.requirements?.some(row => row.source === 'user' && (flow.request.includes(row.quote) || row.assumed === true))) {
+      problems.push('freeze requirements.json with the original request before adopting a starting point');
+    }
+    if (problems.length) throw new UsageError(problems.join('; '));
+    if (!content) return;
+  }
   for (const [id, check] of [['ask', kickoffProblems], ['concept', conceptProblems], ['pick', pickProblems], ['art', artProblems]]) {
     const problems = check(root);
     if (problems.length) throw new UsageError(`the ${id} step is not done (${problems[0]}): run ga next ${path.relative(process.cwd(), root) || '.'}`);
   }
   return adoptionSelection(root, flow);
-}
-
-const deliveryFile = (round = 1) => `qa/sessions/flow-delivery-${round}.json`;
-const disclosureDigest = (report) => `sha256:${createHash('sha256').update(report.notVerified).digest('hex')}`;
-
-function deliveryRecordShape(receipt) {
-  const digest = /^sha256:[a-f0-9]{64}$/u;
-  if (receipt?.version !== 1 || !digest.test(receipt.buildDigest ?? '') || !digest.test(receipt.disclosureDigest ?? '') ||
-      !text(receipt.route) || !Number.isFinite(Date.parse(receipt.verifiedAt))) return false;
-  if (receipt.route === 'offline-file') return !receipt.link && /^qa\/sessions\/classroom-[\w-]+\/student\.(zip|html)$/u.test(receipt.artifact ?? '') &&
-    /^[a-f0-9]{64}$/u.test(receipt.artifactSha256 ?? '');
-  if (!text(receipt.link)) return false;
-  try {
-    const url = new URL(receipt.link);
-    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
-  } catch { return false; }
-}
-
-const validDelivery = (receipt, report, classroom) => deliveryRecordShape(receipt) &&
-  receipt.buildDigest === report.buildDigest && receipt.disclosureDigest === disclosureDigest(report) &&
-  (classroom?.mode === 'offline-file' ? receipt.route === classroom.mode && receipt.artifact === classroom.artifact && receipt.artifactSha256 === classroom.sha256
-    : classroom?.mode === 'classroom-link' ? receipt.route === classroom.mode && receipt.link === classroom.link
-      : receipt.route !== 'offline-file');
-
-export async function verifyDeliveryLink(root, receipt) {
-  const manifest = read(root, 'ga.json');
-  const fingerprints = new Map();
-  const build = playableIdentity(root, manifest, fingerprints);
-  if (build.digest !== receipt.buildDigest) throw new UsageError('delivery build changed before the link check');
-  const entry = new URL(receipt.link);
-  const relative = (file) => file.split('/').map(encodeURIComponent).join('/');
-  const suffix = '/' + relative(manifest.entry);
-  if (!entry.pathname.endsWith(suffix) || entry.searchParams.has('fast')) {
-    throw new UsageError('delivery link must point to the normal playable entry');
-  }
-  const base = new URL(entry.pathname.slice(0, -suffix.length) + '/', entry.origin);
-  const bytes = async (url) => {
-    try {
-      const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(BROWSER_READY_MS) });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return Buffer.from(await response.arrayBuffer());
-    } catch (error) {
-      throw new UsageError(`delivery link check failed at ${url.pathname}: ${error.cause?.message ?? error.message}`);
-    }
-  };
-  const declaration = JSON.parse(await bytes(new URL('ga.json', base)));
-  if (checkpointRuntimeDigest(declaration) !== checkpointRuntimeDigest(manifest)) {
-    throw new UsageError('delivery link has a different runtime declaration');
-  }
-  for (const [file, digest] of fingerprints) {
-    const payload = await bytes(file === manifest.entry ? entry : new URL(relative(file), base));
-    if (createHash('sha256').update(payload).digest('hex') !== digest) {
-      throw new UsageError(`delivery link serves different bytes for ${file}`);
-    }
-  }
-  return { url: entry.href, scope: base.href, buildDigest: build.digest,
-    runtimeDigest: checkpointRuntimeDigest(manifest), verifiedAt: new Date().toISOString() };
 }
 
 /** Record the already-sent file or link against the current full report. No owner answer is implied. */
@@ -1900,8 +1865,8 @@ export async function recordDelivery(dir, relative) {
         verificationDigest: report.digest, verificationReportSha256: sha256(readFileSync(path.join(root, 'qa/verification.json'))),
         notVerified: report.notVerified, handover: status.handover,
         ...(classroom && { classroom, ...(artifact && { artifact, artifactSha256 }) }),
-        verifiedAt: currentHandoff(root) ? new Date().toISOString() : verifiedAt, deliveredAt: new Date().toISOString() }));
-      try { linkSync(pending, file); } catch (error) {
+        verifiedAt: isFlowProject(root) ? new Date().toISOString() : verifiedAt, deliveredAt: new Date().toISOString() }));
+      try { linkSync(pending, file); recordHandover(root,buildDigest,round); } catch (error) {
         if (error.code === 'EEXIST') throw new UsageError('this round already has a delivery receipt');
         throw error;
       }
@@ -1921,109 +1886,267 @@ const chineseGuidance = {
     '检查宿主绘图工具和 `ga art tier <dir>`。如需用另一台设备试玩，先确认宿主能否提供私有预览。本机 127.0.0.1 链接只能在本机打开。',
     '只发一条需求消息。一次确认玩家操作或观察的对象、要做的判断、是否需要评估学习效果，以及玩家和设备、单局时长、画风、必需或禁用项及声音限制。在设备问题中一并给出自己试玩、给全班离线发文件、给学生发可访问链接三个选项，同时确认设备、校内外网络和最低浏览器版本。「你定」采用推荐。默认检查要求胜局操作次数的中位数至少为 20。',
     '把原话及选项含义写入 requirements.json，把问题和原回复写入 design/kickoff.json。冻结需求，并在 assumed 中记录代选项。',
+    '一条消息内按 optionMap 顺序逐项列选项，字母单独写，例如「A) 只保证规则真实（推荐）」「B) 评估学习效果」。学习测评要单独给选项，不要借用题材选项的字母。按原文记录实际问答。',
     '记录 chosen.domainObject、focus 和 learningEvidence（rules-only 或 assess-learning）。只有明确要评估学习时才填写 requirements.json.learningClaim。记录 primaryDevice、deliveryMode 和 deliveryTarget（devices、network、browserFloor），未知时填 unknown。optionMap 的顺序为 domainObject、focus、learningEvidence、audience、primaryDevice、deliveryMode、length、look。逐项保存 field、label、value、展示原文 rendered 和唯一推荐 recommended。',
   ],
   concept: [
+    `阅读 ${ref('ga-game-design/references/activity-first.md')}、${ref('ga-game-design/references/hooks.md')} 和 ${ref('ga-game-design/references/mda.md')}，沿用 design/kickoff.json 中的已定目标。`,
     '先查领域里的真实活动和摩擦。写至少三个不同的方案，并请独立评审对照一个只有照提示点按钮的反例。',
     '在 design/concept.md 和 design/concept-scores.json 写下方案、八项评分、评审者和当前 conceptDigest。引文逐项对应，各不相同，每条至少 8 个中文阅读单位或 12 个字符。至少两个方案通过。',
-    '在每张卡的 opening 写明 device、object、cue、choice，交代主设备上的开场、首次可操作对象、提示和选择。',
-    '每个通过的方案填写 choiceRationale。引用两条可选行动、各自可见的后果和最终回报，并说明为何玩家会分别选择这两条路线。',
-    '每张入选卡在 knowledge 写明规则主张、可定位的来源段落、常规与边界或误解对照、游戏内可见后果、规则形状及两例为何适用于题目。按 ga-domain 记录 passage 和 sourceReview。请独立评审亲自读原文，判断原文是否支持该有边界的主张。',
+    '每张 card 写 role、decision、firstScreenshot、best10s，以及 opening 的 device、object、cue 和 choice。',
+    '每个通过方案的 choiceRationale.options 写两组 {move, consequence}。两种行动、各自可见的后果和 payoff 逐项引用 design/concept.md 原文。在 why 解释玩家为何会分别选这两条路线。',
+    `每张入选卡在 knowledge 写明规则主张、可定位的来源段落、常规与边界或误解对照、游戏内可见后果、规则形状及两例为何适用于题目。按 ${ref('ga-domain/workflow.md')} 记录 passage 和 sourceReview。请独立评审亲自读原文，判断原文是否支持该有边界的主张。`,
   ],
   pick: ['只发一条消息，给两个或三个通过的方案，标记推荐。每张卡展示两条规则对照及可见后果，私有原文只留在设计记录。「你定」采用推荐。在 design/concept-pick.json 记录问题、回复原话、所选方案 ID 和 cardDigest。optionMap 逐张记录 label、concept、rendered 和 cardDigest。摘要取 JSON.stringify({ id, title, card }, null, 2) 加换行后的 SHA-256。',
-    '在本地音频简报中写下所选玩法的代表性声音、核心动作、玩家能看见的压力信号和结果，并写明关闭声音后如何读懂这些信息。'],
-  art: ['填写 `ga art bible <dir>`。根据作品选择代码、开放素材或图像模型，在 design/art-route.json 记录路线和理由。',
-    '按 ga-animation 在 design/animation.md 记录一个真实决策、一个常见失误和决定胜负的收尾。逐项写明反馈落在哪个对象、操作前后各看见什么、减弱动态时用什么表达同一结果。'],
-  template: ['按所选玩法找模板或引擎。模板支持第 1 版内容绑定时，按已安装的关卡结构编写 `design/subject.json`，选择兼容的素材包并安装 `ga doctor` 指出的浏览器。',
+    '在本地音频简报中写下所选玩法的代表性声音、核心动作、玩家能看见的压力信号和结果，并写明关闭声音后如何读懂这些信息。在 ga.json 设置所选方案的英文标题，中文标题在导入时用 --title-zh。'],
+  art: artSteps(true),
+  template: [`按所选玩法查 ${ref('../templates/README.md')}，选择模板或引擎。模板支持第 1 版内容绑定时，按已安装的关卡结构编写 \`design/subject.json\`，选择兼容的素材包并安装 \`ga doctor\` 指出的浏览器。`,
     '用下方的规则形状和对照例核对模板插槽或引擎规则，换题填充时保留已复核的两例。',
     '按课上实际设备、网络和最低浏览器版本选择引擎和素材。离线文件所需的运行资源要随文件交付。',
-    '运行 `ga init <dir> --adopt --id <id> --title "<游戏名>" --template <模板> --pack <素材包> --content design/subject.json`。仍使用示例内容的模板可省略 --content；没有合适模板时用 --engine <引擎>。',
+    '运行 `ga init <dir> --adopt --id <id> --title "<游戏名>" --template <模板> --pack <素材包> --content design/subject.json`，id 和标题沿用 ga.json。仍使用示例内容的模板可省略 --content；没有合适模板时用 --engine <引擎>。',
     '纯代码 3D 选 --engine 3d，复用 game/three。原创道具可用 ga assets blender <dir> <recipe> --author <name>。可信的 Godot 或 Unity 项目先用 ga build <dir> 导出再验收。',
     '核对模板是否在玩家看到核心动作、压力和结果时公开相应事件。缺失的事件在首个可玩版本中补上。'],
-  style: [
-    '打开 design/art-plan.json（ga art plan <dir>），按真实对象和事件校正清单，先制作并接入首次操作。工具不可用或未经付费授权时用备选方案。对照目标画风检查实机画面，重做最弱的一项并复玩。',
-    '用 `ga art studio --json` 查找离线角色、物品、特效等素材。如果题材适合内置场景，或已选定图片、视频或音频，按 generated-art.md 在游戏入口标记对应元素，执行 `ga art assemble <dir>`。检查入选截图及剩余问题，复玩并确认操作目标清晰可见。',
-    '按 ga-audio 试听音色方案，确认代表性事件的声音，并按结构文件的紧张与休息节拍写好配乐方案。',
-    '按选定路线把美术放进游戏，标题和界面单独渲染。按 ga-art-direction 编写首次操作，在素材账本绑定主视觉、场景和关键对象。运行 `ga shots <dir> --art`，核对桌面及目标触屏布局的开场和操作结果。',
-    '在静帧和首次接触处指出第一个要读懂的术语、它作用的场景对象，以及让玩家看懂术语的反馈。',
-    '用 `ga checkpoint <dir> style --still <主视觉路径>` 并排展示主视觉与游戏画面，同时提供私有试玩链接。「你定」为通过。用同一张图、--art-capture、Revision、--verdict 和 --note 原话记录。需要修改时，用 --shot 附上反馈截图。',
-  ],
-  slice: [
-    '替换模板的规则、台词和画面。核对规则出处，填写 anim.cases。',
-    `运行 \`npx --no-install ga verify <dir> --only ${QUICK_CHECK.join(',')}\`，修正失败和未运行的检查。`,
-    '尽可能从同一初始状态重放常规和边界或误解两路，记录公开操作序列、可见状态和结果。运行 `ga verify <dir> --only copy`，按报告中的文本路径或词条键修正。',
-    '在 qa/audio-route.json 记录真实操作路线，覆盖开始和开启声音、成功动作、付出代价的操作、胜负与重试。每个结果要在画面可见。运行 `ga verify <dir> --only audio` 验证有声及静音。设计为全程无声的游戏按 ga-audio 的无声路线验证。',
-    '请玩家在原试玩链接中听代表性事件的声音，并确认关掉声音也能看懂行动结果。',
-    '运行 `ga shots <dir>`，再在 design/art-play.json 加入胜负操作并运行 `ga shots <dir> --art`。请独立评审体验两种结局，用同一批截图指出互动对象并解释胜负在画面上如何呈现。在 design/slice-scores.json 的 artReview 中记录 capture、object（shot、what）、success 和 failure（shot、because）。保留评分、截图路径及截图索引中的 buildDigest 和 runtimeDigest。',
-    '用 `ga session blind <dir> --host manual` 建立独立评审单。在首选设备记录开场、同一状态下的两条分支、胜负和真实重试。说明玩家自主选择了哪条路线及原因。记录开场、分支和两种结局的场景反馈。每条 UX 或美术复核提示需在 review.signals 保存原文 signal、活动位置 activity（objects 或 panels）和观察 reason。导入后运行 `ga verify <dir> --only experience`。',
-    '按 ga-animation 为 design/art-play.json 添加一次代表性失误及所需的正确操作，沿用现有胜负路线。在 design/animation.md 补齐反馈场景。',
-    '首个版本至少 13/16，不能有零分，「真实决策」须为 2/2，其他各项比方案最多低一分。',
-  ],
-  verify: ['请独立领域评审在 qa/source-review.json 记录当前可玩版本的出处支持与范围。证据缺失时如实交代。', '运行 `npx --no-install ga verify <dir>`。修正失败或应运行却未运行的检查。保留报告末尾的验证缺口。'],
   deliver: ['运行 `npx --no-install ga serve <dir> --json`，交付对方设备能打开的链接。若 access 为 this-device，说明其他设备暂时无法预览。说明玩法、代选项及美术来源，附上证据摘要并逐字附上报告末尾的验证缺口。',
-    '发送后，用 `ga next <dir> --json` 中的 deliveryIdentity 写第 1 版回执，加上 link、route 和 verifiedAt，再运行 `ga next <dir> --delivered qa/sessions/<回执>.json`。',
+    '发送后，用 `ga next <dir> --json` 中的 deliveryIdentity 写第 1 版回执，加上 link、route 和 verifiedAt，再运行 `ga next <dir> --delivered qa/sessions/delivery-input.json`。',
     '只问一次方向是否合适，以及最想先改什么。如果有修改意见，用 `npx --no-install ga start <dir> "<回复原话>"` 开启新一轮。'],
 };
 
-export function formatNext(status, typed) {
+// Catalog paths are inspection hints, not a claim that a rule is isolated.
+function reuseHint(row, chinese) {
+  if (row.kind === 'component') {
+    if (!safeRelative(row.entry)) return '';
+    const api = typeof row.api === 'string' ? row.api.split(';')[0].trim() : '';
+    return [chinese ? '安装后入口' : 'Entry after installation',
+      `game/reuse/${row.id}/${path.posix.basename(row.entry)}`, api.length <= 120 ? api : ''].filter(Boolean).join(' ');
+  }
+  const files = role => (Array.isArray(row.fileMap?.[role]) ? row.fileMap[role] : [])
+    .map(file => file?.path).filter(name => safeRelative(name) && name.startsWith('game/') &&
+      !/^game\/(vendor|reuse)\//.test(name));
+  const rules = files('rules');
+  const main = files('code').find(name => /\/main\.m?js$/.test(name));
+  const hints = [rules.find(name => /\/rules\.m?js$/.test(name)) ?? rules[0], files('scene')[0], main].filter(Boolean);
+  return hints.length ? [chinese ? '可先查看' : 'Inspect first', ...hints].join(' ') : '';
+}
+
+// Keep the whole shortlist visible before the author commits to a source.
+// Detailed file maps, lineage and observations remain available via next --all.
+export function reuseShortlist(rows, chinese) {
+  return rows.map(row => {
+    const { kind, id, score, matched, mechanicMatches, viaStarter, evidenceTieBreak, runtimeFeedback } = row;
+    const source = kind === 'starter' ? row.source : row;
+    const { version, author, license, buildDigest } = source;
+    return { kind, id, label: row.label, description: row.description, hint: reuseHint(row, chinese),
+      ...(kind === 'starter'
+        ? { labels: row.labels, source: { id: source.id, version, author, license, buildDigest } }
+        : { game: row.game, componentKind: row.componentKind, entry: row.entry, api: row.api, revision: row.revision, version, author, license }),
+      score, matched, mechanicMatches, viaStarter, evidenceTieBreak, runtimeFeedback };
+  });
+}
+
+// Keep the verification stage and its problems intact for delivery. The
+// default local action is just a scoped preview until a report exists.
+export function localPlaySteps(status) {
+  if (!['slice', 'verify'].includes(status.current.id) || status.classroomMode ||
+      status.current.awaitingPlay || status.handover || status.mode === 'polish' ||
+      existsSync(path.join(status.root, 'qa/verification.json'))) return;
+  const { lang } = status;
+  return lang === 'zh-CN' ? [
+    '运行 ga serve <dir> --json，保持会话运行，立即分享本地试玩链接并注明未验收。已有当前版本链接就直接使用。修改后重启预览。',
+    '本地试玩默认不跑验收。继续完成用户要求的内容。需要验收或正式交付时用 ga next <dir> --all 查看完整步骤。',
+  ] : [
+    'Run ga serve <dir> --json in a live session and share the unverified local link immediately. Reuse a running preview of this build. Restart after edits.',
+    'Skip verification for local play by default. Finish the requested content. For requested checks or formal delivery use ga next <dir> --all.',
+  ];
+}
+
+export function formatNext(status, typed, { all = false } = {}) {
   const { stages, current, request } = status;
   // Commands name the folder as seen from where they will run, even when the person typed its name from inside it.
   const relative = status.root ? (path.relative(process.cwd(), status.root) || '.') : typed;
   const dir = /^[\w./-]+$/.test(relative) ? relative : `'${relative.replaceAll("'", "'\\''")}'`;
   const chinese = status.lang === 'zh-CN';
   const polish = status.mode === 'polish';
-  const native = status.creationMode === 'native';
-  const title = (stage) => !chinese ? stage.title : polish && stage.id === 'ask' ? '确认本轮修改' : stage.id === 'create' ? '自主创作可玩版本' : chineseTitles[stage.id];
-  const lines = [native ? 'Native · modes/native/SKILL.md' : 'Guided · modes/guided/SKILL.md', ...(polish ? [chinese ? `第 ${status.round} 轮打磨` : `Polish round ${status.round}`] : []), `${chinese ? '需求' : 'Request'}: ${request}`, ''];
-  stages.forEach((s, i) => lines.push(`${s.status === 'done' ? '✓' : s.status === 'current' ? '→' : '·'} ${i + 1}. ${title(s)}`));
+  const native = status.creationMode === 'native' || Boolean(status.stage);
+  const local = !all && localPlaySteps(status);
+  const title = (stage) => local && stage.id === current.id ? (chinese ? "本地试玩（未验收）" : "Local play (unverified)") : !chinese ? stage.title : stage.id === 'slice' ? '制作并验证可玩版本' : stage.id === 'style' ? '检查画面与首次操作' : polish && stage.id === 'ask' ? '确认本轮修改' : stage.id === 'create' ? '自主创作可玩版本' : chineseTitles[stage.id];
+  const lines = [status.creationMode === 'native' ? 'Native · modes/native/creation.md' : 'Guided · modes/guided/creation.md', ...(polish ? [chinese ? `第 ${status.round} 轮打磨` : `Polish round ${status.round}`] : []), `${chinese ? '需求' : 'Request'}: ${request}`, ''];
+  lines.push(...creationLines(status,all).map(line=>line.replaceAll('<dir>',()=>dir)));
+  for (const revision of status.revisions ?? []) {
+    lines.push(chinese ? '玩家修改意见' : 'Requested changes', revision.note);
+    const paths = Array.isArray(revision.shots) ? revision.shots.map(shot => shot?.path).filter(text) : [];
+    if (paths.length) lines.push(chinese ? '修改前查看反馈截图' : 'Open each feedback screenshot before fixing', ...paths);
+  }
+  function packageReminder() {
+    if (status.packagePreflight) {
+      const { problems, fix } = status.packagePreflight;
+      lines.push('', chinese ? '基础验证前需修复的包问题' : 'Package issues to fix before basic verification',
+        ...problems.slice(0, 6).map(problem => '  ' + problem));
+      if (problems.length > 6) lines.push(chinese ? `其余问题见 ga next ${dir} --json` : `See ga next ${dir} --json for the remaining issues.`);
+      lines.push('  ' + fix);
+    }
+  }
+  if(!all && !polish && (status.loop?.installed?.calculation || status.loop?.installed?.spatial) && !status.delivery &&
+     !status.historicalDelivery && (!status.budget || status.budget.phase==='explore')){
+    if(status.loop.installed.spatial){
+      lines.push(chinese?'先做自己的核心动作，试两种手法，看结果是否值得再试。玩法、镜头和实现都可推翻。':'Design the interaction, play it two ways and judge whether it invites another attempt. Everything is replaceable.',
+        `npx --no-install ga next ${dir} --try '{"a":[{"click":"#arena","stroke":[[0.35,0.6]]},800],"b":["#arena",800]}'`);
+    } else lines.push(chinese?'先动手做一个想玩的动作，改 game/index.html 或 game/rules.mjs，随时试。':'Build an interaction in game/index.html or game/rules.mjs. Try it now.',
+      `npx --no-install ga next ${dir} --try '["#selector",400]'`,`npx --no-install ga next ${dir} --all`);
+    packageReminder();
+    return lines.join('\n');
+  }
+  if(!all && !polish && status.loop?.turn.phase==='design' && !status.discovery && !status.reusePlayback && !status.learning && !status.selfPlay && !status.loop.installed &&
+      !status.loop.evidence.build && !status.historicalDelivery && !status.delivery &&
+      !status.reuse?.candidates?.length && !status.lessons?.length && !status.packagePreflight &&
+      status.current.id==='create') {
+    lines[0]=status.creationMode==='native'?'Native':'Guided';
+    lines.push(chinese?'你决定玩法、实现与搜索方式。保留原话中的具体操作和反馈。可直接写 game/index.html。':
+      'Design the game yourself. Preserve the requested interactions and feedback. You can write game/index.html directly.',
+      chinese ? `目标 3–5 分钟内可玩。用 ga serve ${dir} --json 试玩一次真实操作后分享临时链接，注明未验收。`
+        : `Aim for local play in 3–5 minutes. Try one real input with ga serve ${dir} --json and share the unverified preview.`,
+      'node_modules/game-anything/modes/'+status.creationMode+'/creation.md',
+      ...Object.entries(status.loop.tools ?? {}).filter(([name])=>name!=="verify" && name!=="runtime").map(([name,item])=>
+        (name==='gameHub'?'GameHub':name)+' · '+item.replaceAll('<dir>',()=>dir)));
+    return lines.join('\n');
+  }
+  const compact = !all && current.id === 'slice';
+  if (!compact) stages.forEach((s, i) => lines.push(`${s.status === 'done' ? '✓' : s.status === 'current' ? '→' : '·'} ${i + 1}. ${title(s)}`));
   if (status.delivery) return [...lines, '', `${chinese ? '已交付' : 'Delivered'} ${status.delivery.link ?? path.join(status.root, status.delivery.artifact)}`,
     ...handoverLines(status.handover, chinese, dir)].join('\n');
   if (status.historicalDelivery) lines.push('', `${chinese ? '历史交付' : 'Previous delivery'} ${status.historicalDelivery.link ?? path.join(status.root, status.historicalDelivery.artifact)}`);
   lines.push('');
   const index = stages.findIndex((s) => s.id === current.id);
   lines.push(`${chinese ? '步骤' : 'Step'} ${index + 1}/${stages.length}: ${title(current)}`);
+  if (current.id === 'concept') lines.push(chinese
+    ? '评审前，用玩家的语言简短写好卡片正文、开场选择、两组对照和可见后果。这些文字将原样进入选题消息。'
+    : 'Before review, write concise public cards in the player’s language. The opening choice, both examples and visible consequence will appear verbatim in the question.');
+  if (status.pickDraft) lines.push(chinese
+    ? `运行 ga next ${dir} --json 读取 pickDraft。确认语言合适且不含私有原文后，原样发送 question，保留 optionMap。收到真实回复后再填 answer，并从所选行复制 concept 和 cardDigest 到顶层。`
+    : `Read pickDraft from ga next ${dir} --json. Check language and privacy, send question verbatim, keep optionMap, then record the actual answer and copy concept and cardDigest from the chosen row to the top level.`);
+  if (['template', 'create'].includes(current.id) && status.reuse &&
+      (all || !status.loop?.supply?.games?.length || status.reuse.candidates.length || status.discovery?.candidates?.length)) {
+    lines.push('', chinese ? '可复用的整款与组件' : 'Whole-game starting points and components');
+    for (const row of status.reuse.candidates) {
+      const label = row.kind === 'starter' && Array.isArray(row.labels?.localized)
+        ? [...row.labels.localized, row.labels.mechanic, row.labels.engine, row.labels.dimension].filter(Boolean).join(' · ') : '';
+      lines.push(`  ${row.kind === 'starter' ? (chinese ? '整款' : 'Starting point') : (chinese ? '组件' : 'Component')} ${row.id}: ${row.kind === 'component' && row.componentKind ? `[${row.componentKind}] ` : ''}${label || row.label}`);
+      const hint = reuseHint(row, chinese);
+      if (hint) lines.push('    ' + hint);
+      if (row.mechanicMatches?.length) lines.push(chinese
+        ? `    同分时匹配所选玩法关键词 ${row.mechanicMatches.join('、')}`
+        : `    Selected mechanic terms used for ties: ${row.mechanicMatches.join(', ')}`);
+      if (row.viaStarter) lines.push(chinese
+        ? `    整款 ${row.viaStarter.id} 在操作期间调用了该组件${row.viaStarter.inherited ? "（随整作继承）" : ""}。`
+        : `    Called by ${row.viaStarter.id} during observed input.${row.viaStarter.inherited ? ' Inherited component.' : ''}`);
+      const feedback = row.runtimeFeedback;
+      if (feedback?.repeatedChoices) lines.push(chinese
+        ? '    衍生作有通过路线在至少三组选项中重复相同按钮序号。请复查盲选能否通关，尚不能归因于此来源。'
+        : '    A passing derivative route repeated button positions across at least three option sets. Test blind choices before attributing this to the source.');
+      if (feedback?.distinctBuilds) lines.push(chinese
+        ? `    同版本运行记录：${feedback.passingBuilds} 成功 / ${feedback.failingBuilds} 失败；同分参考 ${row.evidenceTieBreak}，有效贡献仍待对照。`
+        : `    Same-revision observations: ${feedback.passingBuilds} passing / ${feedback.failingBuilds} failing; tie-break ${row.evidenceTieBreak}. Useful contribution still needs comparison.`);
+    }
+    if (!status.reuse.candidates.length && !status.discovery?.candidates.length) lines.push(chinese ? '当前没有词面匹配；可查看完整目录，也可不采用。' : 'No keyword match; inspect the full catalog or choose none.');
+    if (status.reuse.unavailable) lines.push(`${chinese ? '目录暂不可用' : 'Catalog unavailable'}: ${status.reuse.unavailable}`);
+    if (status.reuse.componentCount > 0 && !status.reuse.candidates.some(row => row.kind === 'component')) {
+      lines.push(chinese ? '没有直接匹配的组件。想好玩家操作后，可按机制再搜一次，或从零实现。'
+        : 'No direct component match. Search by the player action once designed, or build from scratch.');
+      lines.push(`  npx --no-install ga reuse ${dir} --query "${chinese ? '操作或机制关键词' : 'action or mechanic'}"`);
+    }
+    lines.push(`  npx --no-install ga reuse ${dir} --list`);
+    lines.push(chinese ? '由需求决定玩法：可保留整款的场景和交互基础，拆换机制并加入其他作品的组件。对照原作说明新的玩家决策、规则与可见后果；只改文案、美术或参数不算完成。'
+      : 'Choose mechanics from the request. Keep a source scene and interaction foundation where useful, replace rules and add components from other works. Compare the new player decisions, rules and visible consequences with the source; changing copy, art or parameters alone is insufficient.');
+  }
+  if (status.listingPreview) lines.push('', listingMessage(status.listingPreview, chinese));
+  packageReminder();
+  if (status.reusePlayback) {
+    const { entries, pending, called, unobserved, invalid, damaged, unavailable, result, route, failures = [] } = status.reusePlayback;
+    lines.push('', chinese ? '玩家操作记录（可选）' : 'Input evidence (optional)');
+    if (unavailable) lines.push(unavailable);
+    if (entries) {
+      lines.push(chinese ? '已安装，尚无操作路线。让玩家操作触发所需组件，并用 play.steps 写出可见后果。'
+        : 'Installed, no input route yet. Connect the chosen components to player actions and record visible outcomes in play.steps.');
+      for (const entry of entries) lines.push('  ' + entry);
+    }
+    if (damaged) lines.push((chinese ? '请恢复已审版本 ' : 'Restore reviewed versions of ') + damaged.join(', '));
+    if (pending) lines.push((chinese ? '当前版本待验证 ' : 'Unverified on this build: ') + pending.join(', '));
+    if (result) lines.push((chinese ? '实测路线 ' : 'Observed route ') + result);
+    for (const failed of failures.slice(0, all ? failures.length : 3)) {
+      const message = String(failed.failure || failed.id).replace(/[\x00-\x1f\x7f]/gu, ' ');
+      lines.push('  ✗ ' + message);
+    }
+    if (!all && failures.length > 3) lines.push('  npx --no-install ga next ' + dir + ' --all');
+    if (called?.length) lines.push((chinese ? '操作期间已调用 ' : 'Called during input: ') + called.join(', '));
+    if (unobserved?.length) lines.push((chinese ? '这条路线未观察到调用，请检查接线和操作覆盖范围 ' :
+      'No calls seen on this route. Check integration and route coverage for ') + unobserved.join(', '));
+    for (const { id, reason, entry } of status.reusePlayback.idle ?? []) {
+      const hint = {
+        'no-script': chinese ? '未见脚本加载，检查入口导入路径和触发加载的分支。' : 'No script seen. Check the import path and the branch that loads it.',
+        'initialization-only': chinese ? '只在初始化时调用，检查玩家操作是否触发组件。' : 'Called only at initialization. Check whether player input triggers this component.',
+        loaded: chinese ? '已加载，检查事件处理函数和路线是否到达组件调用处。' : 'Loaded. Check the event handler and whether the route reaches the call.',
+        unverified: chinese ? '无法确认加载状态，先检查路线与脚本版本。' : 'Load status unknown. Check the route and script revision.',
+      }[reason];
+      lines.push(`  ${entry ?? id} · ${hint}`);
+    }
+    if (invalid?.length) lines.push((chinese ? '调用记录与组件不符，请重新观测 ' :
+      'Call records inconsistent with installed components. Repeat observation for ') + invalid.join(', '));
+    if (pending || invalid?.length || unobserved?.length || result === 'FAIL') {
+      if (route) lines.push(chinese
+        ? '  请用原场景 JSON 复测。@play 会用默认路线覆盖当前记录。'
+        : '  Replay the original scenario JSON. @play would replace this evidence with the default route.');
+      else lines.push(`  npx --no-install ga reuse ${dir} --observe @play`);
+    }
+  }
   const open = stages.find((s) => s.id === current.id).problems;
-  if (open.length) {
-    lines.push('', chinese ? '待完成' : 'Not done yet:', ...open.map((p) =>
+  if (!local && open.length) {
+    lines.push('', chinese ? '待完成' : 'Not done yet:', ...(compact ? open.slice(0, 1) : open).map((p) =>
       `  ✗ ${p.startsWith('the person asked for changes to the ') ? p : p.replaceAll('<dir>', dir)}`));
   }
   let steps = current.steps;
   if (chinese && (!native || current.id === 'deliver')) {
     steps = chineseGuidance[current.id];
     if (current.waitingForKickoff) steps = ['沿用 design/kickoff.json 中已记录的问题，等候原回复或据此冻结需求。'];
-    if (current.awaitingPlay) steps = ['运行 `ga checkpoint <dir> greybox` 检查冻结链接上的首次操作、动态反馈和胜负画面。另一台设备用宿主私有预览。保持预览运行，请玩家玩两分钟或到第一次结算，并描述看到或听到的反馈。',
-      '用 --revision、--verdict 和 --note 记录玩家原话。实际玩过则加 --owner-play result|two-minutes，在另一台设备上玩还需 --owner-device。「你定」单独记录为委托。要求修改时，用 --shot 附上反馈截图。'];
     if (polish && current.id === 'ask') steps = [`沿用 design/polish-${status.round}.json 中已记录的问题。如果尚未询问，只为本轮修改发一条带推荐的问题。记录原回复并冻结需求。`];
     if (polish && ['concept', 'pick'].includes(current.id)) steps = [
       `本轮评审完成后，在 ${current.id === 'concept' ? 'design/concept-scores.json' : 'design/concept-pick.json'} 写入 "round": ${status.round}。`,
       ...steps,
     ];
-    if (polish && current.id === 'slice' && !current.awaitingPlay) steps = [
-      '按已冻结的修改要求打磨现有游戏。',
-      ...chineseGuidance.slice.slice(1), `在 design/slice-scores.json 中设置 "round": ${status.round}。`,
-    ];
   }
   const classroom = classroomSteps[chinese ? 'zh-CN' : 'en'];
-  if (status.classroomMode && current.id === 'slice' && !current.awaitingPlay) {
+  if (status.flowVersion === 9) {
+    if (['slice', 'verify'].includes(current.id)) steps = basicQualitySteps(chinese ? 'zh-CN' : 'en');
+    if (current.id === 'style') steps = current.steps;
+    if (current.id === 'deliver' && !status.classroomMode) steps = [chinese
+      ? '先确认宿主退出后玩家还能打开交付物。临时预览随会话结束就失效时，给出本地重启命令或验证可独立打开的文件，不把临时网址登记为已交付。'
+      : 'Check what players can open after the host exits. If a preview expires with the session, give local restart instructions or verify a standalone file. Never record an expiring preview as delivered.', ...steps];
+  }
+  if (status.classroomMode && current.id === 'slice') {
     steps = [...steps, classroom.slice, classroomCommand(status.classroomMode)];
   }
   if (status.classroomMode && current.id === 'verify') steps = [...steps, classroom.verify];
   if (status.classroomMode && current.id === 'deliver') steps = classroom.deliver;
-  if (status.agentSupport && !current.awaitingPlay) {
+  // The concept and pick cards show the requested agent task.
+  if (status.agentSupport &&
+      ['concept', 'pick'].includes(current.id)) {
     const agentSteps = {
       concept: chinese
-        ? '沿用已确认的物件、判断目标和限制。在每张方案卡的 agent 中写明 capability、task、publicInputs、legalActions、shortcut、两类 caseFamilies（id、case）与 terminalWitness。'
+        ? '沿用已确认的物件、判断目标和限制。在每张方案卡的 card.agent 中写明 capability、task、publicInputs、legalActions、shortcut、两类 caseFamilies（id、case）与 terminalWitness。'
         : 'Reuse the kickoff object, judgement and constraints. In each card.agent link the player decision to capability, task, publicInputs, legalActions, shortcut, two caseFamilies (id and case), and terminalWitness.',
       pick: chinese ? '在已有方案选择消息中为每张卡附上对应的训练任务。' : 'Include each card’s trainable task in the same concept message.',
-      template: chinese ? '导入后核对打印出的插槽绑定、示例用例和工具，确定哪些用于新题目的任务。'
-        : 'After adoption, review the printed slot bindings, sample cases and tools. Identify which ones the new task will use.',
-      slice: chinese
-        ? '试玩审批前，按 ga-environment 在 qa/environment.json 记录已选能力和约定的终局样本。运行 `ga verify <dir> --only env --details`，从当前报告生成 env-card.md。'
-        : 'Before greybox approval, record the chosen capability and terminal samples in qa/environment.json as described in ga-environment. Run `ga verify <dir> --only env --details` to generate env-card.md from current results.',
     };
     if (agentSteps[current.id]) steps = [agentSteps[current.id], ...steps];
   }
+  if (local) steps = local;
+  else if (compact) {
+    const first = open[0] ?? '';
+    const action = /(?:quick check|launch for|controls lacks)/u.test(first) ? steps.find((step) => step.includes('--only'))
+      : /(?:capture opening|shots|frames)/u.test(first) ? steps.find((step) => step.includes('ga shots'))
+        : /classroom|课堂/u.test(first) ? steps.find((step) => step.includes('--classroom')) : undefined;
+    steps = [action ?? steps[0]];
+  }
   lines.push('', chinese ? '接下来' : 'Do:', ...steps.map((step) => `  ${step.replaceAll('<dir>', dir)}`));
+  if (compact && !local) lines.push(chinese ? `其余检查会在完成后逐项提示；完整清单：ga next ${dir} --all`
+    : `Further checks appear after this item. Full checklist: ga next ${dir} --all`);
   if (status.knowledgeFit) {
     const { shape, normal, contrast, consequence, fit } = status.knowledgeFit;
     const label = contrast.kind === 'boundary' ? (chinese ? '边界例' : 'Boundary case') : (chinese ? '误解例' : 'Misconception');
@@ -2057,7 +2180,7 @@ export function formatNext(status, typed) {
       ...howTo.map((step, index) => `${index + 1}. ${step}`), unverified);
   }
   if (current.id !== 'deliver') lines.push('', `${chinese ? '完成后运行' : 'Then run:'} npx --no-install ga next ${dir}`);
-  lines.push(...handoverLines(status.handover, chinese, dir));
+  if (!compact) lines.push(...handoverLines(status.handover, chinese, dir));
   if (status.environment) lines.push(...environmentLines(status.environment, chinese));
   if (status.notVerified) lines.push('', status.notVerified);
   return lines.join('\n');
@@ -2098,7 +2221,9 @@ function handoverLines(handover, chinese, dir) {
       handover.link ?? handover.command?.replaceAll('<dir>', dir),
       ...(handover.preview ? [handover.preview.reachability] : []),
       ...handover.problems.map((problem) => `  ${problem.replaceAll('<dir>', dir)}`));
-  } else lines.push(chinese ? '已复核版本' : 'Reviewed build');
+  } else lines.push(handover.quality === 'basic'
+    ? (chinese ? '基础质量已验证；未记录个人试玩批准' : 'Basic quality verified; no personal play approval recorded')
+    : (chinese ? '已复核版本' : 'Reviewed build'));
   if (handover.knowledge) {
     const { sourceSupport, sources, sourceProblem, rules, learning } = handover.knowledge;
     const support = {

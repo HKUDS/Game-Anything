@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同题盲玩 · GameHub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5eb;color:#193f43;font:16px/1.55 system-ui,sans-serif}main{max-width:1600px;margin:auto;padding:20px 28px 60px}
+header,nav,.name,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1,h2{font-family:Georgia,"Songti SC","Noto Serif SC",serif;margin:0}
+h1{font-size:clamp(25px,3vw,38px);display:flex;align-items:center;gap:14px}
+h1 svg{width:49px;height:38px}
+h2{font-size:24px}nav{flex-wrap:wrap;margin:12px 0 16px}
+button,select{font:inherit;cursor:pointer;border:none;color:inherit;background:none;padding:8px}
+select{font-weight:650;border:1px solid #b1b8a6;background:#fffdf7;border-radius:8px}
+button:focus-visible,select:focus-visible{outline:3px solid #874471;outline-offset:3px}
+button:hover{color:#8a3d62}button[aria-pressed=true]{background:#193f43;color:white}
+#deck{display:flex;justify-content:space-evenly;gap:24px;align-items:flex-start}
+article{flex:1;max-width:390px;min-width:0}
+.name{padding-bottom:8px;min-height:46px}strong{font:700 20px Georgia,"Songti SC",serif}
+.screen{overflow:hidden;background:#d8dfd1;border-radius:14px;position:relative;aspect-ratio:390/844;isolation:isolate}
+iframe{display:block;width:390px;height:844px;transform-origin:0 0;border:0}
+.pick{width:100%;border-radius:8px;background:#e3e8dc;font-weight:600}
+#reveal{background:#69415e;color:white;border-radius:8px;padding:9px 16px}
+p{margin:8px 0;color:#465e5a}footer{margin-top:16px;flex-wrap:wrap}
+#results{margin-top:30px;border-top:2px solid #91a69b;padding-top:18px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:10px 16px 10px 0;border-bottom:1px solid #d8dcd0}
+summary{cursor:pointer}details{margin-top:12px}a{color:inherit}small{font-size:14px}
+@media(min-width:1041px){article{max-width:clamp(265px,calc((100vh - 218px)*.462),390px)}}
+@media(max-width:1040px){main{padding:14px}header{flex-wrap:wrap}#deck{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px}article{flex:0 0 min(92%,390px);scroll-snap-align:center}nav{gap:4px}h1 svg{width:37px}footer{gap:8px}}
+</style>
+<main>
+<header><h1><svg viewBox="0 0 54 40" aria-hidden="true"><path d="M1 24 15 3l9 12L34 1l19 23H1Z" fill="#2d6660"/><path d="m9 15 6-9 5 8-5-2ZM24 18 34 4l8 12-9-4Z" fill="#f8f5eb"/><path d="M2 30q6-5 12 0t12 0t12 0t14 0M2 37q6-5 12 0t12 0t12 0t14 0" stroke="#2d6660" stroke-width="3" fill="none"/></svg>同题盲玩</h1>
+<select id="match" aria-label="题目与轮次"></select></header>
+<nav><p>同一道题，同样十分钟。哪一款让你想再玩一局？</p><button id="reveal">查看分组与实测</button></nav>
+<div id="deck"></div>
+<footer><small id="note">偏好只保存在本机，不计入自动评分。</small><button id="tie">没有明显偏好</button></footer>
+<section id="results" hidden><h2>同题对照</h2><p>空库版从零开始。带历史版可选用另一题的作品。分组记录的是可用条件，未必实际采用。</p>
+<div class="scroll"><table><thead><tr><th>版本</th><th>交付与验收</th><th>主分 / 10</th><th>玩法分 / 10</th><th>触控胜局 / 36</th><th>胜路 / 729</th><th>整作来源</th></tr></thead><tbody></tbody></table></div>
+<details><summary>分数如何理解</summary><p>十项各一分，覆盖首屏操作、六回合结算、胜负、胜利开局、连点、换序、单步翻盘、抽样难度、重开和反馈。未完成交付或未通过完整 Basic 验收，主分记零。玩法分单独保留。</p><p>枚举使用浏览器脚本点击。星号表示存在未判定路线或与触控结果不一致。胜路占比不能直接当作玩家胜率。整作来源依据最终清单，实际保留程度另需核对。</p></details></section>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s), match=$('#match'), deck=$('#deck'), button=$('#reveal');
+const groups=await (await fetch('games.json')).json();
+const labels={A:'旧版',B:'新版空库',C:'新版带历史'};
+const choices=['甲','乙','丙'];
+const observer=new ResizeObserver(entries=>{for(const e of entries){const f=e.target.querySelector('iframe');if(f)f.style.transform='scale('+e.contentRect.width/390+')'}});
+for(const key of Object.keys(groups).sort((a,b)=>b.split('-')[0].localeCompare(a.split('-')[0])||a.localeCompare(b))){
+ const [topic,rep]=key.split('-');
+ match.add(new Option((topic==='snow'?'雪线救援':'珊瑚夜潜')+' · 第 '+rep+' 组',key));
+}
+const pref=()=>'turn-study-'+groups[match.value].map(g=>g.case).join('-');
+function vote(id){
+ if(id)localStorage.setItem(pref(),id);
+ const saved=localStorage.getItem(pref());
+ for(const b of document.querySelectorAll('[data-vote]'))b.setAttribute('aria-pressed',String(b.dataset.vote===saved));
+ $('#note').textContent=(saved?'已在本机记下偏好。':'')+'选择不会上传，也不计入自动评分。';
+}
+function reveal(show){
+ $('#results').hidden=!show;
+ button.textContent=show?'隐藏分组':'查看分组与实测';
+ for(const [i,g] of groups[match.value].entries()){
+   deck.children[i].querySelector('strong').textContent=choices[i]+(show?' · '+labels[g.arm]:'');
+ }
+}
+function mount(){
+ observer.disconnect();deck.replaceChildren();$('tbody').replaceChildren();
+ groups[match.value].forEach((g,i)=>{
+  const article=document.createElement('article');
+  article.innerHTML='<div class="name"><strong></strong><button>重新载入</button></div><div class="screen"></div><button class="pick">更想再玩这款</button>';
+  const screen=article.querySelector('.screen'),pick=article.querySelector('.pick');
+  if(g.url){
+   const frame=document.createElement('iframe');frame.sandbox='allow-scripts';frame.title='作品'+choices[i];
+   frame.setAttribute('referrerpolicy','no-referrer');frame.src=g.url;screen.append(frame);observer.observe(screen);
+   article.querySelector('button').onclick=()=>frame.src=g.url;
+  }else{screen.textContent='本次未生成可玩版本';pick.disabled=true;}
+  pick.dataset.vote=g.case;pick.onclick=()=>vote(g.case);deck.append(article);
+  const tr=$('tbody').insertRow();
+  for(const v of [choices[i]+' · '+labels[g.arm],g.eligible?'通过':'未完成',g.score,g.raw,g.wins,g.all==null?'—':g.all+(g.uncertain?' *':''),g.parent?'清单有记录':'无记录'])
+    tr.insertCell().textContent=v??'—';
+ });
+ deck.scrollLeft=0;vote();reveal(false);
+}
+$('#tie').dataset.vote='tie';$('#tie').onclick=()=>vote('tie');
+button.onclick=()=>reveal($('#results').hidden);
+match.onchange=mount;mount();
+</script></html>

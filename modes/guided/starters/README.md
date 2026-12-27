@@ -20,7 +20,7 @@ The sample sorts loads. Replace its rules, scene and locale copy with your own d
 3. **Playability.** Serve the package and check a current, localized native frame and a
    live input that changes the rule state. Record the export and verification together.
 
-[Unity workflow](../skills/ga-engine-unity/SKILL.md) · [Godot workflow](../skills/ga-engine-godot/SKILL.md)
+[Unity workflow](../../../integrations/skills/ga-engine-unity/workflow.md) · [Godot workflow](../../../integrations/skills/ga-engine-godot/workflow.md)
 
 ## Package and build
 
@@ -95,7 +95,7 @@ across the declared locales and platforms.
 DOM-only copy, readability and geometry diagnostics report inapplicability
 where declared. Review the actual canvas text and touch targets in the rendered
 game and keep first-look and play evidence for the current build.
-[Canvas accessibility](../skills/ga-accessibility/references/canvas-equivalents.md) ·
+[Canvas accessibility](../../../integrations/skills/ga-accessibility/references/canvas-equivalents.md) ·
 [Verification declarations](../../../harness/core/schemas/game-api.md#default-suite-declarations)
 
 ## Verify the export

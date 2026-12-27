@@ -1,0 +1,266 @@
+{
+  "id": "relay-lighting-384ba163b7",
+  "game": "relay",
+  "version": "1.0.0",
+  "fingerprint": "19c59297781a316834480db6ecc62854e74714105afb9344f3e7fde50a59076c",
+  "author": "Game-Anything contributors",
+  "kind": "lighting",
+  "license": "MIT",
+  "sceneDigest": "384ba163b70a6acea6798a65bac963f509b0846a16baacab57e93097dbbc4707",
+  "entry": "rigs/relay-lighting-384ba163b7/index.mjs",
+  "sources": [
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        33,
+        33
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        38,
+        38
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        34,
+        34
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        38,
+        38
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        35,
+        35
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        36,
+        36
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        38,
+        38
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        37,
+        37
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        41,
+        41
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        42,
+        42
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        42,
+        42
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        31,
+        31
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/relay/game/view.js",
+      "sha256": "e20d39f78420e2671e6f9541cd4d75b23ec46039319cf57ac992b09a46fe882a",
+      "lines": [
+        32,
+        32
+      ],
+      "license": "MIT"
+    }
+  ],
+  "description": "4灯·#99bdda/#d5eeff/#ffbd7b/#ffcb87 58° 雾景。原作初始布光，可对任意一组主体自动取景。",
+  "api": "m.arrange([{item:可放置模块实例,size:正数,depth:0,yaw:0},...]) 按相对尺寸排布并取景，返回 anchors 数组供交互定位。自由布局则自己摆放，再用 m.frame([物体.root,自建Three对象],[0,0.32,1],1.2) 传非空 Object3D 数组、从焦点指向相机的方向、留白倍数1至5，自动布光并取景，返回 {center,radius,distance}。只在布景或宽高比改变后调用。m.light(强度倍数0至4) 可单独布光或调光。避免叠加其他主光。",
+  "profile": {
+    "lights": [
+      {
+        "kind": "HemisphereLight",
+        "args": [
+          10075610,
+          2438208,
+          1.21
+        ],
+        "lines": [
+          [
+            33,
+            33
+          ],
+          [
+            38,
+            38
+          ]
+        ]
+      },
+      {
+        "kind": "DirectionalLight",
+        "args": [
+          14020351,
+          2.8
+        ],
+        "position": [
+          7,
+          8,
+          -5
+        ],
+        "lines": [
+          [
+            34,
+            34
+          ],
+          [
+            38,
+            38
+          ],
+          [
+            35,
+            35
+          ]
+        ]
+      },
+      {
+        "kind": "DirectionalLight",
+        "args": [
+          16760187,
+          0.69
+        ],
+        "position": [
+          -8,
+          3,
+          5
+        ],
+        "lines": [
+          [
+            36,
+            36
+          ],
+          [
+            38,
+            38
+          ],
+          [
+            37,
+            37
+          ]
+        ]
+      },
+      {
+        "kind": "DirectionalLight",
+        "args": [
+          16763783,
+          1.05
+        ],
+        "position": [
+          -5,
+          4,
+          -4
+        ],
+        "lines": [
+          [
+            41,
+            41
+          ],
+          [
+            42,
+            42
+          ],
+          [
+            42,
+            42
+          ]
+        ]
+      }
+    ],
+    "camera": {
+      "fov": 58,
+      "lines": [
+        31,
+        31
+      ]
+    },
+    "fog": {
+      "owner": "scene",
+      "tint": 5796737,
+      "density": 0.012,
+      "lines": [
+        32,
+        32
+      ]
+    }
+  },
+  "excerpts": [
+    " const sky=new T.HemisphereLight(0x99bdda,0x253440,1.21)",
+    " scene.add(sky,moon,wash)",
+    " const moon=new T.DirectionalLight(0xd5eeff,2.8)",
+    " scene.add(sky,moon,wash)",
+    " moon.position.set(7,8,-5)",
+    " const wash=new T.DirectionalLight(0xffbd7b,.69)",
+    " scene.add(sky,moon,wash)",
+    " wash.position.set(-8,3,5)",
+    " const rim=new T.DirectionalLight(0xffcb87,1.05)",
+    " rim.position.set(-5,4,-4);scene.add(rim)",
+    " rim.position.set(-5,4,-4);scene.add(rim)",
+    " const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.045,380)",
+    " scene.fog=new T.FogExp2(0x587381,.012)"
+  ],
+  "adapter": "886b29e1b8be28780b402e60007d49c972518bdd0adffc0ba54b7d5cf0a8f130",
+  "notice": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "scope": "static initial light and lens values only; framing is host code"
+}

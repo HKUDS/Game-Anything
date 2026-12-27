@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>车道跟车、红灯刹车与绿灯起步</title>
+<style>body{margin:6vh auto;width:84%;background:#f8f5ed;color:#253934;font:20px/1.55 system-ui}button{font:inherit;background:#1f594e;color:white;padding:6px 18px;border:0;border-radius:6px}pre{white-space:pre-wrap;max-height:38vh;overflow:auto;background:white;padding:14px}</style>
+<h2>车道跟车、红灯刹车与绿灯起步</h2><p>前车在先，停止线按距离升序，同一灯色，单步最多0.05秒。无转向。</p><button>切换输入</button>
+<pre id="input"></pre><pre id="output"></pre>
+<script type="module">
+import {driveLane} from './behavior.mjs';
+const samples=[[[{"u": 8, "v": 7, "len": 2}, {"u": 4, "v": 6, "len": 2}], [10], 0.05, "red"], [[{"u": 8, "v": 7, "len": 2}, {"u": 4, "v": 6, "len": 2}], [10], 0.05, "green"]];
+let i=0;
+function render(){
+ const args=structuredClone(samples[i]);
+ document.querySelector('#input').textContent='driveLane('+JSON.stringify(args).slice(1,-1)+')';
+ document.querySelector('#output').textContent=JSON.stringify(driveLane(...args),null,2);
+}
+document.querySelector('button').onclick=()=>{i=1-i;render()};
+render();
+</script>

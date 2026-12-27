@@ -590,8 +590,9 @@ async function targetSet(root, source, optional, manifest, locales) {
   return images;
 }
 
-async function checkpointEvidence(dir, stage, { still, 'target-set': set, 'art-capture': capture, approving = false } = {}) {
+async function checkpointEvidence(dir, stage, { still, 'target-set': set, 'art-capture': capture, quality = false } = {}) {
   if (!Object.hasOwn(copy, stage)) throw new UsageError(checkpointUsage);
+  if (quality && stage !== 'greybox') throw new UsageError('--quality is only for the greybox evidence capture');
   if (still !== undefined && (stage !== 'target' || !hasText(still))) {
     throw new UsageError('--still needs a package-relative image path and is only for the style review');
   }
@@ -613,7 +614,9 @@ async function checkpointEvidence(dir, stage, { still, 'target-set': set, 'art-c
   // A game started with ga start speaks the person's language on its review pages.
   let flow;
   try { flow = JSON.parse(readFileSync(path.join(root, 'production', 'flow.json'), 'utf8')); } catch { flow = undefined; }
+  if (flow && flow.version !== 9) throw new UsageError('This flow version is no longer supported. Start a new v9 project.');
   const lang = flow?.lang;
+  if (quality && (!flow || flow.creationMode === 'native')) throw new UsageError('--quality needs a guided flow');
   if (![manifest?.id, manifest?.title, manifest?.version].every(hasText)) {
     throw new UsageError('ga.json needs id, title and version for owner review');
   }
@@ -623,7 +626,9 @@ async function checkpointEvidence(dir, stage, { still, 'target-set': set, 'art-c
   const languages = localeConfig(root, manifest);
   const base = [manifest.id, manifest.title, manifest.version, stage];
   const hash = (source) => createHash('sha256').update(JSON.stringify([...base, source]));
-  const playableReview = stage === 'target' && (flow?.version >= 1 || capture !== undefined);
+  // A concept still can be reviewed before a playable entry has been declared.
+  // Declaring an entry or supplying a capture requires the live evidence path.
+  const playableReview = stage === 'target' && (capture !== undefined || (flow && manifest.entry !== undefined));
   if (stage === 'greybox' || playableReview) {
     const entry = manifest.entry;
     if (typeof entry !== 'string' || !entry.endsWith('.html')) {
@@ -635,9 +640,10 @@ async function checkpointEvidence(dir, stage, { still, 'target-set': set, 'art-c
     // Supply the public declaration used by the exported game without serving project files.
     const runtimeManifest = previewRuntime(manifest);
     const runtimeDigest = checkpointRuntimeDigest(manifest);
-    const strictHandoff = flow?.version >= 4;
+    const strictHandoff = Boolean(flow);
     const kickoff = existsSync(path.join(root, 'design/kickoff.json')) ? readLocal(root, 'design/kickoff.json') : undefined;
-    const runtime = { root, stage, entry, manifest, runtimeManifest, runtimeDigest, languages, scope, lang,
+    const firstPlay = Boolean(flow) && flow.creationMode !== 'native' && stage === 'greybox' && !quality;
+    const runtime = { root, stage, entry, manifest, runtimeManifest, runtimeDigest, languages, scope, lang, firstPlay,
       buildDigest: digest, round, primaryDevice: kickoff?.chosen?.primaryDevice ?? gamePlatforms(manifest)[0], strictHandoff };
     if (playableReview) {
       if (set !== undefined) throw new UsageError('playable style needs the key art and ga shots --art frames');
@@ -684,8 +690,8 @@ async function checkpointEvidence(dir, stage, { still, 'target-set': set, 'art-c
       revision.update(sha(JSON.stringify(runtime.plan)));
     }
     let review;
-    try { review = readLocal(root, 'design/slice-scores.json').artReview; } catch { /* Legacy previews may predate the review. */ }
-    if (flow?.version >= 2 || flow?.version === 1 && (approving || review)) {
+    try { review = readLocal(root, 'design/slice-scores.json').artReview; } catch { /* A standalone preview may lack a review. */ }
+    if (!firstPlay && flow) {
       const problems = sliceArtProblems(root, manifest);
       if (problems.length) throw new UsageError(problems[0]);
       revision.update(JSON.stringify(review));
@@ -694,19 +700,23 @@ async function checkpointEvidence(dir, stage, { still, 'target-set': set, 'art-c
       revision.update(runtime.motion.digest);
     }
     if (flow) {
-      const { greyboxReviewProblems, inspectEnvironment } = await import('./flow.mjs');
-      const environment = inspectEnvironment(root, { flow });
-      if (environment.required && environment.problems.length) throw new UsageError(environment.problems[0]);
-      if (environment.required) {
+      const { firstPlayableProblems, greyboxReviewProblems, inspectEnvironment } = await import('./flow.mjs');
+      if (firstPlay) {
+        const [problem] = firstPlayableProblems(root);
+        if (problem) throw new UsageError(problem);
+      }
+      const environment = !firstPlay ? inspectEnvironment(root, { flow }) : undefined;
+      if (environment?.required && environment.problems.length) throw new UsageError(environment.problems[0]);
+      if (environment?.required) {
         runtime.environmentDigest = environment.digest;
         revision.update(runtime.environmentDigest);
       }
-      const measuredExperience = await guidedExperience({ pkg: { root, manifest },
+      const measuredExperience = !firstPlay && await guidedExperience({ pkg: { root, manifest },
         experienceProfile: strictHandoff ? { device: runtime.primaryDevice } : undefined });
-      const [problem] = greyboxReviewProblems(root, flow, { checkpoint: true, measuredExperience, environment });
+      const [problem] = greyboxReviewProblems(root, flow, { checkpoint: true, measuredExperience, environment, quality });
       if (problem) throw new UsageError(problem);
     }
-    if (strictHandoff) {
+    if (strictHandoff && !firstPlay) {
       runtime.experienceDigest = sha(readFileSync(path.join(root, 'qa/play-experience.json')));
       revision.update(runtime.experienceDigest);
     }
@@ -749,6 +759,26 @@ function checkHandoffFrames(root, revision, handoff) {
     if (!lstatSync(file, { throwIfNoEntry: false })?.isFile() || sha(readFileSync(file)) !== sha256) {
       throw new UsageError(`handoff frame ${frame} is missing or changed`);
     }
+  }
+}
+
+/** Keep a first-play decision bound to its saved, measured player route. */
+export function firstPlayHandoffProblems(root, decision) {
+  try {
+    const revision = decision?.revision;
+    if (!/^[a-f0-9]{64}$/u.test(revision ?? '') || decision.handoffCapture !== handoffFile(revision)) {
+      throw new UsageError('missing first-play handoff capture');
+    }
+    const file = path.join(root, decision.handoffCapture);
+    if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) throw new UsageError('missing handoff record');
+    const bytes = readFileSync(file);
+    const handoff = JSON.parse(bytes);
+    if (sha(bytes) !== revision || handoff.version !== 1 || !handoff.views?.length ||
+        !handoff.result || !handoff.retry) throw new UsageError('first-play handoff record is incomplete or changed');
+    checkHandoffFrames(root, revision, handoff);
+    return [];
+  } catch (error) {
+    return [`request review for this revision: ${error.message}; reopen ga checkpoint <dir> greybox`];
   }
 }
 
@@ -960,6 +990,13 @@ export async function openCheckpoint(dir, stage, options = {}) {
       const response = await fetch(origin + reviewPath, { redirect: 'error', signal: AbortSignal.timeout(BROWSER_READY_MS) });
       if (!response.ok || await response.text() !== html) throw new UsageError(`private review page did not open on its exported route (HTTP ${response.status})`);
     }
+    if (options.quality) {
+      await ensureEvidenceDirectory(evidence.root, 'qa');
+      await writeFile(path.join(evidence.root, 'qa/quality-review.json'), JSON.stringify({ version: 1,
+        revision: evidence.revision, buildDigest: evidence.buildDigest, runtimeDigest: evidence.runtimeDigest,
+        artCapture: evidence.artCapture, motionCapture: evidence.motionCapture,
+        ...(evidence.round !== undefined && { round: evidence.round }), at: new Date().toISOString() }) + '\n');
+    }
     if (stage === 'target' && options.still !== undefined) {
       await ensureEvidenceDirectory(evidence.root, 'production/evidence');
       await writeFile(path.join(evidence.root, shownStill), `${JSON.stringify({ still: evidence.source })}\n`);
@@ -980,11 +1017,26 @@ export async function openCheckpoint(dir, stage, options = {}) {
 }
 
 export async function recordCheckpoint(dir, stage, { revision, verdict, note, shot = [], ...options } = {}) {
+  if (options.quality) throw new UsageError('--quality captures verification evidence and cannot record an owner verdict');
   if (!['approve', 'revise'].includes(verdict) || !hasText(note) || !/^[a-f0-9]{64}$/.test(revision ?? '')) {
     throw new UsageError('record with --revision <review revision> --verdict approve|revise --note <owner’s exact words>');
   }
   if (shot.length && verdict !== 'revise') throw new UsageError('--shot is only for --verdict revise');
-  const evidence = await checkpointEvidence(dir, stage, { ...options, approving: verdict === 'approve' });
+  const delegated = /^(?:你定|您定|你决定|你来定|听你的|you decide|up to you)[.!。！\s]*$/iu.test(note.trim());
+  const flowFile = path.join(dir, 'production/flow.json');
+  if (delegated && existsSync(flowFile)) {
+    let kickoff, requirements;
+    try { kickoff = readLocal(dir, 'design/kickoff.json'); requirements = readLocal(dir, 'requirements.json'); } catch { /* Missing delegation is not consent. */ }
+    const permitted = stage === 'target' ? ['style', 'all'] : ['all'];
+    const words = requirements?.userWords;
+    const quoted = typeof words === 'string' && hasText(kickoff?.delegationAnswer) &&
+      (words.split(/\r?\n/u).includes(kickoff.delegationAnswer) || words.endsWith(`\n${kickoff.delegationAnswer}`));
+    if (!permitted.includes(kickoff?.delegation) || !hasText(kickoff.delegationAnswer) ||
+        !quoted) {
+      throw new UsageError('This checkpoint was not explicitly delegated at kickoff. Record the owner’s actual review, or their explicit delegation scope and exact words in kickoff.delegation/delegationAnswer and requirements.userWords.');
+    }
+  }
+  const evidence = await checkpointEvidence(dir, stage, options);
   let handoff;
   if (evidence.motion) {
     let receipt;
@@ -1043,7 +1095,6 @@ export async function recordCheckpoint(dir, stage, { revision, verdict, note, sh
     let participation;
     const ownerPlay = options['owner-play'];
     const ownerDevice = options['owner-device'];
-    const delegated = /^(?:你定|您定|你决定|你来定|听你的|you decide|up to you)[.!。！\s]*$/iu.test(note.trim());
     if (ownerPlay !== undefined || ownerDevice !== undefined) {
       if (stage !== 'greybox' || !['result', 'two-minutes'].includes(ownerPlay) || delegated ||
           ownerDevice !== undefined && ownerDevice !== handoff?.primaryDevice) {
@@ -1064,6 +1115,7 @@ export async function recordCheckpoint(dir, stage, { revision, verdict, note, sh
       throw new UsageError('record the owner’s stopping point with --owner-play result|two-minutes, or record their exact delegation');
     }
     const decision = { stage, source: evidence.source, revision, verdict, note, at: new Date().toISOString(),
+      ...(evidence.firstPlay && { purpose: 'first-play' }),
       ...(evidence.round !== undefined && { round: evidence.round }),
       ...(evidence.buildDigest && { buildDigest: evidence.buildDigest }),
       ...(evidence.runtimeDigest && { runtimeDigest: evidence.runtimeDigest }),
@@ -1124,6 +1176,11 @@ export async function checkpointCommand(dir, stage, args) {
     return 0;
   }
   const { url, close, ...review } = await openCheckpoint(dir, evidenceStage, args);
+  if (args.quality) {
+    await close();
+    console.log(args.json ? JSON.stringify({ ...review, report: 'qa/quality-review.json' }) : 'Quality and motion evidence: qa/quality-review.json');
+    return 0;
+  }
   console.log(args.json ? JSON.stringify({ ...review, url }) : [url, `Revision: ${review.revision}`,
     review.reachability, review.access === 'private' && `This device · ${review.localUrl}`,
     review.motionCapture && `Motion evidence: ${review.motionCapture}`,

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { materializeTemplate } from '../../build.mjs';
-import { checkRuleSources } from '../../../skills/ga-domain/rule-sources.mjs';
+import { checkRuleSources } from '../../../../../integrations/skills/ga-domain/rule-sources.mjs';
 import { loadEnv } from '../../../../../harness/cli/lib/env.mjs';
 
 const readDesign = (file) => JSON.parse(readFileSync(new URL('../design/' + file + '.json', import.meta.url)));

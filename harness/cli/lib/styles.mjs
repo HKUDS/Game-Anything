@@ -700,7 +700,7 @@ export function scanStyleSource(filename, source, tokens, { tokenChecks = true }
     }
   }
   if (/\.html?$/i.test(filename)) {
-    if (tokenChecks) for (const [, quote, value] of text.matchAll(/\s+style\s*=\s*(['"])([\s\S]*?)\1/gi)) {
+    if (tokenChecks) for (const [, , value] of text.matchAll(/\s+style\s*=\s*(['"])([\s\S]*?)\1/gi)) {
       for (const [, name, paint] of value.matchAll(declarations)) {
         if (!spatialInline.test(name) || !geometry.test(paint.trim())) issue('STYLE004', `inline style overrides ${name}`);
       }

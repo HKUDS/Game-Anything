@@ -1,0 +1,407 @@
+{
+  "errors": [],
+  "intercepted": 1,
+  "log": [
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "brief",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 0,
+        "playerHp": 22,
+        "playerHpMax": 22,
+        "enemyHp": 12,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": null,
+        "clicks": 0,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 0,
+        "playerHp": 22,
+        "playerHpMax": 22,
+        "enemyHp": 12,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": null,
+        "clicks": 0,
+        "solutionKey": "",
+        "finisherReady": false
+      },
+      "action": "jab",
+      "xy": [
+        120,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 1,
+        "playerHp": 22,
+        "playerHpMax": 22,
+        "enemyHp": 8,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 1,
+        "framesToWin": 2,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "jab",
+        "lastAction": "直拳/hit",
+        "clicks": 1,
+        "solutionKey": "直拳",
+        "finisherReady": false
+      },
+      "action": "hook",
+      "xy": [
+        335,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "chapterClear",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 2,
+        "playerHp": 22,
+        "playerHpMax": 22,
+        "enemyHp": 4,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 2,
+        "framesToWin": 2,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "hook",
+        "lastAction": "摆拳/hit",
+        "clicks": 2,
+        "solutionKey": "直拳>摆拳",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "brief",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 0,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 14,
+        "enemyHpMax": 14,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": "摆拳/hit",
+        "clicks": 2,
+        "solutionKey": "直拳>摆拳",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 0,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 14,
+        "enemyHpMax": 14,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": "摆拳/hit",
+        "clicks": 2,
+        "solutionKey": "直拳>摆拳",
+        "finisherReady": false
+      },
+      "action": "jab",
+      "xy": [
+        120,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 1,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 10,
+        "enemyHpMax": 14,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 1,
+        "framesToWin": 2,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "jab",
+        "lastAction": "直拳/hit",
+        "clicks": 3,
+        "solutionKey": "直拳>摆拳>直拳",
+        "finisherReady": false
+      },
+      "action": "hook",
+      "xy": [
+        335,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "chapterClear",
+        "level": 2,
+        "chapterName": "头衔战 · 铜墙老蒋",
+        "turn": 2,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 6,
+        "enemyHpMax": 14,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 2,
+        "framesToWin": 2,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": "hook",
+        "lastAction": "摆拳/hit",
+        "clicks": 4,
+        "solutionKey": "直拳>摆拳>直拳>摆拳",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "brief",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 0,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 16,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": null,
+        "lastAction": "摆拳/hit",
+        "clicks": 4,
+        "solutionKey": "直拳>摆拳>直拳>摆拳",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 0,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 16,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 3,
+        "stance": "shell",
+        "stanceName": "紧防",
+        "lastMove": null,
+        "lastAction": "摆拳/hit",
+        "clicks": 4,
+        "solutionKey": "直拳>摆拳>直拳>摆拳",
+        "finisherReady": false
+      },
+      "action": "hook",
+      "xy": [
+        335,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 1,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 12,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 1,
+        "framesToWin": 3,
+        "stance": "crouch",
+        "stanceName": "蹲伏",
+        "lastMove": "hook",
+        "lastAction": "摆拳/hit",
+        "clicks": 5,
+        "solutionKey": "直拳>摆拳>直拳>摆拳>摆拳",
+        "finisherReady": false
+      },
+      "action": "upper",
+      "xy": [
+        550,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "fight",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 2,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 8,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 2,
+        "framesToWin": 3,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "upper",
+        "lastAction": "上勾/hit",
+        "clicks": 6,
+        "solutionKey": "直拳>摆拳>直拳>摆拳>摆拳>上勾",
+        "finisherReady": false
+      },
+      "action": "jab",
+      "xy": [
+        120,
+        635
+      ]
+    },
+    {
+      "s": {
+        "outcome": "won",
+        "phase": "won",
+        "level": 3,
+        "chapterName": "冠军战 · 双面阎罗",
+        "turn": 3,
+        "playerHp": 20,
+        "playerHpMax": 20,
+        "enemyHp": 4,
+        "enemyHpMax": 16,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 3,
+        "framesToWin": 3,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": "jab",
+        "lastAction": "直拳/hit",
+        "clicks": 7,
+        "solutionKey": "直拳>摆拳>直拳>摆拳>摆拳>上勾>直拳",
+        "finisherReady": false
+      },
+      "action": "next",
+      "xy": [
+        550,
+        510
+      ]
+    },
+    {
+      "s": {
+        "outcome": "playing",
+        "phase": "brief",
+        "level": 1,
+        "chapterName": "垫场赛 · 铁网新人",
+        "turn": 0,
+        "playerHp": 22,
+        "playerHpMax": 22,
+        "enemyHp": 12,
+        "enemyHpMax": 12,
+        "meter": 0,
+        "meterMax": 6,
+        "frames": 0,
+        "framesToWin": 2,
+        "stance": "open",
+        "stanceName": "敞开",
+        "lastMove": null,
+        "lastAction": null,
+        "clicks": 0,
+        "solutionKey": "",
+        "finisherReady": false
+      }
+    }
+  ]
+}

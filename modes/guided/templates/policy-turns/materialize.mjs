@@ -224,7 +224,7 @@ export function policyFiles(name = 'default', options = {}) {
     ...Object.fromEntries(sharedGame.map((file) => ['game/' + file, fromRepo('modes/guided/templates/_shared/' + file)])),
     ...lookFiles(pack, theme, locales),
     'game/env-runtime.mjs': fromRepo('harness/agent-api/js/env-runtime.mjs'),
-    'game/tutorial.mjs': fromRepo('modes/guided/skills/ga-ux-flow/kit/tutorial.mjs'),
+    'game/tutorial.mjs': fromRepo('integrations/skills/ga-ux-flow/kit/tutorial.mjs'),
     'game/graybox.css': css, 'game/assets/manifest.json': json({ assets: [] }),
     'game/presentation.js': 'export default ' + json({ theme: theme.art, pack: pack.id, manifest: { id: manifest.id, version: manifest.version, env }, tutorial }),
     'game/data/phase-witnesses.json': json({ version: 1, ...JSON.parse(read('design/phase-witnesses.json'))[name] }),

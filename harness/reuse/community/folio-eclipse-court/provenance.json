@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-eclipse-court",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-eclipse-court/index.mjs",
+  "sha256": "2680901e5009807550e45c7acfda7b12c89bb93f471f18c924b315193af28877",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "28277db5a018fe3788dc8b4322b8874daf9c5140fa1e18639873c0846853fd75",
+    "index.mjs": "2680901e5009807550e45c7acfda7b12c89bb93f471f18c924b315193af28877",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/viewer.mjs": "ba92ddb7dbcbfef7575b04abc7681088c2380610122a896daba205576ea3ddad"
+  }
+}

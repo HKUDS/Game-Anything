@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "mode": "on-start",
+  "scenes": [
+    {
+      "seed": 1001,
+      "steps": [
+        { "event": "start", "selector": "[data-ga-ui=\"start\"]", "impact": "#stage", "role": "ack", "cue": "start" },
+        { "event": "success", "selector": "#send", "impact": "#receipt", "role": "contact", "cue": "good", "waitMs": 600 },
+        { "selector": "#send", "waitMs": 1200 },
+        { "selector": "[data-card=\"mem-0\"]" },
+        { "selector": "#send", "waitMs": 1200 },
+        { "selector": "[data-card=\"mem-1\"]" },
+        { "event": "win", "selector": "#send", "impact": "#end", "role": "win", "cue": "win", "waitMs": 1400 },
+        { "event": "retry", "selector": "#again", "impact": "#stage", "role": "ack", "cue": "retry" }
+      ]
+    },
+    {
+      "seed": 1001,
+      "steps": [
+        { "event": "start", "selector": "[data-ga-ui=\"start\"]", "impact": "#stage", "role": "ack", "cue": "start" },
+        { "selector": "#send", "waitMs": 1200 },
+        { "selector": "#send", "waitMs": 1200 },
+        { "event": "costly", "selector": "#send", "impact": "#receipt", "role": "mistake", "cue": "bad", "waitMs": 600 },
+        { "event": "loss", "selector": "#send", "impact": "#end", "role": "loss", "cue": "lose", "waitMs": 1400 },
+        { "event": "retry", "selector": "#again", "impact": "#stage", "role": "ack", "cue": "retry" }
+      ]
+    }
+  ]
+}

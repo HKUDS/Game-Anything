@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shakedown · suspension bench</title>
+<style>
+body{margin:0;background:#e5e3d6;color:#1f2a26;font:600 16px monospace}header,footer{display:flex;align-items:center;gap:2vw;padding:3vh 4vw;flex-wrap:wrap}
+strong{font:1000 italic 36px system-ui;letter-spacing:-2px}canvas{width:100%;display:block}button{padding:14px;background:#ff5227;color:#171d1e;cursor:pointer;font:inherit;border:0}
+input{accent-color:#e14424;width:110px}output{margin-left:auto}label{display:grid}
+</style>
+<header><strong>SHAKEDOWN / 02</strong><output></output></header>
+<canvas width="1200" height="490"></canvas>
+<footer><button>Launch</button><button>Brake</button><button>Reset</button><label>Tire grip<input id="grip" type="range" min=".2" max="1.45" value=".97" step=".01"></label><label>Damper<input id="damp" type="range" min="800" max="6600" value="3600"></label></footer>
+<script type="module">
+import {createRally} from './index.mjs'
+const c=document.querySelector('canvas'),g=c.getContext('2d');
+const height=x=>.48*Math.sin(.46*x)+.16*Math.sin(1.75*x)+.07*Math.cos(3.55*x)+1.4*Math.exp(-1*(((x%30)-12)/2.2)**2);
+let car=createRally({height}),throttle=.2,brake=0,last=0;
+const buttons=document.querySelectorAll('button');
+function drive(t,b){throttle=t;brake=b}
+buttons[0].onclick=()=>drive(1,0);buttons[1].onclick=()=>drive(0,1);
+buttons[2].onclick=()=>{car=createRally({height});drive(0,0)};
+onkeydown=e=>{if(e.key==='ArrowRight')drive(1,0);if(e.key==='ArrowLeft')drive(-1,0);if(e.key===' ')drive(0,1)};
+onkeyup=()=>drive(0,0);
+function poly(points,color){
+ g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
+ g.closePath();g.fillStyle=color;g.fill()
+}
+function circle(x,y,r,color){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=color;g.fill()}
+function draw(ms){
+ const {body:b,wheels}=car.update((ms-last)/1000,{throttle,brake,grip:+grip.value,damping:+damp.value});last=ms;
+ const h=Math.max(height(b.x),b.y-1.8),Y=y=>344-100*(y-h),X=x=>445+(x-b.x)*100;
+ g.fillStyle='#b9c4b8';g.fillRect(0,0,1200,490);circle(930,105,68,'#ffe4a7');
+ for(let j=1;j<=3;j++){
+  const arr=[[0,490]];
+  for(let x=0;x<=1200;x+=6){
+   const u=x+b.x*j*12;arr.push([x,90+j*43+45*Math.sin(u/177+j)+21*Math.sin(u/57)+3*Math.sin(u/4)])
+  }
+  poly([...arr,[1200,490]],['','#91a69e','#718e88','#4e706c'][j]);
+ }
+ const road=[];
+ for(let i=0;i<=1200;i+=2)road.push([i,Y(height((i-445)/100+b.x))]);
+ poly([[0,490],...road,[1200,490]],'#242c29');
+ g.strokeStyle='#f4b44b';g.lineWidth=6;g.beginPath();road.forEach(p=>g.lineTo(...p));g.stroke();
+ for(const w of wheels){
+  const x=X(w.x),y=Y(w.y);
+  g.save();g.translate(x,y);g.rotate(w.rotation);circle(0,0,38,'#141819');circle(0,0,24,'#a5ada1');
+  for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.fillStyle='#242c29';g.fillRect(-3,7,6,13);g.fillRect(-3,33,6,7)}
+  circle(0,0,8,'#f14b27');g.restore();
+  const top=Y(b.y+w.offset*Math.sin(b.angle))-19;
+  g.beginPath();g.moveTo(x,y);for(let j=1;j<=14;j++)g.lineTo(x+(j%2?7:-7),y+(top-y)*j/14);
+  g.strokeStyle='#ffcd3d';g.lineWidth=4;g.stroke();
+  g.fillStyle='#faf4df';g.fillRect(x-60,445,120,7);g.fillStyle=w.load>0?'#f4582c':'#fdc04b';g.fillRect(x-60,445,Math.min(120,w.load/100),7);
+ }
+ g.save();g.translate(445,Y(b.y));g.rotate(-b.angle);
+ poly([[-188,-36],[-95,-42],[-55,-94],[49,-94],[98,-48],[175,-34],[182,-11],[142,-5],[-162,-7]],'#f64825');
+ poly([[-67,-48],[-44,-85],[34,-85],[74,-48]],'#202c30');
+ g.fillStyle='#f5ecca';g.fillRect(-60,-42,101,38);g.fillStyle='#202c30';g.font='italic 900 30px system-ui';g.fillText('081',-40,-12);
+ g.fillStyle='#fff5b4';g.fillRect(146,-30,32,12);g.restore();
+ document.querySelector('output').value=(brake?'BRAKING':throttle===1?'LAUNCH':throttle?'DRIVE':'COAST')+'  '+Math.round(3.6*b.vx)+' km/h  /  '+wheels.map(w=>Math.round(w.load/10)*10+' N').join(' • ');
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></html>

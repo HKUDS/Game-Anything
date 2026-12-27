@@ -1,0 +1,125 @@
+{
+  "id": "circuits-network",
+  "source": "games/circuits/game/rules.js",
+  "sha256": "cc8b0af9740760fe93961e8143311d6cd67369da2ace65cfb7470e08060bf2e2",
+  "params": {
+    "lineCalc": [
+      "S",
+      "line",
+      "t",
+      "extra"
+    ],
+    "lampState": [
+      "e",
+      "v"
+    ]
+  },
+  "example": "m.lineCalc({\"els\":[{\"R\":60},{\"R\":60}]},{\"branches\":[[0,1]]},0); m.lampState({\"lantern\":{\"n\":1,\"vr\":60}},60);",
+  "spans": [
+    {
+      "symbol": "V",
+      "line": 8,
+      "endLine": 8
+    },
+    {
+      "symbol": "DIM",
+      "line": 10,
+      "endLine": 10
+    },
+    {
+      "symbol": "BURN",
+      "line": 11,
+      "endLine": 11
+    },
+    {
+      "symbol": "par",
+      "line": 42,
+      "endLine": 42
+    },
+    {
+      "symbol": "elR",
+      "line": 97,
+      "endLine": 106
+    },
+    {
+      "symbol": "lineCalc",
+      "line": 108,
+      "endLine": 119
+    },
+    {
+      "symbol": "lampState",
+      "line": 121,
+      "endLine": 128
+    }
+  ],
+  "calls": [
+    [
+      "lineCalc",
+      [
+        {
+          "els": [
+            {
+              "R": 60
+            },
+            {
+              "R": 60
+            }
+          ]
+        },
+        {
+          "branches": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        0
+      ],
+      [
+        {
+          "els": [
+            {
+              "R": 60
+            },
+            {
+              "R": 60
+            }
+          ]
+        },
+        {
+          "branches": [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        0
+      ]
+    ],
+    [
+      "lampState",
+      [
+        {
+          "lantern": {
+            "n": 1,
+            "vr": 60
+          }
+        },
+        60
+      ],
+      [
+        {
+          "lantern": {
+            "n": 1,
+            "vr": 60
+          }
+        },
+        120
+      ]
+    ]
+  ]
+}

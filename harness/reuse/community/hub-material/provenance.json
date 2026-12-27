@@ -1,0 +1,37 @@
+{
+  "id": "69370ac27acb6bef",
+  "version": "1.0.0",
+  "revision": "8612f71c7fe17a14805187f3a887f62e4a861070",
+  "license": "MIT",
+  "author": "Game-Anything",
+  "sha256": "30f5738e86d673593bb7cfcb256451ae9fd47755a4a6bf15a770a2e505568f33",
+  "page": "https://agx.cool/#/gamehub/assets/69370ac27acb6bef",
+  "origin": {
+    "id": "182ddb919c027b25",
+    "name": {
+      "zh": "水巷灯市 · 可编辑源码",
+      "en": "Lanterns on the Canal · Editable source"
+    },
+    "author": "Game-Anything",
+    "license": "MIT",
+    "version": "6.0.0",
+    "revision": "8612f71c7fe17a14805187f3a887f62e4a861070",
+    "page": "https://agx.cool/#/gamehub/assets/182ddb919c027b25",
+    "download": "https://agx.cool/api/v1/gamehub/assets/182ddb919c027b25/download",
+    "sha256": "0236a719495ea6fa1a7d132ff8b9a209269450cb25a9004eeb2719f68e7f2ddb",
+    "entry": {
+      "path": "films/watertown/main.js",
+      "bytes": 40323,
+      "sha256": "4c931c107d8623cf52aff56c5af7464d0002e7e28f66487bb3c0cbe12bf84cf3"
+    }
+  },
+  "entry": "material.mjs",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "THIRD_PARTY_NOTICES.md": "f1eee13929921f8e89496b9892cb80d2f7d9fb97a97c2f605439dbb345e591a4",
+    "example.mjs": "2fe100157ba2df817587151c43c557ce00ce132b31e8283a1a398f1e502466ce",
+    "material.mjs": "4c575f716852aed1362229a0a9de7858bed0ee7dc8a7f75a47c433ebd6694c6f",
+    "noise.mjs": "d988c90f4421406ab45ec3c985a5416b35f176c3889d989c0300c310a10e0df4"
+  },
+  "changes": "Original modules unchanged. Demo uses shared Three.js when needed. Source manifest and runtime vendor files omitted. Local preview directions updated."
+}

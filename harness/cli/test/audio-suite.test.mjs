@@ -65,7 +65,7 @@ function play(id, occurrence, delay) {
 for (const id of Object.keys(frequencies)) {
   document.getElementById(id).addEventListener('click', async () => {
     if (id === 'enable' || (id === 'start' && config.mode === 'on-start')) {
-      audio = new AudioContext({ sampleRate: 48000 });
+      audio = config.mode === 'on-start' ? new AudioContext() : new AudioContext({ sampleRate: 48000 });
       await audio.resume();
       enabled = true;
       if (config.broken) {
@@ -145,7 +145,10 @@ for (const mode of ['quiet', 'opt-in', 'on-start']) {
     if (mode !== 'quiet') {
       assert.ok(scenes.filter(scene => scene.muted).every(scene =>
         scene.events.slice(mode === 'opt-in' ? 2 : 1).every(row => row.masterPeakDBFS <= -60)));
-      assert.ok(scenes.filter(scene => !scene.muted).every(scene => scene.mix.dBTP <= -1));
+      for (const scene of scenes.filter(scene => !scene.muted)) {
+        assert.deepEqual(scene.capturedSampleRates, [48000]);
+        assert.ok(scene.mix.dBTP <= -1);
+      }
     }
     const saved = JSON.parse(readFileSync(path.join(root, report.reportFile), 'utf8'));
     assert.equal(saved.suites.audio.details.buildDigest, report.buildDigest);

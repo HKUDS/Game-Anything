@@ -1,0 +1,14 @@
+{
+  "id": "local-abbey-vault",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/abbey-vault/index.mjs",
+  "sha256": "d4097c8526249fca874fd293c689b0e9871c2d1aaf5acfda5200cf7fa054d394",
+  "files": {
+    "index.mjs": "d4097c8526249fca874fd293c689b0e9871c2d1aaf5acfda5200cf7fa054d394",
+    "demo.html": "8dd2aa104ded9d7c325499abd84dc0f97e89bb14dcd9e03e0966761dd97cee36",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../printroom/stage.mjs": "2991d81d8f25778e0162adc9c8adcb4b1fa840fa7c0bde92e5e3e3c2d5a11294",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788"
+  }
+}

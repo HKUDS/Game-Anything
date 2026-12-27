@@ -1,0 +1,43 @@
+{
+  "id": "606400e44c876c84",
+  "version": "1.0.0",
+  "revision": "7ef5f16f8e2da20f0907f3ff2cada062ff8dc2d1",
+  "license": "MIT",
+  "author": "Game-Anything contributors",
+  "sha256": "d6d63e60ae142a7456e188478d1d3ef7f4dbb415dd71dfd3fc15c5571990b752",
+  "page": "https://agx.cool/#/gamehub/assets/606400e44c876c84",
+  "origin": {
+    "author": "Game-Anything contributors",
+    "entry": {
+      "bytes": 24063,
+      "path": "games/glider/game/rules.js",
+      "sha256": "e340e151954e67be3a5c45ffd08d78cc79299734791d579caddd05ec6293df57"
+    },
+    "id": "local-glider",
+    "license": "MIT",
+    "name": {
+      "en": "Glide Home",
+      "zh": "Glide Home"
+    },
+    "page": "https://github.com/HKUDS/Game-Anything/tree/7ef5f16f8e2da20f0907f3ff2cada062ff8dc2d1/games/glider",
+    "revision": "7ef5f16f8e2da20f0907f3ff2cada062ff8dc2d1",
+    "sha256": "204c91fe4e8520a28fced24e4d78f921ccc01768ceb1f382d2ebc906e6ed8319",
+    "snapshot": {
+      "files": [
+        "LICENSE",
+        "ga.json",
+        "game/rules.js"
+      ],
+      "kind": "local-source-snapshot",
+      "note": "A deterministic snapshot of three clean Git files. This game has no source asset entry in the observed public AGX catalog. The snapshot is local audit evidence, excluded from the runtime package.",
+      "path": "original/source.zip"
+    },
+    "version": "0.1.1"
+  },
+  "entry": "glider.mjs",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "glider.mjs": "95cf2c032ef33b7d25fd687645de1ad6742630486d55b5923d2d15bb974ac6ba"
+  },
+  "changes": "Original modules unchanged. Demo uses shared Three.js when needed. Source manifest and runtime vendor files omitted. Local preview directions updated."
+}

@@ -29,7 +29,7 @@ const statePath = (path) => Array.isArray(path) && path.length > 0
 
 function declarationProblems(decl) {
   const p = [];
-  if (!decl) return ['ga.json has no "env" block (observation and action spaces, capabilities, tasks): see modes/guided/skills/ga-environment'];
+  if (!decl) return ['ga.json has no "env" block (observation and action spaces, capabilities, tasks): see integrations/skills/ga-environment'];
   if (![1, 2].includes(decl.version)) p.push('env.version must be 1 or 2');
   if (!decl.observationSpace) p.push('env.observationSpace is missing');
   if (!decl.actionSpace || typeof decl.actionSpace !== 'object') p.push('env.actionSpace is missing');
@@ -885,6 +885,15 @@ export async function envSuite(ctx) {
           }
         }
       } finally { await context.close(); }
+      // A view listener can crash after a successful state transition.
+      // Check after closing so the last step's queued errors are included.
+      if (agentReady) {
+        const uncaught = [...new Set(errors.filter(message => message.startsWith('pageerror:')))];
+        if (uncaught.length) {
+          details.browserErrors = uncaught;
+          problems.push(`browser environment replay raised ${uncaught[0]}`);
+        }
+      }
     }
 
     const failureSummary = [...problems.slice(0, 2), ...qualityProblems.flatMap((group) => group.slice(0, 1))].join(' · ');

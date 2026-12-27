@@ -1,0 +1,64 @@
+{
+  "id": "harmony-voicing",
+  "source": "games/harmony/game/rules.js",
+  "sha256": "41277f1a274d13e83c1448f152c5436c23d932cbac46b3ea1fc9f7e72827bb85",
+  "params": {
+    "tones": [
+      "id"
+    ],
+    "bassPitch": [
+      "id",
+      "prev"
+    ]
+  },
+  "example": "m.tones(\"I\"); m.bassPitch(\"I\",-8);",
+  "spans": [
+    {
+      "symbol": "CHORDS",
+      "line": 8,
+      "endLine": 20
+    },
+    {
+      "symbol": "mod7",
+      "line": 22,
+      "endLine": 22
+    },
+    {
+      "symbol": "tones",
+      "line": 23,
+      "endLine": 28
+    },
+    {
+      "symbol": "bassDeg",
+      "line": 29,
+      "endLine": 29
+    },
+    {
+      "symbol": "bassPitch",
+      "line": 32,
+      "endLine": 40
+    }
+  ],
+  "calls": [
+    [
+      "tones",
+      [
+        "I"
+      ],
+      [
+        "V"
+      ]
+    ],
+    [
+      "bassPitch",
+      [
+        "I",
+        -8
+      ],
+      [
+        "IV",
+        -8
+      ]
+    ]
+  ]
+}

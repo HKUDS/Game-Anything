@@ -20,7 +20,7 @@ export function offlineRouteFile(root, evidenceDir) {
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
-async function distributionNotices(root, manifest, firstParty) {
+export async function distributionNotices(root, manifest, firstParty) {
   const license = manifest.license?.file ?? 'LICENSE';
   const notices = Object.create(null);
   if (firstParty && !manifest.license?.file && !present(path.join(root, 'LICENSE'))) {
@@ -41,7 +41,7 @@ async function distributionNotices(root, manifest, firstParty) {
   return notices;
 }
 
-const playGuide = (hubUrl) => `Offline play · 离线游玩
+export const playGuide = (hubUrl) => `Offline play · 离线游玩
 
 1. Extract the entire ZIP to a folder.
 2. Double-click index.html in the extracted folder to play in a desktop browser.
@@ -53,7 +53,7 @@ See LICENSE, any THIRD_PARTY_NOTICES.md and the asset credits under game/.
 许可证见 LICENSE。随包提供的 THIRD_PARTY_NOTICES.md 和 game/ 目录中有相关素材署名。
 ${hubUrl ? `\nGameHub · 游戏大厅\n${hubUrl}\n` : ''}`;
 
-const archiveIndex = ({ id, entry }) => `<!doctype html>
+export const archiveIndex = ({ id, entry }) => `<!doctype html>
 <meta charset="utf-8">
 <title>${htmlText(id)}</title>
 <script>location.replace(${JSON.stringify(entry.split('/').map(encodeURIComponent).join('/'))} + location.search + location.hash);</script>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toy workshop</title><style>
+body{margin:0;background:#fff0d4;color:#312634;font:17px system-ui}
+canvas{display:block;width:100%;height:100dvh}header,nav{position:absolute;left:5vw;top:5vh}
+header{font:italic bold 32px Georgia}nav{top:auto;bottom:6vh;display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 16px system-ui;padding:12px 19px;border:0;background:#224e48;color:white;border-radius:30px;cursor:pointer}
+</style><canvas></canvas><header>Salvage Run</header><nav><button>A</button><button>B</button><button>C</button><button>D</button><button>E</button><button>Bank</button><button>Probe</button><button>Retry</button></nav>
+<script type="module">
+const canvas=document.querySelector('canvas'),buttons=document.querySelectorAll('button')
+import {createSalvage} from './index.mjs'
+const deck=createSalvage()
+function show(s){
+ document.querySelector('header').textContent='Stage '+(s.stage+1)+' · '+s.status+' · '+s.bank+' + '+s.pending
+ buttons.forEach((b,i)=>{
+  if(i<5){
+   const p=s.remaining.find(r=>r.id===i)
+   b.textContent='ABCDE'[i]+(p?' +'+p.value+(p.safe===false?' !':''):' ×')
+   b.disabled=!p||s.status!=='playing'
+  }else if(i===5)b.disabled=!s.canBank
+  else if(i===6)b.disabled=s.probed||s.status!=='playing'
+  b.onclick=()=>show(i===7?deck.reset():deck.step(i===5?'bank':i===6?'probe':i))
+ })
+}
+show(deck.snapshot())
+import {showDeck} from './../load-bearing/stage.mjs'
+showDeck(canvas,deck)
+</script></html>

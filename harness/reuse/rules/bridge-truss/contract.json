@@ -1,0 +1,70 @@
+{
+  "id": "bridge-truss",
+  "source": "games/bridge/game/rules.js",
+  "sha256": "cfaececf9c5eddb788917311f440088eb760b6c3c4bf79b16b7bb4c350fb29ed",
+  "params": {
+    "layout": [
+      "bays",
+      "h",
+      "pier"
+    ],
+    "capacity": [
+      "mat",
+      "len"
+    ]
+  },
+  "example": "m.layout(4,5,null); m.capacity(\"steel\",4);",
+  "spans": [
+    {
+      "symbol": "BAY",
+      "line": 12,
+      "endLine": 12
+    },
+    {
+      "symbol": "PI2",
+      "line": 15,
+      "endLine": 15
+    },
+    {
+      "symbol": "MATERIALS",
+      "line": 17,
+      "endLine": 21
+    },
+    {
+      "symbol": "layout",
+      "line": 40,
+      "endLine": 58
+    },
+    {
+      "symbol": "capacity",
+      "line": 60,
+      "endLine": 64
+    }
+  ],
+  "calls": [
+    [
+      "layout",
+      [
+        4,
+        5,
+        null
+      ],
+      [
+        6,
+        5,
+        null
+      ]
+    ],
+    [
+      "capacity",
+      [
+        "steel",
+        4
+      ],
+      [
+        "cable",
+        4
+      ]
+    ]
+  ]
+}

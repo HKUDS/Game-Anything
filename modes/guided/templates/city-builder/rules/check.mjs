@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { materializeTemplate } from '../../build.mjs';
 import { chooseAction } from '../agents/policy.mjs';
 
-const structure = JSON.parse(readFileSync(new URL('../../../skills/ga-game-design/structures/city-builder.json', import.meta.url), 'utf8'));
+const structure = JSON.parse(readFileSync(new URL('../../../../../integrations/skills/ga-game-design/structures/city-builder.json', import.meta.url), 'utf8'));
 const phases = structure.levels.map(({ id }) => id);
 const secondsPer = { connect: 12, plan: 10, wait: 8, preview: 8, undo: 2 };
 const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];

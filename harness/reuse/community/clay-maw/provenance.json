@@ -1,0 +1,14 @@
+{
+  "id": "local-clay-maw",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/clay-maw/index.mjs",
+  "sha256": "e05fcd1fadc6c0f670a326aed7624a2c8955cc20af416deff849148c58b1147e",
+  "files": {
+    "index.mjs": "e05fcd1fadc6c0f670a326aed7624a2c8955cc20af416deff849148c58b1147e",
+    "demo.html": "286dc46ed46d1593c41ccf5c8111facda8ddebfc940a371b6782a3be89786897",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../printroom/stage.mjs": "2991d81d8f25778e0162adc9c8adcb4b1fa840fa7c0bde92e5e3e3c2d5a11294",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788"
+  }
+}

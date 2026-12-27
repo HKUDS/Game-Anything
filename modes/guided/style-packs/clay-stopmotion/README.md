@@ -35,7 +35,7 @@ Use actual input and render times when recording. Quantize the pose at about 12 
 
 ## 参照与许可 · References and provenance
 
-The in-repository starting points are the rough clay and rounded primitives in the house clay study (`games/pharma/game/clay.js` in the repository) and the fixed miniature camera and soft grounding in [the recipe collection](../../skills/ga-art-direction/references/code-art-recipes.md). The trio, kiln, dies, key, poses and rotation rule in this pack were authored for this sample.
+The in-repository starting points are the rough clay and rounded primitives in the house clay study (`games/pharma/game/clay.js` in the repository) and the fixed miniature camera and soft grounding in [the recipe collection](../../../../integrations/skills/ga-art-direction/references/code-art-recipes.md). The trio, kiln, dies, key, poses and rotation rule in this pack were authored for this sample.
 
 Reference: a promotional still of hand-made clay figures on a miniature set, copyright its publisher, used as a visual reference only. Compare how broad light describes handmade forms and how props read against the miniature set. [Reference still](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/924750/ss_b87395ade1f30f93495a1b72013484f738b6a997.1920x1080.jpg?t=1757956874)
 

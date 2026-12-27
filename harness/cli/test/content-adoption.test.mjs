@@ -7,13 +7,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { boundAdoptionProblem } from '../lib/init.mjs';
 import { loadPackage, openBrowser, openGame, serve } from '../../core/runtime.mjs';
 import { caseText, guidedOptions, sourceEvidence } from './fixtures/guided-rule-card.mjs';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const realCli = path.join(repo, 'harness/cli/ga.mjs');
 const template = 'modes/guided/templates/card-duel';
-const structurePath = 'modes/guided/skills/ga-game-design/structures/card-duel.json';
+const structurePath = 'integrations/skills/ga-game-design/structures/card-duel.json';
 const structureBytes = readFileSync(path.join(repo, structurePath));
 const { version } = JSON.parse(structureBytes);
 const sha = (data) => createHash('sha256').update(data).digest('hex');
@@ -39,6 +40,7 @@ before(() => {
   const mirror = path.join(scratch, 'checkout');
   cpSync(path.join(repo, 'harness'), path.join(mirror, 'harness'), { recursive: true });
   cpSync(path.join(repo, 'modes'), path.join(mirror, 'modes'), { recursive: true });
+  cpSync(path.join(repo, 'integrations'), path.join(mirror, 'integrations'), { recursive: true });
   cpSync(path.join(repo, 'package.json'), path.join(mirror, 'package.json'));
   symlinkSync(realpathSync(path.join(repo, 'node_modules')), path.join(mirror, 'node_modules'), 'junction');
   symlinkSync(path.join(repo, 'gamehub'), path.join(mirror, 'gamehub'), 'junction');
@@ -78,7 +80,7 @@ function draft(label, authored = binding(), lang = 'en') {
     consequence: 'The displayed socket total changes when a card is placed', fit: 'The two contributions determine the reading.' });
   write(root, evidence.source.file, evidence.material);
   write(root, 'requirements.json', { version: 1, frozen: true, ruleSources: [evidence.source], userWords: `${request}\nyou decide`,
-    requirements: [{ id: 'R1', text: 'adults, 5 minutes', source: 'user', quote: 'you decide', check: { kind: 'play' } }] });
+    requirements: [{ id: 'R1', text: request, source: 'user', quote: request, check: { kind: 'play' } }] });
   const chosen = { domainObject: 'cards and sockets', focus: 'readings', learningEvidence: 'rules-only', audience: 'adults',
     primaryDevice: 'desktop', deliveryMode: 'self', length: '5 minutes', look: 'cozy pixel' };
   const alternative = { domainObject: 'analog meters', focus: 'tolerances', learningEvidence: 'assess-learning', audience: 'teenagers',
@@ -160,7 +162,9 @@ test('one public adoption binds two topics to one template and pack and plays th
       cardDigest: sha(JSON.stringify({ id, card }, null, 2) + '\n') });
     assert.equal(read(project, receipt).content.sha256, sha(readFileSync(path.join(project, file))));
     const stages = JSON.parse(run(fixtureCli, 'next', project, '--json').stdout);
-    assert.equal(stages.current, 'style');
+    assert.equal(stages.flowVersion, 9);
+    assert.equal(stages.current, 'verify');
+    assert.equal(existsSync(path.join(project, 'production/checkpoints.json')), false);
     assert.match(adopt(project, 'cozy-pixel', file).stdout, /already adopted/);
   }
 
@@ -182,9 +186,25 @@ test('one public adoption binds two topics to one template and pack and plays th
     }
   } finally { await browser.close(); }
   rmSync(path.join(root, receipt));
-  const blocked = JSON.parse(run(fixtureCli, 'next', root, '--json').stdout);
-  assert.equal(blocked.current, 'template');
-  assert.match(blocked.stages.find(({ id }) => id === 'template').problems[0], /missing production\/adoption/);
+  assert.match(boundAdoptionProblem(root, read(root, 'ga.json'), undefined, {}), /cannot read the adopted content/);
+});
+
+test('explicit content adoption requires frozen original requirements and the actual selected card', () => {
+  for (const [label, damage, expected] of [
+    ['unfrozen', root => write(root, 'requirements.json', { ...read(root, 'requirements.json'), frozen: false }), /freeze requirements/],
+    ['unpicked', root => rmSync(path.join(root, 'design/concept-pick.json')), /pick step is not done/],
+    ['unreviewed-art', root => rmSync(path.join(root, 'design/art-route.json')), /art step is not done/],
+  ]) {
+    const root = draft(label);
+    damage(root);
+    const before = readFileSync(path.join(root, 'ga.json'));
+    const result = adopt(root);
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, expected);
+    assert.deepEqual(readFileSync(path.join(root, 'ga.json')), before);
+    assert.equal(existsSync(path.join(root, 'game')), false);
+    assert.equal(existsSync(path.join(root, receipt)), false);
+  }
 });
 
 test('bad slot, shape, unit, role, pack, entry, and escaped JSON publish nothing', () => {
@@ -245,7 +265,7 @@ test('adoption resumes an interrupted attempt and preserves files outside its jo
   assert.equal(existsSync(lock), false);
 });
 
-test('public init accepts a Card Duel knowledge file and an unchanged legacy theme', () => {
+test('public init accepts a Card Duel knowledge file and the current ink-and-paper pack', () => {
   const knowledge = path.join(repo, template, 'design/pooling.json');
   const root = path.join(scratch, 'knowledge-cli');
   const result = run(realCli, 'init', root, '--template', 'card-duel', '--pack', 'ink-and-paper', '--knowledge', knowledge);
@@ -268,9 +288,9 @@ test('public init accepts a Card Duel knowledge file and an unchanged legacy the
   assert.equal(adopted.status, 0, adopted.stderr);
   assert.match(read(guided, 'ga.json').domain, /Pooling/);
 
-  const legacy = path.join(scratch, 'legacy-cli');
-  const built = run(realCli, 'init', legacy, '--id', 'legacy', '--title', 'XXX', '--template', 'card-duel', '--theme', 'heatline');
+  const styled = path.join(scratch, 'styled-cli');
+  const built = run(realCli, 'init', styled, '--id', 'styled', '--title', 'Socket table', '--template', 'card-duel', '--pack', 'ink-and-paper');
   assert.equal(built.status, 0, built.stderr);
-  assert.equal(read(legacy, 'ga.json').templateStyle.pack, 'ink-and-paper');
-  assert.equal(read(legacy, 'ga.json').contentBindingVersion, undefined);
+  assert.equal(read(styled, 'ga.json').templateStyle.pack, 'ink-and-paper');
+  assert.equal(read(styled, 'ga.json').contentBindingVersion, undefined);
 });

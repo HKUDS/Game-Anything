@@ -1,0 +1,34 @@
+{
+  "game": "brushwalk",
+  "version": "1.3.0",
+  "author": "Game-Anything contributors",
+  "roots": [
+    "orchard"
+  ],
+  "sources": [
+    {
+      "path": "games/brushwalk/game/orchard.js",
+      "symbol": "orchard",
+      "lines": [
+        4,
+        258
+      ],
+      "sha256": "2a31830c40cad66a98696bb00db2f9e160a46908f9d1d894d918d310607c0c88",
+      "license": "MIT"
+    }
+  ],
+  "api": "const item=create({THREE,scene,camera}); // 已自动加入世界。相机位置和朝向示例 0,6,14,0,4,-30。每帧 item.update(t,phase); t秒，phase=0到1。phase从花季渐变至橄榄季。 item.root 为 Three.Group；item.dispose();",
+  "view": [
+    0,
+    6,
+    14,
+    0,
+    4,
+    -30
+  ],
+  "engine": "THREE r187",
+  "source": "AST declaration closure",
+  "adapter": "reviewed host bindings",
+  "license": "MIT",
+  "licenseSHA256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+}

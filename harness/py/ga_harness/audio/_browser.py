@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 from ga_harness.core.browser import open_browser, serve
 from ga_harness.core.paths import REPO_ROOT
 
-SKILL = REPO_ROOT / "modes/guided/skills/ga-audio"
+SKILL = REPO_ROOT / "integrations/skills/ga-audio"
 KIT = SKILL / "kit"
 PAGE = Path(__file__).with_name("page.js")
 

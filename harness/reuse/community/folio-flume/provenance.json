@@ -1,0 +1,16 @@
+{
+  "id": "local-folio-flume",
+  "version": "1.0.0",
+  "license": "MIT",
+  "contributor": "https://github.com/TAN-Yiyang",
+  "contribution": "https://github.com/HKUDS/Game-Anything/pull/93",
+  "source": "harness/reuse/community/folio-flume/index.mjs",
+  "sha256": "e079422a78aaaafd8a069b98528c3e29eedf8143148932f56350737f1223d624",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "ad0e98b3beabb3f021aaae1a083410b277a57141162415152c70906f158abc52",
+    "index.mjs": "e079422a78aaaafd8a069b98528c3e29eedf8143148932f56350737f1223d624",
+    "../folio-paint/tools.mjs": "0bf2e5932e4e11d1f40e1244403444034a8e55984fca16b360374300e5bc4a67",
+    "../folio-paint/traverse.mjs": "e5571fc8a55d9d0931a14cf1374fffae7f6547523985624a0b7b7166d7e8315b"
+  }
+}

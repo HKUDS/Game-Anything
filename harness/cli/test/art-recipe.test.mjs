@@ -106,3 +106,13 @@ test('fixed cells preserve disconnected particles, a shared pivot and transparen
   }
   await assert.rejects(cutSheet(input, { ...options, names: ['../bad','b','c'] }), /unique file/);
 });
+
+test('palette guidance names only overlapping roles at the 60 percent boundary', () => {
+  const palette = { alarm: '#FF0001', leaf: '#00FF00', sea: '#0000FF', sun: '#FFFF00', plum: '#FF00FF', paper: '#FFFFFF' };
+  const judge = (colours) => checkBible({ ...good, palette }, { house: [{ id: 'signal', palette: colours }] });
+  const [message] = judge(['#FF0000', '#00FF00', '#0000FF', '#FFFFFF']);
+  assert.match(message, /repeats signal: 60% \(3\/5 non-neutral colours\)/);
+  assert.match(message, /alarm #FF0001, leaf #00FF00, sea #0000FF/);
+  assert.doesNotMatch(message, /paper|sun|plum/);
+  assert.deepEqual(judge(['#FF0000', '#00FF00', '#FFFFFF']), []);
+});

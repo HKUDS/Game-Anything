@@ -1,0 +1,43 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="asset.tscn" id="1"]
+[ext_resource type="Script" path="preview.gd" id="2"]
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.83,0.80,0.73,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.83,0.85,0.9,1)
+ambient_light_energy = 0.85
+[sub_resource type="PlaneMesh" id="floor"]
+size = Vector2(200,200)
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.54,0.51,0.45,1)
+roughness = 0.95
+[node name="Review" type="Node3D"]
+script = ExtResource("2")
+[node name="Studio" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.70,-0.48,0)
+light_energy = 0.85
+shadow_enabled = true
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.65,2.4,0)
+light_color = Color(1,0.94,0.82,1)
+light_energy = 0.45
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("floor")
+material_override = SubResource("paper")
+[node name="Actor" parent="." instance=ExtResource("1")]
+generate_collision = false
+[node name="Camera" type="Camera3D" parent="."]
+fov = 32.0
+[node name="Title" type="Label" parent="."]
+offset_left = 32.0
+offset_top = 24.0
+theme_override_colors/font_color = Color(0.12,0.16,0.15,1)
+theme_override_font_sizes/font_size = 26
+[node name="Keys" type="Label" parent="."]
+offset_left = 32.0
+offset_top = 65.0
+theme_override_colors/font_color = Color(0.22,0.25,0.24,1)
+text = "A / D  Orbit    ·    Tab  LOD    ·    Space  Pause    ·    Enter  Next clip"

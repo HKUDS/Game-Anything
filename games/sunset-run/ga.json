@@ -1,0 +1,59 @@
+{
+  "id": "sunset-run",
+  "version": "1.0.0",
+  "title": "Sunset Run",
+  "titleZh": "落日海岬",
+  "genre": "Arcade racing",
+  "domain": "Drift racing",
+  "engine": "plain",
+  "entry": "game/index.html",
+  "contributors": [
+    {
+      "name": "Game-Anything contributors"
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "file": "LICENSE"
+  },
+  "contentRating": "everyone",
+  "original": true,
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "playerModes": [
+    "single"
+  ],
+  "minutes": 1,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "i18n": {
+    "locales": [
+      "en",
+      "zh-CN"
+    ],
+    "default": "en",
+    "dir": "game/i18n"
+  },
+  "play": {
+    "mode": "finite",
+    "steps": [
+      {
+        "click": "#sprint",
+        "expect": "Choose your passing lane"
+      },
+      {
+        "click": "#leftLane",
+        "expect": "Sprint complete"
+      },
+      {
+        "click": "#home",
+        "expect": "180 m sprint"
+      }
+    ]
+  },
+  "cover": "game/assets/cover.webp"
+}

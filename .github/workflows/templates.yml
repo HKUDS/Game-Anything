@@ -1,13 +1,16 @@
 name: Templates
 
-# Report a full verify of each default composition (advisory) and gate the looks that templates declare.
+# Run full reports for release PRs, manual candidates and pushes without a reliable base.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-    paths: ['harness/**', 'modes/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
   pull_request:
     branches: [main]
-    paths: ['harness/**', 'modes/**', 'scripts/check-template-verify*.mjs', 'scripts/check-pack-materials.mjs', '.github/workflows/templates.yml']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -18,16 +21,19 @@ jobs:
     outputs:
       checks: ${{ steps.list.outputs.checks }}
       packs: ${{ steps.list.outputs.packs }}
+      composition: ${{ steps.list.outputs.composition }}
     steps:
       - uses: actions/checkout@v5
         with:
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '2' }}
           persist-credentials: false
       - id: list
-        run: |
-          matrix="$(node scripts/check-pack-materials.mjs --matrix)"
-          jq -r '"checks=\(.checks | tojson)", "packs=\(.packs | tojson)"' <<< "$matrix" >> "$GITHUB_OUTPUT"
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node scripts/ci-impact.mjs >> "$GITHUB_OUTPUT"
   verify:
     needs: list
+    if: needs.list.outputs.checks != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -91,7 +97,7 @@ jobs:
         run: node scripts/check-pack-materials.mjs --pack "$PACK" --smoke
   pack-composition:
     needs: list
-    if: needs.list.outputs.packs != '[]'
+    if: needs.list.outputs.composition == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

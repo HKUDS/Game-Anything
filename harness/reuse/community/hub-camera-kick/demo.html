@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>受击镜头震动与衰减</title>
+<style>body{margin:6vh auto;width:84%;background:#f8f5ed;color:#253934;font:20px/1.55 system-ui}button{font:inherit;background:#1f594e;color:white;padding:6px 18px;border:0;border-radius:6px}pre{white-space:pre-wrap;max-height:38vh;overflow:auto;background:white;padding:14px}</style>
+<h2>受击镜头震动与衰减</h2><p>每帧传新种子和剩余强度，偏移叠加在基础镜头上。</p><button>切换输入</button>
+<pre id="input"></pre><pre id="output"></pre>
+<script type="module">
+import {cameraKick} from './behavior.mjs';
+const samples=[[42, 0.016, 0], [42, 0.016, 0.8]];
+let i=0;
+function render(){
+ const args=structuredClone(samples[i]);
+ document.querySelector('#input').textContent='cameraKick('+JSON.stringify(args).slice(1,-1)+')';
+ document.querySelector('#output').textContent=JSON.stringify(cameraKick(...args),null,2);
+}
+document.querySelector('button').onclick=()=>{i=1-i;render()};
+render();
+</script>

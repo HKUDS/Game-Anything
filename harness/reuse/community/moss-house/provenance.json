@@ -1,0 +1,14 @@
+{
+  "id": "local-moss-house",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/moss-house/index.mjs",
+  "sha256": "6ff5837a683837f1d4f7af539e8062b1ae815d584d8b915eb69c54d98ed6c30a",
+  "files": {
+    "index.mjs": "6ff5837a683837f1d4f7af539e8062b1ae815d584d8b915eb69c54d98ed6c30a",
+    "demo.html": "2cec1a59b5c9325d2e1e8bd3f37c686b40bd609b45882ddd5260fed02e6d8333",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788",
+    "../atelier/view.mjs": "77f7c2c8d553b6300947e028554778d2b31bc0ccae171629a551bc3bc6e3cfea"
+  }
+}

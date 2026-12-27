@@ -1,0 +1,111 @@
+{
+  "status": "reported",
+  "seconds": 40.623,
+  "guestBuild": "c23e56bcf568b145e613e7311df6577d1946f0cd69db4d071929f914ae4bd833",
+  "report": "观察：第1次看到三个目标都是2，想用两次把6均分。第2次点左瓶，预期选中，看到瓶身抬起，中、右分别标可倒入4、2。第3次点中瓶，预期左瓶刚好剩2，结果2/4/0，左瓶数字底色转绿。第4次中倒右，如预期变2/2/2，出现蝴蝶、一次也没多倒和下一片花园。判断：首关容易，选左后看容量就能算出两步，不需要提示。也能先倒右，但猜测再往中倒会把左瓶倒空，未试。只倒两次未感到重复。按首关成功结束记录，愿意继续看下一关能否让最少步数更有挑战。",
+  "kind": "independent agent",
+  "calls": [
+    {
+      "attempt": 1,
+      "frame": "01.jpg",
+      "sha256": "c09a21ad6750ad20b62780573e1c650fe05d1ce98ad017c129fa5ac0eecfe700",
+      "requestedSteps": [],
+      "requestedCompleted": 0,
+      "interCallWaits": [],
+      "endpoint": "三只玻璃瓶\n花圃 1 / 4 · 倒了 0 次 · 最少 2 次\nEN\n静音\n↻\n6 / 6\n2\n0 / 4\n2\n0 / 2\n2\n\n先点出水瓶，再点接水瓶。倒空或接满才停，水位要对准红线。\n\n撤回\n提示"
+    },
+    {
+      "attempt": 2,
+      "frame": "02.jpg",
+      "sha256": "69354b79cbf40359cc78063fc1a543373a96d19d1e2ca670ea7219d03f536492",
+      "requestedSteps": [
+        {
+          "point": [
+            290,
+            331
+          ]
+        }
+      ],
+      "requestedCompleted": 1,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 0,
+          "milliseconds": 3269
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 1 / 4 · 倒了 0 次 · 最少 2 次\nEN\n静音\n↻\n6 / 6\n2\n可倒入 4\n0 / 4\n2\n可倒入 2\n0 / 2\n2\n\n虚线是倒完后的水位，选一只接水吧。\n\n撤回\n提示"
+    },
+    {
+      "attempt": 3,
+      "frame": "03.jpg",
+      "sha256": "9a490c5bba22704eb209a534149a89d2802368315f0cf399b0464e223c08646e",
+      "requestedSteps": [
+        {
+          "point": [
+            550,
+            350
+          ]
+        },
+        {
+          "wait": 1200
+        }
+      ],
+      "requestedCompleted": 2,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 0,
+          "milliseconds": 3269
+        },
+        {
+          "from": 2,
+          "to": 2,
+          "milliseconds": 4223
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 1 / 4 · 倒了 1 次 · 最少 2 次\nEN\n静音\n↻\n4 / 4\n2\n0 / 2\n2\n\n倒入第 2 瓶 · 第 2 瓶将接满\n\n撤回\n提示"
+    },
+    {
+      "attempt": 4,
+      "frame": "04.jpg",
+      "sha256": "e0c999c70ff24dd35d89c336d79554c6378c50e38f81d533c34faeaa7f53d516",
+      "requestedSteps": [
+        {
+          "point": [
+            550,
+            350
+          ]
+        },
+        {
+          "point": [
+            801,
+            401
+          ]
+        },
+        {
+          "wait": 1300
+        }
+      ],
+      "requestedCompleted": 3,
+      "interCallWaits": [
+        {
+          "from": 0,
+          "to": 0,
+          "milliseconds": 3269
+        },
+        {
+          "from": 2,
+          "to": 2,
+          "milliseconds": 4223
+        },
+        {
+          "from": 5,
+          "to": 5,
+          "milliseconds": 3275
+        }
+      ],
+      "endpoint": "三只玻璃瓶\n花圃 1 / 4 · 倒了 2 次 · 最少 2 次\nEN\n静音\n↻\n2 / 6\n2\n2 / 4\n2\n2 / 2\n2\n\n蝴蝶都飞来了！一次也没多倒。\n\n下一片花圃\n再试这题"
+    }
+  ]
+}

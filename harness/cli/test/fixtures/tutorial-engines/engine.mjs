@@ -1,5 +1,5 @@
-import { phaserTarget, threeTarget } from '../../../../../modes/guided/skills/ga-ux-flow/kit/canvas-targets.mjs';
-import { createTutorial } from '../../../../../modes/guided/skills/ga-ux-flow/kit/tutorial.mjs';
+import { phaserTarget, threeTarget } from '../../../../../integrations/skills/ga-ux-flow/kit/canvas-targets.mjs';
+import { createTutorial } from '../../../../../integrations/skills/ga-ux-flow/kit/tutorial.mjs';
 
 const sceneRoot = document.querySelector('#scene');
 const button = document.querySelector('#target');

@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [简体中文](README_zh.md) · Türkçe · [Português (Brasil)](README_pt-BR.md)
+[English](README.md) · [简体中文](README_zh.md) · Türkçe · [Português (Brasil)](README_pt-BR.md) · [한국어](README_ko.md)
 
 <img src="assets/readme/avatar.webp" width="96" height="96" alt="Game-Anything logosu">
 
@@ -14,13 +14,19 @@
 
 <p><a href="https://agx.cool/"><img src="assets/readme/agx-mark.svg" height="28" align="absmiddle" alt="AGX logosu"></a> <a href="https://agx.cool/"><b>AGX: Agent-native Gaming Platform for Learning</b></a></p>
 
+<p align="center">
+  <a href="https://trendshift.io/repositories/399204"><img src="https://trendshift.io/api/badge/trendshift/repositories/399204/daily" height="55" alt="Trendshift daily ranking"/></a>
+</p>
+
 <!-- BEGIN SITE BADGES -->
 
 [![Node.js 20.10 or later](https://img.shields.io/badge/Node.js-20.10%2B-339933?style=flat&logo=nodedotjs&logoColor=white)][node-requirement] [![Python 3.10 or later](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)][python-requirement] [![CI iş akışı](https://img.shields.io/github/actions/workflow/status/HKUDS/Game-Anything/test.yml?style=flat&logo=githubactions&logoColor=white&label=CI)][ci-workflow] [![MIT Lisansı](https://img.shields.io/badge/License-MIT-yellow?style=flat)][project-license] [![npm version](https://img.shields.io/npm/v/game-anything?style=flat&logo=npm&logoColor=white)](https://www.npmjs.com/package/game-anything)
 
 <!-- END SITE BADGES -->
 
-[![GameHub'da Oyna](https://img.shields.io/badge/GameHub%27da%20Oyna-D97706?style=flat&logo=googlechrome&logoColor=white)][gamehub] [![Kendi Oyununuzu Yapın](https://img.shields.io/badge/Kendi%20Oyununuzu%20Yap%C4%B1n-57534E?style=flat&logo=gnubash&logoColor=white)](#kendi-oyununuzu-yapın) [![WeChat Grubu](https://img.shields.io/badge/WeChat%20Grubu-07C160?style=flat&logo=wechat&logoColor=white)](#wechat-grubu)
+[![GameHub'da Oyna](https://img.shields.io/badge/GameHub%27da%20Oyna-D97706?style=flat&logo=googlechrome&logoColor=white)][gamehub] [![Varlık Kütüphanesi](https://img.shields.io/badge/Varl%C4%B1k%20K%C3%BCt%C3%BCphanesi-0F766E?style=flat&logo=files&logoColor=white)](https://agx.cool/#/gamehub/assets) [![Kendi Oyununuzu Yapın](https://img.shields.io/badge/Kendi%20Oyununuzu%20Yap%C4%B1n-57534E?style=flat&logo=gnubash&logoColor=white)](#kendi-oyununuzu-yapın) [![WeChat Grubu](https://img.shields.io/badge/WeChat%20Grubu-07C160?style=flat&logo=wechat&logoColor=white)](#wechat-grubu)
+
+[![X'te takip et – En son gelişmeleri izle](https://img.shields.io/badge/X%27TE%20TAK%C4%B0P%20ET-EN%20SON%20GEL%C4%B0%C5%9EMELER%C4%B0%20%C4%B0ZLE-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
 [Oynayarak Öğrenme](#oynayarak-öğrenme) · [Kendi Oyununuzu Yapın](#kendi-oyununuzu-yapın) · [GameHub'ı Keşfedin](#gamehub-bir-oyun-yapın-pr-gönderin-herkesle-paylaşın) · [Hızlı Başlangıç](#hızlı-başlangıç) · [Yapay Zeka Pratiği](#yapay-zeka-pratiği)
 
@@ -59,7 +65,7 @@ Mahkeme oyunu üzerinden <strong>duyuma dayalı ifade, yönlendirici sorular ve 
 
 ## Game-Anything ile Neler Öğrenebilirsiniz
 
-Bu konuları [22 tarayıcı oyununda](#gamehubda-zaten-olan-oyunlar) keşfedin.
+Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 <table>
 <tr>
 <td>🤖 <strong>Matematik, Yapay Zeka ve Bilgisayar Bilimi</strong></td>
@@ -81,6 +87,63 @@ Bu konuları [22 tarayıcı oyununda](#gamehubda-zaten-olan-oyunlar) keşfedin.
 
 ## 📰 Haberler
 
+- **2026-12-28** 🚀 **Tek başınıza oyun geliştirirken de profesyonel bir ekibin araçlarını kullanabilirsiniz.** [Beş aracı](harness/cli/lib/workshop/README.md) birlikte kullanabilir veya mevcut projenize yalnızca ekibinizin ihtiyaç duyduğu aracı ekleyebilirsiniz.
+  - Oyun türüne göre tasarım önerileri bulun, oyuncuların ne sıklıkla geri döndüğünü ölçün ve etkinlikleri planlayın. Yerel bir sunucuyla buluta kaydetme ve lonca özellikleri ekleyin, NPC davranış ağaçları oluşturun ve artımlı derlemeden önce oyun varlıklarındaki çakışmaları tespit edin.
+  - Araçları 24 oyunda test ettik. Bunların 13’ünde [her strateji için aynı başlangıç değerleriyle 416 tur simüle ettik](harness/cli/lib/workshop/README.md#compare-game-strategies). Oyuna özel yapay zekâ stratejileri 392 tur, oyunların mevcut stratejileri 376 tur, genel strateji ise 30 tur kazandı.
+
+- **2026-12-27** 🧩 **Godot 4, Unity 6 ve Unreal Engine 5 projelerini [aynı `ga` komutlarıyla](integrations/skills/ga-project/SKILL.md) geliştirin ve test edin.** Değişiklikleri önizleyin veya geri alın, [girdileri yeniden oynatarak hataları tekrarlayın ve takılmaların yerini bulun](harness/cli/lib/production/README.md). Godot’ta 32 bölgeyle yapılan deneyde yüksek yük altında kare işleme ve bölge yükleme süreleri hâlâ hedefleri aşıyor.
+
+  📦 [Beş SDK](harness/cli/lib/project/production/README.md#single-package-and-tests) arasından yalnızca ihtiyacınız olanları kurun. Gameplay ile komboları ayarlayın, World ile takımadalar oluşturun ve Art ile Blender’da animasyonları karakterler arasında aktarın. Narrative hikâyedeki çıkmazları bulur. Economy oyuncunun ilk kez hangi alışverişte ne kadar parasının eksik kaldığını gösterir. Aynı çalışma ortamını kullanan ekipler [CLI’yi çevrimdışı kullanım için paketleyebilir](harness/cli/lib/project/production/README.md#offline-cli-for-a-team). SDK dosyaları yazmadan önce içeriklerini ve özet değerlerini doğrular.
+
+  ⛴️ **Mürettebatı mı kurtaracaksınız, sürat teknesini mi takip edeceksiniz?** [Godot senaryosunda](harness/cli/lib/project/README.md#build-a-bilingual-campaign) İngilizce ve Çince arasında geçiş yapabilir, ikinci kez feribot ücreti ödemeden kaldığınız yerden devam edebilirsiniz. [#109](https://github.com/HKUDS/Game-Anything/pull/109) ile birleştirilen [#104](https://github.com/HKUDS/Game-Anything/pull/104) için [@TAN-Yiyang](https://github.com/TAN-Yiyang) kullanıcısına teşekkürler.
+
+  🧰 [GameHub](gamehub/README.md#editable-components) üzerinden düzenlenebilir bileşenleri motora göre filtreleyip ticari kullanım izinlerini kontrol edin. [AGX](https://agx.cool/#/gamehub/assets?type=source&cat=component) üzerinden [sürümü sabitleyip topluluğun kaynak kodunu içe aktarın](gamehub/README.md#install-a-web-component-from-agx). Yazar bilgileri ve lisans korunur. Yerel dosyalardaki değişiklikleri `ga component audit` ile kontrol edin.
+
+  🎭 **Folio’ya 15 etkileşimli sahne ve 15 illüstrasyon eklendi.** [Tavus Kuşu Tiyatrosu](harness/reuse/community/folio-palazzo)’nda perdeyi açın ve fareyi hareket ettirerek dansçıyı sahnede yönlendirin. 30 eseri de [#110](https://github.com/HKUDS/Game-Anything/pull/110) kapsamında MIT lisansıyla paylaşan [@TAN-Yiyang](https://github.com/TAN-Yiyang) kullanıcısına teşekkürler.
+
+  🛠️ **Ajan API’sinde iki düzeltme.** Python’da `VecEnv.step_selected()` çağrısı döndükten sonra eylem nesnesini yeniden kullansanız bile kuyruktaki eylem değişmez ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). JavaScript istemcisi, stdio veya HTTP üzerinden gönderilen bir istek 4 MiB sınırını aştığında bu sınırı bildirir ve sıradaki isteği işler ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Her iki düzeltme için [@asahikiko](https://github.com/asahikiko) kullanıcısına teşekkürler.
+
+  🔒 Artık [güvenlik açıklarını GitHub üzerinden gizli olarak bildirebilirsiniz](https://github.com/HKUDS/Game-Anything/security/advisories/new).
+
+- **2026-12-26** 🕹️ **Farklı ağlardaki arkadaşlarınızla oynayın.** `ga online init` ile gerçek zamanlı bir iş birliği oyunu veya sıra tabanlı bir karşılaşma oluşturup [Cloudflare ya da Pinggy](#başka-bir-bilgisayardaki-arkadaşınızla-oynayın) üzerinden geçici davet bağlantısını paylaşın. Arkadaşlarınız tarayıcıdan katılıp bağlantı koparsa 30 saniye içinde geri dönebilir. [`ga online add`](integrations/skills/ga-online/SKILL.md) ile mevcut kuralları ve tek oyunculu modu koruyarak çok oyunculu mod değişikliklerini önizleyin. [`ga environment`](integrations/skills/ga-environment/SKILL.md) ile grafik arayüzü olmadan çalışan bir Godot sahnesini veya oyun kurallarını sürümlü bir görev olarak paketleyin. Başarı, başarısızlık ve adım sınırına ulaşma sonuçlarını doğrulamak için aynı girdileri JavaScript ve Python’da yeniden oynatın. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
+
+<details>
+<summary>Önceki güncellemeleri görüntüle</summary>
+
+- **2026-12-25** 🎮 **Hataları daha az karede yeniden üretin ve kısa takılmaları yakalayın.** Godot testinde [tekrar oynatma aracı](harness/cli/lib/production/README.md#automated-play-and-reproduction), tuşa basılı tutma süresini 64 kareden 15 kareye indirerek aynı hatayı yeniden üretti. [Bölüm bazında performans denetimi](harness/cli/lib/production/README.md#performance-comparison-and-optimization), genel olarak daha hızlı bir sürümü tek bir hareket beş denemenin tamamında 12 ms sınırını aştığı için eledi. [Ekonomi denetimi](harness/cli/lib/project/README.md#audit-a-game-economy), oyuncunun bakiyesinin yetmediği ilk alışverişi bulur ve CSV değişikliklerini önizleyip geri almanızı sağlar ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
+
+- **2026-12-24** 🛠️ **Mevcut [Godot 4, Unity 6 ve Unreal Engine 5 projelerini](integrations/skills/ga-project/SKILL.md) düzenleyin.** Değişiklikleri önizleyin, uygulayın veya geri alın. Tarayıcı oyunlarında [bağımsız bir yapay zekâ oyuncusunu](integrations/HOSTS.md) davet edip düzenlemeden sonra aynı girdileri yeniden oynatın. Ayrıca [30 düzenlenebilir bileşen](https://agx.cool/#/gamehub/assets) ekledik.
+
+- **2026-12-23** 🚂 **Oynayıp düzenleyebileceğiniz 20 yeni Canvas sahnesi.** [鲸落驿](harness/reuse/community/folio-whalefall) oyununda üç kıvılcım toplayın, sinyal ışığını yakın ve gece trenine binin. Demoyu ve kaynak kodunu bulmak için `find_parts` ile `鲸落驿` araması yapın. 20 sahneyi de [#93](https://github.com/HKUDS/Game-Anything/pull/93) ile projeye kazandıran [@TAN-Yiyang](https://github.com/TAN-Yiyang) kullanıcısına teşekkürler.
+
+**İlk bölümün çözümünü tekrarlayarak ikinci bölümü geçebilir misiniz?** [Bölüm tasarımı rehberi](integrations/skills/ga-level-design/SKILL.md), oyuncunun nerede strateji değiştirmesi gerektiğini sınamayı gösteriyor. [Üç Cam Kavanoz deneyinde](eval/independent-player/README.md) önizleme eklenince yeni bir yapay zekâ oyuncusu suyun ne zaman duracağını öngörebildi. İkinci bölümün hedefi değişince ilk çözümü tekrarlamak artık işe yaramadı.
+
+**Test ve sürüm hazırlığı.** [Üretim araçları](harness/cli/lib/production/README.md) oyun testlerini otomatikleştirir, hataları yeniden oluşturur, oyun dengesini ayarlar, performansı karşılaştırır ve derlemeleri doğrular. [GameHub](gamehub/README.md#community-scenes-in-agx-assets), topluluk sahnelerini eklemeden önce demoyu çevrimdışı açıp görüntünün oluştuğunu ve tıklamadan sonra metnin değiştiğini kontrol eder.
+
+**Düzenlenebilir 30 oyun bileşeni** · [Ses, 3D ve simülasyon](eval/code-to-anything/README.md) · [Three.js modelleri](eval/three-atelier/README.md) · [Etkileşimli sanat](eval/interactive-arts/README.md)
+
+- **2026-12-22** 🧠 **Yapay zekâya daha iyi oyunlar tasarlamayı öğretiyoruz.** [38 uzmanlık modülünü (Skills)](integrations/skills) ortak bir kütüphanede bir araya getirdik. [Oynanabilir örnekler](integrations/skills/ga-game-design/SKILL.md#pick-one-question-from-play) altı tasarım konusunu ele alıyor. Bunlar temel mekanikler, kontrol hissi, bölüm ilerleyişi, düşman davranışları, oyun ekonomisinin dengesi ve tekrar oynanabilirlik. Ajanınız [aynı hamleleri farklı kurallarla tekrarlayarak](integrations/skills/ga-game-design/references/tide-review.md) sonuçları karşılaştırabilir ve oynanışı iyileştirebilir.
+
+**2026-12-22** **🧩 Önce tasarla, ihtiyaç duyduğunda yeniden kullan.** Özgün fikirlere alan açmak için ajanınız artık yalnızca belirli bir oyun varlığı aradığında öneri görüyor. [Etkileşimli önizleme sunan altı düzenlenebilir bileşeni](harness/reuse/examples/salvage/README.md) ve yeniden kullanılabilir 20 kod parçasıyla hazırlanan [yedi oynanabilir bölüm tasarımı örneğini](harness/reuse/examples/valley/README.md) keşfedin. [GameHub varlık kütüphanesine göz atın](https://agx.cool/#/gamehub/assets)
+
+- **2026-12-21** 🚀 **[Game-Anything v0.1.4](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.4) — Tek cümleden oynanabilir bir oyuna.** Oyun geliştirme ortamını uzmanlaşmış Skills ve yerel MCP araçları etrafında yeniden tasarladık. Hayalinizdeki oyunu anlatın, gerisini kodlama ajanınıza bırakın.
+
+  **🎨 Code to Anything.** Neden her seferinde sıfırdan başlayasınız? Ajanınız [GameHub](https://agx.cool/#/gamehub/assets) üzerinde düzenlenebilir kodları bulabilir, önizleyebilir ve birleştirebilir. Bunlara algoritmalarla üretilen 3B dünyalar, animasyonlu karakterler, aydınlatma, görsel efektler ve oyun mekanikleri de dahil.
+
+  **🎮 Oyna, öğren, geliştir.** Ajanınız yaptığı oyunu oynayabilir, ekranda olanları inceleyebilir, bağımsız bir yapay zekâyı oyunu test etmeye davet edebilir ve düzeltmeden sonra aynı eylemleri tekrarlayabilir. Doğrulanmış çözümler ve bileşenleri yeniden kullanırken edinilen deneyimler sonraki projelere taşınır.
+
+- **2026-12-20** ⚡ **Sigorta mı atacak, kablo mu yanacak?** [İncelemedeki sürümde](https://github.com/HKUDS/Game-Anything/pull/85) Light the Town’da bir dükkânı bağlamadan önce akımın nasıl değişeceğini görebilirsiniz. Saati ilerletmeden önce sigortanın atacağı veya kablonun yanabileceği konusunda ayrı uyarılar alırsınız ([@khalad007](https://github.com/khalad007), [#81](https://github.com/HKUDS/Game-Anything/pull/81)). Light the Town ve Ten Winters’da klavye odağı bir sonraki adıma geçiyor ve telefonda düğmeler arasında daha fazla boşluk bırakılıyor.
+
+  16 oyun için Tayca çeviri ([@ai9tui](https://github.com/ai9tui), [#62](https://github.com/HKUDS/Game-Anything/pull/62)) ve Light the Town için Brezilya Portekizcesi çevirisi ([@SrCortez](https://github.com/SrCortez), [#73](https://github.com/HKUDS/Game-Anything/pull/73)) de inceleniyor.
+
+  **Katkıda bulunanlar için.** Açık bir PR’a yeni bir commit gönderdiğinizde [CI tüm değişiklikleri hedef dalla karşılaştırır](https://github.com/HKUDS/Game-Anything/pull/86). Önceki commit bulunamadığında testlerin başlamasını engelleyen hata giderildi.
+
+- **2026-12-19** 🕹️ **İstediğiniz oyunu anlatın, asistan Native modunda hemen çalışmaya başlasın.** Tasarımı aşama aşama incelemek için Guided’ı seçin. Kaynak koddan kurulumda [`ga kit`](harness/reuse/COMPONENTS.md) ile çevrimdışı 3B sahneler, sürükleme kontrolleri veya envanter ekleyebilirsiniz. [`play-host`](harness/README.md#local-playtesting) ayarlandığında asistan masaüstü tarayıcısında ve telefon emülasyonunda tuşlara aynı anda basabilir, nesneleri sürükleyebilir ve her adımda ekran görüntüsü alabilir.
+
+- **2026-12-18** 🎬 **[GameHub’a beş yeni sahne paketi eklendi](https://agx.cool/#/gamehub/assets).** [Autumn at the Vermilion Gate](https://agx.cool/#/gamehub/assets/6fa62b6449cc1666) filmini izleyin, yağmur sesini ve üç bina modelini indirin ya da kaynak kodunu düzenleyerek kamera açılarını değiştirin.
+
+  **İlk tur hazır olur olmaz oyununuzu deneyin.** Native ve Guided modlarında ajan, oyunun geri kalanını hazırlarken yerel bir oyun bağlantısı paylaşır. Son teslimden önce tüm doğrulama adımları yine uygulanır. README artık [Korece](README_ko.md) de okunabilir ([@leedoe](https://github.com/leedoe), [#75](https://github.com/HKUDS/Game-Anything/pull/75)).
+
 - **2026-12-17** 🌍 **Game-Anything’i dört dilde okuyabilirsiniz.** İngilizce ve Basitleştirilmiş Çince sürümlerine [Türkçe](README_tr.md) ([@shiwng](https://github.com/shiwng), [#44](https://github.com/HKUDS/Game-Anything/pull/44)) ve [Brezilya Portekizcesi](README_pt-BR.md) ([@SrCortez](https://github.com/SrCortez), [#34](https://github.com/HKUDS/Game-Anything/pull/34)) eklendi. [GameHub][gamehub] kataloğu artık ilk yayın tarihini ve son güncelleme tarihini ayrı gösteriyor. Varsa tahmini oyun süresini ve oyuncu modlarını da listeliyor ([@xiao-zi-chen](https://github.com/xiao-zi-chen), [#31](https://github.com/HKUDS/Game-Anything/pull/31)).
 
   **Sigorta neden attı?** [Light the Town][play-circuits] oyununda akım etiketleri sigortanın attığı anda bağlı olan cihazları gösteriyor. [Ten Winters][play-ecology] oyununda saman bırakırken çayırın ezilmesi artık aşırı otlatma uyarısını tetiklemiyor ([@Flolu82](https://github.com/Flolu82), [#67](https://github.com/HKUDS/Game-Anything/pull/67), [#68](https://github.com/HKUDS/Game-Anything/pull/68)). İlk 16 oyunda Basitleştirilmiş Çince 142 satırı da yeniden yazdık (Haozhe Wu, [#70](https://github.com/HKUDS/Game-Anything/pull/70)).
@@ -95,20 +158,17 @@ Bu konuları [22 tarayıcı oyununda](#gamehubda-zaten-olan-oyunlar) keşfedin.
 
   **Ajan değerlendirmesi.** Koltuk puanları, eşit A/B sonuçları, PettingZoo hamleleri ve VecEnv görevleri düzeltildi. [@ZiyanZhuang](https://github.com/ZiyanZhuang) · [#59](https://github.com/HKUDS/Game-Anything/pull/59) · [@Egbertjing](https://github.com/Egbertjing) · [#63](https://github.com/HKUDS/Game-Anything/pull/63) · [@Bortlesboat](https://github.com/Bortlesboat) · [#56](https://github.com/HKUDS/Game-Anything/pull/56) · [@Chen17-sq](https://github.com/Chen17-sq) · [#60](https://github.com/HKUDS/Game-Anything/pull/60) · [#61](https://github.com/HKUDS/Game-Anything/pull/61)
 
-<details>
-<summary>Önceki haberler</summary>
-
-- **2026-12-14** 🎮 [Beş yeni oyunla](#gamehubda-zaten-olan-oyunlar) toplam sayı **21** oldu. [A Flight Through Van Gogh][play-brushwalk] ile tablolar arasında uçun ya da [Pip Sings][play-reef] ile ezgiler çalın.
+- **2026-12-14** 🎮 [Beş yeni oyunla][gamehub] toplam sayı **21** oldu. [A Flight Through Van Gogh][play-brushwalk] ile tablolar arasında uçun ya da [Pip Sings][play-reef] ile ezgiler çalın.
 
   **[v0.1.3 npm’de](https://www.npmjs.com/package/game-anything)**. Yeni bir klasörde `npx --yes game-anything@latest init` çalıştırıp klasörü kodlama asistanınızda açın. [Sürüm notları](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.3)
 
-  **[v0.1.2](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.2) ile gelen iki modu deneyin.** [Native](modes/native/workflow.md) ile tasarımı ajana bırakın veya [Guided](modes/guided/SKILL.md) ile ilk sahneyi birlikte değerlendirin.
+  **[v0.1.2](https://github.com/HKUDS/Game-Anything/releases/tag/v0.1.2) ile gelen iki modu deneyin.** [Native](modes/native/workflow.md) ile tasarımı ajana bırakın veya [Guided](modes/guided/creation.md) ile ilk sahneyi birlikte değerlendirin.
 
   **İki sürümü karşılaştırın.** [Feribot örneğini](#oluşturma-modunu-seçin) ayrı projelerde `--mode native` ve `--mode guided` ile deneyin.
 
   **3B araçları ve topluluk katkıları.** Three.js araçları, Blender modelleri, Godot ve Unity web çıktıları ile Windows ve GameHub düzeltmeleri eklendi. [Değişiklikler](CHANGELOG.md)
 
-- **2026-12-13** 🎨 **84 çevrimdışı varlık.** [`ga art studio`](modes/guided/skills/game-anything/references/generated-art.md#offline-studio) ile 13 kategoriyi inceleyin. İlk hamle için `ga art plan` ve `ga art assemble` kullanın.
+- **2026-12-13** 🎨 **84 çevrimdışı varlık.** [`ga art studio`](integrations/skills/game-anything/references/generated-art.md#offline-studio) ile 13 kategoriyi inceleyin. İlk hamle için `ga art plan` ve `ga art assemble` kullanın.
   Animasyon karelerini dışa aktarabilir, videolardan sprite sayfaları oluşturabilir ve isteğe bağlı görsel hizmetlerini kullanabilirsiniz.
 
 - **2026-12-12** 🛠️ **Sekiz kişiden on bir düzeltme.** Yeniden oynama, dil değiştirme, oyun kimlikleri, köprü çizimi ve 3B gölgeler düzeltildi. [@XAE-A-Xii](https://github.com/XAE-A-Xii) · [#38](https://github.com/HKUDS/Game-Anything/pull/38) · [#39](https://github.com/HKUDS/Game-Anything/pull/39) · [#40](https://github.com/HKUDS/Game-Anything/pull/40) · [#41](https://github.com/HKUDS/Game-Anything/pull/41) · [@StAr1e](https://github.com/StAr1e) · [#32](https://github.com/HKUDS/Game-Anything/pull/32) · [@Komorebi-GZM](https://github.com/Komorebi-GZM) · [#37](https://github.com/HKUDS/Game-Anything/pull/37) · [@HEOJUNFO](https://github.com/HEOJUNFO) · [#49](https://github.com/HKUDS/Game-Anything/pull/49)
@@ -199,23 +259,49 @@ Oyunlar aynı kurallarla yapay zeka ajanları için bir eğitim ortamı da sunab
 
 [GameHub kılavuzu](gamehub/README.md) · [Gönderim kılavuzu](CONTRIBUTING.md#submission-steps)
 
-### GameHub'da Zaten Olan Oyunlar
-
-Tarayıcıda oynamak için beş yeni oyundan birinin kapağına tıklayın. **Pip Sings** için sesi açın.
-
-| [<img src="games/brushwalk/store/keyart-3x4.webp" width="156" alt="A Flight Through Van Gogh">][play-brushwalk] | [<img src="games/reef/store/keyart-3x4.jpg" width="156" alt="Pip Sings">][play-reef] | [<img src="games/sky/store/keyart-3x4.jpg" width="156" alt="Air Mail">][play-sky] | [<img src="games/garden/store/keyart-3x4.jpg" width="156" alt="Three Glass Jars">][play-garden] | [<img src="games/relay/store/keyart-3x4.jpg" width="156" alt="Relay 09">][play-relay] |
-| :---: | :---: | :---: | :---: | :---: |
-| [A Flight Through Van Gogh][play-brushwalk]<br>5 min | [Pip Sings][play-reef]<br>3 min | [Air Mail][play-sky]<br>3 min | [Three Glass Jars][play-garden]<br>5 min | [Relay 09][play-relay]<br>5 min |
-
 İlk 16 oyun [ajan eğitimi](#ajan-eğitimi) için de kullanılabilir.
 
 [![16 lansman oyunu](assets/readme/cover-wall.webp)][gamehub]
 
+### [GameHub Varlık Kütüphanesi](https://agx.cool/#/gamehub/assets)
+
+Kısa filmi izlemek, müziğini dinlemek veya kaynak kodunu indirmek için bir sahneye tıklayın.
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/6fa62b6449cc1666"><img src="assets/readme/scenes/raincourt.webp" alt="Autumn at the Vermilion Gate" width="100%"><br><b>Autumn at the Vermilion Gate</b></a>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/632063c170008f07"><img src="assets/readme/scenes/sunset.webp" alt="Late Summer Tram" width="100%"><br><b>Late Summer Tram</b></a>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/d639bdf81032bd15"><img src="assets/readme/scenes/lujiazui.webp" alt="Lujiazui · Huangpu River at Night" width="100%"><br><b>Lujiazui · Huangpu River at Night</b></a>
+</td>
+<td width="33%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/d270804fd1e3f460"><img src="assets/readme/scenes/cascade.webp" alt="Forest Cascade" width="100%"><br><b>Forest Cascade</b></a>
+</td>
+<td width="33%" align="center" valign="top">
+<a href="https://agx.cool/#/gamehub/assets/9ecd81f37565b79d"><img src="assets/readme/scenes/watertown.webp" alt="Lanterns on the Canal" width="100%"><br><b>Lanterns on the Canal</b></a>
+</td>
+</tr>
+</table>
+
 ### Zaten Sahip Olduğunuz Oyunlar İçin Modlar
 
-Modlar, halihazırda oynadığınız bir oyuna gerçek bir kural ekler. Her GameHub indirmesi, birisi oyunda sonuna kadar oynayana dek test edilmedi olarak işaretlenir. [Bir tane yapın ve kurun](modes/guided/skills/ga-mod/SKILL.md)
+Modlar, halihazırda oynadığınız bir oyuna gerçek bir kural ekler. Her GameHub indirmesi, birisi oyunda sonuna kadar oynayana dek test edilmedi olarak işaretlenir. [Bir tane yapın ve kurun](integrations/skills/ga-mod/SKILL.md)
 
 ## Kendi Oyununuzu Yapın
+
+Güvendiğiniz çalışma alanında oyunu anlatın. Kodlama asistanınız dosyaları düzenler. [Skills](integrations/skills/ga-game-design/SKILL.md) · [MCP](integrations/HOSTS.md)
+
+<details>
+<summary>Native / Guided · Mevcut projeler için isteğe bağlı modlar</summary>
 
 ### Oluşturma modunu seçin
 
@@ -224,7 +310,7 @@ Gelgitlerle ilgili bir oyunda oyuncu dar bir kanalda gemiyi mi yönetsin, yoksa 
 | Mod | Oyunu tarif ettikten sonra ne olur? |
 | --- | --- |
 | [Native](modes/native/workflow.md) | Ajan boş bir projeyle başlar. Tanımınıza göre kuralları, motoru, kontrolleri, görselleri ve sesi seçer. |
-| [Guided](modes/guided/SKILL.md) | Tasarımı, tarzı ve ilk oynanabilir sahneyi ajanla inceleyin. Ajan [şablonları](modes/guided/templates/) ve [stil paketlerini](modes/guided/style-packs/) kullanabilir. |
+| [Guided](modes/guided/creation.md) | Tasarımı, tarzı ve ilk oynanabilir sahneyi ajanla inceleyin. Ajan [şablonları](modes/guided/templates/) ve [stil paketlerini](modes/guided/style-packs/) kullanabilir. |
 
 [Kurulumdan](#hızlı-başlangıç) sonra bu komutları çalışma alanınızda çalıştırın. Guided için `native` yerine `guided` yazın.
 
@@ -235,7 +321,7 @@ npx --no-install ga next harbor
 
 `start` isteğinizi kaydeder. Sonraki adımı kodlama ajanınıza verin. İki modu karşılaştırmak için ilk komutu yeni bir dizinde `--mode guided --again` ile tekrarlayın.
 
-Her iki mod da aynı [kayıt, inceleme ve doğrulama araçlarını](harness/README.md) kullanır. Projeler modunu korur. Eski projeler Guided ile açılır. `--mode auto` için [yönlendirme](modes/routing.json) sırasıyla `--model`, `GA_MODEL` ve `CODEX_MODEL` değerlerine bakar. İki Astra takma adı Native, diğer modeller Guided seçer.
+Yeni projelerde temel teslim kontrolü `ga verify <dir> --profile portfolio --level basic`. Her iki mod da aynı [kayıt, inceleme ve doğrulama araçlarını](harness/README.md) kullanır. Projeler modunu korur. Eski projeler Guided ile açılır. `--mode auto` için [yönlendirme](modes/routing.json) sırasıyla `--model`, `GA_MODEL` ve `CODEX_MODEL` değerlerine bakar. İki Astra takma adı Native, diğer modeller Guided seçer.
 
 ### Guided ile adım adım
 
@@ -287,6 +373,8 @@ Ayrıntılar için `ga verify my-game --details`, otomatik katalog kontrolleri i
 
 </details>
 
+</details>
+
 ## Hızlı Başlangıç
 
 ### Çalışma alanını tek komutla kurun
@@ -297,9 +385,9 @@ Node.js 20.10+ ve npm kuruluysa yeni bir klasörde terminal açıp şu komutu ç
 npx --yes game-anything@latest init
 ```
 
-Klasörü kodlama asistanınızda açın ve Native veya Guided modunda bir oyun isteyin. Kurulumu `npx --no-install ga doctor --require-browser` ile kontrol edin. Şablondan oyun oluşturmak için `ga init <dir>` kullanın.
+Güvendiğiniz çalışma alanında oyunu anlatın. Kodlama asistanınız dosyaları düzenler. [MCP](integrations/HOSTS.md) · `npx --no-install ga doctor --require-browser`
 
-Kurulum CLI bağımlılıklarını, başsız Chromium, gerekirse Python 3.12, ses araçları, Gymnasium ve FFmpeg indirir. Mevcut `uv` kullanılır veya desteklenen sistemlerde sağlama toplamı doğrulanır. `.ga-tmp/` ve `node_modules/` yerel kalsın. Çalışma alanı talimatları korunur. Kesinti olursa komutu tekrarlayın. Ayrı bir alan için `npx --yes game-anything@latest setup my-game-studio` çalıştırın.
+Kurulum Chromium ve uzmanlık becerilerini içerir. Python ile ses analizi, Gymnasium ve FFmpeg için şu komutu çalıştırın. `npx --no-install game-anything setup .`
 
 ### Kaynaktan Kurulum
 
@@ -341,11 +429,16 @@ cd "$workspace"
 
 Windows'ta Git Bash veya WSL'den çalıştırın. Her araç oyun yapabilir; otomatik incelemeyle `ga session --run` bağımsız inceleyiciyi orada başlatır ve bir model sunucusu ilk bakış ve görsel yargıç olarak görev yapabilir.
 
-Çalışma alanını aracınızda açın ve "Bir oyun yapmak için `ga-start` kullanın..." deyin. Kurucu, `ga` ve becerileri çalışma alanına yerleştirir. Bu README'nin geri kalanı orada `ga` kısayolunu `npx --no-install ga` için kullanır. [Konak kurulumu](integrations/HOSTS.md)
+Güvendiğiniz çalışma alanında oyunu anlatın. Kodlama asistanınız dosyaları düzenler. `ga` = `npx --no-install ga`. [MCP](integrations/HOSTS.md)
 
 Kurucu ayrıca ajanın yaptıklarını ekran görüntüsüyle denetleyebilmesi için Chromium indirir. O indirme başarısız olursa çalışma alanında `npx --no-install playwright install chromium` çalıştırın.
 
 ### İlk Yapınızı Oynayın
+
+“Pazar yeri hakkında bir oyun yap.” Önizlemede ilk hamlenizi deneyin ve sonucu gözlemleyin.
+
+<details>
+<summary>CLI · Mevcut projeler için isteğe bağlı modlar</summary>
 
 1. Kurulu çalışma alanında room-management şablonundan bir fırın vardiyası yapın.
 
@@ -363,13 +456,31 @@ Kurucu ayrıca ajanın yaptıklarını ekran görüntüsüyle denetleyebilmesi i
 
 3. Yazdırdığı adresi açın. İş istasyonları boyunca biletleri izleyin ve vardiyayı bitirin. Dilleri değiştirmek için `?lang=en` veya `?lang=zh-CN` ekleyin.
 
+</details>
+
+### Başka bir bilgisayardaki arkadaşınızla oynayın
+
+Araçları yalnızca oyunu barındıran kişinin kurması gerekir. İki bilgisayar da aynı güvenilir ağdaysa oyunu başlatmak için şu komutları çalıştırın.
+
+```sh
+npx --no-install ga online init harbor live
+npx --no-install ga online check harbor
+npx --no-install ga online host harbor --lan
+```
+
+Terminaldeki adresi açın, özel bir oda oluşturun ve davet bağlantısını kopyalayın. Arkadaşınız tarayıcıdan bağlantıyı açarak katılabilir. Terminali açık tutun. Yalnızca kendi bilgisayarınızda denemek için `--lan` seçeneğini kaldırın. Farklı ağlardaysanız cloudflared kurun ve oyunu Cloudflare üzerinden geçici olarak internete açmak için `--lan` yerine `--tunnel` kullanın.
+
+OpenSSH kuruluysa `--pinggy` ile Pinggy üzerinden geçici bir tünel de açabilirsiniz. Her iki yöntem de adresi göstermeden önce internetten erişimi doğrular.
+
+Sıra tabanlı oyunlar için `turn` kullanın. Kuralları `harbor/online/game.mjs`, arayüzü ise `ui.mjs` dosyasında düzenleyin. Mevcut oyunları uyarlamak ve ters vekil sunucuyu yapılandırmak için [geliştirme kılavuzuna](integrations/skills/ga-online/SKILL.md) bakın.
+
 ## Paket İçeriği
 
 [Native](modes/native/) ve [Guided](modes/guided/) aynı [çalışma zamanını](harness/core/), [üretim araçlarını](harness/tools/), [medya geri bildirimini](harness/feedback/) ve [değerlendirmeyi](harness/evaluation/) paylaşır.
 
 | Katman | Ne yapar |
 | --- | --- |
-| [Beceriler](modes/guided/skills/) | Stüdyo el kitabı. `game-anything` veya [ga-start](modes/guided/skills/ga-start/) ile başlayın. Beceriler tasarım, anlatı, sanat, animasyon, ses, arayüz, erişilebilirlik, yerelleştirme, yapım, alan kuralları, ajan ortamları, oynanış testi ve sürümü kapsar. |
+| [Skills](integrations/skills/) | İhtiyacınıza göre uzmanlık becerisi seçin. |
 | [`ga` CLI](harness/cli/) | Oyunlar oluşturur, denetler ve paketler, ajan ortamlarını çalıştırır ve sürümleri kaydeder. |
 | [Kitler](modes/guided/) | Bir görünüm ve şablon seçin, sonra oyunun sözleşmesini beyan edin.<br>[Stiller](modes/guided/style-packs/) · [Tür şablonları](modes/guided/templates/) · [Motor şablonları](modes/guided/starters/) · [Şemalar](harness/core/schemas/) |
 | [Ajan API](harness/agent-api/) | [JavaScript istemcisini](harness/agent-api/js/) veya [`Python` istemcisini](harness/agent-api/python/) kullanın. [Taban çizgiler](harness/agent-api/baselines/) rastgele, greedy, Q-learning ve PPO politikalarını içerir. |
@@ -377,7 +488,7 @@ Kurucu ayrıca ajanın yaptıklarını ekran görüntüsüyle denetleyebilmesi i
 
 | Görev | Buradan başlayın |
 | --- | --- |
-| Kendi kurallarınızdan veya kaynağınızdan bir oyun yapın | `ga-start` becerisini kurun ve oyunu anlatın. [Hızlı başlangıç](#hızlı-başlangıç) |
+| Kendi kurallarınızdan veya kaynağınızdan bir oyun yapın | Güvendiğiniz çalışma alanında oyunu anlatın. Kodlama asistanınız dosyaları düzenler. [Hızlı başlangıç](#hızlı-başlangıç) |
 | Bir şablon deneyin veya görünüm seçin | `ga init` veya `ga styles --serve` |
 | Bir yapımı önizleyin ve denetleyin | `ga serve` ve `ga verify` |
 | Oyunu ajan ortamı olarak çalıştırın | `ga env` ve `ga arena`. [Ajan eğitimi](#ajan-eğitimi) |
@@ -398,7 +509,7 @@ Kurucu ayrıca ajanın yaptıklarını ekran görüntüsüyle denetleyebilmesi i
 | `ga pack <dir>` | Mağaza kapakları ve `--gif` ile bir oynanış klibi. |
 | `ga publish <dir>` | Oyunun sürüm kontrolleri geçtiğinde bir kayıt defteri girdisi. |
 | `ga hub --root .` | Yerel bir GameHub kataloğu. |
-| `ga mod init\|remix\|release` | Kaydınız için her zaman açık bir iyileştirme yapın veya mevcut modun yanına bir tane ekleyin, sonra GameHub indirmeleri için yayımlayın. [Desteklenen oyunlar ve kurulum kılavuzu](modes/guided/skills/ga-mod/SKILL.md) |
+| `ga mod init\|remix\|release` | Kaydınız için her zaman açık bir iyileştirme yapın veya mevcut modun yanına bir tane ekleyin, sonra GameHub indirmeleri için yayımlayın. [Desteklenen oyunlar ve kurulum kılavuzu](integrations/skills/ga-mod/SKILL.md) |
 
 <details>
 <summary>Ajan, inceleme ve bakım komutları</summary>
@@ -432,6 +543,7 @@ Oyun, gözlemleri, eylemleri, zorluğu ve tohum bölünmelerini `ga.json` içind
 
 | Komut | Ne alırsınız |
 | --- | --- |
+| `ga environment init <dir>` | JS ve Python için [yeniden oynatılabilir bir görev oluşturun, doğrulayın ve paketleyin](integrations/skills/ga-environment/SKILL.md). |
 | `ga env <dir>` | JSON Lines üzerinde bir oturum veya `--http <port>` ile geri döngü HTTP. |
 | `ga arena <dir>` | Sabit ve bekletilen görevlerde politika çalıştırmalarının sonuçları. |
 | `ga window <dir>` | Bir politikanın çalıştırmalarının %20-80'ini kazandığı zorluk kademeleri. |

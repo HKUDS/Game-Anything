@@ -218,7 +218,7 @@ export function survivalFiles(root, config, theme, options, styleFiles, { compil
     'game/ga-kernel.js': kernel,
     'game/shell.js': campShell(readShared('shell.js')),
     'game/graybox.css': css,
-    'game/tutorial.mjs': readFileSync(path.join(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8')
+    'game/tutorial.mjs': readFileSync(path.join(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs'), 'utf8')
       .replace('    let promptRect;', `    header.push(...(view.__GA_CAMP_CLEAR__ ?? []),
       ...[...view.document.querySelectorAll('#objects button')].map(node => node.getBoundingClientRect()));
     let promptRect;`)

@@ -1,0 +1,43 @@
+{
+  "schema": "ga.forge.receipt/v1",
+  "id": "brushwalk-cloud-banks",
+  "game": "brushwalk",
+  "license": "MIT",
+  "licenseSha256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+  "sources": [
+    {
+      "path": "games/brushwalk/game/clouds.js",
+      "sha256": "faa448d705f1d5280323e6b28671bddf92107fc7c165baac31f6334b3bf8b044",
+      "symbol": "clouds",
+      "line": 3,
+      "endLine": 181
+    }
+  ],
+  "packageSha256": "b6c1450a44cb635d0674f349d27551fd184d937de2ff34fa68284e2a1691fdd7",
+  "review": {
+    "status": "approved",
+    "note": "First-party source reviewed for extraction under repository MIT; vendored engines are supplied by the caller and retain their own license.",
+    "reviewedBy": "repository-maintainer-authorized-extraction"
+  },
+  "adaptations": [],
+  "dependencies": [
+    {
+      "name": "three",
+      "injected": true,
+      "license": "MIT",
+      "testedRevision": "187"
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "packageSha256": "b6c1450a44cb635d0674f349d27551fd184d937de2ff34fa68284e2a1691fdd7",
+    "threeRevision": "187",
+    "triangles": 56296,
+    "geometries": 7,
+    "changedPixels": 148049,
+    "animated": true,
+    "detached": true,
+    "pass": true,
+    "errors": []
+  }
+}

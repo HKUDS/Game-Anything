@@ -145,7 +145,7 @@ function compileContent(manifest, pack, source) {
       (binding.model !== undefined && (!nonblank(binding.model) || !slug.test(binding.model)))) {
     throw new Error('Content binding needs version 1, structure, domain, knowledgeGoal, slots and roles');
   }
-  const bytes = readFileSync(path.join(repo, 'modes/guided/skills/ga-game-design/structures', id + '.json'));
+  const bytes = readFileSync(path.join(repo, 'integrations/skills/ga-game-design/structures', id + '.json'));
   const structure = JSON.parse(bytes);
   const identity = { id, version: structure.version, sha256: sha256(bytes) };
   if (structure.template !== id || !isDeepStrictEqual(binding.structure, identity)) {
@@ -368,8 +368,8 @@ export function legacyPackageFiles(family, name, root, config, theme, options) {
   if (options.title) theme.locales.en.title = options.title;
   // A new title never leaves the template's own name in the other locale.
   if (options.titleZh || options.title) theme.locales['zh-CN'].title = options.titleZh || options.title;
-  const uxKit = path.join(repo, 'modes/guided/skills/ga-ux-flow/kit');
-  const lines = name === 'default' ? parse(path.join(repo, 'modes/guided/skills/ga-narrative/line-sets', family + '.json')) : null;
+  const uxKit = path.join(repo, 'integrations/skills/ga-ux-flow/kit');
+  const lines = name === 'default' ? parse(path.join(repo, 'integrations/skills/ga-narrative/line-sets', family + '.json')) : null;
   const { locales: lineCopy, ...cues } = lines ?? {};
   const nextAction = family === 'card-roguelite' ? 'card-' + ((config.counters[2] + 3) % 4) :
     family === 'room-management' ? 'station-1' : 'place-1-1';

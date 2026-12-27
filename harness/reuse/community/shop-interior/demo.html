@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toy workshop</title><style>
+body{margin:0;background:#fff0d4;color:#312634;font:17px system-ui}
+canvas{display:block;width:100%;height:100dvh}header,nav{position:absolute;left:5vw;top:5vh}
+header{font:italic bold 32px Georgia}nav{top:auto;bottom:6vh;display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 16px system-ui;padding:12px 19px;border:0;background:#224e48;color:white;border-radius:30px;cursor:pointer}
+</style><canvas></canvas><header>Corner shop</header><nav><button>Next interior</button></nav>
+<script type="module">
+const canvas=document.querySelector('canvas'),buttons=document.querySelectorAll('button')
+import * as THREE from '../../../assets/three/three.module.js'
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true})
+const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-4,4,3,-3,.1,80)
+scene.background=new THREE.Color(0xffe4bd)
+renderer.shadowMap.enabled=true
+const sun=new THREE.DirectionalLight(0xffedd1,2.4)
+sun.position.set(4,7,5);sun.castShadow=true
+scene.add(sun,new THREE.HemisphereLight(0xffffff,0xffcab2,1.72))
+camera.position.set(3,4,9);camera.lookAt(0,.7,0)
+function size(){
+ const ratio=innerWidth/innerHeight,h=Math.max(2.55,2.7/ratio)
+ camera.top=h;camera.bottom=-h;camera.left=-h*ratio;camera.right=h*ratio
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)
+}
+size();onresize=size
+const plinth=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.6,.35,64),new THREE.MeshStandardMaterial({color:0xe3a370}))
+plinth.position.y=-.18;plinth.receiveShadow=true;scene.add(plinth)
+import {createInterior} from './index.mjs'
+let room,i=0
+function furnish(){
+ room?.dispose()
+ room=createInterior({THREE,style:['pastry','aquarium','catalog'][i++%3]})
+ scene.add(room.object)
+}
+furnish();buttons[0].onclick=furnish
+renderer.setAnimationLoop(()=>renderer.render(scene,camera))
+</script></html>

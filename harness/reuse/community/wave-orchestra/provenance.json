@@ -1,0 +1,13 @@
+{
+  "id": "local-wave-orchestra",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/wave-orchestra/index.mjs",
+  "sha256": "c1dbac72344382f986480b05cec688276e765db658104b9b2331175b98555e2d",
+  "files": {
+    "index.mjs": "c1dbac72344382f986480b05cec688276e765db658104b9b2331175b98555e2d",
+    "demo.html": "34118b249f35e512f449a57bfd32d67524c227771159b59f5a065a367c18ee47",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../printroom/stage.mjs": "2991d81d8f25778e0162adc9c8adcb4b1fa840fa7c0bde92e5e3e3c2d5a11294"
+  }
+}

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { toolCommand } from '../../../scripts/run-tool.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { adoptTarget, initGame } from '../lib/init.mjs';
+import { newProject } from '../lib/flow.mjs';
 
 const cli = fileURLToPath(new URL('../ga.mjs', import.meta.url));
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -23,14 +24,14 @@ test('npm package includes export templates and skill references with Blender au
     'modes/guided/starters/starter-godot/tools/compress-web.mjs',
     'modes/guided/starters/starter-unity/ga.json',
     'modes/guided/starters/starter-unity/engine/Assets/Plugins/WebGL/GaBridge.jslib',
-    'modes/guided/skills/ga-engine-godot/SKILL.md',
-    'modes/guided/skills/ga-engine-unity/SKILL.md',
+    'integrations/skills/ga-engine-godot/SKILL.md',
+    'integrations/skills/ga-engine-unity/SKILL.md',
     'modes/guided/starters/README.md',
-    'modes/guided/skills/ga-game-design/references/hooks.md',
-    'modes/guided/skills/ga-art-direction/references/code-art-recipes.md',
+    'integrations/skills/ga-game-design/references/hooks.md',
+    'integrations/skills/ga-art-direction/references/code-art-recipes.md',
   ]) assert.ok(files.has(required), required);
-  for (const script of ['modes/guided/skills/ga-assets/modeling/scripts/build_asset.py',
-    'modes/guided/skills/ga-assets/modeling/scripts/shapes.py']) assert.ok(files.has(script), script);
+  for (const script of ['integrations/skills/ga-assets/modeling/scripts/build_asset.py',
+    'integrations/skills/ga-assets/modeling/scripts/shapes.py']) assert.ok(files.has(script), script);
   for (const file of files) {
     assert.doesNotMatch(file, /^docs\//u, file);
     assert.doesNotMatch(file, /^modes\/guided\/templates\/room-management\/design\/[^/]*-target\.md$/u, file);
@@ -134,8 +135,8 @@ test('native flow adoption reports detected export prerequisites and the final s
   });
 
   const root = path.join(workspace, 'adopted game');
-  mkdirSync(path.join(root, 'production'), { recursive: true });
-  writeFileSync(path.join(root, 'production/flow.json'), JSON.stringify({ lang: 'zh-CN' }));
+  newProject(root, '制作一款可导出的 Godot 游戏。', { engine: 'creation', lang: 'zh-CN', mode: 'native' });
+  assert.equal(JSON.parse(readFileSync(path.join(root, 'production/flow.json'))).version, 9);
   const args = { id: 'native-adopted', title: 'XXX', engine: 'godot' };
   writeFileSync(path.join(root, 'ga.json'), JSON.stringify({ id: args.id, title: args.title, version: '1.0.0' }));
   const lines = [];

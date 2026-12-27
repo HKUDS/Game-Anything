@@ -1,0 +1,26 @@
+{
+  "sources": [
+    {
+      "path": "games/pharma/game/clay.js",
+      "sha256": "451f7e3e73d5cd40296cc85831ae15acbdcffcf0b90ce81650926ea41132f4e9",
+      "lines": [
+        1,
+        194
+      ],
+      "license": "MIT"
+    },
+    {
+      "path": "games/pharma/game/style-pack/tokens.mjs",
+      "sha256": "406b6abf549f2d5a9bea4da07d4ce15ad7f12bf494459074ba65a058e94535d4",
+      "lines": [
+        1,
+        48
+      ],
+      "license": "MIT"
+    }
+  ],
+  "anchors": [],
+  "adapterSha256": "b49690375d6c11731b51afdd6689528e59be2b294b1204f720c12c71e4554931",
+  "license": "MIT",
+  "review": "First-party MIT code, isolated from its original game. Caller owns supplied rendering/audio contexts."
+}

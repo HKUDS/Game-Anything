@@ -1,0 +1,14 @@
+{
+  "id": "local-ember-ramen",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/ember-ramen/index.mjs",
+  "sha256": "ad48ee07b314114b0fc9c28112584a431ca791705c0261126673e216ad97cb3f",
+  "files": {
+    "index.mjs": "ad48ee07b314114b0fc9c28112584a431ca791705c0261126673e216ad97cb3f",
+    "demo.html": "131a94a4acd56bea8eca75f121fb8f0b6542b8264a559d8c2acbc662d553cc81",
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788",
+    "../atelier/view.mjs": "77f7c2c8d553b6300947e028554778d2b31bc0ccae171629a551bc3bc6e3cfea"
+  }
+}

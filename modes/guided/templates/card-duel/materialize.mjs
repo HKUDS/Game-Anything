@@ -147,7 +147,7 @@ export function cardDuelFiles(name = 'default', options = {}) {
   if (!slug.test(name) || (options.id !== undefined && !slug.test(options.id))) throw new Error('Theme and game ID must be lowercase slugs');
   const theme = JSON.parse(read(name === 'default' ? 'theme.json' : `themes/${name}/theme.json`));
   const levels = JSON.parse(read('design/levels.json'));
-  const structureBytes = fromRepo('modes/guided/skills/ga-game-design/structures/card-duel.json');
+  const structureBytes = fromRepo('integrations/skills/ga-game-design/structures/card-duel.json');
   const structure = JSON.parse(structureBytes);
   levels.structure = { id: structure.template, version: structure.version,
     sha256: createHash('sha256').update(structureBytes).digest('hex') };

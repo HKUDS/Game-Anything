@@ -1,0 +1,276 @@
+{
+  "game": "garden",
+  "version": "1.0.0",
+  "author": "Game-Anything contributors",
+  "roots": [
+    "pourAngle"
+  ],
+  "iteration": {
+    "first": "x",
+    "last": "f",
+    "parameter": "i",
+    "output": [
+      "g",
+      "body",
+      "mouth",
+      "m",
+      "f"
+    ]
+  },
+  "sources": [
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "pi",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "clamp",
+      "lines": [
+        3,
+        3
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "group",
+      "lines": [
+        15,
+        17
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "mat",
+      "lines": [
+        18,
+        18
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "lit",
+      "lines": [
+        18,
+        18
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "mats",
+      "lines": [
+        19,
+        19
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "mesh",
+      "lines": [
+        20,
+        24
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "cube",
+      "lines": [
+        25,
+        25
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "tube",
+      "lines": [
+        25,
+        25
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "geos",
+      "lines": [
+        25,
+        25
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "box",
+      "lines": [
+        26,
+        26
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "cyl",
+      "lines": [
+        27,
+        31
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/core.js",
+      "symbol": "ring",
+      "lines": [
+        36,
+        38
+      ],
+      "sha256": "1ec7ca2dc945bd837a0afb4d028589c414360f24e2e6d9acabc32ef4e47e6a7b",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/conservatory.js",
+      "symbol": "glass",
+      "lines": [
+        2,
+        15
+      ],
+      "sha256": "a643c5f99ee700e921d61c672a49357036f8ac936c2558a0c4aa05a9529b49f3",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "rim",
+      "lines": [
+        37,
+        37
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "tide",
+      "lines": [
+        38,
+        38
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "water",
+      "lines": [
+        39,
+        51
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "red",
+      "lines": [
+        52,
+        52
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "jars",
+      "lines": [
+        53,
+        53
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "heights",
+      "lines": [
+        53,
+        53
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "marks",
+      "lines": [
+        53,
+        53
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "meshFluid",
+      "lines": [
+        70,
+        91
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "pourAngle",
+      "lines": [
+        98,
+        110
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    },
+    {
+      "path": "games/garden/game/garden.js",
+      "symbol": "x..f",
+      "lines": [
+        55,
+        65
+      ],
+      "sha256": "ae44d11b072ec0115157ec63588f08a408e694afee4755f7d3c8e37c09b4078a",
+      "license": "MIT"
+    }
+  ],
+  "api": "const item=create({THREE,scene,camera}); item.place(0,0,0,3,0); // 脚底中心x,y,z,最大边长,朝向弧度；自动加入场景。 每帧 item.update(t,液量比例,目标比例,倾倒程度); t秒，两比例0到1，目标省略时隐藏，倾倒程度-1到1，正向朝右。多个容器用 spawn，各实例分别 update。 item.root 为 Three.Group；item.dispose();",
+  "view": [
+    1,
+    1.95,
+    5.8,
+    0,
+    1.5,
+    0
+  ],
+  "engine": "THREE r187",
+  "source": "AST declaration closure",
+  "adapter": "reviewed host bindings",
+  "license": "MIT",
+  "licenseSHA256": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8"
+}

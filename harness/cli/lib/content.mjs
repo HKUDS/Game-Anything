@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { generateContent, genres } from '../../../modes/guided/skills/ga-production/content/generate.mjs';
-import { contentKinds } from '../../../modes/guided/skills/ga-production/content/schema.mjs';
-import { validateContent } from '../../../modes/guided/skills/ga-production/content/validate.mjs';
+import { generateContent, genres } from '../../../integrations/skills/ga-production/content/generate.mjs';
+import { contentKinds } from '../../../integrations/skills/ga-production/content/schema.mjs';
+import { validateContent } from '../../../integrations/skills/ga-production/content/validate.mjs';
 
 export { contentKinds, generateContent, genres, validateContent };
 

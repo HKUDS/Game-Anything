@@ -8,6 +8,7 @@ import { describeImageHost, isModelHost } from './review-host.mjs';
 import { loadPackage, UsageError } from '../../core/runtime.mjs';
 import { HOSTS, hostCommands } from './hosts.mjs';
 import { hostLogin } from './session.mjs';
+import { inspectInstallIntegrity } from './install-integrity.mjs';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -91,18 +92,12 @@ async function checkBrowser(manifest) {
 
 /** Inspect, for each host, the skills it can load and its instructions file in a workspace. */
 export function skillInventory(cwd) {
-  const marker = path.join(cwd, HOSTS[0].skills, 'ga-start/.ga-copied-skill');
-  const native = readableFile(marker) && readFileSync(marker, 'utf8').trim() === 'native';
-  const source = path.join(REPO, native ? 'modes/native' : 'modes/guided/skills');
-  const names = native ? ['ga-start'] : readdirSync(source).filter((name) => readableFile(path.join(source, name, 'SKILL.md'))).sort();
+  const source = path.join(REPO, 'integrations/skills');
+  const names = readdirSync(source).filter((name) => readableFile(path.join(source, name, 'SKILL.md'))).sort();
   const skills = {};
   for (const entry of HOSTS) {
     const root = path.join(cwd, entry.skills);
     const skill = skills[entry.id] = checkSkills(names, root, { contained: Boolean(entry.ignoresLinks) });
-    if (native && !readableFile(path.join(root, 'ga-start/workflow.md'))) {
-      skill.ok = skill.hasStart = false;
-      skill.missing.push('ga-start/workflow.md');
-    }
     const instructions = path.join(cwd, entry.instructions);
     const readable = readableFile(instructions);
     const importsShared = readable && entry.importLine && readFileSync(instructions, 'utf8').trim() === entry.importLine;
@@ -120,7 +115,17 @@ export async function doctor({ cwd = process.cwd(), pkg, host, requireBrowser = 
   if (host && !Object.hasOwn(skills, host)) throw new UsageError(`Unknown --host ${host}`);
   if (requireCliReviewer && !host) throw new UsageError('--require-cli-reviewer needs --host');
   const localPackage = checkLocalPackage(cwd);
-  const manifest = pkg ? loadPackage(pkg).manifest : null;
+  const installIntegrity = inspectInstallIntegrity(REPO);
+  let manifest = null;
+  if (pkg) {
+    try {
+      manifest = loadPackage(pkg).manifest;
+    } catch (error) {
+      if (!(error instanceof UsageError || error instanceof SyntaxError)) throw error;
+      throw new UsageError(`${error.message}\nPackage browser probe: NOT RUN. Fix ga.json and retry. ` +
+        'To check only the host browser first, run `ga doctor --require-browser` from the workspace outside the game directory.');
+    }
+  }
   const setupChecks = Promise.all([checkBrowser(manifest), artLines()]);
   const hosts = {};
   for (const entry of HOSTS) {
@@ -139,6 +144,8 @@ export async function doctor({ cwd = process.cwd(), pkg, host, requireBrowser = 
   log(`Headless runtime: ${node.ok ? 'PASS' : 'FAIL'}`);
   log(`Local package: ${localPackage.ok ? 'PASS' : 'FAIL'} (running ${localPackage.actual}; expected ${localPackage.expected})`);
   if (!localPackage.ok) log('  For a workspace install, run the installer in this workspace and recheck npx --no-install ga where.');
+  log(`Installation integrity: ${installIntegrity.status.toUpperCase()} (${installIntegrity.summary})`);
+  for (const { path: file, kind } of installIntegrity.changed) log(`  ${kind}: ${file}`);
   if (manifest) log(`Package browser probe: ${manifest.id} (${manifest.engine ?? 'plain'})`);
   log(`Browser: ${browser.ok ? 'PASS' : 'FAIL'} (Playwright ${browserName}${channel ? ` (${channel})` : ''})`);
   log(`  ${browser.ok ? browser.version : browser.error}`);
@@ -168,8 +175,7 @@ export async function doctor({ cwd = process.cwd(), pkg, host, requireBrowser = 
     }
     log(`  Desktop entry files: ${discovery.workingEntry ? 'PASS' : 'FAIL'} (ga-start ${discovery.hasStart ? 'readable' : 'missing'}, ${discovery.instructions.file} ${discovery.instructions.ok ? 'readable' : 'missing or incomplete'})`);
     if (!discovery.ok || !discovery.instructions.ok) {
-      if (source.path.endsWith('native')) log('  Fix: run node node_modules/game-anything/scripts/install-skills.mjs . native');
-      else log(localPackage.ok ? '  Fix: run bash node_modules/game-anything/scripts/install.sh .'
+      log(localPackage.ok ? '  Fix: run bash node_modules/game-anything/scripts/install.sh .'
         : '  Fix: run the workspace installer from a source checkout.');
     }
     const { reviewer } = status;
@@ -187,8 +193,8 @@ export async function doctor({ cwd = process.cwd(), pkg, host, requireBrowser = 
 
   const engines = engineInventory({ cwd });
   reportEngines(engines, log);
-  const ok = node.ok && (!requireBrowser || browser.ok) && (!host || skills[host].workingEntry) &&
+  const ok = node.ok && installIntegrity.status !== 'modified' && (!requireBrowser || browser.ok) && (!host || skills[host].workingEntry) &&
     (!requireCliReviewer || hosts[host].reviewer.ok);
-  return { ok, headless: { ok: node.ok }, localPackage, browser, node,
+  return { ok, headless: { ok: node.ok }, localPackage, installIntegrity, browser, node,
     ...(browser.engine === 'chromium' && { chromium: browser }), source, skills, hosts, modelHosts, art, engines };
 }

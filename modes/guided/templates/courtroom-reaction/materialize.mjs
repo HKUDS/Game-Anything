@@ -299,7 +299,7 @@ export function courtroomFiles(name = 'default', options = {}) {
     'game/scene.css': read('game/scene.css'), 'game/shell.css': shared('shell.css'),
     ...lookFiles(pack, theme, locales),
     'game/tutorial.css': shared('tutorial.css'),
-    'game/tutorial.mjs': read('../../skills/ga-ux-flow/kit/tutorial.mjs'),
+    'game/tutorial.mjs': read('../../../../integrations/skills/ga-ux-flow/kit/tutorial.mjs'),
     'game/env-runtime.mjs': read('../../../../harness/agent-api/js/env-runtime.mjs'),
     'game/presentation.js': 'export default ' + json({ art: theme.art, manifest, identity, tutorial }),
     ...Object.fromEntries(languages.map((lang) => ['game/i18n/' + lang + '.json', json(locales[lang])])),

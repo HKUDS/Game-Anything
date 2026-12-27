@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-whalefall",
+  "version": "1.0.0",
+  "license": "MIT",
+  "contributor": "https://github.com/TAN-Yiyang",
+  "contribution": "https://github.com/HKUDS/Game-Anything/pull/93",
+  "source": "harness/reuse/community/folio-whalefall/index.mjs",
+  "sha256": "03ddb2bb6321a7124591aad557fd09819e58c9a75c8a2e30b2b9a175b2c6404c",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "bd4360be27c59336e1309bc477d5e4d7e08369bfe6a74be0d5219a5e1d8bcb53",
+    "index.mjs": "03ddb2bb6321a7124591aad557fd09819e58c9a75c8a2e30b2b9a175b2c6404c"
+  }
+}

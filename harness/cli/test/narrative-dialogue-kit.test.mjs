@@ -10,7 +10,7 @@ const locales = ['en', 'zh-CN'];
 const reactions = ['success', 'failure', 'waiting', 'danger'];
 const kits = ['room-management', 'card-roguelite', 'builder-sandbox'];
 const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-const loadKit = (family) => JSON.parse(read(`modes/guided/skills/ga-narrative/line-sets/${family}.json`));
+const loadKit = (family) => JSON.parse(read(`integrations/skills/ga-narrative/line-sets/${family}.json`));
 
 for (const family of kits) {
   test(`${family} dialogue can merge into the template locales`, () => {

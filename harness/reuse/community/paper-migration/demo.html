@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>南渡</title>
+<style>
+*{box-sizing:border-box}body{background:#d9ebea;color:#302533;margin:0;display:grid;place-items:center;min-height:100dvh;font:15px system-ui}
+main{width:min(100vw,calc((100dvh - 78px)*5/3));min-width:min(100vw,520px)}canvas{display:block;width:100%;aspect-ratio:5/3;touch-action:none;cursor:crosshair}
+footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;flex-wrap:wrap}button{cursor:pointer;font:600 15px system-ui;color:white;background:#bd3926;border:none;padding:11px 20px;border-radius:5px}button:hover{filter:brightness(1.2)}output{font:600 14px monospace}@media(max-width:800px){footer{font-size:13px}span{width:100%}}
+</style><main><canvas aria-label="南渡"></canvas><footer><span>拖动引领鸟群，点击令纸鸟展开和聚合</span><output></output><button>变换队形</button></footer></main>
+<script type="module">
+import * as T from '../../../assets/three/three.module.js'
+import {createFlock} from './index.mjs'
+import {view} from './../printroom/stage.mjs'
+view(T,createFlock,art=>art.formation===1)
+</script></html>

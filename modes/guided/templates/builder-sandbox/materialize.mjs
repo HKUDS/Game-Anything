@@ -182,7 +182,7 @@ export function builderSandboxFiles(family, name, root, config, theme, options, 
   if (options.title) theme.locales.en.title = options.title;
   if (options.titleZh) theme.locales['zh-CN'].title = options.titleZh;
   const lines = name === 'default'
-    ? JSON.parse(read(repo, 'modes/guided/skills/ga-narrative/line-sets', family + '.json')) : null;
+    ? JSON.parse(read(repo, 'integrations/skills/ga-narrative/line-sets', family + '.json')) : null;
   const { locales: lineCopy, ...cues } = lines ?? {};
   if (lineCopy) {
     Object.assign(lineCopy.en, { castJo: 'Installer', castBea: 'Groundskeeper', castLen: 'Storekeeper',
@@ -286,7 +286,7 @@ export function builderSandboxFiles(family, name, root, config, theme, options, 
   <link rel="stylesheet" href="scene.css">`),
     'game/assets/manifest.json': json({ version: 1, assets: [] }),
     'game/graybox.css': css,
-    'game/tutorial.mjs': read(repo, 'modes/guided/skills/ga-ux-flow/kit/tutorial.mjs'),
+    'game/tutorial.mjs': read(repo, 'integrations/skills/ga-ux-flow/kit/tutorial.mjs'),
     'game/tutorial.css': readShared('tutorial.css'),
     'game/cast.js': builderCast(readShared('cast.js')),
     'game/data/content.json': json(themeContent(theme, locales)),

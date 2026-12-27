@@ -1,0 +1,100 @@
+{
+  "bridge": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "8c2a7f7162c555ae9759db7d90d760efe349b71f3f56496ff3d69bfc9f632598",
+      "1e02064529d8dcc44787149546ff76fc9a23e80dc2df4eacf7a8299504cfa2e6"
+    ]
+  },
+  "circuits": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "8b7553bf67b398de536492cf34f103508d85882310d0909e650b3c06b02c047b"
+    ]
+  },
+  "ecology": {
+    "file": "agents/warden.mjs",
+    "digests": [
+      "3df7a56320e652764d5be5e2bc838b33601a898ad475759d43343559cea65116"
+    ]
+  },
+  "genetics": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "a3a896f14fa43180c12bc85dc63278f9f710b68e03c23222431d812bb2c1fe47"
+    ]
+  },
+  "glider": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "048404ca1c9594170219ebe0ffd1c1d3931796dc04627d50c1ea495fe60f2cc4"
+    ]
+  },
+  "hanzi": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "d240e20eb107656511793d1a926d8e9327f4b2a84b22922ff8ff81d48ab41eb2"
+    ]
+  },
+  "harmony": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "af4681e6c316807a0dd89db11488e4c5f4f37d95162800d1b574993c1b083d49",
+      "7807ae45fc5558fd625b45fe3aaadc53339cb33dfbf6256b0a44d661abb02967"
+    ]
+  },
+  "monetary": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "180a2eef5e4f66640dfc664b1f7d7d5c709cb82790f91f28694685920d673eb1"
+    ]
+  },
+  "objection": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "abecb0f118228e16b178dfd6fa12b86caa52168c1d49a4e7abbbab01db2c2930"
+    ]
+  },
+  "orbit": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "87ee69e7d8b5e4d3ddb50527561269017ba38f82c1c0ba8178fcc6dff51a7d50"
+    ]
+  },
+  "pharma": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "a7dbb6248febee61870be762d6230da421817973588d29307401e00ae301f834"
+    ]
+  },
+  "reaction": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "91eea4f31152e00884a0018d1712f7185b0694acaeff96a8d5229e4f7d97d1e0"
+    ]
+  },
+  "sorter": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "92bf584fa12bf3d4247f94861565d1ebafa05145d35451571ba7d65c7b341c02"
+    ]
+  },
+  "traffic": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "7d962948efacc2b8b3051ba8dfaa7d23f16abd63eb949fada1934e3278e13ee1"
+    ]
+  },
+  "triage": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "89262c7b415ce75a72875a49926c12cabf6adb2adbcd359f64b66d213fe2a860"
+    ]
+  },
+  "weather": {
+    "file": "agents/informed.mjs",
+    "digests": [
+      "3d9acb1612404f5391137e19131b2c8e513f54c87dd8db462ee6a099a2a0fe3b"
+    ]
+  }
+}

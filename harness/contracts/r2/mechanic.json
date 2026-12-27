@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 2,
+  "identity": {
+    "catalogRevision": "sha256:f9ea57e9448e2d6d6990d8966d3969e42a6fe2ca627dc289d1c39f22cdbfec01",
+    "kind": "system",
+    "id": "traffic-queues",
+    "source": {
+      "revision": "a0eda954b0c8811df8e9b48ddbbbd654f7f307aa6ede0ca6718d756055c814e8",
+      "entry": "index.mjs",
+      "fileDigest": "20c36e30242089da00066575d9cbcfb53fb095fc21c22017b85e1304be532309"
+    }
+  },
+  "license": "MIT",
+  "reviewed": true,
+  "dependencies": [],
+  "reads": [
+    {
+      "name": "arrivals",
+      "unit": "vehicles",
+      "phase": "turn"
+    }
+  ],
+  "writes": [
+    {
+      "name": "queue",
+      "unit": "vehicles",
+      "phase": "turn"
+    }
+  ],
+  "conditions": [
+    "nonnegative arrivals"
+  ],
+  "effects": [
+    "update queue"
+  ],
+  "examples": [
+    {
+      "arrivals": 16,
+      "service": 10,
+      "remaining": 6
+    }
+  ],
+  "equivalence": "unknown",
+  "evidence": [
+    "sha256:2108eed9f5fc1a6493962ff3f403bfe066af76c15d04205a20e6a9fb1e5d2657"
+  ]
+}

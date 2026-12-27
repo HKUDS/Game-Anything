@@ -7,7 +7,11 @@ import { loadPackage, openBrowser, openGame, serve, UsageError } from '../../cor
 import { materializeTemplate, templates } from '../../../modes/guided/templates/build.mjs';
 import { engineInventory } from './doctor-engines.mjs';
 import { templateSlug } from '../../../modes/guided/templates/registry.mjs';
-import { engineSource, isPackageBodyPath } from './package-layout.mjs';
+import { engineSource, externalEvidenceDirectory, isPackageBodyPath } from './package-layout.mjs';
+import { playableIdentity } from './blind.mjs';
+import { inspectReuse } from './reuse.mjs';
+import { regularFile } from './reuse-files.mjs';
+import { writeStarterGuide } from './starter-card.mjs';
 
 const exportEngines = ['unity', 'godot'];
 /** Engine names for ga init --engine; plain is the browser starter. */
@@ -73,6 +77,58 @@ async function openBoundEntry(root, locale) {
   }
 }
 
+const reuseFile = 'game/reuse/sources.json';
+
+// Only accept the exact layout created by ga reuse --use. Never merge an
+// arbitrary game directory, even if it happens to contain a valid receipt.
+function installedComponents(root) {
+  const receipt = JSON.parse(readProjectJsonBytes(root, reuseFile, '--adopt'));
+  const dir = path.join(root, 'game/reuse');
+  const modules = inspectReuse(root).modules;
+  if (receipt.version !== 1 || !modules.length ||
+      new Set(modules.map(row => row.id)).size !== modules.length ||
+      readdirSync(dir).length !== modules.length + 1 ||
+      modules.some(row => !row.installed || !row.license || !Array.isArray(row.sources) || !row.sources.length ||
+        typeof row.entry !== 'string' || !row.entry.startsWith(`game/reuse/${row.id}/`))) {
+    throw new UsageError('expected intact installed components and their original sources.json');
+  }
+  for (const row of modules) {
+    const file = regularFile(root, row.entry);
+    if (row.capability && (row.reviewed !== false || row.capability.source.revision !== row.revision ||
+        row.capability.id !== row.id || row.capability.license.code !== row.license ||
+        row.entry !== 'game/reuse/'+row.id+'/'+row.capability.source.entry ||
+        row.sources[0]?.sha256 !== sha256(readFileSync(file)))) throw new UsageError('Capability source identity changed');
+  }
+  return receipt;
+}
+
+function preselectedComponents(root, target) {
+  const game = path.join(root, 'game');
+  if (!stat(game)?.isDirectory() || !isDeepStrictEqual(readdirSync(game), ['reuse'])) return;
+  try {
+    const receipt = installedComponents(root);
+    if (receipt.game === target.id && !receipt.starter && !target.derivedFrom) return receipt;
+  } catch (error) {
+    throw new UsageError(`cannot adopt over existing game: ${error.message}`);
+  }
+  throw new UsageError('cannot adopt over existing game');
+}
+
+function mergeSelections(draft, manifest, selected) {
+  const merged = { ...selected, starter: manifest.derivedFrom ?? null, modules: [...selected.modules] };
+  const reuse = path.join(draft, 'game/reuse');
+  if (!stat(reuse)) return merged;
+  const inherited = installedComponents(draft);
+  for (const row of inherited.modules) {
+    const prior = selected.modules.find(module => module.id === row.id);
+    if (!prior) merged.modules.push({ ...row, inherited: true });
+    else if (['revision', 'entry', 'game', 'version', 'author', 'license', 'sources'].some(key => !isDeepStrictEqual(prior[key], row[key]))) {
+      throw new UsageError(`cannot adopt conflicting revision or attribution for preselected component ${row.id}`);
+    }
+  }
+  return merged;
+}
+
 function rollbackAdoption(root, files) {
   const base = realpathSync(root);
   for (const { name, directory, ...entry } of [...files].reverse()) {
@@ -81,7 +137,11 @@ function rollbackAdoption(root, files) {
     if (!owned(destination, entry)) continue;
     if (realpathSync(path.dirname(destination)) !== path.dirname(destination)) continue;
     try {
-      if (directory) rmdirSync(destination);
+      if (name === reuseFile && entry.replaced) {
+        const backup = path.join(root, '.ga-adopt.lock', 'original-sources.json');
+        if (!stat(backup)?.isFile()) throw new UsageError('missing original component receipt during adoption rollback');
+        renameSync(backup, destination);
+      } else if (directory) rmdirSync(destination);
       else unlinkSync(destination);
     } catch (error) {
       if (error.code !== 'ENOENT' && !(directory && ['ENOTEMPTY', 'EEXIST'].includes(error.code))) throw error;
@@ -132,6 +192,71 @@ function copyStarter(source, target, manifest, relative = '') {
       mkdirSync(path.dirname(destination), { recursive: true });
       copyFileSync(path.join(source, name), destination, constants.COPYFILE_EXCL);
     }
+  }
+}
+
+// A local game is an explicit starting point, not a template materializer. Keep
+// its playable files and licensing intact; a new project's reviews start empty.
+function copyLocalGame(sourceDirectory, target, { id, title, sourceAttribution }) {
+  const source = path.resolve(sourceDirectory);
+  if (!stat(source)?.isDirectory() || !stat(path.join(source, 'ga.json'))?.isFile()) {
+    throw new UsageError('--from needs a local game directory containing a regular ga.json');
+  }
+  const sourceRoot = realpathSync(source);
+  try { externalEvidenceDirectory(sourceRoot, target); }
+  catch {
+    throw new UsageError('--from source and destination must be separate game directories');
+  }
+  const manifest = readJson(path.join(sourceRoot, 'ga.json'));
+  const files = [];
+  const excluded = /^(?:requirements\.json|env-card\.md|run-card\.md|runcard\.md|store(?:\/|$)|offline(?:\/|$)|design\/art-(?:bible|search|route)\.json)$/;
+  function collect(relative = '') {
+    for (const item of readdirSync(path.join(sourceRoot, relative), { withFileTypes: true })) {
+      const name = relative + item.name;
+      if (excluded.test(name)) continue;
+      if (item.isDirectory()) {
+        if (relative ? isPackageBodyPath(name + '/file', manifest) || name.startsWith('design/') : ['game', 'agents', 'design'].includes(name)) collect(name + '/');
+      } else if (isPackageBodyPath(name, manifest)) {
+        if (!item.isFile()) throw new UsageError(`--from refuses links or special files: ${name}`);
+        files.push(name);
+      } else if (!relative && ['game', 'agents', 'design'].includes(name)) {
+        throw new UsageError(`--from needs a regular directory: ${name}`);
+      }
+    }
+  }
+  collect();
+  if (typeof manifest.entry !== 'string' || !files.includes(manifest.entry)) {
+    throw new UsageError('--from game entry must be a regular file in its playable body');
+  }
+  if (manifest.license?.file && !files.includes(manifest.license.file)) {
+    throw new UsageError('--from cannot preserve the source license file in the game body');
+  }
+  mkdirSync(path.dirname(target), { recursive: true });
+  const staging = mkdtempSync(path.join(path.dirname(target), '.ga-from-'));
+  try {
+    const draft = path.join(staging, 'game');
+    mkdirSync(draft);
+    for (const name of files) {
+      if (name === 'ga.json') continue;
+      const destination = path.join(draft, name);
+      mkdirSync(path.dirname(destination), { recursive: true });
+      copyFileSync(path.join(sourceRoot, name), destination, constants.COPYFILE_EXCL);
+    }
+    const credits = manifest.license?.file ? readFileSync(path.join(sourceRoot, manifest.license.file), 'utf8')
+      .split(/\r?\n/).filter((line) => /copyright/i.test(line) && !/notice|included|holders|liability/i.test(line)) : [];
+    const derived = { ...manifest, id, title, version: '0.1.0',
+      derivedFrom: { id: manifest.id, ...(sourceAttribution?.catalogRevision && {catalogRevision:sourceAttribution.catalogRevision}), version: manifest.version, buildDigest: playableIdentity(sourceRoot, manifest).digest,
+        license: manifest.license ?? null, author: manifest.author ?? sourceAttribution?.author ?? null,
+        contributors: manifest.contributors ?? sourceAttribution?.contributors ?? [], credits,
+        ...(manifest.derivedFrom && { upstream: manifest.derivedFrom }) } };
+    for (const key of ['contributors', 'author', 'authors', 'original', 'contentBindingVersion']) delete derived[key];
+    writeFileSync(path.join(draft, 'ga.json'), JSON.stringify(derived, null, 2) + '\n');
+    if (existsSync(target)) throw new UsageError(`${target} already exists`);
+    renameSync(draft, target);
+    try { return { guide: writeStarterGuide(target) }; }
+    catch (error) { rmSync(target, { recursive: true, force: true }); throw error; }
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
   }
 }
 
@@ -220,6 +345,8 @@ export async function adoptTarget(dir, args, init, log = console.log, getSelecti
     }
     writeFileSync(stagedManifest, JSON.stringify(manifest, null, 2) + '\n');
 
+    const selected = preselectedComponents(root, target);
+    const merged = selected && mergeSelections(draft, manifest, selected);
     const plan = [];
     function collect(relative = '') {
       for (const item of readdirSync(path.join(draft, relative), { withFileTypes: true })) {
@@ -228,8 +355,11 @@ export async function adoptTarget(dir, args, init, log = console.log, getSelecti
         const destination = path.join(root, name);
         const existing = stat(destination);
         const portableName = name.split(path.sep).join('/');
+        if (selected && (portableName === reuseFile ||
+            selected.modules.some(row => portableName === 'game/reuse/' + row.id))) continue;
+        const componentParent = selected && item.isDirectory() && ['game', 'game/reuse'].includes(portableName);
         const contentDirectory = contentSource && item.isDirectory() && args.content.startsWith(portableName + '/');
-        const preserve = contentDirectory || ['design', 'production', 'brief.md', 'requirements.json'].includes(name.split(path.sep)[0]);
+        const preserve = componentParent || contentDirectory || ['design', 'production', 'brief.md', 'requirements.json'].includes(name.split(path.sep)[0]);
         if (existing && (!preserve || (item.isDirectory() ? !existing.isDirectory() : !existing.isFile()))) {
           throw new UsageError(`cannot adopt over existing ${name}`);
         }
@@ -266,6 +396,16 @@ export async function adoptTarget(dir, args, init, log = console.log, getSelecti
     if (!stat(manifestFile)?.isFile() || readFileSync(manifestFile, 'utf8') !== original) {
       throw new UsageError('target ga.json changed during adoption');
     }
+    if (selected && !isDeepStrictEqual(selected, merged)) {
+      const receipt = path.join(root, reuseFile);
+      if (!isDeepStrictEqual(readJson(receipt), selected)) throw new UsageError('component selection changed during adoption');
+      const next = path.join(lock, 'merged-sources.json');
+      writeFileSync(next, JSON.stringify(merged, null, 2) + '\n', { flag: 'wx' });
+      linkSync(receipt, path.join(lock, 'original-sources.json'));
+      created.push({ name: reuseFile, replaced: true, directory: false, ...identity(stat(next)) });
+      saveJournal();
+      renameSync(next, receipt);
+    }
     const engineDraft = engineSource(draft);
     const engineTarget = engineSource(root);
     const hasEngineSource = existsSync(engineDraft);
@@ -292,11 +432,19 @@ export async function adoptTarget(dir, args, init, log = console.log, getSelecti
     if (nativeStage) rmSync(nativeStage, { recursive: true, force: true });
     rmSync(lock, { recursive: true, force: true });
   }
+  if (args.from !== undefined) {
+    try { return { guide: writeStarterGuide(root) }; }
+    catch (error) { return { guideError: error.message }; }
+  }
 }
 
 export function initGame(repo, dir, {
-  id, title, engine = 'plain', template, theme, pack, style, content, contentSource, knowledge: knowledgeFile, 'title-zh': titleZh,
+  id, title, engine = 'plain', template, from, sourceAttribution, theme, pack, style, content, contentSource, knowledge: knowledgeFile, 'title-zh': titleZh,
 }, log = console.log) {
+  if (from !== undefined && (typeof from !== 'string' || !from.trim() || engine !== 'plain' ||
+      [template, theme, pack, style, content, knowledgeFile, titleZh].some((value) => value !== undefined))) {
+    throw new UsageError('--from needs a local game directory and cannot be combined with engine, template, content or style options');
+  }
   if (content !== undefined && (!contentSource || !template || !pack || theme !== undefined || style !== undefined || knowledgeFile !== undefined)) {
     throw new UsageError('--content requires --adopt --template and --pack and cannot be combined with --theme, --style or --knowledge');
   }
@@ -316,6 +464,12 @@ export function initGame(repo, dir, {
   if (id !== undefined && !templateSlug.test(id)) throw new UsageError('Game id must be a lowercase slug');
   const target = path.resolve(dir);
   if (existsSync(target)) throw new UsageError(`${target} already exists`);
+  if (from !== undefined) {
+    const result = copyLocalGame(from, target, { id, title, sourceAttribution });
+    log(`created ${target}`);
+    log('Adapt the rules and verify new player decisions and consequences. Source licenses and asset credits were preserved.');
+    return result;
+  }
   if (template) {
     if (engine !== 'plain') throw new UsageError('--template uses the built-in Canvas engine');
     try {
@@ -434,4 +588,13 @@ function printExportSteps(target, { engine, entry }, log) {
 function printChecklist(log) {
   log('Next steps: update ga.json and requirements.json, translate the locale tables, replace sample rules and art, and account for shipped assets in game/assets/manifest.json.');
   log('Play to an ending and retry with ga serve <dir>, then run ga verify <dir>.');
+}
+
+// A partial adoption never materializes a starter over an author's entry.
+export async function adoptParts(project,ids,catalog,options={}) {
+  const root=path.resolve(project);
+  const {adoptionGate}=await import('./flow/creation.mjs');
+  const {installReuse}=await import('./reuse.mjs');
+  await adoptionGate(root);
+  return installReuse(root,ids,catalog,{...options,beforeCommit:()=>adoptionGate(root)});
 }

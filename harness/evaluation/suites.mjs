@@ -1,3 +1,5 @@
+import { boundedReplay, recordOutcome, replayDeadline, saveTrial } from '../cli/lib/flow/budget.mjs';
+import { inputFailure } from '../core/input-failure.mjs';
 import { requirementDigest, evidenceMatches } from './review-binding.mjs';
 import { checkRuleSources, ruleSourceProblems } from './rule-sources.mjs';
 // Every suite returns { status: 'PASS' | 'FAIL' | 'NOT_RUN', summary, details }; spec may also return
@@ -18,7 +20,7 @@ import { describeTextOcclusion, textOcclusions } from '../cli/lib/art-text.mjs';
 import { templateResidue } from '../cli/lib/residue.mjs';
 import { searchWitness, structureEvidence } from '../cli/lib/structure-witness.mjs';
 import { reviewedLearning, ruleEvidence } from '../cli/lib/rule-evidence.mjs';
-import { audio } from '../cli/lib/audio-suite.mjs';
+import { audio } from '../feedback/audio-suite.mjs';
 import { actionTarget, activate, finishTouch, hasPauseControls, inputFrame, inputProfiles, observeInput, pauseTouch, startInput, tapVisibleTarget } from '../cli/lib/cold-input.mjs';
 import { campaignOutcomes, gameplayStructure } from '../cli/lib/gameplay-structure.mjs';
 import { runtimeDigest } from '../cli/lib/preview-runtime.mjs';
@@ -40,21 +42,74 @@ async function withGame(ctx, opts, fn) {
   } finally { await g.context.close(); }
 }
 
-async function episodes(ctx, policy, requested, extra = {}, seed0 = 1000) {
-  const items = [], errors = [];
+// The outer suite watchdog can fire before requireCorpus returns. Persist the
+// active seed synchronously before entering browser JS. Never reuse these data
+// as gate evidence, and never write to a detached or full verification run.
+function startTrial(ctx) {
+  const { pkg } = ctx;
+  if (!process.env.GA_DEADLINE_MS || ctx.fullVerification || !pkg.root ||
+      (pkg.evidenceRoot && pkg.evidenceRoot !== pkg.root) || replayDeadline(pkg.root) <= Date.now()) return;
   try {
+    return { buildDigest: playableIdentity(pkg.root,pkg.manifest).digest, policies: {},
+      deadline: Number(process.env.GA_DEADLINE_MS), startedAt: new Date().toISOString() };
+  } catch (error) { ctx.progress?.('Cannot fingerprint trial: ' + error.message); }
+}
+
+function checkpoint(ctx, trial, policy, requested, completed, seed, episode) {
+  if (!trial || trial.disabled || !['idle','random','informed'].includes(policy)) return;
+  const row = trial.policies[policy] ??= { requested, wins:0, unfinished:0 };
+  row.completed = completed;
+  row.activeSeed = seed;
+  if (episode?.status === 'won') row.wins++;
+  if (episode?.status === 'playing') row.unfinished++;
+  let replay;
+  if (episode && !episode.error && episode.trace?.length &&
+      (policy === 'informed' ? episode.status !== 'won' : episode.status === 'won')) {
+    const rank = policy === 'informed' ? (episode.status === 'playing' ? 3 : 2) : 1;
+    if (rank > (trial.failure?.rank ?? 0)) {
+      const { seed, status, steps, trace } = episode;
+      trial.failure = { rank, policy, seed, status, steps, tail:trace.slice(-12) };
+      replay = { version:1, mode:'browser', buildDigest:trial.buildDigest, policy, seed, status, actions:trace };
+    }
+  }
+  try {
+    saveTrial(ctx.pkg.root,trial,replay);
+    if (policy === 'informed' && seed !== undefined && completed === 0)
+      ctx.progress?.('Current policy, seed and replay evidence: qa/sessions/creation-trial.json');
+    if (replay) ctx.progress?.(`${policy} seed ${episode.seed} ${episode.status} after ${episode.steps} steps · ${trial.replayFile}`);
+  } catch (error) {
+    trial.disabled = true;
+    ctx.progress?.('Could not save trial: ' + error.message);
+  }
+}
+
+async function episodes(ctx, trial, policy, requested, extra = {}, seed0 = 1000) {
+  const items = [], errors = [];
+  const deadline = replayDeadline(ctx.pkg.root, ctx.fullVerification);
+  try {
+    if (deadline <= Date.now()) throw new Error('Replay budget exhausted');
     await withGame(ctx, { seed: seed0 }, async ({ page, agentReady, readinessError, httpStatus, errors: pageErrors, url }) => {
       if (!agentReady) {
         errors.push({ seed: seed0, error: readinessError || 'browser agent did not start', httpStatus, pageErrors, url });
         return;
       }
+      if (policy === 'informed' && ctx.pkg.playtest.planningModel !== 'rules' &&
+          await page.evaluate(() => typeof window.__GA__.withoutNotifications !== 'function')) {
+        ctx.progress?.('window.__GA__ has no withoutNotifications(run), so simulated moves may also update the view. If the search is slow or uses much memory, see "Quiet search" in harness/core/schemas/game-api.md.');
+      }
       for (let i = 0; i < requested; i++) {
         const seed = seed0 + i;
+        checkpoint(ctx, trial, policy, requested, items.length, seed);
         try {
-          items.push(await page.evaluate(([a, s, o]) => window.__GA_AGENTS__.episode(a, s, o),
-            [policy, seed, { ...ctx.pkg.playtest, ...extra }]));
+          items.push(await boundedReplay(() => page.evaluate(([a, s, o]) => window.__GA_AGENTS__.episode(a, s, o),
+            [policy, seed, { ...ctx.pkg.playtest, ...extra, ...(trial && {keepTrace:true}) }]), deadline));
+          checkpoint(ctx, trial, policy, requested, items.length, undefined, items.at(-1));
         } catch (error) {
           errors.push({ seed, error: String(error.message || error).split('\n')[0], pageErrors, url });
+          if (error.reason === 'budget_exhausted' || Date.now()>=deadline) {
+            ctx.progress?.(`${policy} interrupted at seed ${seed} (${items.length}/${requested} completed). Do not infer a loss from an interrupted episode.`);
+            break;
+          }
         }
       }
     });
@@ -78,18 +133,19 @@ async function runs(ctx, keys) {
   ].filter(([key]) => (!keys || keys.includes(key)) && !ctx._runs?.corpus[key]);
   const previous = ctx._runs ?? { corpus: {} };
   const corpus = previous.corpus;
+  const trial = ctx.fullVerification ? undefined : previous.trial ?? startTrial(ctx);
   let next = 0;
   const workers = Array.from({ length: Math.min(ctx.policyConcurrency ?? 1, jobs.length) }, async () => {
     while (next < jobs.length) {
       const [key, ...args] = jobs[next++];
       const started = performance.now();
-      corpus[key] = await episodes(ctx, ...args);
+      corpus[key] = await episodes(ctx, trial, ...args);
       const { completed, requested } = corpus[key];
       ctx.progress?.(`browser episodes ${key}: ${completed}/${requested} in ${Math.round(performance.now() - started)} ms`);
     }
   });
   await Promise.all(workers);
-  ctx._runs = { ...previous, ...Object.fromEntries(jobs.map(([key]) => [key, corpus[key].items])) };
+  ctx._runs = { ...previous, ...(trial && {trial}), ...Object.fromEntries(jobs.map(([key]) => [key, corpus[key].items])) };
   return ctx._runs;
 }
 
@@ -341,7 +397,7 @@ async function inputProfile(ctx, profile, viewport, primary) {
       return result(PASS, `${method} on "${cov.target}", state changed; all ${cov.ids.length} actions ${cov.idle ? 'playable' : 'clickable'}${idleNote}`,
         { ...cov, cold });
     } catch (error) {
-      return result(FAIL, `${method} on fresh entry: ${error.message.split('\n')[0]}`, { ...cov, cold, errors });
+      return result(FAIL, `${method} on fresh entry: ${inputFailure(error)}`, { ...cov, cold, errors });
     }
   });
   if (check.status !== PASS || !check.details.idle) return check;
@@ -622,7 +678,9 @@ async function browserSearchEvidence(ctx, episodes, structure) {
     return { ...proof, publicInputReference: { status: 'unpaired', seed } };
   }
   try {
-    const replay = await withGame(ctx, { seed, requireAgent: true }, ({ page }) => page.evaluate(({ seed, actions }) => {
+    const deadline = replayDeadline(ctx.pkg.root, ctx.fullVerification);
+    if (deadline <= Date.now()) return { ...proof, publicInputReference: { status: 'budget_exhausted', seed } };
+    const replay = await withGame(ctx, { seed, requireAgent: true }, ({ page }) => boundedReplay(() => page.evaluate(({ seed, actions }) => {
       const game = window.__GA__;
       game.reset(seed);
       for (const [index, id] of actions.entries()) {
@@ -631,7 +689,7 @@ async function browserSearchEvidence(ctx, episodes, structure) {
         }
       }
       return { status: game.status(), steps: actions.length };
-    }, { seed, actions }));
+    }, { seed, actions }), deadline));
     const publicInputReference = { ...replay, seed };
     if (replay.status !== 'won') return { ...proof, publicInputReference };
     return { sameSeedWins: [{ seed, steps: replay.steps }], publicInputReference,
@@ -693,14 +751,41 @@ export async function outcome(ctx) {
   }));
   const contract = { kind: 'default-browser-episode', thresholds: t, maxSteps: ctx.pkg.playtest.maxSteps,
     minWinSteps: ctx.pkg.playtest.minWinSteps };
+  const failures = Object.fromEntries(keys.map(key => [key, R[key]
+    .filter(e => key === 'informed' ? e.status !== 'won' : e.status === 'won')
+    .map(({seed, status, steps, trace}) => ({seed, status, steps,
+      ...(status === 'playing' && { tail:trace?.slice(-12), nextAction:'Inspect the final actions for loops or missing progress before tuning' })}))]));
+  const trial = R.trial;
+  const evidence = trial && !trial.disabled && !ctx.fullVerification ? { buildDigest:trial.buildDigest, replayFile:trial.replayFile,
+    failure:trial.failure, winRates:w } : undefined;
+  let budget;
+  if (!ctx.fullVerification && (!ctx.pkg.evidenceRoot || ctx.pkg.evidenceRoot === ctx.pkg.root)) {
+    const protocol = createHash('sha256').update(JSON.stringify([contract,ctx.pkg.playtest,
+      keys.map(k => [sample[k].requested, sample[k].seedFrom])])).digest('hex');
+    try {
+      budget = recordOutcome(ctx.pkg.root, protocol, [
+        Math.max(0, t.informedWin - w.informed), Math.max(0, w.random - t.randomWin),
+        Math.max(0, w.idle - t.idleWin), Number(!lost),
+        winSteps.length ? Math.max(0, contract.minWinSteps - median(winSteps)) : contract.minWinSteps,
+      ], process.env, evidence);
+    } catch (error) { ctx.progress?.('Could not persist tuning history: ' + error.message); }
+  }
   const measured = keys.map((key) => {
     const { completed, requested, wins, seedFrom, seedTo } = sample[key];
     return `${key} ${completed}/${requested}, seeds ${seedFrom}–${seedTo}, ${wins} won`;
   }).join('; ');
+  const stalled = failures.informed.filter(e=>e.status === 'playing');
+  const first = stalled[0] ?? failures.informed[0];
+  if (search && stalled.length) problems.push(`${stalled.length} informed runs still playing at step ${contract.maxSteps}; inspect seed ${first.seed} for repeated actions or missing progress before changing balance`);
+  if (search && first) problems.push(`replay informed seed ${first.seed} (${first.status}, ${first.steps} steps) before tuning`);
+  for (const policy of ['random','idle']) {
+    if (w[policy] > t[policy + 'Win']) problems.push(`inspect ${policy} win on seed ${failures[policy][0].seed}`);
+  }
+  if (problems.length && budget?.reason === 'no_progress') problems.push('Stop tuning after two attempts without improvement and report gaps');
   return result(problems.length ? FAIL : PASS,
     problems.length ? `${problems.join('; ')}. Default browser episode (max ${contract.maxSteps} steps, min median win ${contract.minWinSteps}): ${measured}.`
       : `informed ${pct(w.informed)}, random ${pct(w.random)}, idle ${pct(w.idle)}; win in ~${median(winSteps)} steps`,
-    { winRates: w, medianWinSteps: median(winSteps), sample, contract, ...(search && { search }) });
+    { winRates: w, medianWinSteps: median(winSteps), sample, contract, failures, ...(evidence && {trial:evidence, replayFile:evidence.replayFile}), ...(budget && { budget }), ...(search && { search }) });
 }
 
 const text = (value) => typeof value === 'string' && !!value.trim();
@@ -1078,7 +1163,7 @@ export async function onboarding(ctx) {
 }
 
 // Difficulty: beat mortality by default, or measured campaign pressure at matched turns.
-// Thresholds follow modes/guided/skills/ga-level-design/references/levels-json-and-gates.md.
+// Thresholds follow integrations/skills/ga-level-design/references/levels-json-and-gates.md.
 const MIN_RHO = (n) => (n <= 4 ? 0.9 : n === 5 ? 0.8 : n === 6 ? 0.66 : n === 7 ? 0.57 : n === 8 ? 0.55 : 0.5);
 
 function validTurnPressure(plan) {
@@ -1171,7 +1256,8 @@ async function measureMortalityCohorts(ctx, plan, beats, minimum) {
     declared.add(beat);
   }
   if (problems.length) return { rows, problems };
-  return withGame(ctx, { requireAgent: true }, ({ page }) => page.evaluate(([cohorts, opts]) => {
+  const deadline = replayDeadline(ctx.pkg.root, ctx.fullVerification);
+  return withGame(ctx, { requireAgent: true }, ({ page }) => boundedReplay(() => page.evaluate(([cohorts, opts]) => {
     const problems = [];
     const rows = cohorts.map(({ beat, routes }) => {
       const policies = { random: { entered: 0, died: 0 }, noisy: { entered: 0, died: 0 } };
@@ -1192,7 +1278,7 @@ async function measureMortalityCohorts(ctx, plan, beats, minimum) {
       return { id: beat, seeds: routes.map(({ seed }) => seed), policies, entered, measured: entered ? died / entered : null };
     });
     return { rows, problems };
-  }, [plan, ctx.pkg.playtest]));
+  }, [plan, ctx.pkg.playtest]), deadline));
 }
 
 export async function difficulty(ctx) {
@@ -1294,7 +1380,7 @@ export async function dominance(ctx) {
   const t = tighten({ maxMonoWin: 0.5 }, ctx.pkg.manifest.balance);
   const rows = [];
   for (const type of types) {
-    const sample = await episodes(ctx, 'mono', n, { type }, 3000);
+    const sample = await episodes(ctx, undefined, 'mono', n, { type }, 3000);
     const key = `mono:${type}`;
     const incomplete = requireCorpus({ corpus: { [key]: sample } }, [key]);
     if (incomplete) return incomplete;

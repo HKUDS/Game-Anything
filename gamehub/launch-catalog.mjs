@@ -7,8 +7,8 @@ import { contributorProblems, readCatalogConfig } from '../harness/cli/lib/regis
 import { playableIdentity } from '../harness/cli/lib/blind.mjs';
 import { localeConfig as packageLocales, shippedLocale } from '../harness/cli/lib/presentation.mjs';
 import { gameReady, openPackageFile } from '../harness/core/runtime.mjs';
-import { ruleSourceProblems } from '../modes/guided/skills/ga-domain/rule-sources.mjs';
-import { entryPattern, gameHeaders, listing, localeConfig, statsOrigin } from './policy.mjs';
+import { ruleSourceProblems } from '../integrations/skills/ga-domain/rule-sources.mjs';
+import { applyTitleFallback, entryPattern, gameHeaders, listing, localeConfig, statsOrigin } from './policy.mjs';
 import copy from './launch-copy.mjs';
 import { buildDigestPattern, matchesDownloadReceipt } from './strings.mjs';
 
@@ -278,9 +278,7 @@ async function launchPackage(directory, id, { publicRelease, warn, repo, history
     const strings = await read(directory, file).then(JSON.parse).catch(() => null);
     if (strings) table[locale] = strings;
   }
-  if (typeof manifest.titleZh === 'string' && !table['zh-CN']?.title && !table['zh-CN']?.ui?.title) {
-    table['zh-CN'] = { ...table['zh-CN'], title: manifest.titleZh };
-  }
+  applyTitleFallback(manifest, table);
 
   if (publicRelease) {
     const titles = listing(manifest, table, null, languages).titles;
@@ -348,15 +346,35 @@ export function launchGameHeaders(hubOrigin, html) {
   return headers;
 }
 
+// Serialized into the isolated game frame. A UI-only game may have no
+// replay API. Wait for its advertised first control, respecting async startup.
+export function playerReady(selector) {
+  if (document.readyState !== 'complete' || window.__GA_READY__ === false) return false;
+  if (window.__GA__ != null) return window.__GA__.version === 1;
+  if (selector === null) return document.body?.getClientRects().length > 0;
+  try {
+    const targets = document.querySelectorAll(selector);
+    if (targets.length !== 1) return false;
+    const target = targets[0];
+    return target.getClientRects().length > 0 && getComputedStyle(target).visibility === 'visible' &&
+      !target.matches(':disabled') && !target.closest('[inert], [aria-disabled="true"]');
+  } catch { return false; }
+}
+
 // The builder and local server inject this into the game entry they serve.
 // Its identity is computed from the original package before the injection.
-export function bindLaunchReadiness(html, headers, { id, buildDigest, hubOrigin }) {
+export function bindLaunchReadiness(html, headers, { id, buildDigest, hubOrigin, play }) {
   if (!buildDigestPattern.test(buildDigest)) throw new Error(`${id}: invalid launcher build digest`);
   const payload = JSON.stringify({ type: 'gamehub:ready', id, buildDigest }).replaceAll('<', '\\u003c');
   const target = JSON.stringify(new URL(hubOrigin).origin);
+  const first = play?.steps?.[0];
+  const selector = typeof first?.click === 'string' && first.click.trim() ? first.click
+    : typeof first?.key === 'string' && first.key.trim() ? null : undefined;
+  const ready = selector === undefined ? gameReady.toString()
+    : `() => (${playerReady.toString()})(${JSON.stringify(selector).replaceAll('<', '\\u003c')})`;
   const script = `(() => {
   if (window.parent === window) return;
-  const ready = ${gameReady.toString()};
+  const ready = ${ready};
   const deadline = performance.now() + 15000;
   function poll() {
     if (ready()) window.parent.postMessage(${payload}, ${target});

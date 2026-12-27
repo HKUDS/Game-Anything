@@ -2,11 +2,9 @@
 node_modules/
 .env
 .ga-tmp/
+.ga-workspace/
 # Reference screenshots of other games and third-party media stay local.
 games/*/design/refs/
-legacy/*/design/refs/frame-*.jpg
-legacy/*/design/refs/owner-*.jpg
-legacy/*/design/refs/*.mp4
 
 # files tests write into fixtures
 /harness/cli/test/fixtures/**/qa/shots/
@@ -52,17 +50,14 @@ __pycache__/
 
 /games/*/qa/**
 /games/*/production/
-/legacy/*/qa/
 /modes/guided/templates/*/qa/
 /games/*/production/evidence/
-/legacy/*/production/evidence/
 /modes/guided/templates/*/production/evidence/
 /games/*/production/checkpoints.json
 /games/*/production/team.json
 /modes/guided/templates/*/production/checkpoints.json
 /modes/guided/templates/*/production/team.json
 /games/*/brief.md
-/legacy/*/brief.md
 /games/*/design/prompts/*
 /games/*/design/art-provenance/*-prompt.md
 /games/*/store/keyart-prompt.md
@@ -73,4 +68,3 @@ __pycache__/
 /games/*/store/play-sheet.jpg
 /games/ex-english-rpg/design/archive/gouache-runtime/**
 /modes/guided/templates/room-management/design/*-target.md
-/legacy/bank-run/design/concept.md

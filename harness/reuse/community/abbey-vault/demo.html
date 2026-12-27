@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玫瑰窗下</title>
+<style>
+*{box-sizing:border-box}body{background:#11152a;color:#f5dfb4;margin:0;display:grid;place-items:center;min-height:100dvh;font:15px system-ui}
+main{width:min(100vw,calc((100dvh - 78px)*5/3));min-width:min(100vw,520px)}canvas{display:block;width:100%;aspect-ratio:5/3;touch-action:none;cursor:crosshair}
+footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;flex-wrap:wrap}button{cursor:pointer;font:600 15px system-ui;color:white;background:#95462c;border:none;padding:11px 20px;border-radius:5px}button:hover{filter:brightness(1.2)}output{font:600 14px monospace}@media(max-width:800px){footer{font-size:13px}span{width:100%}}
+</style><main><canvas aria-label="玫瑰窗下"></canvas><footer><span>左右拖动视角，上下拖动改变拱顶高度</span><output></output><button>穿过中殿</button></footer></main>
+<script type="module">
+import * as T from '../../../assets/three/three.module.js'
+import {createAbbey} from './index.mjs'
+import {view} from './../printroom/stage.mjs'
+view(T,createAbbey,art=>art.bay===4)
+</script></html>
