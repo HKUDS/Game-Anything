@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-downpour",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-downpour/index.mjs",
+  "sha256": "2dc0d23a60bb4bd3c6a8310a1fe2e17123c1a736b9628c0f99ea70b20c78324d",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "3db18459946ef99a2d33dd8d18ec4e904902f022161b0f0b5b93c0589b968be7",
+    "index.mjs": "2dc0d23a60bb4bd3c6a8310a1fe2e17123c1a736b9628c0f99ea70b20c78324d",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

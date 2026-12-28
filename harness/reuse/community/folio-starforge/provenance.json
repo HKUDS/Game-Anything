@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-starforge",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-starforge/index.mjs",
+  "sha256": "65a4166a6e9103a082e36134d306a8f204b3ca413772dca77de764d8a352b9ac",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "43070b2f9f891a2184c3dfe49a35c0b74c4841903be9780b934d2a7dc8f3adb7",
+    "index.mjs": "65a4166a6e9103a082e36134d306a8f204b3ca413772dca77de764d8a352b9ac",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

@@ -3,6 +3,15 @@ name: ga-workshop
 description: Find game production recipes, implement NPC behavior and local player services, analyze LiveOps or exchange assets and run incremental builds. Not for model training, public hosting or deployment.
 ---
 
+For recipes, NPCs, backend saves, LiveOps or collaboration, check the
+[shared creation workflow](../../../harness/capabilities/README.md#workshop-tools-in-a-creation-round).
+Use the current creationKit or run `ga project compose --dir PROJECT --brief "<request>" --out FRESH --json`
+for an existing game. Inspect defaults and replace sample settings. When the
+project is trusted and NPCs are requested, exercise the controller with
+`--trusted-package` on a fresh compose or the next creation turn. Check both
+replay and gameplay outcome. Only use `--informed` for a separately reviewed
+advisor. Keep simulation data separate from live accounts and events.
+
 Choose the smallest relevant tool. Start with `ga knowledge find` or a JSON filter on type, stage, constraint and fault. Read the returned sources and acceptance conditions. Save a selected id as JSON and run `ga knowledge recipe --input request.json --out recipe.json`. Check template compatibility before using the suggested command. Preserve authored files and original inputs.
 
 Use the installed harness at harness/cli/lib/workshop for the README, SDK modules and examples. Each command has --help. Keep local state outside the game in a private directory. Prefer a new output file for each attempt.

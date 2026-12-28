@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-ringside",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-ringside/index.mjs",
+  "sha256": "386da142cc3e720b1f4a2764916d056f9e02fd5f0bc84cff71ac3459957e0980",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "9d55f89d6ff70e323757440d6b39ffc1da1f30d298148fde73aeddc36a1597c6",
+    "index.mjs": "386da142cc3e720b1f4a2764916d056f9e02fd5f0bc84cff71ac3459957e0980",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

@@ -1,0 +1,5 @@
+{"targets":["godot","web"],"assets":[
+ {"name":"pilot","path":"atelier/actor_Finch.tscn","deps":[]},
+ {"name":"harbor","path":"atelier/stage_Harbor.tscn","deps":["pilot"]},
+ {"name":"dialogue","path":"director/director.json","deps":[]}
+]}

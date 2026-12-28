@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-ribbons",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-ribbons/index.mjs",
+  "sha256": "b63d3c6b64c040bcfe646aded1367d74a4e1605a8aae13162dfd4e3fddff4269",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "b60633bde914bb740ec205221e475a28fbf266fd79315e312ddc80fc1ff0318b",
+    "index.mjs": "b63d3c6b64c040bcfe646aded1367d74a4e1605a8aae13162dfd4e3fddff4269",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

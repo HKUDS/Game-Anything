@@ -1,5 +1,6 @@
 import {mechanicsSource} from './mechanics.mjs';
-import {runtimeSource,spatialScene} from './spatial.mjs';
+import {inspectKit} from '../../../capabilities/creation.mjs';
+import {controlSource,spatialScene} from './spatial.mjs';
 import {mkdirSync,realpathSync,lstatSync,readFileSync,writeFileSync,renameSync,unlinkSync} from 'node:fs';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
@@ -9,7 +10,7 @@ import {regularFile} from '../reuse-files.mjs';
 
 // This is an editable first scene. It never substitutes a sample route for
 // the author's requirements or completes a quality check.
-export function scene(id,zh,forecast,rules='start-'+id+'.mjs') {
+export function scene(id,zh,forecast,rules='start-'+id+'.mjs',tools=[]) {
   return `<!doctype html>
 <html lang="${zh?'zh-CN':'en'}">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -30,6 +31,24 @@ output{display:block;color:#944b24;font-weight:600;margin-top:1rem}
 <script type="module">
 import {initial,available,step} from './${rules}';
 const zh=${zh}, forecast=${forecast};
+${tools.length?"import * as kit from './ga-tools/index.mjs';":"const kit={};"}
+const lines=kit.languages?.catalog({
+  en:{move:'Move {n}',reset:'Restart',ready:'Opening restored'},
+  'zh-CN':{move:'第 {n} 步',reset:'重新开始',ready:'已恢复初始状态'}
+},'en');
+const locale=document.documentElement.lang;
+const voices=kit.soundscape?.voicePool(4);
+let audio;
+function feedback(){
+  if(!voices||!window.AudioContext)return;
+  audio??=new AudioContext();
+  const source=audio.createOscillator(),gain=audio.createGain();
+  source.type='triangle';source.frequency.value=260;
+  gain.gain.setValueAtTime(.04,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.05);
+  source.connect(gain).connect(audio.destination);
+  source.start();source.stop(audio.currentTime+.06);voices.track(source,'turn');
+}
 const labels=zh?{gap:'供需缺口',core:'核心物价',energy:'能源',expect:'预期',cred:'信任',rate:'利率',rr:'历史实际利率',headline:'总物价',month:'月份',ease:'宽松',hold:'维持',tighten:'收紧',unstable:'失衡',stable:'平稳',climb:'趁早爬升',linger:'等到傍晚',early:'12 时',late:'24 时',clearance:'21 时',pressure:'气压',hour:'起飞时刻',lift:'升力',storm:'低压封场',grounded:'升力不足',series:'串联',parallel:'并联',current:'电流',voltage:'单灯电压',burn:'烧毁',lit:'点亮',amount:'各仓存量',backlog:'积压',span:'跨度',load:'负载',compression:'抗压能力',short:'短时放行',long:'长时放行',steel:'钢材',timber:'木材',blocked:'堵塞',supported:'承载成功',buckled:'失稳',solved:'完成',open:'进行中'}:{early:'Hour 12',late:'Hour 24',clearance:'Hour 21'};
 const label=k=>labels[k]||k;
 const move=a=>/^\\d>\\d$/.test(a)?(zh?'转移 ':'Transfer ')+(Number(a[0])+1)+' → '+(Number(a[2])+1):label(a);
@@ -42,7 +61,7 @@ let state=initial,turn=0;
 function render(){
   $('#confirmation').textContent='';
   $('section').textContent=Object.entries(state).filter(([k])=>k!=='outcome').map(([k,v])=>label(k)+'  '+(Array.isArray(v)?v.join('  ·  '):v)).join('\\n');
-  $('span').textContent=zh?'第 '+turn+' 步':'Move '+turn;
+  $('span').textContent=lines?.line(locale,'move',{n:turn})??(zh?'第 '+turn+' 步':'Move '+turn);
   $('strong').textContent=label(state.outcome);
   $('nav').replaceChildren(...available(state).map((action,i)=>{
     const button=document.createElement('button');
@@ -53,11 +72,13 @@ function render(){
       const result=step(state,action);
       button.textContent+=' · '+(result.nextAvailable.length?(zh?'后续可选 ':'Next choices ')+result.nextAvailable.length:label(result.after.outcome));
     }
-    button.onclick=()=>{state=step(state,action).after;turn++;render()};
+    if(kit.mobile){button.style.minHeight='48px';button.style.touchAction='manipulation';}
+    button.onclick=()=>{state=step(state,action).after;turn++;render();feedback()};
     return button;
   }));
 }
-$('#reset').onclick=()=>{state=initial;turn=0;render();$('#confirmation').textContent=zh?'已恢复初始状态':'Opening restored'};
+if(lines)$('#reset').textContent=lines.line(locale,'reset');
+$('#reset').onclick=()=>{voices?.cancel('turn');state=initial;turn=0;render();$('#confirmation').textContent=lines?.line(locale,'ready')??(zh?'已恢复初始状态':'Opening restored')};
 render();
 </script></html>`;
 }
@@ -78,7 +99,9 @@ export function wireScene(project,start,prior,spatial=!start) {
   const editable=!!start && !lstatSync(rules,{throwIfNoEntry:false});
   const physics=path.join(root,'game/physics.mjs');
   if(spatial && lstatSync(physics,{throwIfNoEntry:false})) return {status:'preserved'};
-  const html=spatial?spatialScene(zh):scene(start.id,zh,!!prior,editable?'rules.mjs':undefined);
+  const kit=inspectKit(root,flow,{install:true});
+  const tools=kit?.state==='installed'?kit.browser:[];
+  const html=spatial?spatialScene(zh,tools):scene(start.id,zh,!!prior,editable?'rules.mjs':undefined,tools);
   // A short public interface for the designer. The reviewed adapter stays
   // intact, and only a real input can establish that it still contributes.
   const engine=path.join(root,'game/mechanics.mjs');
@@ -107,7 +130,7 @@ export function preview(state,action) {
   const tmp=manifest+'.'+randomUUID();
   writeFileSync(tmp,JSON.stringify(updated,null,2)+'\n',{flag:'wx'});
   try {
-    if(spatial) writeFileSync(physics,runtimeSource,{flag:'wx'});
+    if(spatial) writeFileSync(physics,controlSource(tools),{flag:'wx'});
     if(calculation) writeFileSync(engine,calculation.source,{flag:'wx'});
     if(editable) writeFileSync(rules,wrapper,{flag:'wx'});
     writeFileSync(target,html,{flag:'wx'});

@@ -1,0 +1,6 @@
+{"cues":[{"key":"lamp","start":0,"end":1.5,"width":300,"height":50},{"key":"lit","start":1.5,"end":2.5,"width":240,"height":50}],
+ "locales":[
+ {"code":"en","cultureNote":"Review form of address","lines":[{"key":"lamp","text":"{name}, light it.","voice":"light_en"},{"key":"lit","text":"It’s lit.","voice":"done_en"}]},
+ {"code":"zh_CN","cultureNote":"核对称呼和灯塔术语","lines":[{"key":"lamp","text":"{name}，点灯。","voice":"light_zh"},{"key":"lit","text":"点亮了。","voice":"done_zh"}]},
+ {"code":"es","cultureNote":"Confirm regional register","lines":[{"key":"lamp","text":"{name}, enciéndelo.","voice":"light_es"},{"key":"lit","text":"Está encendido.","voice":"done_es"}]}
+ ]}

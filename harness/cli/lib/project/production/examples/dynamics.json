@@ -1,0 +1,1 @@
+{"speed":380,"acceleration":1600,"fracture":180,"gravity":800,"spacing":12,"rows":8,"columns":6,"iterations":5,"waterline":150,"density":2,"anchor":[40,12],"barriers":[{"center":[135,150],"size":[4,130],"breakable":1},{"center":[320,150],"size":[2,240],"breakable":0}]}

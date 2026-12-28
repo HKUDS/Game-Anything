@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-inkblot",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-inkblot/index.mjs",
+  "sha256": "1bd32a4035a0f8e300726f7d66e4f785a5ff11a0b029d921037af49dd98f77fb",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "49508cea3a12ab541ea756e0504592dfa03c83648c7866b55a9353ba7d1938a1",
+    "index.mjs": "1bd32a4035a0f8e300726f7d66e4f785a5ff11a0b029d921037af49dd98f77fb",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

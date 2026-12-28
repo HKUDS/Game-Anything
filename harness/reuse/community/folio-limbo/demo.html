@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无尽回廊</title>
+<style>body{background:#090e17;margin:0;color:#fff7e9;font:14px system-ui}canvas{display:block;width:100%;height:100dvh;touch-action:none}button,header{position:fixed;left:4vw}header{top:6vh;text-shadow:0 1px 5px #151725;pointer-events:none}h1{font:400 clamp(26px,3.6vw,48px) serif;letter-spacing:.15em;margin:6px 0}small{letter-spacing:.28em}button{bottom:5vh;padding:10px 20px;color:#fff3d8;background:#161221cc;border:1px solid #ffd59b;cursor:pointer;font:16px serif}</style>
+<canvas></canvas><header><small>LIMBO</small><h1>无尽回廊</h1>移动指针改变镜头</header><button>旋转空间</button>
+<script type=module>
+import {create} from './index.mjs'
+import {screen} from './../folio-cinema/lens.mjs'
+screen(create,["旋转空间","归正"],620)
+</script></html>

@@ -1,0 +1,13 @@
+{
+  "palette":[{"name":"Ochre","color":"#ebac50"},{"name":"Night","color":"#24243b"},{"name":"Lake","color":"#348591"},{"name":"Mist","color":"#fce9ce"}],
+  "actors":[{"name":"Finch","variants":["Ochre","Lake"],"layers":[
+    {"name":"Cloak","ink":"Accent","points":[[-22,0],[-9,-35],[10,-34],[19,0]]},
+    {"name":"Hood","ink":"Night","points":[[-13,-31],[-9,-50],[5,-57],[16,-32]]},
+    {"name":"Mouth","ink":"Ochre","points":[[3,-35],[11,-35],[7,-33]]},
+    {"name":"Eye","ink":"Mist","points":[[3,-44],[8,-44],[8,-39],[3,-39]]}
+  ]}],
+  "scenes":[
+    {"name":"Harbor","layers":[{"name":"Pier","ink":"Lake","points":[[0,120],[320,120],[320,180],[0,180]]}],"cast":[{"actor":"Finch","at":[80,121],"scale":1}]},
+    {"name":"Ridge","layers":[{"name":"Hill","ink":"Night","points":[[0,180],[180,90],[320,180]]}],"cast":[{"actor":"Finch","at":[180,96],"scale":1.5}]}
+  ]
+}

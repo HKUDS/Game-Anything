@@ -99,6 +99,7 @@ jobs:
             harness/cli
             harness/agent-api
             harness/core
+            harness/capabilities
             harness/py
             harness/feedback
             harness/reuse
@@ -121,7 +122,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/ga-build/harness/cli"
           cp -R harness/cli/ga.mjs harness/cli/lib "$RUNNER_TEMP/ga-build/harness/cli/"
-          cp -R harness/py harness/core harness/tools harness/evaluation harness/feedback harness/reuse harness/agent-api "$RUNNER_TEMP/ga-build/harness/"
+          cp -R harness/py harness/core harness/capabilities harness/tools harness/evaluation harness/feedback harness/reuse harness/agent-api "$RUNNER_TEMP/ga-build/harness/"
           cp -R modes integrations "$RUNNER_TEMP/ga-build/"
           cp -R gamehub "$RUNNER_TEMP/ga-build/"
           cp -R package.json npm-shrinkwrap.json .github "$RUNNER_TEMP/ga-build/"

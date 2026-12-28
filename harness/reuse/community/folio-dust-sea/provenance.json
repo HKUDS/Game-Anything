@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-dust-sea",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-dust-sea/index.mjs",
+  "sha256": "54b42657a621151aa03376eff052c612888cbdb2d64228d113bdac3ba42975fa",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "aa6c273eb5df03b0c7f2fa79b5fbe4f5f7a84db8fcbe974ef5cf8100101f00dd",
+    "index.mjs": "54b42657a621151aa03376eff052c612888cbdb2d64228d113bdac3ba42975fa",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

@@ -87,6 +87,20 @@
 
 ## 📰 近况
 
+- **2026-12-29** 🧩 **新建游戏和接手老项目，共用一套 [Harness](harness/capabilities/README.md)。** Agent 现在能按需调用 **19 项工具**，包括[八项专业制作工具](harness/cli/lib/project/production/STUDIO.md)和[12 月 28 日新增的五项工具](harness/capabilities/README.md#workshop-tools-in-a-creation-round)。输入“做一款 3D 赛车游戏，暴雨天气，触控转向，支持云存档”，`ga start` 会选用物理、天气、触控和本地存档后端。在已有项目中，用 `ga project compose` 也能生成相同的可编辑文件。新增的 [30 种 WebGL2 特效](harness/capabilities/README.md#webgl2-effects)也能按需接入。比如给已有游戏加流星雨，Agent 会选中对应特效，保留原有操作。
+
+  🎮 **让 Agent 接上游戏原有的玩法。** Agent 读取 Web 游戏源码，把触控按钮[自动绑定到已有的操作和重置回调](harness/capabilities/README.md#automatic-gameplay-callbacks)。在 [Godot、Unity 和 Unreal 项目](harness/capabilities/README.md#native-game-scripts)里，用 `ga project bind` 可以预览匹配到的脚本、组件和改动，应用后也能撤销。
+
+  🧪 在 Godot 游戏 Space Shooter 3D 里，把飞船速度从 10 调到 14，同样 12 个物理帧，飞行距离从 2 增至 2.8。Unity 游戏 Rolling Ball 接入后仍能集齐 8 个收集物并通关。Unreal 本轮验证了源码修改和回滚，尚未编译运行。
+
+  🎬 **改一次角色配色，两场戏一起更新，美术手调的站位照样保留。**
+
+  🎙️ **换一版配音，哪些镜头要重剪？** [检查台词时长、缺字和字幕溢出](harness/cli/lib/project/production/STUDIO.md#localization-handoff)，用录音驱动口型，对白响起时自动压低环境声。玩家跳过演出就能接手操作，读档也能从中断处继续。
+
+  🏗️ **拆掉三面墙、两根柱子，咖啡馆还能站稳吗？** 在 WRECK IT! 的测试副本里，[3D 物理](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d)记录了 12 次撞击，原游戏判定合同完成，拿到 1,000 分。载具悬挂、断绳、布料和浮力也在 30、60、120 Hz 下复测。
+
+  🌲 **把性能优化放回游戏里验证。** [五款已有游戏的自动化实测](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials)覆盖了双指抢控、触控取消和存档重放。《山谷邮差》末关同一镜位，分区剔除让提交渲染的三角形减少了 38%。在另一组 [10,000 项资产的构建测试](harness/cli/lib/project/production/STUDIO.md#asset-change-review)中，只重编了 4 项，Web 和 Godot 产物均与全量构建一致。
+
 - **2026-12-28** 🚀 **一个人做游戏，也能用上专业团队的研发工具。** 个人开发者可以组合使用[五项工具](harness/cli/lib/workshop/README.md)，团队也能按需挑选一项，接入已有项目。
   - 按玩法查找设计方案，分析玩家留存、安排限时活动，用本地后端接入云存档和公会，编写 NPC 行为树，在增量构建前发现资产冲突。
   - 我们在 24 款游戏中实测了这些工具。其中 13 款游戏进行了[同种子模拟对照](harness/cli/lib/workshop/README.md#compare-game-strategies)。每种策略各跑 416 局，针对玩法优化的 AI 策略赢了 392 局，游戏原有策略赢了 376 局，通用策略赢了 30 局。
@@ -105,10 +119,10 @@
 
   🔒 现可通过 GitHub [私密提交漏洞报告](https://github.com/HKUDS/Game-Anything/security/advisories/new)。
 
-- **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，通过 [Cloudflare 或 Pinggy](#和朋友在不同电脑上玩) 分享临时邀请链接。朋友用浏览器就能加入，掉线后有 30 秒重连。已有单机游戏可以用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 预览联机改动，沿用原有规则并保留单机模式。用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的 Godot 场景或独立规则打包成带版本号的任务，在 JavaScript 和 Python 中重放相同操作，核对成功、失败和达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
-
 <details>
 <summary>查看往期更新</summary>
+
+- **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，通过 [Cloudflare 或 Pinggy](#和朋友在不同电脑上玩) 分享临时邀请链接。朋友用浏览器就能加入，掉线后有 30 秒重连。已有单机游戏可以用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 预览联机改动，沿用原有规则并保留单机模式。用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的 Godot 场景或独立规则打包成带版本号的任务，在 JavaScript 和 Python 中重放相同操作，核对成功、失败和达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **用更短的操作复现故障，找出一瞬间的卡顿。** 在 Godot 测试中，[回放工具](harness/cli/lib/production/README.md#automated-play-and-reproduction)把按键时长从 64 帧缩到 15 帧，仍能复现同一故障。另一个版本整体跑得更快，但同一个动作连续 5 次超过 12 毫秒的上限，被[分区性能检查](harness/cli/lib/production/README.md#performance-comparison-and-optimization)拦下。[游戏经济检查](harness/cli/lib/project/README.md#audit-a-game-economy)还能找出玩家第一次买不起的物品，支持预览和撤销 CSV 修改（[#100](https://github.com/HKUDS/Game-Anything/pull/100)）。
 

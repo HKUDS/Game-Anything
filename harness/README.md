@@ -5,7 +5,11 @@ play and agents can train in headlessly. Both share the rules, seeds and rewards
 Deciding rules come from the domain or the project's own specification. The installed package includes the playable
 `room-management` template for a first run.
 
-## Game development tools
+## Shared game production tools
+
+[Find, compose and test built-in capabilities](capabilities/README.md) with
+`ga project capabilities --all --json`. Native and Guided creation use the same
+18 builders as existing projects, including [workshop trials](capabilities/README.md#workshop-tools-in-a-creation-round). Use `ga start --help` for recipe controls.
 
 Use [the CLI and standalone SDKs](cli/lib/workshop/README.md) to find design recipes,
 run and replay NPC behavior, measure private cohorts, host local player services or

@@ -1,3 +1,5 @@
+import {routesFor} from '../../../capabilities/routes.mjs';
+import {projectKit} from '../../../capabilities/creation.mjs';
 // Both CLI creation and read-only host integrations enter here. The formal
 // gate remains owned by flowStatus. No observed play grants a delivery receipt.
 import {existsSync} from 'node:fs';
@@ -138,6 +140,7 @@ export async function advanceCreation(status,options={}) {
         turn:{phase:'design',gate:current.current.id,action:''}};
       await attachWorkspace(root,current.loop,env);
       current.next=current.current.steps;
+      attachKit(current,false);
       return Object.assign(status,current);
     }
     const canFreeze=(supply.options.length || supply.games.length) && originalBrief(root);
@@ -166,5 +169,19 @@ export async function advanceCreation(status,options={}) {
     await attachWorkspace(root,status.loop,env);
     status.next=status.current.steps;
   }
+  if(status.flowVersion>=9)attachKit(status,Boolean(record&&active&&creating&&options.next&&!options.discover));
   return status;
+}
+
+function attachKit(status,install){
+  const {workflows}=routesFor(status.request??'');
+  if(workflows.length){
+    status.workflows=workflows;
+    if(status.loop)status.loop.workflows=workflows;
+  }
+  const kit=projectKit(status.root,{install});
+  if(!kit)return;
+  if(kit.callbacks?.state==='ready')kit.callbacks.action='ga project bind '+argument(status.root)+' --json';
+  status.creationKit=kit;
+  if(status.loop)status.loop.creationKit=kit;
 }

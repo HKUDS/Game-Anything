@@ -56,3 +56,9 @@ export function writeBundle(dir, { files, ...receipt }) {
   }
   return { ...receipt, changed, directory: path.resolve(dir) };
 }
+
+export function studio(name,slot,...args) {
+  const tool = plugin(name,...args);
+  tool.manifest.slot = slot;
+  return tool;
+}

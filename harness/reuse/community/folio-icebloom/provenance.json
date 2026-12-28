@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-icebloom",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-icebloom/index.mjs",
+  "sha256": "66b58f86eac3cd641e2e36b111ea449e878f48a9d34e97aa8a09998ab92109a9",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "20240f49022a6dac5ee9ce35c2b954dd3c5515e6c4444f3ea83d2b8be80ab115",
+    "index.mjs": "66b58f86eac3cd641e2e36b111ea449e878f48a9d34e97aa8a09998ab92109a9",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

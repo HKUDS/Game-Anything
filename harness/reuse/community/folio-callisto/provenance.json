@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-callisto",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-callisto/index.mjs",
+  "sha256": "8575ff8fefa71da2514db5aeda335dd4fd1f1dfb78c25170ecb5d1556999f55c",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "60ab203c8b4a7dd05293513ea257ec051d1670054c5ff4ad095f20eed81457c3",
+    "index.mjs": "8575ff8fefa71da2514db5aeda335dd4fd1f1dfb78c25170ecb5d1556999f55c",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

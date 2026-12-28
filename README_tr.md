@@ -87,6 +87,20 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 
 ## 📰 Haberler
 
+- **2026-12-29** 🧩 **Yeni oyunlar ve mevcut projeler için tek bir [Harness](harness/capabilities/README.md).** Ajan artık [sekiz üretim aracı](harness/cli/lib/project/production/STUDIO.md) ve [28 Aralık’ta eklenen beş araç](harness/capabilities/README.md#workshop-tools-in-a-creation-round) dahil **19 araç** arasından ihtiyacınıza uygun olanları seçebiliyor. “3D racing in heavy rain with touch steering and cloud saves” yazın. `ga start` fizik, hava durumu, dokunmatik kontroller ve oyun kayıtları için yerel bir sunucu seçer. Mevcut projelerde aynı düzenlenebilir dosyaları `ga project compose` ile oluşturabilirsiniz. Bir meteor yağmuru istediğinizde ajan [30 WebGL2 efektinden](harness/capabilities/README.md#webgl2-effects) uygun olanı seçer ve oyunun kontrollerini korur.
+
+  🎮 **Oyununuzun mevcut mantığını kullanın.** Ajan, Web oyununun kaynak kodunu okuyup [dokunmatik düğmeleri mevcut eylemlere ve sıfırlama işlevine otomatik olarak bağlar](harness/capabilities/README.md#automatic-gameplay-callbacks). [Godot, Unity ve Unreal projelerinde](harness/capabilities/README.md#native-game-scripts) `ga project bind` ile bulunan betikleri, bileşenleri ve değişiklikleri inceleyebilir, uygulayabilir veya geri alabilirsiniz.
+
+  🧪 Godot ile geliştirilen Space Shooter 3D’de hızı 10’dan 14’e çıkardığımızda geminin 12 fizik adımında aldığı yol 2 birimden 2,8 birime çıktı. Unity ile geliştirilen Rolling Ball’da sekiz nesnenin tamamını toplayıp oyunu bitirdik. Unreal’da yalnızca kaynak kodu değişikliklerini ve geri alma işlemini doğruladık.
+
+  🎬 **Karakterin rengini bir kez değiştirin. İki sahne de güncellensin, sanatçının elle ayarladığı konumlar korunsun.**
+
+  🎙️ **Yeni ses kaydından sonra hangi planların kurgusu değişmeli?** [Süreyi aşan replikleri, eksik karakterleri ve taşan altyazıları bulun](harness/cli/lib/project/production/STUDIO.md#localization-handoff). Ağız hareketlerini ses kaydına göre ayarlayın ve diyalog sırasında ortam sesini kısın. Oyuncu sahneyi atlayıp kontrolü hemen geri alabilir veya kaydı yükleyip sahnenin ortasından devam edebilir.
+
+  🏗️ **Üç duvarı ve iki kolonu yıkınca kafe ayakta kalır mı?** WRECK IT! oyununun test kopyasında [3D fizik](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) 12 çarpışma kaydetti ve oyun tamamlanan iş için 1.000 puan verdi. Araç süspansiyonunu, halat kesmeyi, kumaşı ve kaldırma kuvvetini de 30, 60 ve 120 Hz’de test ettik.
+
+  🌲 **Optimizasyonun etkisini oyunda ölçün.** [Mevcut beş oyundaki otomatik testlerde](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) eş zamanlı dokunuşları, iptal edilen hareketleri ve kayıtlı oyunların tekrarını sınadık. Air Mail’in son bölümünde aynı kamera açısından, görünmeyen bölgeleri eleyerek çizime gönderilen üçgen sayısını %38 azalttık. Ayrı bir [10.000 varlıklı derleme testinde](harness/cli/lib/project/production/STUDIO.md#asset-change-review) yalnızca dört varlık yeniden derlendi. Web ve Godot çıktıları tam derlemelerle aynıydı.
+
 - **2026-12-28** 🚀 **Tek başınıza oyun geliştirirken de profesyonel bir ekibin araçlarını kullanabilirsiniz.** [Beş aracı](harness/cli/lib/workshop/README.md) birlikte kullanabilir veya mevcut projenize yalnızca ekibinizin ihtiyaç duyduğu aracı ekleyebilirsiniz.
   - Oyun türüne göre tasarım önerileri bulun, oyuncuların ne sıklıkla geri döndüğünü ölçün ve etkinlikleri planlayın. Yerel bir sunucuyla buluta kaydetme ve lonca özellikleri ekleyin, NPC davranış ağaçları oluşturun ve artımlı derlemeden önce oyun varlıklarındaki çakışmaları tespit edin.
   - Araçları 24 oyunda test ettik. Bunların 13’ünde [her strateji için aynı başlangıç değerleriyle 416 tur simüle ettik](harness/cli/lib/workshop/README.md#compare-game-strategies). Oyuna özel yapay zekâ stratejileri 392 tur, oyunların mevcut stratejileri 376 tur, genel strateji ise 30 tur kazandı.
@@ -105,10 +119,10 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 
   🔒 Artık [güvenlik açıklarını GitHub üzerinden gizli olarak bildirebilirsiniz](https://github.com/HKUDS/Game-Anything/security/advisories/new).
 
-- **2026-12-26** 🕹️ **Farklı ağlardaki arkadaşlarınızla oynayın.** `ga online init` ile gerçek zamanlı bir iş birliği oyunu veya sıra tabanlı bir karşılaşma oluşturup [Cloudflare ya da Pinggy](#başka-bir-bilgisayardaki-arkadaşınızla-oynayın) üzerinden geçici davet bağlantısını paylaşın. Arkadaşlarınız tarayıcıdan katılıp bağlantı koparsa 30 saniye içinde geri dönebilir. [`ga online add`](integrations/skills/ga-online/SKILL.md) ile mevcut kuralları ve tek oyunculu modu koruyarak çok oyunculu mod değişikliklerini önizleyin. [`ga environment`](integrations/skills/ga-environment/SKILL.md) ile grafik arayüzü olmadan çalışan bir Godot sahnesini veya oyun kurallarını sürümlü bir görev olarak paketleyin. Başarı, başarısızlık ve adım sınırına ulaşma sonuçlarını doğrulamak için aynı girdileri JavaScript ve Python’da yeniden oynatın. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
-
 <details>
 <summary>Önceki güncellemeleri görüntüle</summary>
+
+- **2026-12-26** 🕹️ **Farklı ağlardaki arkadaşlarınızla oynayın.** `ga online init` ile gerçek zamanlı bir iş birliği oyunu veya sıra tabanlı bir karşılaşma oluşturup [Cloudflare ya da Pinggy](#başka-bir-bilgisayardaki-arkadaşınızla-oynayın) üzerinden geçici davet bağlantısını paylaşın. Arkadaşlarınız tarayıcıdan katılıp bağlantı koparsa 30 saniye içinde geri dönebilir. [`ga online add`](integrations/skills/ga-online/SKILL.md) ile mevcut kuralları ve tek oyunculu modu koruyarak çok oyunculu mod değişikliklerini önizleyin. [`ga environment`](integrations/skills/ga-environment/SKILL.md) ile grafik arayüzü olmadan çalışan bir Godot sahnesini veya oyun kurallarını sürümlü bir görev olarak paketleyin. Başarı, başarısızlık ve adım sınırına ulaşma sonuçlarını doğrulamak için aynı girdileri JavaScript ve Python’da yeniden oynatın. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **Hataları daha az karede yeniden üretin ve kısa takılmaları yakalayın.** Godot testinde [tekrar oynatma aracı](harness/cli/lib/production/README.md#automated-play-and-reproduction), tuşa basılı tutma süresini 64 kareden 15 kareye indirerek aynı hatayı yeniden üretti. [Bölüm bazında performans denetimi](harness/cli/lib/production/README.md#performance-comparison-and-optimization), genel olarak daha hızlı bir sürümü tek bir hareket beş denemenin tamamında 12 ms sınırını aştığı için eledi. [Ekonomi denetimi](harness/cli/lib/project/README.md#audit-a-game-economy), oyuncunun bakiyesinin yetmediği ilk alışverişi bulur ve CSV değişikliklerini önizleyip geri almanızı sağlar ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 

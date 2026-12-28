@@ -1,7 +1,45 @@
 ---
 name: ga-project
-description: Create reusable moves, 3D routes, Blender assets, bilingual quests and resource ledgers. Inspect and edit existing Unreal 5, Unity 6 and Godot 4 projects, query nodes and dependencies, preview scene changes, run native tests, capture frames, export and recover. Not for publishing or executing untrusted projects.
+description: Build character art, interactive physics, cinematics, spatial mixes, mobile controls, shaders, localization and asset packs. Create reusable moves, 3D routes, Blender assets, bilingual quests and resource ledgers. Inspect and edit existing Unreal 5, Unity 6 and Godot 4 projects, query nodes and dependencies, preview scene changes, run native tests, capture frames, export and recover. Not for publishing or executing untrusted projects.
 ---
+
+For a requested [WebGL2 effect](../../../harness/capabilities/README.md#webgl2-effects),
+use the effects builder. Match the brief to creation.choices under effects
+or pass its exact folio ID. For existing Web games preview and apply the
+managed binding yourself when the entry is safe. Check the actual overlay,
+game input and frame cost. Keep the MIT notice and avoid double mounting.
+
+For recipes, NPCs, backend saves, LiveOps or collaboration, check the
+[shared creation workflow](../../../harness/capabilities/README.md#workshop-tools-in-a-creation-round).
+Use the current creationKit or run `ga project compose --dir PROJECT --brief "<request>" --out FRESH --json`
+for an existing game. Inspect defaults and replace sample settings. When the
+project is trusted and NPCs are requested, exercise the controller with
+`--trusted-package` on a fresh compose or the next creation turn. Check both
+replay and gameplay outcome. Only use `--informed` for a separately reviewed
+advisor. Keep simulation data separate from live accounts and events.
+
+For new or existing Godot 4, Unity or Unreal projects, once gameplay code
+exists, preview `ga project bind <engine-root> --brief "<requested changes>" --preview --json`.
+Inspect candidates against the active scene and owner, then select --source
+yourself and preview again with any --input tuning JSON. Apply the same
+arguments without --preview and with --expect <revision> from that preview.
+Check unmatched tools. Exercise the ordinary entry and report engine evidence
+separately from source edits. Never wire the adapter from a test. Undo before
+switching scripts. See [native binding](../../../harness/capabilities/README.md#native-game-scripts).
+
+For Web gameplay changes, read creationKit.callbacks on start and next.
+When ready, run `ga project bind <dir> --json` yourself. New adoptions link
+automatically. For another public game object use --api with its global name.
+For private Web engines, preview `ga project bind <dir> --preview --json`.
+Read callbacks.engine.sites and the referenced source lines for the world,
+renderer, camera and actor. Apply the derived modules, then play the normal
+entry and verify document.documentElement.gaEngine alongside visible results.
+Detach before editing original scripts and rebind after changes.
+If missing or pending, inspect the actual input, state and render functions
+and implement the smallest adapter in the game itself. Never rely on a test
+script to connect it. Preserve conflicts. Play the served entry with real
+input, verify the state, visible feedback and reset. Check for double steps.
+Use `ga project bind <dir> --undo` to detach a managed link.
 
 # Native project changes
 
@@ -9,6 +47,11 @@ Use the installed ga CLI. From source, substitute `node harness/cli/ga.mjs` for 
 
 Use the engine's inspect command first. Use one route for sequential inputs.
 Separate telemetry from recording runs. Keep QA probes out of public builds.
+
+Use [the shared builders](../../../harness/capabilities/README.md) for multi-tool
+work. Preview `ga project compose --brief "<request>" --json`, edit the returned
+recipe, then pass it with --input and a fresh --out. Compare with local work
+before adopting. Keep the existing engine trust and verification checks.
 
 ## Production
 
@@ -26,6 +69,24 @@ Use `ga unreal inspect <dir> --json` before selecting startup settings or native
 Consult the [UE5 commands and checkout requirements](../../../harness/cli/lib/project/unreal/README.md).
 Respect locks and loaded selections. Ask for a new selection on conflict.
 Only run reviewed project code. Verify file changes separately from Editor, UAT and Gauntlet.
+
+## Standalone build tools
+
+Use [the build guide](../../../harness/cli/lib/project/production/STUDIO.md) for field meanings and integration.
+Run `ga project invoke --tool NAME --operation build --input request.json --json` before adding --out with a fresh directory.
+Use atelier for shared cast and stage variants, dynamics for hulls, barriers, buoyancy and constraints,
+director for cuts and lip cues, soundscape for positional events, handheld for mobile controls,
+weather for materials and post effects, languages for timed translation and pipeline for incremental packs.
+Keep overrides and the previous good build. For pipeline review the input roots and manifest before running the compiler.
+Check native outputs independently. Separate captured PCM from listening, device builds from measured power,
+and translation coverage from cultural review. Never launch a window for a requested offscreen check.
+
+For team revisions see [iteration and handoff](../../../harness/cli/lib/project/production/STUDIO.md#iteration-in-a-shared-project).
+Reconcile atelier edits with the prior baseline and reload both scenes. Check dropped physics time,
+timeline checkpoint identity and voice priorities. Audit real clips before assigning mouth envelopes.
+Use the languages helper to reject stale deliveries. Review the resolved dependency graph and impact
+before compiling into a new directory. Require report.json and validate both target readers.
+Distinguish frame budget injection from actual timing, and thermal policy tests from hardware measurements.
 
 ## Gameplay and production tools
 
@@ -353,3 +414,14 @@ Keep source licenses. Use `ga component audit --project <dir>` to check a lock.
 Contribute only explicit selected files via preview and submit to a local
 --library. Never include private project content or infer consent to feedback.
 See gamehub/README.md for mirrors, review and withdrawal.
+
+For existing Rapier or Godot 3D worlds select dynamics space with examples/space.json.
+Keep dynamics build for 2D. For Three.js, Web Audio, pointer, locale and packaging
+bindings see [existing 3D and web games](../../../harness/cli/lib/project/production/STUDIO.md#existing-3d-and-web-games).
+Verify the original win conditions on a project copy. Report scripted browser,
+native engine and device measurements separately.
+
+For moving targets, camera clearance, static instance budgets or game-specific
+undo and resume use [sweeps and team revisions](../../../harness/cli/lib/project/production/STUDIO.md#sweeps-rendering-and-team-revisions).
+Measure construction cost and image parity as well as frame time. Keep fixed-view
+culling restricted to unshadowed locked shots and restore full geometry on cuts.

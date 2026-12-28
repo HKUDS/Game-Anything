@@ -25,6 +25,7 @@ export function pack(tool, destination) {
   if (tool === 'npc') {
     exports['./env'] = './harness/cli/lib/env.mjs';
     for (const p of [
+      lib + 'simulation.mjs',
       lib + 'controller.mjs',
       lib + 'browser-games.mjs',
       lib + 'strategies.mjs',

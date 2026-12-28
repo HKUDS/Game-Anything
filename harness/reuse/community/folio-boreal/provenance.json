@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-boreal",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-boreal/index.mjs",
+  "sha256": "4d1bfbcdb7a24451f5bdca26d24fe497b7e5ee1afaf5e793fdc2e5033fde2530",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "056363c83a142f0daa5b8c33b2da1885419802f5fb5a523e7c36c66a79b5989d",
+    "index.mjs": "4d1bfbcdb7a24451f5bdca26d24fe497b7e5ee1afaf5e793fdc2e5033fde2530",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

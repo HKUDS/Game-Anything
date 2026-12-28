@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-lighthouse-beam",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-lighthouse-beam/index.mjs",
+  "sha256": "c3fedf3cf1461112028a319c26cac8d75fd8101bb8b269afb39ee33ef8d1e6b8",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0406fef708fafaef0be73f720d5576ada7dab368df6ef9ec3fb0ee40b7c4d2d9",
+    "index.mjs": "c3fedf3cf1461112028a319c26cac8d75fd8101bb8b269afb39ee33ef8d1e6b8",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

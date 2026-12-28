@@ -21,11 +21,20 @@ export async function forkPlay(project,id,{cache,env=process.env}={}) {
   const {newProject}=await import('../flow.mjs');
   const stage=mkdtempSync(path.join(path.dirname(root),'ga-variant-'));
   try {
-    newProject(stage,flow.request,{lang:flow.lang,engine:'creation',mode:flow.creationMode,again:true});
+    const recipe=typeof flow.creationKit==='string'&&/^[a-f0-9]{16}$/.test(flow.creationKit)
+      ?read(root,'production/kit-'+flow.creationKit+'/recipe.json'):'none';
+    newProject(stage,flow.request,{recipe:recipe.project?'none':recipe,lang:flow.lang,engine:'creation',mode:flow.creationMode,again:true});
     materialize(folder,target,stage,pkg);
     writeFileSync(path.join(stage,'ga.json'),JSON.stringify(target.manifest,null,2)+'\n');
     if(pkg.license?.file==='LICENSE' && existsSync(path.join(root,'LICENSE')))
       writeFileSync(path.join(stage,'LICENSE'),readFileSync(regularFile(root,'LICENSE')),{flag:'wx'});
+    if(recipe.project){
+      // Derive controllers and hashes from this variant, not the original game.
+      const {buildForRequest,stageKit}=await import('../../../capabilities/creation.mjs');
+      const local=read(stage,'production/flow.json');
+      local.creationKit=stageKit(stage,buildForRequest(flow.request,recipe,stage));
+      writeFileSync(path.join(stage,'production/flow.json'),JSON.stringify(local,null,2)+'\n');
+    }
     return {dir:stage,build:target.build,plan:target.plan};
   } catch(error) {rmSync(stage,{recursive:true,force:true});throw error;}
 }

@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-hypha",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-hypha/index.mjs",
+  "sha256": "1ed95a5dbeb54917a2100edffbe773eb6ebd8f1bd0add5431e6bf17f97422d6b",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0253cc558f3de296108d038b218133c475b9f62fbba94d7c218c3cd84328bc30",
+    "index.mjs": "1ed95a5dbeb54917a2100edffbe773eb6ebd8f1bd0add5431e6bf17f97422d6b",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

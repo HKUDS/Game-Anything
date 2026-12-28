@@ -1,3 +1,4 @@
+import {buildForRequest,stageKit} from '../../capabilities/creation.mjs';
 import { listingMessage } from './listing-preview.mjs';
 import { safeRelative } from './reuse-files.mjs';
 import { creationMode } from '../../core/mode.mjs';
@@ -1468,7 +1469,7 @@ function earliestPolishStage(request) {
   return 'slice';
 }
 
-function startPolish(root, request, lang, polishScope, polishFrom, creation) {
+function startPolish(root, request, lang, polishScope, polishFrom, creation, prepared) {
   const production = path.join(root, 'production');
   mkdirSync(production, { recursive: true });
   if (!lstatSync(production).isDirectory()) throw new UsageError('production must be a real directory');
@@ -1501,7 +1502,7 @@ function startPolish(root, request, lang, polishScope, polishFrom, creation) {
       req.requirements.push({ id: `R${nextId}`, text: request, source: 'user', quote: request, check: { kind: 'play' } });
     }
     const startedAt = new Date().toISOString();
-    const next = { ...flow, creationMode: creation, version: 9, originalRequest: flow?.originalRequest ?? (flow?.mode !== 'polish' ? flow?.request : undefined),
+    const next = { ...flow, creationKit:stageKit(root,prepared), creationMode: creation, version: 9, originalRequest: flow?.originalRequest ?? (flow?.mode !== 'polish' ? flow?.request : undefined),
       ...((creation === 'native' || lightweight(flow)) && { previousIds }), request, lang, created: flow?.created ?? startedAt, mode: 'polish', round, polishScope, polishFrom, startedAt };
     const reqPath = path.join(root, 'requirements.json');
     const reqDraft = path.join(lock, 'requirements.json');
@@ -1525,9 +1526,10 @@ function startPolish(root, request, lang, polishScope, polishFrom, creation) {
 }
 
 /** Start a project from one request. */
-export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'zh-CN' : 'en', again = false, engine, mode, model, polishScope, polishFrom } = {}) {
+export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'zh-CN' : 'en', again = false, engine, mode, model, polishScope, polishFrom, recipe } = {}) {
   if (!dir || !text(request)) throw new UsageError('ga start <dir> "<the person\'s request, word for word>"');
   const root = path.resolve(dir);
+  const prepared=buildForRequest(request,recipe,existsSync(path.join(root,'ga.json'))&&existsSync(path.join(root,'game'))?root:undefined);
   const prior = read(root, FLOW_FILE);
   const creation = creationMode({ mode, model, previous: prior ? prior.creationMode ?? 'guided' : undefined });
   if (existsSync(path.join(root, 'ga.json'))) {
@@ -1539,7 +1541,7 @@ export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'z
     }
     const first = polishFrom ?? earliestPolishStage(request);
     const scope = polishScope ?? (namesChange(request) || first !== 'slice' ? 'specified' : 'clarify');
-    startPolish(root, request, lang, scope, first, creation);
+    startPolish(root, request, lang, scope, first, creation, prepared);
     return root;
   }
   if (polishScope !== undefined || polishFrom !== undefined) throw new UsageError('polish options need an existing game with ga.json');
@@ -1555,9 +1557,10 @@ export function newProject(dir, request, { lang = /[㐀-鿿]/.test(request) ? 'z
   }
   const id = path.basename(root).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'game';
   for (const sub of ['design', 'production']) mkdirSync(path.join(root, sub), { recursive: true });
+  const creationKit=stageKit(root,prepared);
   writeFileSync(path.join(root, 'ga.json'), json({ id, title: id, version: '0.1.0' }), { flag: 'wx' });
   writeFileSync(path.join(root, 'requirements.json'), json({ version: 1, frozen: false, userWords: request, requirements: [] }), { flag: 'wx' });
-  writeFileSync(path.join(root, FLOW_FILE), json({ version: 9, engine, creationMode: creation, request, lang, created: new Date().toISOString() }), { flag: 'wx' });
+  writeFileSync(path.join(root, FLOW_FILE), json({ version: 9, engine, creationKit, creationMode: creation, request, lang, created: new Date().toISOString() }), { flag: 'wx' });
   return root;
 }
 

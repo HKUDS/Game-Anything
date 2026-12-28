@@ -1,5 +1,8 @@
 # Reusable gameplay and content operations
 
+See [eight standalone build tools](STUDIO.md) for shared character art, interactive
+physics, cinematics, spatial mixing, mobile input, weather shaders, translation QA and incremental asset builds.
+
 Use Node 20.10+ and the [project host](../README.md). From the repository root run
 the following after npm ci. For the installed CLI use ga and set the examples path
 to the corresponding directory in node_modules/game-anything.

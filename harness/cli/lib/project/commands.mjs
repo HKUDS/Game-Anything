@@ -31,7 +31,37 @@ async function execute(args) {
   }
   const { projectHost } = await import('./index.mjs');
   const host = projectHost({ dataDir: process.env.GA_PROJECT_DATA });
-  if (action === 'capabilities') return host.discover();
+  if (action === 'capabilities') {
+    const inventory=args.all ? (await import('../../../capabilities/catalog.mjs')).catalog(host) : host.discover();
+    if(args.brief)inventory.routes=(await import('../../../capabilities/routes.mjs')).routesFor(args.brief);
+    return inventory;
+  }
+  if (action === 'bind') {
+    requireThat(dir && !(args.undo && (args.preview || args.api || args.input || args.source || args.brief)), 'Supply a project and choose binding or undo');
+    const native=host.bindNative(dir,args);
+    if(native)return native;
+    requireThat(!args.source&&!args.brief&&!args.input&&!args.expect,'Native options require a native project');
+    const {projectKit}=await import('../../../capabilities/creation.mjs');
+    const kit=projectKit(fs.realpathSync(dir),{bind:true,install:!args.preview&&!args.undo,api:args.api,undo:args.undo});
+    requireThat(kit,'Start a creation or polish round with browser tools first');
+    requireThat(args.preview||['linked','direct','disabled'].includes(kit.callbacks?.state),
+      kit.callbacks?.action||kit.action||'Cannot bind: '+(kit.callbacks?.state??kit.state));
+    return kit;
+  }
+  if (action === 'compose') {
+    requireThat(Boolean(args.input)!==Boolean(args.brief),'Choose --input or --brief');
+    const request=args.input?json(args.input):args.brief;
+    requireThat(!args.informed||args['trusted-package'],'--informed requires --trusted-package');
+    if(!args['trusted-package'])return host.compose(request,{out:args.out,dir:args.dir});
+    requireThat(args.dir&&args.out,'A project trial requires --dir PROJECT and a fresh --out');
+    const {prepare,select,emit,checkDestination}=await import('../../../capabilities/compose.mjs');
+    checkDestination(args.dir,args.out);
+    requireThat(!fs.existsSync(args.out),'Destination exists');
+    const prepared=prepare(typeof request==='string'?select(request,args.dir):request,host,{dir:args.dir});
+    const trial=await host.exerciseWorkshop(args.dir,prepared.summary.builds.map(b=>b.tool),{trusted:true,informed:args.informed===true});
+    emit(args.out,prepared,trial);
+    return {...prepared.summary,recipe:prepared.recipe,trial:trial.result};
+  }
   if (action === 'invoke') {
     const input = json(args.input);
     if (args.model || args.low) {
@@ -56,7 +86,7 @@ async function execute(args) {
       const { deriveAsset } = await import('./production/blender.mjs');
       return deriveAsset(input, args.out, { trusted:args['trusted-package'], source:args.blend });
     }
-    const result = host.invoke(args.tool, args.operation, input);
+    const result = host.invoke(args.tool, args.operation, input, {dir:args.dir});
     if (!args.out) return result;
     const { writeBundle } = await import('./production/common.mjs');
     return writeBundle(args.out, result);

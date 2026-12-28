@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-cometfall",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-cometfall/index.mjs",
+  "sha256": "b6f2d5140ea390ece1ab99e7e1f20acf771d4a9ea79e5116dc69f8d6e2e6795c",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "4da3550b41de945d7f1843099aa45e902e58d86ba334395e5c76a7717bd4d3d7",
+    "index.mjs": "b6f2d5140ea390ece1ab99e7e1f20acf771d4a9ea79e5116dc69f8d6e2e6795c",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

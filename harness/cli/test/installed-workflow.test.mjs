@@ -163,11 +163,14 @@ test('a packed newcomer can verify, pack, preview and play a fresh game; a bad e
   const archive = runTool('npm', ['pack', '--ignore-scripts', '--silent', '--pack-destination', root],
     { cwd: repo, encoding: 'utf8' }).trim();
   runTool('tar', ['-xzf', path.join(root, archive), '-C', npmRoot, '--strip-components=1']);
-  for (const name of ['playwright', 'playwright-core', 'sharp', 'es-module-lexer', 'parse5']) {
-    symlinkSync(path.join(repo, 'node_modules', name), path.join(root, 'node_modules', name), 'dir');
+  const packed = json(path.join(npmRoot, 'package.json'));
+  for (const name of new Set([...Object.keys(packed.dependencies), 'playwright-core'])) {
+    const dest = path.join(root, 'node_modules', name);
+    mkdirSync(path.dirname(dest), { recursive: true });
+    symlinkSync(path.join(repo, 'node_modules', name), dest, 'dir');
   }
 
-  const entry = path.join(npmRoot, json(path.join(npmRoot, 'package.json')).bin.ga);
+  const entry = path.join(npmRoot, packed.bin.ga);
   const relative = 'games/lantern-loom';
   const dir = path.join(root, relative);
   const command = (...args) => spawnSync(process.execPath, [entry, ...args],

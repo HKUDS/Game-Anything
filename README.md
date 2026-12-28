@@ -87,6 +87,20 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
 ## 📰 News
 
+- **2026-12-29** 🧩 **One [Harness](harness/capabilities/README.md) for new games and existing projects.** The Agent can now choose from **19 tools**, including [eight production tools](harness/cli/lib/project/production/STUDIO.md) and [all five added on December 28](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Try “3D racing in heavy rain with touch steering and cloud saves”. `ga start` selects physics, weather, touch controls and a local save backend. Use `ga project compose` to generate the same editable files in an existing project. Ask for a meteor shower and the Agent picks one of [30 WebGL2 effects](harness/capabilities/README.md#webgl2-effects) without taking over the game’s controls.
+
+  🎮 **Keep your gameplay code.** The Agent reads Web game scripts and [binds supported actions and resets](harness/capabilities/README.md#automatic-gameplay-callbacks) to touch controls. For [Godot, Unity and Unreal](harness/capabilities/README.md#native-game-scripts), preview what `ga project bind` found in your code before applying or undoing an edit.
+
+  🧪 In Space Shooter 3D, changing the speed from 10 to 14 moved the ship 2.8 units instead of 2 over 12 physics frames. Rolling Ball still let players collect all eight pickups in Unity. For Unreal we verified source edits and rollback only.
+
+  🎬 **Recolor a character once. Both scenes update and the artist’s hand-placed positions stay put.**
+
+  🎙️ **Which shots need a recut after a new voice take?** [Flag lines that run long, missing glyphs and subtitle overflow](harness/cli/lib/project/production/STUDIO.md#localization-handoff). Drive mouth movement from the recording and lower ambient sound during dialogue. Players can skip straight back to gameplay or load a save mid-scene.
+
+  🏗️ **Can the café stay standing after you knock out three walls and two columns?** In a test copy of WRECK IT!, [3D physics](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) registered 12 impacts and the game awarded 1,000 points for the contract. We also tested suspension, rope cuts, cloth and buoyancy at 30, 60 and 120 Hz.
+
+  🌲 **Measure what changes in a real game.** [Automated runs across five existing games](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) covered competing touches, canceled gestures and save replays. In the same view of Air Mail’s final level, spatial culling cut submitted triangles by 38%. In a separate [10,000-asset build test](harness/cli/lib/project/production/STUDIO.md#asset-change-review), only four assets needed rebuilding. Both Web and Godot outputs matched clean builds.
+
 - **2026-12-28** 🚀 **Professional game development tools for solo developers.** Use [five tools](harness/cli/lib/workshop/README.md) together or add just the one your team needs to an existing project.
   - Find design recipes for your genre, measure player retention and schedule events. Run a local backend for cloud saves and guilds, build NPC behavior trees, and catch asset conflicts before an incremental build.
   - We tested the tools across 24 games. In 13 of them, we [ran each strategy through the same 416 simulated games](harness/cli/lib/workshop/README.md#compare-game-strategies). Game-specific AI strategies won 392 times, the games’ existing strategies won 376 times, and the generic baseline won 30 times.
@@ -105,10 +119,10 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
 
   🔒 [Report a vulnerability privately](https://github.com/HKUDS/Game-Anything/security/advisories/new) on GitHub.
 
-- **2026-12-26** 🕹️ **Play with friends on different networks.** Start a real-time co-op or turn-based game with `ga online init` and share a temporary invitation link via [Cloudflare or Pinggy](#play-with-a-friend-on-another-computer). Friends join in a browser and have 30 seconds to reconnect. Use [`ga online add`](integrations/skills/ga-online/SKILL.md) to preview multiplayer changes while keeping the original rules and single-player mode. With [`ga environment`](integrations/skills/ga-environment/SKILL.md), package a headless Godot scene or standalone rules as a versioned task and replay the same inputs in JavaScript and Python to check success, failure and the step limit. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
-
 <details>
 <summary>View earlier updates</summary>
+
+- **2026-12-26** 🕹️ **Play with friends on different networks.** Start a real-time co-op or turn-based game with `ga online init` and share a temporary invitation link via [Cloudflare or Pinggy](#play-with-a-friend-on-another-computer). Friends join in a browser and have 30 seconds to reconnect. Use [`ga online add`](integrations/skills/ga-online/SKILL.md) to preview multiplayer changes while keeping the original rules and single-player mode. With [`ga environment`](integrations/skills/ga-environment/SKILL.md), package a headless Godot scene or standalone rules as a versioned task and replay the same inputs in JavaScript and Python to check success, failure and the step limit. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **Reproduce bugs in fewer frames and catch brief stalls.** In our Godot test, [the replay tool](harness/cli/lib/production/README.md#automated-play-and-reproduction) shortened a 64-frame button hold to 15 frames while still reproducing the bug. [Per-zone timing budgets](harness/cli/lib/production/README.md#performance-comparison-and-optimization) caught a faster build that exceeded the 12 ms limit on one move in all five runs. The [economy audit](harness/cli/lib/project/README.md#audit-a-game-economy) also flags the first purchase a player can’t afford and lets you preview and undo CSV edits ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 

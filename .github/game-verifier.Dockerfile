@@ -14,6 +14,7 @@ COPY harness/cli/ ./harness/cli/
 COPY harness/agent-api/ ./harness/agent-api/
 COPY modes/ ./modes/
 COPY integrations/ ./integrations/
+COPY harness/capabilities/ ./harness/capabilities/
 COPY harness/core/ ./harness/core/
 COPY harness/tools/ ./harness/tools/
 COPY harness/feedback/ ./harness/feedback/
@@ -24,4 +25,5 @@ COPY .github/verify-games.mjs ./.github/verify-games.mjs
 COPY .github/reviewed-policies.json ./.github/reviewed-policies.json
 COPY .github/check-verifier-environment.mjs ./.github/check-verifier-environment.mjs
 RUN if [ "$(dpkg --print-architecture)" = amd64 ]; then test -x /opt/google/chrome/chrome; fi \
-    && node harness/cli/ga.mjs help
+    && node harness/cli/ga.mjs help \
+    && node --input-type=module -e "import './harness/cli/lib/flow.mjs'"

@@ -6,15 +6,10 @@ import { execFileSync } from 'node:child_process';
 import { digest } from './core/index.mjs';
 
 const [name, destination] = process.argv.slice(2);
-const engines = { godot: 'native', unity: 'unity', unreal: 'unreal' };
-const sets = {
-  qa: ['play','explore','repro'],
-  performance: ['profile','optimize','tune'],
-  release: ['release']
-};
+import {engines,sets,tools} from '../../../capabilities/registry.mjs';
 const src = fileURLToPath(new URL('../', import.meta.url));
 const copy = file => fs.cpSync(path.join(src,file), path.join(destination,file), {recursive:true});
-const plugin = ['gameplay','world','art','narrative','economy'].includes(name);
+const plugin = Object.hasOwn(tools,name);
 if (!destination || !(plugin || Object.hasOwn(engines,name) || Object.hasOwn(sets,name)))
   throw Error('Specify an engine, production module or content tool and a new directory');
 if (plugin) {

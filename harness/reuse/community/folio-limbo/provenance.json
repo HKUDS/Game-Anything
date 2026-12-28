@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-limbo",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-limbo/index.mjs",
+  "sha256": "334cadb1ce979416e385518e882e2d30bb3204db7c2b8d2adccb55d9c2d3a265",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "032317bcb5ee473f1fe5c21903ffbea7ab8f67f090680a97e65d99fdf0eb821d",
+    "index.mjs": "334cadb1ce979416e385518e882e2d30bb3204db7c2b8d2adccb55d9c2d3a265",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

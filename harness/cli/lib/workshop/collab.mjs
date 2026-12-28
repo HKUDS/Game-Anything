@@ -14,7 +14,7 @@ function directory(root, key) {
   check(stat(dir).isDirectory(), 'Unsafe directory ' + dir);
   return dir;
 }
-function graph({ assets }) {
+export function graph({ assets }) {
   check(Array.isArray(assets) && assets.length, 'List project assets');
   const entries = new Map(),
     seen = new Map(),

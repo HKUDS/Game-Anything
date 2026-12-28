@@ -1,0 +1,4 @@
+{"shots":[
+ {"duration":1.5,"line":"Light the beacon.","speaker":"Finch","voice":"light","camera":[[0,0],[80,0]],"motion":[[40,0],[90,0]],"pose":"reach","lips":[{"at":0,"frame":1},{"at":0.4,"frame":2},{"at":1,"frame":0}]},
+ {"duration":1,"line":"点亮了。","speaker":"Finch","voice":"done","camera":[[130,0],[140,0]],"motion":[[90,0],[90,0]],"pose":"rest","lips":[{"at":0,"frame":2},{"at":0.8,"frame":0}]}
+]}

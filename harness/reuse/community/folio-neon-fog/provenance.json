@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-neon-fog",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-neon-fog/index.mjs",
+  "sha256": "18a9e36e8d115c7d45ff59630a7d0002f0856a3bf680aafd2a92e7c172101189",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0f4ba74b66f58f3f4090a8921763fcc4ba583c3a60635ca2c272a7cfa7ad5c1a",
+    "index.mjs": "18a9e36e8d115c7d45ff59630a7d0002f0856a3bf680aafd2a92e7c172101189",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

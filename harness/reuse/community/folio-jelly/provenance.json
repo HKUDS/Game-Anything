@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-jelly",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-jelly/index.mjs",
+  "sha256": "af9217386d1b9b9d180ba4dcf6bdde6fcf8266e369975d47cbbd27c6634144cd",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "a252fcaa2c1873cd46d4d3f851eca57ace65f03ec8de85d403aecb0b774b47af",
+    "index.mjs": "af9217386d1b9b9d180ba4dcf6bdde6fcf8266e369975d47cbbd27c6634144cd",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

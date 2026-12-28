@@ -1,19 +1,6 @@
 // Copied into editable projects. Only the browser imports Three.js.
-// Spherical contacts with restitution and normal impulse (mass zero is fixed).
-export function resolveContact(a,b) {
-  const nx=b.p.x-a.p.x,ny=b.p.y-a.p.y,nz=b.p.z-a.p.z;
-  const d=Math.hypot(nx,ny,nz),depth=a.r+b.r-d,inv=a.inv+b.inv;
-  if(depth<=0||!inv)return;
-  const x=d?nx/d:1,y=d?ny/d:0,z=d?nz/d:0;
-  const speed=(a.v.x-b.v.x)*x+(a.v.y-b.v.y)*y+(a.v.z-b.v.z)*z;
-  const impulse=Math.max(0,speed)*(1+Math.min(a.bounce,b.bounce));
-  for(const body of [a,b]){
-    const w=(body===a?-1:1)*body.inv/inv;
-    body.p.x+=depth*w*x;body.p.y+=depth*w*y;body.p.z+=depth*w*z;
-    body.v.x+=impulse*w*x;body.v.y+=impulse*w*y;body.v.z+=impulse*w*z;
-  }
-  return Math.max(0,speed);
-}
+import {resolveContact} from '../project/production/space.mjs';
+export {resolveContact};
 
 export function spatialControl(canvas,build) {
   const ctx=createScene(canvas),{scene,renderer,ray,render}=ctx;
@@ -51,7 +38,7 @@ export function spatialControl(canvas,build) {
     world.after?.(h);
   }
   function pointer(e){
-    if(e.type==='pointerdown')canvas.setPointerCapture(e.pointerId);
+    if(e.type==='pointerdown'&&e.isTrusted)canvas.setPointerCapture(e.pointerId);
     if(e.type==='pointermove'&&!canvas.hasPointerCapture(e.pointerId))return;
     const r=ray(e);
     world.pointer?.(e.type,r.ray.intersectPlane(ground,new THREE.Vector3()),r,e);
@@ -63,7 +50,7 @@ export function spatialControl(canvas,build) {
   let last=performance.now(),balance=0;
   function frame(now){
     requestAnimationFrame(frame);
-    if(now-last<1000/32)return;
+    if(now-last<1000/(world.fps??32))return;
     balance+=Math.min(.15,(now-last)/1000);last=now;
     while(balance>=h){tick();balance-=h}
     world.draw?.();
@@ -75,9 +62,13 @@ export function spatialControl(canvas,build) {
   return world;
 }
 
-export const runtimeSource="import {THREE,createScene} from './ga-scene.mjs';\n"+resolveContact.toString()+'\nexport '+spatialControl.toString()+'\n';
+export function controlSource(tools=[]){
+  const contact=tools.includes('dynamics')?"import {resolveContact} from './ga-tools/space.mjs';":resolveContact.toString();
+  return "import {THREE,createScene} from './ga-scene.mjs';\n"+contact+'\nexport '+spatialControl.toString()+'\n';
+}
+export const runtimeSource=controlSource();
 
-export function spatialScene(zh) {
+export function spatialScene(zh,tools=[]) {
   return `<!doctype html><html lang="${zh?'zh-CN':'en'}">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${zh?'试验场':'Playground'}</title>
@@ -93,6 +84,7 @@ button{float:right;pointer-events:auto;background:#cfefde;border:0;padding:13px 
 <footer>${zh?'点地面发力，把金球撞出圆环':'Tap the ground to knock the gold ball out of the circle'}</footer>
 <script type="module">
 import {spatialControl} from './physics.mjs';
+${tools.length?"import * as kit from './ga-tools/index.mjs';":"const kit={};"}
 const status=document.querySelector('output');
 spatialControl(document.querySelector('canvas'),({THREE,scene,camera,ball})=>{
   camera.position.set(0,11,10);
@@ -102,20 +94,38 @@ spatialControl(document.querySelector('canvas'),({THREE,scene,camera,ball})=>{
   ring.rotation.x=-Math.PI/2;ring.position.y=.02;scene.add(ring);
   const player=ball(0,.5,3,.5,0x4deed4);
   const target=ball(0,.6,0,.6,0xffae39,1.4);
+  const touch=kit.handheld?.steering(document.querySelector('canvas'),(x,y)=>{
+    if(x||y)player.v.set(x*12,0,y*12);
+  });
+  const look=kit.atelier?.paintProps([player.mesh],'#4deed4',kit.palette[0].color);
+  if(kit.weather)scene.fog=new THREE.FogExp2(scene.background,.01+.018*kit.light.rain);
+  const voices=kit.soundscape?.voicePool(8);
+  let audio;
+  function impact(speed){
+    if(!audio||speed<.2)return;
+    const tone=audio.createOscillator(),g=audio.createGain();
+    tone.frequency.value=130+Math.min(400,speed*12);
+    g.gain.setValueAtTime(.04,audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.08);
+    tone.connect(g).connect(audio.destination);tone.start();tone.stop(audio.currentTime+.09);
+    voices.track(tone,'impact');
+  }
   function reset(){
+    touch?.cancel();voices?.cancel('impact');
     player.p.set(0,.5,3);target.p.set(0,.6,0);
     for(const b of [player,target])b.v.set(0,0,0);
     status.textContent='${zh?'准备':'Ready'}';
   }
   document.querySelector('#reset').onclick=reset;reset();
   return {
-    drag:1.5,
+    drag:1.5,fps:kit.mobile?.fps,
     pointer(type,point){
       if(type!=='pointerdown'||!point)return;
+      if(voices&&window.AudioContext){audio??=new AudioContext();audio.resume();}
       player.v.copy(point).sub(player.p).setY(0).multiplyScalar(4).clampLength(0,18);
       status.textContent='${zh?'滑行':'Sliding'}';
     },
-    hit(a,b,speed){status.textContent='${zh?'碰撞':'Contact'} · '+speed.toFixed(1)},
+    hit(a,b,speed){impact(speed);status.textContent='${zh?'碰撞':'Contact'} · '+speed.toFixed(1)},
     after(){if(Math.hypot(target.p.x,target.p.z)>2.1)status.textContent='${zh?'出圈':'Out'}'}
   };
 });

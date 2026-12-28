@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-corona-lens",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-corona-lens/index.mjs",
+  "sha256": "f26a1d36b133d1d8f9f0b32fef47a36b936a723e1c0670dc349c4c02df5b1a1d",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0bb57d80f7dde092f2ab765c10c20260828494fb0cf6949642e1f6a686be7e52",
+    "index.mjs": "f26a1d36b133d1d8f9f0b32fef47a36b936a723e1c0670dc349c4c02df5b1a1d",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

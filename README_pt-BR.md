@@ -87,6 +87,20 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
 ## 📰 Novidades
 
+- **2026-12-29** 🧩 **Um só [Harness](harness/capabilities/README.md) para jogos novos e projetos existentes.** O agente agora pode combinar **19 ferramentas**, incluindo [oito de produção](harness/cli/lib/project/production/STUDIO.md) e [as cinco adicionadas em 28 de dezembro](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Experimente “3D racing in heavy rain with touch steering and cloud saves”. O `ga start` seleciona física, clima, controles por toque e um backend local para salvar o progresso. Em projetos existentes, use `ga project compose` para gerar os mesmos arquivos editáveis. Peça uma chuva de meteoros e o agente escolhe um dos [30 efeitos WebGL2](harness/capabilities/README.md#webgl2-effects) sem interferir nos controles do jogo.
+
+  🎮 **Aproveite a lógica do seu jogo.** O agente lê o código de jogos Web e [conecta os controles de toque às ações e à reinicialização](harness/capabilities/README.md#automatic-gameplay-callbacks). Em projetos [Godot, Unity e Unreal](harness/capabilities/README.md#native-game-scripts), use `ga project bind` para conferir os scripts e componentes identificados, aplicar as alterações ou desfazê-las.
+
+  🧪 Em Space Shooter 3D, feito em Godot, aumentar a velocidade de 10 para 14 fez a nave percorrer 2,8 unidades em vez de 2 em 12 passos de física. Em Rolling Ball, feito em Unity, coletamos os oito itens e vencemos. No Unreal, verificamos apenas a edição do código e a reversão.
+
+  🎬 **Mude a cor de um personagem uma vez. As duas cenas são atualizadas e as posições ajustadas pelo artista ficam intactas.**
+
+  🎙️ **Quais cenas precisam de um novo corte depois de regravar uma fala?** [Identifique falas longas demais, glifos ausentes e legendas que não cabem na tela](harness/cli/lib/project/production/STUDIO.md#localization-handoff). Use a gravação para animar a boca e reduza o som ambiente durante o diálogo. O jogador pode pular a cena e retomar o controle ou carregar uma partida salva no meio da cena.
+
+  🏗️ **O café fica de pé sem três paredes e duas colunas?** Em uma cópia de teste de WRECK IT!, a [física 3D](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) registrou 12 impactos e o jogo concedeu 1.000 pontos pelo contrato. Também testamos suspensão, corte de cordas, tecidos e flutuação a 30, 60 e 120 Hz.
+
+  🌲 **Meça o efeito das otimizações no jogo.** [Testes automatizados em cinco jogos existentes](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) cobriram toques simultâneos, cancelamento de gestos e reprodução de partidas salvas. Com a mesma câmera na última fase de Air Mail, o descarte por região reduziu em 38% os triângulos enviados para renderização. Em outro [teste com 10.000 recursos](harness/cli/lib/project/production/STUDIO.md#asset-change-review), só quatro precisaram ser recompilados. Os resultados para Web e Godot foram idênticos aos das compilações completas.
+
 - **2026-12-28** 🚀 **Ferramentas de estúdio para quem desenvolve jogos por conta própria.** Combine as [cinco ferramentas](harness/cli/lib/workshop/README.md) ou integre ao projeto atual só a ferramenta de que sua equipe precisa.
   - Busque soluções de design por gênero, analise a retenção de jogadores e agende eventos. Use um backend local para oferecer salvamento na nuvem e guildas, crie árvores de comportamento para NPCs e detecte conflitos entre assets antes de uma build incremental.
   - Testamos as ferramentas em 24 jogos. Em 13 deles, [simulamos 416 partidas por estratégia com as mesmas sementes](harness/cli/lib/workshop/README.md#compare-game-strategies). As estratégias de IA adaptadas a cada jogo venceram 392 partidas, as originais venceram 376 e a estratégia genérica venceu 30.
@@ -105,10 +119,10 @@ Em [Twelve Months at the Bank][play-monetary], você define os juros. E se compr
 
   🔒 Agora você pode [relatar uma vulnerabilidade em particular](https://github.com/HKUDS/Game-Anything/security/advisories/new) pelo GitHub.
 
-- **2026-12-26** 🕹️ **Jogue com amigos em redes diferentes.** Crie um jogo cooperativo em tempo real ou por turnos com `ga online init` e compartilhe um link temporário via [Cloudflare ou Pinggy](#jogue-com-alguém-em-outro-computador). Seus amigos entram pelo navegador e têm 30 segundos para se reconectar. Com [`ga online add`](integrations/skills/ga-online/SKILL.md), confira as mudanças antes de adicionar o modo multijogador e mantenha as regras e o modo solo. Use [`ga environment`](integrations/skills/ga-environment/SKILL.md) para empacotar uma cena do Godot sem interface gráfica ou só as regras como tarefa com controle de versão. Repita as ações em JavaScript e Python para verificar sucesso, falha e interrupção pelo limite de passos. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
-
 <details>
 <summary>Ver atualizações anteriores</summary>
+
+- **2026-12-26** 🕹️ **Jogue com amigos em redes diferentes.** Crie um jogo cooperativo em tempo real ou por turnos com `ga online init` e compartilhe um link temporário via [Cloudflare ou Pinggy](#jogue-com-alguém-em-outro-computador). Seus amigos entram pelo navegador e têm 30 segundos para se reconectar. Com [`ga online add`](integrations/skills/ga-online/SKILL.md), confira as mudanças antes de adicionar o modo multijogador e mantenha as regras e o modo solo. Use [`ga environment`](integrations/skills/ga-environment/SKILL.md) para empacotar uma cena do Godot sem interface gráfica ou só as regras como tarefa com controle de versão. Repita as ações em JavaScript e Python para verificar sucesso, falha e interrupção pelo limite de passos. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **Reproduza falhas em menos quadros e detecte travamentos breves.** Em um teste no Godot, a [ferramenta de reprodução](harness/cli/lib/production/README.md#automated-play-and-reproduction) reduziu de 64 para 15 quadros o tempo de pressão do botão e reproduziu a mesma falha. Os [limites por trecho](harness/cli/lib/production/README.md#performance-comparison-and-optimization) barraram uma versão mais rápida no geral porque uma ação ultrapassou 12 ms nas cinco execuções. A [auditoria da economia](harness/cli/lib/project/README.md#audit-a-game-economy) identifica a primeira compra que o saldo não cobre e permite visualizar e desfazer edições em CSV ([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 

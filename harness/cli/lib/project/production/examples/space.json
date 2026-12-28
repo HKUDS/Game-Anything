@@ -1,0 +1,7 @@
+{
+  "step":0.011111111111111112,"maxSteps":12,
+  "vehicle":{"halfSize":[0.58,0.23,1],"mass":160,"wheel":0.24,"travel":0.31,"drive":460,"steer":0.48},
+  "fabric":{"spacing":0.21,"mass":0.04,"radius":0.034,"maxNodes":512},
+  "water":{"cells":32,"spacing":0.5,"speed":3,"damping":1.4},
+  "impact":{"speed":4,"radius":0.09,"mass":0.25,"ttl":2}
+}

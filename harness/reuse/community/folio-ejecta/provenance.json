@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-ejecta",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-ejecta/index.mjs",
+  "sha256": "b9a7a3add824039687d788e9c0fd4bdb7d7404343029ba930034fb4bb7c8fb7c",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "0565cba33825faebbb8d94b6b7e6bf500f5240d1f8fee51d01b4e5c8ac285d46",
+    "index.mjs": "b9a7a3add824039687d788e9c0fd4bdb7d7404343029ba930034fb4bb7c8fb7c",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

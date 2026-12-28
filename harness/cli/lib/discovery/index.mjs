@@ -1,3 +1,4 @@
+import {routesFor} from '../../../capabilities/routes.mjs';
 import {withSourceEvidence} from './rule-facts.mjs';
 import {startSupply} from '../../../../gamehub/capabilities/start-supply.mjs';
 import {requestedMechanism,relevance} from './relations.mjs';
@@ -19,7 +20,7 @@ export async function discoverCapabilities(request, options = {}) {
     [k,gameplayTerms((facts[k] ?? []).join(' '))]));
   const focus = new Set(Object.values(facets).flat());
   const lessons = relevantLessons(options.lessons,options.context ?? {},options.retrieved);
-  const base = {schemaVersion:1, request, intent, candidates:[], limitations:[], catalogRevision:null};
+  const base = {schemaVersion:1, request, intent, routes:routesFor(request), candidates:[], limitations:[], catalogRevision:null};
   const input = options.catalog;
   let catalog;
   try {

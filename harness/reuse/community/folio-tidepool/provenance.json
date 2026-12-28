@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-tidepool",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-tidepool/index.mjs",
+  "sha256": "c5f2b2cee5d550ff281fb63ca372865c2ff443bf878fc798b9e3cb0f45d7e463",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "fec14e69428b7a0a4d611864abe98292b3e77e66a4c34130913e18efa55c0a8e",
+    "index.mjs": "c5f2b2cee5d550ff281fb63ca372865c2ff443bf878fc798b9e3cb0f45d7e463",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

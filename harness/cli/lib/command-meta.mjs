@@ -20,9 +20,9 @@ export const commands = {
   help: ['', 'Show commands and usage.', 'all'],
   kit: ['<dir> <name>', 'Add scene (offline Three.js), object-storage or pointer-drag to a game. Preserve local edits.', 'json'],
   where: ['[dir]', 'Print the installed harness directory, or use --timing with a game directory for observed stage intervals.', 'timing json'],
-  start: ['<dir> "<request>"', 'Use --mode native|guided|auto and optional --model. Start a game from the person\'s exact words, or polish an existing game in a folder with ga.json.', 'mode= model= lang= again polish-scope= polish-from= json',
+  start: ['<dir> "<request>"', 'Use --mode native|guided|auto and optional --model. Start a game from the person\'s exact words, or polish an existing game in a folder with ga.json.', 'mode= model= lang= again recipe= trusted-package informed polish-scope= polish-from= json',
     'Run npx --no-install ga next <dir> after each step. For polish, use --polish-scope specified|clarify and override the first affected stage with --polish-from concept|style|slice. Use --again for a second game on the same topic.'],
-  next: ['<dir>', 'Check the current step of a game started with ga start and print what to do next. Use --all for the full current-stage checklist.', 'all json preview delivered= classroom-export= classroom-link=',
+  next: ['<dir>', 'Check the current step of a game started with ga start and print what to do next. Use --all for the full current-stage checklist.', 'all json preview trusted-package informed delivered= classroom-export= classroom-link=',
     'For the classroom first play, use --classroom-export zip|html or --classroom-link <student-url> with the route described by ga export --help. After hand-over, use --delivered <package-relative JSON receipt> to record the verified file or link and current build.'],
   init: ['<dir>', 'Create a game from a template, or adopt one into a project after the owner picks a concept and the art route is recorded.',
     'id= title= engine= template= from= catalog= theme= pack= content= knowledge= title-zh= style= style-overrides= adopt realtime',
@@ -129,8 +129,10 @@ export const commands = {
   ...Object.fromEntries(['review', 'art-review', 'blind'].map((kind) => [`session ${kind}`,
     ['[<dir>]', 'Prepare or import an independent review.', review]])),
   'session role': ['<dir>', 'Prepare a studio role session.', roles],
-  'project capabilities': ['', 'List installed project plugins and versioned operations.', 'json'],
-  'project invoke': ['', 'Run --tool and --operation from --input. Use --out for a new bundle. Trusted art accepts --derive, --blend, --motion and --target, or --model and --low with --trusted-package.', 'tool= operation= input= out= derive blend= motion= target= model= low= trusted-package json'],
+  'project capabilities': ['', 'List installed plugins and creation tools. Filter routes with --brief. Include skills, commands and reuse modules with --all.', 'all brief= json'],
+  'project bind': ['<dir>', 'Bind Web callbacks or native gameplay scripts (--brief, --source). Use --preview, --api <global> or --undo.', 'preview api= brief= source= input= expect= undo json'],
+  'project compose': ['', 'Preview --input recipe.json or --brief text. Inspect an existing game with --dir. Use --out for fresh editable bundles.', 'input= brief= dir= out= trusted-package informed json'],
+  'project invoke': ['', 'Run --tool and --operation from --input. Use --out for a new bundle. Trusted art accepts --derive, --blend, --motion and --target, or --model and --low with --trusted-package.', 'tool= operation= input= dir= out= derive blend= motion= target= model= low= trusted-package json'],
   'project inspect': ['<dir>', 'Read project metadata without running scripts.', 'json'],
   'project plan': ['<dir>', 'Preview a registered --tool and --operation from --input.', 'tool= operation= input= out= json'],
   'world benchmark': ['<dir>', 'Measure a trusted baked archipelago offscreen on Apple Silicon. Requires the official Godot 4.7.2 universal editor. No visible fallback.', 'trusted-package out= json'],
@@ -153,6 +155,26 @@ export const commands = {
     'Use --preview for an untested player ZIP. Publishing a tested ZIP requires the independent host review. A failed exact listing is withdrawn with exit 1.'],
 };
 
+for (const command of ['start','next','reuse','init']) commands[command][2] += ' offline revision=';
+commands.next[2] += ' select-lesson=';
+commands.next[3] += ' Use --select-lesson <id> to record a repair choice for the current failed route. Rebuild and run ga next to check it.';
+for (const command of ['start','next']) commands[command][2] += ' catalog=';
+for (const command of ['start','next','reuse']) {
+  commands[command][2] += ' lesson-workspace= lesson-case= lesson-platform=';
+  commands[command][3] += ' Read applicable local lessons with --lesson-workspace <directory> --lesson-case <id> --lesson-platform <device>.';
+}
+commands.reuse[2] += ' freeze-request start= adopt= experience-platform= inspect= source-root= derive= changes= as= params= compose= explore= compare= abandon= plan= entry= symbol=';
+commands.reuse[3] += ' Use --start <id> for an optional executable start shown by ga next. Add --freeze-request to explicitly freeze an untouched single creation request verbatim. Explore before freezing with --explore <id> or --compare <id> --params <JSON containing initial and choices>. Use --symbol <name> for isolated extraction and --entry <path> for an ambiguous ID. Choose --adopt <ids> after freezing (--use retains legacy preselection), --abandon <id> to decline, or --plan <composition.json> to validate connections. With --observe, add --experience-platform desktop|phone|tablet and --evidence-dir <runs> to save paired-run evidence. Inspect --inspect <id> [--source-root <local-root>] [--params <JSON>]. After installation use --derive <id> --as <new-id> --changes <JSON-file> or --compose <id,id>.';
+commands.verify[2] += ' quick';
+commands.verify[3] += ' Use --quick for local diagnostics only. Full verification always reruns.';
+commands.serve[2] += ' feedback';
+commands.serve[3] += ' Add --feedback for a background diagnostic replay.';
+commands.start[2] += ' discover opening= feedback';
+commands.start[3] += ' Use --recipe <json> for explicit inputs or --recipe none to skip automatic production tools. No game entry by default. --opening ID or --opening spatial installs your choice. --feedback requests a diagnostic replay. --discover explicitly runs legacy matching.';
+commands.next[2] += ' parts openings source= media feedback try= study= against= fork= back= prefer= because= discover experience-report= improvement-report=';
+commands.next[3] += ' Request a diagnostic replay with --feedback. List local opening IDs with --openings, reviewed code with --parts, inspect an offered source archive as inert text with --source ID. List the current creation’s offered assets with --media --json for GameHub assets and sources. Play your own inputs with --try JSON (selectors, waits up to 10000 ms each, {"key":"ArrowLeft","hold":450} for sustained steering, key or click/stroke objects, or named arrays). Wrap inputs in {"routes":["#start"],"frames":true,"video":true} for step images and WebM. --try again replays the last inputs. Use --study bridge|glider|garden|starter-id to play a reference in isolation, optionally with --try JSON. Use --try again --against ID to replay a saved session, --fork ID for a separate editable copy, --back ID to recover a played game, or --prefer before|after --because TEXT to remember a comparison locally. Revisit candidates with --discover. Read detached observations with --experience-report <absolute-file> and --improvement-report <file>.';
+commands.init[1] = 'Create or adopt a local game, a pinned source archive or a template. Existing staged projects retain their recorded decisions.';
+
 const parents = new Set(['production', 'godot', 'unity', 'unreal', 'project', 'world', 'style', 'content', 'registry', 'assets', 'art', 'session', 'mod', 'starter']);
 const minOptional = (usage) => usage.split(' ').filter((word) => word.startsWith('<') || word.includes('|')).length;
 const maxPositionals = (usage) => usage.split(' ').filter(Boolean).length;
@@ -170,7 +192,7 @@ const HELP_GROUPS = [
   ['Unreal Engine', Object.keys(unrealCommands)],
   ['Unity editor and runtime', Object.keys(unityCommands)],
   ['Godot editor and runtime', Object.keys(godotCommands)],
-  ['Native projects', ['project capabilities', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
+  ['Native projects', ['project capabilities', 'project compose', 'project bind', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
   ['Mods for games you own', ['mod match', 'mod init', 'mod remix', 'mod plan', 'mod build', 'mod verify', 'mod release']],
 ];
 

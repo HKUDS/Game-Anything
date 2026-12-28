@@ -20,7 +20,7 @@ export async function getCreationContext(project, options = {}) {
   const catalog=options.catalog?.modules ? {index:options.catalog} : options.catalog;
   await advanceCreation(status,{...options,catalog,record:false});
   const {loop,discovery,improvement,advice,limitations,starts,candidates,coverage,lessons,memory,gameplayIntent}=status;
-  return {loop,stage:creationStage(status.current.id,options.discover),request:flow.request,
+  return {loop,...(status.workflows&&{workflows:status.workflows}),...(status.creationKit&&{creationKit:status.creationKit}),stage:creationStage(status.current.id,options.discover),request:flow.request,
     originalRequest:flow.originalRequest ?? flow.request,lang:flow.lang,round:flow.round ?? 1,
     discovery,improvement,advice,limitations,starts,candidates,coverage,lessons,memory,gameplayIntent};
 }

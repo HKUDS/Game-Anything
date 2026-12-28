@@ -87,6 +87,20 @@
 
 ## 📰 소식
 
+- **2026-12-29** 🧩 **새 게임과 기존 프로젝트에 같은 [하네스](harness/capabilities/README.md)를 사용합니다.** 이제 에이전트는 [제작 도구 8개](harness/cli/lib/project/production/STUDIO.md)와 [12월 28일에 추가된 5개](harness/capabilities/README.md#workshop-tools-in-a-creation-round)를 포함해 **총 19개 도구** 중 필요한 도구를 조합합니다. “3D racing in heavy rain with touch steering and cloud saves”를 입력하면 `ga start`가 물리, 날씨, 터치 조작, 로컬 저장 백엔드를 선택합니다. 기존 프로젝트에서도 `ga project compose`로 같은 파일을 생성하고 편집할 수 있습니다. 유성우를 요청하면 에이전트가 [WebGL2 효과 30종](harness/capabilities/README.md#webgl2-effects) 중 알맞은 효과를 골라 기존 조작을 유지한 채 적용합니다.
+
+  🎮 **기존 게임 로직을 그대로 활용하세요.** 에이전트가 웹 게임 소스를 읽고 터치 버튼을 [기존 동작과 초기화 콜백에 자동으로 연결합니다](harness/capabilities/README.md#automatic-gameplay-callbacks). [Godot, Unity, Unreal 프로젝트](harness/capabilities/README.md#native-game-scripts)에서는 `ga project bind`로 감지한 스크립트와 컴포넌트, 변경 내용을 미리 보고 적용하거나 되돌릴 수 있습니다.
+
+  🧪 Godot 게임 Space Shooter 3D에서 속도를 10에서 14로 올리자 물리 프레임 12회 동안 이동한 거리가 2에서 2.8로 늘었습니다. Unity 게임 Rolling Ball에서는 아이템 8개를 모두 모아 클리어했습니다. Unreal은 소스 수정과 복원만 검증했습니다.
+
+  🎬 **캐릭터 색상을 한 번 바꾸면 두 장면에 모두 반영되고, 아티스트가 직접 잡은 위치는 그대로 유지됩니다.**
+
+  🎙️ **대사를 다시 녹음하면 어느 장면을 다시 편집해야 할까요?** [장면보다 긴 대사, 누락된 글리프, 자막 넘침을 확인하세요](harness/cli/lib/project/production/STUDIO.md#localization-handoff). 녹음에 맞춰 입을 움직이고 대화 중에는 환경음을 낮출 수 있습니다. 플레이어는 연출을 건너뛰고 바로 조작하거나 저장한 장면 중간부터 이어갈 수 있습니다.
+
+  🏗️ **벽 세 개와 기둥 두 개를 철거해도 카페가 버틸까요?** WRECK IT! 테스트 사본에서 [3D 물리](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d)가 충돌 12회를 기록했고 게임은 계약 완료로 1,000점을 부여했습니다. 차량 서스펜션, 밧줄 절단, 천과 부력도 30, 60, 120 Hz에서 테스트했습니다.
+
+  🌲 **실제 게임에서 최적화 효과를 측정했습니다.** [기존 게임 5종의 자동화 테스트](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials)로 멀티터치 충돌, 제스처 취소, 저장 상태 재생을 확인했습니다. Air Mail 마지막 레벨의 같은 시점에서 공간 분할 컬링으로 렌더링에 제출한 삼각형 수가 38% 줄었습니다. 별도의 [에셋 10,000개 빌드 테스트](harness/cli/lib/project/production/STUDIO.md#asset-change-review)에서는 4개만 다시 빌드했고 Web과 Godot 모두 전체 빌드와 결과가 같았습니다.
+
 - **2026-12-28** 🚀 **혼자 게임을 개발해도 전문 개발팀의 도구를 쓸 수 있습니다.** [다섯 가지 도구](harness/cli/lib/workshop/README.md)를 함께 쓰거나 팀에 필요한 도구 하나만 골라 기존 프로젝트에 연결하세요.
   - 장르별 게임 설계 방법을 찾고, 플레이어 잔존율을 분석하고, 이벤트 일정을 잡아 보세요. 로컬 백엔드로 클라우드 저장과 길드 기능을 추가하고, NPC 행동 트리를 만들고, 증분 빌드 전에 에셋 충돌을 확인할 수 있습니다.
   - 게임 24개에서 도구를 테스트했습니다. 그중 13개에서 [같은 시드를 사용해 각 전략을 416판씩 시뮬레이션한 결과](harness/cli/lib/workshop/README.md#compare-game-strategies), 게임별 맞춤 AI 전략은 392승, 기존 전략은 376승, 범용 전략은 30승을 거뒀습니다.
@@ -105,10 +119,10 @@
 
   🔒 GitHub에서 [보안 취약점을 비공개로 신고](https://github.com/HKUDS/Game-Anything/security/advisories/new)할 수 있습니다.
 
-- **2026-12-26** 🕹️ **서로 다른 네트워크에서도 친구와 함께 플레이하세요.** `ga online init`으로 실시간 협동 또는 턴제 게임을 만들고 [Cloudflare나 Pinggy](#다른-컴퓨터에-있는-친구와-플레이하기)로 임시 초대 링크를 공유하세요. 친구는 브라우저로 참가하고 연결이 끊겨도 30초 안에 재접속할 수 있습니다. [`ga online add`](integrations/skills/ga-online/SKILL.md)로 기존 규칙과 싱글플레이 모드를 유지하면서 멀티플레이 변경 사항을 미리 확인하세요. [`ga environment`](integrations/skills/ga-environment/SKILL.md)로 헤드리스 Godot 씬이나 게임 규칙을 버전별 과제로 패키징하고 JavaScript와 Python에서 같은 입력을 재생해 성공, 실패, 단계 수 제한에 따른 중단을 확인하세요. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
-
 <details>
 <summary>이전 업데이트 보기</summary>
+
+- **2026-12-26** 🕹️ **서로 다른 네트워크에서도 친구와 함께 플레이하세요.** `ga online init`으로 실시간 협동 또는 턴제 게임을 만들고 [Cloudflare나 Pinggy](#다른-컴퓨터에-있는-친구와-플레이하기)로 임시 초대 링크를 공유하세요. 친구는 브라우저로 참가하고 연결이 끊겨도 30초 안에 재접속할 수 있습니다. [`ga online add`](integrations/skills/ga-online/SKILL.md)로 기존 규칙과 싱글플레이 모드를 유지하면서 멀티플레이 변경 사항을 미리 확인하세요. [`ga environment`](integrations/skills/ga-environment/SKILL.md)로 헤드리스 Godot 씬이나 게임 규칙을 버전별 과제로 패키징하고 JavaScript와 Python에서 같은 입력을 재생해 성공, 실패, 단계 수 제한에 따른 중단을 확인하세요. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
 - **2026-12-25** 🎮 **더 짧은 입력으로 버그를 재현하고 순간적인 끊김을 찾아냅니다.** Godot 테스트에서 [재생 도구](harness/cli/lib/production/README.md#automated-play-and-reproduction)는 버튼을 누르는 시간을 64프레임에서 15프레임으로 줄여도 같은 버그를 재현했습니다. [구간별 성능 검사](harness/cli/lib/production/README.md#performance-comparison-and-optimization)는 전체적으로 더 빠르지만 한 동작이 다섯 번 모두 12ms를 넘긴 빌드를 걸러냈습니다. [게임 경제 검사](harness/cli/lib/project/README.md#audit-a-game-economy)로 처음 잔액이 부족해지는 구매를 찾고 CSV 수정을 미리 보거나 되돌릴 수도 있습니다([#100](https://github.com/HKUDS/Game-Anything/pull/100)).
 

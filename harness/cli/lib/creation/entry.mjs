@@ -1,3 +1,4 @@
+import {projectKit} from '../../../capabilities/creation.mjs';
 import {mkdirSync,existsSync,readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -41,6 +42,7 @@ async function adoptGame(root,source,origin,build,freeze,credit) {
   const {templateGate}=await import('../flow.mjs');
   await adoptTarget(root,{from:source,id:target.id,title:target.title},
     (draft,options,log)=>initGame(repo,draft,options,log),()=>{},()=>templateGate(root));
+  projectKit(root,{install:true});
   recordAction(root,'adopted',credit ?? {kind:'game',id:origin,buildDigest:build});
   return {origin,build,entry:JSON.parse(readFileSync(path.join(root,'ga.json'))).entry,
     next:'Play the inherited version. Replace the source goal and rules, update title, RUN.md and play.steps. Retain credits.'};

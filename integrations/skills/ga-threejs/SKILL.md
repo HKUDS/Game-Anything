@@ -3,6 +3,12 @@ name: ga-threejs
 description: Build an offline Three.js or WebGL game with playable scale, readable depth, local modules, lighting, procedural scenery and reliable camera movement. 三维场景、3D 网页游戏、离线依赖、空间辨识。 Not for unrelated server development.
 ---
 
+For a requested [WebGL2 effect](../../../harness/capabilities/README.md#webgl2-effects),
+use the effects builder. Match the brief to creation.choices under effects
+or pass its exact folio ID. For existing Web games preview and apply the
+managed binding yourself when the entry is safe. Check the actual overlay,
+game input and frame cost. Keep the MIT notice and avoid double mounting.
+
 # Make the next move legible in 3D
 
 Pick one approach where the player must judge distance. Put a familiar object on the ground near the decision point. A shadow or a base ring can reveal which surface a floating object belongs to. Bloom alone rarely will.
