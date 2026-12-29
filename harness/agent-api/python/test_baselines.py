@@ -1,5 +1,6 @@
 """Exercise baseline training and the public arena and run-card entry points."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -72,6 +73,36 @@ def test_learned_policies_reject_ambiguous_v1_action_slots(tmp_path, policy, tab
     assert result.stdout == ""
     assert "ga.baselines.v1: action slots are ambiguous" in result.stderr
     assert "Refit with harness/agent-api/baselines/train.py" in result.stderr
+
+
+def test_objection_ppo_identity_tracks_its_own_checkpoint(tmp_path):
+    checkpoint = tmp_path / "policy.json"
+    other = tmp_path / "tabular.json"
+    other.write_text("{}", encoding="utf-8")
+
+    def replay(name, baseline=""):
+        trace = tmp_path / f"{name}.json"
+        cli("arena", ROOT / "games/objection", "--policies", str(BASELINES / "objection_ppo.py"),
+            "--split", "heldout", "--seeds", "400001", "--difficulty", "1",
+            "--scenario", "convenience-receipt", "--trace", trace, GA_PYTHON=sys.executable,
+            GA_OBJECTION_PPO_MODEL=str(checkpoint), GA_BASELINE_MODEL=baseline)
+        arena = read_json(trace)
+        frames = arena["table"][0]["episodes"][0]["trace"]["frames"]
+        decisions = (frame["decisions"]["player"] for frame in frames)
+        ruling = next(d for d in decisions if d["observation"]["phase"] == "decide")
+        return arena["policies"][0], ruling
+
+    model = {"format": "ga.objection.ppo.v1", "logits": {}}
+    checkpoint.write_text(json.dumps(model), encoding="utf-8")
+    first, ruling = replay("first")
+    question = [ruling["observation"][field] for field in ("taskId", "act", "question")]
+    model["logits"][json.dumps(question, ensure_ascii=False, separators=(",", ":"))] = {"leading": 1}
+    checkpoint.write_text(json.dumps(model), encoding="utf-8")
+    changed, new_ruling = replay("changed")
+    assert new_ruling["move"] != ruling["move"]
+    assert changed["policyId"] != first["policyId"]
+    assert changed["modelSha256"] == hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    assert replay("both", str(other))[0] == changed
 
 
 def test_llm_replay_uses_seat_inputs_and_requires_provider_opt_in(tmp_path):

@@ -120,6 +120,7 @@ export async function policyIdentity(name, dir, manifest) {
       }
     }
   }
+  let model;
   if (builtin) {
     hashes.set(file, sha256(await readFile(file)));
     if (name === 'random') {
@@ -132,8 +133,11 @@ export async function policyIdentity(name, dir, manifest) {
     if (['greedy.py', 'q-learning.py', 'random-policy.py'].includes(path.relative(baselines, file))) {
       await capture(path.join(baselines, 'policy.py'));
     }
+    if (file.endsWith('.py')) {
+      const isObjectionPpo = path.relative(path.join(baselines, 'objection_ppo.py'), file) === '';
+      model = isObjectionPpo ? process.env.GA_OBJECTION_PPO_MODEL : process.env.GA_BASELINE_MODEL;
+    }
   }
-  const model = file.endsWith('.py') && process.env.GA_BASELINE_MODEL;
   const modelSha256 = model ? sha256(await readFile(model)) : undefined;
   const files = [...hashes].map(([input, hash]) => [path.relative(path.dirname(file), input), hash]).sort();
   return { id: name, policyId: 'sha256:' + sha256(JSON.stringify([builtin ? name : null, files, modelSha256])),
