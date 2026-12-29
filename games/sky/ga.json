@@ -23,8 +23,9 @@
   "orientation": "any",
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "zh-CN",
     "dir": "game/i18n"

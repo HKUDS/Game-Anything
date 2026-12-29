@@ -1267,7 +1267,7 @@
     const target = e.target.closest('[data-ga-action]');
     if (target) { act(target.getAttribute('data-ga-action')); return; }
   });
-  document.getElementById('lang').addEventListener('click', () => { I.set(I.lang === 'en' ? 'zh-CN' : 'en'); layout(); });
+  document.getElementById('lang').addEventListener('click', () => { I.set(I.other()); layout(); });
   document.getElementById('again').addEventListener('click', () => restart(S().seed));
   document.getElementById('newNight').addEventListener('click', () => restart((S().seed % 100000) + 1));
   function restart(seed) {

@@ -3,7 +3,8 @@
 (() => {
   const params = new URLSearchParams(location.search);
   const base = document.currentScript.src;
-  let lang = params.get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
+  const autoLang = (requested, fallback = 'en') => ['en', 'zh-CN', 'vi'].includes(requested) ? requested : (navigator.language?.startsWith('vi') ? 'vi' : navigator.language?.startsWith('zh') ? 'zh-CN' : navigator.language?.startsWith('en') ? 'en' : fallback);
+  let lang = autoLang(params.get('lang'));
   let table = {};
   const listeners = [];
 

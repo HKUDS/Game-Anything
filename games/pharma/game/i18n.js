@@ -1,14 +1,15 @@
 // Locale tables for both languages load up front so the in-game switch keeps the running night.
 (() => {
   const requested = new URLSearchParams(location.search).get('lang');
+  const autoLang = (requested, fallback = 'en') => ['en', 'zh-CN', 'vi'].includes(requested) ? requested : (navigator.language?.startsWith('vi') ? 'vi' : navigator.language?.startsWith('zh') ? 'zh-CN' : navigator.language?.startsWith('en') ? 'en' : fallback);
   const base = document.currentScript.src;
   const load = (lang) => fetch(new URL(`i18n/${lang}.json`, base)).then((response) => {
     if (!response.ok) throw new Error(`Cannot load locale ${lang}: HTTP ${response.status}`);
     return response.json();
   });
-  window.GAI18n = Promise.all([load('en'), load('zh-CN')]).then(([en, zh]) => {
-    const tables = { en, 'zh-CN': zh };
-    const state = { lang: requested === 'zh-CN' ? 'zh-CN' : 'en' };
+  window.GAI18n = Promise.all([load('en'), load('zh-CN'), load('vi')]).then(([en, zh, vi]) => {
+    const tables = { en, 'zh-CN': zh, vi };
+    const state = { lang: autoLang(requested) };
     function t(key, vars = {}) {
       const table = tables[state.lang];
       if (!Object.hasOwn(table, key)) throw new Error(`Missing ${state.lang} translation: ${key}`);
@@ -22,7 +23,7 @@
     }
     t.lang = () => state.lang;
     t.set = (lang) => {
-      state.lang = lang === 'zh-CN' ? 'zh-CN' : 'en';
+      state.lang = ['en', 'zh-CN', 'vi'].includes(lang) ? lang : 'en';
       const url = new URL(location.href);
       url.searchParams.set('lang', state.lang);
       history.replaceState(null, '', url);

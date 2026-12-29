@@ -27,7 +27,7 @@ let genreKey = null;
 // ---------- small helpers ----------
 
 const titleOf = (game) => game.titles?.[lang] ?? game.titles?.[game.defaultLocale] ?? game.id;
-const localText = (value) => (typeof value === 'string' ? value : value?.[lang]) || '';
+const localText = (value) => (typeof value === 'string' ? value : value?.[lang] ?? value?.en) || '';
 
 /** Allow same-origin relative URLs and absolute http(s) URLs only. */
 function safeUrl(value, { external = false } = {}) {
@@ -622,25 +622,26 @@ async function partsShelf() {
   const parts=await response.json();
   if(!Array.isArray(parts)||!parts.length)return;
   const zh=lang==='zh-CN';
-  const L=(en,cn)=>zh?cn:en;
-  const local=record=>record[zh?'zh':'en'];
+  const L=(en,cn,vi)=>lang==='vi'?(vi??en):zh?cn:en;
+  const local=record=>record[lang==='vi'?'vi':zh?'zh':'en']??record.en;
   const nav=byId('parts-nav');
   nav.hidden=shelf.hidden=false;
-  nav.textContent=L('Components','取用组件');
-  shelf.append(element('h2',L('Editable components','可编辑组件')),
+  nav.textContent=L('Components','取用组件','Thành phần');
+  shelf.append(element('h2',L('Editable components','可编辑组件','Thành phần chỉnh sửa được')),
     element('p',L('Try a component in its own example, then import a pinned copy into your project.',
-      '先独立试用，再按指定版本导入自己的工程。')));
-  const online=element('a',L('Browse web components on AGX ↗','在 AGX 浏览网页组件 ↗'));
+      '先独立试用，再按指定版本导入自己的工程。',
+      'Thử một thành phần trong ví dụ của nó, rồi nhập một bản đã ghim phiên bản vào dự án của bạn.')));
+  const online=element('a',L('Browse web components on AGX ↗','在 AGX 浏览网页组件 ↗','Xem thành phần web trên AGX ↗'));
   online.href='https://agx.cool/#/gamehub/assets?type=source&cat=component';
   online.rel='noreferrer';
-  shelf.append(online,element('pre',L('ga component find "water" --agx','ga component find "水面" --agx')));
+  shelf.append(online,element('pre',L('ga component find "water" --agx','ga component find "水面" --agx','ga component find "water" --agx')));
   const search=element('input',null,'game-search');
   search.type='search';
-  search.placeholder=L('Find an action or engine','搜索用途或引擎');
+  search.placeholder=L('Find an action or engine','搜索用途或引擎','Tìm hành động hoặc engine');
   search.setAttribute('aria-label',search.placeholder);
   shelf.append(search);
   const list=element('div');
-  const msg=element('p',L('No matches. Try “Godot”.','没有匹配项，试试 Godot。'));
+  const msg=element('p',L('No matches. Try “Godot”.','没有匹配项，试试 Godot。','Không có kết quả khớp. Thử “Godot”.'));
   shelf.append(list,msg);
   for(const part of parts){
     if(!/^[a-z][a-z0-9-]*@\d+\.\d+\.\d+#[a-f0-9]{64}$/.test(part.ref))continue;
@@ -651,20 +652,20 @@ async function partsShelf() {
     const target=part.targets.map(t=>[t.adapter,t.tested.join('/'),t.platform].join(' ')).join(', ');
     panel.append(title,element('p',local(part.guide)),
       element('p',[part.authors.join(', '),target,Math.ceil(part.totalBytes/1024)+' KB',
-        L('Package checked ','包检查日期 ')+part.testedAt,L('Dependencies ','依赖 ')+part.dependencies.length].join(' · '),'parts-meta'),
+        L('Package checked ','包检查日期 ','Đã kiểm tra gói ')+part.testedAt,L('Dependencies ','依赖 ','Phụ thuộc ')+part.dependencies.length].join(' · '),'parts-meta'),
       element('p',local(part.failure)));
-    const terms=[['evaluate','Trial','试用'],['reuse','Reuse','复用'],['modify','Modify','修改'],
-      ['distribute','Redistribute','分发'],['commercial','Commercial','商用'],['environment','Environment','环境数据']];
-    panel.append(element('p',terms.map(([key,en,cn])=>(part.permissions[key]?'✓ ':'× ')+L(en,cn)).join('  ·  '),'parts-meta'));
-    if(part.parents.length)panel.append(element('p',L('Adapted from ','改编自 ')+part.parents.map(p=>p.id+'@'+p.version+' · '+p.authors.join(', ')+' · '+p.changes).join(' / ')));
+    const terms=[['evaluate','Trial','试用','Dùng thử'],['reuse','Reuse','复用','Tái sử dụng'],['modify','Modify','修改','Chỉnh sửa'],
+      ['distribute','Redistribute','分发','Phân phối lại'],['commercial','Commercial','商用','Thương mại'],['environment','Environment','环境数据','Dữ liệu môi trường']];
+    panel.append(element('p',terms.map(([key,en,cn,vi])=>(part.permissions[key]?'✓ ':'× ')+L(en,cn,vi)).join('  ·  '),'parts-meta'));
+    if(part.parents.length)panel.append(element('p',L('Adapted from ','改编自 ','Chuyển thể từ ')+part.parents.map(p=>p.id+'@'+p.version+' · '+p.authors.join(', ')+' · '+p.changes).join(' / ')));
     const inventory=element('details');
-    inventory.append(element('summary',L('Files and changes','文件清单与改动')),
+    inventory.append(element('summary',L('Files and changes','文件清单与改动','Tệp và thay đổi')),
       element('p',part.changes),element('pre',part.contents.map(f=>f.path+'  '+f.digest).join('\n')));
     panel.append(inventory);
     for(const [label,cmd] of [
-      [L('Try locally','本机试用'),'try '+part.ref],
-      [L('Import a copy','导入副本'),'install '+part.ref+' --out ./'+part.id+'-copy'],
-      [L('Report locally','本地报错'),'review '+part.ref+' --library mirror.json --status report --actor author --reason "..."']
+      [L('Try locally','本机试用','Thử tại máy'),'try '+part.ref],
+      [L('Import a copy','导入副本','Nhập một bản'),'install '+part.ref+' --out ./'+part.id+'-copy'],
+      [L('Report locally','本地报错','Báo cáo tại máy'),'review '+part.ref+' --library mirror.json --status report --actor author --reason "..."']
     ]){
       if(cmd.startsWith('try ')&&!part.permissions.evaluate)continue;
       if(cmd.startsWith('install ')&&!(part.permissions.modify&&part.permissions.reuse))continue;
@@ -672,15 +673,16 @@ async function partsShelf() {
       const code=element('code','ga component '+cmd);
       const copy=element('button',label,'button quiet');
       copy.onclick=async()=>{
-        try{await navigator.clipboard.writeText(code.textContent);copy.textContent=L('Copied','已复制');}
+        try{await navigator.clipboard.writeText(code.textContent);copy.textContent=L('Copied','已复制','Đã sao chép');}
         catch{const sel=getSelection();sel.selectAllChildren(code);}
       };
       row.append(copy,code);
       panel.append(row);
     }
     panel.append(element('p',L('Before reporting, create a local mirror once with ga component mirror --library mirror.json.',
-      '首次报错前，先运行 ga component mirror --library mirror.json 创建本机镜像。'),'parts-meta'));
-    const link=element('a',L('Link to this part','组件链接'));
+      '首次报错前，先运行 ga component mirror --library mirror.json 创建本机镜像。',
+      'Trước khi báo cáo, hãy tạo bản sao cục bộ một lần bằng ga component mirror --library mirror.json.'),'parts-meta'));
+    const link=element('a',L('Link to this part','组件链接','Liên kết tới thành phần này'));
     link.href='#'+panel.id;
     panel.append(link);
     list.append(panel);
@@ -691,9 +693,10 @@ async function partsShelf() {
   };
   search.oninput();
   const guide=element('details');
-  guide.append(element('summary',L('Contribute a variant','贡献改编版本')),
+  guide.append(element('summary',L('Contribute a variant','贡献改编版本','Đóng góp một biến thể')),
     element('p',L('Keep the upstream authors and exact reference in parents. Only listed files enter the review queue. No project is uploaded.',
-      '在 parents 保留上游作者与完整锁版引用。只有清单里的文件会进入本机待审队列，工程不会上传。')),
+      '在 parents 保留上游作者与完整锁版引用。只有清单里的文件会进入本机待审队列，工程不会上传。',
+      'Giữ nguyên tác giả gốc và tham chiếu đã ghim trong parents. Chỉ các tệp được liệt kê mới vào hàng đợi xét duyệt. Không dự án nào bị tải lên.')),
     element('pre','ga component mirror --library mirror.json\nga component preview --input extension.json --project ./part\nga component submit --input extension.json --project ./part --library mirror.json'));
   shelf.append(guide);
   function reveal(){

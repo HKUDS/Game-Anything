@@ -24,8 +24,9 @@
   "version": "0.1.1",
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -229,6 +230,44 @@
         "再加速50",
         "50",
         "加速50"
+      ]
+    },
+    "vi": {
+      "about": [
+        "giao hàng giữa các trạm vũ trụ",
+        "giao hàng trên quỹ đạo",
+        "lái tàu kéo chở hàng trên quỹ đạo",
+        "game giao hàng vũ trụ",
+        "giao hang vu tru",
+        "chở hàng giữa các trạm không gian"
+      ],
+      "goal": [
+        "giao hàng tới trạm Mustard",
+        "giao 630 kg tới Mustard",
+        "đưa hàng tới trạm Mù Tạt",
+        "giao đủ hàng cho trạm Mustard",
+        "giao hang toi tram Mustard"
+      ],
+      "firstAction": [
+        "đốt +200",
+        "200",
+        "tăng tốc 200",
+        "đốt 200",
+        "bấm tăng tốc 200"
+      ],
+      "confirmed": [
+        "quỹ đạo giãn ra",
+        "điểm cao nhất tăng lên",
+        "quỹ đạo dài ra rồi",
+        "đỉnh quỹ đạo cao hơn",
+        "quỹ đạo đã giãn"
+      ],
+      "nextAction": [
+        "đốt +50",
+        "50",
+        "tăng tốc 50",
+        "đốt thêm 50",
+        "tăng thêm 50 nữa"
       ]
     }
   },

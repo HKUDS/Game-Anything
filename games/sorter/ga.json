@@ -27,7 +27,8 @@
  "i18n": {
   "locales": [
    "zh-CN",
-   "en"
+   "en",
+   "vi"
   ],
   "default": "en",
   "dir": "game/i18n",
@@ -984,6 +985,44 @@
     "移除冒泡排序",
     "选牌或跳过"
    ]
+  },
+    "vi": {
+      "about": [
+        "sắp xếp thùng trong kho",
+        "thuật toán sắp xếp",
+        "chọn thuật toán sắp xếp",
+        "rô bốt sắp xếp thùng hàng",
+        "xếp thùng trên xe tải bằng rô bốt",
+        "thuat toan sap xep"
+      ],
+      "goal": [
+        "sắp xếp cả 8 xe tải",
+        "xếp xong mọi xe trước khi hết pin",
+        "sắp xếp tất cả xe tải",
+        "xếp 8 xe trước khi pin cạn",
+        "sap xep ca 8 xe tai"
+      ],
+      "firstAction": [
+        "sắp xếp chèn",
+        "bấm sắp xếp chèn",
+        "chơi thẻ sắp xếp chèn",
+        "thẻ insertion sort",
+        "chọn insertion sort"
+      ],
+      "confirmed": [
+        "xếp xong chỉ cân 6 lần",
+        "xe đã xếp xong",
+        "xe trả 11 điện",
+        "xếp xong trong 6 lần cân",
+        "đã sắp xếp xong"
+      ],
+      "nextAction": [
+        "chọn một thẻ",
+        "chọn thẻ cho bộ bài",
+        "loại bỏ sắp xếp nổi bọt",
+        "chọn thẻ hoặc bỏ qua",
+        "lấy một thẻ vào bộ"
+      ]
+    }
   }
- }
 }

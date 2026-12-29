@@ -164,7 +164,9 @@ function frame(now){
   scene(s,anim,mode==='ready');requestAnimationFrame(frame);
 }
 async function boot(){
-  const lang=new URLSearchParams(location.search).get('lang')?.startsWith('zh')?'zh-CN':'en';
+  const asked=new URLSearchParams(location.search).get('lang');
+  const lang=asked?.startsWith('vi')?'vi':asked?.startsWith('zh')?'zh-CN':asked?.startsWith('en')?'en'
+    :navigator.language?.startsWith('vi')?'vi':navigator.language?.startsWith('zh')?'zh-CN':'en';
   msg=await (await fetch('./i18n/'+lang+'.json')).json();
   document.documentElement.lang=lang;
   document.title=msg.title;

@@ -1,9 +1,10 @@
 import { CASE, REASONS } from './case.js';
 import { CASE_TWO, JURY_RECORD, revealUnits } from './case-two.js';
 import { receipt } from './i18n/receipt.en.js';
+import { receiptVi } from './i18n/receipt.vi.js';
 
 export const CASES = [
-  { ...CASE, id: 'convenience-receipt', defendant: '阿杰', en: receipt, thresholds: { acquit: 90, hung: 70 } },
+  { ...CASE, id: 'convenience-receipt', defendant: '阿杰', en: receipt, vi: receiptVi, thresholds: { acquit: 90, hung: 70 } },
   CASE_TWO,
 ];
 export const HELD_OUT_SEEDS = Object.freeze(Array.from({ length: 20 }, (_, i) => i + 1));
@@ -33,21 +34,22 @@ function mulberry32(seed) {
   };
 }
 
-function englishQuestion(question, [marked, reply, why]) {
+function localizedQuestion(question, [marked, reply, why], lang) {
   const text = marked.replace('|', '');
   const before = marked.split('|')[0];
-  return { ...question, text, reply, why, trigger: marked.includes('|') ? revealUnits(before, 'en').length : null };
+  return { ...question, text, reply, why, trigger: marked.includes('|') ? revealUnits(before, lang).length : null };
 }
 
 export function localizedTrial(trial, lang) {
-  if (lang !== 'en') return trial;
-  const { title, pitch, defendant } = trial.en;
+  if (lang !== 'en' && lang !== 'vi') return trial;
+  const pack = trial[lang];
+  const { title, pitch, defendant } = pack;
   return { ...trial, title, pitch, defendant, acts: trial.acts.map((act, index) => {
-    const translation = act.en ?? trial.en.acts[index];
+    const translation = act[lang] ?? pack.acts[index];
     return { ...act, title: translation.title, rule: translation.rule,
-      questions: act.questions.map((question, i) => question.en
-        ? { ...question, ...question.en }
-        : englishQuestion(question, translation.questions[i])) };
+      questions: act.questions.map((question, i) => question[lang]
+        ? { ...question, ...question[lang] }
+        : localizedQuestion(question, translation.questions[i], lang)) };
   }) };
 }
 
@@ -85,7 +87,7 @@ export function resolve(state, question, action, revealed, perfect) {
 }
 
 export function recordText(record, lang) {
-  return JURY_RECORD[record]?.[lang === 'en' ? 'en' : 'zh'];
+  return JURY_RECORD[record]?.[lang === 'en' || lang === 'vi' ? lang : 'zh'];
 }
 
 export function verdictOf(trial, jury, patience) {

@@ -894,7 +894,7 @@
   $('lang').addEventListener('click', () => {
     try { sessionStorage.setItem('orbit.switch', JSON.stringify(K.api.snapshot())); } catch { /* storage off: the switch starts a new run */ }
     const q = new URLSearchParams(location.search);
-    q.set('lang', LANG === 'zh-CN' ? 'en' : 'zh-CN');
+    q.set('lang', { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[LANG]);
     q.set('seed', String(K.S.seed));
     location.search = q.toString();
   });

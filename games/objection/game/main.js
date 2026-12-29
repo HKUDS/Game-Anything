@@ -1,6 +1,7 @@
 import { createCourt, W, H } from './court.js';
 import zh from './i18n/zh-CN.json' with { type: 'json' };
 import en from './i18n/en.json' with { type: 'json' };
+import vi from './i18n/vi.json' with { type: 'json' };
 import { sfx, unlock, setMuted, isMuted } from './audio.js';
 
 const {
@@ -12,8 +13,14 @@ const kernel = window.GAKernel(window.GAME_RULES);
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const fast = params.get('fast') === '1';
-const lang = params.get('lang') === 'en' ? 'en' : 'zh-CN';
-const L = lang === 'en' ? en : zh;
+const langParam = (params.get('lang') || '').toLowerCase();
+const navLang = (navigator.language || '').toLowerCase();
+const lang = langParam.startsWith('vi') ? 'vi'
+  : langParam.startsWith('en') ? 'en'
+  : langParam.startsWith('zh') ? 'zh-CN'
+  : navLang.startsWith('vi') ? 'vi'
+  : navLang.startsWith('zh') ? 'zh-CN' : 'en';
+const L = lang === 'vi' ? vi : lang === 'en' ? en : zh;
 const format = (text, fields) => text.replace(/\{(\w+)\}/g, (_, key) => fields[key]);
 const nameOf = (reason) => L.reasons[reason][0];
 document.documentElement.lang = lang;
@@ -237,7 +244,7 @@ function say(id, html, cls, { to = null, kind = 'bark', exchange = '', line = id
   Object.assign(bubble.dataset, { gaLifeSpeech: `${selected}-${at.a}-${at.i}-${line}`, speaker: id, recipient: to ?? '', kind, exchange });
   // The bubble names the role and the person's short name; the case file keeps the full description.
   const role = id === 'judge' || id === 'prosecutor' || id === 'player' ? id : witnessId() === id ? 'witness' : null;
-  $('bubbleWho').textContent = role && lang !== 'en' ? L.roles[role] : L.people[id];
+  $('bubbleWho').textContent = role && lang === 'zh-CN' ? L.roles[role] : L.people[id];
   $('bubbleText').innerHTML = html;
   live(id, person.pose === 'idle' ? 'react' : LIFE_STATE[person.pose]);
 }

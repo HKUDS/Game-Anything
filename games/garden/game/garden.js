@@ -135,7 +135,7 @@ const forecast=Array.from({length:3},()=>{
 let best,level,amount,cap,target,history,move,selected,win,tip,down,bearing=0
 const H=i=>1.08+cap[i]*.185
 function load(n){
- level=n;[cap,target]=puzzles[n];amount=[cap[0],0,0];move=null;win=false;history=[];selected=-1;tip='';best=solve().length;menu()
+ level=n;[cap,target]=puzzles[n];amount=[cap[0],0,0];move=null;win=false;history=[];selected=-1;tip=null;best=solve().length;menu()
 }
 function pour(a,i,j){
  if(i===j||i<0||j<0)return
@@ -153,33 +153,33 @@ function solve(){
 }
 function pickJar(i){
  if(move||win)return
- tip=''
+ tip=null
  if(i<0||selected===i)selected=-1
  else if(selected<0){
   if(amount[i]){selected=i;tone(392+60*i)}
-  else tip=tr('这只瓶子里没水。','This one is empty.')
+  else tip=()=>tr('这只瓶子里没水。','This one is empty.','Lọ này không có nước.')
  }else{
   const to=pour(amount,selected,i)
   if(to){
    history.push(amount);move={a:selected,b:i,to,f:0};selected=-1
    for(let j=0;j<8;j++)tone(310+22*j+50*Math.sin(j),.28,.035,.4+j*.066)
-  }else tip=tr('这只装不下了，换一只。','This jar is full.')
+  }else tip=()=>tr('这只装不下了，换一只。','This jar is full.','Lọ này đầy rồi, đổi lọ khác đi.')
  }
  menu()
 }
-function undo(){if(history.length&&!win){amount=history.pop();move=null;tip='';selected=-1;menu()}}
+function undo(){if(history.length&&!win){amount=history.pop();move=null;tip=null;selected=-1;menu()}}
 function help(){
  if(move)return
  const a=solve()?.[0]
- if(a){selected=a[0];tip=tr('把第 '+(a[0]+1)+' 瓶的水倒进第 '+(a[1]+1)+' 瓶。','Pour from jar '+(a[0]+1)+' to jar '+(a[1]+1)+'.')}
- else tip=tr('这一步走不通，撤回试试。','Try undoing a pour.')
+ if(a){selected=a[0];tip=()=>tr('把第 '+(a[0]+1)+' 瓶的水倒进第 '+(a[1]+1)+' 瓶。','Pour from jar '+(a[0]+1)+' to jar '+(a[1]+1)+'.','Rót nước từ lọ '+(a[0]+1)+' sang lọ '+(a[1]+1)+'.')}
+ else tip=()=>tr('这一步走不通，撤回试试。','Try undoing a pour.','Bước này không thông, thử hoàn tác xem.')
  menu()
 }
 function menu(){
  const end=level===3
- ui(tr('三只玻璃瓶','Three Glass Jars'),tr('花圃 ','Garden ')+(level+1)+' / 4   ·   '+tr('倒了 '+history.length+' 次',history.length+' pours')+tr('  ·  最少 '+best+' 次','  ·  Best possible '+best),
- win?(end?tr('四片花圃都浇好了！','All four gardens watered! '):tr('蝴蝶都飞来了！','The butterflies are here! '))+(history.length===best?tr('一次也没多倒。','Perfect pours.'):tr('还能少倒 '+(history.length-best)+' 次。','Try saving '+(history.length-best)+' pours.')):move?tr('水正在往第 '+(move.b+1)+' 瓶里流。','Pouring into jar '+(move.b+1)+'.'):tip||(selected<0?tr('先点出水的瓶子，再点接水的。水面要对准红线。','Tap two jars to pour. Match the red marks.'):tr('虚线是倒完后的水位，选一只接水吧。','The dotted lines show the new levels. Pick a jar.')),
- win?[[end?tr('再玩一次','Play again'):tr('下一片花圃','Next garden'),()=>load((level+1)%4),true,'next'],[tr('再试这题','Retry'),()=>load(level),false,'again']]:[[tr('撤回','Undo'),undo,false,'undo'],[tr('提示','Hint'),help,false,'hint']])
+ ui(tr('三只玻璃瓶','Three Glass Jars','Ba lọ thủy tinh'),tr('花圃 ','Garden ','Vườn hoa ')+(level+1)+' / 4   ·   '+tr('倒了 '+history.length+' 次',history.length+' pours',history.length+' lần rót')+tr('  ·  最少 '+best+' 次','  ·  Best possible '+best,'  ·  Ít nhất '+best+' lần'),
+ win?(end?tr('四片花圃都浇好了！','All four gardens watered! ','Cả bốn vườn hoa đều được tưới xong! '):tr('蝴蝶都飞来了！','The butterflies are here! ','Bướm bay đến hết rồi! '))+(history.length===best?tr('一次也没多倒。','Perfect pours.','Không rót thừa lần nào.'):tr('还能少倒 '+(history.length-best)+' 次。','Try saving '+(history.length-best)+' pours.','Còn có thể rót ít hơn '+(history.length-best)+' lần.')):move?tr('水正在往第 '+(move.b+1)+' 瓶里流。','Pouring into jar '+(move.b+1)+'.','Nước đang chảy vào lọ '+(move.b+1)+'.'):tip?tip():(selected<0?tr('先点出水的瓶子，再点接水的。水面要对准红线。','Tap two jars to pour. Match the red marks.','Chạm lọ rót nước trước, rồi chạm lọ nhận nước. Mặt nước phải khớp vạch đỏ.'):tr('虚线是倒完后的水位，选一只接水吧。','The dotted lines show the new levels. Pick a jar.','Đường đứt nét là mực nước sau khi rót, chọn một lọ để nhận nước nhé.')),
+ win?[[end?tr('再玩一次','Play again','Chơi lại'):tr('下一片花圃','Next garden','Vườn hoa tiếp theo'),()=>load((level+1)%4),true,'next'],[tr('再试这题','Retry','Thử lại bài này'),()=>load(level),false,'again']]:[[tr('撤回','Undo','Hoàn tác'),undo,false,'undo'],[tr('提示','Hint','Gợi ý'),help,false,'hint']])
 }
 function tick(dt){
  if(move){
@@ -232,7 +232,7 @@ function frame(dt){
    forecast[i].position.set((i-1)*2.28,next,0)
    forecast[i].rotation.y=time*.43
   }
-  label(i+6,v((i-1)*2.28,height+.54,0),result?tr('可倒入 '+(result[i]-amount[i]),'Fits '+(result[i]-amount[i])):'','hot')
+  label(i+6,v((i-1)*2.28,height+.54,0),result?tr('可倒入 '+(result[i]-amount[i]),'Fits '+(result[i]-amount[i]),'Rót thêm được '+(result[i]-amount[i])):'','hot')
   blooms[i].scale.y+=((n===target[i]?2.46:.64)-blooms[i].scale.y)*Math.min(1,dt*5)
   const b=butterflies[i],phase=time*1.95+i*2.5
   b.arrival+=((n===target[i]&&!move?1:0)-b.arrival)*(1-Math.exp(-dt*3))

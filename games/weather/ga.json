@@ -29,7 +29,8 @@
  "i18n": {
   "locales": [
    "zh-CN",
-   "en"
+   "en",
+   "vi"
   ],
   "default": "en",
   "dir": "game/i18n",
@@ -145,8 +146,49 @@
     "雷雨",
     "雾"
    ]
-  }
- },
+  },
+    "vi": {
+      "about": [
+        "dự báo thời tiết",
+        "dự báo thời tiết ngày mai",
+        "game dự báo viên thời tiết",
+        "đoán thời tiết",
+        "nhìn trời đoán thời tiết",
+        "du bao thoi tiet"
+      ],
+      "goal": [
+        "treo cờ thời tiết ngày mai",
+        "dự báo đúng thời tiết ngày mai",
+        "giữ niềm tin của thị trấn",
+        "đoán đúng thời tiết ngày mai",
+        "treo co thoi tiet ngay mai"
+      ],
+      "firstAction": [
+        "ấm hơn",
+        "kẹp cờ hiệu nhỏ",
+        "chọn ấm hơn hay lạnh hơn",
+        "cờ ấm hơn",
+        "chọn tăng nhiệt"
+      ],
+      "confirmed": [
+        "cờ hiệu đã kẹp",
+        "cờ nhiệt độ đã lên dây",
+        "đã chọn ấm hơn",
+        "cờ ấm hơn đã treo",
+        "kẹp cờ xong rồi"
+      ],
+      "nextAction": [
+        "treo cờ thời tiết",
+        "chọn cờ thời tiết ngày mai",
+        "treo một cờ trời",
+        "bấm vào cờ thời tiết",
+        "chọn một cờ thời tiết",
+        "nắng",
+        "mưa",
+        "sương mù"
+      ]
+    }
+  },
  "anim": {
   "cases": [
    {

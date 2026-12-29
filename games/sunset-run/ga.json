@@ -32,8 +32,9 @@
   },
   "i18n": {
     "locales": [
-      "en",
-      "zh-CN"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n"

@@ -2,10 +2,11 @@
 (() => {
   const base = document.currentScript.src;
   const requested = new URLSearchParams(location.search).get('lang');
+  const autoLang = (requested, fallback = 'en') => ['en', 'zh-CN', 'vi'].includes(requested) ? requested : (navigator.language?.startsWith('vi') ? 'vi' : navigator.language?.startsWith('zh') ? 'zh-CN' : navigator.language?.startsWith('en') ? 'en' : fallback);
   const tables = {};
 
   function load(lang) {
-    lang = lang === 'zh-CN' ? 'zh-CN' : 'en';
+    lang = autoLang(lang);
     const ready = tables[lang] || fetch(new URL(`i18n/${lang}.json`, base)).then((response) => {
       if (!response.ok) throw new Error(`Cannot load locale ${lang}: HTTP ${response.status}`);
       return response.json();

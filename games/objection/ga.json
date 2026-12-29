@@ -89,6 +89,44 @@
         "hear the first question",
         "listen to the first question"
       ]
+    },
+    "vi": {
+      "about": [
+        "phản đối tại tòa",
+        "bào chữa cho bị cáo tại tòa",
+        "game chứng cứ phòng xử án",
+        "làm luật sư bào chữa",
+        "phan doi tai toa",
+        "tranh tụng ở tòa"
+      ],
+      "goal": [
+        "giành phán quyết vô tội",
+        "cho bị cáo được tuyên vô tội",
+        "thắng vụ án",
+        "bào chữa cho bị cáo thoát tội",
+        "gianh phan quyet vo toi"
+      ],
+      "firstAction": [
+        "khai mạc phiên tòa",
+        "bắt đầu phiên tòa",
+        "mở phiên xử",
+        "bấm khai mạc",
+        "vào phiên tòa"
+      ],
+      "confirmed": [
+        "màn 1 trên 3",
+        "màn đầu bắt đầu rồi",
+        "nhân viên ca đêm cửa hàng tiện lợi",
+        "phiên tòa bắt đầu",
+        "vào màn một"
+      ],
+      "nextAction": [
+        "nghe câu hỏi đầu tiên",
+        "lắng nghe câu hỏi đầu",
+        "nghe công tố hỏi",
+        "bắt đầu nghe thẩm vấn",
+        "nghe câu đầu tiên"
+      ]
     }
   },
   "inputWitness": {
@@ -166,8 +204,9 @@
   },
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "zh-CN",
     "viewports": {

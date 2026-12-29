@@ -29,7 +29,8 @@
  "i18n": {
   "locales": [
    "zh-CN",
-   "en"
+   "en",
+   "vi"
   ],
   "default": "en",
   "dir": "game/i18n",
@@ -640,6 +641,49 @@
     "给红宝授粉",
     "点红色的花"
    ]
+  },
+    "vi": {
+      "about": [
+        "lai tạo hoa",
+        "trồng hoa lai",
+        "lai hoa mõm sói",
+        "game lai giống hoa",
+        "trồng hoa theo đơn đặt",
+        "lai hoa trong nhà kính",
+        "di truyền ở hoa",
+        "lai tao hoa"
+      ],
+      "goal": [
+        "lai hoa mõm sói màu hồng cho cô Bảo",
+        "lai một bông mõm sói màu hồng",
+        "tạo hoa màu hồng",
+        "lai hoa màu hồng",
+        "trồng hoa màu hồng cho khách",
+        "lai duoc hoa mau hong"
+      ],
+      "firstAction": [
+        "bấm vào Snow",
+        "chọn bông trắng",
+        "bấm bông hoa trắng",
+        "chọn Snow",
+        "bấm bông màu ngà",
+        "lấy phấn của Snow"
+      ],
+      "confirmed": [
+        "đã chọn Snow",
+        "phấn dính trên cọ rồi",
+        "Snow được chọn rồi",
+        "phấn đã lên cọ",
+        "chọn xong bông trắng"
+      ],
+      "nextAction": [
+        "bấm vào Ruby",
+        "phết phấn lên Ruby",
+        "lai với Ruby",
+        "thụ phấn cho Ruby",
+        "bấm bông hoa đỏ",
+        "chấm phấn sang Ruby"
+      ]
+    }
   }
- }
 }

@@ -36,8 +36,9 @@
   },
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "zh-CN",
     "dir": "game/i18n",
@@ -1117,6 +1118,13 @@
       "firstAction": "Click the registration desk to admit the first walk-in at the gate into a PCB.",
       "confirmed": "The first patient received a PCB chart and entered the Active Ready waiting hall, using one clinic memory slot.",
       "nextAction": "Click Room 1 to dispatch the Active Ready patient to the doctor."
+    },
+    "vi": {
+      "about": "Sảnh khám ngoại trú bệnh viện phong cách pixel mô phỏng điều độ tiến trình bảy trạng thái của hệ điều hành.",
+      "goal": "Lập bệnh án PCB cho bệnh nhân chưa đăng ký ngoài cửa, sắp xếp các phòng khám hoạt động đồng thời và song song, khi bộ nhớ đầy thì tạm ngưng và kích hoạt lại bệnh nhân để tránh chờ quá lâu rồi bỏ về.",
+      "firstAction": "Bấm quầy đăng ký để lập bệnh án PCB cho bệnh nhân chưa đăng ký đầu tiên ở cửa.",
+      "confirmed": "Bệnh nhân đầu tiên đã nhận bệnh án PCB và vào khu chờ Sẵn sàng hoạt động, chiếm 1 ô bộ nhớ phòng khám.",
+      "nextAction": "Bấm Phòng khám 1 để gọi bệnh nhân đang Sẵn sàng hoạt động vào khám với bác sĩ."
     }
   },
   "cover": "game/assets/cover.webp"

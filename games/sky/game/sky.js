@@ -156,7 +156,7 @@ function load(n){
  const t=z/10,F=trips[n][3]
  feather.position.copy(at(t*.58,{x:x/t-F*t/2,y:(y-origin.y)/t+1.03*t}))
  grabbed=false;burst=-10
- mode='aim';aim={x:0,y:2.1};previous=null;age=0;flight=0;why='';menu()
+ mode='aim';aim={x:0,y:2.1};previous=null;age=0;flight=0;why=null;menu()
 }
 function launch(){
  if(mode!=='aim')return
@@ -164,9 +164,9 @@ function launch(){
 }
 function menu(){
  const [x,y,z,F]=trips[leg],end=mode==='caught'&&leg===4
- ui(tr('山谷邮差','Air Mail'),(leg+1)+' / 5    ·    '+(!F?tr('无风','Calm'):F>0?tr('风往右吹 →','Wind →'):tr('← 风往左吹','← Wind'))+(quills.size?tr('  ·  金羽毛 '+quills.size,'  ·  Feathers '+quills.size):''),
- mode==='aim'?why||(nearMiss?tr('金色是上次的航迹，白点是这次的。','Gold shows the last flight. White shows the new one.'):tr('拖动瞄准信封，顺路捡根金羽毛。','Aim for the basket. Try to catch the feather too.')):mode==='flying'?'':mode==='miss'?why:end?tr('五封信都送到了！一路捡到 '+quills.size+' 根金羽毛。','All five delivered! '+quills.size+' golden feathers.'):tr(['“收到了！下一封送去绿气球。”','“是外婆寄来的！”','“信封里还有一朵干花。”','“最后一封信，给橙色气球上的人。”'][leg],['“Got it! The green balloon is next.”','“It’s from Grandma!”','“There’s a pressed flower inside!”','“The last letter goes to the orange balloon.”'][leg]),
- mode==='aim'?[[tr('放飞','Launch'),launch,true,'go']]:mode==='caught'?[[end?tr('再送一次','Play again'):tr('下一封','Next letter'),()=>load((leg+1)%5),true,'next']]:[])
+ ui(tr('山谷邮差','Air Mail','Thư bay'),(leg+1)+' / 5    ·    '+(!F?tr('无风','Calm','Không gió'):F>0?tr('风往右吹 →','Wind →','Gió thổi sang phải →'):tr('← 风往左吹','← Wind','← Gió thổi sang trái'))+(quills.size?tr('  ·  金羽毛 '+quills.size,'  ·  Feathers '+quills.size,'  ·  Lông vũ vàng '+quills.size):''),
+ mode==='aim'?why?why():(nearMiss?tr('金色是上次的航迹，白点是这次的。','Gold shows the last flight. White shows the new one.','Màu vàng là đường bay lần trước, chấm trắng là lần này.'):tr('拖动瞄准信封，顺路捡根金羽毛。','Aim for the basket. Try to catch the feather too.','Kéo để ngắm phong bì thư, tiện đường nhặt một chiếc lông vũ vàng.')):mode==='flying'?'':mode==='miss'?why?why():'':end?tr('五封信都送到了！一路捡到 '+quills.size+' 根金羽毛。','All five delivered! '+quills.size+' golden feathers.','Cả năm lá thư đều đã giao đến! Dọc đường nhặt được '+quills.size+' chiếc lông vũ vàng.'):tr(['“收到了！下一封送去绿气球。”','“是外婆寄来的！”','“信封里还有一朵干花。”','“最后一封信，给橙色气球上的人。”'][leg],['“Got it! The green balloon is next.”','“It’s from Grandma!”','“There’s a pressed flower inside!”','“The last letter goes to the orange balloon.”'][leg],['“Nhận được rồi! Lá tiếp theo gửi đến khinh khí cầu xanh lá.”','“Là bà ngoại gửi đến đấy!”','“Trong phong bì còn có một bông hoa khô.”','“Lá thư cuối cùng, gửi người trên khinh khí cầu cam.”'][leg]),
+ mode==='aim'?[[tr('放飞','Launch','Thả bay'),launch,true,'go']]:mode==='caught'?[[end?tr('再送一次','Play again','Gửi lại lần nữa'):tr('下一封','Next letter','Lá thư tiếp theo'),()=>load((leg+1)%5),true,'next']]:[])
 }
 function frame(dt){
  age+=dt;weather(time,leg);hot(time,leg);others.forEach((fn,i)=>fn(time,i+1))
@@ -183,7 +183,7 @@ function frame(dt){
    if(ok){if(grabbed)quills.add(leg);chime()}
    else{
     nearMiss++;previous={...aim}
-    why=Math.abs(dx)>Math.abs(dy)?dx>0?tr('飞到右边去了。朝左挪一点。','Aim a little left.'):tr('偏左了。朝右挪一点。','Aim a little right.'):dy>0?tr('太高了，把机头压低一点。','Aim lower.'):tr('没飞够高。把机头抬一点。','Aim higher.')
+    why=()=>Math.abs(dx)>Math.abs(dy)?dx>0?tr('飞到右边去了。朝左挪一点。','Aim a little left.','Bay lệch sang phải rồi. Dịch sang trái một chút.'):tr('偏左了。朝右挪一点。','Aim a little right.','Lệch sang trái rồi. Dịch sang phải một chút.'):dy>0?tr('太高了，把机头压低一点。','Aim lower.','Cao quá, hạ mũi máy bay xuống một chút.'):tr('没飞够高。把机头抬一点。','Aim higher.','Bay chưa đủ cao. Nâng mũi máy bay lên một chút.')
     tone(196,.7)
    }
    menu()
@@ -230,7 +230,7 @@ function frame(dt){
 function adjust(e){
  aim.x=clamp((e.clientX/w-.5)*12,-5.6,5.6);aim.y=clamp(2.4+(.5-e.clientY/h)*9,-1,6)
  if(anchor){aim.x=clamp(anchor.x+(e.clientX-anchor.u)*12/w,-5.6,5.6);aim.y=clamp(anchor.y-(e.clientY-anchor.v)*9/h,-1,6)}
- if(why){why='';menu()}
+ if(why){why=null;menu()}
 }
 canvas.onpointerdown=e=>{if(mode==='miss'){mode='aim';flight=0;menu();return}if(mode!=='aim')return;const [x,y]=project(paper.position);anchor=Math.hypot(e.clientX-x,e.clientY-y)<Math.min(w,h)*.17?{...aim,u:e.clientX,v:e.clientY}:null;drag=true;canvas.setPointerCapture(e.pointerId);adjust(e)}
 canvas.onpointermove=e=>{if(drag&&mode==='aim')adjust(e)}

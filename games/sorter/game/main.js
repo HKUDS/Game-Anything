@@ -1072,7 +1072,7 @@
       $('result-lines').replaceChildren(...lines.map((text) => { const li = document.createElement('li'); li.textContent = text; return li; }));
     }
     const lang = $('lang');
-    lang.href = `?${new URLSearchParams({ ...Object.fromEntries(params), lang: t.lang === 'zh-CN' ? 'en' : 'zh-CN' })}`;
+    lang.href = `?${new URLSearchParams({ ...Object.fromEntries(params), lang: { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[t.lang] })}`;
     updateMeter(true);
   }
   let meterShown = null;
@@ -1188,7 +1188,7 @@
   });
   $('lang').addEventListener('click', async (e) => {
     e.preventDefault();
-    t = await window.GAI18nLoad(t.lang === 'zh-CN' ? 'en' : 'zh-CN');
+    t = await window.GAI18nLoad({ en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[t.lang]);
     const q = new URLSearchParams(location.search); q.set('lang', t.lang);
     history.replaceState(null, '', `?${q}`);
     renderUI();

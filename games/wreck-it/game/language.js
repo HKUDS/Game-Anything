@@ -248,11 +248,307 @@ const translations = {
   进行中: 'Playing',
   '进入 ›': 'Play ›',
   当前: 'Current',
+  "选择委托": "Contracts",
+  "任意楼层都可以，窗墙、隔墙和砖墙都算。": "Any floor counts: window walls, partitions and brick walls all count.",
+  "绕过 L 形转角，拆掉一楼三面窗墙。": "Work around the L-shaped corner and remove three window walls on 1F.",
+  "一楼正面的砖墙独自承重，留意后排的两面砖墙。": "The front brick wall on 1F carries the load alone; watch the two brick walls at the back.",
+  "二楼和三楼合计拆九根柱子。": "Remove nine columns across 2F and 3F combined.",
+  "T 形平台左后方有水箱，注意栈桥根部的支撑。": "There is a tank at the back-left of the T platform; mind the support at the jetty base.",
+  "三层任选六根柱子拆除。": "Remove any six columns across the three floors.",
+  "双向悬挑托住屋顶花园，留意顶层水箱。": "Twin cantilevers hold the roof garden; mind the tank on the top floor.",
+  "二至四楼各拆五柱，一楼只留最后一根。": "Remove five columns on each of floors 2–4, leaving only the last one on 1F.",
 }
+
+// Vietnamese display strings, keyed by the same Chinese source strings as
+// `translations` above, so gameplay data and save keys stay language-free.
+const translationsVi = {
+  "可旋转的三维建筑模型": "Mô hình tòa nhà 3D xoay được",
+  "游戏模式": "Chế độ chơi",
+  "改造委托": "Hợp đồng",
+  "限时生存": "Sinh tồn",
+  "破坏沙盒": "Hộp cát",
+  "开始游戏": "CHƠI",
+  "确定": "OK",
+  "点按砸一锤，长按连续砸。": "Chạm để đập một búa. Giữ để đập liên tục.",
+  "暂停 (Esc)": "Tạm dừng (Esc)",
+  "暂停游戏": "Tạm dừng",
+  "游戏暂停": "Đã tạm dừng",
+  "继续游戏": "Tiếp tục",
+  "重新开始": "Chơi lại",
+  "主菜单": "Menu chính",
+  "施工手册": "Cách chơi",
+  "首轮考验": "Thử thách đầu",
+  "地震": "Động đất",
+  "大风": "Gió lớn",
+  "视角切换": "Góc nhìn",
+  "全景视角 (V)": "Toàn cảnh (V)",
+  "全景": "Toàn cảnh",
+  "操控阿柱 (V)": "Điều khiển Trụ (V)",
+  "操控阿柱": "Điều khiển Trụ",
+  "切换施工楼层 (F)": "Đổi tầng thi công (F)",
+  "移动摇杆": "Di chuyển",
+  "切换目标 (Q)": "Đổi mục tiêu (Q)",
+  "换目标": "Đổi mục tiêu",
+  "长按破坏": "Giữ để phá",
+  "撤回上一步 (Z)": "Hoàn tác bước trước (Z)",
+  "撤回": "Hoàn tác",
+  "重置本关 (R)": "Chơi lại màn (R)",
+  "重来": "Chơi lại",
+  "显示重心和支撑范围 (X)": "Hiện trọng tâm và vùng đỡ (X)",
+  "结构透视": "X-quang kết cấu",
+  "关闭": "Đóng",
+  "正在搭建模型…": "Đang dựng mô hình…",
+  "无法启动 3D 画面，请开启浏览器硬件加速后刷新": "Bật tăng tốc phần cứng rồi tải lại để chạy đồ họa 3D.",
+  "关闭背景音乐": "Tắt nhạc",
+  "开启背景音乐": "Bật nhạc",
+  "关闭音效": "Tắt hiệu ứng",
+  "开启音效": "Bật hiệu ứng",
+  "街角咖啡馆": "Cà phê góc phố",
+  "巷尾书店": "Sách cuối ngõ",
+  "旧厂房": "Xưởng cũ",
+  "山顶旅馆": "Nhà nghỉ đỉnh đồi",
+  "西岸码头": "Bến Tây",
+  "空中画廊": "Phòng tranh trên không",
+  "云端公寓": "Chung cư mây",
+  "市立图书馆": "Thư viện thành phố",
+  "俱乐部": "Câu lạc bộ",
+  "实验室": "Phòng thí nghiệm",
+  "拆柱子": "Cột",
+  "拆墙面": "Tường",
+  "拆一楼窗墙": "Tường kính tầng 1",
+  "拆一楼砖墙": "Tường gạch tầng 1",
+  "拆二楼柱子": "Cột tầng 2",
+  "拆一楼柱子": "Cột tầng 1",
+  "拆楼上柱子": "Cột tầng trên",
+  "拆承重墙": "Tường chịu lực",
+  "拆顶楼柱子": "Cột tầng trên cùng",
+  "拆 1–3 楼柱子": "Cột tầng 1–3",
+  "一楼留 1 根": "Giữ 1 cột tầng 1",
+  "楼上每层拆 5 根": "Mỗi tầng trên phá 5 cột",
+  "矩形柱网": "Lưới cột chữ nhật",
+  "L 形转角": "Góc chữ L",
+  "错层退台": "Sân thượng giật cấp",
+  "独柱平衡": "Cân bằng một cột",
+  "自由实验": "Chơi tự do",
+  "临街大开间": "Mặt tiền thoáng",
+  "栈桥与挑台": "Cầu tàu & sàn hẫng",
+  "庭院与连桥": "Sân trong & cầu nối",
+  "交错悬挑": "Phần hẫng đan xen",
+  "中庭与空中回廊": "Giếng trời & cầu trên không",
+  "临街铺面": "Mặt tiền cửa hàng",
+  "露台座席": "Chỗ ngồi sân thượng",
+  "L 形书廊": "Dãy sách chữ L",
+  "退台阅览室": "Phòng đọc giật cấp",
+  "大堂": "Sảnh",
+  "转角露台": "Sân thượng góc",
+  "山景阁": "Gác ngắm cảnh",
+  "独柱大厅": "Sảnh một cột",
+  "实验区": "Khu thử nghiệm",
+  "试验平台": "Sàn thử nghiệm",
+  "屋顶工坊": "Xưởng mái",
+  "密柱车间": "Xưởng nhiều cột",
+  "T 形栈桥": "Cầu tàu chữ T",
+  "侧挑平台": "Sàn hẫng bên",
+  "瞭望台": "Đài quan sát",
+  "双翼庭院": "Sân hai cánh",
+  "跨庭连桥": "Cầu qua sân",
+  "错层展廊": "Phòng tranh giật cấp",
+  "左挑厅": "Sảnh hẫng trái",
+  "右挑厅": "Sảnh hẫng phải",
+  "双向挑台": "Sàn hẫng hai phía",
+  "屋顶花园": "Vườn trên mái",
+  "中庭门廊": "Hiên giếng trời",
+  "双翼书廊": "Dãy sách hai cánh",
+  "空中连桥": "Cầu trên không",
+  "退台冠厅": "Sảnh vương miện giật cấp",
+  "多肉小盆栽": "Chậu sen đá nhỏ",
+  "玻璃花瓶": "Bình thủy tinh",
+  "彩铅筒": "Ống bút màu",
+  "柠檬茶": "Trà chanh",
+  "甜点展示柜": "Tủ bánh ngọt",
+  "复古音响柜": "Tủ loa cổ",
+  "索引抽屉柜": "Tủ thẻ mục lục",
+  "热带鱼缸": "Bể cá nhiệt đới",
+  "向日葵": "Hoa hướng dương",
+  "金桔树": "Cây quất",
+  "地球仪": "Quả địa cầu",
+  "开花仙人掌": "Xương rồng nở hoa",
+  "环形雕塑": "Tượng vòng",
+  "软垫方凳": "Đôn đệm vuông",
+  "藤编凳": "Ghế mây đan",
+  "线轴凳": "Ghế ống chỉ",
+  "花边小圆桌": "Bàn tròn viền ren",
+  "棋盘桌": "Bàn cờ",
+  "制图桌": "Bàn vẽ kỹ thuật",
+  "货运木箱": "Thùng gỗ chở hàng",
+  "工具柜": "Tủ dụng cụ",
+  "复古电视机": "TV cổ",
+  "纸灯笼": "Đèn lồng giấy",
+  "星环吊灯": "Đèn vòng sao",
+  "工坊吊灯": "Đèn xưởng",
+  "屋顶花箱": "Chậu hoa mái",
+  "吧台": "Quầy bar",
+  "书柜": "Kệ sách",
+  "圆桌": "Bàn tròn",
+  "凳子": "Ghế đẩu",
+  "盆栽": "Chậu cây",
+  "花槽": "Bồn hoa",
+  "行李箱": "Vali",
+  "空投箱": "Thùng tiếp tế",
+  "工具箱": "Hộp dụng cụ",
+  "水箱": "Bồn nước",
+  "通风机": "Quạt thông gió",
+  "咖啡杯招牌": "Biển cốc cà phê",
+  "书堆": "Chồng sách",
+  "杯子": "Cốc",
+  "书本": "Sách",
+  "吊灯": "Đèn treo",
+  "墙体": "Tường",
+  "木柱": "Cột gỗ",
+  "窗墙": "Tường kính",
+  "普通隔墙（非承重）": "Vách ngăn (không chịu lực)",
+  "承重砖墙": "Tường gạch chịu lực",
+  "地板": "Sàn",
+  "天花板": "Trần",
+  "屋顶": "Mái",
+  "楼板": "Sàn tầng",
+  "招牌与围栏": "Biển hiệu & hàng rào",
+  "栏杆与雨棚": "Lan can & mái hiên",
+  "奖杯": "Cúp",
+  "行道树": "Cây ven đường",
+  "花坛": "Bồn hoa",
+  "立牌": "Biển đứng",
+  "路灯": "Đèn đường",
+  "路锥": "Cọc tiêu",
+  "切换建筑": "Đổi tòa nhà",
+  "选关": "Chọn màn",
+  "重力": "Trọng lực",
+  "速度": "Tốc độ",
+  "震一下": "Rung một cái",
+  "超级大锤": "Búa siêu lớn",
+  "升级大锤": "Nâng cấp búa",
+  "巨型锤": "Búa khổng lồ",
+  "慢放": "Phát chậm",
+  "找目标": "Tìm mục tiêu",
+  "已拆除": "Đã phá",
+  "破坏率": "Mức phá hủy",
+  "累计得分": "Tổng điểm",
+  "本局得分": "Điểm ván này",
+  "本局金币": "Xu ván này",
+  "最佳": "Kỷ lục",
+  "累计达标": "Đã đạt tổng mục tiêu",
+  "累计目标": "Mục tiêu tích lũy",
+  "检查中": "Đang kiểm tra",
+  "未达标": "Chưa đạt",
+  "失稳": "Mất ổn định",
+  "已收工": "Đã xong",
+  "首锤计时": "Bấm giờ từ búa đầu",
+  "剩余时间": "Thời gian còn lại",
+  "神秘考验": "Thử thách bí ẩn",
+  "开考揭晓": "Mở khi vào thử thách",
+  "地基沉降": "Nền lún",
+  "屋顶空投": "Thả đồ từ mái",
+  "横风过境": "Gió ngang",
+  "地面连续下陷": "Mặt đất lún liên tục",
+  "下沉中": "Đang lún",
+  "大风中": "Gió lớn",
+  "震动中": "Đang rung",
+  "开始考验": "Bắt đầu thử thách",
+  "收工": "Kết thúc",
+  "验收": "Nghiệm thu",
+  "换层": "Đổi tầng",
+  "承重墙 · 支撑减少": "Tường chịu lực · Mất điểm đỡ",
+  "隔墙 · 支撑不变": "Vách ngăn · Điểm đỡ không đổi",
+  "达标！": "Đạt mục tiêu!",
+  "二次下陷！": "Lún lần hai!",
+  "地基沉降！": "Nền lún!",
+  "楼板失稳": "Sàn mất ổn định",
+  "一楼要留 1 根，请撤回": "Tầng 1 phải giữ 1 cột, hãy hoàn tác",
+  "楼板晃动 · 支撑不足": "Sàn rung · Thiếu điểm đỡ",
+  "楼板晃动": "Sàn rung",
+  "支撑不足 · 有倾倒风险": "Thiếu điểm đỡ · Có nguy cơ đổ",
+  "楼板稳定": "Sàn ổn định",
+  "正在倾倒 · 无法验收": "Đang đổ · Không thể nghiệm thu",
+  "楼体晃动": "Tòa nhà rung",
+  "楼体平稳": "Tòa nhà ổn định",
+  "楼体仍在晃动": "Tòa nhà vẫn đang rung",
+  "楼体已停止晃动": "Tòa nhà đã ngừng rung",
+  "已无支撑": "Hết điểm đỡ",
+  "重心越界": "Trọng tâm vượt giới hạn",
+  "重心接近边界": "Trọng tâm gần mép",
+  "重心在支撑范围内": "Trọng tâm trong vùng đỡ",
+  "危险": "Nguy hiểm",
+  "我没事！": "Tôi không sao!",
+  "重心越界啦！": "Trọng tâm vượt giới hạn rồi!",
+  "快到边了，留住两侧的支撑！": "Sắp tới mép rồi, giữ điểm đỡ hai phía!",
+  "只剩一根！": "Chỉ còn một cột!",
+  "结算得分": "Chốt điểm",
+  "继续砸": "Đập tiếp",
+  "再来一轮": "Vòng nữa",
+  "选择建筑": "Chọn tòa nhà",
+  "再来一次": "Thử lại",
+  "回放": "Phát lại",
+  "进入下一轮": "Vào vòng tiếp",
+  "继续拆除": "Phá tiếp",
+  "时间到 · 0 分": "Hết giờ · 0 điểm",
+  "三轮全过！": "Qua cả ba vòng!",
+  "安全收工": "Chốt điểm an toàn",
+  "至少拆掉一件才能得分。": "Phá ít nhất một món mới có điểm.",
+  "楼塌了！": "Sập nhà!",
+  "缺少承重支撑 未完成委托": "Thiếu điểm đỡ chịu lực, chưa hoàn thành hợp đồng",
+  "收工！": "Xong!",
+  "再玩一次": "Chơi lại",
+  "回到咖啡馆": "Về quán cà phê",
+  "成功": "Thành công",
+  "下一轮": "Vòng tiếp",
+  "新纪录": "Kỷ lục mới",
+  "全部拆除": "Phá sạch",
+  "楼体失稳": "Tòa nhà mất ổn định",
+  "本局用时": "Thời gian ván này",
+  "下一关": "Màn tiếp",
+  "进行中": "Đang chơi",
+  "进入 ›": "Vào ›",
+  "当前": "Hiện tại",
+  "选择委托": "Chọn hợp đồng",
+  "任意楼层都可以，窗墙、隔墙和砖墙都算。": "Tầng nào cũng tính: tường kính, vách ngăn và tường gạch đều tính.",
+  "绕过 L 形转角，拆掉一楼三面窗墙。": "Đi vòng góc chữ L, phá ba mặt tường kính ở tầng 1.",
+  "一楼正面的砖墙独自承重，留意后排的两面砖墙。": "Tường gạch mặt trước tầng 1 chịu lực một mình; chú ý hai tường gạch phía sau.",
+  "二楼和三楼合计拆九根柱子。": "Phá tổng cộng chín cột ở tầng 2 và tầng 3.",
+  "T 形平台左后方有水箱，注意栈桥根部的支撑。": "Phía sau bên trái sàn chữ T có bồn nước; chú ý điểm đỡ ở gốc cầu tàu.",
+  "三层任选六根柱子拆除。": "Chọn phá sáu cột bất kỳ trong ba tầng.",
+  "双向悬挑托住屋顶花园，留意顶层水箱。": "Hai phần hẫng đỡ vườn trên mái; chú ý bồn nước ở tầng trên cùng.",
+  "二至四楼各拆五柱，一楼只留最后一根。": "Mỗi tầng 2–4 phá năm cột, tầng 1 chỉ giữ cột cuối cùng.",
+}
+export let language = 'zh-CN'
 export let english = false
+export let vietnamese = false
 export const en = (key) => translations[key] ?? key
-export const t = (key) => (english ? en(key) : key)
-export const choose = (zh, en) => (english ? en : zh)
+export const vi = (key) => translationsVi[key] ?? translations[key] ?? key
+export const t = (key) => (vietnamese ? vi(key) : english ? en(key) : key)
+export const choose = (zh, enText, viText) =>
+  vietnamese ? (viText ?? enText ?? zh) : english ? (enText ?? zh) : zh
+export const normalizeLanguage = (lang) => {
+  if (typeof lang !== 'string') return null
+  const value = lang.trim().toLowerCase()
+  if (value.startsWith('vi')) return 'vi'
+  if (value.startsWith('zh')) return 'zh-CN'
+  if (value.startsWith('en')) return 'en'
+  return null
+}
+// ?lang= wins on first load; without it, a stored choice wins over the
+// browser language (vi -> vi, zh -> zh-CN, anything else -> en).
+export function detectLanguage(stored) {
+  try {
+    const requested = normalizeLanguage(new URLSearchParams(location.search).get('lang'))
+    if (requested) return requested
+  } catch {}
+  const saved = normalizeLanguage(stored)
+  if (saved) return saved
+  const browser = typeof navigator !== 'undefined' ? navigator.language : ''
+  return normalizeLanguage(browser) ?? 'en'
+}
+export const nextLanguage = () =>
+  language === 'zh-CN' ? 'en' : language === 'en' ? 'vi' : 'zh-CN'
 
 // Bind original text nodes once, before the first stage creates its live HUD.
 // Replacing only the label preserves button artwork, focus and listeners.
@@ -261,21 +557,32 @@ export function bindLanguage() {
   for (const node of document.querySelectorAll('body *:not(svg,svg *,script)')) {
     for (const attr of ['title', 'aria-label']) {
       const key = node.getAttribute(attr)
-      if (key && translations[key]) labels.push(() => node.setAttribute(attr, t(key)))
+      if (key && (translations[key] || translationsVi[key]))
+        labels.push(() => node.setAttribute(attr, t(key)))
     }
     for (const child of node.childNodes) {
       if (child.nodeType !== Node.TEXT_NODE) continue
       const key = child.data.trim()
-      if (translations[key]) labels.push(() => (child.data = t(key)))
+      if (translations[key] || translationsVi[key]) labels.push(() => (child.data = t(key)))
     }
   }
   const button = document.getElementById('language')
+  let first = true
   return (lang) => {
-    english = lang === 'en'
-    document.documentElement.lang = english ? 'en' : 'zh-CN'
-    button.querySelector('.locale').textContent = choose('EN', '中')
-    button.title = choose('Switch to English', '切换到中文')
-    button.setAttribute('aria-label', button.title)
+    // A ?lang= parameter wins over the stored/default choice on first load,
+    // but must not trap the language button afterwards.
+    language =
+      (first ? detectLanguage(lang) : normalizeLanguage(lang)) ?? language
+    first = false
+    english = language === 'en'
+    vietnamese = language === 'vi'
+    document.documentElement.lang = language
+    if (button) {
+      const locale = button.querySelector('.locale')
+      if (locale) locale.textContent = choose('EN', 'VI', '中')
+      button.title = choose('Switch to English', 'Chuyển sang tiếng Việt', '切换到中文')
+      button.setAttribute('aria-label', button.title)
+    }
     labels.forEach((render) => render())
   }
 }
@@ -295,4 +602,21 @@ export function englishHelp(combo, sandbox) {
   <p>Damage and points carry over. New points earn ×1, ×2 and ×3 across rounds. The first wall or column earns 100, then 50 more per break. Furniture earns 25. Ties favor the shortest total time. Miss the target or collapse and you lose the run. No undo. Pausing stops the clock.</p>
   <b>Sandbox</b><p>Go for 100% damage. Hold to chain nearby targets. Break three items less than three seconds apart to power up your next swing. Smash up to six at once. After a collapse or at 60% damage, tap the gold hammer or press G to equip it. Tap a target to smash it. Floors, ceilings, roofs and street props all count. A ceiling is the floor above. In the Club, leave one column under the trophy to advance, bank early or hit anything else for free play.</p>
   <small>This game uses simplified physics to explore balance and collisions.</small>`
+}
+
+export function vietnameseHelp(combo, sandbox) {
+  return `<h2>Cách chơi</h2>
+  <b>Toàn cảnh hoặc điều khiển Trụ</b>
+  <p>Nhấn V để đổi góc nhìn. Ở góc toàn cảnh, kéo vùng trống để xoay, chụm hoặc cuộn để phóng to thu nhỏ, chạm đúp vùng trống để về vị trí cũ.</p>
+  <p>Điều khiển Trụ bằng WASD, phím mũi tên hoặc cần gạt. Kéo để quay hướng. Nhấn F để đổi tầng và Q để đổi mục tiêu. Giữ E hoặc nút phá để vung búa.</p>
+  <p>Phím tắt — Esc tạm dừng hoặc tiếp tục, Z hoàn tác, R chơi lại, X bật tắt X-quang kết cấu. Về menu là kết thúc ván.</p>
+  <b>Phá dỡ</b><p>Chạm một lần hoặc giữ để đập liên tục. Vết nứt và tiến độ vẫn giữ khi buông tay. Phá xong một món thì đổi mục tiêu ngay. ${combo ? 'Tường đặc và cột cần ba búa, tường kính hai búa.' : 'Vách ngăn và tường kính cần hai búa, cột ba búa, tường gạch chịu lực bốn búa. Chú ý chỉ báo ổn định dưới mục tiêu.'}</p>
+  <b>Đồ đạc</b><p>Chạm vào đồ vật hoặc dùng Q khi ở gần. ${sandbox ? 'Mọi món đều tính vào mức phá hủy.' : 'Mỗi món được 25 điểm và không tính vào mục tiêu tường hay cột.'} Đồ vật sẽ rơi khi phá điểm đỡ của chúng. Phá thiết bị trên mái ở góc toàn cảnh để giảm tải.</p>
+  <b>Tường và điểm đỡ</b><p>${combo ? 'Mọi tường đặc trông giống nhau. Phá một bức mới biết nó có đỡ tòa nhà hay không. Các điểm đỡ khác vẫn có thể giữ sàn.' : 'Tường gạch và cột chịu lực. Đi qua lỗ hổng bạn tạo trên vách ngăn hoặc tường kính. Ở hợp đồng đầu, tường nào ở tầng nào cũng tính.'} Tường kính không bao giờ chịu lực.</p>
+  <b>X-quang kết cấu</b><p>Chạm vào Trụ, công nhân đội mũ vàng, để xem tầng sắp đổ nhất. Chạm sơ đồ để đổi tầng. Ô vuông là cột, đường xanh ngọc là tường kính. ${combo ? 'Đường nâu là tường đặc. Chấm tròn cho thấy cân bằng của cả tầng.' : 'Cam là tường chịu lực, tím là vách ngăn. Giữ chấm ở giữa trong vùng đỡ được tô. Vung búa để xem trước thay đổi. Va chạm và quán tính cũng ảnh hưởng cân bằng.'}</p>
+  <b>Hợp đồng</b><p>Hoàn thành cả hai mục tiêu rồi chạm Nghiệm thu. Có 8 màn để chọn.</p>
+  <b>Sinh tồn</b><p>Chọn Động đất hoặc Gió lớn. Búa đầu tiên bắt đầu vòng 30 giây. Đạt mục tiêu và sống sót qua thử thách để chốt điểm. Thử thách sớm khi đã đủ điều kiện hoặc chờ hết giờ. Động đất thả vật nặng xuống mái. Gió đẩy ngang. Thử thách còn lại đến ở vòng hai. Vòng ba là bất ngờ.</p>
+  <p>Mức phá hủy và điểm được giữ tiếp. Điểm mới nhân ×1, ×2 và ×3 qua các vòng. Tường hoặc cột đầu tiên được 100, mỗi món phá thêm cộng 50. Đồ đạc được 25. Hòa thì tổng thời gian ngắn hơn thắng. Không đạt mục tiêu hoặc sập nhà là thua ván. Không hoàn tác. Tạm dừng thì đồng hồ dừng.</p>
+  <b>Hộp cát</b><p>Phá tới 100%. Giữ để đập chuỗi mục tiêu gần nhau. Phá ba món cách nhau dưới ba giây để tăng sức búa tiếp theo. Đập tối đa sáu món cùng lúc. Sau khi sập hoặc đạt 60% phá hủy, chạm búa vàng hoặc nhấn G để trang bị. Chạm mục tiêu để phá. Sàn, trần, mái và đồ ven đường đều tính. Trần là sàn tầng trên. Ở Câu lạc bộ, giữ một cột dưới cúp để qua vòng, chốt điểm sớm hoặc đập bất cứ thứ gì khác để chơi tự do.</p>
+  <small>Trò chơi dùng vật lý đơn giản hóa để khám phá cân bằng và va chạm.</small>`
 }

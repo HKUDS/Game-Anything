@@ -1,7 +1,8 @@
 // Locale boot: both tables load up front so the language can switch live without resetting the shift.
 (() => {
-  const LOCALES = ['zh-CN', 'en'];
+  const LOCALES = ['zh-CN', 'en', 'vi'];
   const requested = new URLSearchParams(location.search).get('lang');
+  const autoLang = (requested, fallback = 'en') => ['en', 'zh-CN', 'vi'].includes(requested) ? requested : (navigator.language?.startsWith('vi') ? 'vi' : navigator.language?.startsWith('zh') ? 'zh-CN' : navigator.language?.startsWith('en') ? 'en' : fallback);
   const base = document.currentScript.src;
   const load = (lang) => fetch(new URL(`i18n/${lang}.json`, base)).then((r) => {
     if (!r.ok) throw new Error(`Cannot load locale ${lang}: HTTP ${r.status}`);
@@ -10,7 +11,7 @@
   window.GAI18n = Promise.all(LOCALES.map(load)).then((tables) => {
     const byLang = Object.fromEntries(LOCALES.map((l, i) => [l, tables[i]]));
     const I = {
-      lang: LOCALES.includes(requested) ? requested : 'zh-CN',
+      lang: autoLang(requested, 'zh-CN'),
       t(key, vars = {}) {
         const table = byLang[I.lang];
         if (!Object.hasOwn(table, key)) throw new Error(`Missing ${I.lang} translation: ${key}`);

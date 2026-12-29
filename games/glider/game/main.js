@@ -352,14 +352,14 @@ ui.next.addEventListener('click', () => {
   ui.brief.hidden = true;
 });
 ui.lang.addEventListener('click', async () => {
-  await L.set(L.lang === 'en' ? 'zh-CN' : 'en');
+  await L.set({ en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[L.lang]);
   relabel();
 });
 ui.mute.addEventListener('click', () => { audio.toggle(); relabel(); });
 function relabel() {
   // Each language names itself on the switch, so the label is not part of either table.
-  const other = L.lang === 'en' ? 'zh-CN' : 'en';
-  ui.lang.textContent = other === 'en' ? 'English' : '中文';
+  const other = { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[L.lang];
+  ui.lang.textContent = { en: 'English', 'zh-CN': '中文', vi: 'Tiếng Việt' }[other];
   ui.lang.setAttribute('data-ga-locale-switch', other);
   ui.lang.lang = other;
   ui.mute.textContent = t(audio.muted ? 'sound.off' : 'sound.on');

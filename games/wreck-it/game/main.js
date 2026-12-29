@@ -1,4 +1,15 @@
-import { bindLanguage, choose, english, englishHelp, en, t } from './language.js'
+import {
+  bindLanguage,
+  choose,
+  english,
+  englishHelp,
+  en,
+  nextLanguage,
+  t,
+  vi,
+  vietnamese,
+  vietnameseHelp,
+} from './language.js'
 import { waves, excite, calm, drops, revealSettlement } from './quake.js'
 import { Trial, better, targetScore } from './trial.js'
 import { plan } from './plans.js'
@@ -31,10 +42,10 @@ const setLanguage = bindLanguage()
 try {
   setLanguage(localStorage.getItem('wreck-language'))
 } catch {
-  setLanguage('zh-CN')
+  setLanguage()
 }
-const pair = (zh, en) => ({ zh, en })
-const local = (value) => (typeof value === 'string' ? t(value) : choose(value.zh, value.en))
+const pair = (zh, en, viText) => ({ zh, en, vi: viText })
+const local = (value) => (typeof value === 'string' ? t(value) : choose(value.zh, value.en, value.vi))
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const $ = (id) => document.getElementById(id)
 const titles = []
@@ -228,12 +239,12 @@ function renderScore(score, progress, record) {
   const percent = progress > 0 && progress < 1 ? progress.toFixed(1) : Math.floor(progress)
   const stats = free
     ? `<small><span class="hudLabel">${t('破坏率')} </span><span class="damageMeter" aria-hidden="true"><span style="width:${progress ? `max(2px, ${progress}%)` : 0}"></span></span>${percent}%</small>`
-    : `<small>${icon('prize')}<span class="hudLabel">${t('最佳')} </span>${best?.toLocaleString('en-US') ?? '—'}</small>` +
+    : `<small>${icon('prize')}<span class="hudLabel">${t('最佳')} </span>${best?.toLocaleString(choose('zh-CN', 'en-US', 'vi-VN')) ?? '—'}</small>` +
       (timed() && record
-        ? `<small>${icon('clock')}${(record.centis / 100).toFixed(2)}${choose(' 秒', ' s')}</small>`
+        ? `<small>${icon('clock')}${(record.centis / 100).toFixed(2)}${choose(' 秒', ' s', ' giây')}</small>`
         : '')
   const previous = $('score').querySelector('strong')?.textContent
-  const formatted = value.toLocaleString('en-US')
+  const formatted = value.toLocaleString(choose('zh-CN', 'en-US', 'vi-VN'))
   $('score').innerHTML =
     `<div class="tally">${icon(tallyIcon)}<span class="hudLabel">${label}</span><strong>${formatted}</strong></div>${stats}`
   if (previous && previous !== formatted && !reduceMotion.matches)
@@ -247,7 +258,7 @@ function goalIcon(label) {
 function goal(label, n, total, leaveOne) {
   const complete = leaveOne ? n === total : n >= total
   const progress = leaveOne
-    ? choose('<small>剩 </small>', '<small>Left </small>') + (total + 1 - n)
+    ? choose('<small>剩 </small>', '<small>Left </small>', '<small>Còn </small>') + (total + 1 - n)
     : Math.min(n, total) + '<small>/ ' + total + '</small>'
   return (
     '<div class="goal' +
@@ -287,7 +298,11 @@ function update() {
         m.upperCounts
           .map((n, i) => {
             const f = i + 1
-            return `<button data-plan-floor="${f}" title="${choose('查看' + m.decks[f].deck.name + '的支撑范围', 'Show supports for ' + en(m.decks[f].deck.name))}" aria-pressed="${xray && floor === f}" class="${n >= 5 ? 'complete' : ''}" ${playing ? '' : 'disabled'}>${f + 1}F ${n}/5</button>`
+            return `<button data-plan-floor="${f}" title="${choose(
+              '查看' + m.decks[f].deck.name + '的支撑范围',
+              'Show supports for ' + en(m.decks[f].deck.name),
+              'Xem điểm đỡ của ' + vi(m.decks[f].deck.name),
+            )}" aria-pressed="${xray && floor === f}" class="${n >= 5 ? 'complete' : ''}" ${playing ? '' : 'disabled'}>${f + 1}F ${n}/5</button>`
           })
           .join('') +
         '</div>',
@@ -295,13 +310,17 @@ function update() {
   }
   if (sandbox() && labLayout === 3) {
     effects.setArea(!challenge())
-    $('tag').textContent = challenge() ? choose('第 ' + round + ' 轮', 'Round ' + round) : ''
+    $('tag').textContent = challenge() ? choose('第 ' + round + ' 轮', 'Round ' + round, 'Vòng ' + round) : ''
   }
   if (challenge()) {
     $('goals').insertAdjacentHTML(
       'beforeend',
       `<button id="jolt" class="gameKey" aria-label="${t('震一下')}"></button><small>` +
-        choose('剩 ' + (9 - count()) + ' 根柱 · 留一根晋级', 9 - count() + ' left · Keep one') +
+        choose(
+          '剩 ' + (9 - count()) + ' 根柱 · 留一根晋级',
+          9 - count() + ' left · Keep one',
+          'Còn ' + (9 - count()) + ' cột · Giữ một cột để qua vòng',
+        ) +
         '</small>',
     )
     paintKey($('jolt'), 'shake')
@@ -342,7 +361,7 @@ function update() {
           : phase === 'won'
             ? t('已收工')
             : walk.active
-              ? shownScore + choose(' 分', ' pts')
+              ? shownScore + choose(' 分', ' pts', ' điểm')
               : trial.start === null
                 ? t('首锤计时')
                 : t('剩余时间')
@@ -931,7 +950,7 @@ function passWave() {
   cue('finish', 0.73)
   update()
   showResult(
-    pair('第 ' + round + ' 轮幸存', 'Round ' + round + ' cleared'),
+    pair('第 ' + round + ' 轮幸存', 'Round ' + round + ' cleared', 'Qua vòng ' + round),
     { art: 'star', value: points(), nextGoal },
     [
       ['结算得分', bankWaves],
@@ -1023,17 +1042,17 @@ function showResult(head, info, choices) {
   if (info.art) {
     const label = info.art === 'coin' ? '本局金币' : info.art === 'rubble' ? '破坏率' : '本局得分'
     $('rewardIcon').innerHTML = icon(info.art) + '<span class="hudLabel">' + t(label) + '</span>'
-    $('rewardValue').textContent = info.value.toLocaleString('en-US')
+    $('rewardValue').textContent = info.value.toLocaleString(choose('zh-CN', 'en-US', 'vi-VN'))
   }
   const note = $('reason')
   note.replaceChildren()
   if (info.nextGoal) {
-    const target = info.value >= info.nextGoal ? t('累计达标') : info.nextGoal.toLocaleString('en-US')
+    const target = info.value >= info.nextGoal ? t('累计达标') : info.nextGoal.toLocaleString(choose('zh-CN', 'en-US', 'vi-VN'))
     note.innerHTML = stageBadge(round + 1, false) + icon('star')
     note.append(target)
   } else if (info.run) {
     note.innerHTML = icon('clock')
-    note.append((info.run.centis / 100).toFixed(2) + choose(' 秒', ' s'))
+    note.append((info.run.centis / 100).toFixed(2) + choose(' 秒', ' s', ' giây'))
     if (info.best) note.insertAdjacentHTML('beforeend', '<b>' + t('新纪录') + '</b>')
   } else if (info.detail) note.textContent = local(info.detail)
   else if (info.best) note.textContent = t('新纪录')
@@ -1213,9 +1232,11 @@ function inspect() {
 function help() {
   resetInput()
   modal.removeAttribute('aria-labelledby')
-  $('info').innerHTML = english
-    ? englishHelp(comboMode(), sandbox())
-    : `<h2>施工手册</h2>
+  $('info').innerHTML = vietnamese
+    ? vietnameseHelp(comboMode(), sandbox())
+    : english
+      ? englishHelp(comboMode(), sandbox())
+      : `<h2>施工手册</h2>
     <b>视角与操作</b>
     <p>按 V 切换全景和第三人称。全景下，拖动空白处旋转，滚轮或双指缩放，双击空白处回正。</p>
     <p>操控阿柱时，用 WASD 和方向键移动，拖动画面转向。按 F 切换楼层，靠近构件后按 Q 切换目标，按住 E 或「长按破坏」挥锤。</p>
@@ -1249,15 +1270,21 @@ function askWorker() {
       : margin < 0.26
         ? '快到边了，留住两侧的支撑！'
         : margin < 0.64
-          ? pair('第 ' + (floor + 1) + ' 层余量不多了。', floor + 1 + 'F is close to tipping!')
+          ? pair(
+            '第 ' + (floor + 1) + ' 层余量不多了。',
+            floor + 1 + 'F is close to tipping!',
+            'Tầng ' + (floor + 1) + ' sắp đổ!',
+          )
           : pair(
               '看第 ' + (floor + 1) + ' 层，圆点离边缘还挺远！',
               'Plenty of room on ' + (floor + 1) + 'F!',
+              'Tầng ' + (floor + 1) + ' còn nhiều khoảng trống!',
             )
   if (m.hiddenWalls)
     speech = pair(
       '第 ' + (floor + 1) + ' 层的平衡余量最小。',
       floor + 1 + 'F has the least support margin.',
+      'Tầng ' + (floor + 1) + ' có biên đỡ nhỏ nhất.',
     )
   speechUntil = elapsed + 3.2
   world.crew.waveUntil = elapsed + 0.96
@@ -1306,7 +1333,7 @@ function siteButton(id, index) {
   const name = t(titles[id])
   const best = timed() ? save.survivalGoals?.[id]?.score : !sandbox() && save[id]
   const label = (comboMode() ? '' : String(index + 1).padStart(2, '0') + ' ') + name
-  const record = best ? t('最佳') + ' ' + best.toLocaleString('en-US') : ''
+  const record = best ? t('最佳') + ' ' + best.toLocaleString(choose('zh-CN', 'en-US', 'vi-VN')) : ''
   // The second half of the atlas never gives away which walls bear loads.
   const col = id % 5
   const row = Math.floor(id / 5) + (comboMode() ? 2 : 0)
@@ -1324,11 +1351,11 @@ function siteButton(id, index) {
 function levels() {
   resetInput()
   const ids = sandbox() ? [4, 3, ...campaign] : timed() ? [4, ...campaign] : campaign
-  const heading = comboMode() ? choose('选择建筑', 'Buildings') : choose('选择委托', 'Contracts')
+  const heading = comboMode() ? choose('选择建筑', 'Buildings', 'Chọn tòa nhà') : choose('选择委托', 'Contracts', 'Chọn hợp đồng')
   $('info').innerHTML =
     `<div class="pickerTop">${icon('atlas')}<h2 id="pickerTitle">${heading}</h2></div>
     <div class="lots" style="--columns:${sandbox() ? 5 : timed() ? 3 : 4}">${ids.map(siteButton).join('')}</div>
-    ${comboMode() ? `<div class="switchNote">${choose('切换建筑将重开本局', 'Switching buildings restarts this run.')}</div>` : ''}`
+    ${comboMode() ? `<div class="switchNote">${choose('切换建筑将重开本局', 'Switching buildings restarts this run.', 'Đổi tòa nhà sẽ chơi lại ván này.')}</div>` : ''}`
   modal.setAttribute('aria-labelledby', 'pickerTitle')
   modal.showModal()
   $('info').querySelector('[aria-current="true"]').scrollIntoView({ block: 'nearest' })
@@ -1340,7 +1367,7 @@ $('weatherPick').onclick = (e) => {
   update()
 }
 $('language').onclick = () => {
-  setLanguage(english ? 'zh-CN' : 'en')
+  setLanguage(nextLanguage())
   try {
     localStorage.setItem('wreck-language', document.documentElement.lang)
   } catch {}
@@ -1832,7 +1859,7 @@ function overlays() {
     $('floor').lastElementChild.textContent =
       f + 1 + 'F · ' + t(m.decks[f].deck.name) + (m.site.floors > 1 ? ' ↻' : '')
     $('balance').textContent =
-      (projecting ? choose('砸碎后 · ', 'After · ') : '') +
+      (projecting ? choose('砸碎后 · ', 'After · ', 'Sau khi phá · ') : '') +
       (!polygon.length
         ? t('已无支撑')
         : margin < 0
@@ -1916,12 +1943,17 @@ function showIntro() {
     ? choose(
         '限时施工获得目标分数，扛住灾害！',
         'Hit the target score before time runs out, then survive the hazard!',
+        'Đạt điểm mục tiêu trước khi hết giờ, rồi sống sót qua thử thách!',
       )
     : challenge()
-      ? choose('只留一根柱子托住奖杯，就能晋级。', 'Leave one column holding the trophy to advance.')
+      ? choose(
+          '只留一根柱子托住奖杯，就能晋级。',
+          'Leave one column holding the trophy to advance.',
+          'Giữ một cột đỡ cúp là qua vòng.',
+        )
       : sandbox()
-        ? choose('挑战 100% 破坏率！', 'Go for 100% damage!')
-        : choose('完成目标，获得金币！', 'Complete the goals to earn coins!')
+        ? choose('挑战 100% 破坏率！', 'Go for 100% damage!', 'Phá hủy 100%!')
+        : choose('完成目标，获得金币！', 'Complete the goals to earn coins!', 'Hoàn thành mục tiêu để nhận xu!')
   intro.showModal()
 }
 function startGame() {

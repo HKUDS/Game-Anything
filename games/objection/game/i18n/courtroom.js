@@ -112,4 +112,225 @@ const en = {
   },
 };
 
-export const COURTROOM_TEXT = { 'zh-CN': zh, en };
+const vi = {
+  "title": "Phản đối!",
+  "subtitle": "Hồ sơ bào chữa",
+  "intro": "Giành phán quyết vô tội: câu hỏi vi phạm quy tắc thì phản đối và nêu lý do, hợp lệ thì cho qua.",
+  "detail": "Chọn sai lý do còn tệ hơn không phản đối. Toà án hư cấu, theo Quy tắc Chứng cứ Liên bang Hoa Kỳ (FRE 103).",
+  "reaction": "Thời gian phản ứng",
+  "easy": "Thư thả · 5 giây",
+  "normal": "Tiêu chuẩn · 3,5 giây",
+  "hard": "Cao thủ · 2 giây",
+  "begin": "Khai mạc phiên toà",
+  "continue": "Nghe câu hỏi đầu tiên",
+  "act": "Màn {current} / {total}",
+  "question": "Câu {current}/{total}",
+  "actShort": "Màn {n}",
+  "caseNumber": "Vụ {number}",
+  "locked": "Hoàn thành Vụ 1 để mở khoá",
+  "roles": {
+    "judge": "Thẩm phán",
+    "witness": "Nhân chứng",
+    "prosecutor": "Công tố viên",
+    "player": "Bạn"
+  },
+  "patience": "Kiên nhẫn",
+  "jury": "Bồi thẩm đoàn",
+  "soundOn": "Âm thanh: bật",
+  "soundOff": "Âm thanh: tắt",
+  "once": "1/1",
+  "juryDue": "Câu {current}/{total}",
+  "juryBehind": "Đang thua",
+  "juryFinal": "Câu cuối",
+  "patienceLow": "Cảnh cáo cuối",
+  "causeContempt": "Kiên nhẫn của thẩm phán cạn: 0 / 5.",
+  "causeJury": "Bồi thẩm đoàn chỉ có {jury} điểm, kết thúc câu {total} cần {target} điểm.",
+  "gallery": "Ghế khán giả",
+  "streak": "Chuỗi đúng liên tiếp",
+  "listen": "Nghe…",
+  "seconds": "{n} giây",
+  "pass": "Cho qua",
+  "space": "␣",
+  "call": "Hô trước, chọn lý do sau",
+  "choose": "Chọn một lý do.",
+  "object": "Phản đối!",
+  "stall": "Phản đối! Ờ…",
+  "right": "Chấp nhận",
+  "denied": "Bác bỏ",
+  "denialSplash": "Bác bỏ!",
+  "missed": "Bỏ lỡ",
+  "perfect": "Đúng thời điểm hoàn hảo",
+  "objectionReason": "Phản đối! {reason}!",
+  "sustained": "Phản đối được chấp nhận. Luật sư, xin hỏi lại cách khác.",
+  "fullAdmitted": "Phản đối được chấp nhận. Loại bỏ đoạn ngắn số mười hai. Thư ký, xin mở đoạn ghi đầy đủ 12B hai bên đã xác nhận nguồn gốc.",
+  "cropAdmitted": "Đoạn ngắn 12A đã phát. Hồ sơ phiên toà lấy bản vừa phát làm chuẩn.",
+  "recordLabel": "Hồ sơ bồi thẩm đoàn",
+  "emptyTrolley": "Xe trống",
+  "exhibitNote": "Chứng vật {id}",
+  "early": "Bác bỏ. Câu hỏi chưa hỏi xong, chưa thấy vấn đề.",
+  "noGround": "Bác bỏ. Luật sư, phản đối phải nêu lý do cụ thể.",
+  "wrongGround": "Bác bỏ. Luật sư, lý do không đúng.",
+  "properQuestion": "Bác bỏ. Câu hỏi này không có vấn đề.",
+  "lastWarning": "Bác bỏ. Luật sư, đây là cảnh cáo cuối cùng.",
+  "noReason": "Không nêu lý do",
+  "wrongHead": "Bạn hô “{said}”, lẽ ra phải là “{right}” · Kiên nhẫn thẩm phán −1",
+  "earlyHead": "Hô sớm quá · Kiên nhẫn thẩm phán −1",
+  "properHead": "Câu này nên cho qua · Kiên nhẫn thẩm phán −1",
+  "missedHead": "Câu này nên phản đối: “{right}”",
+  "goodHead": "Cho qua, câu trả lời có lợi cho bạn",
+  "passedHead": "Cho qua, câu hỏi hợp lệ",
+  "premature": "hô sớm quá",
+  "mistaken": "phản đối câu hỏi hợp lệ",
+  "didNotObject": "không phản đối",
+  "said": "hô “{said}”",
+  "waitForGround": "Chờ lý do xuất hiện, rồi phản đối bằng “{right}”",
+  "groundsRule": "Phản đối phải kịp thời nêu lý do cụ thể (FRE 103(a)(1)(B)).",
+  "coachPass": "Nghe hết trước. Câu hỏi hợp lệ thì bấm <b>Cho qua</b>, cũng có thể bấm Enter.",
+  "coachCross": "Giờ là <b>thẩm vấn chéo</b>. Nghe “đúng không” cũng có thể cho qua.",
+  "coachManager": "Quản lý <b>đêm đó không ở cửa hàng</b>. Bắt ông ấy đoán thì bấm <b>4 Không tận mắt thấy</b>.",
+  "coachFirst": "{hint}? Bấm <b>{key} {reason}</b>.",
+  "helps": "Câu trả lời này có lợi cho bên bào chữa!",
+  "verdictSheet": "Bản án thủ tục",
+  "copy": "Sao chép bản án",
+  "copied": "Đã sao chép",
+  "copyFailed": "Sao chép thất bại",
+  "again": "Mở lại phiên toà",
+  "nextCase": "Tiếp tục vụ thứ hai",
+  "docketBack": "Về hồ sơ vụ án",
+  "mistakeTitle": "Sai sót thủ tục của bạn",
+  "clean": "Hồ sơ phiên toà không có sai sót.",
+  "mistakeLine": "Bạn {wrong}, lẽ ra phải: {right}.",
+  "stats": {
+    "sustained": "Phản đối được chấp nhận",
+    "perfect": "Đúng thời điểm hoàn hảo",
+    "missed": "Bỏ lỡ",
+    "denied": "Bị bác bỏ",
+    "streak": "Chuỗi đúng cao nhất"
+  },
+  "verdicts": {
+    "contempt": [
+      "Coi thường toà",
+      "Thẩm phán mời bạn rời ghế. Vụ của {name} sẽ do luật sư khác tiếp nhận."
+    ],
+    "acquit": [
+      "Vô tội",
+      "Bồi thẩm đoàn không bị thuyết phục. {name} bước ra khỏi toà."
+    ],
+    "hung": [
+      "Bồi thẩm đoàn bế tắc",
+      "Bồi thẩm đoàn không thống nhất, vụ án phải xét xử lại."
+    ],
+    "guilty": [
+      "Có tội",
+      "Chứng cứ của công tố viên từng mục vào hồ sơ, bồi thẩm đoàn tin rồi."
+    ]
+  },
+  "reasons": {
+    "leading": [
+      "Dẫn dắt",
+      "Câu hỏi đã nhét sẵn đáp án"
+    ],
+    "hearsay": [
+      "Chứng cứ truyền văn (hearsay)",
+      "Thuật lại lời người khác nói ngoài toà"
+    ],
+    "relevance": [
+      "Không liên quan",
+      "Lôi chuyện không liên quan đến vụ án"
+    ],
+    "speculation": [
+      "Không tận mắt thấy",
+      "Nhân chứng chỉ được nói điều tận mắt thấy, tận tai nghe"
+    ],
+    "character": [
+      "Việc cũ chứng minh phẩm hạnh",
+      "Chỉ dùng việc cũ suy đoán lần này cũng làm"
+    ],
+    "expert": [
+      "Chuyên gia vượt phạm vi",
+      "Tư cách, dữ liệu hoặc phương pháp không đỡ nổi kết luận"
+    ],
+    "authentication": [
+      "Chứng vật chưa xác thực",
+      "Không có bằng chứng chứng minh đúng là vật bên công tố nêu"
+    ]
+  },
+  "people": {
+    "prosecutor": "Công tố viên · Tống Lam",
+    "clerk": "Nhân chứng · Nhân viên cửa hàng tiện lợi Tiểu Hà",
+    "coworker": "Nhân chứng · Đồng nghiệp bị cáo chị Vương",
+    "manager": "Nhân chứng · Quản lý lão Lưu",
+    "judge": "Thẩm phán · Lão Chu",
+    "player": "Bạn · Luật sư bào chữa Lâm Nhất",
+    "registrar": "Nhân chứng · Thẩm Linh",
+    "dispatcher": "Nhân chứng · Trịnh Dao",
+    "custodian": "Nhân chứng · Phí Di",
+    "analyst": "Nhân chứng · Tạ Trừng",
+    "juror0": "Bồi thẩm đoàn",
+    "reporter1": "Ghế phóng viên · Đang trực tiếp",
+    "spec2": "Ghế khán giả",
+    "stenographer": "Thư ký toà"
+  },
+  "chat": {
+    "waiting": [
+      "Chăm chú theo dõi",
+      "Câu này có vấn đề không?",
+      "Đừng vội",
+      "Công tố viên sắp ra chiêu rồi"
+    ],
+    "hot": [
+      "Bấm nhanh!",
+      "Có vấn đề!",
+      "Hỏi thế cũng được à?",
+      "Luật sư tỉnh lại đi",
+      "Chính là lúc này!",
+      "Hả??"
+    ],
+    "falseAlarm": [
+      "Bấm nhanh!",
+      "Có vấn đề chứ?",
+      "Phản đối phản đối!"
+    ],
+    "sustained": [
+      "Đẹp!!!",
+      "Chính là cái này!",
+      "Mặt công tố viên xanh lét ha ha",
+      "Luật sư giỏi",
+      "666",
+      "Tôi đã nói mà"
+    ],
+    "perfect": [
+      "Đúng thời điểm hoàn hảo!",
+      "Tốc độ phản ứng này",
+      "Thần thánh"
+    ],
+    "overruled": [
+      "Ơ kìa…",
+      "Chọn sai lý do rồi!",
+      "Thẩm phán không vui rồi",
+      "Đừng hô bừa"
+    ],
+    "missed": [
+      "Câu vừa rồi nên phản đối!",
+      "Cho qua mất rồi…",
+      "Bồi thẩm đoàn tin rồi",
+      "Tiếc quá"
+    ],
+    "passed": [
+      "Vững",
+      "Câu này không có vấn đề",
+      "Giữ bình tĩnh, tốt"
+    ],
+    "record": [
+      "Xe đẩy trống!",
+      "Trong bản gốc thùng vẫn còn!",
+      "Bồi thẩm đoàn thấy bản đầy đủ rồi"
+    ],
+    "crop": [
+      "Khoan, bàn xe đâu?",
+      "Chỉ phát đoạn ngắn này thôi à?"
+    ]
+  }
+};
+
+export const COURTROOM_TEXT = { 'zh-CN': zh, en, vi };

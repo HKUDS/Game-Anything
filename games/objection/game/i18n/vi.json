@@ -1,0 +1,172 @@
+{
+  "title": "Phản đối!",
+  "subtitle": "Hồ sơ bào chữa",
+  "intro": "Giành phán quyết trắng án: phản đối câu hỏi vi phạm quy tắc và nêu căn cứ; câu hỏi đúng luật thì để yên.",
+  "detail": "Nêu sai căn cứ tốn hơn là nhịn lại. Một phiên tòa hư cấu theo Quy tắc Chứng cứ Liên bang Hoa Kỳ (FRE 103).",
+  "reaction": "Thời gian phản ứng",
+  "easy": "Thư thả · 5 giây",
+  "normal": "Tiêu chuẩn · 3,5 giây",
+  "hard": "Chuyên gia · 2 giây",
+  "begin": "Khai mạc phiên tòa",
+  "continue": "Nghe câu hỏi đầu tiên",
+  "act": "Phần {current} / {total}",
+  "question": "Câu {current}/{total}",
+  "actShort": "Phần {n}",
+  "caseNumber": "Vụ {number}",
+  "locked": "Hoàn thành Vụ 1 để mở khóa",
+  "roles": {
+    "judge": "Thẩm phán",
+    "witness": "Nhân chứng",
+    "prosecutor": "Công tố viên",
+    "player": "Bạn"
+  },
+  "patience": "Kiên nhẫn",
+  "jury": "Bồi thẩm đoàn",
+  "soundOn": "Bật âm thanh",
+  "soundOff": "Tắt âm thanh",
+  "once": "một lần",
+  "juryDue": "Câu {current}/{total}",
+  "juryBehind": "Đang tụt",
+  "juryFinal": "Lượt cuối",
+  "patienceLow": "Cảnh cáo cuối",
+  "causeContempt": "Hết kiên nhẫn: thẩm phán về 0 / 5.",
+  "causeJury": "Bồi thẩm đoàn ở mức {jury}; cần {target} trước câu {total}.",
+  "gallery": "Khán giả",
+  "streak": "Chuỗi phản đối đúng",
+  "listen": "Nghe",
+  "seconds": "{n} giây",
+  "pass": "Cho qua",
+  "space": "␣",
+  "call": "Hô trước, rồi chọn căn cứ",
+  "choose": "Chọn một căn cứ.",
+  "object": "Phản đối!",
+  "stall": "Phản đối! Ờ…",
+  "right": "Chấp nhận",
+  "denied": "Bác bỏ",
+  "denialSplash": "Bác bỏ!",
+  "missed": "Bỏ lỡ",
+  "perfect": "Đúng khoảnh khắc",
+  "objectionReason": "Phản đối! {reason}!",
+  "sustained": "Chấp nhận. Công tố, hỏi lại đi.",
+  "fullAdmitted": "Chấp nhận. Loại bỏ đoạn cắt. Thư ký, phát Chứng cứ 12B. Cả hai bên đã xác nhận nguồn của đoạn phim đầy đủ.",
+  "cropAdmitted": "Bồi thẩm đoàn đã xem Chứng cứ 12A. Đó là đoạn phim trong hồ sơ.",
+  "recordLabel": "Hồ sơ bồi thẩm đoàn",
+  "emptyTrolley": "Xe đẩy trống",
+  "exhibitNote": "Chứng cứ {id}",
+  "early": "Bác bỏ. Câu hỏi chưa lộ vấn đề gì.",
+  "noGround": "Bác bỏ. Luật sư, nêu căn cứ cụ thể đi.",
+  "wrongGround": "Bác bỏ. Sai căn cứ, luật sư.",
+  "properQuestion": "Bác bỏ. Câu hỏi đúng luật.",
+  "lastWarning": "Bác bỏ. Luật sư, đây là cảnh cáo cuối.",
+  "noReason": "Không nêu căn cứ",
+  "wrongHead": "Bạn hô {said}. Phải dùng {right}. Kiên nhẫn thẩm phán −1",
+  "earlyHead": "Quá sớm. Kiên nhẫn thẩm phán −1",
+  "properHead": "Câu này nên để yên. Kiên nhẫn thẩm phán −1",
+  "missedHead": "Bạn đã có thể hô {right}",
+  "goodHead": "Câu hỏi đúng luật. Câu trả lời có lợi cho thân chủ của bạn.",
+  "passedHead": "Câu hỏi đúng luật",
+  "premature": "hô quá sớm",
+  "mistaken": "phản đối câu hỏi đúng luật",
+  "didNotObject": "để yên",
+  "said": "hô {said}",
+  "waitForGround": "Chờ căn cứ lộ ra rồi mới hô {right}",
+  "groundsRule": "Phản đối kịp thời cần căn cứ cụ thể (FRE 103(a)(1)(B)). ",
+  "coachPass": "Để câu hỏi đúng luật yên. Chạm <b>Cho qua</b> hoặc nhấn Enter.",
+  "coachCross": "Đây là <b>thẩm vấn chéo</b>. Bạn có thể để câu “phải không?” yên.",
+  "coachManager": "Quản lý <b>vắng mặt đêm đó</b>. Nếu ông ta bị hỏi để đoán, nhấn <b>4 Không biết trực tiếp</b>.",
+  "coachFirst": "{hint}? Nhấn <b>{key} {reason}</b>.",
+  "helps": "Câu trả lời đó có lợi cho bên bào chữa!",
+  "verdictSheet": "Phiếu phán quyết",
+  "copy": "Sao chép phán quyết",
+  "copied": "Đã sao chép",
+  "copyFailed": "Sao chép thất bại",
+  "again": "Xử lại vụ này",
+  "nextCase": "Mở Vụ 2",
+  "docketBack": "Về danh sách vụ",
+  "mistakeTitle": "Các lượt hô cần xem lại",
+  "clean": "Không bỏ lỡ lượt nào.",
+  "mistakeLine": "Bạn {wrong}. Lượt hô đúng: {right}.",
+  "stats": {
+    "sustained": "Chấp nhận",
+    "perfect": "Hoàn hảo",
+    "missed": "Bỏ lỡ",
+    "denied": "Bác bỏ",
+    "streak": "Chuỗi tốt nhất"
+  },
+  "verdicts": {
+    "contempt": [
+      "Khinh tòa",
+      "Thẩm phán đuổi bạn khỏi tòa. Luật sư khác sẽ tiếp nhận vụ của {name}."
+    ],
+    "acquit": [
+      "Không có tội",
+      "Bồi thẩm đoàn không bị thuyết phục. {name} bước ra khỏi tòa."
+    ],
+    "hung": [
+      "Bồi thẩm đoàn bế tắc",
+      "Các bồi thẩm viên không thống nhất được. Vụ án sẽ xử lại."
+    ],
+    "guilty": [
+      "Có tội",
+      "Chứng cứ của công tố đã vào hồ sơ. Bồi thẩm đoàn bị thuyết phục."
+    ]
+  },
+  "reasons": {
+    "leading": [
+      "Dẫn dắt",
+      "Luật sư mớm sẵn câu trả lời"
+    ],
+    "hearsay": [
+      "Nghe kể lại",
+      "Lời nói ngoài tòa được đưa ra để chứng minh tính đúng của nó"
+    ],
+    "relevance": [
+      "Không liên quan",
+      "Không dính gì tới sự kiện đang tranh chấp"
+    ],
+    "speculation": [
+      "Không biết trực tiếp",
+      "Nhân chứng chỉ có thể đoán"
+    ],
+    "character": [
+      "Xu hướng hành vi",
+      "Hành vi trước đây chỉ đưa ra để cho thấy tính cách"
+    ],
+    "expert": [
+      "Ngoài chuyên môn",
+      "Trình độ, dữ liệu hoặc phương pháp không đủ"
+    ],
+    "authentication": [
+      "Chưa xác thực",
+      "Thiếu mắt xích nối với chứng cứ được nêu"
+    ]
+  },
+  "people": {
+    "prosecutor": "Công tố viên · Song Lan",
+    "clerk": "Nhân chứng · He",
+    "coworker": "Nhân chứng · Wang",
+    "manager": "Nhân chứng · Liu",
+    "judge": "Thẩm phán Zhou",
+    "player": "Bạn · Lin Yi",
+    "registrar": "Nhân chứng · Shen",
+    "dispatcher": "Nhân chứng · Zheng",
+    "custodian": "Nhân chứng · Fei",
+    "analyst": "Nhân chứng · Xie",
+    "juror0": "Bồi thẩm đoàn",
+    "reporter1": "Báo chí · Trực tiếp",
+    "spec2": "Khán giả",
+    "stenographer": "Thư ký tòa"
+  },
+  "chat": {
+    "waiting": "Nghe kỹ nhé.\nCó gì sai chưa?\nChờ đã.\nCâu hỏi tiếp theo tới rồi.",
+    "hot": "Phản đối đi!\nBắt được không?\nNgay bây giờ!\nLuật sư, tỉnh lại!\nNgay chỗ đó!\nKhoan, gì cơ?",
+    "falseAlarm": "Phản đối đi!\nCâu đó được phép à?\nNào, hô đi!",
+    "sustained": "Hô hay lắm!\nĐúng rồi!\nNhìn công tố kìa.\nBên bào chữa bắt được rồi!\nMắt tinh đấy.",
+    "perfect": "Đúng khoảnh khắc!\nPhản ứng gì thế này.\nĐúng ngay chữ đó.",
+    "overruled": "Úi.\nSai căn cứ!\nThẩm phán không vui.\nBình tĩnh, luật sư.",
+    "missed": "Câu đó cần hô đấy!\nGiờ nó vào hồ sơ rồi.\nBồi thẩm đoàn nghe thấy rồi.\nBỏ lỡ rồi.",
+    "passed": "Kiềm chế tốt.\nCâu đó ổn.\nĐể nó yên.",
+    "record": "Xe đẩy trống trơn!\nCái thùng vẫn còn đó!\nBồi thẩm đoàn thấy khung hình đầy đủ.",
+    "crop": "Khoan, mặt xe đẩy đâu?\nChỉ phát từng đó thôi à?"
+  }
+}

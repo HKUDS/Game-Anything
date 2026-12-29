@@ -24,8 +24,9 @@
   "version": "0.1.1",
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -570,6 +571,55 @@
         "IV里有它",
         "IV和弦",
         "选IV"
+      ]
+    },
+    "vi": {
+      "about": [
+        "ban nhạc đường phố",
+        "chơi hợp âm trong ban nhạc đường phố",
+        "hòa âm nhạc",
+        "chọn hợp âm cho bài hát",
+        "game nhịp điệu về hợp âm",
+        "ban nhạc biểu diễn ngoài phố",
+        "tiến trình hợp âm",
+        "ban nhac duong pho"
+      ],
+      "goal": [
+        "kiếm 450 tiền boa trước khi hết buổi diễn",
+        "kiếm đủ 450 tiền boa",
+        "giữ khán giả nhảy tiếp",
+        "kiếm tiền boa",
+        "giữ bài hát chạy tiếp",
+        "kiếm đủ tiền boa trước khi hết buổi diễn",
+        "kiem 450 tien boa"
+      ],
+      "firstAction": [
+        "bấm I",
+        "ô I",
+        "chơi I",
+        "hợp âm chủ",
+        "I hợp âm chủ",
+        "ô I màu xanh",
+        "hợp âm I",
+        "bấm ô hợp âm I"
+      ],
+      "confirmed": [
+        "ban nhạc vào rồi",
+        "hợp âm chủ",
+        "ban nhạc bắt đầu chơi",
+        "ban nhạc nhập cuộc rồi",
+        "hợp âm đúng rồi",
+        "cả ban cùng vào"
+      ],
+      "nextAction": [
+        "IV",
+        "bấm IV",
+        "chơi IV",
+        "ô IV",
+        "hợp âm tiếp theo",
+        "ô IV màu vàng",
+        "hợp âm IV",
+        "chọn IV"
       ]
     }
   }

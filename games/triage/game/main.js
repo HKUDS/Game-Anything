@@ -563,7 +563,7 @@
     else if (k === 'w') act('wait');
     else if ((k === 'enter' || k === ' ') && legalNow.has('assess')) { e.preventDefault(); act('assess'); }
   });
-  $('lang').addEventListener('click', () => { I.set(I.lang === 'en' ? 'zh-CN' : 'en'); resize(); syncDOM(performance.now()); });
+  $('lang').addEventListener('click', () => { I.set({ en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[I.lang]); resize(); syncDOM(performance.now()); });
   $('e-retry').addEventListener('click', () => { K.api.reset(K.S.seed); syncDOM(performance.now()); });
   $('e-next').addEventListener('click', () => {
     const seed = (K.S.seed % 1000000) + 1;

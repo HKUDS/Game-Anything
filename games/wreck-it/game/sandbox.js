@@ -1,4 +1,4 @@
-import { english } from './language.js'
+import { choose } from './language.js'
 const windowSeconds = 3
 // Charge survives a gap between chains. The next successful impact consumes it.
 export class Combo {
@@ -38,25 +38,32 @@ export function sandboxEffects() {
     badge.classList.toggle('smashResult', !!smashCount)
     button.classList.toggle('hot', combo.charged)
     counter.hidden = !combo.count
-    counter.textContent = combo.count + (english ? ' combo' : ' 连破')
+    counter.textContent = combo.count + choose(' 连破', ' combo', ' liên phá')
     const needed = 3 - (combo.count % 3)
-    if (combo.charged) caption.textContent = english ? 'Smash ready' : '重锤就绪'
+    if (combo.charged)
+      caption.textContent = choose('重锤就绪', 'Smash ready', 'Búa nặng sẵn sàng')
     else if (combo.count)
       caption.textContent = smashCount
-        ? (english ? 'Smashed ×' : '重锤 ×') + smashCount
-        : english
-          ? needed + ' to charge'
-          : '再拆 ' + needed + ' 件充能'
+        ? choose('重锤 ×', 'Smashed ×', 'Búa nặng ×') + smashCount
+        : choose(
+            '再拆 ' + needed + ' 件充能',
+            needed + ' to charge',
+            'Phá thêm ' + needed + ' món để nạp',
+          )
     else if (combo.best)
-      caption.textContent = english ? 'Best combo · ' + combo.best : '最高 ' + combo.best + ' 连破'
+      caption.textContent = choose(
+        '最高 ' + combo.best + ' 连破',
+        'Best combo · ' + combo.best,
+        'Liên phá cao nhất · ' + combo.best,
+      )
     else
       caption.textContent = free
-        ? english
-          ? '3 combo · Area smash'
-          : '连破 3 件 · 一锤砸一片'
-        : english
-          ? '3 combo · Power hit'
-          : '三连破 · 获得重锤'
+        ? choose(
+            '连破 3 件 · 一锤砸一片',
+            '3 combo · Area smash',
+            'Liên phá 3 món · Một búa phá cả vùng',
+          )
+        : choose('三连破 · 获得重锤', '3 combo · Power hit', 'Liên phá ba · Nhận búa nặng')
     bar.style.transform = 'scaleX(' + combo.remaining / windowSeconds + ')'
   }
   function reset(active, sandbox = false) {

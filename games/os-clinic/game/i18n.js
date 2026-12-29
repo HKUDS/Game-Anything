@@ -1,12 +1,13 @@
-// Bilingual locale boot + synchronous live switcher (preloads both zh-CN and en).
+// Locale boot + synchronous live switcher (preloads zh-CN, en and vi).
 (() => {
   const baseSrc = document.currentScript.src;
   const tables = {};
   const listeners = [];
-  let currentLang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh-CN';
+  const autoLang = (requested, fallback = 'en') => ['en', 'zh-CN', 'vi'].includes(requested) ? requested : (navigator.language?.startsWith('vi') ? 'vi' : navigator.language?.startsWith('zh') ? 'zh-CN' : navigator.language?.startsWith('en') ? 'en' : fallback);
+  let currentLang = autoLang(new URLSearchParams(location.search).get('lang'), 'zh-CN');
 
   async function loadAll() {
-    for (const code of ['zh-CN', 'en']) {
+    for (const code of ['zh-CN', 'en', 'vi']) {
       const res = await fetch(new URL(`i18n/${code}.json`, baseSrc));
       if (!res.ok) throw new Error(`Cannot load locale ${code}: HTTP ${res.status}`);
       tables[code] = await res.json();
@@ -30,7 +31,7 @@
   }
 
   function setLang(next) {
-    const lang = next === 'en' ? 'en' : 'zh-CN';
+    const lang = ['en', 'zh-CN', 'vi'].includes(next) ? next : 'zh-CN';
     currentLang = lang;
     try {
       const url = new URL(location.href);

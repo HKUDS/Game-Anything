@@ -2,7 +2,8 @@
 // in i18n/<lang>.json. `GAI18nLoad(lang)` lets the page switch language live without losing the run.
 (() => {
   const base = document.currentScript.src;
-  const pick = (lang) => (lang === 'zh-CN' ? 'zh-CN' : 'en');
+  const autoLang = (requested, fallback = 'en') => ['en', 'zh-CN', 'vi'].includes(requested) ? requested : (navigator.language?.startsWith('vi') ? 'vi' : navigator.language?.startsWith('zh') ? 'zh-CN' : navigator.language?.startsWith('en') ? 'en' : fallback);
+  const pick = (lang) => autoLang(lang);
   function load(lang) {
     lang = pick(lang);
     return fetch(new URL(`i18n/${lang}.json`, base))

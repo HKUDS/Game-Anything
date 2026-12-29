@@ -24,8 +24,9 @@
   "version": "0.1.1",
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n"
@@ -311,6 +312,52 @@
         "回答记者提问",
         "选一句话回答记者",
         "说可能还要再加"
+      ]
+    },
+    "vi": {
+      "about": [
+        "điều hành ngân hàng trung ương",
+        "ngân hàng trung ương",
+        "ấn định lãi suất",
+        "họp báo ngân hàng trung ương",
+        "chính sách tiền tệ",
+        "làm thống đốc ngân hàng trung ương",
+        "game lãi suất",
+        "dieu hanh ngan hang trung uong"
+      ],
+      "goal": [
+        "đưa lạm phát về gần 2% trước kỳ họp 12 mà không suy thoái",
+        "đưa lạm phát về gần 2%",
+        "kéo lạm phát xuống 2%",
+        "đưa lạm phát về 2% không gây suy thoái",
+        "kiểm soát lạm phát",
+        "giữ lạm phát quanh 2%",
+        "dua lam phat ve 2%"
+      ],
+      "firstAction": [
+        "tăng ¼",
+        "tăng lãi suất",
+        "tăng lãi suất một phần tư điểm",
+        "tăng 0,25 điểm",
+        "nâng lãi suất",
+        "tăng thêm 25 điểm cơ bản",
+        "đóng dấu tăng lãi suất"
+      ],
+      "confirmed": [
+        "lãi suất lên 4,75%",
+        "lãi suất đã tăng lên 4,75%",
+        "lãi suất giờ là 4,75%",
+        "đã tăng lãi suất lên 4,75%",
+        "lãi suất tăng rồi",
+        "lãi suất lên 4.75%"
+      ],
+      "nextAction": [
+        "trả lời báo chí",
+        "giờ trả lời phóng viên",
+        "có thể còn tăng nữa",
+        "nói có thể còn tăng lãi suất",
+        "chọn câu trả lời báo chí",
+        "trả lời câu hỏi của phóng viên"
       ]
     }
   },

@@ -1,0 +1,112 @@
+{
+  "title": "Thắp sáng thị trấn",
+  "subtitle": "Thắp sáng mọi cửa hàng. Đừng làm cháy cầu chì.",
+  "goal": "Giữ thị trấn sáng đến nửa đêm.",
+  "lang": "VI",
+  "hud": {
+    "mood": "Tâm trạng thị trấn",
+    "main": "Thị trấn {amps} / {max} A"
+  },
+  "line": {
+    "a": "Đường A",
+    "b": "Đường B",
+    "c": "Đường C",
+    "meter": "{amps} / {fuse} A",
+    "wire": "Dây chịu {max} A",
+    "closed": "Mở lúc {clock}",
+    "blewAt": "Cháy lúc",
+    "chip": "{amps} A"
+  },
+  "act": {
+    "hang": "Mắc song song",
+    "chain": "Mắc nối tiếp",
+    "swap": "Cầu chì lớn hơn",
+    "mend": "Cầu chì mới",
+    "run": "Chạy đến {clock}",
+    "end": "Chạy đến nửa đêm"
+  },
+  "tut": {
+    "first": "Chạm Mắc song song để nối nhà bà Bo vào đường A.",
+    "firstDone": "Sáng rồi! 120 V ÷ 40 Ω = 3 A trên đường A.",
+    "second": "{name} cũng muốn có điện. Mắc vào đường B.",
+    "secondDone": "Hai cửa hàng đã sáng. Mỗi nhà cộng thêm dòng của nó.",
+    "run": "Giờ cho đồng hồ chạy."
+  },
+  "card": {
+    "wants": "{name} muốn có điện",
+    "ohms": "{ohms} Ω ở 120 V",
+    "app": "{app} {ohms} Ω từ {from} đến {to}",
+    "lantern": "{n} đèn lồng · {vr} V mỗi chiếc · {ohms} Ω mỗi chiếc"
+  },
+  "names": {
+    "house": "nhà bà Bo",
+    "noodle": "quán mì",
+    "karaoke": "quán karaoke",
+    "arcade": "tiệm game",
+    "bakery": "tiệm bánh",
+    "laundry": "tiệm giặt",
+    "teahouse": "quán trà",
+    "lantern": "dây đèn lồng"
+  },
+  "apps": {
+    "kettle": "Ấm đun",
+    "stove": "Bếp",
+    "speaker": "Loa",
+    "cabinet": "Máy game",
+    "oven": "Lò nướng",
+    "dryer": "Máy sấy",
+    "boiler": "Nồi đun nước"
+  },
+  "coach": {
+    "start": "Mọi cửa hàng chạy 120 V. Ôm càng nhỏ, dòng càng lớn.",
+    "placed": "Mắc song song, nó nhận đủ 120 V.",
+    "chainDim": "Các cửa hàng nối tiếp chia nhau 120 V. Cả hai đều mờ!",
+    "lanternChain": "Mỗi đèn lồng nhận một phần của 120 V. Vừa đúng.",
+    "lanternHang": "Mắc song song, mỗi đèn lồng nhận 120 V. Quá nhiều!",
+    "swapSafe": "Dây dày, cầu chì lớn hơn. Vậy là an toàn.",
+    "swapUnsafe": "Cầu chì đó lớn hơn mức dây chịu được.",
+    "mended": "Đã lắp cầu chì mới. Đường dây có điện lại.",
+    "blew": "Bùm! Một đường dây nhận dòng lớn hơn cầu chì của nó.",
+    "trip": "Aptomat thị trấn đã nhảy. Quá nhiều dòng cùng lúc!",
+    "burnout": "Bốp! Đèn lồng đó nhận quá nhiều vôn.",
+    "lineOpen": "Đường C đã sẵn sàng. Cầu chì cũ của nó chỉ 15 A.",
+    "request": "Một khách mới đang chờ.",
+    "quiet": "Mọi thứ yên ổn. Cho đồng hồ chạy.",
+    "won": "Nửa đêm! Cả thị trấn trụ vững.",
+    "lost": "Quá nhiều cửa sổ tối. Thị trấn bỏ cuộc.",
+    "fire": "Dây quá nóng. Cháy!"
+  },
+  "trip": {
+    "bang": "Bùm!",
+    "blew": "{line} nhận {amps} A trên cầu chì {fuse} A.",
+    "culprit": "Giọt nước tràn ly: {what} A.",
+    "fresh": "Mới trong nửa giờ này: {list} A.",
+    "already": "Không có gì mới: nó đã quá tải từ trước.",
+    "town": "Aptomat thị trấn đã nhảy: {sum} = {amps} A, vượt {max} A.",
+    "over": "{line}: {amps} A trên cầu chì {fuse} A. Đồng hồ chạy là nó cháy.",
+    "fireRisk": "{line}: {amps} A vượt giới hạn {max} A của dây. Cầu chì quá lớn. Nguy cơ cháy dây!",
+    "term": "{label} {amps}",
+    "heater": "máy sưởi ở {name}",
+    "chain": "chuỗi {names}",
+    "and": " và ",
+    "list": ", "
+  },
+  "bark": {
+    "lit": "Có đèn!",
+    "dark": "Ơ, tối quá!",
+    "dim": "Mờ quá…",
+    "surprise": "Bật máy sưởi!",
+    "burn": "Bốp!",
+    "declined": "Không có điện à?"
+  },
+  "res": {
+    "won": "Nửa đêm!",
+    "lost": "Tắt đèn",
+    "fire": "Cháy dây",
+    "lit": "{n} nửa giờ sáng (cửa hàng và đèn lồng)",
+    "blows": "Cầu chì đã cháy: {n}",
+    "mood": "Tâm trạng còn lại: {n}",
+    "again": "Chơi lại",
+    "next": "Đêm mới"
+  }
+}

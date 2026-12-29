@@ -24,8 +24,9 @@
   "version": "0.1.1",
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -412,6 +413,49 @@
         "选管读音的青",
         "点声旁青",
         "点读音那一块"
+      ]
+    },
+    "vi": {
+      "about": [
+        "ghép chữ Hán",
+        "tạo chữ Hán",
+        "tiệm thư pháp",
+        "viết biển hiệu cửa hàng",
+        "ghép các bộ của chữ",
+        "game chữ Hán",
+        "quầy thư pháp",
+        "ghep chu han"
+      ],
+      "goal": [
+        "treo 11 biển đúng",
+        "làm 11 biển đúng trước khi chợ đóng",
+        "treo mười một biển hiệu",
+        "viết biển đúng cho khách",
+        "giữ đèn lồng sáng và treo đủ 11 biển",
+        "treo 11 bien dung"
+      ],
+      "firstAction": [
+        "bấm bộ thủy",
+        "bấm 氵",
+        "chọn phần nước",
+        "bấm ba chấm thủy",
+        "chọn bộ chỉ nghĩa nước",
+        "bấm vào nước"
+      ],
+      "confirmed": [
+        "氵 đã lên giấy",
+        "phần chỉ nghĩa xong rồi",
+        "bộ thủy đã đặt lên giấy",
+        "nước đã viết lên giấy",
+        "xong nửa chỉ nghĩa"
+      ],
+      "nextAction": [
+        "bấm 青",
+        "bấm thanh",
+        "chọn phần chỉ âm 青",
+        "bấm phần chỉ âm",
+        "chọn 青 qīng",
+        "bấm ô chỉ âm"
       ]
     }
   }

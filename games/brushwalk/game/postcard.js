@@ -3,12 +3,12 @@ export function album(tr){
  const $=id=>document.getElementById(id),button=$('letter'),view=$('print'),panel=$('arrival')
  const history=[]
  let points,colors,last,distance,edition,theme=-1,selected,celebrating=false,mode='ready'
- $('save').textContent=tr('保存图片','Save image')
- $('back').textContent=tr('返回','Back')
- $('older').ariaLabel=tr('上一张','Previous postcard')
- $('newer').ariaLabel=tr('下一张','Next postcard')
- $('glide').textContent=tr('继续飞','Keep flying')
- $('sent').textContent=tr('这一趟的颜色，都在明信片上。','Your postcard is ready!')
+ $('save').textContent=tr('保存图片','Save image','Lưu ảnh')
+ $('back').textContent=tr('返回','Back','Quay lại')
+ $('older').ariaLabel=tr('上一张','Previous postcard','Bưu thiếp trước')
+ $('newer').ariaLabel=tr('下一张','Next postcard','Bưu thiếp tiếp theo')
+ $('glide').textContent=tr('继续飞','Keep flying','Bay tiếp')
+ $('sent').textContent=tr('这一趟的颜色，都在明信片上。','Your postcard is ready!','Màu sắc của chuyến bay này đều nằm trên bưu thiếp.')
  $('glide').onclick=()=>{celebrating=false;toggle(mode);$('world').focus()}
  $('older').onclick=()=>render(selected-1)
  $('newer').onclick=()=>render(selected+1)
@@ -40,7 +40,7 @@ export function album(tr){
    remember(theme)
    begin(true)
    celebrating=true
-   $('landed').textContent=tr('第 '+history.length+' 圈结束了','Flight '+history.length+' complete!')
+   $('landed').textContent=tr('第 '+history.length+' 圈结束了','Flight '+history.length+' complete!','Vòng '+history.length+' đã kết thúc!')
    toggle('playing')
   }
  }
@@ -49,7 +49,7 @@ export function album(tr){
   const finish=mode==='playing'&&celebrating
   panel.hidden=!(mode==='paused'||mode==='playing'&&history.length)
   panel.classList.toggle('finish',finish)
-  button.textContent=finish?tr('看明信片','See postcard'):tr('我的明信片','My postcard')
+  button.textContent=finish?tr('看明信片','See postcard','Xem bưu thiếp'):tr('我的明信片','My postcard','Bưu thiếp của tôi')
  }
  function paint(){
   selected=history.length?history.length-1:0
@@ -63,7 +63,7 @@ export function album(tr){
   $('editions').hidden=!history.length
   $('older').disabled=n===0
   $('newer').disabled=current
-  $('number').textContent=current?tr('这一圈','Current flight'):tr('第 '+(n+1)+' 圈','Flight '+(n+1))
+  $('number').textContent=current?tr('这一圈','Current flight','Vòng này'):tr('第 '+(n+1)+' 圈','Flight '+(n+1),'Vòng '+(n+1))
   if(current)remember(card.theme)
   draw(card)
   $('save').download='Brushwalk-'+card.edition.toString(36)+'.png'
@@ -165,7 +165,7 @@ export function album(tr){
   }
   ctx.restore()
   ctx.fillStyle='#163655';ctx.font='bold 44px Georgia,serif'
-  ctx.fillText(tr('翅膀上的颜色','Colours of my flight'),58,923)
+  ctx.fillText(tr('翅膀上的颜色','Colours of my flight','Màu sắc trên đôi cánh'),58,923)
   for(let j=0;j<palette.length;j++)mark(1360-49*j,907,19,13,-.45,palette[j])
  }
  return {reset,trace,toggle,paint,seek:()=>{last=null}}

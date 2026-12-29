@@ -27,8 +27,9 @@
   "version": "0.1.1",
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -442,6 +443,47 @@
         "试试b线",
         "茶馆接b线",
         "b线并联挂上"
+      ]
+    },
+    "vi": {
+      "about": [
+        "nối điện cho thị trấn ban đêm",
+        "game thợ điện",
+        "cấp điện cho các cửa hàng",
+        "mạch điện",
+        "định luật Ôm và cầu chì",
+        "giữ thị trấn sáng mà không cháy cầu chì",
+        "noi dien cho thi tran"
+      ],
+      "goal": [
+        "thắp sáng mọi cửa hàng",
+        "giữ thị trấn sáng tới nửa đêm",
+        "đừng làm cháy cầu chì",
+        "sáng hết các tiệm mà không đứt cầu chì",
+        "giữ đèn sáng tới nửa đêm",
+        "thap sang moi cua hang"
+      ],
+      "firstAction": [
+        "mắc song song",
+        "nối nhà bà vào đường A",
+        "bấm mắc vào đường A",
+        "cấp điện cho nhà đầu tiên",
+        "nối nhà bà lên đường A",
+        "bấm nút mắc song song"
+      ],
+      "confirmed": [
+        "nhà sáng rồi",
+        "nhà bà sáng đèn",
+        "đường A 3 ampe",
+        "120 vôn 40 ôm 3 ampe",
+        "sáng rồi"
+      ],
+      "nextAction": [
+        "nối quán trà vào đường B",
+        "thử đường B",
+        "mắc quán trà lên đường B",
+        "mắc song song vào đường B",
+        "cấp điện cho quán trà"
       ]
     }
   }

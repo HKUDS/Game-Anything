@@ -477,7 +477,7 @@
       return;
     }
     if (e.target.closest('#again')) { view.lastSeed += 1; view.firstCull = null; K.api.reset(view.lastSeed); }
-    if (e.target.closest('#locale')) { T.set(T.lang === 'en' ? 'zh-CN' : 'en'); slots.forEach((line) => { line.text = t(line.key); }); refresh(); }
+    if (e.target.closest('#locale')) { T.set({ en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[T.lang]); slots.forEach((line) => { line.text = t(line.key); }); refresh(); }
     if (e.target.closest('#mute')) { audio.toggle(); hud(); }
   });
   addEventListener('keydown', (e) => {

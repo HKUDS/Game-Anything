@@ -80,7 +80,7 @@ const copy = {
     playerLoading: 'Opening game…',
     playerError: 'This game could not open.',
     retry: 'Retry',
-    locales: { en: 'English', 'zh-CN': '简体中文' },
+    locales: { en: 'English', 'zh-CN': '简体中文', vi: 'Tiếng Việt' },
   },
   'zh-CN': {
     docTitle: 'GameHub · 按真实规则运转的游戏',
@@ -163,7 +163,90 @@ const copy = {
     playerLoading: '正在打开游戏…',
     playerError: '这款游戏没能打开。',
     retry: '重试',
-    locales: { en: 'English', 'zh-CN': '简体中文' },
+    locales: { en: 'English', 'zh-CN': '简体中文', vi: 'Tiếng Việt' },
+  },
+  vi: {
+    docTitle: 'GameHub — game chạy theo luật thật',
+    tagline: 'Game chạy theo luật thật, từ phòng xử án đến quỹ đạo. Chơi ngay trên trình duyệt, hoặc giao cùng game đó cho một AI agent.',
+    skip: 'Đến danh sách game',
+    navGames: 'Game',
+    navAi: 'Cho người chơi AI',
+    navSubmit: 'Gửi game',
+    siteStats: 'GameHub qua con số',
+    statGames: () => 'game',
+    statMakers: () => 'tác giả',
+    statPlays: 'lượt chơi',
+    statRuns: 'lượt tải môi trường agent',
+    statDownloads: 'lượt tải',
+    loading: 'Đang tải game…',
+    loadError: 'Không tải được danh sách game. Tải lại trang để thử lại.',
+    empty: 'Chưa có game nào ở đây. Game của bạn có thể là game đầu tiên.',
+    featured: 'Nổi bật',
+    gallery: 'Tất cả game',
+    count: (total) => `${total} game`,
+    filtered: (shown, total) => `${shown} / ${total}`,
+    searchLabel: 'Tìm game theo tên hoặc chủ đề',
+    searchPlaceholder: 'Tìm theo tên hoặc chủ đề',
+    noSearchResults: 'Không có game nào khớp. Thử tên hoặc chủ đề khác.',
+    sortLabel: 'Sắp xếp',
+    sorts: { picks: 'Đề xuất', plays: 'Chơi nhiều nhất', updated: 'Mới nhất', title: 'A–Z' },
+    filterLabel: 'Thể loại',
+    allGenres: 'Tất cả',
+    community: 'Cộng đồng',
+    by: 'của',
+    and: ' & ',
+    more: (n) => ` +${n}`,
+    updated: (date) => `Cập nhật ${date}`,
+    plays: (n) => `${n} lượt chơi`,
+    runs: (n) => `${n} lượt tải môi trường agent`,
+    downloads: (n) => `${n} lượt tải`,
+    play: 'Chơi',
+    open: (title) => `Chơi ${title}`,
+    playUnavailable: 'Chưa chơi được',
+    downloadZip: 'ZIP cho máy tính',
+    downloadHtml: 'File HTML đơn',
+    downloadLabel: (format, title) => `Tải ${title} · ${format}`,
+    unzip: 'Giải nén toàn bộ ZIP, rồi mở index.html trong trình duyệt trên máy tính.',
+    openHtml: (devices) => `Mở trong trình duyệt. Đã kiểm tra trên ${devices}.`,
+    downloadDevices: { desktop: 'máy tính để bàn', phone: 'điện thoại', tablet: 'máy tính bảng' },
+    noDownload: 'Không có bản tải xuống.',
+    browserOnly: 'Chơi trên trình duyệt. Không có bản tải xuống.',
+    local: 'Xem trước tại máy',
+    preview: 'Xem trước',
+    stopPreview: 'Dừng',
+    stopPreviewLabel: 'Dừng xem trước',
+    previewError: 'Không xem trước được',
+    agentLink: 'Cho người chơi AI',
+    aiHeading: 'Làm cho cả người chơi AI',
+    aiIntro: 'Mọi game đều mở cho AI agent với cùng luật, hạt giống ngẫu nhiên và cách tính điểm như bản bạn chơi. Bắt đầu từ ghi chú AI, rồi theo hướng dẫn chạy.',
+    environment: 'Ghi chú AI',
+    run: 'Hướng dẫn chạy',
+    submit: 'Đưa game của bạn lên GameHub',
+    submitIntro: 'Mở pull request để thêm game vào kho mã, hoặc trỏ tới một bản phát hành có gắn thẻ của riêng bạn. Khi đã hợp nhất, game tự xuất hiện ở đây. Không cần triển khai lại.',
+    steps: [
+      ['Mở pull request', 'Thêm thư mục game của bạn, hoặc một dòng vào sổ đăng ký.'],
+      ['Chúng tôi chơi thử và hợp nhất', 'Mọi game đều được kiểm tra theo tiêu chuẩn niêm yết.'],
+      ['Game lên sóng tại đây', 'Danh mục được dựng lại từ nhánh main. Trang này tự cập nhật.'],
+    ],
+    guide: 'Đọc hướng dẫn gửi game',
+    repo: 'Xem kho mã dự án',
+    review: 'Tiêu chuẩn niêm yết game',
+    checks: [
+      'Mở và chơi được trên trình duyệt, không cần cài đặt',
+      'Người chơi mới biết phải làm gì trong vòng một phút',
+      'Có diện mạo riêng',
+      'Càng chơi càng khó mà không bất công',
+      'Luật thật của lĩnh vực quyết định mọi kết quả',
+      'Agent có thể phát lại đúng ván đó',
+    ],
+    footer: 'GameHub là kệ game của Game-Anything.',
+    catalogUpdated: (date) => `Danh mục cập nhật ${date}`,
+    back: 'Về GameHub',
+    gameLanguage: 'Ngôn ngữ game',
+    playerLoading: 'Đang mở game…',
+    playerError: 'Không mở được game này.',
+    retry: 'Thử lại',
+    locales: { en: 'English', 'zh-CN': '简体中文', vi: 'Tiếng Việt' },
   },
 };
 
@@ -180,7 +263,10 @@ export function matchesDownloadReceipt(receipt, format, game) {
       && typeof target.locale === 'string' && target.locale.trim());
 }
 
-export const lang = new URLSearchParams(globalThis.location?.search).get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
+const requestedLang = new URLSearchParams(globalThis.location?.search).get('lang');
+export const lang = ['en', 'zh-CN', 'vi'].includes(requestedLang) ? requestedLang
+  : globalThis.navigator?.language?.startsWith('vi') ? 'vi'
+  : globalThis.navigator?.language?.startsWith('zh') ? 'zh-CN' : 'en';
 export const t = copy[lang];
 
 export function localized(url, locale = lang) {
@@ -191,8 +277,9 @@ export function localized(url, locale = lang) {
 
 export function setLanguage() {
   document.documentElement.lang = lang;
-  const other = lang === 'en' ? 'zh-CN' : 'en';
+  const other = { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[lang];
   const link = document.querySelector('#language');
+  if (!link) return;
   link.textContent = t.locales[other];
   link.lang = link.hreflang = other;
   link.href = localized(location.href, other);

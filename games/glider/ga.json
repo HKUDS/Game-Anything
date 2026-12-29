@@ -21,7 +21,8 @@
  "i18n": {
   "locales": [
    "zh-CN",
-   "en"
+   "en",
+   "vi"
   ],
   "default": "en",
   "dir": "game/i18n",
@@ -344,8 +345,46 @@
    "nextAction": [
     "盘旋"
    ]
-  }
- },
+  },
+    "vi": {
+      "about": [
+        "lượn tàu lượn",
+        "lái tàu lượn",
+        "bay lượn",
+        "đua tàu lượn",
+        "bay lượn đường dài",
+        "lai tau luon"
+      ],
+      "goal": [
+        "về nhà trước hoàng hôn",
+        "bay về nhà trước khi mặt trời lặn",
+        "lượn về nhà",
+        "về đích trước hoàng hôn",
+        "dua ve nha truoc hoang hon"
+      ],
+      "firstAction": [
+        "tăng tốc",
+        "bay nhanh hơn",
+        "nhanh hơn",
+        "đẩy tốc độ lên",
+        "tăng tốc đi"
+      ],
+      "confirmed": [
+        "đã tăng tốc",
+        "bay nhanh hơn rồi",
+        "nhanh hơn rồi",
+        "ít mất độ cao hơn",
+        "qua vùng khí chìm nhanh hơn"
+      ],
+      "nextAction": [
+        "lượn vòng",
+        "quay vòng",
+        "xoay vòng",
+        "bay vòng tròn",
+        "lượn tròn"
+      ]
+    }
+  },
  "catalogue": {
   "setting": "patchwork-valley-airfield",
   "era": "present-day-gliding-club",

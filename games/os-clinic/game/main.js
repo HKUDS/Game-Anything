@@ -529,6 +529,7 @@
   function renderUI() {
     const S = K.S;
     if (!S) return;
+    $('tools').setAttribute('aria-label', { en: 'Controls', 'zh-CN': '控制', vi: 'Điều khiển' }[I.lang] || 'Controls');
     const st = K.api.status();
     const res = R.residentCount(S);
 
@@ -1029,7 +1030,7 @@
   });
 
   $('lang').addEventListener('click', () => {
-    const next = I.lang === 'zh-CN' ? 'en' : 'zh-CN';
+    const next = { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[I.lang];
     I.setLang(next);
     lastBubbleId = '';
     renderUI();

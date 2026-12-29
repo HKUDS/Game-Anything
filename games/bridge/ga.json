@@ -27,8 +27,9 @@
   "version": "0.1.1",
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -417,6 +418,55 @@
         "再装一根木撑杆",
         "这里也装",
         "下一根木杆"
+      ]
+    },
+    "vi": {
+      "about": [
+        "xây cầu",
+        "dựng cầu cho xe tải qua",
+        "xây cầu giàn",
+        "làm cầu qua khe",
+        "dựng cầu rồi cho xe qua",
+        "xay cau",
+        "dung cau cho xe tai"
+      ],
+      "goal": [
+        "đưa xe bán tải qua khe Dê",
+        "đưa xe 34 kN qua khe",
+        "cho xe tải qua cầu",
+        "đưa xe qua khe núi",
+        "cho xe bán tải qua bên kia",
+        "dua xe tai qua cau",
+        "cho xe qua khe"
+      ],
+      "firstAction": [
+        "bấm vào đây để gắn thanh gỗ",
+        "gắn một thanh gỗ chống",
+        "ô đang phát sáng",
+        "ô được tô sáng trên cầu",
+        "nhãn vàng bấm vào đây",
+        "gắn gỗ vào ô này",
+        "ô gắn thanh gỗ",
+        "bấm ô sáng"
+      ],
+      "confirmed": [
+        "gỗ đã gắn",
+        "đã gắn thanh gỗ",
+        "thanh gỗ đã vào vị trí",
+        "cầu thêm một thanh gỗ",
+        "gắn xong thanh chống gỗ",
+        "mỗi thanh chỉ chịu nén hoặc kéo",
+        "đã đặt thanh gỗ lên cầu",
+        "gỗ vào rồi"
+      ],
+      "nextAction": [
+        "gắn thêm một thanh ở đây",
+        "ô sáng tiếp theo",
+        "ô tiếp theo",
+        "gắn thêm thanh gỗ nữa",
+        "ở đây cũng gắn một thanh",
+        "ô gỗ tiếp theo",
+        "bấm ô sáng kế tiếp"
       ]
     }
   }

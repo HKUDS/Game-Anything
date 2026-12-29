@@ -10,8 +10,9 @@
   "minutes": 8,
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -460,6 +461,50 @@
         "钟楼减10",
         "钟楼的缩短按钮",
         "把周期调短"
+      ]
+    },
+    "vi": {
+      "about": [
+        "chỉnh thời gian đèn giao thông",
+        "căn đèn đỏ đèn xanh",
+        "phối hợp đèn tín hiệu",
+        "điều khiển đèn giao thông của thị trấn",
+        "đèn giao thông giờ cao điểm",
+        "chinh den giao thong"
+      ],
+      "goal": [
+        "tới 9:00 mà hàng xe không tràn khỏi ô phố và chờ tối đa 55 giây",
+        "tới 9 giờ không tắc đường",
+        "giữ xe chạy tới 9:00",
+        "qua giờ cao điểm không kẹt xe",
+        "giữ hàng xe trong ô phố tới 9 giờ",
+        "toi 9 gio khong tac duong"
+      ],
+      "firstAction": [
+        "Main St",
+        "nút Main St",
+        "cho Main St thêm đèn xanh",
+        "nút +5% ở Main St",
+        "nút dưới gợi ý",
+        "thêm xanh cho đường chính",
+        "bấm để thêm đèn xanh cho Main St"
+      ],
+      "confirmed": [
+        "Main St được thêm đèn xanh",
+        "đường chính xanh lâu hơn rồi",
+        "tỉ lệ đèn xanh đã đổi",
+        "Main St giờ được 55% đèn xanh",
+        "thêm xanh cho Main St rồi",
+        "phân bổ đèn xanh ở Oak St đã đổi"
+      ],
+      "nextAction": [
+        "rút ngắn",
+        "rút ngắn chu kỳ",
+        "nút −10",
+        "nút rút ngắn trên tháp đồng hồ",
+        "bấm −10",
+        "tháp đồng hồ −10",
+        "làm chu kỳ ngắn lại"
       ]
     }
   },

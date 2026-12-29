@@ -1018,11 +1018,12 @@
   mute.addEventListener('click', () => { SFX.toggle(); syncMute(); }); syncMute();
   const langBtn = $('lang');
   // The switch names the other language in that language (an endonym), so it is not a translated string.
-  langBtn.textContent = lang === 'zh-CN' ? 'EN' : '中文';
-  langBtn.lang = lang === 'zh-CN' ? 'en' : 'zh-CN';
+  const nextLang = { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[lang];
+  langBtn.textContent = { en: 'EN', 'zh-CN': '中文', vi: 'VI' }[nextLang];
+  langBtn.lang = nextLang;
   langBtn.addEventListener('click', () => {
     try { sessionStorage.setItem('bg-resume', JSON.stringify(K.api.snapshot())); } catch { /* storage blocked */ }
-    const q = new URLSearchParams(location.search); q.set('lang', lang === 'zh-CN' ? 'en' : 'zh-CN'); q.set('seed', String(K.S.seed));
+    const q = new URLSearchParams(location.search); q.set('lang', { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[lang]); q.set('seed', String(K.S.seed));
     location.search = q.toString();
   });
 

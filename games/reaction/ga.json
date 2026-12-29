@@ -24,8 +24,9 @@
   "version": "0.1.1",
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -335,6 +336,48 @@
         "倒入另一种试剂",
         "拉下拉杆",
         "点火"
+      ]
+    },
+    "vi": {
+      "about": [
+        "tiệm giả kim",
+        "game tiệm giả kim",
+        "điều hành xưởng giả kim",
+        "pha hóa chất theo đơn",
+        "cân bằng phương trình hóa học",
+        "hóa học tỉ lượng",
+        "tiem gia kim"
+      ],
+      "goal": [
+        "hoàn thành đơn hàng",
+        "làm đủ lượng khách đặt",
+        "tạo 2 mol MgO",
+        "làm thuốc khách muốn",
+        "nhận đơn trả tiền thuê nhà",
+        "hoan thanh don hang"
+      ],
+      "firstAction": [
+        "đổ vào",
+        "đổ Mg",
+        "đổ thuốc thử",
+        "đổ thuốc thử vào bình",
+        "bấm đổ",
+        "đổ nguyên liệu đầu tiên"
+      ],
+      "confirmed": [
+        "1 mol đã vào bình",
+        "bình thêm 1 mol Mg",
+        "thuốc thử đã đổ vào bình",
+        "đã thêm 1 mol",
+        "đổ vào bình rồi"
+      ],
+      "nextAction": [
+        "đổ tiếp",
+        "đổ O2",
+        "đổ thuốc thử còn lại",
+        "kéo cần gạt",
+        "đốt lửa",
+        "đổ nữa"
       ]
     }
   },

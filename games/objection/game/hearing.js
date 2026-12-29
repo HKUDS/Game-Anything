@@ -11,7 +11,7 @@ export function startQuestion(state, question, tier, now) {
 }
 
 export function revealQuestion(state, tier, lang, count, now) {
-  const interval = tier.cps * (lang === 'en' ? 2.2 : 1);
+  const interval = tier.cps * (lang === 'en' || lang === 'vi' ? 2.2 : 1);
   state.shown = Math.max(state.shown, Math.min(count, Math.floor((now - state.qStart) / interval)));
 }
 

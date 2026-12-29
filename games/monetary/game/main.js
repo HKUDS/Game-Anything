@@ -533,7 +533,7 @@
     setMeter($('g-trust'), S.cred, `${Math.round(S.cred)}`, S.cred / 100, S.cred <= 15 ? 'danger' : S.cred <= 30 ? 'caution' : 'ok');
     setMeter($('g-rate'), S.rate, `${S.rate.toFixed(2)}%`, 0);
     $('sound').textContent = t(window.GAAudio?.on === false ? 'sound.off' : 'sound.on');
-    const other = lang === 'zh-CN' ? 'en' : 'zh-CN';
+    const other = { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[lang];
     $('lang').href = `?lang=${other}`;
     document.body.classList.toggle('later', S.month > 1 || S.stage !== 'decide');
   }
@@ -802,7 +802,7 @@
   $('sound').addEventListener('click', () => { window.GAAudio?.toggle(); hud(); });
   $('lang').addEventListener('click', async (e) => {
     e.preventDefault();
-    const next = lang === 'zh-CN' ? 'en' : 'zh-CN';
+    const next = { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[lang];
     const table = await fetch(`i18n/${next}.json`).then((r) => r.json());
     t = (key, vars = {}) => (Object.hasOwn(table, key) ? table[key] : key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`));
     lang = next; document.documentElement.lang = next;

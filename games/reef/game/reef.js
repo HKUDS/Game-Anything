@@ -263,58 +263,58 @@ function award(){
  pluck(523,.46,.27);pluck(659,.46,.41);pluck(784,.46,.54);ui()
 }
 function ui(){
- document.title=$('h1').textContent=tr('章鱼唱给你听','Pip Sings')
+ document.title=$('h1').textContent=tr('章鱼唱给你听','Pip Sings','Pip hát')
  const home=mode==='home',done=mode==='done',listening=mode==='listen',judgeTime=mode==='judge'
  const b=$('#buttons'),score=$('#score')
  b.replaceChildren();score.replaceChildren()
  document.body.dataset.phase=quiet()?'mute':mode
  $('#sound').classList.toggle('prompt',quiet())
- $('small').textContent=home?tr('小章鱼和你，轮流出题','Take turns with Pip'):done?tr('演出结束','Finale'):tr('第 '+(cursor+1)+' 题 / 6','Turn '+(cursor+1)+' / 6')
+ $('small').textContent=home?tr('小章鱼和你，轮流出题','Take turns with Pip','Chú bạch tuộc nhỏ và bạn thay phiên ra đề'):done?tr('演出结束','Finale','Kết thúc buổi diễn'):tr('第 '+(cursor+1)+' 题 / 6','Turn '+(cursor+1)+' / 6','Câu '+(cursor+1)+' / 6')
  const add=(id,label,fn,primary=false,parent=b)=>{
   const el=document.createElement('button');el.id=id;el.textContent=label;el.onclick=fn
   if(primary)el.className='primary';parent.append(el)
  }
  let text=''
  if(home){
-  text=tried?tr('想让谁先出题？','Who goes first?'):tr('点一颗彩珠，试试琴声。','Tap a jewel to play a note.')
-  add('go',tr('小章鱼先唱','Pip first'),start,true)
-  add('first',tr('我先出题','I go first'),()=>{order=[1,0,3,2,5,4];turn=1;start()})
+  text=tried?tr('想让谁先出题？','Who goes first?','Muốn ai ra đề trước?'):tr('点一颗彩珠，试试琴声。','Tap a jewel to play a note.','Chạm một viên ngọc màu, thử tiếng đàn xem.')
+  add('go',tr('小章鱼先唱','Pip first','Pip hát trước'),start,true)
+  add('first',tr('我先出题','I go first','Tôi ra đề trước'),()=>{order=[1,0,3,2,5,4];turn=1;start()})
  }else if(done){
-  text=tr('你们唱完了 '+points+' 段旋律！','You shared '+points+' melodies!')
-  add('duet',tr('听我们的合奏','Our duet'),()=>schedule(duet.flatMap((row,j)=>phrase(row,j%2?'voice':'harp')),'done'),true)
-  add('again',tr('再玩一次','Again'),reset)
+  text=tr('你们唱完了 '+points+' 段旋律！','You shared '+points+' melodies!','Hai bạn đã hát xong '+points+' giai điệu!')
+  add('duet',tr('听我们的合奏','Our duet','Nghe bản hòa tấu của chúng ta'),()=>schedule(duet.flatMap((row,j)=>phrase(row,j%2?'voice':'harp')),'done'),true)
+  add('again',tr('再玩一次','Again','Chơi lại'),reset)
  }else{
   if(listening){
-   text=turn===6?tr('听听我们一起编的曲子。','Our six tunes together.'):
-    feedback==='compare'?tr('一弹一唱，听哪一对不一样。','Listen for a pair that sounds different.'):
-    kind==='harp'?tr('先听你弹的。','First, your tune.'):
-    asked?tr('听它唱，有没有哪个音变了？','Did Pip change a note?'):
-    teach?tr('看彩珠亮起的顺序。','Watch the jewels light up.'):
-    tr('先听小章鱼唱，唱完再弹。','Listen first. Play after Pip.')
+   text=turn===6?tr('听听我们一起编的曲子。','Our six tunes together.','Nghe bản nhạc chúng ta cùng sáng tác nhé.'):
+    feedback==='compare'?tr('一弹一唱，听哪一对不一样。','Listen for a pair that sounds different.','Một đàn một hát, nghe xem cặp nào khác.'):
+    kind==='harp'?tr('先听你弹的。','First, your tune.','Nghe phần bạn đàn trước.'):
+    asked?tr('听它唱，有没有哪个音变了？','Did Pip change a note?','Nghe nó hát xem có nốt nào thay đổi không?'):
+    teach?tr('看彩珠亮起的顺序。','Watch the jewels light up.','Nhìn thứ tự các viên ngọc sáng lên.'):
+    tr('先听小章鱼唱，唱完再弹。','Listen first. Play after Pip.','Nghe chú bạch tuộc nhỏ hát trước, hát xong mới đàn.')
   }
   if(mode==='repeat'||mode==='write'){
    const pos=reply.length+1
-   if(mode==='write')text=reply.length===size()?tr('弹好啦！点「让它唱」，听它学得像不像。','Tap “Sing it” and listen closely.'):
-    reply.length?tr('再点 '+(size()-reply.length)+' 下，可以选同一颗。','Tap '+(size()-reply.length)+' more. Repeats are fine.'):tr('轮到你出题，任选 '+size()+' 个音。','Your turn! Tap any '+size+' notes.')
-   else if(turn===0)text=reply.length?tr('第二个音更低还是更高？点左边 Do 或右边 La。','Lower or higher? Tap Do or La.'):tr('轮到你了，先点中间的 Mi。','Your turn. Tap Mi in the middle.')
-   else text=tr('轮到你弹，第 '+pos+' 个音是哪颗？','Your turn. Tap note '+pos+' of '+size+'.')
-   if(feedback==='three')text=reply.length?tr('选最左边的 Do，或最右边的 La。','Choose Do on the left or La on the right.'):tr('先点中间那颗绿色的 Mi。','Tap the green Mi first.')
-   if(['lower','higher'].includes(feedback))text=tr('第 '+pos+' 个音试试往'+(feedback==='lower'?'左，低':'右，高')+'一点。','Note '+pos+': try '+(feedback==='lower'?'left for lower.':'right for higher.'))
-   if(reply.length)add('undo',tr('撤回','Undo'),()=>{reply.pop();feedback='';ui()})
+   if(mode==='write')text=reply.length===size()?tr('弹好啦！点「让它唱」，听它学得像不像。','Tap “Sing it” and listen closely.','Đàn xong rồi! Chạm «Để nó hát», nghe xem nó học giống đến đâu.'):
+    reply.length?tr('再点 '+(size()-reply.length)+' 下，可以选同一颗。','Tap '+(size()-reply.length)+' more. Repeats are fine.','Chạm thêm '+(size()-reply.length)+' lần nữa, có thể chọn cùng một viên.'):tr('轮到你出题，任选 '+size()+' 个音。','Your turn! Tap any '+size+' notes.','Đến lượt bạn ra đề, chọn tùy ý '+size()+' nốt.')
+   else if(turn===0)text=reply.length?tr('第二个音更低还是更高？点左边 Do 或右边 La。','Lower or higher? Tap Do or La.','Nốt thứ hai thấp hơn hay cao hơn? Chạm Do bên trái hoặc La bên phải.'):tr('轮到你了，先点中间的 Mi。','Your turn. Tap Mi in the middle.','Đến lượt bạn, chạm Mi ở giữa trước.')
+   else text=tr('轮到你弹，第 '+pos+' 个音是哪颗？','Your turn. Tap note '+pos+' of '+size+'.','Đến lượt bạn đàn, nốt thứ '+pos+' là viên nào?')
+   if(feedback==='three')text=reply.length?tr('选最左边的 Do，或最右边的 La。','Choose Do on the left or La on the right.','Chọn Do ở ngoài cùng bên trái, hoặc La ở ngoài cùng bên phải.'):tr('先点中间那颗绿色的 Mi。','Tap the green Mi first.','Chạm viên Mi màu xanh lá ở giữa trước.')
+   if(['lower','higher'].includes(feedback))text=tr('第 '+pos+' 个音试试往'+(feedback==='lower'?'左，低':'右，高')+'一点。','Note '+pos+': try '+(feedback==='lower'?'left for lower.':'right for higher.'),'Nốt thứ '+pos+' thử dịch sang '+(feedback==='lower'?'trái, thấp':'phải, cao')+' hơn một chút.')
+   if(reply.length)add('undo',tr('撤回','Undo','Hoàn tác'),()=>{reply.pop();feedback='';ui()})
    if(mode==='repeat'){
-    add('again',tr('再听一遍','Repeat'),()=>replay())
-    if(tries)add('hint',tr('看琴弦','Show me'),()=>replay(true))
-   }else if(reply.length===size())add('ask',tr('让它唱','Sing it'),ask,true)
+    add('again',tr('再听一遍','Repeat','Nghe lại'),()=>replay())
+    if(tries)add('hint',tr('看琴弦','Show me','Nhìn dây đàn'),()=>replay(true))
+   }else if(reply.length===size())add('ask',tr('让它唱','Sing it','Để nó hát'),ask,true)
   }
   if(judgeTime){
-   text=tr('哪个音变了？点它的序号，或选「都一样」。','Pick the changed note or “Same”.')
-   add('again',tr('再听一遍','Replay'),()=>{feedback='';replay()},false,score)
+   text=tr('哪个音变了？点它的序号，或选「都一样」。','Pick the changed note or “Same”.','Nốt nào đã thay đổi? Chạm số thứ tự của nó, hoặc chọn «Giống hệt».')
+   add('again',tr('再听一遍','Replay','Nghe lại'),()=>{feedback='';replay()},false,score)
    for(let j=0;j<size();j++)add('guess'+j,String(j+1),()=>judge(j))
-   add('same',tr('都一样','Same'),()=>judge(-1))
+   add('same',tr('都一样','Same','Giống hệt'),()=>judge(-1))
   }
   if(mode==='good'){
-   text=grade==='same'?tr('没错，一模一样！','Exactly the same!'):grade==='echo'?tr('弹对了，跟我唱的一样！','That’s my tune!'):tr('听出来了！第 '+(errorAt+1)+' 个音唱'+(grade==='up'?'高':'低')+'了。','Yes! Note '+(errorAt+1)+' was '+(grade==='up'?'higher':'lower')+'.')
-   add('next',cursor===5?tr('谢幕','Finish'):turn%2?tr('听下一句','Listen'):tr('我来出题','My turn'),()=>{turn=order[++cursor]??6;start()},true)
+   text=grade==='same'?tr('没错，一模一样！','Exactly the same!','Đúng rồi, giống hệt!'):grade==='echo'?tr('弹对了，跟我唱的一样！','That’s my tune!','Đàn đúng rồi, giống hệt tôi hát!'):tr('听出来了！第 '+(errorAt+1)+' 个音唱'+(grade==='up'?'高':'低')+'了。','Yes! Note '+(errorAt+1)+' was '+(grade==='up'?'higher':'lower')+'.','Nghe ra rồi! Nốt thứ '+(errorAt+1)+' hát '+(grade==='up'?'cao':'thấp')+' hơn.')
+   add('next',cursor===5?tr('谢幕','Finish','Hạ màn'):turn%2?tr('听下一句','Listen','Nghe câu tiếp theo'):tr('我来出题','My turn','Tôi ra đề'),()=>{turn=order[++cursor]??6;start()},true)
   }
   for(let j=0;!judgeTime&&turn<6&&j<size();j++){
    const el=document.createElement('i'),n=reply[j]
@@ -325,7 +325,7 @@ function ui(){
    score.append(el)
   }
  }
- $('p').textContent=quiet()?tr('点右上角开声音，继续听。','Unmute to continue.'):text
+ $('p').textContent=quiet()?tr('点右上角开声音，继续听。','Unmute to continue.','Chạm góc trên bên phải để bật tiếng, nghe tiếp nhé.'):text
  b.style.display=quiet()?'none':'flex'
 }
 function animate(dt){

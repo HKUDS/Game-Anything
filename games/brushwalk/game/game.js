@@ -11,23 +11,26 @@ import {landscape,height} from './land.js'
 import {panorama,works,route,span,current,paintWork} from './journey.js'
 const $=id=>document.getElementById(id)
 const {sin,min,max}=Math,clamp=T.MathUtils.clamp
-const en=new URLSearchParams(location.search).get('lang')==='en'
-const tr=(cn,eng)=>en?eng:cn
+const langParam=new URLSearchParams(location.search).get('lang'),navLang=(navigator.language||'').toLowerCase()
+let lang=langParam?langParam==='vi'?'vi':langParam==='en'?'en':'zh-CN':navLang.startsWith('vi')?'vi':navLang.startsWith('zh')?'zh-CN':'en'
+const tr=(cn,eng,vi)=>lang==='vi'?vi??eng:lang==='en'?eng:cn
+document.documentElement.lang=lang
 const notes={
- house:tr('黄墙挨着深蓝的天空。用手遮住天空，墙看起来还那么亮吗？','Cover the deep blue sky. Does the house still look as bright?'),
- harvest:tr('看看弯腰割麦的人。旁边哪一捆麦子也弯成了这样？','Trace the bend of the reaper’s back. Can you find that curve in the sheaves?'),
- crows:tr('几笔黑色就画出了一只乌鸦。哪几只正把翅膀抬起来？','A few dark strokes make a crow. Which crows are lifting their wings?'),
- sower:tr('播种人一扬手，种子会落在哪儿？','Which way does the sower reach? Trace the arc of the seeds in the air.'),
- cafe:tr('从黄色灯光下走到蓝色的街上。哪些颜色让你觉得暖和？','Move from the golden terrace to the blue street. Which colours feel warm?'),
- flowers:tr('花瓶上半截和下半截用了两种黄。哪种黄也藏在花瓣里？','Look at the two yellows on the vase. Which one can you find in the petals?'),
- iris:tr('满眼都是蓝紫色。那朵白鸢尾在哪儿？','One flower wears white among the blue irises. Can you find it?'),
- almond:tr('顺着杏树枝往上看。花朵之间，露出一小块一小块的蓝天。','Trace a dark branch and look for pockets of blue sky between the blossoms.'),
- wheat:tr('麦浪横着铺开，柏树直往上长。天上的云呢？','Trace the wheat sideways and the cypress upwards. What shapes has the wind made in the clouds?'),
- bridge:tr('桥上的木梁是直的，水里的倒影却断成了一小笔一小笔。','Follow the straight beams, then look for their broken reflections in the water.'),
- stars:tr('从一颗星星出发，顺着浅蓝色的笔触绕个圈。你绕到了哪里？','Start at a star and trace a curve of pale blue. Where does it take you?'),
- river:tr('岸上的灯是小小的金点，落到河里就变成了长长的金线。','Tiny gold lights on the bank turn into long golden threads on the river.')
+ house:tr('黄墙挨着深蓝的天空。用手遮住天空，墙看起来还那么亮吗？','Cover the deep blue sky. Does the house still look as bright?','Tường vàng kề bầu trời xanh thẫm. Lấy tay che bầu trời đi — bức tường còn sáng như vậy không?'),
+ harvest:tr('看看弯腰割麦的人。旁边哪一捆麦子也弯成了这样？','Trace the bend of the reaper’s back. Can you find that curve in the sheaves?','Nhìn người gặt lúa đang cúi lưng. Bó lúa nào bên cạnh cũng cong như thế?'),
+ crows:tr('几笔黑色就画出了一只乌鸦。哪几只正把翅膀抬起来？','A few dark strokes make a crow. Which crows are lifting their wings?','Chỉ vài nét đen đã thành một con quạ. Con nào đang nâng cánh lên?'),
+ sower:tr('播种人一扬手，种子会落在哪儿？','Which way does the sower reach? Trace the arc of the seeds in the air.','Người gieo hạt vung tay — hạt giống sẽ rơi ở đâu?'),
+ cafe:tr('从黄色灯光下走到蓝色的街上。哪些颜色让你觉得暖和？','Move from the golden terrace to the blue street. Which colours feel warm?','Đi từ dưới ánh đèn vàng ra con phố xanh. Màu nào khiến bạn thấy ấm?'),
+ flowers:tr('花瓶上半截和下半截用了两种黄。哪种黄也藏在花瓣里？','Look at the two yellows on the vase. Which one can you find in the petals?','Nửa trên và nửa dưới của bình hoa dùng hai sắc vàng khác nhau. Sắc vàng nào cũng ẩn trong cánh hoa?'),
+ iris:tr('满眼都是蓝紫色。那朵白鸢尾在哪儿？','One flower wears white among the blue irises. Can you find it?','Khắp nơi là xanh tím. Bông diên vĩ trắng ở đâu?'),
+ almond:tr('顺着杏树枝往上看。花朵之间，露出一小块一小块的蓝天。','Trace a dark branch and look for pockets of blue sky between the blossoms.','Lần theo cành hạnh nhìn lên. Giữa những bông hoa, từng mảng trời xanh nhỏ lộ ra.'),
+ wheat:tr('麦浪横着铺开，柏树直往上长。天上的云呢？','Trace the wheat sideways and the cypress upwards. What shapes has the wind made in the clouds?','Sóng lúa trải ngang, cây bách vươn thẳng lên. Còn mây trên trời thì sao?'),
+ bridge:tr('桥上的木梁是直的，水里的倒影却断成了一小笔一小笔。','Follow the straight beams, then look for their broken reflections in the water.','Dầm gỗ trên cầu thẳng tắp, bóng phản chiếu dưới nước lại vỡ thành từng nét nhỏ.'),
+ stars:tr('从一颗星星出发，顺着浅蓝色的笔触绕个圈。你绕到了哪里？','Start at a star and trace a curve of pale blue. Where does it take you?','Bắt đầu từ một ngôi sao, lần theo nét cọ xanh nhạt vẽ một vòng. Bạn vòng tới đâu?'),
+ river:tr('岸上的灯是小小的金点，落到河里就变成了长长的金线。','Tiny gold lights on the bank turn into long golden threads on the river.','Đèn trên bờ là những chấm vàng nhỏ, rơi xuống sông thành những sợi vàng dài.')
 }
-const nameOf=i=>en?works[i][0]:works[i][7]||works[i][0]
+const viTitles={flowers:'Hoa hướng dương',iris:'Hoa diên vĩ',almond:'Hoa hạnh nở',bridge:'Cầu Langlois ở Arles',house:'Ngôi nhà vàng',wheat:'Cánh đồng lúa mì với cây bách',harvest:'Bó lúa và người gặt',crows:'Cánh đồng lúa mì với bầy quạ',sower:'Người gieo hạt lúc hoàng hôn',cafe:'Quán cà phê sân thượng về đêm',stars:'Đêm đầy sao',river:'Đêm đầy sao trên sông Rhône'}
+const nameOf=i=>lang==='vi'?viTitles[route[i].id]||works[i][0]:lang==='en'?works[i][0]:works[i][7]||works[i][0]
 const directions={idle:[0,0],right:[1,0],left:[-1,0],up:[0,1],down:[0,-1]}
 const world=$('world'),scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.12,238)
 const renderer=new T.WebGLRenderer({canvas:world,antialias:true,alpha:false})
@@ -68,8 +71,8 @@ else fetch(source).then(r=>{
  if(mode==='playing')syncMusic()
 }).catch(()=>{music.src=source;if(mode==='playing')syncMusic()})
 const program=[
- [tr('爱德华·格里格','Edvard Grieg'),tr('《晨景》','Morning Mood'),'./assets/Edvard_Grieg_portrait_(cropped).jpg',tr('听，长笛吹完这一句，双簧管就接上了。','Listen to the flute and oboe take turns singing the same tune.')],
- [tr('埃里克·萨蒂','Erik Satie'),tr('《第一号吉姆诺佩蒂》','Gymnopédie No. 1'),'./assets/Ericsatie.jpg',tr('跟着钢琴轻轻数，一、二、三。','Count softly with the piano. One, two, three.')]
+ [tr('爱德华·格里格','Edvard Grieg','Edvard Grieg'),tr('《晨景》','Morning Mood','«Buổi sáng»'),'./assets/Edvard_Grieg_portrait_(cropped).jpg',tr('听，长笛吹完这一句，双簧管就接上了。','Listen to the flute and oboe take turns singing the same tune.','Nghe này, sáo thổi xong câu này thì kèn ô-boa nối tiếp ngay.')],
+ [tr('埃里克·萨蒂','Erik Satie','Erik Satie'),tr('《第一号吉姆诺佩蒂》','Gymnopédie No. 1','«Gymnopédie số 1»'),'./assets/Ericsatie.jpg',tr('跟着钢琴轻轻数，一、二、三。','Count softly with the piano. One, two, three.','Đếm khẽ theo tiếng đàn piano: một, hai, ba.')]
 ]
 let sound=true,track=-1,hideCard
 function showMusic(){
@@ -88,7 +91,7 @@ function showMusic(){
 function syncMusic(){
  const active=sound&&mode==='playing'&&!manual
  $('mute').style.display=sound?'none':''
- $('sound').ariaLabel=sound?tr('关闭音乐','Mute music'):tr('打开音乐','Play music')
+ $('sound').ariaLabel=sound?tr('关闭音乐','Mute music','Tắt nhạc'):tr('打开音乐','Play music','Bật nhạc')
  $('sound').setAttribute('aria-pressed',String(sound))
  if(!active){music.pause();card.hidden=true;track=-1;return}
  if(!music.src)return
@@ -100,6 +103,7 @@ function syncMusic(){
 music.addEventListener('playing',showMusic)
 music.addEventListener('timeupdate',showMusic)
 $('sound').onclick=()=>{sound=!sound;syncMusic()}
+$('lang').onclick=()=>{const url=new URL(location.href);url.searchParams.set('lang',lang==='zh-CN'?'en':lang==='en'?'vi':'zh-CN');location.href=url.href}
 function update(dt,dx,dy){
  const before=s.distance/6%300
  s.distance+=dt*6*speed
@@ -120,17 +124,17 @@ function setMode(next){
  const flying=mode==='playing'
  $('pause').hidden=$('speed').hidden=!flying
  $('restart').hidden=mode!=='paused'
- $('restart').setAttribute('aria-label',tr('重新开始','Restart'))
+ $('restart').setAttribute('aria-label',tr('重新开始','Restart','Bắt đầu lại'))
  $('signature').hidden=!flying
  document.querySelector('main').hidden=flying||mode==='book'
  $('book').hidden=mode!=='book'
  if(!flying){
   const ready=mode==='ready'
   $('go').dataset.gaUi=ready?'start':'resume'
-  $('go').textContent=ready?tr('起飞　↗','Take flight　↗'):tr('继续飞　↗','Resume　↗')
-  document.querySelector('h1').textContent=ready?document.title:tr('停在这儿','Rest your wings')
-  document.querySelector('#intro p').textContent=ready?tr('从向日葵田起飞，跟着格里格和萨蒂的乐曲，飞过十二幅画。','Fly through twelve paintings with Grieg and Satie'):nameOf(current(s.distance))
-  $('how').textContent=tr('拖动或按方向键转弯。贴着花飞，翅膀会染上花的颜色。','Drag or use arrows. Skim the flowers to colour your wings.')
+  $('go').textContent=ready?tr('起飞　↗','Take flight　↗','Cất cánh　↗'):tr('继续飞　↗','Resume　↗','Bay tiếp　↗')
+  document.querySelector('h1').textContent=ready?document.title:tr('停在这儿','Rest your wings','Dừng lại ở đây')
+  document.querySelector('#intro p').textContent=ready?tr('从向日葵田起飞，跟着格里格和萨蒂的乐曲，飞过十二幅画。','Fly through twelve paintings with Grieg and Satie','Cất cánh từ cánh đồng hoa hướng dương, theo nhạc của Grieg và Satie bay qua mười hai bức tranh.'):nameOf(current(s.distance))
+  $('how').textContent=tr('拖动或按方向键转弯。贴着花飞，翅膀会染上花的颜色。','Drag or use arrows. Skim the flowers to colour your wings.','Kéo hoặc dùng phím mũi tên để rẽ. Bay sát những bông hoa, cánh sẽ nhuộm màu hoa.')
  }
  keys.clear();drag=null;paint=true
 }
@@ -155,11 +159,11 @@ async function page(i){
  $('seek').value=i
  $('seek').setAttribute('aria-valuetext',name)
  document.querySelector('h2').textContent=name
- $('label').textContent=tr('文森特·梵高','Vincent van Gogh')+(year?'　/　'+year:'')
+ $('label').textContent=tr('文森特·梵高','Vincent van Gogh','Vincent van Gogh')+(year?'　/　'+year:'')
  $('notice').textContent=notes[id]
  const [composer,piece]=program[Number(i>=8)]
  $('score').textContent='♫ '+composer+'  '+piece
- $('visit').textContent=i===current(s.distance)?tr('回到画里　↗','Return　↗'):tr('从这里飞　↗','Fly from here　↗')
+ $('visit').textContent=i===current(s.distance)?tr('回到画里　↗','Return　↗','Quay lại tranh　↗'):tr('从这里飞　↗','Fly from here　↗','Bay từ đây　↗')
  const canvas=document.createElement('canvas')
  canvas.id='art';canvas.role='img';canvas.ariaLabel=name
  if(['flowers','wheat','stars'].includes(id)){
@@ -293,14 +297,13 @@ function restore(snapshot){
  manual=true;s=copy(snapshot);t=s.elapsed;setMode(s.status)
 }
 async function boot(){
- if(en){
-  document.documentElement.lang='en';document.title='A flight through Van Gogh'
-  document.querySelector('#gallery span').textContent='Paintings'
-  $('gallery').ariaLabel='See paintings';$('pause').ariaLabel='Pause';$('sound').ariaLabel='Sound on'
-  $('close').ariaLabel='Close';$('book').ariaLabel='Gallery';world.ariaLabel='Steer with arrows or drag.'
-  for(const [key,text] of Object.entries({prev:'Previous',next:'Next',seek:'Browse paintings',speed:'Flight speed'}))$(key).ariaLabel=text
-  $('go').textContent='Opening the canvas…'
- }
+ document.documentElement.lang=lang;document.title=tr('飞进梵高的画','A flight through Van Gogh','Bay qua tranh Van Gogh')
+ $('lang').textContent=lang==='zh-CN'?'EN':lang==='en'?'VI':'中文';$('lang').ariaLabel=tr('切换语言','Switch language','Đổi ngôn ngữ')
+ document.querySelector('#gallery span').textContent=tr('看原画','Paintings','Tranh gốc')
+ $('gallery').ariaLabel=tr('看原画','See paintings','Xem tranh gốc');$('pause').ariaLabel=tr('暂停','Pause','Tạm dừng');$('sound').ariaLabel=tr('打开声音','Sound on','Bật tiếng')
+ $('close').ariaLabel=tr('关闭画册','Close','Đóng album tranh');$('book').ariaLabel=tr('梵高画册','Gallery','Album tranh Van Gogh');world.ariaLabel=tr('拖动或使用方向键控制燕子，松手随风飞行。','Steer with arrows or drag.','Kéo hoặc dùng phím mũi tên điều khiển chim én, thả tay để bay theo gió.')
+ for(const [key,text] of Object.entries({prev:tr('上一幅','Previous','Tranh trước'),next:tr('下一幅','Next','Tranh tiếp theo'),seek:tr('浏览画作','Browse paintings','Duyệt tranh'),speed:tr('飞行速度','Flight speed','Tốc độ bay')}))$(key).ariaLabel=text
+ $('go').textContent=tr('正在打开画册…','Opening the canvas…','Đang mở album tranh…')
 
  land=landscape(T,scene,renderer);flowers=makeFlowers(T,scene,height);village=makeVillage(T,scene,height);trees=orchard(T,scene)
  resize();window.addEventListener('resize',resize)
@@ -324,4 +327,4 @@ async function boot(){
  }
  loaded=true;$('go').disabled=false;requestAnimationFrame(loop)
 }
-boot().catch(error=>{$('go').textContent=tr('没能打开画册，请刷新页面。','Reload to try again');console.error(error)})
+boot().catch(error=>{$('go').textContent=tr('没能打开画册，请刷新页面。','Reload to try again','Không mở được album tranh, hãy tải lại trang.');console.error(error)})

@@ -106,9 +106,66 @@ export function catalogFeedback(data) {
   }) };
 }
 
+
+// The generated authors.html report is author-facing; zh-CN stays the default
+// (existing tests and links), vi is written alongside as authors.vi.html.
+const FEEDBACK_COPY = {
+  'zh-CN': {
+    title: '作品来源与使用反馈',
+    headers: ['来源作者 / 作品', '来源 / 版本', '衍生作品 / 构建', '推荐', '选用', '实际执行', '有效贡献'],
+    invalidCalls: '调用记录与组件不符，需重新观测',
+    unknownAttribution: '调用归属未知', called: '已调用', notCalled: '未见调用',
+    repeated: '多组选项重复相同按钮序号，请复查盲选能否通关',
+    incomplete: '路线未完成',
+    viewRoutes: (n) => `查看 ${n} 条路线`,
+    executed: '已执行', unproven: '未证实执行',
+    noDiff: '初始操作未观察到可见差异',
+    paramCompare: '操作参数对照', firstCompare: '首轮操作对照',
+    compare: '对照', off: '关闭时', optional: '可选', original: '原始操作',
+    outcomeUnknown: '结局未知', restored: '恢复后复现。体验收益待验证。',
+    selectionImported: '原样导入，不计推荐权重',
+    selectionComponentOnly: '仅组件目录有变更，未见新组件调用，不计推荐权重',
+    selectionVendor: '仅调用 vendor 目录中的依赖，不计推荐权重',
+    selectionInherited: '随整作继承', yes: '是', no: '否', unrecorded: '未记录',
+    adoptedNotKept: '曾采用，当前构建未保留',
+    unknownAuthor: '未标明作者', whole: '整作', component: '组件',
+    version: '版本', viewBuild: '查看构建版本',
+    calledDuring: '输入期间已调用', pending: '待独立对照',
+    scopeLocal: '本地观察', scopeAdmitted: '已准入作品',
+    scopePara: (scope) => `范围：${scope}。每行对应一个来源版本和一个衍生构建；推荐、选用、输入期间执行分别记录。路线的 PASS / FAIL 表示实测是否符合预期，玩家输赢由游戏规则决定。安装、加载或通关均不直接算有效贡献。`,
+    effectivePara: '有效贡献需要对照原作的新决策、规则后果、关键事件画面及去除组件后的差异。运行记录来自供给端；有效贡献仍待独立对照。',
+  },
+  vi: {
+    title: 'Nguồn gốc tác phẩm và phản hồi sử dụng',
+    headers: ['Tác giả nguồn / Tác phẩm', 'Nguồn / Phiên bản', 'Tác phẩm phái sinh / Bản dựng', 'Đề xuất', 'Được chọn', 'Thực thi thực tế', 'Đóng góp hiệu quả'],
+    invalidCalls: 'Bản ghi gọi không khớp thành phần, cần quan sát lại',
+    unknownAttribution: 'Không rõ thuộc lượt gọi nào', called: 'Đã gọi', notCalled: 'Chưa thấy gọi',
+    repeated: 'Nhiều nhóm lựa chọn lặp lại cùng số thứ tự nút, hãy kiểm tra lại việc chọn mù có qua được không',
+    incomplete: 'Tuyến chưa hoàn thành',
+    viewRoutes: (n) => `Xem ${n} tuyến`,
+    executed: 'Đã thực thi', unproven: 'Chưa chứng minh đã thực thi',
+    noDiff: 'Thao tác ban đầu không thấy khác biệt rõ',
+    paramCompare: 'Đối chiếu tham số thao tác', firstCompare: 'Đối chiếu thao tác vòng đầu',
+    compare: 'Đối chiếu', off: 'Khi tắt', optional: 'có thể chọn', original: 'Thao tác gốc',
+    outcomeUnknown: 'chưa rõ kết cục', restored: 'Khôi phục rồi tái hiện. Lợi ích trải nghiệm chờ kiểm chứng.',
+    selectionImported: 'Nhập nguyên trạng, không tính trọng số đề xuất',
+    selectionComponentOnly: 'Chỉ thư mục thành phần thay đổi, chưa thấy gọi thành phần mới, không tính trọng số đề xuất',
+    selectionVendor: 'Chỉ gọi phụ thuộc trong thư mục vendor, không tính trọng số đề xuất',
+    selectionInherited: 'Kế thừa theo toàn bộ tác phẩm', yes: 'Có', no: 'Không', unrecorded: 'Chưa ghi',
+    adoptedNotKept: 'Từng dùng, bản dựng hiện tại không giữ',
+    unknownAuthor: 'Chưa ghi tác giả', whole: 'Toàn bộ tác phẩm', component: 'Thành phần',
+    version: 'Phiên bản', viewBuild: 'Xem phiên bản bản dựng',
+    calledDuring: 'Đã gọi trong lúc nhập', pending: 'Chờ đối chiếu độc lập',
+    scopeLocal: 'Quan sát tại máy', scopeAdmitted: 'Tác phẩm đã được nhận',
+    scopePara: (scope) => `Phạm vi: ${scope}. Mỗi hàng ứng với một phiên bản nguồn và một bản dựng phái sinh; đề xuất, được chọn và thực thi trong lúc nhập được ghi riêng. PASS / FAIL của tuyến cho biết đo thực tế có khớp kỳ vọng không, thắng thua của người chơi do luật game quyết định. Cài đặt, tải hay qua màn đều không trực tiếp tính là đóng góp hiệu quả.`,
+    effectivePara: 'Đóng góp hiệu quả cần đối chiếu với nguyên tác về quyết định mới, hệ quả luật, hình ảnh sự kiện then chốt và khác biệt sau khi bỏ thành phần. Bản ghi chạy đến từ phía cung cấp; đóng góp hiệu quả vẫn chờ đối chiếu độc lập.',
+  },
+};
+const feedbackCopy = (lang) => FEEDBACK_COPY[lang] ?? FEEDBACK_COPY['zh-CN'];
+
 const escape = (value) => String(value ?? '—').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-function inputDetails(use) {
-  if (use.evidenceStatus === 'invalid-component-calls') return '<br><small>调用记录与组件不符，需重新观测</small>';
+function inputDetails(use, c) {
+  if (use.evidenceStatus === 'invalid-component-calls') return `<br><small>${c.invalidCalls}</small>`;
   const cases = use.observation?.cases;
   if (!Array.isArray(cases) || !cases.length) return '';
   // Older traces have no case IDs. Never spread one recorded call over every route.
@@ -118,22 +175,22 @@ function inputDetails(use) {
     calls.every(call => ids.has(call?.caseId) && Number.isSafeInteger(call.count) && call.count > 0);
   const called = new Set(calls.map(call => call?.caseId));
   const rows = cases.map(row => {
-    const activity = !attributed ? '调用归属未知' : called.has(row.id) ? '已调用' : '未见调用';
+    const activity = !attributed ? c.unknownAttribution : called.has(row.id) ? c.called : c.notCalled;
     return `<li><strong>${escape(row.id)}</strong> · ${escape(row.status)} · ${activity}` +
       (Array.isArray(row.repeatedChoiceOrder) && row.repeatedChoiceOrder.length
-        ? ' · 多组选项重复相同按钮序号，请复查盲选能否通关' : '') +
-      (row.incompletePlayerRoute ? ' · 路线未完成' : '') +
+        ? ` · ${c.repeated}` : '') +
+      (row.incompletePlayerRoute ? ` · ${c.incomplete}` : '') +
       (row.failure ? `<br><small>${escape(row.failure)}</small>` : '') + '</li>';
   });
-  return `<details class="routes"><summary>查看 ${cases.length} 条路线</summary><ul>${rows.join('')}</ul></details>`;
+  return `<details class="routes"><summary>${c.viewRoutes(cases.length)}</summary><ul>${rows.join('')}</ul></details>`;
 }
 
-function localLineage(data) {
+function localLineage(data, c) {
   if(data.scope!=='local-observation') return '';
   return (data.inheritance ?? []).map(row=>{
     if(row.unavailable) return '<p>'+escape(row.reason)+'</p>';
     const links=(row.origins ?? []).map((n,i)=>'<li>'+[n.kind,n.id,n.catalogRevision,n.source.revision,
-      n.source.entry,n.source.fileDigest,n.derivedDigest,n.upstream && JSON.stringify(n.upstream), row.credits?.[i]?.executed?'已执行':'未证实执行']
+      n.source.entry,n.source.fileDigest,n.derivedDigest,n.upstream && JSON.stringify(n.upstream), row.credits?.[i]?.executed?c.executed:c.unproven]
       .filter(Boolean).map(escape).join(' · ')+'</li>').join('');
     return '<details><summary>'+[row.caseId,row.platform,row.buildDigest,'L'+row.level].map(escape).join(' · ')+
       '</summary><ul>'+links+'</ul><small>'+escape(JSON.stringify(row.dimensions))+' '+escape(row.evidence.join(' '))+'</small></details>';
@@ -176,44 +233,45 @@ export async function collectAuthorFeedback(dirs,env=process.env) {
   return data;
 }
 
-function openingDetails(data,use) {
+function openingDetails(data,use,c) {
   if(data.scope!=='local-observation') return '';
   const row=data.openings?.find(c=>c.derivativeBuild===use.derivative.buildDigest && c.id===use.id && c.revision===use.revision);
   if(!row) return '';
-  if(!row.actions.length) return '<small>初始操作未观察到可见差异</small><br>';
-  return '<details open><summary>'+(row.actions.some(a=>a.parameter)?'操作参数对照':'首轮操作对照')+'</summary>'+row.actions.map(a=>
-    '<p>'+escape(a.action)+' · '+escape(a.platform)+'<br>'+(a.parameter?'对照 '+escape(a.parameter)+' · ':'关闭时 ')+escape(a.without ?? '结局未知')+'，可选 '+escape(a.before)+
-    '<br>原始操作 '+escape(a.outcome ?? '结局未知')+'，可选 '+escape(a.after)+'</p>').join('')+
-    '<small>恢复后复现。体验收益待验证。</small></details>';
+  if(!row.actions.length) return `<small>${c.noDiff}</small><br>`;
+  return '<details open><summary>'+(row.actions.some(a=>a.parameter)?c.paramCompare:c.firstCompare)+'</summary>'+row.actions.map(a=>
+    '<p>'+escape(a.action)+' · '+escape(a.platform)+'<br>'+(a.parameter?c.compare+' '+escape(a.parameter)+' · ':c.off+' ')+escape(a.without ?? c.outcomeUnknown)+'，'+c.optional+' '+escape(a.before)+
+    '<br>'+c.original+' '+escape(a.outcome ?? c.outcomeUnknown)+'，'+c.optional+' '+escape(a.after)+'</p>').join('')+
+    '<small>'+c.restored+'</small></details>';
 }
 
-export function feedbackHTML(data) {
-  const headers = ['来源作者 / 作品', '来源 / 版本', '衍生作品 / 构建', '推荐', '选用', '实际执行', '有效贡献'];
+export function feedbackHTML(data, lang = 'zh-CN') {
+  const c = feedbackCopy(lang);
+  const headers = c.headers;
   const rows = data.uses.map(use => {
-    const selection = use.samePlayableFiles === true ? '原样导入，不计推荐权重'
-      : use.componentOnlyNoInput ? '仅组件目录有变更，未见新组件调用，不计推荐权重'
-      : use.vendorOnly ? '仅调用 vendor 目录中的依赖，不计推荐权重'
-      : use.inherited ? '随整作继承' : use.selected ? '是' : '否';
+    const selection = use.samePlayableFiles === true ? c.selectionImported
+      : use.componentOnlyNoInput ? c.selectionComponentOnly
+      : use.vendorOnly ? c.selectionVendor
+      : use.inherited ? c.selectionInherited : use.selected ? c.yes : c.no;
     const cells = [
-      `${escape(use.author ?? '未标明作者')}${use.licenseNotice ? '<br><small>' + escape(use.licenseNotice) + '</small>' : ''}<br><small>${escape(use.game ?? use.id)}</small>`,
-      `${use.kind === 'starter' ? '整作' : '组件'} / ${escape(use.id)}<details><summary>版本 ${escape(String(use.revision ?? '').slice(0, 18))}…</summary><small>${escape(use.revision)}</small></details>`,
-      `${escape(use.derivative.title)}<br><small>${escape(use.derivative.id)}</small><details><summary>查看构建版本</summary><small>${escape(use.derivative.buildDigest)}</small></details>`,
-      use.recommended === true ? '是' : use.recommended === false ? '否' : '未记录',
+      `${escape(use.author ?? c.unknownAuthor)}${use.licenseNotice ? '<br><small>' + escape(use.licenseNotice) + '</small>' : ''}<br><small>${escape(use.game ?? use.id)}</small>`,
+      `${use.kind === 'starter' ? c.whole : c.component} / ${escape(use.id)}<details><summary>${c.version} ${escape(String(use.revision ?? '').slice(0, 18))}…</summary><small>${escape(use.revision)}</small></details>`,
+      `${escape(use.derivative.title)}<br><small>${escape(use.derivative.id)}</small><details><summary>${c.viewBuild}</summary><small>${escape(use.derivative.buildDigest)}</small></details>`,
+      use.recommended === true ? c.yes : use.recommended === false ? c.no : c.unrecorded,
       data.scope==='local-observation' && use.kind==='component' && !use.selected &&
         data.previouslyAdoptedNotInstalled?.some(r=>r.id===use.id && r.revision===use.revision &&
           r.game===use.derivative.id && r.derivativeBuild===use.derivative.buildDigest)
-        ? '曾采用，当前构建未保留' : selection,
-      `${use.executedDuringInput ? '输入期间已调用' : '未证实'}<br><small>${escape(use.observationResult)}</small>${inputDetails(use)}`,
-      openingDetails(data,use)+((data.contributions ?? []).filter(c => c.resourceId === use.id && c.revision === use.revision &&
-        c.derivativeBuild === use.derivative.buildDigest && (c.kind === 'game') === (use.kind === 'starter'))
-        .map(c => '<details><summary>' + escape(c.platform) + ' / ' + escape(c.scenario) + '</summary>' +
-          Object.entries(c.dimensions).map(([key,value]) => escape(key) + ' · ' + escape(value)).join('<br>') +
-          '<br><small>' + escape(c.limitations.join(' ')) + '</small></details>').join('') || '待独立对照'),
+        ? c.adoptedNotKept : selection,
+      `${use.executedDuringInput ? c.calledDuring : c.unproven}<br><small>${escape(use.observationResult)}</small>${inputDetails(use, c)}`,
+      openingDetails(data,use,c)+((data.contributions ?? []).filter(row => row.resourceId === use.id && row.revision === use.revision &&
+        row.derivativeBuild === use.derivative.buildDigest && (row.kind === 'game') === (use.kind === 'starter'))
+        .map(row => '<details><summary>' + escape(row.platform) + ' / ' + escape(row.scenario) + '</summary>' +
+          Object.entries(row.dimensions).map(([key,value]) => escape(key) + ' · ' + escape(value)).join('<br>') +
+          '<br><small>' + escape(row.limitations.join(' ')) + '</small></details>').join('') || c.pending),
     ];
     return '<tr>' + cells.map((cell, i) => `<td data-label="${headers[i]}">${cell}</td>`).join('') + '</tr>';
   }).join('\n');
-  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>作品来源与使用反馈</title><style>body{font:16px/1.6 system-ui;margin:32px;background:#faf7ef;color:#352e26}h1{font:36px Georgia,serif}p{max-width:78ch}table{border-collapse:collapse;width:100%;min-width:1050px;background:#fffdf8}th,td{text-align:left;padding:14px;border-bottom:1px solid #dfd6c7;vertical-align:top}small{color:#766956;overflow-wrap:anywhere}th{background:#eee5d5;white-space:nowrap}details{font-size:13px;margin-top:6px}summary{cursor:pointer;color:#766956}td:nth-child(2),td:nth-child(3){max-width:260px}.table{overflow:auto}td{overflow-wrap:anywhere}.routes ul{padding-left:18px}.routes li{margin:8px 0}
-@media(max-width:1100px){body{margin:16px}h1{font-size:28px}table,tbody,tr,td{display:block;min-width:0}thead{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}tr{margin-bottom:20px;border-top:3px solid #766956}td:nth-child(2),td:nth-child(3){max-width:none}td:before{content:attr(data-label);display:block;font-size:13px;color:#766956}}</style><h1>作品来源与使用反馈</h1>${localLineage(data)}<p>范围：${escape(data.scope === 'local-observation' ? '本地观察' : data.scope === 'hub-admitted-builds' ? '已准入作品' : data.scope)}。每行对应一个来源版本和一个衍生构建；推荐、选用、输入期间执行分别记录。路线的 PASS / FAIL 表示实测是否符合预期，玩家输赢由游戏规则决定。安装、加载或通关均不直接算有效贡献。</p><p>有效贡献需要对照原作的新决策、规则后果、关键事件画面及去除组件后的差异。运行记录来自供给端；有效贡献仍待独立对照。</p><div class="table"><table><thead><tr>${headers.map(label => `<th>${label}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p>${escape(data.limitation)}</p></html>`;
+  return `<!doctype html><html lang="${lang === 'vi' ? 'vi' : 'zh-CN'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${c.title}</title><style>body{font:16px/1.6 system-ui;margin:32px;background:#faf7ef;color:#352e26}h1{font:36px Georgia,serif}p{max-width:78ch}table{border-collapse:collapse;width:100%;min-width:1050px;background:#fffdf8}th,td{text-align:left;padding:14px;border-bottom:1px solid #dfd6c7;vertical-align:top}small{color:#766956;overflow-wrap:anywhere}th{background:#eee5d5;white-space:nowrap}details{font-size:13px;margin-top:6px}summary{cursor:pointer;color:#766956}td:nth-child(2),td:nth-child(3){max-width:260px}.table{overflow:auto}td{overflow-wrap:anywhere}.routes ul{padding-left:18px}.routes li{margin:8px 0}
+@media(max-width:1100px){body{margin:16px}h1{font-size:28px}table,tbody,tr,td{display:block;min-width:0}thead{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}tr{margin-bottom:20px;border-top:3px solid #766956}td:nth-child(2),td:nth-child(3){max-width:none}td:before{content:attr(data-label);display:block;font-size:13px;color:#766956}}</style><h1>${c.title}</h1>${localLineage(data, c)}<p>${escape(c.scopePara(data.scope === 'local-observation' ? c.scopeLocal : data.scope === 'hub-admitted-builds' ? c.scopeAdmitted : data.scope))}</p><p>${c.effectivePara}</p><div class="table"><table><thead><tr>${headers.map(label => `<th>${label}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p>${escape(data.limitation)}</p></html>`;
 }
 
 export function writeReuseFeedback(out, data) {
@@ -221,6 +279,7 @@ export function writeReuseFeedback(out, data) {
   mkdirSync(out, { recursive: true });
   writeFileSync(path.join(out, 'feedback.json'), JSON.stringify(data, null, 2) + '\n');
   writeFileSync(path.join(out, 'authors.html'), feedbackHTML(data));
+  writeFileSync(path.join(out, 'authors.vi.html'), feedbackHTML(data, 'vi'));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

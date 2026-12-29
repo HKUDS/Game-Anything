@@ -1,15 +1,16 @@
 // Locale boot. Rules only emit stable keys; both tables load so the language can switch live.
 (() => {
   const requested = new URLSearchParams(location.search).get('lang');
+  const autoLang = (requested, fallback = 'en') => ['en', 'zh-CN', 'vi'].includes(requested) ? requested : (navigator.language?.startsWith('vi') ? 'vi' : navigator.language?.startsWith('zh') ? 'zh-CN' : navigator.language?.startsWith('en') ? 'en' : fallback);
   const base = document.currentScript.src;
   const load = (lang) => fetch(new URL(`i18n/${lang}.json`, base)).then((r) => {
     if (!r.ok) throw new Error(`Cannot load locale ${lang}: HTTP ${r.status}`);
     return r.json();
   });
-  window.GAI18n = Promise.all([load('en'), load('zh-CN')]).then(([en, zh]) => {
-    const tables = { en, 'zh-CN': zh };
+  window.GAI18n = Promise.all([load('en'), load('zh-CN'), load('vi')]).then(([en, zh, vi]) => {
+    const tables = { en, 'zh-CN': zh, vi };
     const I = {
-      lang: requested === 'zh-CN' ? 'zh-CN' : 'en',
+      lang: autoLang(requested),
       t(key, vars = {}) {
         const table = tables[I.lang];
         if (!Object.hasOwn(table, key)) throw new Error(`Missing ${I.lang} translation: ${key}`);

@@ -28,8 +28,9 @@
   },
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -321,6 +322,46 @@
         "点小",
         "再补一针",
         "打小剂量"
+      ]
+    },
+    "vi": {
+      "about": [
+        "y tá cho bệnh nhân uống thuốc",
+        "dược động học",
+        "thời gian bán thải của thuốc",
+        "giữ nồng độ thuốc trong khoảng an toàn",
+        "game kê liều trong bệnh viện",
+        "cho thuốc ca đêm ở bệnh phòng",
+        "duoc dong hoc"
+      ],
+      "goal": [
+        "giữ nồng độ của mỗi bệnh nhân trong vùng xanh",
+        "giữ nồng độ trong vùng xanh",
+        "giữ nồng độ thuốc ở mức an toàn",
+        "giữ mọi người trong vùng xanh tới lúc bàn giao",
+        "cầm cự tới bàn giao 8 giờ tối",
+        "giu nong do trong vung xanh"
+      ],
+      "firstAction": [
+        "cho liều thường",
+        "dùng liều thông thường",
+        "bấm liều thường",
+        "liều thường",
+        "cho bệnh nhân đầu tiên uống thuốc"
+      ],
+      "confirmed": [
+        "nồng độ vọt lên",
+        "thuốc vào rồi",
+        "nồng độ tăng lên",
+        "mấy tiếng lại giảm một nửa",
+        "lọ đầy lên rồi"
+      ],
+      "nextAction": [
+        "bổ sung liều nhỏ",
+        "cho thêm liều nhỏ",
+        "liều nhỏ",
+        "bấm liều nhỏ",
+        "chêm thêm một liều nhỏ"
       ]
     }
   },

@@ -2,14 +2,15 @@ import * as T from './vendor/three.js'
 export {T}
 export const $=q=>document.querySelector(q),canvas=$('canvas'),scene=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.05,360),v=(...a)=>new T.Vector3(...a),pi=Math.PI,tau=pi*2,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
 const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
-export let w,h,time=0,portrait=false,en=new URLSearchParams(location.search).get('lang')==='en'
+const langParam=new URLSearchParams(location.search).get('lang'),navLang=(navigator.language||'').toLowerCase()
+export let w,h,time=0,portrait=false,lang=langParam?langParam==='vi'?'vi':langParam==='en'?'en':'zh-CN':navLang.startsWith('vi')?'vi':navLang.startsWith('zh')?'zh-CN':'en'
 function resize(){
  w=innerWidth;h=innerHeight;portrait=w<h
  renderer.setPixelRatio(Math.min(1.8,devicePixelRatio,1520/Math.max(w,h)))
  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
 }
 resize();addEventListener('resize',resize)
-export const tr=(a,b)=>en?b:a
+export const tr=(a,b,c)=>lang==='vi'?c??b:lang==='en'?b:a
 let seed=195
 export function rng(){seed=(seed*16807)%2147483647;return seed/2147483647}
 export function group(parent=scene,x=0,y=0,z=0){
@@ -115,9 +116,9 @@ export function label(i,pos,text,cl=''){
  if(!e.hidden){if(e.textContent!==text)e.textContent=text;e.className=cl;e.style.left=clamp(x,39,w-39)+'px';e.style.top=y+'px'}
 }
 export function run(game){
- const lang=()=>{document.documentElement.lang=en?'en':'zh-CN';$('#lang').textContent=en?'中文':'EN';$('#sound').textContent=mute?tr('开声音','Unmute'):tr('静音','Mute');$('#restart').ariaLabel=tr('重玩','Restart')}
- $('#lang').onclick=()=>{en=!en;lang();game.ui()}
- $('#sound').onclick=()=>{mute=!mute;lang();tone(490)}
+ const applyLang=()=>{document.documentElement.lang=lang;$('#lang').textContent=lang==='zh-CN'?'EN':lang==='en'?'VI':'中文';$('#lang').ariaLabel=tr('切换语言','Switch language','Đổi ngôn ngữ');$('#sound').textContent=mute?tr('开声音','Unmute','Bật tiếng'):tr('静音','Mute','Tắt tiếng');$('#restart').ariaLabel=tr('重玩','Restart','Chơi lại')}
+ $('#lang').onclick=()=>{lang=lang==='zh-CN'?'en':lang==='en'?'vi':'zh-CN';applyLang();game.ui()}
+ $('#sound').onclick=()=>{mute=!mute;applyLang();tone(490)}
  $('#restart').onclick=()=>game.reset()
  let last=performance.now()
  function frame(now){
@@ -125,5 +126,5 @@ export function run(game){
   const dt=clamp((now-last)*.001,0,.08);last=now;time+=dt
   game.frame(dt);renderer.render(scene,camera);requestAnimationFrame(frame)
  }
- lang();game.reset();window.__GA__={...game,version:1};requestAnimationFrame(frame)
+ applyLang();game.reset();window.__GA__={...game,version:1};requestAnimationFrame(frame)
 }

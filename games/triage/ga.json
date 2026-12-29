@@ -27,8 +27,9 @@
   },
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "zh-CN",
     "dir": "game/i18n",
@@ -912,6 +913,45 @@
         "4号腕带",
         "夹腕带",
         "数医嘱里有几类帮助"
+      ]
+    },
+    "vi": {
+      "about": [
+        "phân loại bệnh nhân ở phòng cấp cứu",
+        "game y tá phân loại cấp cứu",
+        "phân loại người bệnh ở quầy cấp cứu",
+        "chỉ số mức độ nặng cấp cứu",
+        "quyết định ai vào trước",
+        "phan loai cap cuu"
+      ],
+      "goal": [
+        "đeo vòng cho mọi người tới khám trước khi ai nặng thêm",
+        "đeo vòng cho mọi bệnh nhân",
+        "đừng để ai nặng thêm ở phòng chờ",
+        "quyết định ai vào trước",
+        "đeo đúng vòng cho mọi người",
+        "deo vong cho moi benh nhan"
+      ],
+      "firstAction": [
+        "đánh giá bệnh nhân",
+        "đánh giá người bệnh trên ghế",
+        "bấm đánh giá bệnh nhân",
+        "hỏi thăm bệnh nhân",
+        "kiểm tra bệnh nhân"
+      ],
+      "confirmed": [
+        "hồ sơ đã mở",
+        "bệnh án mở rồi",
+        "mở hồ sơ xem y lệnh",
+        "thấy các y lệnh dự kiến rồi",
+        "bệnh nhân đã nói chỗ khó chịu"
+      ],
+      "nextAction": [
+        "đếm các loại hỗ trợ",
+        "kẹp vòng 4",
+        "vòng 4",
+        "đếm loại hỗ trợ trong y lệnh",
+        "chọn vòng"
       ]
     }
   }

@@ -3,35 +3,36 @@ import {init,tick,docks,tuned,codes,clamp,flash,unit,letters} from './rules.js'
 import {cue,silence,toggle,ping,horn} from './sound.js'
 const $=q=>document.querySelector(q),label=(q,v)=>{$(q).textContent=v},show=(q,on)=>{$(q).hidden=!on}
 const draw=view($('canvas')),keys=new Set(),tone=id=>cue(id,document.body)
-let missed=null,s=init(),ready=true,paused=false,en=new URLSearchParams(location.search).get('lang')==='en',muted=false,auto=false,goal=null,held=0,toast='',until=0,manual=false
-const tr=(zh,eng)=>en?eng:zh
+const langParam=new URLSearchParams(location.search).get('lang'),navLang=(navigator.language||'').toLowerCase()
+let missed=null,s=init(),ready=true,paused=false,lang=langParam?langParam==='vi'?'vi':langParam==='en'?'en':'zh-CN':navLang.startsWith('vi')?'vi':navLang.startsWith('zh')?'zh-CN':'en',muted=false,auto=false,goal=null,held=0,toast='',until=0,manual=false
+const tr=(zh,eng,vi)=>lang==='vi'?vi??eng:lang==='en'?eng:zh
 function ui(){
  const home=s.status==='won',walk=s.mode==='walk',listen=s.mode==='listen',menu=ready||home||paused
  document.body.dataset.mode=ready?'ready':s.mode
- document.documentElement.lang=en?'en':'zh-CN';document.title=tr('09 号中继站','Relay 09')
- label('#lang',en?'中文':'EN');label('#sound',muted?tr('打开声音','Unmute'):tr('静音','Mute'))
- label('#pause',tr('暂停','Pause'));show('#pause',!menu)
+ document.documentElement.lang=lang;document.title=tr('09 号中继站','Relay 09','Trạm tiếp sóng 09')
+ label('#lang',lang==='zh-CN'?'EN':lang==='en'?'VI':'中文');$('#lang').ariaLabel=tr('切换语言','Switch language','Đổi ngôn ngữ');label('#sound',muted?tr('打开声音','Unmute','Bật tiếng'):tr('静音','Mute','Tắt tiếng'))
+ label('#pause',tr('暂停','Pause','Tạm dừng'));show('#pause',!menu)
  show('main',menu);show('header',!menu);show('footer',!menu);show('#pin',!menu&&walk)
  show('#tune',!menu&&listen);show('#aim',!menu&&listen);show('#controls',!menu&&!walk)
  const reply=s.mode==='reply',guide=s.mode==='guide'
  show('#send',listen);show('#lane',guide&&!menu);show('#response',reply&&!menu)
- label('#left',reply?tr('短  •','Dot  •'):'←');label('#right',reply?tr('长  ━','Dash  ━'):'→')
+ label('#left',reply?tr('短  •','Dot  •','Ngắn  •'):'←');label('#right',reply?tr('长  ━','Dash  ━','Dài  ━'):'→')
  if(reply){
   const signal=s.route[s.leg].signal
   $('#response').innerHTML=letters[signal]+'　'+codes[signal].split(' ').map((c,i)=>'<span class="'+(i<s.reply.length?'sent':i===s.reply.length?'current':'')+'">'+c+'</span>').join(' ')
  }
  if(menu){
-  label('#tag',home?'09   /   IN PORT':paused?'09   /   PAUSED':'09   /   FOG SIGNALS')
-  label('h1',home?tr('渔船靠岸了','Safe in port'):paused?tr('已暂停','On hold'):tr('09 号中继站','Relay 09'))
-  label('p',paused?tr('航线还在，随时可以接着走。','Your course is saved for this pause.'):home?tr(s.name+' 号来电：“灯看得很清楚。谢谢你！”',s.name+' is home. You read its name.')+'\n'+s.route.map(r=>letters[r.signal]+'  '+codes[r.signal]).join('     '):tr('“09 号，听得见吗？我们看不见岸了。”\n点亮三盏航标灯，接渔船回港。','A boat is lost in the fog.\nLight three buoys to guide it home.'))
+  label('#tag',home?tr('09   /   IN PORT','09   /   IN PORT','09   /   ĐÃ CẬP BẾN'):paused?tr('09   /   PAUSED','09   /   PAUSED','09   /   ĐANG TẠM DỪNG'):tr('09   /   FOG SIGNALS','09   /   FOG SIGNALS','09   /   TÍN HIỆU TRONG SƯƠNG'))
+  label('h1',home?tr('渔船靠岸了','Safe in port','Thuyền cá đã cập bến'):paused?tr('已暂停','On hold','Đang tạm dừng'):tr('09 号中继站','Relay 09','Trạm tiếp sóng 09'))
+  label('p',paused?tr('航线还在，随时可以接着走。','Your course is saved for this pause.','Tuyến đường vẫn còn, lúc nào cũng đi tiếp được.'):home?tr(s.name+' 号来电：“灯看得很清楚。谢谢你！”',s.name+' is home. You read its name.',s.name+' gọi đến: “Nhìn thấy đèn rất rõ. Cảm ơn bạn!”')+'\n'+s.route.map(r=>letters[r.signal]+'  '+codes[r.signal]).join('     '):tr('“09 号，听得见吗？我们看不见岸了。”\n点亮三盏航标灯，接渔船回港。','A boat is lost in the fog.\nLight three buoys to guide it home.','“09 ơi, nghe thấy không? Chúng tôi không nhìn thấy bờ nữa.”\nThắp sáng ba đèn phao dẫn đường, đón thuyền cá về cảng.'))
   if(home)$('#go').setAttribute('data-ga-ui','restart')
   else $('#go').dataset.gaUi=paused?'resume':'start'
-  label('#go',paused?tr('继续','Resume'):home?tr('再值一班','Another night'):tr('接班  →','Step outside  →'))
+  label('#go',paused?tr('继续','Resume','Tiếp tục'):home?tr('再值一班','Another night','Trực thêm một ca nữa'):tr('接班  →','Step outside  →','Nhận ca  →'))
   return
  }
  label('#leg','09  /  '+s.name.slice(0,s.leg+Number(s.mode==='guide')).padEnd(3,'_').split('').join(' '))
- label('#task',walk?tr(['去右手边的信号台','去甲板左边的信号台','最后一盏，在右前方'][s.leg],'Reach the lit station'):listen?tr('哪盏灯在发这个信号？','Match the Morse signal'):reply?tr('按长短回电','Echo the signal'):tr('把船稳在航道里','Counter the current'))
- label('#pin',tr('去中继台','Walk here'));label('#send',tr('点灯','Light buoy'))
+ label('#task',walk?tr(['去右手边的信号台','去甲板左边的信号台','最后一盏，在右前方'][s.leg],'Reach the lit station',['Đến trạm tín hiệu bên tay phải','Đến trạm tín hiệu bên trái boong tàu','Đèn cuối cùng, ở phía trước bên phải'][s.leg]):listen?tr('哪盏灯在发这个信号？','Match the Morse signal','Đèn nào đang phát tín hiệu này?'):reply?tr('按长短回电','Echo the signal','Bấm ngắn dài để hồi đáp'):tr('把船稳在航道里','Counter the current','Giữ thuyền trong luồng tàu'))
+ label('#pin',tr('去中继台','Walk here','Đến trạm tiếp sóng'));label('#send',tr('点灯','Light buoy','Thắp đèn'))
  if(listen){
   const r=s.route[s.leg]
   $('#pattern').innerHTML=letters[r.signal]+'  '+codes[r.signal].split(' ').map(c=>'<i class="'+(c==='•'?'':'long')+'"></i>').join('')
@@ -45,7 +46,7 @@ function ui(){
 }
 function hint(){
  if(tuned(s)!==missed)until=0
- const v=s.time<until?toast:s.mode==='walk'?tr('点击中继台，或用方向键移动','Tap the marker or use arrow keys'):s.mode==='reply'?tr('圆点按「短」，横线按「长」。','Repeat the pattern with Dot and Dash'):s.mode==='guide'?(Math.abs(s.steer)>=1.08?(s.steer>0?tr('往左开，回到蓝色航道。','Steer left to resume'):tr('往右开，回到蓝色航道。','Steer right to resume')):tr('左右拖动海面或按箭头，让船留在蓝色区域。','Drag or hold the arrows to stay in the blue lane')):tuned(s)?tr('比一比上面的灯号。相同就点灯。','Light it if the patterns match'):tr('选一个浮标，听听它的长短音。','Select a buoy to hear its signal.')
+ const v=s.time<until?toast:s.mode==='walk'?tr('点击中继台，或用方向键移动','Tap the marker or use arrow keys','Chạm trạm tiếp sóng, hoặc dùng phím mũi tên để di chuyển'):s.mode==='reply'?tr('圆点按「短」，横线按「长」。','Repeat the pattern with Dot and Dash','Chấm tròn bấm «Ngắn», vạch ngang bấm «Dài».'):s.mode==='guide'?(Math.abs(s.steer)>=1.08?(s.steer>0?tr('往左开，回到蓝色航道。','Steer left to resume','Lái sang trái, quay lại luồng xanh.'):tr('往右开，回到蓝色航道。','Steer right to resume','Lái sang phải, quay lại luồng xanh.')):tr('左右拖动海面或按箭头，让船留在蓝色区域。','Drag or hold the arrows to stay in the blue lane','Kéo mặt biển sang trái phải hoặc bấm phím mũi tên, giữ thuyền trong vùng xanh.')):tuned(s)?tr('比一比上面的灯号。相同就点灯。','Light it if the patterns match','So với mã đèn ở trên. Giống nhau thì thắp đèn.'):tr('选一个浮标，听听它的长短音。','Select a buoy to hear its signal.','Chọn một phao, nghe tiếng ngắn dài của nó.')
  if($('#hint').textContent!==v)label('#hint',v)
 }
 function clear(){keys.clear();auto=false;held=0;goal=null}
@@ -75,10 +76,10 @@ function advance(dt,x,z,send=false){
   }
  }
  if(s.event==='retry'){
-  toast=tr('刚才那声发错了。从头再来。','Listen and try again');missed=tuned(s);until=s.time+1.8;tone('costly');ui()
+  toast=tr('刚才那声发错了。从头再来。','Listen and try again','Tiếng vừa rồi phát sai. Làm lại từ đầu.');missed=tuned(s);until=s.time+1.8;tone('costly');ui()
  }else if(s.event==='note'){until=0;ui()}
  else if(s.event==='tune'||s.event==='wrong'){
-  toast=s.event==='wrong'?tr('节奏不对，再听听旁边那盏。','Different rhythm. Try another.'):tr('先对准一盏灯','Tune to a buoy first')
+  toast=s.event==='wrong'?tr('节奏不对，再听听旁边那盏。','Different rhythm. Try another.','Nhịp không đúng, nghe thử đèn bên cạnh.'):tr('先对准一盏灯','Tune to a buoy first','Ngắm vào một đèn trước đã')
   missed=tuned(s);until=s.time+1.6;tone('costly')
  }else if(s.event){
   clear();until=0;tone(({listen:'sync',receive:'sync',lit:'success',home:'win',next:'step'})[s.event])
@@ -108,7 +109,7 @@ function frame(dt,t){
   $('#ship').style.left=(50+s.steer*14)+'%'
   $('#rate').style.width=(100*s.progress)+'%'
   const changing=s.progress>.32&&s.progress<.46
-  label('#drift',changing?tr('海流快转向了','Current turning soon'):s.drift>0?tr('海流 →','Flow →'):tr('← 海流','← Flow'))
+  label('#drift',changing?tr('海流快转向了','Current turning soon','Dòng hải lưu sắp đổi hướng'):s.drift>0?tr('海流 →','Flow →','Hải lưu →'):tr('← 海流','← Flow','← Hải lưu'))
  }
  if(s.mode==='listen'){
   $('#needle').style.left=50+s.angle*1.25+'%'
@@ -122,7 +123,7 @@ function frame(dt,t){
  }
  hint()
 }
-$('#go').onclick=()=>start();$('#lang').onclick=()=>{en=!en;until=0;ui()}
+$('#go').onclick=()=>start();$('#lang').onclick=()=>{lang=lang==='zh-CN'?'en':lang==='en'?'vi':'zh-CN';until=0;ui()}
 $('#sound').onclick=()=>{muted=toggle();silence(paused);ui()};$('#pause').onclick=pause
 $('#pin').onclick=()=>{manual=false;auto=true};$('#send').onclick=send
 for(const [q,d] of [['#left',-1],['#right',1]]){

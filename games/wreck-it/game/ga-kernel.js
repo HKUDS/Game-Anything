@@ -213,10 +213,15 @@
         version: '当前版本无法打开存档。你可以开始新的一局。',
         blocked: '这里无法保存进度，但仍然可以游玩。',
         changed: '另一个标签页更改了存档。' },
+      vi: { start: 'Bắt đầu', resume: 'Tiếp tục', reset: 'Chơi lại',
+        invalid: 'Bản lưu đã hỏng. Bạn có thể bắt đầu ván mới.',
+        version: 'Phiên bản này không mở được bản lưu. Bạn có thể bắt đầu ván mới.',
+        blocked: 'Không lưu được tiến độ ở đây. Bạn vẫn chơi được.',
+        changed: 'Bản lưu đã thay đổi ở thẻ khác.' },
     };
     function render() {
       const slot = currentSlot();
-      const lang = /^zh/i.test(document.documentElement.lang) ? copy.zh : copy.en;
+      const lang = /^vi/i.test(document.documentElement.lang) ? copy.vi : /^zh/i.test(document.documentElement.lang) ? copy.zh : copy.en;
       const canContinue = ready() && !training() && Boolean(slot?.saved);
       const wasDisabled = start.disabled;
       start.disabled = Boolean(slot) && !ready();
@@ -362,10 +367,12 @@
     function render() {
       const entries = store.read();
       renderedLanguage = document.documentElement.lang;
-      const lang = /^zh/i.test(renderedLanguage) ? 'zh-CN' : 'en';
-      const [heading, won, lost, draw] = lang === 'zh-CN'
-        ? ['最近五局', '胜利', '失败', '平局']
-        : ['Last five games', 'Win', 'Loss', 'Draw'];
+      const lang = /^vi/i.test(renderedLanguage) ? 'vi' : /^zh/i.test(renderedLanguage) ? 'zh-CN' : 'en';
+      const [heading, won, lost, draw] = lang === 'vi'
+        ? ['Năm ván gần nhất', 'Thắng', 'Thua', 'Hòa']
+        : lang === 'zh-CN'
+          ? ['最近五局', '胜利', '失败', '平局']
+          : ['Last five games', 'Win', 'Loss', 'Draw'];
       const outcomes = { won, lost, draw };
       const date = new Intl.DateTimeFormat(lang, { dateStyle: 'short', timeStyle: 'short' });
       label.textContent = heading;
@@ -670,11 +677,14 @@
       zh: { title: '准备开始', goal: '跟随游戏提示完成目标。',
         first: '选择「开始」进入游戏。',
         start: '开始', pause: '暂停', heading: '已暂停', resume: '继续', reset: '重来', endReset: '返回开始' },
+      vi: { title: 'Sẵn sàng chơi', goal: 'Làm theo hướng dẫn trong trò chơi.',
+        first: 'Chọn Bắt đầu để vào chơi.',
+        start: 'Bắt đầu', pause: 'Tạm dừng', heading: 'Đã tạm dừng', resume: 'Tiếp tục', reset: 'Chơi lại', endReset: 'Về điểm bắt đầu' },
     };
     const sourceTitle = [...document.querySelectorAll('[data-ga-copy="title"]')].find((el) => !ready.contains(el));
     const sourceGoal = [...document.querySelectorAll('[data-ga-goal], #goal, #brief')].find((el) => !ready.contains(el));
     function translate() {
-      const copy = /^zh/i.test(root.lang) ? strings.zh : strings.en;
+      const copy = /^vi/i.test(root.lang) ? strings.vi : /^zh/i.test(root.lang) ? strings.zh : strings.en;
       title.textContent = sourceTitle?.textContent.trim() || document.title || copy.title;
       goal.textContent = sourceGoal?.textContent.trim() || copy.goal;
       rules.textContent = copy.first;

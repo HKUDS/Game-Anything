@@ -1099,7 +1099,7 @@
     $('sound').textContent = L.tall ? (A.muted ? '🔇' : '🔊') : t(A.muted ? 'sound.off' : 'sound.on');
     $('sound').setAttribute('aria-label', t(A.muted ? 'sound.off' : 'sound.on'));
     const langEl = $('lang'); langEl.textContent = t('lang');
-    const u = new URL(location.href); u.searchParams.set('lang', LANG === 'zh-CN' ? 'en' : 'zh-CN'); langEl.href = u.toString();
+    const u = new URL(location.href); u.searchParams.set('lang', { en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[LANG]); langEl.href = u.toString();
     // ending card
     const end = $('ending');
     if (st === 'playing' || V.seq?.kind === 'reveal') { end.hidden = true; return; }

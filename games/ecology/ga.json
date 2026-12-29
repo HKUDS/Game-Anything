@@ -24,8 +24,9 @@
   "version": "0.1.1",
   "i18n": {
     "locales": [
-      "zh-CN",
-      "en"
+     "zh-CN",
+     "en",
+     "vi"
     ],
     "default": "en",
     "dir": "game/i18n",
@@ -491,6 +492,50 @@
         "把秃了的地补种上",
         "结束本季",
         "种草"
+      ]
+    },
+    "vi": {
+      "about": [
+        "quản lý khu bảo tồn động vật hoang dã",
+        "giữ khu bảo tồn sống sót",
+        "quản lý sói và hươu",
+        "kẻ săn mồi và con mồi",
+        "sói hươu và đồng cỏ",
+        "làm kiểm lâm",
+        "giữ cân bằng hệ sinh thái",
+        "quan ly khu bao ton"
+      ],
+      "goal": [
+        "giữ hươu sói và đồng cỏ sống đủ mười năm",
+        "giữ mọi thứ sống mười năm",
+        "giữ khu bảo tồn qua mười năm",
+        "sống sót mười năm",
+        "giữ cả ba sống đủ mười năm",
+        "mười mùa đông",
+        "giu huou soi va dong co song muoi nam"
+      ],
+      "firstAction": [
+        "giảm đàn hươu",
+        "tỉa bớt hươu",
+        "giảm số hươu",
+        "săn bớt hươu",
+        "giảm đàn",
+        "bớt vài con hươu"
+      ],
+      "confirmed": [
+        "đàn hươu đã giảm",
+        "hươu ít đi rồi",
+        "số hươu giảm xuống",
+        "giảm 24 con hươu",
+        "đàn nhỏ lại rồi"
+      ],
+      "nextAction": [
+        "trồng lại đồng cỏ",
+        "trồng lại chỗ đất trống",
+        "kết thúc mùa",
+        "hết mùa này",
+        "phục hồi đồng cỏ",
+        "gieo lại cỏ"
       ]
     }
   }

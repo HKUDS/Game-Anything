@@ -1,7 +1,8 @@
 // Locale boot and live switch. Rules only emit stable keys; every visible string comes from here.
 (() => {
   const params = new URLSearchParams(location.search);
-  const pick = (lang) => (lang === 'zh-CN' ? 'zh-CN' : 'en');
+  const autoLang = (requested, fallback = 'en') => ['en', 'zh-CN', 'vi'].includes(requested) ? requested : (navigator.language?.startsWith('vi') ? 'vi' : navigator.language?.startsWith('zh') ? 'zh-CN' : navigator.language?.startsWith('en') ? 'en' : fallback);
+  const pick = (lang) => autoLang(lang);
   let lang = pick(params.get('lang'));
   let requested = lang;
   let latestRequest = 0;
@@ -24,7 +25,7 @@
   }
   window.GALocale = {
     get lang() { return lang; },
-    toggle() { return this.set(requested === 'zh-CN' ? 'en' : 'zh-CN'); },
+    toggle() { return this.set({ en: 'zh-CN', 'zh-CN': 'vi', vi: 'en' }[requested]); },
     async set(code) {
       const next = pick(code);
       requested = next;
