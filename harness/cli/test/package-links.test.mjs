@@ -11,7 +11,7 @@ import { readSite } from '../../../scripts/sync-readme-links.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const markdown = /\.(?:md|mdx|markdown)$/iu;
-const readmes = new Set(['README.md', 'README_zh.md', 'README_tr.md', 'README_pt-BR.md', 'README_ko.md']);
+const readmes = new Set(['README.md', 'README_zh.md', 'README_tr.md', 'README_pt-BR.md', 'README_ko.md', 'README_ckb.md', 'README_kmr.md']);
 const readSource = (file) => readFileSync(join(fileURLToPath(root), file), 'utf8');
 const legacyGitHub = 'https://github.com/warren618/game-anything';
 const sourceGitHub = readSite(JSON.parse(readSource('site.json'))).github;
@@ -180,7 +180,7 @@ test('packed Markdown uses valid relative links and README file links use absolu
 test('public guide links and README source URLs resolve to tracked files', (t) => {
   const files = trackedFiles();
   const docs = files.filter((file) => markdown.test(file)
-    && /^(?:README(?:_(?:zh|tr|pt-BR|ko))?\.md$|harness\/README\.md$|guide\/|integrations\/skills\/|harness\/core\/schemas\/)/u.test(file));
+    && (readmes.has(file) || /^(?:harness\/README\.md$|guide\/|integrations\/skills\/|harness\/core\/schemas\/)/u.test(file)));
   const { checked, problems } = checkLinks(files, docs);
   t.diagnostic(`Checked ${checked} source links in ${docs.length} tracked Markdown files`);
   assert.equal(problems.join('\n'), '');

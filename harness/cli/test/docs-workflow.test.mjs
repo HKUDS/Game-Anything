@@ -51,7 +51,7 @@ test('handbook routes through the current CLI stages, commands and links', () =>
       assert.ok(slugs.includes(match[2]), `${target.pathname}#${match[2]}`);
     }
   }
-  const publicDocs = [doc('README.md'), doc('README_zh.md'), doc('README_tr.md'), doc('README_pt-BR.md'), doc('README_ko.md')];
+  const publicDocs = [doc('README.md'), doc('README_zh.md'), doc('README_tr.md'), doc('README_pt-BR.md'), doc('README_ko.md'), doc('README_ckb.md'), doc('README_kmr.md')];
   for (const translation of publicDocs.slice(1)) {
     assert.equal(publicDocs[0].split('\n').length, translation.split('\n').length);
   }

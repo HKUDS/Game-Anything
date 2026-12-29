@@ -1,6 +1,6 @@
 <div align="center">
 
-English · [简体中文](README_zh.md) · [Türkçe](README_tr.md) · [Português (Brasil)](README_pt-BR.md) · [한국어](README_ko.md)
+English · [简体中文](README_zh.md) · [Türkçe](README_tr.md) · [Português (Brasil)](README_pt-BR.md) · [한국어](README_ko.md) · [کوردیی سۆرانی](README_ckb.md) · [Kurdî (Kurmancî)](README_kmr.md)
 
 <img src="assets/readme/avatar.webp" width="96" height="96" alt="Game-Anything logo">
 

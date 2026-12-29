@@ -27,7 +27,28 @@ const liveCi = 'https://img.shields.io/github/actions/workflow/status/example/ga
 const staticCi = 'https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat&logo=githubactions&logoColor=white';
 const optionalBadge = /img\.shields\.io\/(?:npm\/v|pypi\/v)|<!-- (?:Package badges|Community badges|npm 和 PyPI|社区链接)/;
 
-for (const [file, locale, label] of [['README.md', 'en', 'Play'], ['README_zh.md', 'zh-CN', '试玩'], ['README_tr.md', 'tr', 'Oyna'], ['README_pt-BR.md', 'pt-BR', 'Jogar'], ['README_ko.md', 'ko', '플레이']]) {
+const translations = [
+  ['README.md', 'en', 'Play'],
+  ['README_zh.md', 'zh-CN', '试玩'],
+  ['README_tr.md', 'tr', 'Oyna'],
+  ['README_pt-BR.md', 'pt-BR', 'Jogar'],
+  ['README_ko.md', 'ko', '플레이'],
+  ['README_ckb.md', 'ckb', 'یاری بکە'],
+  ['README_kmr.md', 'kmr', 'Bilîze'],
+];
+const readmes = translations.map(([file]) => file);
+
+test('each README links to every other language', async () => {
+  for (const file of readmes) {
+    const source = await load(file);
+    const languages = source.split('\n').find(line => line.includes('](README'));
+    assert.ok(languages, file);
+    const links = [...languages.matchAll(/\]\((README[^/)]*\.md)\)/g)].map(([, target]) => target);
+    assert.deepEqual(links.sort(), readmes.filter(target => target !== file).sort(), file);
+  }
+});
+
+for (const [file, locale, label] of translations) {
   const linkLang = locale === 'zh-CN' ? 'zh-CN' : 'en';
   const options = { locale, node: '>=20', python: '>=3.10' };
 
@@ -121,7 +142,6 @@ test('--check detects stale badges without rewriting the READMEs', async (t) => 
   const fixture = await mkdtemp(join(await realpath(tmpdir()), 'ga-readme-badges-'));
   t.after(() => rm(fixture, { recursive: true, force: true }));
   const script = 'scripts/sync-readme-links.mjs';
-  const readmes = ['README.md', 'README_zh.md', 'README_tr.md', 'README_pt-BR.md', 'README_ko.md'];
   for (const file of [script, ...readmes, 'package.json', 'harness/agent-api/python/pyproject.toml']) {
     const target = join(fixture, file);
     await mkdir(dirname(target), { recursive: true });
