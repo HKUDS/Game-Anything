@@ -43,6 +43,64 @@ test('two working copies, conflicting edits, shared dependency, idempotent hando
   packet.changes[0].after = '';
   assert.throws(() => run('apply'), /Packet changed/);
 });
+for (const rollback of ['complete', 'rename failed', 'cleanup failed']) {
+  test('undo preserves a manual copy after a failed apply with rollback ' + rollback, (t) => {
+    const { a, b } = copies(t);
+    const snapshot = execute('snapshot', example, a);
+    const en = 'i18n/en.json',
+      zh = 'i18n/zh-CN.json';
+    for (const p of [en, zh]) fs.appendFileSync(path.join(a, p), '\n');
+    const packet = execute('send', example, a, snapshot);
+    const run = (op) => execute(op, example, b, packet);
+    const { renameSync, unlinkSync } = fs;
+    let rollingBack = false;
+    t.mock.method(fs, 'renameSync', (file, backup) => {
+      if (path.basename(file) === 'zh-CN.json') {
+        rollingBack = true;
+        throw Error('File locked');
+      }
+      if (rollingBack && rollback === 'rename failed' && path.basename(file) === 'en.json')
+        throw Error('Rollback locked');
+      renameSync(file, backup);
+    });
+    t.mock.method(fs, 'unlinkSync', (file) => {
+      if (rollingBack && rollback === 'cleanup failed' && file.endsWith('.bak')) throw Error('Backup locked');
+      unlinkSync(file);
+    });
+    assert.throws(() => run('apply'), /locked/);
+    t.mock.restoreAll();
+    if (rollback === 'cleanup failed') assert.throws(() => run('undo'), /No local/);
+
+    fs.copyFileSync(path.join(a, zh), path.join(b, zh));
+    assert.deepEqual(run('apply').written, rollback === 'rename failed' ? [] : [en]);
+    assert.deepEqual(run('undo').written, [en]);
+    assert.equal(fs.readFileSync(path.join(b, en), 'base64'), snapshot.files[en]);
+    assert.equal(fs.readFileSync(path.join(b, zh), 'base64'), fs.readFileSync(path.join(a, zh), 'base64'));
+  });
+}
+test('a failed reapplication keeps the earlier receipt even if backup cleanup fails', (t) => {
+  const { a, b } = copies(t);
+  const snapshot = execute('snapshot', example, a);
+  fs.appendFileSync(a + '/game.css', '\ncanvas { cursor: pointer }');
+  fs.appendFileSync(a + '/index.html', '\n<!-- art -->');
+  const packet = execute('send', example, a, snapshot);
+  const run = (op) => execute(op, example, b, packet);
+  fs.copyFileSync(a + '/game.css', b + '/game.css');
+  assert.deepEqual(run('apply').written, ['index.html']);
+  fs.writeFileSync(b + '/game.css', snapshot.files['game.css'], 'base64');
+  t.mock.method(
+    fs,
+    'unlinkSync',
+    () => {
+      throw Error('Backup locked');
+    },
+    { times: 1 },
+  );
+  assert.throws(() => run('apply'), /Backup locked/);
+  assert.deepEqual(run('check').pending, ['game.css']);
+  fs.copyFileSync(a + '/game.css', b + '/game.css');
+  assert.deepEqual(run('undo').written, ['index.html']);
+});
 test('incremental release, failed rebuild, recovery and corrupt cache', (t) => {
   const { b } = copies(t),
     build = () => execute('build', example, b);

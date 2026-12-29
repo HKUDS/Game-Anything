@@ -170,7 +170,7 @@ function replace(root, p, from, to) {
     } else throw Error(e.message + '; inspect backup ' + backup);
     throw e;
   }
-  fs.unlinkSync(backup);
+  return backup;
 }
 function exchange(action, root, order, packet) {
   const { changes, review } = inspect(root, order, packet, action === 'undo');
@@ -180,29 +180,43 @@ function exchange(action, root, order, packet) {
   const journal = 'handoff-' + review.id + '.json',
     receipt = path.join(workspace, journal);
   const prior = stat(receipt) ? JSON.parse(read(workspace, journal)) : null;
+  function saveReceipt(paths) {
+    const temp = receipt + '.' + randomUUID();
+    const owned = [...new Set([...(prior ?? []), ...paths])];
+    fs.writeFileSync(temp, JSON.stringify(owned), { flag: 'wx', mode: 0o600 });
+    fs.renameSync(temp, receipt);
+  }
   if (action === 'undo') {
     check(prior, 'No local application of this handoff');
     review.pending = review.pending.filter((p) => prior.includes(p));
   } else {
     // Save the intended writes before mutation. Retrying a partial application is safe.
-    const temp = receipt + '.' + randomUUID();
-    fs.writeFileSync(temp, JSON.stringify([...new Set([...(prior ?? []), ...review.pending])]), {
-      flag: 'wx',
-      mode: 0o600,
-    });
-    fs.renameSync(temp, receipt);
+    saveReceipt(review.pending);
   }
   const written = [];
   try {
     for (const p of review.pending) {
       const { from, to } = changes.get(p);
-      replace(root, p, from, to);
+      const backup = replace(root, p, from, to);
       written.push(p);
+      fs.unlinkSync(backup);
     }
   } catch (e) {
-    for (const p of written.reverse()) {
-      const { from, to } = changes.get(p);
-      replace(root, p, to, from);
+    try {
+      while (written.length) {
+        const p = written.at(-1);
+        const { from, to } = changes.get(p);
+        const backup = replace(root, p, to, from);
+        written.pop();
+        fs.unlinkSync(backup);
+      }
+    } finally {
+      // Keep earlier writes and any we could not roll back. Including the
+      // rest would let undo overwrite manual copies made before a retry.
+      if (action === 'apply') {
+        if (prior || written.length) saveReceipt(written);
+        else fs.unlinkSync(receipt);
+      }
     }
     throw e;
   }
