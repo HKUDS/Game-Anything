@@ -80,6 +80,64 @@ def limit_fixture(package, simultaneous, *, solo=False, limit=2):
 
 
 class VecEnvTests(unittest.TestCase):
+    def test_reset_selected_restarts_only_the_finished_worker(self):
+        with VecEnv(MARKET, 2) as env:
+            options = {"split": "train", "difficulty": 6}
+            observations, infos = env.reset(seeds=[100001, 100012], options=options)
+            env.step(["crate-half", "open"])
+            for _ in range(3):
+                _, _, terminated, truncated, _ = env.step_selected({-1: "open"})[-1].result()
+            self.assertEqual((terminated, truncated), (True, False))
+            ongoing = env.workers[0].snapshot()
+
+            pending = env.reset_selected({-1: {"seed": 100001, "options": options}})
+            self.assertEqual(list(pending), [-1])
+            self.assertEqual(pending[-1].result(), (observations[0], infos[0]))
+            self.assertEqual(env.workers[0].snapshot(), ongoing)
+            self.assertEqual(env.step(["open", "crate-half"])[1], [6.0, -30.0])
+
+    def test_reset_selected_snapshots_seed_and_options_before_submission(self):
+        with VecEnv(MARKET, 1) as env:
+            reset = {"seed": 100012, "options": {"split": "train", "difficulty": 3}}
+            ready = threading.Event()
+            blocker = env._pool.submit(ready.wait, 10)
+            try:
+                pending = env.reset_selected({0: reset})[0]
+                reset["seed"] = 100013
+                reset["options"]["difficulty"] = 6
+            finally:
+                ready.set()
+            self.assertTrue(blocker.result())
+            pending.result()
+            task = env.workers[0].snapshot()["task"]
+            self.assertEqual((task["seed"], task["difficulty"]), (100012, 3))
+
+    def test_reset_selected_checks_the_whole_batch_before_submission(self):
+        with VecEnv(MARKET, 2) as env:
+            with patch.object(env._pool, "submit", wraps=env._pool.submit) as submit:
+                self.assertEqual(env.reset_selected({}), {})
+                for error, resets in [
+                    (IndexError, {0: {}, 2: {}}),
+                    (ValueError, {0: {}, 1: {}, -1: {}}),
+                    (ValueError, {0: {}, 1: 100012}),
+                    (ValueError, {0: {}, 1: {"difficulty": 3}}),
+                    (ValueError, {0: {}, 1: {"options": "train"}}),
+                ]:
+                    with self.subTest(resets=resets), self.assertRaises(error):
+                        env.reset_selected(resets)
+                submit.assert_not_called()
+
+    def test_reset_selected_reports_task_errors_on_the_matching_future(self):
+        with VecEnv(MARKET, 2) as env:
+            pending = env.reset_selected({
+                0: {"seed": 100012, "options": {"split": "train", "difficulty": 3}},
+                1: {"seed": 100012, "options": {"split": "heldout", "difficulty": 0}},
+            })
+            self.assertEqual(pending[0].result()[1]["status"], "playing")
+            with self.assertRaisesRegex(ValueError, "outside split"):
+                pending[1].result()
+            self.assertEqual(env.reset_selected({1: {}})[1].result()[1]["status"], "playing")
+
     def test_step_selected_snapshots_actions_before_the_worker_runs(self):
         with VecEnv(MARKET, 1) as env:
             env.reset(seeds=[100001], options={"split": "train", "difficulty": 3})

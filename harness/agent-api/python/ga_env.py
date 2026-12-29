@@ -205,6 +205,26 @@ class VecEnv:
         paired = self._map(lambda worker, seed: worker.reset(seed=seed, options=options), seeds)
         return tuple(map(list, zip(*paired)))
 
+    def reset_selected(self, resets):
+        """Reset only the selected workers and return futures keyed by index.
+
+        Map each index to an Env.reset argument dictionary, e.g.
+        ``{-1: {"seed": 42, "options": {}}}``. Use an empty dict for defaults.
+        As in step_selected, copy all inputs and reject invalid indices or
+        duplicate workers before submitting anything.
+
+        Wait for the worker's last step before resetting it. Its future
+        returns (observation, info) or raises the task error, such as a seed
+        outside the requested split. Resolve it before stepping that worker.
+        """
+        selected = self._prepare_selected(resets, "reset")
+        for index, _, params in selected:
+            if not isinstance(params, dict) or params.keys() - {"seed", "options"}:
+                raise ValueError(f"Expected a dictionary with optional seed and options for worker {index}")
+            if params.get("options") is not None and not isinstance(params["options"], dict):
+                raise ValueError(f"Reset options for worker {index} must be a dictionary")
+        return {index: self._pool.submit(worker.reset, **params) for index, worker, params in selected}
+
     def step(self, actions):
         """Step all workers and return five lists in the single-seat adapter order."""
         return tuple(map(list, zip(*self._map(lambda worker, action: worker.step(action), actions))))
@@ -216,15 +236,20 @@ class VecEnv:
         steps. Negative indices are allowed, but two indices must not select
         the same worker.
         """
-        steps = []
+        selected = self._prepare_selected(actions, "step")
+        return {index: self._pool.submit(worker.step, action) for index, worker, action in selected}
+
+    def _prepare_selected(self, inputs, operation):
+        """Resolve and copy the whole batch before queuing any work."""
+        selected = []
         seen = set()
-        for index, action in actions.items():
+        for index, value in inputs.items():
             worker = self.workers[index]
             if worker in seen:
-                raise ValueError("Cannot step the same worker twice in one batch")
+                raise ValueError(f"Cannot {operation} the same worker twice in one batch")
             seen.add(worker)
-            steps.append((index, worker.step, deepcopy(action)))
-        return {index: self._pool.submit(step, action) for index, step, action in steps}
+            selected.append((index, worker, deepcopy(value)))
+        return selected
 
     def close(self):
         """Close every worker, even if one previously failed."""
