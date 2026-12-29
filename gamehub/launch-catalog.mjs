@@ -12,7 +12,7 @@ import { applyTitleFallback, entryPattern, gameHeaders, listing, localeConfig, s
 import copy from './launch-copy.mjs';
 import { buildDigestPattern, matchesDownloadReceipt } from './strings.mjs';
 
-const locales = ['en', 'zh-CN'];
+const locales = ['en', 'zh-CN', 'vi'];
 const firstText = (...values) => values.find((value) => typeof value === 'string' && value.trim())?.trim();
 const digest = (value) => `'sha256-${createHash('sha256').update(value).digest('base64')}'`;
 const date = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
@@ -245,12 +245,18 @@ function localCopy(manifest, table, registration) {
     const localized = manifest.i18n?.copy?.[locale];
     const english = locale === 'en';
     domain[locale] = firstText(localized?.domain, manifest.domain?.[locale], strings?.domain,
-      english ? manifest.domain : manifest.domainZh, english ? manifest.subject : fallback.domain,
+      locale === 'vi' ? fallback.domainVi : undefined,
+      english ? manifest.domain : locale === 'vi' ? undefined : manifest.domainZh,
+      english ? manifest.subject : locale === 'vi' ? undefined : fallback.domain,
       locale === (manifest.i18n?.default ?? 'en') ? registration?.domain ?? registration?.subject : undefined) ?? null;
     pitch[locale] = firstText(localized?.pitch, manifest.pitch?.[locale], manifest.tagline?.[locale],
-      english ? manifest.pitch : manifest.pitchZh, english ? manifest.tagline : manifest.taglineZh,
-      english ? manifest.subtitle : manifest.subtitleZh, strings?.pitch, strings?.['brief.pitch'],
-      fallback.pitch?.[locale], strings?.subtitle, english ? manifest.knowledgeGoal : manifest.knowledgeGoalZh) ?? null;
+      locale === 'vi' ? fallback.pitch?.vi : undefined,
+      english ? manifest.pitch : locale === 'vi' ? undefined : manifest.pitchZh,
+      english ? manifest.tagline : locale === 'vi' ? undefined : manifest.taglineZh,
+      english ? manifest.subtitle : locale === 'vi' ? undefined : manifest.subtitleZh,
+      strings?.pitch, strings?.['brief.pitch'],
+      fallback.pitch?.[locale], strings?.subtitle,
+      english ? manifest.knowledgeGoal : locale === 'vi' ? undefined : manifest.knowledgeGoalZh) ?? null;
   }
   return { domain, pitch };
 }
