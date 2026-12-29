@@ -79,6 +79,43 @@ def limit_fixture(package, simultaneous, *, solo=False, limit=2):
         ).replace("success: true, outcome: 'won'", "success: seat === 'right', outcome: seat === 'left' ? 'lost' : 'won'"))
 
 
+class EnvTests(unittest.TestCase):
+    def test_restore_returns_the_outcome_for_the_configured_seat(self):
+        with Env(MARKET, seat="rival") as client:
+            options = {"split": "train", "difficulty": 6, "scenario": "rival"}
+            opening, _ = client.reset(seed=100001, options=options)
+            client.request("step", seat="player", action="crate-full")
+            for _ in range(opening["days"]):
+                client.request("step", seat="player", action="open")
+                observation, _, terminated, _, info = client.step("open")
+            self.assertTrue(terminated)
+            self.assertIsNotNone(info["outcome"])
+            self.assertNotEqual(info["outcome"], client.request("verify", seat="player"))
+            saved = client.snapshot()
+            client.reset(seed=100002, options=options)
+            self.assertEqual(client.restore(saved), (observation, info))
+
+    def test_restore_distinguishes_early_termination_from_truncation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp)
+            limit_fixture(package, simultaneous=False)
+            with Env(package, seat="left") as left, Env(package, seat="right") as right:
+                left.reset(seed=17)
+                observation, _, terminated, _, info = left.step({"id": "bid", "params": {"amount": 3}})
+                self.assertTrue(terminated)
+                self.assertEqual(info["outcome"]["score"], 3)
+                self.assertEqual(info["active"], ["right"])
+                saved = left.snapshot()
+                self.assertEqual(left.restore(saved), (observation, info))
+
+                _, playing = right.restore(saved)
+                self.assertIsNone(playing["outcome"])
+                observation, _, _, truncated, info = right.step("pass")
+                self.assertTrue(truncated)
+                self.assertIsNone(info["outcome"])
+                self.assertEqual(right.restore(right.snapshot()), (observation, info))
+
+
 class VecEnvTests(unittest.TestCase):
     def test_step_selected_snapshots_actions_before_the_worker_runs(self):
         with VecEnv(MARKET, 1) as env:

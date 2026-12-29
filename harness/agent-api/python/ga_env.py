@@ -115,9 +115,13 @@ class Env:
             observation = self.observe()
             legal = self.legal()
         status = seat_status(result, self.seat)
+        # Reset and restore omit step outcomes even when this seat has already finished.
+        outcome = result.get("outcomes", {}).get(self.seat)
+        if status["terminated"] and "outcomes" not in result:
+            outcome = self.request("verify", seat=self.seat)
         return observation, {"legal": legal, "active": active, "status": status["status"],
                              "reason": status["reason"], "tick": result.get("tick"),
-                             "outcome": result.get("outcomes", {}).get(self.seat)}
+                             "outcome": outcome}
 
     def step(self, action, **clock):
         """Return (observation, reward, terminated, truncated, info)."""
