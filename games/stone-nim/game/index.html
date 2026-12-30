@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>取石对弈 · 尼姆博弈</title>
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="sound" class="round" title="关闭音效" aria-label="关闭音效"></button>
+  <button id="help" class="round" title="玩法说明" aria-label="玩法说明">?</button>
+</header>
+<main>
+  <div class="heading">
+    <h1>取石对弈</h1><span class="seal">尼姆</span>
+  </div>
+  <p class="rules">每次只取一行，取走最后一颗者胜</p>
+  <section class="board" aria-label="取石棋盘">
+    <div class="inlay" aria-hidden="true"></div>
+    <div class="match">
+      <div class="side" id="player"><span class="avatar"></span><span>你</span></div>
+      <div class="turn" aria-live="polite"></div>
+      <div class="side" id="computer"><span>电脑</span><span class="avatar"></span></div>
+    </div>
+    <div id="heaps"></div>
+    <div id="notice" aria-live="polite"></div>
+  </section>
+  <div class="controls">
+    <button id="undo" class="minor">悔棋</button>
+    <button id="take" class="primary"><span></span></button>
+    <button id="new" class="minor">新对局</button>
+  </div>
+</main>
+<dialog id="panel">
+  <button id="close" aria-label="关闭">×</button>
+  <article></article>
+</dialog>
+<script src="nim.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

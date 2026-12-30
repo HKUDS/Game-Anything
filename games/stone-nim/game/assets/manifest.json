@@ -1,0 +1,35 @@
+{
+  "assets": [
+    {
+      "path": "landscape.png",
+      "kind": "background",
+      "size": {
+        "w": 1672,
+        "h": 941
+      },
+      "anchor": true,
+      "source": {
+        "kind": "generated",
+        "provider": "openai",
+        "prompt": "An original Chinese shanshui ink landscape for a board game, atmospheric misty lake, dark gnarled pine and autumn foliage at left, jade peaks with a tiny pagoda, a vermilion sun, distant geese, a lone boatman on the right. Pale ivory rice paper, clear center, no text or game UI.",
+        "license": "MIT",
+        "author": "chumingzhang (with OpenAI ImageGen)"
+      }
+    },
+    {
+      "path": "cover.png",
+      "kind": "ui",
+      "size": {
+        "w": 1280,
+        "h": 720
+      },
+      "derivedFrom": "landscape.png",
+      "source": {
+        "kind": "made",
+        "author": "chumingzhang",
+        "license": "MIT",
+        "description": "Opening screenshot from this game, Chromium at 1280 × 720. Includes the landscape, generated stones and hand-coded SVG portraits."
+      }
+    }
+  ]
+}

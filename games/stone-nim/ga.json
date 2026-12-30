@@ -1,0 +1,53 @@
+{
+  "id": "stone-nim",
+  "title": "取石对弈",
+  "genre": "Strategy",
+  "version": "1.0.0",
+  "entry": "game/index.html",
+  "knowledgeGoal": "在轮流取石中理解尼姆博弈的必胜策略。",
+  "platforms": [
+    "desktop",
+    "phone",
+    "tablet"
+  ],
+  "license": {
+    "code": "MIT",
+    "file": "LICENSE"
+  },
+  "play": {
+    "mode": "finite",
+    "steps": [
+      {
+        "click": "#s1-1",
+        "expect": "取走 3 颗"
+      },
+      {
+        "click": "#take",
+        "expect": "电脑从第一行取走了 2 颗"
+      },
+      {
+        "click": "#undo",
+        "expect": "点击一颗石头，选中它和右侧所有石头"
+      }
+    ]
+  },
+  "titleZh": "取石对弈",
+  "titleEn": "Riverstone Nim",
+  "domain": "Combinatorial game theory",
+  "engine": "plain",
+  "cover": "game/assets/cover.png",
+  "contributors": [
+    {
+      "name": "chumingzhang"
+    }
+  ],
+  "contentRating": "everyone",
+  "original": true,
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN"
+  }
+}
