@@ -135,6 +135,14 @@ class VecEnvTests(unittest.TestCase):
             self.assertNotEqual(env.workers[0].snapshot(), before[0])
             self.assertEqual(env.workers[1].snapshot(), before[1])
 
+    def test_close_is_idempotent(self):
+        with VecEnv(MARKET, 2) as env:
+            env.reset(seeds=[100001, 100002], options={"split": "train", "difficulty": 3})
+            env.close()
+            # The context manager closes again on exit; neither call may raise.
+            env.close()
+        self.assertTrue(all(worker._closed for worker in env.workers))
+
 
 class GymnasiumTests(unittest.TestCase):
     def test_registration_checker_and_vector_batch(self):

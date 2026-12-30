@@ -186,6 +186,7 @@ class VecEnv:
         if not isinstance(count, int) or count < 1:
             raise ValueError("count must be a positive integer")
         self.workers = []
+        self._closed = False
         self._pool = ThreadPoolExecutor(max_workers=count)
         try:
             for _ in range(count):
@@ -227,7 +228,10 @@ class VecEnv:
         return {index: self._pool.submit(step, action) for index, step, action in steps}
 
     def close(self):
-        """Close every worker, even if one previously failed."""
+        """Close every worker, even if one previously failed. Later calls do nothing."""
+        if self._closed:
+            return
+        self._closed = True
         futures = [self._pool.submit(worker.close) for worker in self.workers]
         self._pool.shutdown()
         for future in futures:
