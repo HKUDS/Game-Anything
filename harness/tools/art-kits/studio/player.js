@@ -32,7 +32,7 @@ function loop(now){
     const t=(now-p.start)/1000;
     if(p.once&&t>=2.4){
       p.el.getContext('2d').clearRect(0,0,512,512);p.finished=true;
-    }else if(!reduced.matches||p.once)render(p.el,p.item,reduced.matches ? .92 : t%2.4,stage);
+    }else if(!reduced.matches||p.once)render(p.el,p.item,reduced.matches ? .92 : t%(p.item.period??2.4),stage);
   }
   requestAnimationFrame(loop);
 }

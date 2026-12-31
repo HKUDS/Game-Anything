@@ -360,7 +360,9 @@
         "id": "cull-deer",
         "seed": 1,
         "prefix": [],
-        "action": "cull-deer"
+        "action": "cull-deer",
+        "target": {"selector":"#stage"},
+        "nextAction": "restore-meadow"
       },
       {
         "id": "cull-wolf",
@@ -377,19 +379,123 @@
       {
         "id": "feed-deer",
         "seed": 1,
-        "prefix": [
-          "end-season"
-        ],
+        "prefix": ["end-season"],
         "action": "feed-deer"
       },
       {
         "id": "release-wolf",
         "seed": 1,
-        "prefix": [
-          "end-season",
-          "end-season"
-        ],
+        "prefix": ["end-season", "end-season"],
         "action": "release-wolf"
+      },
+      {
+        "id": "ending-won",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "feed-deer"],
+        "action": "end-season",
+        "terminal": "won",
+        "synchronousPrefix": true,
+        "target": {"selector":"#stage"}
+      },
+      {
+        "id": "ending-lost",
+        "seed": 5,
+        "prefix": ["end-season", "end-season", "end-season", "end-season"],
+        "action": "end-season",
+        "terminal": "lost",
+        "synchronousPrefix": true,
+        "target": {"selector":"#stage"}
+      },
+      {
+        "id": "boom-cull-deer",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season"],
+        "action": "cull-deer",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "boom-cull-wolf",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season"],
+        "action": "cull-wolf",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "boom-release-wolf",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season"],
+        "action": "release-wolf",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "boom-restore-meadow",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season"],
+        "action": "restore-meadow",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "boom-feed-deer",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season"],
+        "action": "feed-deer",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "dry-years-cull-deer",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "end-season"],
+        "action": "cull-deer",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "dry-years-cull-wolf",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "end-season"],
+        "action": "cull-wolf",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "dry-years-release-wolf",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "end-season"],
+        "action": "release-wolf",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "dry-years-feed-deer",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "end-season", "end-season"],
+        "action": "feed-deer",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "long-winter-cull-deer",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season"],
+        "action": "cull-deer",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "long-winter-release-wolf",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season"],
+        "action": "release-wolf",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "long-winter-cull-wolf",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season"],
+        "action": "cull-wolf",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "long-winter-feed-deer",
+        "seed": 4,
+        "prefix": ["cull-deer", "restore-meadow", "end-season", "cull-deer", "restore-meadow", "end-season", "release-wolf", "cull-deer", "end-season", "cull-deer", "restore-meadow", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "cull-wolf", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season", "end-season"],
+        "action": "feed-deer",
+        "synchronousPrefix": true
       }
     ]
   },

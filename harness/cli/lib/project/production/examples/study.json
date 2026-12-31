@@ -1,0 +1,232 @@
+{
+  "experiment": "Intro",
+  "seed": 92,
+  "windowDays": 7,
+  "threshold": 3,
+  "mode": "randomized",
+  "population": [
+    {
+      "id": "p00",
+      "priorSessions": 0,
+      "priorFailures": 0
+    },
+    {
+      "id": "p01",
+      "priorSessions": 1,
+      "priorFailures": 1
+    },
+    {
+      "id": "p02",
+      "priorSessions": 2,
+      "priorFailures": 2
+    },
+    {
+      "id": "p03",
+      "priorSessions": 3,
+      "priorFailures": 0
+    },
+    {
+      "id": "p04",
+      "priorSessions": 4,
+      "priorFailures": 1
+    },
+    {
+      "id": "p05",
+      "priorSessions": 5,
+      "priorFailures": 2
+    },
+    {
+      "id": "p06",
+      "priorSessions": 0,
+      "priorFailures": 0
+    },
+    {
+      "id": "p07",
+      "priorSessions": 1,
+      "priorFailures": 1
+    },
+    {
+      "id": "p08",
+      "priorSessions": 2,
+      "priorFailures": 2
+    },
+    {
+      "id": "p09",
+      "priorSessions": 3,
+      "priorFailures": 0
+    },
+    {
+      "id": "p10",
+      "priorSessions": 4,
+      "priorFailures": 1
+    },
+    {
+      "id": "p11",
+      "priorSessions": 5,
+      "priorFailures": 2
+    },
+    {
+      "id": "p12",
+      "priorSessions": 0,
+      "priorFailures": 0
+    },
+    {
+      "id": "p13",
+      "priorSessions": 1,
+      "priorFailures": 1
+    },
+    {
+      "id": "p14",
+      "priorSessions": 2,
+      "priorFailures": 2
+    },
+    {
+      "id": "p15",
+      "priorSessions": 3,
+      "priorFailures": 0
+    },
+    {
+      "id": "p16",
+      "priorSessions": 4,
+      "priorFailures": 1
+    },
+    {
+      "id": "p17",
+      "priorSessions": 5,
+      "priorFailures": 2
+    },
+    {
+      "id": "p18",
+      "priorSessions": 0,
+      "priorFailures": 0
+    },
+    {
+      "id": "p19",
+      "priorSessions": 1,
+      "priorFailures": 1
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "p10",
+      "arm": "A",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p04",
+      "arm": "B",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p02",
+      "arm": "A",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p08",
+      "arm": "B",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p16",
+      "arm": "A",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p00",
+      "arm": "B",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p07",
+      "arm": "A",
+      "days": 7,
+      "returned": 0
+    },
+    {
+      "id": "p15",
+      "arm": "B",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p17",
+      "arm": "A",
+      "days": 7,
+      "returned": 0
+    },
+    {
+      "id": "p19",
+      "arm": "B",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p09",
+      "arm": "A",
+      "days": 7,
+      "returned": 0
+    },
+    {
+      "id": "p03",
+      "arm": "B",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p12",
+      "arm": "A",
+      "days": 7,
+      "returned": 0
+    },
+    {
+      "id": "p13",
+      "arm": "B",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p06",
+      "arm": "A",
+      "days": 7,
+      "returned": 0
+    },
+    {
+      "id": "p18",
+      "arm": "B",
+      "days": 7,
+      "returned": 1
+    },
+    {
+      "id": "p01",
+      "arm": "A",
+      "days": 7,
+      "returned": 0
+    },
+    {
+      "id": "p14",
+      "arm": "B",
+      "days": 7,
+      "returned": 0
+    },
+    {
+      "id": "p11",
+      "arm": "A",
+      "days": 7,
+      "returned": 0
+    },
+    {
+      "id": "p05",
+      "arm": "B",
+      "days": 7,
+      "returned": 0
+    }
+  ],
+  "frozenDesign": "b9804edabb8fd077b173d36a3c2cda7cd7b73384ea1c8712f1938504bab8f0ae"
+}

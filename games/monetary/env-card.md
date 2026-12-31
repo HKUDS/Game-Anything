@@ -21,9 +21,9 @@ sourced rules K1–K5 are in `design/knowledge.json`.
 | Reward and verifier | Each month: (previous squared loss − new squared loss) / 10, where loss = (inflation − 2)² + (unemployment − 4.5)². ±1 on a win or loss. Loss: headline ≥ 8.5% (spiral), unemployment ≥ 8.5% (recession), trust 0, or a year end outside the bands (checked on today's values and the two-meeting forecast). `verify` reports success, outcome, score = 100 − summed loss, and inflation / unemployment / trust / broken promises. |
 
 Baselines. `agents/informed.mjs` sees only the observation: it projects core inflation and
-unemployment two meetings ahead from the visible numbers and the moves still in the pipe, moves
+unemployment two meetings ahead using the visible move history, current expectations and news. It moves
 toward the Taylor (1993) rate, gives guidance in the same direction and never breaks it.
-`agents/ablated.mjs` is the same planner with the misconceptions in place of the rules: it reacts
+`agents/ablated.mjs` is the historical comparison policy: it reacts
 to the headline print, ignores the pipe and treats guidance as cheap talk.
 
 Held-out results, 128 tasks per difficulty (2026-12-02, game digest `3c7c0fa7…`):

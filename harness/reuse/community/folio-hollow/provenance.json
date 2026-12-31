@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-hollow",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-hollow/index.mjs",
+  "sha256": "1ed52f1873283dde8a5187af9529cac1dc38f458fcccc469c5812eae22b247d8",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "14e8bb838ed61b1405ea8f590e10a15fd6b315382144e2c61986a7816d123fab",
+    "index.mjs": "1ed52f1873283dde8a5187af9529cac1dc38f458fcccc469c5812eae22b247d8",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

@@ -10,8 +10,12 @@ fs.mkdirSync(dir);
 fs.mkdirSync(path.join(dir,'core'));
 fs.mkdirSync(path.join(dir,'production'));
 const copy = (src,dst) => fs.copyFileSync(new URL(src,import.meta.url),path.join(dir,dst),fs.constants.COPYFILE_EXCL);
-if (tools[name].operation==='build')
-  copy('STUDIO.md','README.md');
+if (tools[name].operation==='build') {
+  const services=['interface','commerce','network','platform','operations','capture'];
+  const {domain}=tools[name];
+  const guide=domain==='design'?'DESIGN':services.includes(domain)?'SERVICES':'STUDIO';
+  copy(guide+'.md','README.md');
+}
 copy('../core/contracts.mjs','core/contracts.mjs');
 if (name === 'world') copy('../core/files.mjs','core/files.mjs');
 copy('examples/'+name+'.json','example.json');

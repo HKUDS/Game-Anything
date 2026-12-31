@@ -83,7 +83,42 @@
     "moodId": "calm-focus",
     "alternateMoodIds": [
       "playful"
-    ]
+    ],
+    "semantic": {
+      "version": 1,
+      "palette": "neutral",
+      "roles": {
+        "ack": {
+          "recipe": "ack"
+        },
+        "contact": {
+          "recipe": "contact",
+          "clip": "contact.ogg"
+        },
+        "mistake": {
+          "recipe": "mistake"
+        },
+        "pressure": {
+          "recipe": "pressure"
+        },
+        "success": {
+          "recipe": "success"
+        },
+        "loss": {
+          "recipe": "loss"
+        },
+        "win": {
+          "recipe": "win"
+        },
+        "draw": {
+          "recipe": "draw"
+        },
+        "bed": {
+          "recipe": "bed"
+        }
+      },
+      "materials": {}
+    }
   },
   "rules": {
     "do": [

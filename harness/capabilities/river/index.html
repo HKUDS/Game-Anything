@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水石局 · 双人取石</title>
+<link rel="stylesheet" href="/river.css">
+<script type="module" src="/table.mjs"></script>
+</head>
+<body>
+<header>
+  <h1><i>川</i> 水石局</h1>
+  <nav><a href="#west" target="_blank" rel="noopener" id="partner">打开对席 ↗</a><button hidden id="supplies">补给</button></nav>
+</header>
+<main>
+  <p id="seat">正在入席</p>
+  <h2 id="title" aria-live="polite">等候开局</h2>
+  <p id="rule">轮流取走一至三颗石子，拿到最后一颗的人获胜。</p>
+  <div id="land">
+    <svg viewBox="0 0 840 410" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="water" width="140" height="31" patternUnits="userSpaceOnUse">
+          <path d="M3 8h29m8 0h6m34 12h42m-63-6h7" stroke="#faf9d7" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+        </pattern>
+        <g id="pine"><path d="M0 0l-9 24 5-1-10 19 7-1-12 22 19-3 19 3-12-22 7 1-10-19 5 1Z"/></g>
+      </defs>
+      <path fill="#a6bbac" d="M0 46Q60 37 122 75L229 25 315 74 407 47 553 105 675 88 780 21 840 72V157H0"/>
+      <path fill="#698f86" d="M0 60L109 98 180 81 320 137H0M840 35L743 96 680 79 529 139H840"/>
+      <path fill="#386860" d="M0 72Q73 91 128 121L242 152H0M840 64L796 97 739 119 643 148H840"/>
+      <g fill="#254f49">
+        <use href="#pine" x="15" y="50"/><use href="#pine" x="52" y="80"/><use href="#pine" x="74" y="88"/>
+        <use href="#pine" x="775" y="69"/><use href="#pine" x="812" y="39"/>
+        <path d="M0 93L117 142 165 157H0M840 85L712 152H840"/>
+      </g>
+      <path d="M439 62q7-3 10 3 5-7 12-6m-59 17q6-3 10 2 3-7 10-6m50-29q6-2 9 3 5-6 11-5" fill="none" stroke="#24493e" stroke-width="2.5"/>
+      <path fill="url(#water)" d="M0 158H840V410H0z"/>
+    </svg>
+    <div id="stones" aria-hidden="true"></div>
+    <output id="remaining"></output>
+  </div>
+  <div id="moves"><button>取一颗</button><button>取两颗</button><button>取三颗</button></div>
+  <button id="again" hidden>再来一局</button>
+  <div role="alert" id="error"></div>
+  <form hidden><label for="message">席间话</label><input id="message" maxlength="120" autocomplete="off" placeholder="给对席留句话"><button>发送</button></form>
+  <ul aria-live="polite"></ul>
+</main>
+<dialog><button id="close">返回棋局</button><h2>河畔补给</h2><p>仅模拟购买与退款，不会扣费。</p><div id="store"></div><button id="refund">退回上一笔</button><p id="result" role="status"></p></dialog>
+</body></html>

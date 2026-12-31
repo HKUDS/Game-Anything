@@ -1,0 +1,14 @@
+{
+  "jobs": [
+    {"tool":"preflight"},
+    {"tool":"graybox"},
+    {"tool":"loadout"},
+    {"tool":"balance","from":{"fighters":"loadout/fighters.json"}},
+    {"tool":"ugc","from":{"layout":"graybox/layout.json"}},
+    {"tool":"league"},
+    {"tool":"study"},
+    {"tool":"tables"},
+    {"tool":"society"},
+    {"tool":"marketing"}
+  ]
+}

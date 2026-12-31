@@ -85,3 +85,57 @@ test('local dialogue does not select a cloud voice when no local match exists',a
     {lang:'zh-CN',localService:false},{lang:'en-US',localService:true}
   ]}),false);
 });
+
+test('looping soundtracks are deterministic and join at a continuous sample boundary',()=>{
+  for(const a of items.filter(i=>i.loop)){
+    const samples=a.samples();
+    assert.equal(samples.length,a.duration*24000);
+    assert.deepEqual(a.samples(),samples);
+    assert.ok(Math.abs(samples.at(-1)-samples[0])<.08);
+    assert.equal(catalog().find(r=>r.id===a.id).open,'music');
+  }
+});
+
+test('scene and music slots render together in an offline game',async t=>{
+  const pkg=fixture(t,'<body><canvas data-ga-studio="ink-river"></canvas><audio controls loop data-ga-studio="ink-song"></audio></body>');
+  cpSync(new URL('../../../modes/guided/starters/3d/game/assets/three/',import.meta.url),pkg.path('game/assets/three'),{recursive:true});
+  assert.deepEqual(assemble(pkg,{}).studio,['ink-river','ink-song']);
+  const server=await serve(pkg.root,{scope:'game'});
+  const browser=await openBrowser('chromium');
+  try{
+    const page=await browser.newPage({reducedMotion:'reduce'});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(server.base+'/game/index.html');
+    await page.waitForSelector('audio[data-ready]',{timeout:20000});
+    assert.ok(await page.evaluate(()=>{
+      const pixels=document.querySelector('canvas').getContext('2d').getImageData(0,0,512,512).data;
+      return pixels.some((x,i)=>i%4===0&&x>150)&&pixels.some((x,i)=>i%4===0&&x<80);
+    }));
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();await server.close();}
+});
+
+import {scenes,exportScene} from '../lib/studio-scenes.mjs';
+import {NodeIO} from '@gltf-transform/core';
+
+test('scene catalog resolves offline and exports editable geometry without replacing author files',async t=>{
+  const rows=scenes();
+  assert.equal(new Set(rows.map(r=>r.id)).size,50);
+  const root=mkdtempSync(path.join(tmpdir(),'studio-export-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  for(const row of rows){
+    assert.ok(readFileSync(new URL('../../tools/art-kits/studio/gallery/library/'+row.entry,import.meta.url)).length);
+  }
+  const out=path.join(root,'scene');
+  await assert.rejects(exportScene('../studio',{out}),/Choose/);
+  await assert.rejects(exportScene('garden',{out,frames:600,fps:1}),/range/);
+  const result=await exportScene('atlas-sail',{out,models:true});
+  assert.deepEqual(result.shots,[8,8,8]);
+  const part=await new NodeIO().read(path.join(out,'part.glb'));
+  assert.ok(part.getRoot().listMeshes().some(m=>m.getName()==='junk'));
+  const file=path.join(out,'scene.mjs');
+  writeFileSync(file,'hand edit');
+  await assert.rejects(exportScene('garden',{out}),/exists/);
+  assert.equal(readFileSync(file,'utf8'),'hand edit');
+});

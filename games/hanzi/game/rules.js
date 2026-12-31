@@ -144,9 +144,18 @@
     tags(S, act) {
       if (!act.slot || S.at >= S.orders.length) return [];
       const want = target(S);
-      if (act.slot === 'a') return [act.part === want.a ? 'K1:follow' : 'K1:violate'];
-      const rule = want.kind === 'hui-yi' ? 'K3' : 'K2';
-      return [act.part === want.b ? `${rule}:follow` : `${rule}:violate`];
+      const rule = act.slot === 'a' ? 'K1' : want.kind === 'hui-yi' ? 'K3' : 'K2';
+      const tags = [rule + (act.part === want[act.slot] ? ':follow' : ':violate')];
+      const a = act.slot === 'a' ? act.part : S.slotA;
+      const b = act.slot === 'b' ? act.part : S.slotB;
+      if (a && b) {
+        // A real but unwanted sign can still use the right formation method.
+        const chars = made(a, b);
+        const formed = DATA.targets.find(x => x.a === a && x.b === b && chars.includes(x.c));
+        if (formed) tags.push(formed.kind === want.kind ? 'K4:follow' : 'K4:violate');
+        tags.push(chars.length ? 'K5:follow' : 'K5:violate');
+      }
+      return tags;
     },
     env: {
       observe(S) {

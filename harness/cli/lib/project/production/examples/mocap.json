@@ -1,0 +1,73 @@
+{
+  "fps": 24,
+  "width": 320,
+  "height": 240,
+  "tolerance": 60,
+  "minPixels": 12,
+  "gap": 2,
+  "markers": [
+    {
+      "id": "shoulder",
+      "rgb": [
+        240,
+        50,
+        60
+      ]
+    },
+    {
+      "id": "elbow",
+      "rgb": [
+        45,
+        230,
+        60
+      ]
+    },
+    {
+      "id": "wrist",
+      "rgb": [
+        60,
+        90,
+        240
+      ]
+    },
+    {
+      "id": "upperLip",
+      "rgb": [
+        245,
+        210,
+        30
+      ]
+    },
+    {
+      "id": "lowerLip",
+      "rgb": [
+        220,
+        60,
+        235
+      ]
+    }
+  ],
+  "bones": [
+    {
+      "name": "UpperArm",
+      "from": "shoulder",
+      "to": "elbow",
+      "parent": "root"
+    },
+    {
+      "name": "Forearm",
+      "from": "elbow",
+      "to": "wrist",
+      "parent": "UpperArm"
+    }
+  ],
+  "face": [
+    {
+      "name": "JawOpen",
+      "a": "upperLip",
+      "b": "lowerLip",
+      "closed": 8,
+      "open": 26
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-const ff=process.env.FFMPEG||'ffmpeg',base=fileURLToPath(new URL('../../media/studies/water6/',import.meta.url));
+const ff=process.env.FFMPEG||'ffmpeg',base=process.env.GA_STEMS_DIR||fileURLToPath(new URL('../../media/studies/water6/',import.meta.url));
 const sr=48000,n=sr*12,out=Buffer.alloc(n*4),channels=[new Float32Array(n),new Float32Array(n)];
 let seed=73572;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 function add(at,len,amp,pan,f){const first=Math.floor(at*sr);for(let j=0;j<len*sr&&first+j<n;j++){const t=j/sr,v=f(t,j)*amp*Math.min(1,t*300,(len-t)*25);channels[0][first+j]+=v*Math.sqrt((1-pan)/2);channels[1][first+j]+=v*Math.sqrt((1+pan)/2)}}
@@ -11,4 +11,4 @@ for(let k=0;k<2;k++){const dry=channels[k].slice();for(const dt of [.029,.047,.0
 let peak=0;for(const ch of channels)for(const v of ch)peak=Math.max(peak,Math.abs(v));
 for(let i=0;i<n;i++)for(let k=0;k<2;k++){const fade=Math.min(1,i/(sr*.7),(n-i)/(sr*1.1));out.writeInt16LE(Math.round(32767*.79*channels[k][i]*fade/peak),4*i+2*k)}
 execFileSync(ff,['-y','-loglevel','error','-f','s16le','-ar','48000','-ac','2','-i','pipe:0','-c:a','libmp3lame','-b:a','256k',base+'watertown-mix.mp3'],{input:out});
-execFileSync(ff,['-y','-loglevel','error','-i',base+'watertown-0.mp4','-i',base+'watertown-mix.mp3','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',base+'watertown-film.mp4']);
+if(!process.env.GA_STEMS_DIR)execFileSync(ff,['-y','-loglevel','error','-i',base+'watertown-0.mp4','-i',base+'watertown-mix.mp3','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',base+'watertown-film.mp4']);

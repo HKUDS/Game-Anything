@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-porcelain",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-porcelain/index.mjs",
+  "sha256": "78bbe4cee71097b59863a73b01ba55669c978f0c1a2e0ef9fafbb2d719396a6c",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "2df86925597237f4ef85f5ea59390317d17be626db4f7fab0b2f784332527714",
+    "index.mjs": "78bbe4cee71097b59863a73b01ba55669c978f0c1a2e0ef9fafbb2d719396a6c",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

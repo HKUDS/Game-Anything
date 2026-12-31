@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="spatial_rig.gd" id="1"]
+
+[node name="Player" type="XROrigin3D"]
+script = ExtResource("1")
+
+[node name="Head" type="XRCamera3D" parent="."]
+
+[node name="Hand" type="XRController3D" parent="."]
+tracker = &"right_hand"
+pose = &"aim"
+
+[node name="LeftHand" type="XRController3D" parent="."]
+tracker = &"left_hand"
+pose = &"aim"

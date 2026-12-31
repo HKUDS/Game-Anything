@@ -3,6 +3,7 @@ import {existsSync,lstatSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs
 import {items,sources,groups} from '../../tools/art-kits/studio/library.js';
 
 const routes={
+  landscapes:['model','buildings'],
   people:['sprite','cast'],motion:['sprite','motion'],creatures:['sprite','cast'],
   props:['model','props'],buildings:['model','buildings'],vehicles:['model','buildings'],
   nature:['sprite','vfx'],effects:['sprite','vfx'],feedback:['sprite','vfx'],
@@ -10,9 +11,9 @@ const routes={
 };
 
 export function catalog(){
-  return items.map(({id,name,group,build,samples})=>{
+  return items.map(({id,name,group,build,samples,tags,bpm,duration,loop,period,pair})=>{
     let [open,recipe]=routes[group];
-    if(id==='score')open=recipe='music';
+    if(id==='score'||id.endsWith('-song'))open=recipe='music';
     if(id==='voice')recipe='voice';
     const query=id.replaceAll('-',' ');
     const search='ga art search <dir> "'+query+'" --kind '+open;
@@ -21,7 +22,7 @@ export function catalog(){
       : build&&group!=='materials'
         ? 'ga art make <dir> model --provider meshy --as '+id+' --image <reference.png> --yes'
         : 'ga art prompt <dir> '+recipe+' --name '+id+(group==='materials'||group==='camera'?' --scene "<brief>"':' --items <file>');
-    return {id,name,group,category:groups[group],format:build?'three':samples?'audio':'canvas',open,recipe,search,make};
+    return {id,name,group,tags,bpm,duration,loop,period,pair,category:groups[group],format:build?'three':samples?'audio':'canvas',open,recipe,search,make};
   });
 }
 

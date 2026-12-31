@@ -29,7 +29,7 @@
 2. 先按宿主的可信手势接入 `audio.bindUnlock(document, onReady)`。在 `onReady` 中按台词 ID、locale、录音版本预解码批准的本地短轨。用 `audio.load(url)`，加载完成后缓存 buffer。缺音、解码失败或声音尚未解锁时，本次即时显示字幕，录音准备好后供下次事件用。
 3. 在揭示帧提交场景变化并调用 `cue`。字幕渲染用 `textContent`，以名字标记说话人，`aria-live="polite"`。带 Life kit 的游戏可把当前字幕绑定到项目的头像气泡和发言者头部投影，正常播放时仍用实际渲染发布 Life witness。保持一处屏幕朗读输出。
 4. 选择始终由场景的玩家输入驱动。跳过走 `cancel('skip')`，离开、读档和重试走 `reset()`。静音或语音音量降到零时调用 `silence()`，字幕继续显示。换语言时更新文档语言和场景文本，再走 `setLocale(locale)`。当前字幕从同一 ID 重译并给足阅读时间，旧声轨停止。下一条使用新语言。
-5. 语音独立走已有 `voice` 总线和压低背景的包络。现有 `audio.play(name, { bus: 'voice', buffer })` 只返回字幕字符串。可取消的短句接 `audio.playVoice(name, { buffer, caption: '' })`，该入口是待合入的混音器补丁。接口返回音频时钟上的 `at`、`end` 和可重复调用的 `stop()`。夹具在未带此入口的版本自动用字幕。
+5. 语音独立走已有 `voice` 总线和压低背景的包络。现有 `audio.play(name, { bus: 'voice', buffer })` 只返回字幕字符串。可取消的短句接 `audio.playVoice(name, { buffer, caption: '' })`，同一时刻只播放一句，替换时旧句最多淡出 12 毫秒。接口返回音频时钟上的 `at`、`end` 和可重复调用的 `stop()`。夹具在未带此入口的版本自动用字幕。
 
 ```js
 import { createBarks, kitVoice } from './voice-barks/barks.mjs';

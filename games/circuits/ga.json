@@ -323,7 +323,9 @@
         "id": "hang-first-shop",
         "seed": 1,
         "prefix": [],
-        "action": "hang-a"
+        "action": "hang-a",
+        "target": {"selector":"#stage"},
+        "nextAction": "hang-b"
       },
       {
         "id": "hang-second-line",
@@ -334,34 +336,184 @@
       {
         "id": "chain-on-a",
         "seed": 1,
-        "prefix": [
-          "hang-a"
-        ],
+        "prefix": ["hang-a"],
         "action": "chain-a"
       },
       {
         "id": "chain-on-b",
         "seed": 1,
-        "prefix": [
-          "hang-b"
-        ],
+        "prefix": ["hang-b"],
         "action": "chain-b"
       },
       {
         "id": "fuse-up-a",
         "seed": 1,
-        "prefix": [
-          "hang-a"
-        ],
+        "prefix": ["hang-a"],
         "action": "swap-a"
       },
       {
         "id": "fuse-up-b",
         "seed": 1,
-        "prefix": [
-          "hang-a"
-        ],
+        "prefix": ["hang-a"],
         "action": "swap-b"
+      },
+      {
+        "id": "ending-won",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run", "run", "run", "mend-a", "run", "run", "run"],
+        "action": "run",
+        "terminal": "won",
+        "synchronousPrefix": true,
+        "target": {"selector":"#stage"}
+      },
+      {
+        "id": "ending-lost",
+        "seed": 1,
+        "prefix": ["run", "run", "run", "run"],
+        "action": "run",
+        "terminal": "lost",
+        "synchronousPrefix": true,
+        "target": {"selector":"#stage"}
+      },
+      {
+        "id": "supper-hang-a",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run"],
+        "action": "hang-a",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "supper-chain-a",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run"],
+        "action": "chain-a",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "supper-hang-b",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run"],
+        "action": "hang-b",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "supper-chain-b",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run"],
+        "action": "chain-b",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "supper-hang-c",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run"],
+        "action": "hang-c",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "supper-chain-c",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run"],
+        "action": "chain-c",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "supper-swap-a",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run"],
+        "action": "swap-a",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "supper-swap-b",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run"],
+        "action": "swap-b",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "supper-swap-c",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run"],
+        "action": "swap-c",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "peak-hang-a",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run"],
+        "action": "hang-a",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "peak-chain-a",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run"],
+        "action": "chain-a",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "peak-hang-b",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run"],
+        "action": "hang-b",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "peak-chain-b",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run"],
+        "action": "chain-b",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "peak-hang-c",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run"],
+        "action": "hang-c",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "peak-chain-c",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run"],
+        "action": "chain-c",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "peak-swap-a",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run"],
+        "action": "swap-a",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "peak-swap-b",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run"],
+        "action": "swap-b",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "peak-mend-a",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run", "run", "run"],
+        "action": "mend-a",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "finale-swap-a",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run", "run", "run", "mend-a", "run"],
+        "action": "swap-a",
+        "synchronousPrefix": true
+      },
+      {
+        "id": "finale-swap-b",
+        "seed": 1,
+        "prefix": ["hang-b", "hang-b", "run", "hang-a", "run", "run", "swap-c", "swap-c", "chain-c", "run", "hang-c", "run", "hang-c", "run", "run", "run", "mend-a", "run"],
+        "action": "swap-b",
+        "synchronousPrefix": true
       }
     ]
   },

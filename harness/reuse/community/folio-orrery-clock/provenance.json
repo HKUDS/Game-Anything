@@ -1,0 +1,16 @@
+{
+  "id": "local-folio-orrery-clock",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-orrery-clock/index.mjs",
+  "sha256": "9501ac0ce1ce230e73d0d10f69793c87890fd7c1f2d57963db0709fe492321af",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "823627aa9af95444889d9f199f047ec6029536d4a315514abd874e7cb30b00d1",
+    "index.mjs": "9501ac0ce1ce230e73d0d10f69793c87890fd7c1f2d57963db0709fe492321af",
+    "../folio-workshop/resonance.mjs": "828322ac138f6e6549953f7c2d9fa6ecf0aba43224bd51a419efce11f4930f12",
+    "../folio-workshop/craft.mjs": "7684bc9ea7686e1ec6c67dd179c9f92c36b50804a0cda14529d0cc15164b5d98",
+    "../folio-workshop/orbit.mjs": "b8c5b17eed6f705dc5e268bbc1023ea7e6ec1d546a253a3da8c815f861317195",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788"
+  }
+}

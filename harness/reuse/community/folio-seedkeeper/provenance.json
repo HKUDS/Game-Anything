@@ -1,0 +1,15 @@
+{
+  "id": "local-folio-seedkeeper",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-seedkeeper/index.mjs",
+  "sha256": "5079bc6c93f012e00df2b02e8983effd0686a349a9c4a095f7f9d0b3da50938f",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "f4cad11799740ea113b9894c65489473b6779755dde4dfa233151f5fe376df9b",
+    "index.mjs": "5079bc6c93f012e00df2b02e8983effd0686a349a9c4a095f7f9d0b3da50938f",
+    "../folio-workshop/craft.mjs": "7684bc9ea7686e1ec6c67dd179c9f92c36b50804a0cda14529d0cc15164b5d98",
+    "../folio-workshop/orbit.mjs": "b8c5b17eed6f705dc5e268bbc1023ea7e6ec1d546a253a3da8c815f861317195",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788"
+  }
+}

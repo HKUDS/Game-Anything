@@ -71,3 +71,7 @@ For a short tactical game with visible rewards select depth alongside strategy a
 Teach the input with a neutral example. Keep targets, costs, deadlines, danger and remaining resources legible. Remove default arrows to the solution, green rankings and automatic recommendations from both canvas and text. Offer a clue on demand or after failure. Debrief the consequence of the actual move. If the player could choose by following a highlight, ask what evidence could replace it.
 
 Run play_game through a win. For depth, publish compact outcome and actual numeric settlement. The host tries repeating one control, preserving one exception and alternating two controls. If that pays just as well, change when an investment matures or which future options it closes. Keep the same buttons in the same places. After a blind session check whether the player cites a forecast, quotes a recommendation or simply repeats. Fix the strongest observed issue, rerun the winning and losing plans and invite a fresh player on the revised build.
+
+## preflight production bundle
+
+Use `ga project invoke --tool preflight --operation build --input input.json --out NEW --json`. Tie decisions and scripted trials to the same design revision. See `harness/cli/lib/project/production/DESIGN.md` and `examples/preflight.json`.

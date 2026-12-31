@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>橘汽水海岸</title>
+<style>body{background:#132433;color:#f6d69e;margin:0;font:14px system-ui}canvas{width:100%;height:100dvh;display:block;cursor:crosshair}header,nav{position:fixed;left:3vw}header{top:4vh;pointer-events:none}h1{font:600 clamp(23px,4vw,48px) serif;margin:0 0 4px}nav{bottom:4vh;background:#0c1522cc}button{padding:10px 20px;color:inherit;background:transparent;border:1px solid;cursor:pointer}output{padding:0 12px;font:13px monospace}</style>
+<canvas width="1440" height="900"></canvas><header><h1>橘汽水海岸</h1>citypop · 合成器 · 夕阳 · 沙滩 / 点击谱面跳转</header><nav><button>播放</button><output></output></nav>
+<script type=module>
+import {score,create} from './index.mjs'
+import {listen} from './../folio-studio/player.mjs'
+listen(create(),score)
+</script></html>

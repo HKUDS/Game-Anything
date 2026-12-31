@@ -1,0 +1,16 @@
+{
+  "id": "local-folio-windup",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-windup/index.mjs",
+  "sha256": "f9eaee3b2280e8d32aa318906f26634226c4349ce17722bb0cc0019b161ba9da",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "1283196fe808f48e7ddb672db0dab3c4ceabf9e0b0143ec1477f3df970b92963",
+    "index.mjs": "f9eaee3b2280e8d32aa318906f26634226c4349ce17722bb0cc0019b161ba9da",
+    "../folio-workshop/resonance.mjs": "828322ac138f6e6549953f7c2d9fa6ecf0aba43224bd51a419efce11f4930f12",
+    "../folio-workshop/craft.mjs": "7684bc9ea7686e1ec6c67dd179c9f92c36b50804a0cda14529d0cc15164b5d98",
+    "../folio-workshop/orbit.mjs": "b8c5b17eed6f705dc5e268bbc1023ea7e6ec1d546a253a3da8c815f861317195",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788"
+  }
+}

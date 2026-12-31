@@ -1,0 +1,15 @@
+{
+  "id": "local-folio-harbor-crane",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-harbor-crane/index.mjs",
+  "sha256": "608d4186cff35b83e74a7524510f9bde00ca574869ccd2d67573619985f2b8e3",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "a2f07a73a6dedc5675b9e1f11d05887d40a52187926da09ad20364f7b3dca1e5",
+    "index.mjs": "608d4186cff35b83e74a7524510f9bde00ca574869ccd2d67573619985f2b8e3",
+    "../folio-workshop/craft.mjs": "7684bc9ea7686e1ec6c67dd179c9f92c36b50804a0cda14529d0cc15164b5d98",
+    "../folio-workshop/orbit.mjs": "b8c5b17eed6f705dc5e268bbc1023ea7e6ec1d546a253a3da8c815f861317195",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788"
+  }
+}

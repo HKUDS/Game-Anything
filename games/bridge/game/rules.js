@@ -648,6 +648,9 @@
       if (!d) return [];
       const tags = [];
       const pushed = d.c > 0.5, pulled = d.t > 0.5;
+      // K2: the moving load can reverse the force on a single member.
+      // Only credit a material that can carry both directions at this slot.
+      if (pushed && pulled) tags.push(holds(S.tool, s.len, d) ? 'K2:follow' : 'K2:violate');
       // K6 concerns the chord forces that reverse over a pier: bottom chord pushed, top chord pulled.
       const hogBottom = site.pier && s.kind === 'bottom' && pushed;
       const hogTop = site.pier && s.kind === 'top' && pulled;

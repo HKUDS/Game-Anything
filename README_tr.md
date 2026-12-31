@@ -28,7 +28,7 @@
 
 [![X'te takip et – En son gelişmeleri izle](https://img.shields.io/badge/X%27TE%20TAK%C4%B0P%20ET-EN%20SON%20GEL%C4%B0%C5%9EMELER%C4%B0%20%C4%B0ZLE-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[Oynayarak Öğrenme](#oynayarak-öğrenme) · [Kendi Oyununuzu Yapın](#kendi-oyununuzu-yapın) · [GameHub'ı Keşfedin](#gamehub-bir-oyun-yapın-pr-gönderin-herkesle-paylaşın) · [Hızlı Başlangıç](#hızlı-başlangıç) · [Yapay Zeka Pratiği](#yapay-zeka-pratiği)
+[Oynayarak Öğrenme](#oynayarak-öğrenme) · [Kendi Oyununuzu Yapın](#kendi-oyununuzu-yapın) · [GameHub'ı Keşfedin](#gamehub-bir-oyun-yapın-pr-gönderin-herkesle-paylaşın) · [Hızlı Başlangıç](#hızlı-başlangıç) · [Yapay Zeka Pratiği](#yapay-zeka-pratiği) · [İş ortakları](#-ekosistem-ortakları)
 
 </div>
 
@@ -85,7 +85,48 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
 
 [Twelve Months at the Bank][play-monetary] oyununda faiz oranlarını siz belirlersiniz. Her faiz indiriminden sonra hisse alsaydınız ne olurdu? [Vibe-Trading](https://github.com/HKUDS/Vibe-Trading) ile alım satım kurallarınızı belirleyin, geçmiş verilerle sınayın ve sanal bir hesapta izleyin.
 
+## 🤝 Ekosistem ortakları
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="Zhihu AI Works × HKUDS — Knowledge Works">
+</p>
+
+**Zhihu AI Works** ile birlikte uzmanların bilgisini etkileşimli oyunlara dönüştürüyoruz.
+
+<details>
+<summary>İş birliği afişinin tamamını görüntüleyin</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="Zhihu AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+Bilgi paylaşımı, eğitim veya oyun geliştirme alanında iş birliği yapmak ister misiniz? [X üzerinden bize ulaşın](https://x.com/Warren_Wu1).
+
 ## 📰 Haberler
+
+- **2026-12-31** ⚔️ **Bir kılıcın saldırı gücünü 1 puan artırmak hangi düelloların sonucunu değiştirir?** [Oyun tasarımı ve içerik üretimi için 10 yeni araçla](harness/cli/lib/project/production/DESIGN.md) birlikte [Harness](harness/capabilities/README.md) artık **birlikte kullanabileceğiniz 39 araç** sunuyor. Ajan, karakterleriniz ve ekipmanlarınızla aynı rastgelelik tohumlarını kullanarak değişiklikten önceki ve sonraki düelloları simüle edebilir. Kazanma oranlarını karşılaştırın ve iki dövüşü de tur tur izleyin.
+
+  🗺️ **İlk taslaktan oyuncuların düzenlediği zindanlara.** Temel oyun döngüsünü simüle edip geliştirme süresini ve maliyeti tahmin edin. Bir zindan oluşturun, sandığın yerini değiştirin, bir geçidi düzenleyin ve girişten çıkışa giden yolu kontrol edin. Oyuncu yeni bir sürüm gönderdiğinde inceleme ekibi yayımlamadan önce o sürümün tüm haritasını, katkıda bulunanları ve lisansını görebilir.
+
+  📊 **Değerleri Excel’de ayarlayın, oyunda doğrulayın.** Saldırı gücünü 6’dan 7’ye yükselttik, ardından tekrar 6’ya düşürdük. Unity, Godot ve Node.js her adımda aynı değeri okudu.
+
+  🎬 **Bir sezonun hikâyesini anlatın.** Dereceli maçlar ve eleme turları düzenleyin, sonucu belirleyen sayıyı yeniden izleyin. NPC’lerin önceki karşılaşmaları hatırlamasını sağlayın, A/B testiyle oyuncuların geri dönüş oranlarını karşılaştırın ve oyun kayıtlarından altyazılı bir fragman hazırlayıp mağaza açıklamasının taslağını yazın. [On aracı birlikte kullanma örneğine göz atın](harness/cli/lib/project/production/examples/design.json).
+
+- **2026-12-30** 🚀 **Tek kişilik maceralardan çevrimiçi çok oyunculu oyunlara, RPG’lerden sanal gerçekliğe.** [10 yeni oyun geliştirme aracıyla](harness/cli/lib/project/production/SERVICES.md) birlikte [Harness](harness/capabilities/README.md) artık **bir arada kullanabileceğiniz 29 araç** sunuyor. Yapmak istediğiniz oyunu anlatın, ajan gereken araçları seçsin. Dilerseniz bu araçlardan herhangi birini mevcut projenize ekleyin.
+
+  ⚔️ **Kapsamlı bir karakter gelişim sistemine sahip bir RPG yapın.** Canavarları yenip ekipman toplayın, envanterinizdeki eşyaları kullanın ve yetenek ağacında yeni dövüş tekniklerinin kilidini açın. Oyun içi mağaza, abonelik ödülleri ve başarımlar ekleyin. Oyuncular menülerde fare, klavye veya oyun kumandasıyla gezinebilsin ve kayıtlı oyunlarını açıp maceraya kaldıkları yerden devam edebilsin.
+
+  🎧 **Arkadaşlarınızla ekip kurup bir zindana baskın düzenleyin.** Arkadaş ekleyin, ekip arkadaşlarınızı davet edin ve sesli grup sohbetinde taktik belirleyin. Özel sunucularla çatışmaları ve oyuncuların durumunu eşitleyin, bağlantısı kopan oyuncuların oyuna dönmesini sağlayın, oyuncuları odalara atayın ve sunucu sayısını talebe göre ayarlayın. Bu araçları birleştirerek iş birliğine dayalı bir hayatta kalma oyunu, rekabetçi bir arena veya sıra tabanlı bir strateji oyunu yapabilirsiniz.
+
+  🌍 **Oyunculara her gün keşfedecek yeni bir şey sunun.** Hafta sonları iki kat deneyim puanı verin, süreli görevler ve mevsimlik etkinlikler tasarlayın. Düşmanların zorluk seviyesini ve düşürdükleri eşyaları ayarlayın. Yeni kuralları herkese açmadan önce küçük bir oyuncu grubunun denemesine izin verin. Sunucu tarafında doğrulama, şüpheli takasların izlenmesi ve değişikliklerin otomatik olarak geri alınması oyunun adil kalmasına yardımcı olur.
+
+  🎬 **Bir performansı karakter animasyonuna dönüştürün.** Videodan çıkardığınız vücut hareketlerini parmak hareketleri, yüz ifadeleri ve kök hareketiyle birleştirerek Godot’ta düzenlenebilir animasyonlar oluşturun. Aynı performansı farklı iskeletlere sahip karakterlere uyarlayarak diyaloglarda, dövüş sahnelerinde ve ara sahnelerde kullanın.
+
+  🥽 **Oyuncuların bulmacaları elleriyle çözdüğü bir VR oyunu yapın.** Uzanıp bir anahtarı alın, gizli bir ipucu bulmak için bir nesneyi çevirin ve odanın diğer ucuna ışınlanın. AR oyunlarında sanal nesneleri gerçek mekânlara yerleştirin. VR gözlüğünü takmadan önce iki elle etkileşimi masaüstünde deneyin.
+
+  🎮 **Aynı oyunu oynamanın daha fazla yolunu sunun.** Steam başarımlarını ve bulut kayıtlarını oyununuza ekleyin. Steam Atölyesi ile oyuncuların kendi içeriklerini paylaşmasını sağlayın. PlayStation, Xbox ve Nintendo Switch için kumanda tuşlarını eşleştirin, kullanıcıya özel kayıtları ve oyunu askıya alıp sürdürme işlevlerini hazırlayın.
 
 - **2026-12-29** 🧩 **Yeni oyunlar ve mevcut projeler için tek bir [Harness](harness/capabilities/README.md).** Ajan artık [sekiz üretim aracı](harness/cli/lib/project/production/STUDIO.md) ve [28 Aralık’ta eklenen beş araç](harness/capabilities/README.md#workshop-tools-in-a-creation-round) dahil **19 araç** arasından ihtiyacınıza uygun olanları seçebiliyor. “3D racing in heavy rain with touch steering and cloud saves” yazın. `ga start` fizik, hava durumu, dokunmatik kontroller ve oyun kayıtları için yerel bir sunucu seçer. Mevcut projelerde aynı düzenlenebilir dosyaları `ga project compose` ile oluşturabilirsiniz. Bir meteor yağmuru istediğinizde ajan [30 WebGL2 efektinden](harness/capabilities/README.md#webgl2-effects) uygun olanı seçer ve oyunun kontrollerini korur.
 
@@ -100,6 +141,9 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
   🏗️ **Üç duvarı ve iki kolonu yıkınca kafe ayakta kalır mı?** WRECK IT! oyununun test kopyasında [3D fizik](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d) 12 çarpışma kaydetti ve oyun tamamlanan iş için 1.000 puan verdi. Araç süspansiyonunu, halat kesmeyi, kumaşı ve kaldırma kuvvetini de 30, 60 ve 120 Hz’de test ettik.
 
   🌲 **Optimizasyonun etkisini oyunda ölçün.** [Mevcut beş oyundaki otomatik testlerde](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials) eş zamanlı dokunuşları, iptal edilen hareketleri ve kayıtlı oyunların tekrarını sınadık. Air Mail’in son bölümünde aynı kamera açısından, görünmeyen bölgeleri eleyerek çizime gönderilen üçgen sayısını %38 azalttık. Ayrı bir [10.000 varlıklı derleme testinde](harness/cli/lib/project/production/STUDIO.md#asset-change-review) yalnızca dört varlık yeniden derlendi. Web ve Godot çıktıları tam derlemelerle aynıydı.
+
+<details>
+<summary>Önceki güncellemeleri görüntüle</summary>
 
 - **2026-12-28** 🚀 **Tek başınıza oyun geliştirirken de profesyonel bir ekibin araçlarını kullanabilirsiniz.** [Beş aracı](harness/cli/lib/workshop/README.md) birlikte kullanabilir veya mevcut projenize yalnızca ekibinizin ihtiyaç duyduğu aracı ekleyebilirsiniz.
   - Oyun türüne göre tasarım önerileri bulun, oyuncuların ne sıklıkla geri döndüğünü ölçün ve etkinlikleri planlayın. Yerel bir sunucuyla buluta kaydetme ve lonca özellikleri ekleyin, NPC davranış ağaçları oluşturun ve artımlı derlemeden önce oyun varlıklarındaki çakışmaları tespit edin.
@@ -118,9 +162,6 @@ Bu konuları [22 tarayıcı oyununda][gamehub] keşfedin.
   🛠️ **Ajan API’sinde iki düzeltme.** Python’da `VecEnv.step_selected()` çağrısı döndükten sonra eylem nesnesini yeniden kullansanız bile kuyruktaki eylem değişmez ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). JavaScript istemcisi, stdio veya HTTP üzerinden gönderilen bir istek 4 MiB sınırını aştığında bu sınırı bildirir ve sıradaki isteği işler ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Her iki düzeltme için [@asahikiko](https://github.com/asahikiko) kullanıcısına teşekkürler.
 
   🔒 Artık [güvenlik açıklarını GitHub üzerinden gizli olarak bildirebilirsiniz](https://github.com/HKUDS/Game-Anything/security/advisories/new).
-
-<details>
-<summary>Önceki güncellemeleri görüntüle</summary>
 
 - **2026-12-26** 🕹️ **Farklı ağlardaki arkadaşlarınızla oynayın.** `ga online init` ile gerçek zamanlı bir iş birliği oyunu veya sıra tabanlı bir karşılaşma oluşturup [Cloudflare ya da Pinggy](#başka-bir-bilgisayardaki-arkadaşınızla-oynayın) üzerinden geçici davet bağlantısını paylaşın. Arkadaşlarınız tarayıcıdan katılıp bağlantı koparsa 30 saniye içinde geri dönebilir. [`ga online add`](integrations/skills/ga-online/SKILL.md) ile mevcut kuralları ve tek oyunculu modu koruyarak çok oyunculu mod değişikliklerini önizleyin. [`ga environment`](integrations/skills/ga-environment/SKILL.md) ile grafik arayüzü olmadan çalışan bir Godot sahnesini veya oyun kurallarını sürümlü bir görev olarak paketleyin. Başarı, başarısızlık ve adım sınırına ulaşma sonuçlarını doğrulamak için aynı girdileri JavaScript ve Python’da yeniden oynatın. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 

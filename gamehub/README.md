@@ -18,7 +18,7 @@ Include the registry entry and approved evidence descriptor in the same contribu
 
 For an updated release use a fresh directory and set `GA_RELEASE_EVIDENCE_ROOT` to its path. Deployment reads the merged data with the repository helper. PR verification executes the trusted base's helper against the submitted registry and pinned data, then performs fresh verification in the existing isolated worker. The initial rollout falls back to the older trusted clinic helper if the base predates the generic helper. No submitted script is executed. Registry admission still checks the actual current game, licenses, acceptance and full verification before a public build.
 
-The launch games also have authored audio routes under `gamehub/evidence/{circuits,ecology}/qa/`. Keep these separate from the clinic registry evidence.
+The launch games also have authored audio routes under `gamehub/evidence/{circuits,ecology}/qa/`. The helper checks the launchAudio byte counts and hashes in the index and stages only these two routes separately from registry reports. Run `ga verify games/circuits --only audio --evidence-dir .ga-tmp/release-evidence/circuits` and repeat with ecology for fresh measurements.
 
 ## Local play
 

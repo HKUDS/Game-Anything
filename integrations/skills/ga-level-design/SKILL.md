@@ -44,3 +44,7 @@ Separate navigation clicks from gameplay in the test record. Try a mistake, pay 
 Sketch the likely action sequence with the artwork hidden. In the next encounter change what the player must predict. An early commitment could remove a rescue option later. A reserve kept for that rescue could cost a bonus now. Carry one visible consequence across the boundary. Give the player a chance to exploit the new situation before adding pressure. Keep inputs stable.
 
 Test a single repeated move with one emergency switch and an alternating pair. Record the final payout compared with a deliberate plan. A cheap survival route can be good accessibility if planning earns a genuinely different outcome. Avoid an extra confirmation, a moving button or a forced interlude to defeat a test. Check the blind player's reasons before claiming variety.
+
+## graybox production bundle
+
+Use `ga project invoke --tool graybox --operation build --input input.json --out NEW --json`. Preserve manual anchors and replay measured steps after each patch. See `harness/cli/lib/project/production/DESIGN.md` and `examples/graybox.json`.

@@ -1,0 +1,6 @@
+{
+  "min": 2,
+  "max": 4,
+  "roomsPerWorker": 2,
+  "timeoutMs": 3000
+}

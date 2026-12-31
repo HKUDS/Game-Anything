@@ -1,5 +1,6 @@
 import {execFileSync} from 'node:child_process';
-import {duration,folder as base} from './take.mjs';
+import {duration,folder} from './take.mjs';
+const base=process.env.GA_STEMS_DIR||folder;
 const ff=process.env.FFMPEG||'ffmpeg';
 const sr=48000,n=sr*duration,out=Buffer.alloc(n*4),channels=[new Float32Array(n),new Float32Array(n)];
 let seed=26581;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -44,4 +45,4 @@ for(const side of [-.75,.69]){
 let peak=0;for(const ch of channels)for(const v of ch)peak=Math.max(peak,Math.abs(v));
 for(let i=0;i<n;i++)for(let k=0;k<2;k++){const fade=Math.min(1,i/(sr*.7),(n-i)/(sr*1.1));out.writeInt16LE(Math.round(32767*.79*channels[k][i]*fade/peak),4*i+2*k)}
 execFileSync(ff,['-y','-loglevel','error','-f','s16le','-ar','48000','-ac','2','-i','pipe:0','-c:a','libmp3lame','-b:a','256k',base+'lujiazui-mix.mp3'],{input:out});
-execFileSync(ff,['-y','-loglevel','error','-i',base+'lujiazui-0.mp4','-i',base+'lujiazui-mix.mp3','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',base+'lujiazui-film.mp4']);
+if(!process.env.GA_STEMS_DIR)execFileSync(ff,['-y','-loglevel','error','-i',base+'lujiazui-0.mp4','-i',base+'lujiazui-mix.mp3','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',base+'lujiazui-film.mp4']);

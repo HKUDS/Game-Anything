@@ -77,7 +77,7 @@
       "dependsOn": [
         "K1"
       ],
-      "mechanic": "rules.js runTick: total = sum of line amps; total above the main rating trips the main, the whole town goes dark for the half hour and mood drops.",
+      "mechanic": "runTick sums the currents of lines still connected after local fuses and lamp burnouts. Exceeding the main rating trips the breaker and darkens the town for half an hour. Run is tagged K4:violate for a predicted trip using known loads only. A wire fire stops the simulation before the breaker check.",
       "verification": "Lines at 12 A, 18 A and 25 A sum to 55 A; with a 52 A main (night 3) the main trips even though every line is inside its own fuse."
     }
   ]

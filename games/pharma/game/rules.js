@@ -216,7 +216,13 @@
     tags(S, a) {
       if (a.id === 'wait') {
         // Waiting while a slow-drug patient sits below the floor acts out "it will build up".
-        return presentBeds(S).some((p) => p.level < DRUGS[p.drug].lo && halfLifeOf(p) >= SLOW) ? ['K2:violate'] : [];
+        const beds = presentBeds(S);
+        const tags = beds.some((p) => p.level < DRUGS[p.drug].lo && halfLifeOf(p) >= SLOW) ? ['K2:violate'] : [];
+        // Compare an in-band reading with the game's next hourly reading.
+        const inBand = beds.filter(p => p.level >= DRUGS[p.drug].lo && p.level <= DRUGS[p.drug].hi);
+        if (inBand.length) tags.push(inBand.some(p => round(p.level * Math.exp(-kOf(p))) < DRUGS[p.drug].lo)
+          ? 'K4:violate' : 'K4:follow');
+        return tags;
       }
       const p = S.beds[a.bed];
       if (!p) return [];
@@ -224,6 +230,10 @@
       const rise = riseOf(p, a.size);
       const post = p.level + rise;
       const tags = [];
+      if (p.drug === 'aira') {
+        const peak = round(post);
+        tags.push(peak <= d.hi && round(peak * Math.exp(-kOf(p))) >= d.lo ? 'K5:follow' : 'K5:violate');
+      }
       if (rise <= d.hi && post > d.hi) tags.push('K1:violate');
       else if (p.level > 0 && post >= d.lo && post <= d.hi) tags.push('K1:follow');
       if (p.level < d.lo && halfLifeOf(p) >= SLOW) {

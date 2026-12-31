@@ -185,7 +185,7 @@
     let ctx = opts.context || null, nodes = null, shared = null, unlocked = !!opts.context;
     let unlockScheduled = false, pendingCue = null;
     const captionListeners = [];
-    const last = {}; // per-recipe last start time for anti-machine-gun
+    const last = Object.create(null); // per-recipe last start time for anti-machine-gun
     const api = { log: [] };
 
     const busLevel = (bus) => state.volumes[bus] * (state.reduced ? (REDUCED_GAIN[bus] ?? 1) : 1);
@@ -261,11 +261,15 @@
       return ctx.decodeAudioData(await res.arrayBuffer());
     };
     let stingerEnd = -Infinity, stingerGain = null;
-    function playCue(name, o, ceremonyId) {
+    function announce(name, o) {
       const caption = o.caption !== undefined ? o.caption : (CAPTIONS[name] || '');
       api.log.push({ name, t: root.performance ? performance.now() : 0, caption });
       if (api.log.length > 200) api.log.shift();
       if (caption) captionListeners.forEach((f) => f(caption, name));
+      return caption;
+    }
+    function playCue(name, o, ceremonyId) {
+      const caption = announce(name, o);
       if (!unlocked) {
         if (unlockScheduled && ceremonyId === undefined && (R[name] || o.buffer)) pendingCue ??= [name, o];
         return { caption, played: false };
@@ -320,6 +324,46 @@
     }
     // play(name, {bus, gainDb, pitchCents, at, buffer, event: {role, occurrence}}) -> caption string
     api.play = (name, o = {}) => playCue(name, o).caption;
+    // One interruptible spoken line. Reject inaudible/repeated cues before touching a live line.
+    let voice = null;
+    api.playVoice = (name, { buffer, caption = '' } = {}) => {
+      if (!unlocked || ctx?.state !== 'running' || state.muted || !busLevel('voice') ||
+          !state.volumes.master || !Number.isFinite(buffer?.duration) || buffer.duration <= 0) return null;
+      const now = ctx.currentTime;
+      if (last[name] !== undefined && now - last[name] < 0.03) return null;
+      build();
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const level = gain(ctx, 1, nodes.voice);
+      source.connect(level);
+      const at = voice && voice.end > now ? voice.stop() : now;
+      const end = at + buffer.duration;
+      let stopped;
+      const handle = { at, end, stop() {
+        if (stopped !== undefined) return stopped;
+        const t = ctx.currentTime;
+        if (voice !== handle || t >= end) return end;
+        stopped = Math.min(end, t + 0.012);
+        level.gain.setValueAtTime(1, t);
+        level.gain.linearRampToValueAtTime(0, stopped);
+        source.stop(stopped);
+        voice = null;
+        // Release from the current attenuation, independently of the stinger envelope.
+        duckGain(nodes.voiceDuck.gain, 0, 0.32, 0, 0, t);
+        return stopped;
+      } };
+      source.onended = () => {
+        if (voice === handle) voice = null;
+        source.disconnect();
+        level.disconnect();
+      };
+      source.start(at);
+      voice = handle;
+      last[name] = at;
+      duckGain(nodes.voiceDuck.gain, -7, 0.04, buffer.duration, 0.32, at);
+      announce(name, { caption });
+      return handle;
+    };
     // duck amb+music by `dbAmount` with attack / hold / release in seconds
     const ducks = new WeakMap();
     function duckGain(p, dbAmount, attack, hold, release, t) {

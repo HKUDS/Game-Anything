@@ -1,0 +1,13 @@
+{
+  "app": 0,
+  "depot": 0,
+  "title": "Local preview",
+  "entry": "index.html",
+  "achievements": [
+    "FIRST_WIN"
+  ],
+  "languages": [
+    "en"
+  ],
+  "rights": "pending"
+}

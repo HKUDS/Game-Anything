@@ -1,0 +1,15 @@
+{
+  "id": "local-folio-espresso",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-espresso/index.mjs",
+  "sha256": "c86b03549bbb4dc35e80a5a21fe07bbc8b0f6df47df29f74f3ce6cc344ee6052",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "7dd00f81f2ac68fab14f4947897bdccfbd0b1015232057cd7976ff9b74311a0b",
+    "index.mjs": "c86b03549bbb4dc35e80a5a21fe07bbc8b0f6df47df29f74f3ce6cc344ee6052",
+    "../folio-workshop/craft.mjs": "7684bc9ea7686e1ec6c67dd179c9f92c36b50804a0cda14529d0cc15164b5d98",
+    "../folio-workshop/orbit.mjs": "b8c5b17eed6f705dc5e268bbc1023ea7e6ec1d546a253a3da8c815f861317195",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788"
+  }
+}

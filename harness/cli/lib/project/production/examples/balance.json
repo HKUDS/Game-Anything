@@ -1,0 +1,60 @@
+{
+  "fighters": [
+    {
+      "id": "Piper",
+      "hp": 104,
+      "attack": 24,
+      "armor": 1
+    },
+    {
+      "id": "Eddy",
+      "hp": 123,
+      "attack": 13,
+      "armor": 6
+    }
+  ],
+  "seed": 791,
+  "rounds": 1000,
+  "targetTurns": 7,
+  "candidates": [
+    {
+      "id": "reduce",
+      "patch": [
+        {
+          "id": "Piper",
+          "hp": 104,
+          "attack": 20,
+          "armor": 1
+        }
+      ]
+    },
+    {
+      "id": "boost",
+      "patch": [
+        {
+          "id": "Eddy",
+          "hp": 123,
+          "attack": 16,
+          "armor": 6
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "patch": [
+        {
+          "id": "Eddy",
+          "hp": 123,
+          "attack": 15,
+          "armor": 6
+        },
+        {
+          "id": "Piper",
+          "hp": 104,
+          "attack": 22,
+          "armor": 1
+        }
+      ]
+    }
+  ]
+}

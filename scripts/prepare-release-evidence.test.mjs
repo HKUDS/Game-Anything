@@ -25,6 +25,7 @@ function fixture(t) {
   const index = json(path.join(repo, 'gamehub/evidence/index.json'));
   const game = index.games.find(row => row.id === 'os-clinic');
   index.games = [game];
+  delete index.launchAudio;
   registry.games = registry.games.filter(row => row.id === game.id);
   game.files = game.files.filter((row) => ['qa/verification.json', 'qa/acceptance.json'].includes(row.path));
   game.references = [];
@@ -255,4 +256,31 @@ test('live evidence matches both legacy listings byte for byte and passes regist
   await execute(process.execPath, [path.join(repo, '.github/verify-games.mjs'), 'fetch', repo, standaloneRoot], { timeout: 45_000 });
   const checked = checkRegistry(repo, { evidenceRoot: current, standaloneRoot });
   assert.equal(checked.ok, true, checked.problems.join('\n'));
+});
+
+test('launch audio stages only pinned route bytes and never admits extra listings', async t => {
+  for (const mode of ['valid','edited','duplicate','other']) {
+    const f=fixture(t);
+    const routes=json(path.join(repo,'gamehub/evidence/index.json')).launchAudio;
+    assert.deepEqual(routes.map(row=>row.id),['circuits','ecology']);
+    for (const {id} of routes) {
+      const file='gamehub/evidence/'+id+'/qa/audio-route.json';
+      mkdirSync(path.dirname(path.join(f.root,file)),{recursive:true});
+      writeFileSync(path.join(f.root,file),readFileSync(path.join(repo,file)));
+    }
+    f.index.launchAudio=routes;
+    if(mode==='edited')routes[0].bytes++;
+    if(mode==='duplicate')routes.push(routes[0]);
+    if(mode==='other')routes[0].id='../unlisted';
+    f.save();
+    if(mode!=='valid'){
+      await rejected(f,mode==='edited'?/byte count/:/launch audio/);
+      continue;
+    }
+    const result=await prepareReleaseEvidence(f.out,{root:f.root});
+    assert.equal(result.games,1);
+    assert.equal(result.files,inventory(f.out).size);
+    for(const row of routes)assert.deepEqual([...inventory(path.join(f.out,row.id))],
+      [['qa/audio-route.json',{bytes:row.bytes,sha256:row.sha256}]]);
+  }
 });

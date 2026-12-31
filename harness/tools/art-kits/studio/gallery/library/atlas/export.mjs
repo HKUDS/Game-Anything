@@ -1,6 +1,6 @@
 import * as T from '../../../../../../../modes/guided/starters/3d/game/assets/three/three.module.js';
 import {Document,NodeIO} from '@gltf-transform/core';
-export async function exportModels(source,names,dir,outputs){
+export async function exportModels(source,names,dir,outputs,log=console.log){
 const data=new Map();
 const vec=new T.Vector3(),nrm=new T.Matrix3(),xf=new T.Matrix4(),color=new T.Color();
 for(const name of names){
@@ -47,7 +47,7 @@ async function write(id,parts){
     scene.addChild(doc.createNode(name).setTranslation([-center.x,-center.y,-center.z]).setMesh(mesh));
   }
   await new NodeIO().write(dir+id+'.glb',doc);
-  console.log(id,parts.reduce((n,p)=>n+data.get(p).index.length/3,0),'triangles');
+  log(id,parts.reduce((n,p)=>n+data.get(p).index.length/3,0),'triangles');
 }
 
 for(const [id,parts] of outputs)await write(id,parts);

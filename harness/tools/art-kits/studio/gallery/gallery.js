@@ -47,7 +47,7 @@ function choose(a){
   active=a;angle=0;elapsed=reduced.matches ? .88 : 0;start=performance.now()-elapsed*1000;paused=reduced.matches;
   if(a.samples){
     pcm=a.samples();url=URL.createObjectURL(new Blob([wav(pcm)],{type:'audio/wav'}));
-    audio=new Audio(url);audio.onplay=audio.onpause=audio.onended=labels;
+    audio=new Audio(url);audio.loop=!!a.loop;audio.onplay=audio.onpause=audio.onended=labels;
   }
   history.replaceState(null,'','#'+a.id);
   for(const [k,b] of buttons)b.setAttribute('aria-pressed',k===a.group);
@@ -68,7 +68,7 @@ function choose(a){
 function loop(now){
   if(audio)waveform(canvas,pcm,audio.currentTime/audio.duration);
   else if(!paused&&!drag){
-    elapsed=Math.max(0,(now-start)/1000)%2.4;
+    elapsed=Math.max(0,(now-start)/1000)%(active.period??2.4);
     paint(canvas,active,elapsed,angle);
   }
   requestAnimationFrame(loop);
@@ -101,13 +101,13 @@ $('#sheet').onclick=()=>{
   const sheet=document.createElement('canvas'),frame=document.createElement('canvas');
   frame.width=frame.height=384;sheet.width=1536;sheet.height=1152;
   for(let i=0;i<12;i++){
-    paint(frame,active,(i+.5)*.2,angle);
+    paint(frame,active,(i+.5)*(active.period??2.4)/12,angle);
     sheet.getContext('2d').drawImage(frame,i%4*384,Math.floor(i/4)*384);
   }
   download(sheet.toDataURL(),active.id+'-4x3.png');
 };
 $('#copy').onclick=async()=>{
-  const code=audio?'<button data-ga-studio="'+active.id+'">播放</button>':'<canvas data-ga-studio="'+active.id+'" width="512" height="512"></canvas>';
+  const code=active.loop?'<audio controls loop data-ga-studio="'+active.id+'"></audio>':audio?'<button data-ga-studio="'+active.id+'">播放</button>':'<canvas data-ga-studio="'+active.id+'" width="512" height="512"></canvas>';
   try{await navigator.clipboard.writeText(code);$('#hint').textContent='已复制。粘贴到 game/index.html 后执行 ga art assemble <dir>。';}
   catch{$('#hint').textContent=code;}
 };

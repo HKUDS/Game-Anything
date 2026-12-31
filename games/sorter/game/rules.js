@@ -518,6 +518,9 @@
     const tags = [];
     if (card === 'count') { tags.push(fits('count', keys, S) ? 'K4:follow' : 'K4:violate'); return tags; }
     if ((card === 'merge' || card === 'runs') && !fits(card, keys, S)) return ['K7:violate'];
+    // Compare the predicted comparison bill against the truck's guaranteed
+    // base payment. Exclude counting sort, spills and late arrivals.
+    tags.push(mine <= payFor(n, S) ? 'K6:follow' : 'K6:violate');
     const wasteful = mine >= 1.5 * best + 4;
     if (wasteful) {
       if (card === 'quick' && mine >= 0.4 * n * (n - 1) / 2) tags.push('K2:violate');

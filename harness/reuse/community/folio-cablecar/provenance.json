@@ -1,0 +1,15 @@
+{
+  "id": "local-folio-cablecar",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-cablecar/index.mjs",
+  "sha256": "5c6186a60a25f4d6b175dfd196570ef309da44d342224a2f6074f10b028a43ec",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "c2745dfc8a72b016c2349cc19932a9a6c0b9e2263a2f0b2d3528a2a2b6415c7d",
+    "index.mjs": "5c6186a60a25f4d6b175dfd196570ef309da44d342224a2f6074f10b028a43ec",
+    "../folio-workshop/craft.mjs": "7684bc9ea7686e1ec6c67dd179c9f92c36b50804a0cda14529d0cc15164b5d98",
+    "../folio-workshop/orbit.mjs": "b8c5b17eed6f705dc5e268bbc1023ea7e6ec1d546a253a3da8c815f861317195",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788"
+  }
+}

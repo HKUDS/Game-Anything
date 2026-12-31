@@ -1488,7 +1488,15 @@ async function main() {
     const sub = dir;
     if (sub === 'studio') {
       const { catalog } = await import('./lib/studio.mjs');
-      const rows=catalog().filter(r=>!args.group||r.group===args.group);
+      if(args.scene){
+        const {exportScene}=await import('./lib/studio-scenes.mjs');
+        const output=await exportScene(args.scene,args);
+        console.log(args.json?JSON.stringify(output):output.files.join('\n'));
+        return 0;
+      }
+      if(args.out||args.models||args.tracks||args.frames||args.fps)throw new UsageError('Select a --scene ID first.');
+      const rows=args.group==='scenes'?(await import('./lib/studio-scenes.mjs')).scenes():
+        catalog().filter(r=>!args.group||r.group===args.group);
       if(!rows.length)throw new UsageError('Unknown group. Run ga art studio for all categories.');
       console.log(args.json ? JSON.stringify(rows,null,2) : rows.map(r=>[r.group,r.id,r.name,r.format].join(' · ')).join('\n'));
       return 0;

@@ -3,6 +3,30 @@ name: ga-project
 description: Build character art, interactive physics, cinematics, spatial mixes, mobile controls, shaders, localization and asset packs. Create reusable moves, 3D routes, Blender assets, bilingual quests and resource ledgers. Inspect and edit existing Unreal 5, Unity 6 and Godot 4 projects, query nodes and dependencies, preview scene changes, run native tests, capture frames, export and recover. Not for publishing or executing untrusted projects.
 ---
 
+For in-game HUDs, server or store integrations, motion capture, OpenXR and console ports, inspect
+`ga project capabilities --all --brief "<request>" --json`. Follow the
+[runtime guide](../../../harness/cli/lib/project/production/SERVICES.md)
+to compose a fresh kit and exercise the selected modules. Keep server data
+out of game/. Report local, simulated and device results separately.
+
+For a local multiplayer or store rehearsal use `ga project serve --input
+RECIPE --dir PRIVATE --json` with the selected commerce, fleet, social,
+fairplay and rollout jobs. It runs an isolated test economy and the included
+turn game. With fleet select --play for shared loopback browser seats and
+--supervisors 2 to rehearse failover. Check both seats, a completed round
+and entitlement isolation. Use serveLocal() or the modules for a custom host.
+For linked Web kits preview an upgrade with --upgrade --preview before
+using --upgrade. Preserve edits and report the sibling archive. For console
+ports run console-lab.mjs on a test snapshot. For a consented local movie
+use vision.swift and body.mjs where supported. Run Godot headless to check
+track playback and check_spatial.gd for controller and desktop simulation.
+For live games use fleet/realtime.mjs with PostgreSQL in the trusted host.
+Keep credentials out of clients. For weak links negotiate social/weak-voice.mjs.
+Merge authorized multi-device takes with mocap/performance.mjs. Use
+publishing/steam-client.mjs only with an initialized client. Apple targets
+can import AppleStore.swift and AppleGamepad.swift. Keep sandbox, hardware
+and licensed SDK checks distinct. Never submit a purchase or item as a test.
+
 For a requested [WebGL2 effect](../../../harness/capabilities/README.md#webgl2-effects),
 use the effects builder. Match the brief to creation.choices under effects
 or pass its exact folio ID. For existing Web games preview and apply the

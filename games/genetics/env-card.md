@@ -12,14 +12,18 @@ from the delivered plant; one off-type seedling loses the season.
 | Setting | Value |
 |---|---|
 | Capability | `cross-planning` |
-| Scenarios | `season` (Mendelian inheritance); `shuffled` (knowledge ablation: every gamete is drawn at random, so pedigree, labels and test crosses carry no information and a seed line can never breed true) |
-| Difficulty d (1-4) | The first d orders of the season: 1 pink (red × ivory); 2 + dwarf from tall carriers, seed line; 3 + twins' red frilly plant, linkage phase, 5-week deadline, strikes; 4 + merchant's tall seed line proved by a test cross, 9-week deadline. In the environment an order without a deadline gets 12 weeks if it is first and 8 otherwise |
+| Scenarios | `season` uses the regular order sequence. `shuffled` permutes those orders with the same inheritance rules, deadlines and seed-line tests. |
+| Difficulty d (1-4) | The first d orders of the season: 1 pink (red × ivory); 2 + dwarf from tall carriers, seed line; 3 + twins' red frilly plant, linkage phase, 5-week deadline, strikes; 4 + merchant's tall seed line proved by a test cross, 9-week deadline. In the environment an order without a deadline gets 12 weeks for pink and 8 for dwarf |
 | Default difficulty | 4 |
 | Train | 100000–199999 |
 | Held out | 400000–499999 |
 | Public input | Week, weeks left (-1 = no deadline), strikes and limit, order index and count, orders filled, the wanted colour / petal / height / seed line, the picked pot, and for each of 10 pots: colour shown, frilly, dwarf, petal and height labels (what the pedigree proves), linkage phase label, test-cross counts, parents, stock or bred. Hidden alleles and future stock are not observed. |
 | Actions | `pick-0..9` pick a plant; `cross-0..9` dust its pollen on another pot; `self`; `deliver`; `compost`; `drop` put it back; `wait` advance a week (idle). 40 bench chores also end a week. |
 | Reward and verifier | +0.25 per filled order, +1 when the season is complete (`won`), -0.1 per wrong flower on strike orders, -1 on a loss (deadline passed, 3 strikes, or a seed line that does not breed true). Score = filled - 0.25 × strikes. Metrics: filled, strikes, week. |
+
+The pink order places the two parents in two distinct seeded pots. Read the occupied
+positions before picking a plant. Restocking preserves these positions. The interactive
+tutorial keeps its fixed opening.
 
 Baseline policies: `informed` is `agents/informed.mjs`, a rule-aware planner that reads only the public
 observation (cross red × ivory for pink; self or cross height carriers for dwarf; self the parent
@@ -31,7 +35,10 @@ Leak check: `env.counterfactual` reseeds the kernel RNG, changes the seed, flips
 whose labels leave them open, swaps the unknown phase of double heterozygotes and changes later
 customers' stock; the observation must stay identical.
 
-Measured on the held-out split, n = 40 per cell (wins / 40), 2026-12-03:
+Historical held-out results from 2026-12-03, before pot randomisation.
+The original `shuffled` control replaced inheritance and grow-out with coin flips.
+To reproduce that control use the game at commit `a3282df`. The current
+`shuffled` challenge permutes orders and the results below do not describe it.
 
 | Scenario | d1 informed / random | d2 | d3 | d4 |
 |---|---|---|---|---|

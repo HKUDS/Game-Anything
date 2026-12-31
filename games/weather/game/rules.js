@@ -235,17 +235,9 @@
     return { slots, baro, tele: telegraph(S, d), catToday: dayCat(S, d) };
   }
   // Rule readings from today's observations only. Each returns {reading, violate} or null.
-  const memo = new Map();
+  // Different tasks can share a season id and day. Derive the reading
+  // directly from this state's weather, including after a reset or restore.
   function patterns(S) {
-    const key = `${S.sid}|${S.day}`;
-    const hit = memo.get(key);
-    if (hit) return hit;
-    if (memo.size > 4000) memo.clear();
-    const out = readPatterns(S);
-    memo.set(key, out);
-    return out;
-  }
-  function readPatterns(S) {
     const T = today(S);
     const ev = T.slots[2], mid = T.slots[1];
     const p18 = T.baro[8] / 10, p06 = T.baro[4] / 10, p15 = T.baro[7] / 10;

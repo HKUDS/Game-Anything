@@ -34,3 +34,7 @@ When players miss a resource deadline, try `find_parts` with “行动后果” 
 Wait for reported before diagnosing a stopping reason. Match behavior.timeline to the frozen build and cite the attempt number. Compare published state with the actual frames. A repeated coordinate on two menus can mean progression. A drop in the undo counter can support a cost claim, but an unchanged or missing counter cannot establish exhaustion. Keep a timeout separate from voluntary exit.
 
 Show the original symptom and changed behavior under the same input. Compare the old and new game files before crediting an improvement. If the affected mechanic did not change, report the different player behavior without attributing it to the edit. Read the fresh report before further changes.
+
+## study production bundle
+
+Use `ga project invoke --tool study --operation build --input input.json --out NEW --json`. Freeze allocation before exposure. Treat segment gaps as descriptive. See `harness/cli/lib/project/production/DESIGN.md` and `examples/study.json`. Retain the design value from the original allocation as frozenDesign on analysis.

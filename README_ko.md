@@ -28,7 +28,7 @@
 
 [![X에서 팔로우 – 최신 소식 확인](https://img.shields.io/badge/Follow%20on%20X-Track%20the%20latest%20progress-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[놀면서 배우기](#놀면서-배우기) · [나만의 게임 만들기](#나만의-게임-만들기) · [GameHub 둘러보기](#gamehub-게임을-만들고-pr을-보내고-모두와-나누세요) · [빠른 시작](#빠른-시작) · [AI 연습](#ai-연습)
+[놀면서 배우기](#놀면서-배우기) · [나만의 게임 만들기](#나만의-게임-만들기) · [GameHub 둘러보기](#gamehub-게임을-만들고-pr을-보내고-모두와-나누세요) · [빠른 시작](#빠른-시작) · [AI 연습](#ai-연습) · [파트너](#-생태계-파트너)
 
 </div>
 
@@ -85,7 +85,48 @@
 
 [Twelve Months at the Bank][play-monetary]에서는 금리를 정합니다. 금리를 내릴 때마다 주식을 샀다면 어땠을까요? 개인 트레이딩 에이전트 **[Vibe-Trading](https://github.com/HKUDS/Vibe-Trading)**과 함께 진입·청산 규칙을 정하고, 전략을 백테스트하고, 모의 투자 계좌에서 추적해 보세요.
 
+## 🤝 생태계 파트너
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="Zhihu AI Works × HKUDS — Knowledge Works">
+</p>
+
+**Zhihu AI Works**와 함께 전문가의 지식을 직접 플레이할 수 있는 게임으로 만듭니다.
+
+<details>
+<summary>공동 제작 포스터 전체 보기</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="Zhihu AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+지식 공유, 교육 또는 게임 제작 분야에서 협업하고 싶으신가요? [X에서 연락해 주세요](https://x.com/Warren_Wu1).
+
 ## 📰 소식
+
+- **2026-12-31** ⚔️ **검의 공격력을 1 올리면 어떤 대결에서 승패가 뒤바뀔까요?** [게임 기획과 콘텐츠 제작 도구 10개](harness/cli/lib/project/production/DESIGN.md)가 추가되어 [하네스](harness/capabilities/README.md)에서 **총 39개 도구**를 조합할 수 있습니다. 에이전트에게 캐릭터와 장비 능력치를 바꾸기 전후로 같은 난수 시드를 써서 대결을 시뮬레이션하도록 해 보세요. 승률을 비교하고 두 전투를 한 턴씩 다시 볼 수 있습니다.
+
+  🗺️ **기획안에서 플레이어가 직접 바꾼 던전까지.** 핵심 플레이를 시뮬레이션하고 제작 기간과 비용을 추산하세요. 던전을 생성한 뒤 보물 상자를 옮기고 통로를 고쳐도 입구에서 출구까지 갈 수 있는지 확인하세요. 플레이어가 수정본을 제출하면 검토자는 공개 전에 해당 버전의 전체 지도와 제작자 명단, 라이선스를 확인할 수 있습니다.
+
+  📊 **Excel에서 수치를 조정하고 게임에서 확인하세요.** 공격력을 6에서 7로 올렸다가 다시 6으로 되돌렸습니다. 각 단계에서 Unity, Godot, Node.js가 모두 같은 값을 읽었습니다.
+
+  🎬 **한 시즌의 이야기를 담아 보세요.** 랭크전과 토너먼트를 열고 승부를 가른 득점 장면을 다시 보세요. NPC가 지난 만남을 기억하게 하고 A/B 테스트로 플레이어 잔존율을 비교하세요. 실제 플레이 영상으로 자막이 있는 예고편을 만들고 스토어 소개글 초안도 작성할 수 있습니다. [도구 10개를 조합한 예시 보기](harness/cli/lib/project/production/examples/design.json)
+
+- **2026-12-30** 🚀 **혼자 떠나는 모험부터 온라인 멀티플레이까지, RPG부터 가상 현실까지.** [게임 제작 도구 10개](harness/cli/lib/project/production/SERVICES.md)가 추가되어 이제 [하네스](harness/capabilities/README.md)에서 **총 29개 도구**를 자유롭게 조합할 수 있습니다. 만들고 싶은 게임을 설명하면 에이전트가 필요한 도구를 골라 줍니다. 기존 프로젝트에 원하는 도구만 추가할 수도 있습니다.
+
+  ⚔️ **캐릭터가 성장할수록 전투 방식이 달라지는 RPG를 만들어 보세요.** 몬스터를 쓰러뜨려 장비를 얻고, 가방에서 아이템을 꺼내 쓰고, 스킬 트리에서 새로운 기술을 배웁니다. 게임 내 상점과 구독 보상, 도전 과제도 추가해 보세요. 플레이어는 마우스와 키보드 또는 게임패드로 메뉴를 조작하고 저장한 지점부터 모험을 이어 갈 수 있습니다.
+
+  🎧 **친구들과 파티를 꾸려 던전을 공략하세요.** 친구를 추가하고 파티에 초대해 음성 채팅으로 작전을 짜 보세요. 전용 서버가 전투와 플레이어 상태를 동기화하고 재접속과 방 배정을 처리합니다. 접속 인원에 따라 서버 수도 조절할 수 있습니다. 이 도구들을 조합해 협동 생존 게임이나 대전 게임, 턴제 전략 게임을 만들어 보세요.
+
+  🌍 **매일 새로운 즐길 거리가 있는 게임 세계를 만들어 보세요.** 주말 경험치 두 배 이벤트와 기간 한정 도전 과제, 시즌 이벤트를 기획하고 적의 난이도와 아이템 드롭률을 조정하세요. 일부 플레이어에게 먼저 새 규칙을 적용하고 결과를 살펴보며 대상을 넓혀 갈 수 있습니다. 서버 측 검증과 이상 거래 감지, 자동 롤백으로 공정한 플레이를 지원합니다.
+
+  🎬 **배우의 연기를 게임 캐릭터의 움직임으로 옮겨 보세요.** 영상에서 추출한 몸동작에 손가락 움직임과 표정, 루트 모션을 더해 편집 가능한 Godot 애니메이션을 만드세요. 같은 연기를 골격이 다른 캐릭터에 맞춰 대화 장면과 전투 연출, 컷신에 활용할 수 있습니다.
+
+  🥽 **플레이어가 직접 손을 써서 푸는 VR 퍼즐 게임을 만들어 보세요.** 손을 뻗어 열쇠를 집고 물건을 돌려 숨겨진 단서를 찾은 다음 방 반대편으로 순간 이동합니다. 실제 공간에 가상 소품을 배치하는 AR 게임도 만들 수 있습니다. 헤드셋을 쓰기 전에 데스크톱에서 양손 조작을 먼저 시험해 보세요.
+
+  🎮 **하나의 게임을 더 다양한 방식으로 즐길 수 있게 하세요.** Steam 도전 과제와 클라우드 저장을 연동하고 창작마당에서 플레이어가 직접 만든 콘텐츠를 공유할 수 있게 하세요. PlayStation, Xbox, Nintendo Switch용 컨트롤러 버튼 배치와 사용자별 저장, 일시 정지 및 재개 기능도 준비할 수 있습니다.
 
 - **2026-12-29** 🧩 **새 게임과 기존 프로젝트에 같은 [하네스](harness/capabilities/README.md)를 사용합니다.** 이제 에이전트는 [제작 도구 8개](harness/cli/lib/project/production/STUDIO.md)와 [12월 28일에 추가된 5개](harness/capabilities/README.md#workshop-tools-in-a-creation-round)를 포함해 **총 19개 도구** 중 필요한 도구를 조합합니다. “3D racing in heavy rain with touch steering and cloud saves”를 입력하면 `ga start`가 물리, 날씨, 터치 조작, 로컬 저장 백엔드를 선택합니다. 기존 프로젝트에서도 `ga project compose`로 같은 파일을 생성하고 편집할 수 있습니다. 유성우를 요청하면 에이전트가 [WebGL2 효과 30종](harness/capabilities/README.md#webgl2-effects) 중 알맞은 효과를 골라 기존 조작을 유지한 채 적용합니다.
 
@@ -100,6 +141,9 @@
   🏗️ **벽 세 개와 기둥 두 개를 철거해도 카페가 버틸까요?** WRECK IT! 테스트 사본에서 [3D 물리](harness/cli/lib/project/production/STUDIO.md#dynamics-in-3d)가 충돌 12회를 기록했고 게임은 계약 완료로 1,000점을 부여했습니다. 차량 서스펜션, 밧줄 절단, 천과 부력도 30, 60, 120 Hz에서 테스트했습니다.
 
   🌲 **실제 게임에서 최적화 효과를 측정했습니다.** [기존 게임 5종의 자동화 테스트](harness/cli/lib/project/production/STUDIO.md#repeat-the-project-trials)로 멀티터치 충돌, 제스처 취소, 저장 상태 재생을 확인했습니다. Air Mail 마지막 레벨의 같은 시점에서 공간 분할 컬링으로 렌더링에 제출한 삼각형 수가 38% 줄었습니다. 별도의 [에셋 10,000개 빌드 테스트](harness/cli/lib/project/production/STUDIO.md#asset-change-review)에서는 4개만 다시 빌드했고 Web과 Godot 모두 전체 빌드와 결과가 같았습니다.
+
+<details>
+<summary>이전 업데이트 보기</summary>
 
 - **2026-12-28** 🚀 **혼자 게임을 개발해도 전문 개발팀의 도구를 쓸 수 있습니다.** [다섯 가지 도구](harness/cli/lib/workshop/README.md)를 함께 쓰거나 팀에 필요한 도구 하나만 골라 기존 프로젝트에 연결하세요.
   - 장르별 게임 설계 방법을 찾고, 플레이어 잔존율을 분석하고, 이벤트 일정을 잡아 보세요. 로컬 백엔드로 클라우드 저장과 길드 기능을 추가하고, NPC 행동 트리를 만들고, 증분 빌드 전에 에셋 충돌을 확인할 수 있습니다.
@@ -118,9 +162,6 @@
   🛠️ **Agent API 오류 수정.** Python에서 `VecEnv.step_selected()` 호출이 끝난 뒤 행동 객체를 재사용해도 대기열에 있는 행동은 바뀌지 않습니다([#107](https://github.com/HKUDS/Game-Anything/pull/107)). JavaScript 클라이언트는 stdio나 HTTP 요청이 4 MiB를 초과하면 용량 제한을 알리고 다음 요청을 처리합니다([#108](https://github.com/HKUDS/Game-Anything/pull/108)). 두 문제를 해결해 주신 [@asahikiko](https://github.com/asahikiko) 님께 감사드립니다.
 
   🔒 GitHub에서 [보안 취약점을 비공개로 신고](https://github.com/HKUDS/Game-Anything/security/advisories/new)할 수 있습니다.
-
-<details>
-<summary>이전 업데이트 보기</summary>
 
 - **2026-12-26** 🕹️ **서로 다른 네트워크에서도 친구와 함께 플레이하세요.** `ga online init`으로 실시간 협동 또는 턴제 게임을 만들고 [Cloudflare나 Pinggy](#다른-컴퓨터에-있는-친구와-플레이하기)로 임시 초대 링크를 공유하세요. 친구는 브라우저로 참가하고 연결이 끊겨도 30초 안에 재접속할 수 있습니다. [`ga online add`](integrations/skills/ga-online/SKILL.md)로 기존 규칙과 싱글플레이 모드를 유지하면서 멀티플레이 변경 사항을 미리 확인하세요. [`ga environment`](integrations/skills/ga-environment/SKILL.md)로 헤드리스 Godot 씬이나 게임 규칙을 버전별 과제로 패키징하고 JavaScript와 Python에서 같은 입력을 재생해 성공, 실패, 단계 수 제한에 따른 중단을 확인하세요. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 
