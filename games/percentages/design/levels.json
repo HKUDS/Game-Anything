@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "of",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "a percent is a decimal: 20% is 0.2",
+        "x% of y is y multiplied by that decimal"
+      ],
+      "goal": "Answer three straight percentage questions, starting with clean numbers."
+    },
+    {
+      "id": "discount",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K4"
+      ],
+      "newConcepts": [
+        "a discount is a percentage of the ORIGINAL listed price",
+        "so the price you pay is the original minus that part of it"
+      ],
+      "goal": "Same arithmetic, but the question is now a shop discount. Name the original price as the base before you compute."
+    },
+    {
+      "id": "chain",
+      "kind": "test",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5"
+      ],
+      "newConcepts": [
+        "the order of a discount and a tax is stated in the question",
+        "the second rate applies to the price as it stands after the first"
+      ],
+      "goal": "Discount and tax, in the order given. Before every answer, ask: what is this percentage a percentage OF?"
+    }
+  ],
+  "sessionMinutes": 8,
+  "mortalityCohorts": [
+    {
+      "beat": "discount",
+      "routes": [
+        {
+          "seed": 1000,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 1001,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 1002,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 1003,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 1004,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 1005,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 1006,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 1007,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 1008,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 1009,
+          "actions": [
+            "answer-1",
+            "next"
+          ]
+        }
+      ]
+    },
+    {
+      "beat": "chain",
+      "routes": [
+        {
+          "seed": 2000,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 2001,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 2002,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 2003,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 2004,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 2005,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 2006,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 2007,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 2008,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        },
+        {
+          "seed": 2009,
+          "actions": [
+            "answer-1",
+            "next",
+            "answer-1",
+            "next"
+          ]
+        }
+      ]
+    }
+  ]
+}

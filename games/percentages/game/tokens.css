@@ -1,0 +1,38 @@
+/* Percentages — tokens. Generated from design/palette.json; no literals here. */
+:root {
+  --c-ink: #1E3346;
+  --c-paper: #F2E3C2;
+  --c-hot: #E0592A;
+  --c-warm: #EDB23C;
+  --c-cool: #2F8C86;
+  --c-deep-red: #A8341A;
+  --c-deep-teal: #1F6964;
+  --c-porthole: #2B4A5E;
+  --c-paper-shade: #C9B98F;
+  --c-paper-hi: #FFF4DA;
+  --c-meet: #9FD3C7;
+  --c-disabled: #8E9AA3;
+
+  --font-family: "Barlow Condensed", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --weight-bold: 700;
+  --type-small: 18px;
+  --type-body: max(18px, 2.2vh);
+  --type-label: calc(max(18px, 2.2vh) * 1.15);
+  --type-lead: calc(max(18px, 2.2vh) * 1.25);
+  --type-title-compact: calc(max(18px, 2.2vh) * 1.5);
+  --type-title: calc(max(18px, 2.2vh) * 1.9);
+  --type-display: calc(max(18px, 2.2vh) * 2.2);
+  --leading-solid: 1;
+  --leading-tight: 1.1;
+  --leading-snug: 1.15;
+  --tracking-title: .04em;
+  --tracking-label: .05em;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 14px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --stroke: 2px;
+}

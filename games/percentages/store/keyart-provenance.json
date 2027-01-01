@@ -1,0 +1,26 @@
+{
+  "tool": "Game-Anything board renderer (games/percentages/game/board.js)",
+  "method": "rendered in a headless Chromium page from the game's OWN board module, at 1280x720 and 900x1200, then converted to webp at quality 88",
+  "generated": "2026-12-09",
+  "artifacts": [
+    {
+      "file": "keyart-16x9.png",
+      "size": "1280x720"
+    },
+    {
+      "file": "keyart-16x9.webp",
+      "size": "1280x720"
+    },
+    {
+      "file": "keyart-3x4.png",
+      "size": "900x1200"
+    },
+    {
+      "file": "keyart-3x4.webp",
+      "size": "900x1200"
+    }
+  ],
+  "content": "The game's own price board: a discount question (ORIGINAL PRICE $80.00, DISCOUNT 20%, YOU PAY $64.00) with the answered PAID stamp and the round streak pips.",
+  "notes": "Not stock art and not a mock-up: it is the actual board the player sees, drawn by board.js. The generator lives outside the package because the package layout forbids extra files under store/.",
+  "licensing": "Original to this repository; no third-party assets."
+}

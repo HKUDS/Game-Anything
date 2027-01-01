@@ -1,0 +1,40 @@
+{
+  "palette": {
+    "ink": "#1E3346",
+    "paper": "#F2E3C2",
+    "hot": "#E0592A",
+    "warm": "#EDB23C",
+    "cool": "#2F8C86",
+    "deep-red": "#A8341A",
+    "deep-teal": "#1F6964",
+    "porthole": "#2B4A5E",
+    "paper-shade": "#C9B98F",
+    "paper-hi": "#FFF4DA",
+    "meet": "#9FD3C7",
+    "disabled": "#8E9AA3"
+  },
+  "properties": {
+    "--font-family": "\"Barlow Condensed\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif",
+    "--weight-bold": "700",
+    "--type-small": "18px",
+    "--type-body": "max(18px, 2.2vh)",
+    "--type-label": "calc(max(18px, 2.2vh) * 1.15)",
+    "--type-lead": "calc(max(18px, 2.2vh) * 1.25)",
+    "--type-title-compact": "calc(max(18px, 2.2vh) * 1.5)",
+    "--type-title": "calc(max(18px, 2.2vh) * 1.9)",
+    "--type-display": "calc(max(18px, 2.2vh) * 2.2)",
+    "--leading-solid": "1",
+    "--leading-tight": "1.1",
+    "--leading-snug": "1.15",
+    "--tracking-title": ".04em",
+    "--tracking-label": ".05em",
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "14px",
+    "--space-4": "24px",
+    "--space-5": "40px",
+    "--radius": "10px",
+    "--radius-lg": "16px",
+    "--stroke": "2px"
+  }
+}
