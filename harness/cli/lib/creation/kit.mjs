@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { UsageError } from '../../../core/runtime.mjs';
 
+import {stageId,installStage} from './stage.mjs';
+
 const renderer = new URL('../../../../modes/guided/starters/3d/', import.meta.url);
 const library = new URL('../../../reuse/', import.meta.url);
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
@@ -10,12 +12,32 @@ const kits = read(new URL('components/index.json', library)).modules;
 const stat = file => lstatSync(file, { throwIfNoEntry: false });
 
 // Only install explicitly selected, bundled files. Check all conflicts before writing.
-export function installKit(dir, id) {
+export function installKit(dir, id, scene) {
   const root = path.resolve(dir);
   const kit = kits.find(item => item.id === id);
-  if (!kit && id !== 'scene') throw new UsageError('Choose scene, object-storage or pointer-drag');
+  const stage = id===stageId;
+  if(scene!==undefined&&!stage)throw new UsageError('Use --scene with code2anything');
+  if (!stage && !kit && id !== 'scene') throw new UsageError('Choose code2anything, scene, object-storage or pointer-drag');
   if (!stat(root)?.isDirectory() || !stat(path.join(root, 'ga.json'))?.isFile()) {
     throw new UsageError('Run ga start first or select an existing game directory with ga.json');
+  }
+  if (stage) {
+    const file=path.join(root,'ga.json');
+    const bytes=readFileSync(file),pkg=JSON.parse(bytes);
+    if(scene&&(pkg.entry||pkg.play))throw new UsageError('Use a fresh project for --scene. Existing entry preserved.');
+    const result=installStage(root,scene);
+    if(scene){
+      const step={click:'#choice-0'};
+      const manifest={genre:'simulation',platforms:['desktop','phone'],...pkg,entry:'game/index.html',
+        play:{mode:'open',steps:[step,{click:'#reset'}]}};
+      const tmp=file+'.'+randomUUID();
+      writeFileSync(tmp,JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+      try {
+        if(!readFileSync(file).equals(bytes))throw new UsageError('Manifest changed during install');
+        renameSync(tmp,file);
+      } finally { rmSync(tmp,{force:true}); }
+    }
+    return {...result,entry:result.imports[0]};
   }
   const files = new Map();
   let manifest;

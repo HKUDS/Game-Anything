@@ -8,6 +8,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 _COMMAND = Path(__file__).resolve().parents[3] / "harness/cli" / "lib" / "commands-env.mjs"
@@ -42,6 +43,15 @@ def seat_status(result, seat):
     return {"status": result["status"],
             "terminated": result.get("terminated", result["status"] != "playing"),
             "truncated": result.get("truncated", False), "reason": result.get("reason")}
+
+
+def _transport_error(reply):
+    """A transport can reject a request before it has parsed the ID."""
+    if isinstance(reply, dict) and "id" in reply and reply["id"] is None:
+        error = reply.get("error")
+        if isinstance(error, dict) and isinstance(error.get("message"), str):
+            return error["message"]
+    return None
 
 
 class Env:
@@ -81,8 +91,20 @@ class Env:
             data = json.dumps({"id": self._serial, "op": operation, "params": params})
             if self.url:
                 req = Request(self.url, data=data.encode(), headers={"Content-Type": "application/json"})
-                with urlopen(req, timeout=30) as response:
-                    reply = json.load(response)
+                try:
+                    with urlopen(req, timeout=30) as response:
+                        reply = json.load(response)
+                except HTTPError as error:
+                    if error.code != 413:
+                        raise
+                    with error:
+                        try:
+                            message = _transport_error(json.load(error))
+                        except ValueError:
+                            raise error from None
+                    if message is None:
+                        raise
+                    raise ValueError(message) from error
             else:
                 try:
                     self._process.stdin.write(data + "\n")
@@ -93,6 +115,8 @@ class Env:
                 if not line:
                     raise RuntimeError("Environment worker exited")
                 reply = json.loads(line)
+            if (message := _transport_error(reply)) is not None:
+                raise ValueError(message)
             if reply.get("id") != self._serial:
                 raise RuntimeError("Environment response id mismatch")
             if "error" in reply:

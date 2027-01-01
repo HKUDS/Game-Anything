@@ -542,6 +542,104 @@ async function main() {
   }
   const { args } = parsed;
   const [cmd, dir, dir2] = args._;
+  async function reportGame(result,observer,brief,choices,design){
+    const summary=JSON.parse(result.content[0].text);
+    if(design)summary.design=design;
+    if(choices)summary.refineOptions=choices;
+    if(brief&&summary.verified){
+      summary.review=await observer.sheet().catch(()=>undefined);
+      if(summary.review){
+        summary.next=(choices?'仅在有具体缺口时，运行 ./node_modules/.bin/ga refine-game 加改动 JSON 和 --brief。':'')+'看 review.path 的一张图，核对题意后直接向玩家报告入口、操作、规则变化和缺口。已验证桌面失误恢复和竖屏按键三关，未测真人。';
+        delete summary.art;
+        summary.traces=[summary.files.desktop.dir,summary.files.phone.dir];
+        delete summary.files;
+      }
+    }
+    if(design&&summary.verified)summary.next='可从 game/index.html 开始游戏。桌面已实测失误与恢复，竖屏已按键连过三关。美术匹配、触控与真人体验另验。';
+    console.log(JSON.stringify(summary));
+    return summary.verified?0:1;
+  }
+  if(cmd==='refine-game'){
+    let changes;
+    try{changes=JSON.parse(dir);}catch{throw new UsageError('Pass changed game fields as JSON. See ga refine-game --help.');}
+    const {refineGame}=await import('./lib/creation/refine-game.mjs');
+    const observer=(await import('./lib/creation/play-check.mjs')).recordingObserver();
+    try{
+      const result=await refineGame(process.cwd(),changes,observer);
+      return await reportGame(result,observer,args.brief);
+    }catch(error){throw new UsageError(error.message);}
+    finally{await observer.close();}
+  }
+  if(cmd==='build-game'||cmd==='design-game'){
+    let game,design;
+    if(cmd==='design-game'){
+      const {designerPrompt,linePrompt,parseDecisions,designPlan}=await import('./lib/creation/design-game.mjs');
+      if(args.prompt){console.log(args.lines?linePrompt:designerPrompt);return 0;}
+      if(!dir&&process.stdin.isTTY)throw new UsageError('Pipe a design as JSON or use --lines for key=value rows. See ga design-game --prompt.');
+      try{
+        let raw=dir;
+        if(raw===undefined){
+          raw='';
+          process.stdin.setEncoding('utf8');
+          for await(const chunk of process.stdin){
+            raw+=chunk;
+            if(raw.length>16384)throw Error('Design exceeds 16384 characters.');
+          }
+        }
+        if(raw.length>16384)throw Error('Design exceeds 16384 characters.');
+        const compiled=designPlan(parseDecisions(raw,args.lines));
+        game=compiled.game;
+        design={plan:compiled.resolved,notes:compiled.notes};
+        if(args.check){console.log(JSON.stringify(design));return 0;}
+        args.chapters=true;args.brief=true;
+      }catch(error){throw new UsageError('Invalid design: '+error.message);}
+    }else{
+      try{game=JSON.parse(dir);}catch{throw new UsageError('Pass a quoted JSON object with subject and mode. See ga build-game --help.');}
+      // Both the skill's use_part example and the compact game object are valid.
+      // Do not silently drop mixed fields or accept other installation requests.
+      if(game&&typeof game==='object'&&(Object.hasOwn(game,'game')||Object.hasOwn(game,'id'))){
+        if((Object.hasOwn(game,'id')&&game.id!=='three')||!game.game||Object.keys(game).some(k=>k!=='game'&&k!=='id'))
+          throw new UsageError('Use {"id":"three","game":{...}} alone or just the inner game object.');
+        game=game.game;
+      }
+    }
+    const {creationTools}=await import('../../scripts/creation-tools.mjs');
+    const observer=(args.play||args.brief||args.chapters)?(await import('./lib/creation/play-check.mjs')).recordingObserver():null;
+    let result;
+    try{
+      // Full chapters replace the short preview. Never exercise the same
+      // opening twice, or perform a dummy edit to get a final review.
+      result=await creationTools(process.cwd()).call('use_part',{id:'three',game},args.chapters?null:observer);
+      if(args.chapters&&!result.isError){
+        const {study}=JSON.parse(result.content[0].text);
+        const {reviewGame,artChoices}=await import('./lib/creation/refine-game.mjs');
+        const review=await reviewGame(process.cwd(),study,observer);
+        return await reportGame(review,observer,args.brief,design?null:artChoices(study.plan).slice(0,3),design);
+      }
+    }
+    finally{await observer?.close();}
+    if(result.isError)throw new UsageError(result.content[0].text);
+    const study=JSON.parse(result.content[0].text).study;
+    if(observer){
+      Object.assign(study.play,observer.files.desktop);
+      study.next='第一步已完成。看 play.dir 下的首屏、失败、重试。下一步根据画面从 refineOptions 选择或自拟改动，直接运行 ./node_modules/.bin/ga refine-game 加单引号包裹的 change 对象。无需重读库文件。它会写入设计，复测失败恢复与三关，返回实测画面路径。核对题意后交付。';
+      if(study.phone)Object.assign(study.phone,observer.files.phone);
+      if(!study.phone?.enteredSecond)study.next='Game saved. Phone progression incomplete. Inspect phone.errors, blocked and the trace, then replay the phone steps. Do not rebuild.';
+      if(!study.play.complete)study.next='Game saved. Check the browser with ga doctor --require-browser and retry game-anything check-play in this project. Do not rebuild.';
+    }
+    if(args.brief&&study.play?.complete&&study.phone?.enteredSecond){
+      const review=await observer.sheet().catch(()=>undefined);
+      if(review){
+        const {entry,warnings,decisions,refineOptions,playedCopy}=study;
+        console.log(JSON.stringify({entry,review,warnings,decisions,refineOptions,playedCopy,
+          recovery:study.play.recovery,enteredSecond:true,traces:[study.play.dir,study.phone.dir],
+          next:'看 review.path 一张图。直接挑选或自拟符合题意的调整，运行 ./node_modules/.bin/ga refine-game 加单引号包裹的 change 对象和 --brief。'}));
+        return 0;
+      }
+    }
+    console.log(JSON.stringify(study));
+    return (args.play||args.brief)&&(!study.play.complete||!study.phone?.enteredSecond)?1:0;
+  }
   if (Object.hasOwn((await import('./lib/workshop/catalog.mjs')).modules, cmd)) {
     return (await import('./lib/workshop/cli.mjs')).command(args);
   }
@@ -1186,8 +1284,8 @@ async function main() {
 
   if (cmd === 'kit') {
     const { installKit } = await import('./lib/creation/kit.mjs');
-    const result = installKit(dir, dir2);
-    console.log(args.json ? JSON.stringify(result) : result.files.join('\n') + '\nImport from ' + result.entry + ' beside game/index.html');
+    const result = installKit(dir, dir2, args.scene===undefined?undefined:JSON.parse(readFileSync(args.scene,'utf8')));
+    console.log(args.json ? JSON.stringify(result) : result.files.join('\n') + '\nImport from ' + result.entry + ' beside game/index.html'+(result.integration?'\n'+result.integration+'\n'+result.api:'')+(result.warning?'\n'+result.warning:''));
     return 0;
   }
   if (cmd === 'where') {
@@ -1488,7 +1586,15 @@ async function main() {
     const sub = dir;
     if (sub === 'studio') {
       const { catalog } = await import('./lib/studio.mjs');
-      const rows=catalog().filter(r=>!args.group||r.group===args.group);
+      if(args.scene){
+        const {exportScene}=await import('./lib/studio-scenes.mjs');
+        const output=await exportScene(args.scene,args);
+        console.log(args.json?JSON.stringify(output):output.files.join('\n'));
+        return 0;
+      }
+      if(args.out||args.models||args.tracks||args.frames||args.fps)throw new UsageError('Select a --scene ID first.');
+      const rows=args.group==='scenes'?(await import('./lib/studio-scenes.mjs')).scenes():
+        catalog().filter(r=>!args.group||r.group===args.group);
       if(!rows.length)throw new UsageError('Unknown group. Run ga art studio for all categories.');
       console.log(args.json ? JSON.stringify(rows,null,2) : rows.map(r=>[r.group,r.id,r.name,r.format].join(' · ')).join('\n'));
       return 0;

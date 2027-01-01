@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-coral-gate",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-coral-gate/index.mjs",
+  "sha256": "6188fc256625524341a009be60351b62a0a7b54c78ff27666ddd5ade3cb8e829",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "ec828d3902dbde15d9a1e4394feb0269485a57b7f94f849eaeb24cd3d7027f2b",
+    "index.mjs": "6188fc256625524341a009be60351b62a0a7b54c78ff27666ddd5ade3cb8e829",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

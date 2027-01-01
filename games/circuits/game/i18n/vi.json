@@ -3,6 +3,7 @@
   "subtitle": "Thắp sáng mọi cửa hàng. Đừng làm cháy cầu chì.",
   "goal": "Giữ thị trấn sáng đến nửa đêm.",
   "lang": "VI",
+  "sound": {"mute": "Tắt tiếng", "unmute": "Bật tiếng"},
   "hud": {
     "mood": "Tâm trạng thị trấn",
     "main": "Thị trấn {amps} / {max} A"

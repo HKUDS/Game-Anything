@@ -1,0 +1,94 @@
+{
+  "design": {
+    "title": "Relay",
+    "revision": 1,
+    "audience": "Short-session explorers",
+    "promise": "Choose when to bank cargo",
+    "initial": 2,
+    "goal": 6,
+    "turns": 4,
+    "loop": [
+      {
+        "id": "gather",
+        "from": "dock",
+        "to": "sea",
+        "cost": 1,
+        "reward": 2,
+        "feedback": "Crate lands on deck"
+      },
+      {
+        "id": "sell",
+        "from": "sea",
+        "to": "dock",
+        "cost": 0,
+        "reward": 1,
+        "feedback": "Tally flashes"
+      },
+      {
+        "id": "discard",
+        "from": "sea",
+        "to": "dock",
+        "cost": 0,
+        "reward": 0,
+        "feedback": "Deck clears"
+      }
+    ],
+    "comparisons": [
+      {
+        "action": "sell",
+        "reference": "Internal prototype A",
+        "source": "Example play notes, simulated",
+        "observation": "Automatic deposit hides the decision",
+        "decision": "Offer discard and sell separately"
+      }
+    ],
+    "currency": "USD",
+    "budget": 2000,
+    "tasks": [
+      {
+        "id": "controls",
+        "action": "gather",
+        "after": [],
+        "days": 2,
+        "rate": 300,
+        "riskPercent": 20
+      },
+      {
+        "id": "market",
+        "action": "sell",
+        "after": [
+          "controls"
+        ],
+        "days": 3,
+        "rate": 350,
+        "riskPercent": 10
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "fast",
+      "source": "script",
+      "revision": 1,
+      "actions": [
+        "gather",
+        "sell",
+        "gather",
+        "sell"
+      ],
+      "expected": "win"
+    },
+    {
+      "id": "slow",
+      "source": "script",
+      "revision": 1,
+      "actions": [
+        "gather",
+        "discard",
+        "gather",
+        "sell"
+      ],
+      "expected": "stall"
+    }
+  ]
+}

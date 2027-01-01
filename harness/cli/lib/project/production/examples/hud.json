@@ -1,0 +1,35 @@
+{
+  "accent": "#885333",
+  "paper": "#fff6e3",
+  "scale": 1,
+  "stats": [
+    "level",
+    "score",
+    "turn",
+    "altitude",
+    "phase"
+  ],
+  "items": [
+    {
+      "id": "potion",
+      "label": "Tonic",
+      "action": "drink"
+    }
+  ],
+  "skills": [
+    {
+      "id": "dash",
+      "label": "Dash",
+      "action": "dash",
+      "requires": []
+    },
+    {
+      "id": "leap",
+      "label": "Leap",
+      "action": "leap",
+      "requires": [
+        "dash"
+      ]
+    }
+  ]
+}

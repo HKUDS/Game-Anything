@@ -143,3 +143,14 @@ test('--check detects stale badges without rewriting the READMEs', async (t) => 
   const current = run('--check');
   assert.equal(current.status, 0, current.stderr);
 });
+
+test('release HTML poster links resolve independently of the nested preview image', () => {
+  const { github } = readSite(repoOnly);
+  const poster = '<a href="assets/full.png?size=2#crop"><img src="assets/thumb.png"></a>';
+  assert.equal(packedReadme(poster, github),
+    `<a href="${github}/blob/HEAD/assets/full.png?size=2#crop"><img src="${github}/raw/HEAD/assets/thumb.png"></a>`);
+  const links = '<a href="#section">Jump</a><a href="https://example.org/">Site</a>';
+  assert.equal(packedReadme(links, github), links);
+  assert.equal(packedReadme("<a id='d' href='docs/'>Docs</a>", github),
+    `<a id='d' href='${github}/tree/HEAD/docs/'>Docs</a>`);
+});

@@ -8,12 +8,12 @@ import {regularFile,sha256} from '../cli/lib/reuse-files.mjs';
 const stat=file=>fs.lstatSync(file,{throwIfNoEntry:false});
 const read=file=>fs.readFileSync(file,'utf8');
 const runtime=read(new URL('./callbacks.mjs',import.meta.url));
-const supported=['effects','handheld','languages','soundscape'];
+const supported=['hud','effects','handheld','languages','soundscape'];
 
 function discover(root,html,entry){
   const doc=parse(html,{sourceCodeLocationInfo:true});
   const texts=[],seen=new Set();
-  let end,blocked=false;
+  let end,blocked=false,shop=false;
   function local(file,ref){
     if(!/^[\w./-]+\.m?js$/.test(ref)||seen.size>=64)return;
     const name=path.posix.join(path.posix.dirname(file),ref);
@@ -30,6 +30,7 @@ function discover(root,html,entry){
   function visit(el){
     if(el.tagName==='body')end=el.sourceCodeLocation?.endTag?.startOffset;
     if(el.tagName==='base')blocked=true;
+    if(el.attrs?.some(a=>a.name==='data-ga-shop'))shop=true;
     if(el.tagName==='script'){
       const src=el.attrs.find(a=>a.name==='src');
       if(src)local(entry,src.value);
@@ -47,7 +48,7 @@ function discover(root,html,entry){
   }
   const globals=new Set([...text.matchAll(/\b(?:window|globalThis)\.(\w+)\s*=(?!=)/g)].map(m=>m[1]));
   const candidates=['__GA__','game','Game'].filter(name=>globals.has(name));
-  return {end,blocked,keys:[...keys],api:candidates[0],
+  return {end,blocked,shop,keys:[...keys],api:candidates[0],
     direct:text.includes('ga-tools/index.mjs')};
 }
 
@@ -65,7 +66,7 @@ function replace(file,before,after){
 function publicCallbacks(root,kit,recipe,{install=false,bind=false,undo=false,api}={}){
   const available=kit.browser.filter(t=>supported.includes(t));
   const pending=kit.browser.filter(t=>!available.includes(t));
-  if(!available.length)return {state:'unsupported',pending};
+  if(!available.length&&!pending.includes('commerce'))return {state:'unsupported',pending};
   if(!stat(path.join(root,'ga.json'))?.isFile())return {state:'waiting-for-entry'};
   const {entry}=JSON.parse(read(regularFile(root,'ga.json')));
   if(!/^game\/(?:[\w-]+\/)*[\w.-]+\.html?$/.test(entry))return {state:'waiting-for-entry'};
@@ -80,6 +81,12 @@ function publicCallbacks(root,kit,recipe,{install=false,bind=false,undo=false,ap
   if(prior?.disabled&&!bind)return {state:'disabled'};
   const found=discover(root,html,entry);
   if(found.blocked||found.end===undefined)return {state:'unsupported-entry'};
+  if(found.shop&&pending.includes('commerce')){
+    pending.splice(pending.indexOf('commerce'),1);
+    available.push('commerce');
+  }
+  // Removing the shop mount must not prevent undo of its verified script tag.
+  if(!available.length&&!(undo&&prior?.id))return {state:'unsupported',pending};
   const name=api??prior?.api??found.api??(available.includes('effects')?'$visual':'__GA__');
   if(!/^[a-zA-Z_$][\w$]{0,80}$/.test(name))throw Error('Expected a public game API name');
   const visual=available.includes('effects');
@@ -93,7 +100,16 @@ function publicCallbacks(root,kit,recipe,{install=false,bind=false,undo=false,ap
   if(!hasApi&&!visual)return {state:found.direct?'direct':'missing-api',pending:kit.browser};
   const groups=recipe.jobs.find(j=>j.tool==='soundscape')?.input.groups;
   const config={api:name,keys:found.keys,groups};
-  const code=(available.some(t=>t!=='effects')?'const config='+JSON.stringify(config)+';\n'+runtime:'')+
+  const adapter=available.includes('hud')?runtime
+    .replace('function connect(game){','function connect(game){const hud=kit.hud.mount(game);')
+    .replace('const s=game.state(),','const s=game.state(),ui=hud.refresh(s),'):runtime;
+  const connected=available.includes('commerce')?adapter.replace('function connect(game){',`function connect(game){
+    const shopRoot=document.querySelector('[data-ga-shop]');
+    if(shopRoot&&game.shop){
+      kit.commerce.mount(shopRoot,game.shop).then(()=>{stats.shop='mounted';},fail);
+    }else stats.shop='missing-session';
+`):adapter;
+  const code=(available.some(t=>t!=='effects')?'const config='+JSON.stringify(config)+';\n'+connected:'')+
     (visual?"\nimport {mount} from './effect.mjs';\nmount(document.body,{onUnavailable:e=>console.warn('Effect skipped:',e.message)});\n":'');
   const id=sha256(code).slice(0,20);
   const info={api:name,keys:found.keys,available,pending,entry};

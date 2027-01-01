@@ -1,0 +1,71 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,readFileSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createPlayObserver} from '../lib/creation/play-host.mjs';
+import {installStage} from '../lib/creation/stage.mjs';
+import {replayBook} from '../lib/creation/replay.mjs';
+import {compareRoutes} from '../lib/creation/compare-routes.mjs';
+import {inputEvidence} from '../lib/creation/input-evidence.mjs';
+import {actions,openingSignals} from '../lib/creation/play-signals.mjs';
+
+const frame=(moves,outcome='playing',at=0,level=1)=>({at,state:JSON.stringify({moves,level,outcome})});
+test('first rule signal excludes waits, hover and unchanged inputs. Time alone cannot show understanding',()=>{
+  const s=[frame(0),frame(0),frame(0),frame(0),frame(1,'playing',30200)];
+  const steps=[{point:[2,3]},500,{hover:[10,20]},{key:'a'}];
+  const report=openingSignals(actions(steps,s));
+  assert.equal(report.within30s,false);
+  assert.equal(report.first.accepted,true);
+  assert.deepEqual(report.unchanged,[0]);
+  assert.equal(report.priorInputs,1);
+  assert.equal(inputEvidence({steps,states:s,errors:['x']}).opening,undefined);
+  assert.equal(inputEvidence({steps,states:s,blocked:['url']}).opening,undefined);
+  assert.equal(inputEvidence({steps,states:s},false).opening,undefined);
+  assert.equal(openingSignals(actions(['#a'],[frame(0),{...frame(1),stateTruncated:true}])).first,null);
+  assert.equal(openingSignals(actions([250],[frame(0),frame(1)])).first,null);
+});
+test('loss and retry require a further action, waits and a different checkpoint are insufficient',()=>{
+  const states=[frame(0),frame(1,'lost'),frame(0),frame(1)];
+  const steps=['#bad','#reset','#change'];
+  assert.equal(inputEvidence({steps,states}).recovery.recovered.step,2);
+  assert.equal(inputEvidence({steps:['#bad','#reset',100],states}).recovery.recovered,undefined);
+  const click=[...states.slice(0,2),{state:'{"outcome":"playing","level":1,"clicks":0}'},{state:'{"outcome":"playing","level":1,"clicks":1}'}];
+  assert.equal(inputEvidence({steps,states:click}).recovery.recovered,undefined);
+  const changed=[...states];changed[2]=frame(0,'playing',0,0);
+  assert.equal(inputEvidence({steps,states:changed}).recovery.recovered,undefined);
+});
+test('browser pair replays both tactics after a real cost edit. Inspect measures dispatch, audio, rule and recovery',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'ga-contrast-'));
+  const observer=createPlayObserver(),book=replayBook();
+  t.after(async()=>{await observer.close();rmSync(root,{recursive:true,force:true})});
+  const scene=JSON.parse(readFileSync(new URL('../lib/creation/CODE-ART.md',import.meta.url),'utf8').split('```json')[1].split('```')[0]);
+  scene.levels[0].items[0].cost=3;
+  installStage(root,scene);
+  const entry='game/index.html';
+  const pair=async args=>JSON.parse((await compareRoutes(root,args,book,observer)).content[0].text);
+  const a=await pair({entry,routes:[['#choice-0','#choice-1'],['#choice-1','#choice-2','#choice-1']],frame:false});
+  assert.deepEqual(a.routes.map(r=>r.inputEvidence.outcome),['won','won']);
+  scene.levels[0].items[0].cost=4;
+  writeFileSync(join(root,'game/scene.mjs'),'export default '+JSON.stringify(scene));
+  const b=await pair(a.replayRequest);
+  assert.equal(b.retest.status,'observed');
+  assert.deepEqual(b.retest.routes.map(r=>r.outcomes),[['won','lost'],['won','won']]);
+  assert.deepEqual(b.retest.routes[0].costs.budget,[0,-1]);
+  assert.deepEqual(b.retest.routes[0].levels,[1,1]);
+  const {observations:o,captures}=await observer.observe(root,{entry,profile:true,steps:[
+    {point:[2,340]},{click:'#choice-0',capture:true},{click:'#choice-1',capture:true},'#reset','#choice-1','#choice-2',{click:'#choice-1',capture:true}
+  ]});
+  assert.deepEqual(o.errors,[]);
+  const evidence=inputEvidence(o);
+  assert.equal(evidence.outcome,'won');
+  assert.deepEqual(evidence.opening.unchanged,[0]);
+  assert.equal(evidence.recovery.lost.step,2);
+  assert.equal(evidence.recovery.retry.step,3);
+  assert.equal(evidence.recovery.recovered.step,4);
+  assert.deepEqual(captures.map(c=>c.step),[1,2,6]);
+  const feedback=evidence.feedback.find(f=>f.step===1);
+  assert.ok(feedback.triggers>0);
+  assert.ok(Number.isFinite(feedback.dispatchMs));
+  assert.ok(feedback.changed.includes('moves'));
+});

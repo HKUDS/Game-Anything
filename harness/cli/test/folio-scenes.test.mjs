@@ -7,10 +7,10 @@ const root = new URL('../../reuse/', import.meta.url);
 const readJSON = url => JSON.parse(readFileSync(url, 'utf8'));
 const {modules} = readJSON(new URL('community/index.json', root));
 
-test('Folio visual components include a working entry, preview and verified local dependencies', async () => {
-  const scenes = modules.filter(row => ['scene', 'illustration', 'effect', 'model'].includes(row.kind) && row.id.startsWith('folio-'));
-  assert.ok(scenes.length);
-  for (const row of scenes) {
+test('Folio components include a working entry, preview and verified local dependencies', async () => {
+  const parts = modules.filter(row => row.id.startsWith('folio-'));
+  assert.ok(parts.length);
+  for (const row of parts) {
     const receipt = new URL(row.provenance, root);
     const {files, sha256, license} = readJSON(receipt);
     assert.equal(license, row.license);
@@ -61,4 +61,31 @@ test('Folio models animate finite meshes and toggle their action off again', asy
       model.dispose();
     }
   }
+});
+
+test('Folio music renders stereo audio and plays a loop from the requested offset', async () => {
+  const {create, score} = await import('../../reuse/community/folio-courtyard/index.mjs');
+  const track = create();
+  assert.equal(track.rate, 24000);
+  assert.equal(track.left.length, track.right.length);
+  assert.equal(track.duration, track.left.length / track.rate);
+  assert.deepEqual(track.sections.map(section => section.name), score.order);
+  assert.ok(track.left.some((sample, i) => sample !== track.right[i]));
+  const channels = [];
+  const source = {
+    connect(destination) { assert.equal(destination, context.destination); },
+    start(when, offset) { assert.deepEqual([when, offset], [0, 1.5]); },
+  };
+  const context = {
+    destination: {},
+    createBuffer(count, length, rate) {
+      assert.deepEqual([count, length, rate], [2, track.left.length, track.rate]);
+      return {copyToChannel(data, channel) { channels[channel] = data; }};
+    },
+    createBufferSource() { return source; },
+  };
+  assert.equal(track.play(context, 1.5), source);
+  assert.equal(source.loop, true);
+  assert.equal(channels[0], track.left);
+  assert.equal(channels[1], track.right);
 });

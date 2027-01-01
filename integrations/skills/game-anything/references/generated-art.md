@@ -96,8 +96,31 @@ target device. Keep camera framing and gameplay feedback when reducing shadows o
 ## Offline studio
 
 Run `ga art studio` or `ga art studio --group vehicles --json` to inspect available IDs,
-open search commands and optional generation routes. Preview `art-kits/studio/gallery/`
-on a server rooted at `harness/tools`. Follow the active art line. Review licences before
+open search commands and optional generation routes. From a source checkout, serve the repository
+root and preview `/harness/tools/art-kits/studio/gallery/`. List animated landscapes
+with `--group landscapes`. Pair ink-river with ink-song, lantern-lake with
+lantern-song and alpine-lake with alpine-song. For example, add
+`<audio controls loop data-ga-studio="ink-song"></audio>` beside the visual slot.
+
+For larger scenes, run `ga art studio --group scenes --json`. Choose an ID and
+a new directory. These exports are separate from square canvas slots.
+
+```sh
+ga art studio --scene atlas-lodge --out lodge --models --frames 2 --fps 1 --json
+```
+
+Import create and shots from lodge/scene.mjs in the game. Call create(width,height)
+once, then frame(seconds) on that instance to get the rendered canvas. Keep seconds
+in [0, sum of shots). Call dispose() when leaving. The standalone module includes
+its rendering dependencies. Keep the bundled notices. Enable --models only on
+entries with models=true for static GLB editing. For tracks=true, add --tracks
+to export the packaged procedural mix and any separate tracks using FFmpeg
+(GA_FFMPEG). This does not require pre-rendered videos. Optional frames use headless
+Chromium and write numbered PNGs at the selected cadence. Default exports build
+source without starting Chromium. The marketing tool accepts the same PNG layout.
+A rendered scene alone is preproduction footage. Label gameplay clips separately.
+
+Follow the active art line. Review licences before
 `ga art use`. For custom images follow the recipe and generation steps above. For models
 and audio add the generated anchor and confirm costs before any paid command. Camera
 searches and storyboards supply shot references. Implement the move with the local rig.

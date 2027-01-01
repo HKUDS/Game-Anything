@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
-import {mkdtempSync,mkdirSync,rmSync,symlinkSync,writeFileSync,linkSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,realpathSync,rmSync,symlinkSync,writeFileSync,linkSync} from 'node:fs';
 import {observe,playReceipt,createPlayObserver} from '../lib/creation/play-host.mjs';
 import {replayBook} from '../lib/creation/replay.mjs';
 import {validChord} from '../lib/creation/chords.mjs';
@@ -291,4 +291,37 @@ test('the observer loads translations but keeps project records private',async t
   const {observations:r}=await observe(dir,{entry:'index.html',steps:[200]});
   assert.deepEqual(r.errors,[]);
   assert.equal(r.states.at(-1).text,'Play blue 404');
+});
+
+test('continuous Three.js captures show the current frame after each real input',async t=>{
+  const {dir}=sample(t);
+  const {creationTools}=await import('../../../scripts/creation-tools.mjs');
+  const {default:sharp}=await import('sharp');
+  const receipt=await creationTools(realpathSync(dir)).call('use_part',{id:'three'});
+  assert.ok(!receipt.isError,receipt.content[0].text);
+  writeFileSync(path.join(dir,'game/index.html'),`<!doctype html><style>body{margin:0}</style>
+    <script type="module">
+    import * as T from './part-three/three.module.js';
+    const renderer=new T.WebGLRenderer();
+    document.body.appendChild(renderer.domElement);
+    renderer.setSize(innerWidth,innerHeight);
+    const colors=[0xff0000,0x00ff00,0x0000ff];
+    let index=0;
+    window.onkeydown=()=>index++;
+    renderer.setAnimationLoop(()=>{renderer.setClearColor(colors[index]);renderer.clear()});
+    </script>`);
+  const {observations:o,captures,image}=await observe(dir,{entry:'game/index.html',frame:true,
+    steps:[{capture:true},{key:'Space',capture:true},{key:'Space'}]});
+  assert.deepEqual(o.errors,[]);
+  assert.ok(o.display.engines.includes('three'));
+  assert.deepEqual(captures.map(c=>c.step),[0,1]);
+  for(const [channel,frame] of [...captures,{image}].entries()){
+    const shot=sharp(Buffer.from(frame.image,'base64'));
+    const {width,height,format}=await shot.metadata();
+    assert.equal(format,'jpeg');
+    assert.deepEqual([width,height],[o.viewport.width,o.viewport.height]);
+    const pixel=await shot.resize(1,1).raw().toBuffer();
+    assert.ok(pixel[channel]>240,'expected the new frame, without a stale or blank image');
+    assert.ok(pixel[(channel+1)%3]<15 && pixel[(channel+2)%3]<15);
+  }
 });

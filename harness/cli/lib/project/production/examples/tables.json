@@ -1,0 +1,95 @@
+{
+  "active": 2,
+  "history": [
+    {
+      "source": "sample-1",
+      "sheets": [
+        {
+          "name": "Classes",
+          "columns": [
+            "id:key",
+            "title:text"
+          ],
+          "rows": [
+            [
+              "pilot",
+              "船长"
+            ],
+            [
+              "guard",
+              "守卫"
+            ]
+          ]
+        },
+        {
+          "name": "Gear",
+          "columns": [
+            "id:key",
+            "job:ref@Classes",
+            "attack:int",
+            "rare:bool"
+          ],
+          "rows": [
+            [
+              "foil",
+              "pilot",
+              "6",
+              "true"
+            ],
+            [
+              "coat",
+              "guard",
+              "0",
+              "false"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "source": "sample-2",
+      "sheets": [
+        {
+          "name": "Classes",
+          "columns": [
+            "id:key",
+            "title:text"
+          ],
+          "rows": [
+            [
+              "pilot",
+              "船长"
+            ],
+            [
+              "guard",
+              "守卫"
+            ]
+          ]
+        },
+        {
+          "name": "Gear",
+          "columns": [
+            "id:key",
+            "job:ref@Classes",
+            "attack:int",
+            "rare:bool"
+          ],
+          "rows": [
+            [
+              "foil",
+              "pilot",
+              "7",
+              "true"
+            ],
+            [
+              "coat",
+              "guard",
+              "0",
+              "false"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

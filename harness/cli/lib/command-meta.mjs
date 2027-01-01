@@ -12,13 +12,19 @@ const review = 'host= model= run trusted-package builder= out= finish=';
 const roles = 'host= model= run trusted-package phase= evidence=';
 const judge = 'judge-plan= judge-host= judge-model= judge-ballots= judge-timeout= allow-same-judge-model out= json';
 export const commands = {
+  'design-game': ['[json]', 'Compile a data-only art and gameplay decision into an offline three-chapter game.', 'prompt check lines',
+    'Print the designer contract with --prompt. Add --lines to both the prompt and the build for one key=value per line. Pass one JSON object as an argument or on stdin. Use --check to validate without writing. Example: ga design-game \'{"title":"Sky","subject":"glider","mode":"timing","body":"glider","scenery":"clouds"}\'. Runs a real browser check automatically.'],
+  'refine-game': ['<json>', 'Change the generated game plan and play desktop recovery plus all three chapters on phone.', 'brief',
+    'Use --brief for one browser contact sheet. Pass only changed fields, e.g. {"framing":"portrait","craft":"inlaid","shape":{"eyes":1.12}}. Merges shape and loft. Replaces parts. Keep game mode. Custom code outside the generated plan stays intact.'],
+  'build-game': ['<json>', 'Create editable offline Three.js play in game/ from a short JSON plan.', 'play brief chapters',
+    'From the project root run ga build-game \'{"subject":"owl","mode":"timing","layout":"arc","scenery":"clouds"}\'. For a smooth continuous body add "loft":{"width":3,"height":1,"length":4,"tail":0.7}. For jointed animals use shape and parts. Pick layout for route (trail/rise), timing (arc/duet), switch (orbit/bench/arc) or queue (bench/arc). The full use_part wrapper {"id":"three","game":{...}} also works. Use --chapters --brief for a single browser review with desktop loss, restart and all three phone chapters. Add --brief alone for the shorter contact sheet. Use --play to capture the opening, try loss and restart, check phone progression. Then ga refine-game with just changed fields edits and plays the three chapters. Existing game files are preserved.'],
   ...godotCommands,
   ...unityCommands,
   ...unrealCommands,
   ...productionCommands,
   ...workshopCommands,
   help: ['', 'Show commands and usage.', 'all'],
-  kit: ['<dir> <name>', 'Add scene (offline Three.js), object-storage or pointer-drag to a game. Preserve local edits.', 'json'],
+  kit: ['<dir> <name>', 'Add code2anything (procedural Canvas art, --scene config.json for a playable opening), scene (offline Three.js), object-storage or pointer-drag to a game. Preserve local edits.', 'scene= json'],
   where: ['[dir]', 'Print the installed harness directory, or use --timing with a game directory for observed stage intervals.', 'timing json'],
   start: ['<dir> "<request>"', 'Use --mode native|guided|auto and optional --model. Start a game from the person\'s exact words, or polish an existing game in a folder with ga.json.', 'mode= model= lang= again recipe= trusted-package informed polish-scope= polish-from= json',
     'Run npx --no-install ga next <dir> after each step. For polish, use --polish-scope specified|clarify and override the first affected stage with --polish-from concept|style|slice. Use --again for a second game on the same topic.'],
@@ -102,7 +108,7 @@ export const commands = {
   'assets providers': ['', 'List the generation providers, the media each makes, its key and its parameters.', 'json',
     'Add a provider by putting its file in a GA_PROVIDER_PATH folder.'],
   'art cues': ['<plan>', 'Capture a live cue review or score current visual ballots.', 'ballots= owner='],
-  'art studio': ['', 'List offline assets for data-ga-studio slots, optionally by group.', 'group= json'],
+  'art studio': ['', 'List offline assets or use --group scenes and --scene ID --out NEW to export a scene.', 'group= scene= out= models tracks frames= fps= json'],
   'art recipes': ['', 'List the generated-art recipes (cast, props, backdrop, keyart …).', ''],
   'art bible': ['[<dir>]', 'Write or check the game’s art bible: its own look, specific and not a repeat.', ''],
   'art prompt': ['<dir> <recipe>', 'Build an image-generation prompt from the art bible and a recipe.', 'items= item= scene= zone= cols= rows= name='],
@@ -130,7 +136,8 @@ export const commands = {
     ['[<dir>]', 'Prepare or import an independent review.', review]])),
   'session role': ['<dir>', 'Prepare a studio role session.', roles],
   'project capabilities': ['', 'List installed plugins and creation tools. Filter routes with --brief. Include skills, commands and reuse modules with --all.', 'all brief= json'],
-  'project bind': ['<dir>', 'Bind Web callbacks or native gameplay scripts (--brief, --source). Use --preview, --api <global> or --undo.', 'preview api= brief= source= input= expect= undo json'],
+  'project bind': ['<dir>', 'Bind Web callbacks or native gameplay scripts (--brief, --source). Use --preview, --api <global>, --undo or --upgrade for a verified Web upgrade.', 'preview api= brief= source= input= expect= undo upgrade json'],
+  'project serve': ['', 'Start selected local test services from --input recipe.json with --dir PRIVATE. Simulated payments only. With fleet, --play opens shared local test seats.', 'input= dir= port= supervisors= trade-limit= play play-port= json'],
   'project compose': ['', 'Preview --input recipe.json or --brief text. Inspect an existing game with --dir. Use --out for fresh editable bundles.', 'input= brief= dir= out= trusted-package informed json'],
   'project invoke': ['', 'Run --tool and --operation from --input. Use --out for a new bundle. Trusted art accepts --derive, --blend, --motion and --target, or --model and --low with --trusted-package.', 'tool= operation= input= dir= out= derive blend= motion= target= model= low= trusted-package json'],
   'project inspect': ['<dir>', 'Read project metadata without running scripts.', 'json'],
@@ -192,7 +199,7 @@ const HELP_GROUPS = [
   ['Unreal Engine', Object.keys(unrealCommands)],
   ['Unity editor and runtime', Object.keys(unityCommands)],
   ['Godot editor and runtime', Object.keys(godotCommands)],
-  ['Native projects', ['project capabilities', 'project compose', 'project bind', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
+  ['Native projects', ['project capabilities', 'project compose', 'project serve', 'project bind', 'project invoke', 'project inspect', 'project plan', 'world plan', 'world benchmark', 'project apply', 'project verify', 'project revert', 'project run']],
   ['Mods for games you own', ['mod match', 'mod init', 'mod remix', 'mod plan', 'mod build', 'mod verify', 'mod release']],
 ];
 

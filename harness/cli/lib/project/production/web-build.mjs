@@ -1,5 +1,6 @@
 // Optional peer esbuild. Bundle reviewed local ES modules from the HTML entry point.
 import fs from 'node:fs';
+import {publicAsset} from './compile.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -9,6 +10,9 @@ function check(ok,msg){if(!ok)throw Error(msg);}
 function inside(root,file){
   const abs=path.resolve(root,file);
   check(abs.startsWith(root+path.sep) && fs.realpathSync(abs)===abs,'External or linked input '+file);
+  const relative=path.relative(root,abs).split(path.sep).join('/');
+  publicAsset(relative);
+  check(!/(^|\/)ugc\/(manifest|release)\.json$/i.test(relative),'Compile the verified UGC pair with compile.mjs');
   return abs;
 }
 export async function packageWeb(root,entry,out,{esbuild,previous,publicFiles=[]}={}){

@@ -4,6 +4,11 @@ body { touch-action: manipulation; user-select: none; -webkit-user-select: none;
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #hotspots, #bubbles { position: absolute; inset: 0; pointer-events: none; }
 
+/* Keep Restart away from Resume and from taps in the middle of the paused board. */
+[data-ga-flow-controls] .ga-panel:has([data-ga-ui="resume"]) { text-align: center; }
+[data-ga-flow-controls] .ga-panel button[data-ga-ui="reset"] { float: right; }
+[data-ga-flow-controls] .ga-panel button[data-ga-ui="resume"] { float: left; }
+
 /* World hotspots sit on sockets, fuses and shops; their labels are part of the scene. */
 .hotspot { position: absolute; pointer-events: auto; background: transparent; border: 0; padding: 0; cursor: pointer; color: var(--ga-ink); font: inherit; }
 .hotspot:focus-visible { outline: 3px dashed var(--ga-accent); outline-offset: 3px; }
@@ -60,7 +65,7 @@ body { touch-action: manipulation; user-select: none; -webkit-user-select: none;
 .town { color: var(--ga-accent); }
 .town.over { color: var(--ga-danger); }
 
-.band-bottom { position: fixed; bottom: 0; inset-inline: 0; display: flex; justify-content: flex-end; padding: var(--ga-space-md); pointer-events: none; }
+.band-bottom { position: fixed; bottom: 0; inset-inline: 0; display: flex; justify-content: flex-end; gap: var(--ga-space-sm); padding: var(--ga-space-md); pointer-events: none; }
 .band-bottom button { pointer-events: auto; font-size: var(--ga-type-label); box-shadow: 0 0 18px var(--ga-accent); }
 .coach { position: fixed; max-width: min(calc(100vw - 80px), 24em); font-size: var(--ga-type-readable); pointer-events: none; transform: translate(0, -100%); white-space: pre-line; }
 .coach:empty { display: none; }
@@ -72,12 +77,23 @@ body { touch-action: manipulation; user-select: none; -webkit-user-select: none;
 .result p { font-size: var(--ga-type-readable); }
 .res-buttons { display: flex; gap: var(--ga-space-md); justify-content: center; flex-wrap: wrap; }
 .res-buttons button { font-size: var(--ga-type-label); }
+/* The result occupies the middle of the screen. Keep recent runs below it, clear of the fuse panel. */
+body [data-ga-run-history] {
+  inset: auto auto var(--ga-space-sm) 50%;
+  transform: translateX(-50%);
+  max-height: 22dvh;
+}
+html[data-ga-state="ended"] [data-ga-flow-controls] > button[data-ga-ui="reset"] {
+  top: auto;
+  bottom: var(--ga-space-sm);
+}
 
 #ceremony { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(0); font-size: var(--ga-type-ceremony); pointer-events: none; }
 #ceremony.go { animation: stamp 1400ms var(--ga-ease) both; }
 @keyframes stamp { 0% { transform: translate(-50%,-50%) scale(1.6) rotate(-8deg); opacity: 0; } 20% { transform: translate(-50%,-50%) scale(1) rotate(-3deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1) rotate(-3deg); opacity: 0; } }
 
 @media (max-width: 700px) {
+  body [data-ga-run-history] { bottom: 68px; max-height: 16dvh; }
   .hud-top { display: grid; grid-template-columns: 1fr auto auto; gap: var(--ga-space-xs) var(--ga-space-sm); padding: var(--ga-space-xs) var(--ga-space-sm); align-items: center; }
   .brand { grid-column: 1 / 2; grid-row: 1 / 3; }
   .brand-title { font-size: var(--ga-type-label); }
@@ -103,3 +119,13 @@ body { touch-action: manipulation; user-select: none; -webkit-user-select: none;
 .brand > * { width: fit-content; }
 .brand-sub, .goal { text-shadow: 0 0 6px var(--ga-night), 0 1px 2px var(--ga-night); }
 .prompt, .coach { box-sizing: border-box; }
+
+.hotspot .tag { display: grid; grid-template-columns: auto auto; column-gap: var(--ga-space-xs); line-height: 1.1; }
+.hotspot .tag .verb { grid-column: 1 / -1; }
+.hotspot .tag .preview { grid-column: 1; }
+.hotspot .fuse-tag { padding: calc(var(--ga-border) + var(--ga-border)) var(--ga-space-xs); }
+@media (min-width: 701px) {
+  .hotspot .socket-tag { display: flex; gap: var(--ga-space-sm); }
+}
+.hotspot .tag .limit { grid-column: 2; grid-row: 2; }
+.mood [data-ga-warning] { color: var(--ga-danger); }

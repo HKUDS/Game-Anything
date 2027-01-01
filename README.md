@@ -28,7 +28,7 @@ English · [简体中文](README_zh.md) · [Türkçe](README_tr.md) · [Portugu�
 
 [![Follow on X – Track the latest progress](https://img.shields.io/badge/Follow%20on%20X-Track%20the%20latest%20progress-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[Learn by Playing](#learn-by-playing) · [Build Your Own Game](#make-your-own-game) · [Explore GameHub](#gamehub-build-a-game-submit-a-pr-share-it-with-everyone) · [Quick Start](#quick-start) · [AI Practice](#ai-practice)
+[Learn by Playing](#learn-by-playing) · [Build Your Own Game](#make-your-own-game) · [Explore GameHub](#gamehub-build-a-game-submit-a-pr-share-it-with-everyone) · [Quick Start](#quick-start) · [AI Practice](#ai-practice) · [Partners](#-ecosystem-partners)
 
 </div>
 
@@ -85,7 +85,57 @@ Explore these subjects in [22 browser games][gamehub].
 
 In [Twelve Months at the Bank][play-monetary], you set interest rates. What if you bought stocks after each rate cut? Work with **[Vibe-Trading](https://github.com/HKUDS/Vibe-Trading)**, your personal trading agent, to define entry and exit rules, backtest the strategy, and track it in a paper trading account.
 
+## 🤝 Ecosystem Partners
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="Zhihu AI Works × HKUDS — Knowledge Works">
+</p>
+
+Together with **Zhihu AI Works**, we turn expert knowledge into interactive games.
+
+<details>
+<summary>View the full collaboration poster</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="Zhihu AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+Interested in collaborating on knowledge, learning or game creation? [Get in touch on X](https://x.com/Warren_Wu1).
+
 ## 📰 News
+
+- **2027-01-01** 🎮 **Code2Anything · We’re putting artistic judgment and game development know-how into code so even everyday AI models can make good-looking games.**
+
+  We started rolling out the first version of Code2Anything on December 18. The idea is to turn techniques that artists and game developers refine over years of practice into reusable code that AI models can apply to your ideas.
+
+  This small update to the Harness gives models finer control over how a game looks and feels. Describe the visuals and gameplay in your own words, and the model can use that code to shape characters, give scenes depth, set the lighting and make characters respond promptly to player input. No image generation service is required.
+
+- **2026-12-31** ⚔️ **Could one extra point of attack on your sword turn a loss into a win?** With [10 new tools for game design and content creation](harness/cli/lib/project/production/DESIGN.md), the [Harness](harness/capabilities/README.md) now has **39 tools you can combine**. Ask the Agent to run matchups with your characters and gear, repeat them with the same random seeds after the change, then compare win rates and replay both fights turn by turn.
+
+  🗺️ **Take a dungeon from a design sketch to a player-made remix.** Simulate the core loop and estimate time and cost. Generate a dungeon, move a chest, edit a passage and check the route from entrance to exit. When a player submits a remix, reviewers can inspect the exact map, credits and license before publication.
+
+  📊 **Tune stats in Excel and check them in game.** We raised attack from 6 to 7 and rolled it back to 6. Unity, Godot and Node.js read the same value at every step.
+
+  🎬 **Tell the story of a season.** Run ranked matches and knockout rounds, then replay the winning point. Give NPCs memories of earlier encounters, compare retention in an A/B test and turn gameplay footage into a captioned trailer and a draft store description. [See how the ten tools fit together](harness/cli/lib/project/production/examples/design.json).
+
+- **2026-12-30** 🚀 **From single-player adventures to online multiplayer, from RPGs to virtual reality.** [10 new game development tools](harness/cli/lib/project/production/SERVICES.md) bring the [Harness](harness/capabilities/README.md) to **29 composable tools**. Describe the game you want to make and let the Agent pick the tools it needs, or bring any of them into an existing project.
+
+  ⚔️ **Build an RPG with a full progression system.** Defeat monsters, collect equipment, use items from your inventory and unlock new ways to fight through a skill tree. Add an in-game shop, subscription rewards and achievements. Let players navigate menus with a mouse, keyboard or gamepad and pick up their adventure from a saved game.
+
+  🎧 **Team up with friends and raid a dungeon together.** Add friends, invite teammates and coordinate over party voice chat. Use dedicated servers to synchronize combat and player state, reconnect players, allocate rooms and scale with demand. Combine these tools to build a co-op survival game, a competitive arena or a turn-based strategy game.
+
+  🌍 **Give players something new to discover every day.** Create double-XP weekends, limited-time challenges and seasonal events. Tune enemy difficulty and item drops. Let a small group of players try new rules before introducing them to everyone. Server-side validation, suspicious trade monitoring and automatic rollback help keep the game fair.
+
+  🎬 **Turn a performance into character animation.** Extract body motion from video, combine it with finger movements, facial expressions and root motion, and generate editable Godot animations. Retarget the same performance to different character skeletons for dialogue, combat sequences and cutscenes.
+
+  🥽 **Build a VR puzzle game that players solve with their hands.** Reach for a key, turn an object to find a hidden clue and teleport across the room. Create AR experiences that place virtual objects in real spaces. Test two-handed interactions on your desktop before putting on a headset.
+
+  🎮 **Bring your game to more ways of playing.** Connect Steam achievements, cloud saves and Workshop integrations for player-created content. Prepare controller mappings, user-specific saves and suspend-and-resume behavior for PlayStation, Xbox and Nintendo Switch.
+
+<details>
+<summary>View earlier updates</summary>
 
 - **2026-12-29** 🧩 **One [Harness](harness/capabilities/README.md) for new games and existing projects.** The Agent can now choose from **19 tools**, including [eight production tools](harness/cli/lib/project/production/STUDIO.md) and [all five added on December 28](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Try “3D racing in heavy rain with touch steering and cloud saves”. `ga start` selects physics, weather, touch controls and a local save backend. Use `ga project compose` to generate the same editable files in an existing project. Ask for a meteor shower and the Agent picks one of [30 WebGL2 effects](harness/capabilities/README.md#webgl2-effects) without taking over the game’s controls.
 
@@ -118,9 +168,6 @@ In [Twelve Months at the Bank][play-monetary], you set interest rates. What if y
   🛠️ **Agent API fixes.** In Python, you can reuse an action object after `VecEnv.step_selected()` returns without changing the queued action ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). The JavaScript client now reports the 4 MiB request limit over both stdio and HTTP and continues with the next request ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Thanks to [@asahikiko](https://github.com/asahikiko) for both fixes.
 
   🔒 [Report a vulnerability privately](https://github.com/HKUDS/Game-Anything/security/advisories/new) on GitHub.
-
-<details>
-<summary>View earlier updates</summary>
 
 - **2026-12-26** 🕹️ **Play with friends on different networks.** Start a real-time co-op or turn-based game with `ga online init` and share a temporary invitation link via [Cloudflare or Pinggy](#play-with-a-friend-on-another-computer). Friends join in a browser and have 30 seconds to reconnect. Use [`ga online add`](integrations/skills/ga-online/SKILL.md) to preview multiplayer changes while keeping the original rules and single-player mode. With [`ga environment`](integrations/skills/ga-environment/SKILL.md), package a headless Godot scene or standalone rules as a versioned task and replay the same inputs in JavaScript and Python to check success, failure and the step limit. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 

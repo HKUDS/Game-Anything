@@ -35,6 +35,7 @@ export function creationTurn(status,evidence) {
 const tools=Object.freeze({
   skills:'integrations/skills/ga-game-design/SKILL.md',
   gameHub:'ga next <dir> --media --json | --source ID | --study ID',
+  art:'ga kit <dir> code2anything [--scene config.json] --json · procedural Canvas art, optional playable game',
   components:'ga next <dir> --parts',
   runtime:'ga serve <dir> --json',
   playtest:'ga next <dir> --try JSON | --feedback',

@@ -255,3 +255,62 @@ test('short author hook resets on browser evidence only, with session independen
   await play([{key:'A'}],'{"inputEvidence":{}}');
   await run();await run();await assert.rejects(run(),/Browser checkpoint/);
 });
+
+function levelRoute(...levels){
+  const steps=[],states=[];
+  const record=(level,outcome)=>states.push({state:JSON.stringify({level,outcome})});
+  for(const [level,actions] of levels.entries()){
+    if(level)steps.push('#next');
+    record(level,'playing');
+    actions.forEach((action,i)=>{
+      steps.push(action);
+      record(level,i===actions.length-1?'won':'playing');
+    });
+  }
+  return {steps,states};
+}
+
+test('whole input blocks differ from shared openings and complete cross-level repeats',()=>{
+  const a={key:'a'},b={point:[5,9]};
+  const sample=levelRoute([a,b],[a,b,a,b],[a,b,'#c'],[a,b,'#d'],[a,b]);
+  const e=inputEvidence(sample);
+  assert.deepEqual(e.winningPatterns,[{level:1,period:2,repeats:2},{level:4,fromLevel:0,count:2}]);
+  assert.deepEqual(e.progress.repeatedSolutions,[]);
+  assert.deepEqual(e.warnings,[]);
+  const design=designCheck();
+  const result=design.observe('a','desktop','v1',[e]);
+  assert.match(result.next.join(' '),/Level IDs 0 and 4/);
+  assert.equal(design.observe('a','mobile','v1',[]).winningPatterns,undefined);
+  design.observe('a','desktop','v1',[e]);
+  assert.equal(design.observe('a','desktop','v2',[]).winningPatterns,undefined);
+  for(const steps of [[a,a],[a,b,a,b,a],[a,b,{...a,hold:300},b],[a,b,{hover:[2,3]},a,b]])
+    assert.equal(inputEvidence(levelRoute(steps)).winningPatterns,undefined);
+});
+
+test('count only discrete controls, and only on clean routes with an explicit clear',()=>{
+  const sample=levelRoute(['#a',{click:'#b'},15,{selector:'#a',capture:true},{capture:true},'#b',{wait:50}]);
+  assert.deepEqual(inputEvidence(sample).winningPatterns,[{level:0,period:2,repeats:2}]);
+  assert.equal(inputEvidence(sample,false).winningPatterns,undefined);
+  for(const patch of [{blocked:[{}]},{errors:['timeout']},{states:sample.states.slice(1)}])
+    assert.equal(inputEvidence({...sample,...patch}).winningPatterns,undefined);
+  for(const patch of [{observed:false},{stateTruncated:true},{state:'{'},{state:'{}'},
+    {state:'{"level":0,"outcome":"lost"}'},{state:'{"level":0,"win":false,"outcome":"won"}'}]){
+    const states=sample.states.map((s,i)=>i===1?{...s,...patch}:s);
+    assert.equal(inputEvidence({...sample,states}).winningPatterns,undefined);
+  }
+  for(const end of [{win:true,busy:true},{outcome:'playing'},{outcome:'lost',win:true}]){
+    const states=[...sample.states.slice(0,-1),{state:JSON.stringify({level:0,...end})}];
+    assert.equal(inputEvidence({...sample,states}).winningPatterns,undefined);
+  }
+});
+
+test('a retry, an already solved start and an unobserved level change do not prove reuse',()=>{
+  for(const [index,change] of [[0,{outcome:'won'}],[2,{outcome:'playing'}],[2,{outcome:'lost'}]]){
+    const sample=levelRoute(['#a','#b'],['#a','#b']);
+    sample.states[index].state=JSON.stringify({level:0,...change});
+    assert.equal(inputEvidence(sample).winningPatterns,undefined);
+  }
+  const retry=levelRoute(['#a','#b'],['#a','#b']);
+  for(const s of retry.states)s.state=JSON.stringify({...JSON.parse(s.state),level:0});
+  assert.equal(inputEvidence(retry).winningPatterns,undefined);
+});

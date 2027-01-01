@@ -1,5 +1,17 @@
 {
   "version": 1,
+  "launchAudio": [
+    {
+      "id": "circuits",
+      "sha256": "eeb8330824d0a1ac7c14f3032053557b6313260123def2eb9d3ebfbc2a305ac7",
+      "bytes": 3728
+    },
+    {
+      "id": "ecology",
+      "sha256": "44ac4beb01d5dd7f96e954bcc68625a3a3380866aa2e45b67093ddebbe274830",
+      "bytes": 5183
+    }
+  ],
   "games": [
     {
       "id": "os-clinic",

@@ -1,5 +1,7 @@
 // A model can play before it has written a test or decided what counts as
 // success. Replays describe the public game. They never grant a gate receipt.
+import {inputEvidence} from './input-evidence.mjs';
+import {retest} from './play-signals.mjs';
 import {playChord,validChord} from './chords.mjs';
 import {move} from './experience.mjs';
 export {sessionText} from './experience.mjs';
@@ -84,10 +86,19 @@ async function frame(page) {
     const lines=document.body.innerText.split(/\n/).map(x=>x.trim().slice(0,150)).filter(Boolean).slice(0,70);
     const motion=document.querySelector('canvas[data-motion]')?.dataset.motion;
     if(motion)lines.push('xyz · '+motion.slice(0,150));
-    // A game may publish its own inspectable JSON without allowing the tool to
-    // invoke game code. This is author-supplied data, separate from the image.
+    // Prefer published JSON over the optional in-page state hook. Both are
+    // author-supplied observations, independent of the captured image.
     const published=document.querySelector('script[type="application/json"][data-ga-state]');
     let state;
+    if(!published){
+      try{
+        const value=typeof window.__GA__?.state==='function'?window.__GA__.state():window.gameState;
+        if(value!==undefined){
+          const json=typeof value==='string'?value:JSON.stringify(value);
+          state=json.length<=16384?JSON.parse(json):{unavailable:'Published state exceeds 16384 characters'};
+        }
+      }catch{state={unavailable:'Invalid published state JSON'}}
+    }
     if(published) {
       const text=published.textContent;
       if(text.length>16384) state={unavailable:'Published state exceeds 16384 characters'};
@@ -247,6 +258,12 @@ function describe({build,viewport,plan,session,routes},before) {
       const steps=plan[r.name];
       const matched=before?.routes.find(old=>JSON.stringify(before.plan[old.name])===JSON.stringify(steps));
       const report=view(r,matched,steps);
+      const evidence=route=>inputEvidence({steps,errors:route.errors,states:route.states.map(s=>({
+        ...s,text:s.lines.join('\n'),stateError:s.stateError||s.state?.unavailable,
+        state:typeof s.state==='string'?s.state:JSON.stringify(s.state)
+      }))});
+      report.inputEvidence=evidence(r);
+      if(matched)report.retest=retest(evidence(matched),report.inputEvidence);
       if(matched) {
         const old=view(matched);
         report.events.forEach((e,i)=>{

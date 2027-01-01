@@ -46,6 +46,7 @@ export function inspectKit(root,flow,options={}){
     check(stat(path.join(root,'production'))?.isDirectory()&&stat(dir)?.isDirectory(),'Missing creation kit');
     for(const name of ['recipe.json','build.json'])check(stat(path.join(dir,name))?.isFile(),'Missing '+name);
     const recipe=read(path.join(dir,'recipe.json'));
+    if(options.upgrade)return upgradeBrowser(root,base,dir,recipe,options.preview);
     const generated=prepare(recipe,projectHost(),{dir:recipe.project?root:undefined,inspect:true});
     const {summary,results,web}=generated;
     const saved=read(path.join(dir,'build.json'));
@@ -89,6 +90,92 @@ export function inspectKit(root,flow,options={}){
     catch(e){kit.callbacks={state:'unavailable',action:e.message};}
     return kit;
   }catch(e){return {directory:base,state:'unavailable',action:e.message};}
+}
+
+// An older kit may have been produced by a different compiler version.
+// Only archive an exact, linked public runtime with a verified source snapshot.
+function upgradeBrowser(root,base,dir,recipe,preview){
+  const game=path.join(root,'game'),target=path.join(game,'ga-tools');
+  check(stat(game)?.isDirectory()&&stat(target)?.isDirectory(),'Missing local game tools');
+  check(!recipe.project&&!stat(path.join(dir,'engine.json')),'Review project-derived kits and private engine bindings separately');
+  const verified=localKitFiles(root);
+  check(verified.has(base+'/callbacks.json'),'Changed or missing managed link. Preserve local files.');
+  const record=read(path.join(dir,'callbacks.json'));
+  check(/^[a-f0-9]{20}$/.test(record.id),'Expected an active managed link');
+  const saved=read(path.join(dir,'build.json'));
+  const browser=saved.builds.filter(({tool,files})=>files.includes(builders[tool].browser)).map(b=>b.tool);
+  const files=['index.mjs',...browser.map(tool=>builders[tool].browser)];
+  for(const name of files){
+    const src=base+'/web/'+name;
+    const file=path.join(target,name);
+    check(verified.has(src)&&stat(file)?.isFile()&&stat(file).nlink===1&&
+      fs.readFileSync(file).equals(fs.readFileSync(path.join(root,src))),'Edited module '+name);
+  }
+  const callback='callbacks-'+record.id+'.mjs';
+  files.push(callback);
+  const names=fs.readdirSync(target);
+  check(names.length===files.length&&files.every(f=>names.includes(f))&&
+    stat(path.join(target,callback))?.nlink===1,'Unmanaged files in game/ga-tools. Keep them in place.');
+  const info={directory:base,browser,state:'installed'};
+  const plan=callbacks(root,info,recipe);
+  check(plan.state==='linked'&&!plan.engine,'Expected a verified public callback');
+  const prepared=prepare(recipe,projectHost(),{dir:recipe.project?root:undefined,inspect:true});
+  prepared.summary.defaults=saved.builds.map(b=>b.tool).filter(t=>saved.defaults?.includes(t));
+  const next=idOf(prepared.summary);
+  const destination=kit(next);
+  check(JSON.stringify(prepared.summary.browser)===JSON.stringify(browser)&&
+    prepared.web.length===files.length-1&&prepared.web.every(f=>files.includes(f.name)),
+    'Browser modules changed. Review the new recipe separately.');
+  const report={...info,files,entry:record.entry,destination};
+  if(base===destination)return {...report,state:'current'};
+  check(!stat(path.join(root,destination)),'New version already staged. Review it before switching.');
+  if(preview)return {...report,state:'ready'};
+  const production=path.join(root,'production');
+  const lock=path.join(production,'flow.json.lock');
+  fs.mkdirSync(lock);
+  try{
+    const flowFile=path.join(production,'flow.json');
+    const prior=fs.readFileSync(flowFile,'utf8'),flow=JSON.parse(prior);
+    check(kit(flow.creationKit)===base,'Creation round changed');
+    check(!stat(path.join(root,destination)),'New version already staged. Review it before switching.');
+    const archive=fs.mkdtempSync(path.join(path.dirname(root),'.ga-retired-'));
+    const receipt=path.join(dir,'callbacks.json'),savedReceipt=path.join(archive,'callbacks.json');
+    const old=path.join(archive,'ga-tools'),fresh=path.join(archive,'new');
+    fs.mkdirSync(fresh);
+    for(const f of prepared.web)fs.writeFileSync(path.join(fresh,f.name),f.content,{flag:'wx'});
+    fs.copyFileSync(path.join(target,callback),path.join(fresh,callback));
+    const staged=path.join(archive,'kit');
+    emit(staged,prepared);
+    fs.copyFileSync(receipt,path.join(staged,'callbacks.json'));
+    flow.creationKit=next;
+    const draft=path.join(archive,'flow.json');
+    fs.writeFileSync(draft,JSON.stringify(flow,null,2)+'\n');
+    check(callbacks(root,info,recipe).state==='linked'&&fs.readFileSync(flowFile,'utf8')===prior,'Binding changed during upgrade');
+    let movedKit=false;
+    fs.renameSync(target,old);
+    try{
+      check(fs.readdirSync(old).length===files.length&&files.every(name=>{
+        const file=path.join(old,name);
+        const expected=name===callback?path.join(fresh,callback):path.join(dir,'web',name);
+        return stat(file)?.isFile()&&fs.readFileSync(file).equals(fs.readFileSync(expected));
+      }),'Files changed during upgrade');
+      fs.renameSync(receipt,savedReceipt);
+      check(fs.readFileSync(savedReceipt,'utf8')===JSON.stringify(record),'Link changed during upgrade');
+      fs.renameSync(fresh,target);
+      check(!stat(path.join(root,destination)),'Destination changed during upgrade');
+      fs.renameSync(staged,path.join(root,destination));
+      movedKit=true;
+      check(fs.readFileSync(flowFile,'utf8')===prior,'Round changed during upgrade');
+      fs.renameSync(draft,flowFile);
+    }catch(error){
+      if(movedKit)fs.renameSync(path.join(root,destination),staged);
+      if(stat(savedReceipt)&&!stat(receipt))fs.renameSync(savedReceipt,receipt);
+      if(stat(target)&&!stat(fresh))fs.renameSync(target,fresh);
+      if(!stat(target))fs.renameSync(old,target);
+      throw error;
+    }
+    return {...report,state:'upgraded',archive:path.relative(root,archive)};
+  }finally{fs.rmdirSync(lock);}
 }
 
 export function projectKit(root,options){

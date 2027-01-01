@@ -61,7 +61,7 @@ function manifestFor(theme, locales, knowledge, levels, config, pack, options) {
     templateStyle: { pack: pack.id, version: pack.version, status: 'preview' },
     onboarding: { firstAction: 'card-0' },
     firstlook: Object.fromEntries(Object.entries(locales).map(([lang, local]) => [lang, {
-      about: local.rules, goal: [local.goal], firstAction: [local.first], confirmed: [local.confirm], nextAction: [local.next],
+      about: local.rules.split(/(?<=[.。])\s*/u).filter(Boolean), goal: [local.goal], firstAction: [local.first], confirmed: [local.confirm], nextAction: [local.next],
     }])),
     anim: { cases: ['card-0', 'card-1', 'card-2'].map((action) => ({ id: action, seed: 1, prefix: [], action })) },
     life: { cast: 'ensemble', dialogue: 'none', depth: 'flat' },

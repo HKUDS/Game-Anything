@@ -20,7 +20,7 @@
   "act.end-season": "End season",
   "act.hay": "· herd fed",
   "act.next": "Next",
-  "prompt.cull-deer": "Too many deer for this grass. Thin the herd.",
+  "prompt.cull-deer": "Thin the herd to save grass.",
   "prompt.restore-meadow": "Now replant the bare ground.",
   "prompt.end-season": "End the season and watch.",
   "confirmed.cull-deer": "Herd thinned by {n}.",

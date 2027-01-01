@@ -42,8 +42,8 @@
     { id: 'blend', pool: ['marsh', 'zinc', 'chlorate', 'peroxide'], target: [2, 3], yields: [75, 80], pace: 0.64, bonus: 10 },
     { id: 'climax', pool: ['propane', 'ethane', 'rust'], target: [3, 4], yields: [60, 80], pace: 0.74, bonus: 12, tight: true },
   ];
-  // Warm-up rung used only by the headless task ladder (difficulty 1): one fixed one-jar recipe.
-  const STARTER = { id: 'starter', pool: ['chlorate'], target: [1, 1], yields: [100], locked: true, exact: true, patience: 5, bonus: 4 };
+  // Warm-up rung used only by the headless task ladder (difficulty 1): one pre-balanced recipe.
+  const STARTER = { id: 'starter', pool: ['chlorate', 'peroxide'], target: [1, 3], yields: [100], locked: true, exact: true, pace: 0.5, bonus: 4 };
   const START_COINS = 12;
 
   const atomsOf = (f) => EL.map((e) => F[f][e] || 0);
@@ -75,7 +75,9 @@
     const coef = o.locked ? R.bal.slice() : R.bal.map(() => 1);
     const { need, cost } = plan(o);
     const minActions = (o.locked ? 0 : distance(o, coef)) + need.reduce((s, n) => s + n, 0) + 1;
-    o.patience = B.patience || Math.ceil(minActions / B.pace);
+    // A starter has one jar. Customers differ in how many turns they
+    // allow for choosing when to fire, even for the same amount.
+    o.patience = beat === 'starter' ? minActions + t.int(2, 9) : Math.ceil(minActions / B.pace);
     o.pay = cost + B.bonus;
     o.stock = need.map((n) => (B.exact ? n : B.tight ? n + 1 : n + 5));
     o.coef = coef;
@@ -229,8 +231,11 @@
         return [S.poured[Number(arg)] >= need[Number(arg)] ? 'K2:violate' : 'K2:follow'];
       }
       if (kind === 'fire') {
-        if (!balanced(S)) return ['K1:violate'];
-        const tags = ['K1:follow'];
+        // The lever commits the chosen dials. A locked recipe gives no
+        // opportunity to act on the balance reading.
+        const tags = o.locked ? [] : [beamTilt(S) === 0 ? 'K4:follow' : 'K4:violate'];
+        if (!balanced(S)) return ['K1:violate', ...tags];
+        tags.push('K1:follow');
         const { theo, actual } = yieldNow(S);
         if (o.yield < 100 && theo >= o.target - 1e-9) tags.push(actual >= o.target - 1e-9 ? 'K3:follow' : 'K3:violate');
         return tags;
@@ -267,7 +272,7 @@
         + ' pour-i adds 1 mol of reagent i; up-i/down-i turn dial i; fire runs the recipe (an unbalanced recipe misfires); wait passes.';
     },
     task({ difficulty }, random) {
-      // Ladder: 1 = one fixed one-jar recipe; 2 = two orders with balancing; 3 = three orders with
+      // Ladder: 1 = one pre-balanced recipe; 2 = two orders with balancing; 3 = three orders with
       // yields; 4 = four orders with bigger recipes, yields and tight stock.
       const ladder = { 1: ['starter'], 2: ['teach', 'balance'], 3: ['balance', 'ratio', 'yield'], 4: ['ratio', 'yield', 'blend', 'climax'] }[difficulty];
       return { beats: ladder, seed: Math.floor(random() * 0xffffffff) >>> 0 };

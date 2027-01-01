@@ -1,3 +1,6 @@
+import {argsForPlan,designHeader,refineGame,artChoices} from '../harness/cli/lib/creation/refine-game.mjs';
+import {gameSchema,gamePlan} from '../harness/cli/lib/creation/game-plan.mjs';
+import {stageId,art,sceneSchema,installStage} from '../harness/cli/lib/creation/stage.mjs';
 import {declaredGameImports} from '../harness/cli/lib/creation/play-diagnosis.mjs';
 import {browserMedia} from '../harness/cli/lib/creation/agx.mjs';
 import {studioContext} from '../harness/cli/lib/creation/studio.mjs';
@@ -12,15 +15,52 @@ import {catalog,install,gameFolder,failure} from './community-host.mjs';
 import {regularFile,sha256} from '../harness/cli/lib/reuse-files.mjs';
 import {VERSION} from '../harness/core/version.mjs';
 
+// Parse only. Keep ordinary ES modules (including imports) unchanged. When a
+// local name shadows a provided helper, isolate the sketch and expose only its
+// input and frame callbacks. Never evaluate submitted code in the host.
+async function sketchModule(study,source,header=""){
+  const {parse}=await import('acorn');
+  const shell=readFileSync(new URL('sketch.mjs',study),'utf8');
+  const build=body=>header+shell.replace('/* INSERT */',()=>body);
+  const check=code=>parse(code,{ecmaVersion:'latest',sourceType:'module'});
+  const plain=build(source);
+  try{
+    check(plain);
+    return plain;
+  }catch(original){
+    const isolated=build(`let press,frame;
+{
+${source}
+  connect(typeof press==='function'?press:null,typeof frame==='function'?frame:null);
+}
+function connect(input,step){press=input;frame=step}`);
+    try{
+      check(isolated);
+      return isolated;
+    }catch{
+      throw Error('Check the sketch before installing: '+original.message);
+    }
+  }
+}
+
+// Source in a JSON string can expand on escaping. The host still enforces
+// its separate 65536-character line limit, including metadata and escapes.
+const sketchLimit=32768;
+const sketchFiles=['direction.mjs','compose.mjs','anatomy.mjs','rig.mjs','world.mjs','visibility.mjs'];
 const schema=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
 const shelf=communityParts();
 const byId=new Map(shelf.map(row=>[row.id,row]));
 const extensionIds=[...byId.keys()];
 const parts=[
   {name:'find_parts',description:'Use titles for a compact offline shortlist of named parts in one call, or query for discovery. By default, try the skill-designed game first. Search for a specific shortcoming, a comparison candidate or an explicitly requested part. Replay the same inputs before keeping a change. Pass tryPreview to preview_part. Copy import into your entry and follow resolve. Local search includes a dated GameHub index. Indexed IDs need a download only when selected. online:true sends only query to AGX, optional for offline games.',inputSchema:schema({titles:{type:'array',items:{type:'string',maxLength:120},minItems:1,maxItems:24},query:{type:'string',maxLength:120},online:{type:'boolean'}})},
-  {name:'use_part',description:'Install editable source with license, dependencies and imports in game/. Offline Three.js is available as three or scene (with physics). Returns optional GameHub imports resolved locally on play. Only remote IDs require network. Never overwrites files.',
+  {name:'use_part',description:'Install editable source with license, dependencies and imports in game/. For a new 3D game use id three with game:{subject,mode,layout,scenery}. Installs editable three-level play and previews the first move. Design each hero from shape and parts. Then call use_part again with id three and refine:{changed fields} to edit and play all chapters. Try timing duet for two sides, arc for five. Choose route trail/rise, switch orbit/bench/arc, queue bench/arc. For custom mechanics use sculpt:true and sketch. For Canvas use code2anything. Include scene for an editable playable plan, catch or sequence game. Omit scene for a Canvas renderer with your own rules. Offline Three.js is available as three or scene (with physics). Returns optional GameHub imports resolved locally on play. Only remote IDs require network. Never overwrites files.',
     inputSchema:schema({
-      id:{type:'string',maxLength:120,description:'three, scene or an ID from find_parts'},
+      game:gameSchema,
+      refine:{type:'object',description:'With id three alone after creation, pass only changed game fields like {framing:"portrait",shape:{eyes:1.08}}. Merges shape and loft, replaces parts. Edits the generated plan and plays loss, retry and three levels.'},
+      scene:sceneSchema,
+      sculpt:{type:'boolean',description:'Only for a custom mechanic outside route, timing, switch and queue. For three only. Install editable details.mjs and return a tiny interactive HTML study instead of catalog suggestions. Add sketch on a blank project for an authored first move.'},
+      sketch:{type:'string',maxLength:sketchLimit,description:'With three and sculpt:true on a blank project. Supply a few lines of your own browser JS including function press(x,y,key){}. Writes game/index.html and game/sketch.mjs. Optional frame(t,dt) in seconds. For 3D use design_reading specialty threejs. art.compose provides staging, forms, grip and impact. Use stage.creature for animals, stage.actor for upright characters. art.pick(x,y,[mesh]) returns the nearest supplied root or null. T or THREE, scene, joint, finish, oval, panel, link, solid, seam, say(text) and state are ready. Full sizes. Visible span 6.'},
+      id:{type:'string',maxLength:120,description:'code2anything, three, scene or an ID from find_parts'},
       query:{type:'string',maxLength:120,description:'Optional design need for three or scene. Rank local imports without downloading or adding them.'},
       include:{type:'array',description:'Optional bundled GameHub IDs from search or localImports. Each returns a working import and preview path.',items:{type:'string',maxLength:120},uniqueItems:true}
     },['id'])}
@@ -97,6 +137,8 @@ async function find({query='',online=false}){
   const items=rows.slice(0,6).map(({id,entry,description,api,license,source,sourceName,dependencies,notes,demo,sourceId})=>({
     id,entry,...(bundles.has(sourceId)&&{archiveId:sourceId,sha256:bundles.get(sourceId).sha256}),origin:sourceId&&!sourceId.startsWith('local-')?'GameHub':'local',sourceName,dependencies,description,
     api:String(api??'').slice(0,260),license,source,...(demo&&{preview:true}),...(notes&&{limits:notes.slice(0,190)})}));
+  if(/code2anything|procedural (?:art|scene)|game art|illustration|代码美术|程序化场景|游戏美术/i.test(query))
+    items.unshift({...art,take:{tool:'use_part',id:stageId}});
   const result={query,items,...(engines.length&&{engines})};
   if(!online){
     const language=/\p{Script=Han}/u.test(subject)?'zh':'en';
@@ -361,6 +403,8 @@ export function creationTools(ws,player){
               titles.some(t=>typeof t!=='string'||!t.trim()||t.length>120))throw Error('Supply only titles, 1 to 24 local titles or IDs.');
             const items=[],missing=[];
             for(const title of new Set(titles.map(t=>t.trim()))){
+              const stage=title===stageId&&art;
+              if(stage){items.push({...stage,title,license:'MIT'});continue;}
               const matches=shelf.filter(r=>r.id===title||r.sourceName===title);
               if(!matches.length)missing.push(title);
               for(const {id,sourceName,description,license,previewSteps} of matches){
@@ -373,7 +417,7 @@ export function creationTools(ws,player){
             return {content:[{type:'text',text:JSON.stringify(shortlist)}]};
           }
           result=await find(args);
-          result.items=result.items.filter(item=>fits(item.id,result.query));
+          result.items=result.items.filter(item=>item.take||fits(item.id,result.query));
           const hits=needMatches(result.query);
           for(const row of result.items){
             const source=byId.get(row.id);
@@ -391,6 +435,7 @@ export function creationTools(ws,player){
           }
           recentNeeds=hits;
           for(const row of result.items){
+            if(row.take)continue;
             row.inspect=inspectSource(row);
             delete row.entry;
             recall(row,archiveKey(row));
@@ -399,19 +444,111 @@ export function creationTools(ws,player){
             offers.set(row.id,row.sha256);
             recall(row,'agx-'+row.id+'@'+row.sha256);
           }
-          result.items.sort((a,b)=>Number(b.id===result.query)-Number(a.id===result.query)||
+          result.items.sort((a,b)=>Number(!!b.take)-Number(!!a.take)||Number(b.id===result.query)-Number(a.id===result.query)||
             Number(!!b.effect&&hits.has(b.id))-Number(!!a.effect&&hits.has(a.id))||observedFirst(a,b));
           result.agx?.items?.sort(observedFirst);
         }
         else if(name==='use_part'){
+          if(args.refine!==undefined){
+            if(args.id!=='three'||Object.keys(args).length!==2)throw Error('Use id three and refine alone.');
+            return await refineGame(ws,args.refine,observer);
+          }
+          let build;
+          if(args.game!==undefined){
+            if(args.id!=='three'||args.sketch!==undefined||args.scene!==undefined||args.sculpt===false)
+              throw Error('Use game with id three alone. For a custom sketch omit game.');
+            build=gamePlan(args.game);
+            args={...args,sculpt:true,sketch:`import {startGame} from './gameplay.mjs';
+// Edit the plan at the top. The body, UI and levels are already playable.
+// shape changes silhouette, gaze (round, almond, dot, display) and expression, coat/trim/accent set colors. accessory:true adds equipment.
+// For an extra part use {kind:'fin',at:'shoulder',side:'left',length:.5,spread:.6}.
+// loft: one continuous body. shape.tail: brush, fan, fork, tuft, ringed or short. queue cargo: basket, crate, machine or auto.
+// craft: auto, carved, inlaid or plain. framing: auto, portrait or tableau. accessory:true adds equipment.
+// ridge climate: frost, temperate or dry. finish: satin, paint or enamel.
+// timing layout: duet = 2 safe sides and 1 danger, arc = 5 targets. pace .7–1.35. contact:'catch' follows the hand.
+// For queue orders use three arrays of [duration,deadline,release] jobs. Space waits one hour.
+// Level 2 changes the decision. Retry restarts this level. No need to implement either again.
+// Optional startGame hook: arrangeScene({slots,hero,portrait}) returns {slots,hero,yaw,elevation}.
+// Keep rule order and test both aspects. state.route exposes legal, minSteps and canFinish.
+// Add custom details here. All dimensions are in local units. Never re-copy the engine.
+function setup({hero,board,stage}){
+  // Attach detail to hero?.root or board.roots[i] once. No hero on a device.
+  // Helpers are in scope. Local +y up, +z forward. Use full dimensions.
+  // For timing/route only, design your own pickup (auto-fit, keeps the catch):
+  // board.model((g,i)=>{
+  //   oval(g,finish(0x387990),[0,0,0],[1,.7,.6]);
+  //   panel(g,finish(0xffdb70,.35,.5),[0,0,.26],[.52,.16,.16]);
+  // });
+}
+function animate({hero,board,state},t,dt){
+  // Seconds. For each new state.event.id, read kind hit/move/miss/lost/won/reset
+  // and zero-based index. state.slots[i].kind and state.links describe the board.
+  // Animate part transforms here. Leave input, state, layout and rules unchanged.
+}
+const session=startGame({T,kit,art,plan,state,canvas,setup,animate});
+art.afterView=session.project;
+function press(x,y,key){session.press(x,y,key)}
+function frame(t,dt){session.tick(t,dt)}`};
+          }
+          const files=build?[...sketchFiles,'gameplay.mjs','composition.mjs','cast.mjs','mantle.mjs','chassis.mjs','loft.mjs','pieces.mjs','rules.mjs','habitat.mjs','scenography.mjs','vista.mjs','weather.mjs','instruments.mjs','edifice.mjs','biota.mjs','finish.mjs','interface.mjs','sculpt.mjs']:sketchFiles;
           if(args.query!==undefined&&(!['three','scene'].includes(args.id)||typeof args.query!=='string'||args.query.length>120))
             throw Error('Use a short local query with three or scene.');
           const include=args.include??[];
+          if(args.sculpt!==undefined&&typeof args.sculpt!=='boolean')throw Error('sculpt must be true or false');
+          if(args.sculpt&&(args.id!=='three'||include.length||args.query!==undefined))
+            throw Error('Use sculpt:true with id three alone');
+          const study=new URL('../integrations/skills/ga-threejs/references/',import.meta.url);
+          let module;
+          if(args.sketch!==undefined){
+            if(!args.sculpt||typeof args.sketch!=='string'||!args.sketch.trim()||args.sketch.length>sketchLimit)
+              throw Error('Use id three and sculpt:true. Pass at most '+sketchLimit+' characters of JS, then extend game/sketch.mjs directly.');
+            module=await sketchModule(study,args.sketch,build?designHeader+argsForPlan(build.plan)+'\n':'');
+            for(const file of ['index.html','sketch.mjs',...files]){
+              if(lstatSync(join(gameFolder(ws),file),{throwIfNoEntry:false}))
+                throw Error('Preserving game/'+file+'. Edit the existing project directly.');
+            }
+          }
+          const helper=args.sculpt&&join(gameFolder(ws),'details.mjs');
+          const source=helper&&Buffer.concat([readFileSync(new URL('details.mjs',study)),
+            Buffer.from('\n/*\n'+readFileSync(new URL('../LICENSE',import.meta.url),'utf8')+'*/\n')]);
+          const priorHelper=helper&&lstatSync(helper,{throwIfNoEntry:false});
+          if(priorHelper&&(!priorHelper.isFile()||!readFileSync(helper).equals(source)))
+            throw Error('Preserving game/details.mjs. Keep your edits and use the existing module.');
           if(!Array.isArray(include)||include.length&&(!['three','scene'].includes(args.id)||
               new Set(include).size!==include.length||include.some(id=>!extensionIds.includes(id))))
             throw Error('Choose distinct bundled Three.js parts with three or scene.');
-          result=(include.length?existingPart(args.id):undefined)??await take(ws,args.id,offers.get(String(args.id).replace(/^part:/,'')));
-          if(include.length){
+          if(args.scene!==undefined&&args.id!==stageId)throw Error('Use scene with code2anything.');
+          result=args.id===stageId?installStage(ws,args.scene):(include.length||args.sculpt?existingPart(args.id):undefined)??await take(ws,args.id,offers.get(String(args.id).replace(/^part:/,'')));
+          if(args.sculpt){
+            if(!priorHelper)writeFileSync(helper,source,{flag:'wx'});
+            if(args.sketch!==undefined){
+              // Never evaluate author code on the host or interpolate it into HTML.
+              const notice=readFileSync(new URL('../LICENSE',import.meta.url),'utf8');
+              for(const file of files)writeFileSync(join(gameFolder(ws),file),readFileSync(new URL(file,study),'utf8')+'\n/*\n'+notice+'*/\n',{flag:'wx'});
+              writeFileSync(join(gameFolder(ws),'sketch.mjs'),module,{flag:'wx'});
+              writeFileSync(join(gameFolder(ws),'index.html'),readFileSync(new URL('sketch.html',study)),{flag:'wx'});
+            }
+            result.study={helper:'game/details.mjs',license:'MIT',next:'Write a small game/index.html now. Adapt the shape and input below to the brief. Run a move before expanding. This example is a construction exercise only.',
+              api:'solid(parent,geometry,material,centre,fullSize,rotationXYZ). Angles in radians. oval(parent,material,centre,fullSize), panel(parent,material,centre,fullSize,bevel), link(parent,material,start,end,radius), seam(parent,material,points,radius). All positions local. Check sight(mesh) after view().',
+              inspect:'inspect_scene on game/index.html?sculpt=left and ?sculpt=above checks connections. Remove the query to play. See arm.act in .agents/skills/ga-threejs/references/first-contact.mjs for a moving contact point.',
+              html:readFileSync(new URL('first-frame.html',study),'utf8')};
+            if(args.sketch!==undefined){
+              delete result.study.html;
+              result.study.entry='game/index.html';
+              result.study.runtime='Three.js core is the sole library. Keep the editable local modules alongside sketch.mjs. No external libraries or downloads beyond Three.js core.';
+              result.study.next='Run play_game now. Edit game/sketch.mjs in small steps. Keep the working loop. Check phone and inspect_scene after each change. art.compose provides local lighting, props, joints and focus checks. For faces use art.actor. Preserve the playable canvas and stable level identifiers.';
+            }
+            if(build){
+              result.study={entry:'game/index.html',...build,license:'MIT',
+                decisions:{
+                  route:'Jump one or two. The second path needs a key. The third rewards backtracking. state.route has legal and minSteps.',
+                  timing:'Align then tap. Level 2 offers double or singles. Level 3 needs a key and return. In play_game use {waitForCursor:1} then {key:"2"} to aim at slot 2 (zero-based cursor, one-based keys). Choose a safe slot. Wall-clock delays drift.',
+                  switch:'Follow the visible links. The first line wraps in chapter two. Chapter three changes neighbors.',
+                  queue:'Duration / time left. +N = arrival in N. Space waits one unit. The character considers multiple options and reacts to zero slack. Default orders include staggered arrivals and a changed priority.'
+                }[build.plan.mode],
+                next:'This is the full editable game. Check the brief against the frames. Adjust a specific mismatch in const plan in game/sketch.mjs. shape and parts control the actor, finish, detail, interface and light style the shot. Play the changed entry once on phone using play_game and report the actual controls, changes and any gaps. For a missing rule edit only its function. Keep the other modules intact.'};
+            }
+          }else if(include.length){
             result.included=[];
             for(const id of include){
               try{
@@ -423,6 +560,7 @@ export function creationTools(ws,player){
               }
             }
           }else if(args.id==='three'||args.id==='scene'){
+            if(args.id==='three')result.sculpt='For complete original play on a blank project pass game:{subject,mode} with id three. Use sculpt:true with a sketch for custom mechanics requiring your own rules.';
             const needs=args.query?needMatches(args.query):recentNeeds;
             result.localImports={
               resolution:'Optional static imports in game/index.html or a sibling entry module. play_game or inspect_scene installs only imported local files with notices. No fetch.',
@@ -446,6 +584,51 @@ export function creationTools(ws,player){
         const menu=result.localImports;
         if(menu?.modules.length)menu.guide=localGuide(menu.modules);
         try{result.evidence=context.record(name,result);}catch{result.warning='Local evidence unavailable';}
+        // Only a freshly generated complete game gets this scoped preview.
+        // Reuse the native host browser. No player invite, replay credit or gate result.
+        if(name==='use_part'&&args.game&&result.study?.plan&&observer?.observe){
+          // The generated source exists before the preview. Keep its edit
+          // location even if the browser fails, without claiming play credit.
+          result.study.edit={file:'game/sketch.mjs',target:argsForPlan(result.study.plan)};
+          const images=[];
+          try{
+            const {firstSteps,describeMove,phoneSteps,inspectProgress}=await import('../harness/cli/lib/creation/play-check.mjs');
+            const steps=firstSteps(result.study.plan);
+            const {observations,image,captures}=await observer.observe(ws,{
+              entry:'game/index.html',device:'desktop',steps,frame:true
+            });
+            result.study.play=describeMove(observations,steps);
+            for(const data of [captures[0]?.image,image])if(data)images.push({type:'image',mimeType:'image/jpeg',data});
+            if(result.study.play.complete){
+              const play=result.study.play;
+              const args={entry:'game/index.html',device:'phone',steps:phoneSteps(result.study.plan)};
+              result.study.retest={tool:'play_game',args};
+              result.study.chapters={tool:'play_game',args:{chapters:true,device:'phone'}};
+              try{
+                const check=await observer.observe(ws,{...args,frame:false});
+                result.study.phone=inspectProgress(check.observations);
+                if(play.recovery&&result.study.phone.enteredSecond){
+                  try{
+                    const {savePlayedCopy}=await import('../harness/cli/lib/creation/play-host.mjs');
+                    result.study.playedCopy=savePlayedCopy(ws,observations,check.observations);
+                  }catch{result.study.copyWarning='No separate local play copy was saved.';}
+                }
+              }catch{result.study.phone={enteredSecond:false};}
+              const pass=result.study.phone.enteredSecond;
+              result.study.refineOptions=artChoices(result.study.plan);
+              result.study.edit={...result.study.edit,
+                appearance:'Vehicles use body machine + shape.drive (wheels/tracks/hover). Back coverings use shape.mantle (quills/scales/curl). Gliders choose shape.wing (membrane/feather/petal). Gliders, runners and upright heroes can also choose shape.ear (point/round/long). coat colors the body, trim the belly and ornaments, accent the scarf or panels. shape.gaze changes the whole eye construction (round/almond/dot/display). craft auto / carved / inlaid / plain adjusts surface detail. framing portrait favors the actor, tableau the board.',
+                direction:'Ridge climate auto, frost, temperate or dry. For timing choose layout duet for two sides, contact catch to carry pickups to the hand. Use loft for continuous forms, shape.tail for fur and cargo for queue containers. Extra detail belongs in sketch.mjs setup/animate.',
+                action:'Next use id three with refine and only the changed fields. This edits the plan and plays all chapters. For a manual edit use chapters.args. retest repeats the opening.'};
+              result.study.next=(play.recovery?'Desktop loss and retry confirmed. ':'Check loss and retry. ')+
+                (pass?'Phone cleared level one and opened level two. ':'Phone progression unconfirmed. Check the input timing. ')+
+                '看画面后调用 use_part({"id":"three","refine":{只写要改的字段}})。它会改源码并实玩重试和三关。已手改则用 play_game({"chapters":true})。符合要求就交付入口、操作和已知不足。仅缺玩法时查对应函数。';
+            }
+          }catch{
+            result.study.play={complete:false,retry:'Game saved. Call play_game on game/index.html. Do not rebuild.'};
+          }
+          return {content:[{type:'text',text:JSON.stringify(result)},...images]};
+        }
         const content=[{type:'text',text:JSON.stringify(result)}];
         // A frozen render avoids starting a second browser during dependency setup.
         const candidates=menu?.modules??(name==='find_parts'?result.items:[]);

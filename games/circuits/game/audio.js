@@ -1,15 +1,14 @@
-// Synthesised sound: no media files. The view boots it just after the first game action (a user
-// gesture); creating the first AudioContext can take seconds on some machines, so it never runs
-// inside an input handler. Silent under ?fast.
+// Synthesised sound. Start unlocks one master mixer, including the line hum.
 (() => {
   let ac = null, hum = null, humGain = null, master = null;
+  let muted = false, bus = null, sequence = 0;
   const fast = new URLSearchParams(location.search).has('fast');
   function boot() {
     if (ac || fast) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ac = new AC();
-    master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ac.destination);
     hum = ac.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 60;
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
     humGain = ac.createGain(); humGain.gain.value = 0;
@@ -22,7 +21,7 @@
     o.type = type; o.frequency.setValueAtTime(freq, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+    o.connect(g); g.connect(bus || master); o.start(t); o.stop(t + dur + 0.02);
   }
   function noise(dur, vol = 0.3, freq = 1200, delay = 0) {
     if (!ac) return;
@@ -33,10 +32,36 @@
     const src = ac.createBufferSource(); src.buffer = buf;
     const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq;
     const g = ac.createGain(); g.gain.value = vol;
-    src.connect(bp); bp.connect(g); g.connect(master); src.start(t);
+    src.connect(bp); bp.connect(g); g.connect(bus || master); src.start(t);
   }
+  try { boot(); ac?.suspend().catch(() => {}); } catch { /* optional device */ }
   window.GASound = {
-    boot,
+    get muted() { return muted; },
+    toggle() {
+      muted = !muted;
+      if (master) master.gain.value = muted ? 0 : 0.5;
+    },
+    start() {
+      if (fast) return;
+      try { boot(); ac?.resume().catch(() => {}); } catch { /* optional device */ }
+      requestAnimationFrame(() => this.play('startBell', 'clockText'));
+    },
+    play(name, id) {
+      if (fast) return;
+      const occurrence = String(++sequence);
+      document.getElementById(id).dataset.gaAudioOccurrence = occurrence;
+      if (!master || muted) return;
+      try {
+        const when = ac.currentTime;
+        bus = ac.createGain();
+        bus.connect(master);
+        this[name]();
+        window.__GA_AUDIO_PROBE__?.observeStinger(name, bus, when, when + 0.4, { role: name, occurrence });
+      } finally { bus = null; }
+    },
+    startBell() { tone(440, 0.2); tone(660, 0.18, 'triangle', 0.14, 1, 0.08); },
+    retry() { tone(330, 0.2); tone(494, 0.18, 'triangle', 0.14, 1, 0.08); },
+    decline() { tone(260, 0.24, 'triangle', 0.18, 0.6); },
     humLevel(x) { if (humGain) humGain.gain.setTargetAtTime(Math.min(0.12, x * 0.12), ac.currentTime, 0.3); },
     place() { tone(520, 0.12, 'triangle', 0.18, 1.5); tone(780, 0.16, 'sine', 0.12, 1, 0.06); },
     chain() { tone(300, 0.25, 'triangle', 0.18, 0.6); },

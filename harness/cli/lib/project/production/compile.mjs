@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {verify} from './ugc-check.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -9,6 +10,30 @@ const write = (file,text) => fs.writeFileSync(file,text,{flag:'wx'});
 const valid = (condition,message) => { if(!condition) throw Error(message); };
 const safe = value => typeof value==='string' && /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(value);
 
+// These are reserved working files, including in a copied kit below a project root.
+export function publicAsset(relative){
+  const file=relative.replaceAll('\\','/').toLowerCase();
+  const parts=file.split('/');
+  const name=parts.at(-1), category=parts.at(-2);
+  const blocked=name==='recipe.json'||privateFiles.get(category)?.test(name);
+  valid(!blocked,'Private asset '+relative+'. Export reviewed runtime data separately');
+}
+
+const privateFiles=new Map([
+  ['backend',/^checkpoint\.json$/],
+  ['collab',/^(manifest|hashes)\.json$/],
+  ['ugc',/^(source|history)\.json$/],
+  ['study',/^(study|allocation)\.json$/],
+  ['graybox',/^(editable|routes)\.json$/],
+  ['loadout',/^(saves|roster|fighters)\.json$/],
+  ['preflight',/^((design|cost|trials)\.json|gdd\.md)$/],
+  ['tables',/^(history|versions|config-\d+)\.json$/],
+  ['marketing',/^wishlist\.json$/],
+  ['society',/^(snapshot|timeline)\.json$/],
+  ['balance',/^(comparison|replays)\.json$/],
+  ['league',/^(seasons|spectators|matches)\.json$/],
+]);
+
 export function order(assets) {
   valid(Array.isArray(assets) && assets.length>0,'Empty graph');
   const pending = new Map(), consumers = new Map(), queue = [], names = new Set();
@@ -16,6 +41,7 @@ export function order(assets) {
     valid(safe(a.name) && !names.has(a.name.toLowerCase()),'Invalid or duplicate name '+a.name);
     names.add(a.name.toLowerCase());
     valid(typeof a.path==='string' && a.path.split('/').every(p=>p && !/^\.|[\\:\0]/.test(p)),'Unsafe source path');
+    publicAsset(a.path);
     valid(Array.isArray(a.deps) && new Set(a.deps).size===a.deps.length,'Invalid dependencies');
     pending.set(a,a.deps.length);
     consumers.set(a.name,[]);
@@ -66,6 +92,7 @@ export function discover(manifest,root){
         valid(!path.posix.isAbsolute(ref) && !relative.startsWith('../') && !relative.includes('\\'),'Reference outside project');
         if(!names.has(relative)){
           const name='dep_'+hash(relative).slice(0,24);
+          publicAsset(relative);
           source(root,relative);
           names.set(relative,name);
           assets.push({name,path:relative,deps:[]});
@@ -86,8 +113,19 @@ function plan(manifest,root,previous){
   const sorted=order(assets);
   const cache=previous ? JSON.parse(source(previous,'cache.json')) : {};
   const next=Object.create(null), changed=[], reused=[], causes=Object.create(null);
+  const publications=new Map();
   for(const a of sorted){
-    const fingerprint=hash(source(root,a.path));
+    const bytes=source(root,a.path);
+    const publication=/^((?:.*\/)?)ugc\/(manifest|release)\.json$/i.exec(a.path);
+    const fingerprint=hash(bytes);
+    if(publication||a.sha256!==undefined)valid(fingerprint===a.sha256,'Asset digest mismatch '+a.path);
+    if(publication){
+      const prefix=publication[1].toLowerCase(), key=publication[2].toLowerCase();
+      if(!publications.has(prefix))publications.set(prefix,{});
+      const pair=publications.get(prefix);
+      valid(!pair[key],'Duplicate UGC '+key);
+      pair[key]=JSON.parse(bytes);
+    }
     const deps=a.deps.map(d=>[d,next[d].key]);
     const key=hash(JSON.stringify([2,a.name,a.path,fingerprint,deps]));
     const old=Object.hasOwn(cache,a.name)?cache[a.name]:null;
@@ -99,6 +137,10 @@ function plan(manifest,root,previous){
         topology:old?.path!==a.path || JSON.stringify(old?.deps)!==JSON.stringify(a.deps)};
     }
     next[a.name]={key,fingerprint,deps:a.deps,path:a.path};
+  }
+  for(const {manifest,release} of publications.values()){
+    valid(manifest&&release,'Expected UGC manifest and release pair');
+    verify(manifest,release);
   }
   return {sorted,cache,next,report:{changed,reused,causes,removed:Object.keys(cache).filter(k=>!Object.hasOwn(next,k))}};
 }
@@ -132,13 +174,18 @@ export function compile(manifest,root,out,previous){
       if(!Object.hasOwn(report.causes,a.name)){
         part=source(previous,a.name+'.part').toString('utf8');
         valid(hash(part)===cache[a.name].digest,'Damaged cache '+a.name);
-      } else {
+      }
+      // A cache receipt alone cannot attest to a reviewed payload. Compare
+      // every pinned shard with the canonical serialization of its source.
+      if(part===undefined||a.sha256!==undefined){
         const bytes=source(root,a.path);
         valid(hash(bytes)===item.fingerprint,'Source changed during build '+a.path);
         const isJson=a.path.endsWith('.json');
         const data=isJson ? JSON.parse(bytes.toString('utf8')) : bytes.toString('base64');
         const deps=a.deps.map(d=>[d,next[d].key]);
-        part=JSON.stringify({name:a.name,path:a.path,deps,key:item.key,encoding:isJson?'json':'base64',data});
+        const canonical=JSON.stringify({name:a.name,path:a.path,deps,key:item.key,encoding:isJson?'json':'base64',data});
+        valid(part===undefined||part===canonical,'Damaged cache '+a.name);
+        part=canonical;
       }
       item.digest=hash(part);
       emit(a.name+'.part',part);

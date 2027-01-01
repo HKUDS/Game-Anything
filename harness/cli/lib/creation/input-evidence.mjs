@@ -1,3 +1,5 @@
+import {playSignals,costsOf} from './play-signals.mjs';
+
 export function validPayoff(p){
   if(!p||typeof p!=='object'||Array.isArray(p))return false;
   const keys=Object.keys(p);
@@ -7,7 +9,7 @@ export function validPayoff(p){
 // Game-published outcomes are claims. A screenshot or completed input is not a win.
 export function inputEvidence({steps=[],states=[],errors=[],blocked=false},stable=true){
   const end=states.at(-1);
-  const complete=stable&&!blocked&&!errors.length&&states.length===steps.length+1&&
+  const complete=stable&&!(Array.isArray(blocked)?blocked.length:blocked)&&!errors.length&&states.length===steps.length+1&&
     states.every(s=>s.observed!==false&&!s.stateError);
   const published=s=>{
     if(!s||s.stateTruncated||s.stateError)return;
@@ -33,9 +35,65 @@ export function inputEvidence({steps=[],states=[],errors=[],blocked=false},stabl
     warnings.push({issue:'Cannot compare payoff. Publish 1–8 finite numeric benefits with short keys. Store route labels and descriptions outside payoff.'});
   if(status==='playing'&&Number.isSafeInteger(final.clicks)&&Number.isSafeInteger(final.budget)&&final.budget>0&&final.clicks>=final.budget)
     warnings.push({issue:'Click budget exhausted while still playing. Test recovery, reset and terminal rules.'});
-  return {outcome:status,progress:routeProgress({steps,states},status),source:'game-published',
+  const patterns=complete?winningPatterns(steps,states.map(published)):[];
+  const signals=complete?playSignals(steps,states,states.map(published)):{};
+  const progress=routeProgress({steps,states},status);
+  const costs=status==='unknown'?undefined:costsOf(final);
+  return {outcome:status,...signals,costs,...(patterns.length&&{winningPatterns:patterns}),progress,source:'game-published',
     unchanged,warnings,...(!complete?{check:'Incomplete or faulty observation. Fix errors and repeat.'}:
     unchanged.length?{check:'No text or state change at these zero-based inputs. Check stale coordinates, missed targets or canvas-only effects in frames.'}:{})};
+}
+
+// Compare discrete controls only, never timings or game-supplied solution IDs.
+// A local win can end a level without establishing an overall outcome.
+function winningPatterns(steps,frames){
+  const patterns=[],solved=new Map();
+  let controls=[];
+  for(const [i,state] of frames.entries()){
+    if(!Number.isSafeInteger(state?.level))return [];
+    const {level,outcome,win}=state;
+    if(outcome!==undefined&&!['playing','won'].includes(outcome))return [];
+    if(typeof win!=='boolean'&&outcome===undefined)return [];
+    if(outcome==='won'&&win===false)return [];
+    const cleared=outcome==='won'||win===true;
+    const previous=frames[i-1];
+    if(!previous||previous.level!==level){
+      // Skip the level-advance input. Avoid counting retries or partial levels.
+      if(cleared||state.busy||previous&&!solved.has(previous.level))return [];
+      controls=[];
+      continue;
+    }
+    if(solved.has(level)){
+      if(!cleared)return [];
+      continue;
+    }
+    const step=steps[i-1];
+    const action=step?.wait??step?.selector??step?.click??step;
+    if(step?.stroke)return [];
+    if(typeof action==='string')controls.push(['selector',action]);
+    else if(action?.key&&!action.hold)controls.push(['key',action.key]);
+    else if(action?.point)controls.push(['point',action.point]);
+    else if(typeof action!=='number'&&!(action?.capture&&Object.keys(action).length===1))return [];
+    if(!cleared||state.busy)continue;
+    const inputs=controls.map(c=>JSON.stringify(c));
+    const count=inputs.length;
+    if(count>=4){
+      for(let period=1;period<=count/2;period++){
+        if(count%period||!inputs.every((v,j)=>v===inputs[j%period]))continue;
+        patterns.push({level,period,repeats:count/period});
+        break;
+      }
+    }
+    const sequence=JSON.stringify(inputs);
+    for(const [fromLevel,other] of solved){
+      if(count>=2&&other===sequence){
+        patterns.push({level,fromLevel,count});
+        break;
+      }
+    }
+    solved.set(level,sequence);
+  }
+  return patterns;
 }
 
 // A win bounds the required input count from above. Forced moves and retries

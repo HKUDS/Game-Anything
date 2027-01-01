@@ -29,14 +29,17 @@ export function turntable(T,{retain=false}={}){
   let active,model,resolution;
   const models=new Map();
   function clear(){
+    model?.dispose?.();
     const resources=new Set();
-    rig.traverse(o=>{
+    function collect(o){
       if(o.geometry)resources.add(o.geometry);
       for(const m of [].concat(o.material??[])){
         resources.add(m);
         for(const v of Object.values(m))if(v?.isTexture)resources.add(v);
       }
-    });
+    }
+    rig.traverse(collect);
+    if(model?.draw)model.root.traverse(collect);
     resources.forEach(r=>r.dispose());rig.clear();
   }
   function draw(item,t,size=512,yaw=0){
@@ -47,31 +50,48 @@ export function turntable(T,{retain=false}={}){
       if(models.has(item)){
         const saved=models.get(item);
         model=saved.model;
-        rig.add(saved.normalize);
-        floor.position.y=saved.floorY;
+        if(saved.normalize)rig.add(saved.normalize);
+        if(saved.normalize)floor.position.y=saved.floorY;
       }else{
         model=item.build(T);
-        const root=model.root;
-        const box=new T.Box3().setFromObject(root,true);
-        const center=box.getCenter(new T.Vector3());
-        const radius=box.getBoundingSphere(new T.Sphere()).radius;
-        const normalize=new T.Group();
-        normalize.add(root);
-        normalize.scale.setScalar(1/radius);normalize.position.copy(center).multiplyScalar(-1/radius);
-        rig.add(normalize);
-        floor.position.y=(box.min.y-center.y)/radius-.006;
-        if(retain)models.set(item,{model,normalize,floorY:floor.position.y});
+        if(model.draw){
+          if(retain)models.set(item,{model});
+        }else{
+          const root=model.root;
+          const box=new T.Box3().setFromObject(root,true);
+          const center=box.getCenter(new T.Vector3());
+          const radius=box.getBoundingSphere(new T.Sphere()).radius;
+          const normalize=new T.Group();
+          normalize.add(root);
+          normalize.scale.setScalar(1/radius);normalize.position.copy(center).multiplyScalar(-1/radius);
+          rig.add(normalize);
+          floor.position.y=(box.min.y-center.y)/radius-.006;
+          if(retain)models.set(item,{model,normalize,floorY:floor.position.y});
+        }
       }
       camera.position.set(4,3,7).setLength(item.group==='materials'?3.05:4.5);
       camera.lookAt(0,0,0);
     }
     if(size!==resolution){renderer.setSize(size,size,false);resolution=size;}
     rig.rotation.y=yaw;
-    model.update(t);
-    renderer.render(scene,camera);
+    model.update(t,yaw);
+    if(model.draw)model.draw(renderer);
+    else renderer.render(scene,camera);
     return renderer.domElement;
   }
-  return {draw,dispose(){for(const m of models.values())rig.add(m.normalize);models.clear();clear();key.shadow.dispose();floor.geometry.dispose();floor.material.dispose();env.dispose();renderer.dispose();}};
+  function dispose(){
+    if(retain){
+      rig.clear();
+      for(const saved of models.values()){
+        model=saved.model;
+        if(saved.normalize)rig.add(saved.normalize);
+        clear();
+      }
+      models.clear();
+    }else clear();
+    key.shadow.dispose();floor.geometry.dispose();floor.material.dispose();env.dispose();renderer.dispose();
+  }
+  return {draw,dispose};
 }
 
 export function render(canvas,item,t,stage,yaw=0){

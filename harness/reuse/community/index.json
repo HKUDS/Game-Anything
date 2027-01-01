@@ -5694,6 +5694,816 @@
       "sourcePage": "harness/reuse/community/folio-espresso",
       "provenance": "community/folio-espresso/provenance.json",
       "demo": "community/folio-espresso/demo.html"
+    },
+    {
+      "id": "folio-courtyard",
+      "kind": "music",
+      "entry": "community/folio-courtyard/index.mjs",
+      "description": "梨花落进院子 · 音乐 · 古风 笛与拨弦 探索 soundtrack gong 83 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-courtyard",
+      "sourceName": "梨花落进院子",
+      "sourcePage": "harness/reuse/community/folio-courtyard",
+      "provenance": "community/folio-courtyard/provenance.json",
+      "demo": "community/folio-courtyard/demo.html"
+    },
+    {
+      "id": "folio-coral-gate",
+      "kind": "music",
+      "entry": "community/folio-coral-gate/index.mjs",
+      "description": "珊瑚门 · 音乐 · 水下遗迹 空间合成 soundtrack lydian 68 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-coral-gate",
+      "sourceName": "珊瑚门",
+      "sourcePage": "harness/reuse/community/folio-coral-gate",
+      "provenance": "community/folio-coral-gate/provenance.json",
+      "demo": "community/folio-coral-gate/demo.html"
+    },
+    {
+      "id": "folio-snowfield",
+      "kind": "music",
+      "entry": "community/folio-snowfield/index.mjs",
+      "description": "白色航迹 · 音乐 · 极地探索 后摇 soundtrack aeolian 99 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-snowfield",
+      "sourceName": "白色航迹",
+      "sourcePage": "harness/reuse/community/folio-snowfield",
+      "provenance": "community/folio-snowfield/provenance.json",
+      "demo": "community/folio-snowfield/demo.html"
+    },
+    {
+      "id": "folio-deepwood",
+      "kind": "music",
+      "entry": "community/folio-deepwood/index.mjs",
+      "description": "蕨林之谜 · 音乐 · 探索 丛林 十二拍 木质 soundtrack dorian 104 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-deepwood",
+      "sourceName": "蕨林之谜",
+      "sourcePage": "harness/reuse/community/folio-deepwood",
+      "provenance": "community/folio-deepwood/provenance.json",
+      "demo": "community/folio-deepwood/demo.html"
+    },
+    {
+      "id": "folio-longbow",
+      "kind": "music",
+      "entry": "community/folio-longbow/index.mjs",
+      "description": "长弓岭 · 音乐 · 风笛 山地 牧歌 soundtrack mixolydian 93 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-longbow",
+      "sourceName": "长弓岭",
+      "sourcePage": "harness/reuse/community/folio-longbow",
+      "provenance": "community/folio-longbow/provenance.json",
+      "demo": "community/folio-longbow/demo.html"
+    },
+    {
+      "id": "folio-cyanotype",
+      "kind": "music",
+      "entry": "community/folio-cyanotype/index.mjs",
+      "description": "航海晒图 · 音乐 · 风帆 六拍 室内乐 soundtrack ionian 168 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-cyanotype",
+      "sourceName": "航海晒图",
+      "sourcePage": "harness/reuse/community/folio-cyanotype",
+      "provenance": "community/folio-cyanotype/provenance.json",
+      "demo": "community/folio-cyanotype/demo.html"
+    },
+    {
+      "id": "folio-switchyard",
+      "kind": "music",
+      "entry": "community/folio-switchyard/index.mjs",
+      "description": "红线换轨 · 音乐 · breakbeat 工业追逐 soundtrack phrygian 154 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-switchyard",
+      "sourceName": "红线换轨",
+      "sourcePage": "harness/reuse/community/folio-switchyard",
+      "provenance": "community/folio-switchyard/provenance.json",
+      "demo": "community/folio-switchyard/demo.html"
+    },
+    {
+      "id": "folio-bronze-hunt",
+      "kind": "music",
+      "entry": "community/folio-bronze-hunt/index.mjs",
+      "description": "铜面围猎 · 音乐 · 战斗 七拍 打击乐 soundtrack dorian 132 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-bronze-hunt",
+      "sourceName": "铜面围猎",
+      "sourcePage": "harness/reuse/community/folio-bronze-hunt",
+      "provenance": "community/folio-bronze-hunt/provenance.json",
+      "demo": "community/folio-bronze-hunt/demo.html"
+    },
+    {
+      "id": "folio-scarlet",
+      "kind": "music",
+      "entry": "community/folio-scarlet/index.mjs",
+      "description": "残阳竞技场 · 音乐 · 八分之六 弦乐 史诗 soundtrack aeolian 174 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-scarlet",
+      "sourceName": "残阳竞技场",
+      "sourcePage": "harness/reuse/community/folio-scarlet",
+      "provenance": "community/folio-scarlet/provenance.json",
+      "demo": "community/folio-scarlet/demo.html"
+    },
+    {
+      "id": "folio-rust-dunes",
+      "kind": "music",
+      "entry": "community/folio-rust-dunes/index.mjs",
+      "description": "机油荒原 · 音乐 · 重工业 放克 沙漠赛车 soundtrack blues 124 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-rust-dunes",
+      "sourceName": "机油荒原",
+      "sourcePage": "harness/reuse/community/folio-rust-dunes",
+      "provenance": "community/folio-rust-dunes/provenance.json",
+      "demo": "community/folio-rust-dunes/demo.html"
+    },
+    {
+      "id": "folio-sparring",
+      "kind": "music",
+      "entry": "community/folio-sparring/index.mjs",
+      "description": "反击窗口 · 音乐 · 芯片 格斗 八位 高速 soundtrack aeolian 168 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-sparring",
+      "sourceName": "反击窗口",
+      "sourcePage": "harness/reuse/community/folio-sparring",
+      "provenance": "community/folio-sparring/provenance.json",
+      "demo": "community/folio-sparring/demo.html"
+    },
+    {
+      "id": "folio-blockade",
+      "kind": "music",
+      "entry": "community/folio-blockade/index.mjs",
+      "description": "深空封锁线 · 音乐 · 电子科幻 鼓打贝斯 舰队 soundtrack dorian 172 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-blockade",
+      "sourceName": "深空封锁线",
+      "sourcePage": "harness/reuse/community/folio-blockade",
+      "provenance": "community/folio-blockade/provenance.json",
+      "demo": "community/folio-blockade/demo.html"
+    },
+    {
+      "id": "folio-tidal-key",
+      "kind": "music",
+      "entry": "community/folio-tidal-key/index.mjs",
+      "description": "蓝钥匙 · 音乐 · 水晶迷宫 五拍 玻璃琴 soundtrack hirajoshi 101 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-tidal-key",
+      "sourceName": "蓝钥匙",
+      "sourcePage": "harness/reuse/community/folio-tidal-key",
+      "provenance": "community/folio-tidal-key/provenance.json",
+      "demo": "community/folio-tidal-key/demo.html"
+    },
+    {
+      "id": "folio-velvet",
+      "kind": "music",
+      "entry": "community/folio-velvet/index.mjs",
+      "description": "铁轨边的酒馆 · 音乐 · 爵士 偷潜 走奏低音 soundtrack blues 113 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-velvet",
+      "sourceName": "铁轨边的酒馆",
+      "sourcePage": "harness/reuse/community/folio-velvet",
+      "provenance": "community/folio-velvet/provenance.json",
+      "demo": "community/folio-velvet/demo.html"
+    },
+    {
+      "id": "folio-tallow",
+      "kind": "music",
+      "entry": "community/folio-tallow/index.mjs",
+      "description": "烛泪长廊 · 音乐 · 哥特 追悼 管风琴 soundtrack harmonic 71 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-tallow",
+      "sourceName": "烛泪长廊",
+      "sourcePage": "harness/reuse/community/folio-tallow",
+      "provenance": "community/folio-tallow/provenance.json",
+      "demo": "community/folio-tallow/demo.html"
+    },
+    {
+      "id": "folio-redcurtain",
+      "kind": "music",
+      "entry": "community/folio-redcurtain/index.mjs",
+      "description": "红幕后的魔术师 · 音乐 · 小调 圆舞曲 马戏团 悬疑 soundtrack harmonic 126 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-redcurtain",
+      "sourceName": "红幕后的魔术师",
+      "sourcePage": "harness/reuse/community/folio-redcurtain",
+      "provenance": "community/folio-redcurtain/provenance.json",
+      "demo": "community/folio-redcurtain/demo.html"
+    },
+    {
+      "id": "folio-hollow",
+      "kind": "music",
+      "entry": "community/folio-hollow/index.mjs",
+      "description": "井底来电 · 音乐 · 恐怖 寂静 失真信号 七拍 soundtrack phrygian 83 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-hollow",
+      "sourceName": "井底来电",
+      "sourcePage": "harness/reuse/community/folio-hollow",
+      "provenance": "community/folio-hollow/provenance.json",
+      "demo": "community/folio-hollow/demo.html"
+    },
+    {
+      "id": "folio-crypt",
+      "kind": "music",
+      "entry": "community/folio-crypt/index.mjs",
+      "description": "铁门下的脚步 · 音乐 · 地牢 潜行 撞击 铜管 soundtrack harmonic 84 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-crypt",
+      "sourceName": "铁门下的脚步",
+      "sourcePage": "harness/reuse/community/folio-crypt",
+      "provenance": "community/folio-crypt/provenance.json",
+      "demo": "community/folio-crypt/demo.html"
+    },
+    {
+      "id": "folio-rookery",
+      "kind": "music",
+      "entry": "community/folio-rookery/index.mjs",
+      "description": "纸鸦送信 · 音乐 · 横版跳跃 木琴 弹跳 soundtrack mixolydian 148 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-rookery",
+      "sourceName": "纸鸦送信",
+      "sourcePage": "harness/reuse/community/folio-rookery",
+      "provenance": "community/folio-rookery/provenance.json",
+      "demo": "community/folio-rookery/demo.html"
+    },
+    {
+      "id": "folio-mint-jazz",
+      "kind": "music",
+      "entry": "community/folio-mint-jazz/index.mjs",
+      "description": "薄荷雨 · 音乐 · 轻爵士 雨后小镇 soundtrack dorian 92 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-mint-jazz",
+      "sourceName": "薄荷雨",
+      "sourcePage": "harness/reuse/community/folio-mint-jazz",
+      "provenance": "community/folio-mint-jazz/provenance.json",
+      "demo": "community/folio-mint-jazz/demo.html"
+    },
+    {
+      "id": "folio-bamboo",
+      "kind": "music",
+      "entry": "community/folio-bamboo/index.mjs",
+      "description": "溪竹对弈 · 音乐 · 国风 琴棋 复调 soundtrack gong 88 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-bamboo",
+      "sourceName": "溪竹对弈",
+      "sourcePage": "harness/reuse/community/folio-bamboo",
+      "provenance": "community/folio-bamboo/provenance.json",
+      "demo": "community/folio-bamboo/demo.html"
+    },
+    {
+      "id": "folio-reef-hop",
+      "kind": "music",
+      "entry": "community/folio-reef-hop/index.mjs",
+      "description": "海獭快递 · 音乐 · 马林巴 岛屿 欢乐 soundtrack mixolydian 132 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-reef-hop",
+      "sourceName": "海獭快递",
+      "sourcePage": "harness/reuse/community/folio-reef-hop",
+      "provenance": "community/folio-reef-hop/provenance.json",
+      "demo": "community/folio-reef-hop/demo.html"
+    },
+    {
+      "id": "folio-canopy",
+      "kind": "music",
+      "entry": "community/folio-canopy/index.mjs",
+      "description": "苔原牧场 · 音乐 · 清晨 农场 木吉他 民谣 soundtrack ionian 99 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-canopy",
+      "sourceName": "苔原牧场",
+      "sourcePage": "harness/reuse/community/folio-canopy",
+      "provenance": "community/folio-canopy/provenance.json",
+      "demo": "community/folio-canopy/demo.html"
+    },
+    {
+      "id": "folio-popsicle",
+      "kind": "music",
+      "entry": "community/folio-popsicle/index.mjs",
+      "description": "柠檬雪糕 · 音乐 · 休闲 消除 合成木琴 soundtrack mixolydian 133 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-popsicle",
+      "sourceName": "柠檬雪糕",
+      "sourcePage": "harness/reuse/community/folio-popsicle",
+      "provenance": "community/folio-popsicle/provenance.json",
+      "demo": "community/folio-popsicle/demo.html"
+    },
+    {
+      "id": "folio-porcelain",
+      "kind": "music",
+      "entry": "community/folio-porcelain/index.mjs",
+      "description": "瓷鸟的梦 · 音乐 · 八音盒 梦境 soundtrack lydian 77 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-porcelain",
+      "sourceName": "瓷鸟的梦",
+      "sourcePage": "harness/reuse/community/folio-porcelain",
+      "provenance": "community/folio-porcelain/provenance.json",
+      "demo": "community/folio-porcelain/demo.html"
+    },
+    {
+      "id": "folio-amberwave",
+      "kind": "music",
+      "entry": "community/folio-amberwave/index.mjs",
+      "description": "橘汽水海岸 · 音乐 · citypop 合成器 夕阳 沙滩 soundtrack lydian 106 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-amberwave",
+      "sourceName": "橘汽水海岸",
+      "sourcePage": "harness/reuse/community/folio-amberwave",
+      "provenance": "community/folio-amberwave/provenance.json",
+      "demo": "community/folio-amberwave/demo.html"
+    },
+    {
+      "id": "folio-foxfire",
+      "kind": "music",
+      "entry": "community/folio-foxfire/index.mjs",
+      "description": "狐嫁灯列 · 音乐 · 日式 行进祭典 太鼓 soundtrack hirajoshi 121 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-foxfire",
+      "sourceName": "狐嫁灯列",
+      "sourcePage": "harness/reuse/community/folio-foxfire",
+      "provenance": "community/folio-foxfire/provenance.json",
+      "demo": "community/folio-foxfire/demo.html"
+    },
+    {
+      "id": "folio-slowtrain",
+      "kind": "music",
+      "entry": "community/folio-slowtrain/index.mjs",
+      "description": "蓝皮慢车 · 音乐 · 布鲁斯 摇摆 旅途 soundtrack blues 88 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-slowtrain",
+      "sourceName": "蓝皮慢车",
+      "sourcePage": "harness/reuse/community/folio-slowtrain",
+      "provenance": "community/folio-slowtrain/provenance.json",
+      "demo": "community/folio-slowtrain/demo.html"
+    },
+    {
+      "id": "folio-violet",
+      "kind": "music",
+      "entry": "community/folio-violet/index.mjs",
+      "description": "紫罗兰信封 · 音乐 · 叙事 弦乐 钢琴 离别 soundtrack aeolian 72 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-violet",
+      "sourceName": "紫罗兰信封",
+      "sourcePage": "harness/reuse/community/folio-violet",
+      "provenance": "community/folio-violet/provenance.json",
+      "demo": "community/folio-violet/demo.html"
+    },
+    {
+      "id": "folio-lullaby",
+      "kind": "music",
+      "entry": "community/folio-lullaby/index.mjs",
+      "description": "宇航员的摇篮曲 · 音乐 · 星海 睡眠 音乐盒 三拍 soundtrack ionian 68 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-lullaby",
+      "sourceName": "宇航员的摇篮曲",
+      "sourcePage": "harness/reuse/community/folio-lullaby",
+      "provenance": "community/folio-lullaby/provenance.json",
+      "demo": "community/folio-lullaby/demo.html"
     }
   ]
 }

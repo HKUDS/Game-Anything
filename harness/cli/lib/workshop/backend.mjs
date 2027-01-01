@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS items(user TEXT REFERENCES players,item TEXT,qty INTE
 CREATE TABLE IF NOT EXISTS orders(user TEXT REFERENCES players,request TEXT,receipt TEXT,PRIMARY KEY(user,request));
 CREATE TABLE IF NOT EXISTS trades(id TEXT PRIMARY KEY,maker TEXT REFERENCES players,recipient TEXT REFERENCES players,give TEXT,want TEXT,status TEXT,request TEXT,UNIQUE(maker,request));
 `;
-function service(db, game, starter, catalog) {
+function service(db, game, starter, catalog, extensions, guard) {
   db.exec(schema);
   const get = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
@@ -57,6 +57,7 @@ function service(db, game, starter, catalog) {
     const joining = ['create', 'join', 'match', 'list'].includes(q.op);
     if (!joining) check(owners.get(q.room)?.get(q.token) === user, 'Seat belongs to another player', 403);
     const r = rooms.request(q);
+    if (r.error === 'illegal') guard?.observe(user, 'illegal-turn');
     if (r.token) {
       if (!owners.has(r.room)) owners.set(r.room, new Map());
       owners.get(r.room).set(r.token, user);
@@ -85,6 +86,7 @@ function service(db, game, starter, catalog) {
         check(old.recipient === recipient && old.give === a && old.want === b, 'Request key reused', 409);
         return old;
       }
+      guard?.limit(user, 'trade', Math.max(give.qty, want.qty));
       run("INSERT INTO trades VALUES (?,?,?,?,?,'open',?)", randomUUID(), user, recipient, a, b, request);
       return get('SELECT * FROM trades WHERE maker=? AND request=?', user, request);
     }
@@ -108,6 +110,8 @@ function service(db, game, starter, catalog) {
       );
     }
     if (op === 'accept') {
+      guard?.transfer?.(db, t.maker, JSON.parse(t.give));
+      guard?.transfer?.(db, t.recipient, JSON.parse(t.want));
       transfer(t.maker, t.recipient, JSON.parse(t.give));
       transfer(t.recipient, t.maker, JSON.parse(t.want));
     }
@@ -146,6 +150,8 @@ function service(db, game, starter, catalog) {
       'Refresh shop quote',
       409,
     );
+    guard?.limit(user, 'purchase', price);
+    guard?.spend?.(db, user, price);
     if (price)
       check(
         run("UPDATE items SET qty=qty-? WHERE user=? AND item='coin' AND qty>=?", price, user, price).changes,
@@ -239,12 +245,23 @@ function service(db, game, starter, catalog) {
     const digest = hash(header.slice(7));
     const user = get('SELECT user FROM sessions WHERE digest=? AND expires>?', digest, Date.now())?.user;
     check(user, 'Session expired', 401);
+    if (q.op === 'extension') {
+      check(name(q.tool) && Object.hasOwn(extensions, q.tool), 'Unknown extension', 404);
+      check(!q.user && q.body && typeof q.body === 'object' && !Array.isArray(q.body), 'Invalid extension request');
+      return extensions[q.tool](user, q.body, { exists });
+    }
     if (q.op === 'online') return online(user, q.frame);
-    return transaction(db, () => handle(user, digest, q));
+    try {
+      return transaction(db, () => handle(user, digest, q));
+    } catch (error) {
+      if (error.message === 'Request key reused') guard?.observe(user, 'request-conflict');
+      if (error.message === 'Invalid asset') guard?.observe(user, 'invalid-quantity');
+      throw error;
+    }
   };
 }
 
-export async function serve(dir, { port = 0, game, catalog, starter = { coin: 100, ore: 10 } } = {}) {
+export async function serve(dir, { port = 0, game, catalog, extensions = {}, guard, starter = { coin: 100, ore: 10 } } = {}) {
   check(
     Number.isInteger(port) &&
       port >= 0 &&
@@ -257,7 +274,7 @@ export async function serve(dir, { port = 0, game, catalog, starter = { coin: 10
   );
   const db = open(dir, 'accounts.sqlite');
   try {
-    const call = service(db, game, starter, catalog);
+    const call = service(db, game, starter, catalog, extensions, guard);
     const server = createServer({ requestTimeout: 10000 }, async (req, res) => {
       res.setHeader('Content-Type', 'application/json');
       res.setHeader('Cache-Control', 'no-store');
@@ -265,11 +282,13 @@ export async function serve(dir, { port = 0, game, catalog, starter = { coin: 10
       // Retire the loopback socket after each response. Never replay a POST behind the caller's back.
       res.setHeader('Connection', 'close');
       try {
+        const address = server.address();
+        check(address, 'Local service shutting down', 503);
         check(
           req.method === 'POST' &&
             req.url === '/v1' &&
             !req.headers.origin &&
-            req.headers.host === '127.0.0.1:' + server.address().port &&
+            req.headers.host === '127.0.0.1:' + address.port &&
             req.headers['content-type'] === 'application/json',
           'Local JSON clients only',
           403,

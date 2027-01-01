@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0}canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+[data-legend]{position:fixed;inset:0;pointer-events:none;text-align:center;
+padding:max(env(safe-area-inset-top),2.6dvh) 4vw max(env(safe-area-inset-bottom),3.8dvh);
+display:flex;flex-direction:column;align-items:center;color:#14273c;font:750 clamp(16px,2.85vmin,26px)/1.34 system-ui;
+text-shadow:0 1px 2px #fffe,0 0 6px #fffd,0 0 14px #fffa;text-wrap:balance}
+[data-legend][data-light=night]{color:#fff2cc;text-shadow:0 1px 2px #161428,0 0 6px #161428,0 0 16px #221d32}
+strong{font:900 clamp(21px,min(5.2vmin,5.4dvh),54px)/1.16 system-ui;letter-spacing:.1em;margin-bottom:1.25dvh}
+[data-type=print] strong{font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif}
+strong:empty,small:empty{display:none}
+strong:empty+output{margin-top:3dvh}
+small{margin-top:auto;font-size:.9em;letter-spacing:.075em}
+@media (max-height:480px){strong,small{display:none}}
+</style>
+<canvas></canvas><div data-legend><strong></strong><output aria-live="polite"></output><small></small></div>
+<script type="module" src="./sketch.mjs"></script>

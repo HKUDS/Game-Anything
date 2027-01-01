@@ -1,0 +1,48 @@
+{
+  "title": "Truss Me!",
+  "pitch": "Build a bridge before sundown and watch the first truck cross.",
+  "features": [
+    "Choose materials for each joint.",
+    "Test the crossing and inspect the failure."
+  ],
+  "platforms": [
+    "Web"
+  ],
+  "call": "Add to your wishlist",
+  "capture": {
+    "build": "0000000000000000000000000000000000000000000000000000000000000000",
+    "frames": "0000000000000000000000000000000000000000000000000000000000000000",
+    "count": 60
+  },
+  "fps": 10,
+  "shots": [
+    {
+      "start": 0,
+      "end": 23,
+      "caption": "Choose the span"
+    },
+    {
+      "start": 23,
+      "end": 60,
+      "caption": "Test the crossing"
+    }
+  ],
+  "source": "Sample channel counts",
+  "origin": "example",
+  "wishlist": [
+    {
+      "day": "2026-12-01",
+      "channel": "direct",
+      "visits": 300,
+      "added": 20,
+      "removed": 2
+    },
+    {
+      "day": "2026-12-02",
+      "channel": "direct",
+      "visits": 100,
+      "added": 12,
+      "removed": 1
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-sparring",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-sparring/index.mjs",
+  "sha256": "a77af70b53d99ecab1a67291482706c4f015d6cbfa783b52c7e37ff0b51826a1",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "f4e78d6f5b7a0b9b1faf2345ad645b62848ebd67a17082a0944157c9e12a89e9",
+    "index.mjs": "a77af70b53d99ecab1a67291482706c4f015d6cbfa783b52c7e37ff0b51826a1",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

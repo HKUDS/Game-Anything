@@ -14,6 +14,10 @@ export function projectHost(options = {}) {
   invoke(tool,operation,input,context={}){
     return Object.hasOwn(workshop,tool)?workshopBundle(tool,operation,input,context):host.invoke(tool,operation,input);
   },
+  async serveLocal(recipe,options){
+    const {localServices}=await import('./local-services.mjs');
+    return localServices(combined,recipe,options);
+  },
   async exerciseWorkshop(dir,tools,options){
     return (await import('./workshop-trial.mjs')).exerciseWorkshop(dir,tools,options);
   },

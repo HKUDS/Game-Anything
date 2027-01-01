@@ -3,7 +3,8 @@
     "file": "agents/informed.mjs",
     "digests": [
       "8c2a7f7162c555ae9759db7d90d760efe349b71f3f56496ff3d69bfc9f632598",
-      "1e02064529d8dcc44787149546ff76fc9a23e80dc2df4eacf7a8299504cfa2e6"
+      "1e02064529d8dcc44787149546ff76fc9a23e80dc2df4eacf7a8299504cfa2e6",
+      "66ff081345263b0a508866558e16c4dab067230a5f072a64ef61031ad83dc5ee"
     ]
   },
   "circuits": {
@@ -40,7 +41,8 @@
     "file": "agents/informed.mjs",
     "digests": [
       "af4681e6c316807a0dd89db11488e4c5f4f37d95162800d1b574993c1b083d49",
-      "7807ae45fc5558fd625b45fe3aaadc53339cb33dfbf6256b0a44d661abb02967"
+      "7807ae45fc5558fd625b45fe3aaadc53339cb33dfbf6256b0a44d661abb02967",
+      "dc4deab67d563b2c8d8404d0e45dbac22678d77920b1d6ff6aed874c0099d67f"
     ]
   },
   "monetary": {

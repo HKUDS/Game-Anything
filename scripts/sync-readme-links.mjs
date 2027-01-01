@@ -123,6 +123,8 @@ export function packedReadme(source, github) {
       (_, image, label, url) => `${image}[${label}](${absolute(url, Boolean(image))})`)
     .replace(linkedImage, (_, image, url) => `[${image}](${absolute(url, false)})`)
     .replace(/^(\[[\w-]+\]: )([^\s]+)$/gm, (_, label, url) => label + absolute(url, false))
+    .replace(/(<a\b[^>]*?\shref\s*=\s*)(["'])([^"']+)\2/gi,
+      (_, before, quote, url) => before + quote + absolute(url, false) + quote)
     .replace(/(<img [^>]*?\bsrc=")([^"]+)(")/g, (_, before, url, after) => before + absolute(url, true) + after);
 }
 

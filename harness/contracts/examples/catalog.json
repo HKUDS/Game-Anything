@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "sha256:eaef772fce474dd922c0b3021c3b4d8a3089d528c6d76619371aeca894576fe1",
+  "revision": "sha256:cc76a659cb9acdd857c761063942fa2d50ce24971b4dcbb6cad017828318cfee",
   "version": 1,
   "starters": [
     {
@@ -85,8 +85,8 @@
           },
           {
             "path": "game/i18n/zh-CN.json",
-            "bytes": 6269,
-            "sha256": "a8837788b169ae4a638a846e1b9270d58d6abba8f467f12dfc542e794601a35a"
+            "bytes": 6331,
+            "sha256": "6b5e44bc51d93568de552687eb962d98690852774e0ed273254c1b1338cf55d6"
           }
         ],
         "assets": [],
@@ -152,8 +152,8 @@
           },
           {
             "path": "ga.json",
-            "bytes": 8869,
-            "sha256": "5763f75add3f78fb02091cdd6e65a2ded7a93bb4be0d30b2154fa13577aabf84"
+            "bytes": 8898,
+            "sha256": "2429401ead16989f2563546cdbd271fa3b3e5d55219f6b80059012a0e169c293"
           },
           {
             "path": "game/style.css",
@@ -588,7 +588,7 @@
       "source": {
         "id": "objection",
         "version": "0.1.1",
-        "buildDigest": "sha256:db23ec7601a7083e29292924c6239f5ae335b881ab436210563cec74139082e5",
+        "buildDigest": "sha256:4610068e33908ced0119d7c8185228f354184ed19738db103527ef3e4fa14463",
         "license": {
           "code": "MIT",
           "file": "LICENSE"
@@ -597,8 +597,8 @@
       },
       "archive": {
         "url": "starters/objection.zip",
-        "sha256": "1deef9b6d90820ee018b79fa00a2e83a5692aec439d873e1423d07562035a5ce",
-        "bytes": 538105
+        "sha256": "efc6088ace09fdf7ed074ed779c8df06b06078e99806892cb13223f89d578803",
+        "bytes": 538161
       }
     }
   ],
@@ -1035,7 +1035,7 @@
       ],
       "source": {
         "game": "objection",
-        "revision": "sha256:db23ec7601a7083e29292924c6239f5ae335b881ab436210563cec74139082e5",
+        "revision": "sha256:4610068e33908ced0119d7c8185228f354184ed19738db103527ef3e4fa14463",
         "entry": "games/objection/game/index.html",
         "editable": true,
         "author": null
@@ -1047,8 +1047,8 @@
       "lineage": [],
       "archive": {
         "url": "starters/objection.zip",
-        "sha256": "1deef9b6d90820ee018b79fa00a2e83a5692aec439d873e1423d07562035a5ce",
-        "bytes": 538105
+        "sha256": "efc6088ace09fdf7ed074ed779c8df06b06078e99806892cb13223f89d578803",
+        "bytes": 538161
       }
     }
   ]

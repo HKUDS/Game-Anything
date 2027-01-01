@@ -85,7 +85,6 @@ test('live AGX cache is reauthorized, verified, rendered and inspected without n
   const output=folder('agx'),root=path.join(output,'project'),cache=path.join(output,'cache');
   project(root,'live-resource');
   const sharedCache=path.join(homedir(),'.cache/game-anything/agx');
-  const options={cache,sharedCache};
   const original=globalThis.fetch,rows=new Map(),requests=[];
   let blockedDownloads=0;
   globalThis.fetch=async(url,settings={})=>{
@@ -103,6 +102,9 @@ test('live AGX cache is reauthorized, verified, rendered and inspected without n
     return response;
   };
   t.after(()=>{globalThis.fetch=original;});
+  // Exercise the public catalogue using the observed real HTTP transport.
+  // Keep the developer's login and macOS Keychain out of unattended runs.
+  const options={cache,sharedCache,env:{},transport:globalThis.fetch};
   const offered=await offerMedia(root,options);
   assert.equal(offered.state,'available',JSON.stringify(offered));
   const cached=row=>row?.packVersion&&row?.sha256&&existsSync(path.join(sharedCache,row.packVersion+'-'+row.id,row.sha256));

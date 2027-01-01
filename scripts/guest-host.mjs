@@ -1,3 +1,4 @@
+import {openingSignals} from '../harness/cli/lib/creation/play-signals.mjs';
 import {retryEvidence} from '../harness/cli/lib/creation/retry.mjs';
 import {recordedGuest} from '../harness/cli/lib/creation/player-history.mjs';
 import {inputEvidence} from '../harness/cli/lib/creation/input-evidence.mjs';
@@ -87,8 +88,18 @@ const reusable=r=>hasAction(r)&&r.frame&&r.replayable!==false&&r.completed===r.s
 // A continuous call includes all earlier inputs. Count only this batch's
 // completed prefix, never thinking time or an unobserved attempt.
 function observedInputs(rows,build,withFrame){
-  const inputs=[],batches=new Map(),repeats=[],timeline=[];
+  const inputs=[],batches=new Map(),repeats=[],timeline=[],signals=[],pauses=[];
+  let restarted=false,missing=false;
   for(const [i,row] of rows.entries()){
+    if(row.restart&&i)restarted=true;
+    if(!restarted&&row.guestBuild===build){
+      if(!withFrame(row)||row.errors?.length||!Array.isArray(row.signals))missing=true;
+      else if(!missing){
+        for(const signal of row.signals)signals.push({...signal,attempt:i+1});
+        const gap=row.interCallWaits?.at(-1)?.milliseconds;
+        if(Number.isFinite(gap)&&gap>0)pauses.push({attempt:i+1,ms:gap});
+      }
+    }
     if(row.guestBuild!==build||!withFrame(row)||!Array.isArray(row.requestedSteps)||
         !Number.isInteger(row.requestedCompleted)||row.requestedCompleted<0)continue;
     const batch=row.requestedSteps.slice(0,row.requestedCompleted).filter(step=>step?.point||step?.hover||step?.key||step?.keys||step?.drag);
@@ -100,7 +111,11 @@ function observedInputs(rows,build,withFrame){
     batches.set(signature,i+1);
   }
   const distinct=new Set(inputs.map(x=>JSON.stringify(x.step))).size;
-  return {timeline,retryEvidence:retryEvidence(timeline),first:inputs[0],last:inputs.at(-1),inputs:inputs.length,distinct,repeatedInputBatches:repeats,
+  const opening=openingSignals(signals);
+  opening.gaps=pauses.filter(p=>!opening.first||p.attempt<=opening.first.attempt);
+  opening.unobserved=missing;
+  opening.note='First page only. Time from page readiness to observation includes host and model delay. Check the attempted input against its frame. Ask what the player thought the goal was. No inference of understanding.';
+  return {timeline,opening,retryEvidence:retryEvidence(timeline),first:inputs[0],last:inputs.at(-1),inputs:inputs.length,distinct,repeatedInputBatches:repeats,
     note:'Each attempt ends at a frame. Published fields are game claims. Repeating coordinates can advance different screens. Cite attempts for retries or undo use. Absent evidence means unknown.'};
 }
 const content=(data,images=[])=>({content:[{type:'text',text:JSON.stringify(data)},...images]});

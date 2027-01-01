@@ -84,7 +84,7 @@
   }
   function restock(S) {
     const o = S.plan[S.oi];
-    o.stock.forEach((s, i) => { S.pots[i] = newPlant(S, { ...s, g: [...s.g] }, null); });
+    o.stock.forEach((s, i) => { S.pots[o.slots?.[i] ?? i] = newPlant(S, { ...s, g: [...s.g] }, null); });
   }
   function newPlant(S, s, par) {
     const p = { id: S.nextId++, name: s.name || null, src: s.src || 'bred', g: s.g, kF: s.kF, kT: s.kT, ph: s.ph || 0,
@@ -130,7 +130,7 @@
 
   function breed(S, ia, ib, t) {
     const a = S.pots[ia], b = S.pots[ib];
-    const shuffled = S.scenario === 'shuffled';
+    const shuffled = S.scenario === 'ablation';
     const empty = S.pots.map((p, i) => (p ? -1 : i)).filter((i) => i >= 0);
     const n = Math.min(KIDS, empty.length);
     const kids = [];
@@ -176,7 +176,7 @@
     return (w.f !== 1 || proven(p, 'F')) && (w.t !== 1 || proven(p, 'T'));
   }
   function growOut(S, p, t) {
-    if (S.scenario === 'shuffled') return Array.from({ length: GROWOUT }, () => t.chance(0.5));
+    if (S.scenario === 'ablation') return Array.from({ length: GROWOUT }, () => t.chance(0.5));
     return Array.from({ length: GROWOUT }, () => matches(S, { g: child(p, p, t, false) }));
   }
 
@@ -201,6 +201,19 @@
     const w = S.order.want;
     const bench = S.pots.filter(Boolean);
     const parents = a.type === 'cross' ? [p, S.pots[a.at]] : a.type === 'self' ? [p] : [];
+    // Score choices from the visible colours and labels, never hidden alleles.
+    if (w.c === 1 && parents.length) {
+      const colours = parents.map(q => phen(q.g).c);
+      if (colours.includes(0) && colours.includes(2)) out.push('K4:follow');
+      else if (!colours.includes(1)) out.push('K4:violate');
+    }
+    if (w.t === 0 && parents.length && parents.some(q => q.kT === 2)) {
+      out.push(parents.some(q => q.kT === 4) ? 'K5:violate' : 'K5:follow');
+    }
+    if (S.order.line && w.t === 1 && w.c >= 0 && matches(S, p)) {
+      if (a.type === 'deliver') out.push(proven(p, 'T') ? 'K6:follow' : 'K6:violate');
+      if (a.type === 'cross' && p.kT === 6 && S.pots[a.at].kT === 1) out.push('K6:follow');
+    }
     // K1 hidden recessives
     for (const L of ['F', 'T']) {
       if (w[L.toLowerCase()] !== 0) continue;
@@ -360,14 +373,29 @@
         };
       },
       reward(S) { return S.reward; },
-      task({ difficulty, scenario }) {
-        return { orders: SEASON.slice(0, difficulty), shuffled: scenario === 'shuffled' };
+      task({ difficulty, scenario }, random) {
+        // The tutorial always starts on the left. In training, locate the two
+        // labelled parents on the bench before choosing the cross.
+        const first = Math.floor(random() * POTS);
+        const second = (first + 1 + Math.floor(random() * (POTS - 1))) % POTS;
+        const orders = SEASON.slice(0, difficulty);
+        if (scenario === 'shuffled') {
+          for (let i = orders.length - 1; i > 0; i--) {
+            const j = Math.floor(random() * (i + 1));
+            [orders[i], orders[j]] = [orders[j], orders[i]];
+          }
+        }
+        return { orders, scenario, slots: [first, second] };
       },
-      setup(S, { spec, random }) {
-        const r = typeof random === 'function' ? random : null;
-        void r;
-        S.plan = S.plan.slice(0, spec.orders.length).map((o, i) => (o.weeks == null ? { ...o, weeks: i === 0 ? 12 : 8 } : o));
-        S.scenario = spec.shuffled ? 'shuffled' : 'season';
+      setup(S, { spec }) {
+        const orders = new Map(S.plan.map(o => [o.id, o]));
+        S.plan = spec.orders.map(id => {
+          const o = orders.get(id);
+          return { ...o, weeks: o.weeks ?? (id === 'pink' ? 12 : 8) };
+        });
+        S.plan.find(o => o.id === 'pink').slots = spec.slots;
+        // Old task snapshots explicitly marked shuffled used the coin-flip control.
+        S.scenario = spec.shuffled ? 'ablation' : spec.scenario || 'season';
         S.oi = 0; S.filled = 0; S.events = [];
         arrive(S);
       },

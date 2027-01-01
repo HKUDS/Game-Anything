@@ -78,3 +78,27 @@ export function checkShards(files, shards) {
   }
   if (remaining.size) throw new Error(`Missing from shards: ${[...remaining].join(', ')}`);
 }
+
+// These suites drive continuous WebGL scenes against a real-time clock.
+// A second software renderer can starve the page during a timed input.
+const realtimeBrowserFiles = new Set([
+  'harness/cli/test/c2a-decision-mode.test.mjs',
+  'harness/cli/test/c2a-production.test.mjs',
+  'harness/cli/test/c2a-refine.test.mjs',
+  'harness/cli/test/creation-host.test.mjs',
+  'harness/cli/test/sculpt.test.mjs',
+]);
+
+export function testBatches(files, concurrency) {
+  if (concurrency === 1) return [{ files, concurrency }];
+  const timed = [], regular = [];
+  for (const file of files) {
+    (realtimeBrowserFiles.has(file) ? timed : regular).push(file);
+  }
+  const batches = [
+    { files: timed, concurrency: 1 },
+    { files: regular, concurrency },
+  ].filter(batch => batch.files.length);
+  checkShards(files, batches.map(batch => batch.files));
+  return batches;
+}

@@ -283,12 +283,10 @@ function instrumentedAudioContext() {
   };
 }
 
-const proposedMixer = process.env.GA_KIT_F23_PROPOSED_MIXER;
-test('the proposed mixer schedules exclusive voice stops and releases only the voice duck', {
-  skip: !proposedMixer,
-}, async () => {
+const mixer = process.env.GA_KIT_F23_PROPOSED_MIXER || new URL('../../kit/ga-audio.js', import.meta.url);
+test('the mixer schedules exclusive voice stops and releases only the voice duck', async () => {
   const sandbox = {};
-  runInNewContext(await readFile(proposedMixer, 'utf8'), sandbox);
+  runInNewContext(await readFile(mixer, 'utf8'), sandbox);
   const context = instrumentedAudioContext();
   const buffer = { duration: 1 };
   const audio = sandbox.GAAudio.create({ context, persist: false });

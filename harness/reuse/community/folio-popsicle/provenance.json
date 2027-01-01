@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-popsicle",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-popsicle/index.mjs",
+  "sha256": "983912e712775006694f089bc5ef67af9a82ccdf99cb50b559b2385cc8939ad6",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "f353819ae5286e1c0a107b68a69a47b277e1096d730c08a0f27cf339fc485c08",
+    "index.mjs": "983912e712775006694f089bc5ef67af9a82ccdf99cb50b559b2385cc8939ad6",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

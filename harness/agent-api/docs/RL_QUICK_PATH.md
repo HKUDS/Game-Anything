@@ -68,3 +68,14 @@ the author's controls and original levels. The CLI estimates support from
 static geometry. Browser parity replays the constrained actions in the
 original live simulation, including impacts and failures. A successful
 sample does not guarantee stability on other routes.
+
+## Compare rule revisions on identical tasks
+
+In a trusted repository checkout, run `node scripts/paired-pilot.mjs`. It uses the
+Traffic and Sorter informed policies on 32 train tasks at difficulty 2. The
+control must reproduce the original table exactly. A temporary Sorter copy
+changes payment, compares outcome flips and restores the rule for another
+replay. No game directory is modified. Import `comparePaired(left,right,count)`
+for two single-seat, single-policy runArena results recorded with keepTrace.
+A changed task, policy identity, policy seed or truncated rollout invalidates
+the comparison. These results measure sensitivity on train tasks only.

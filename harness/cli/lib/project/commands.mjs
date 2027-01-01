@@ -38,6 +38,13 @@ async function execute(args) {
   }
   if (action === 'bind') {
     requireThat(dir && !(args.undo && (args.preview || args.api || args.input || args.source || args.brief)), 'Supply a project and choose binding or undo');
+    if(args.upgrade){
+      requireThat(!args.undo&&!args.api&&!args.input&&!args.source&&!args.brief&&!args.expect,'Use --upgrade alone or with --preview');
+      const {projectKit}=await import('../../../capabilities/creation.mjs');
+      const result=projectKit(fs.realpathSync(dir),{upgrade:true,preview:args.preview});
+      requireThat(['current',args.preview?'ready':'upgraded'].includes(result?.state),result?.action||'No active Web kit');
+      return result;
+    }
     const native=host.bindNative(dir,args);
     if(native)return native;
     requireThat(!args.source&&!args.brief&&!args.input&&!args.expect,'Native options require a native project');
@@ -47,6 +54,18 @@ async function execute(args) {
     requireThat(args.preview||['linked','direct','disabled'].includes(kit.callbacks?.state),
       kit.callbacks?.action||kit.action||'Cannot bind: '+(kit.callbacks?.state??kit.state));
     return kit;
+  }
+  if (action === 'serve') {
+    requireThat(args.dir&&args.input,'Supply --input recipe.json --dir PRIVATE');
+    const supervisors=Number(args.supervisors??1);
+    const local=await host.serveLocal(json(args.input),{dir:args.dir,port:Number(args.port??0),supervisors,play:args.play,playPort:Number(args['play-port']??0),
+      tradePerWindow:args['trade-limit']===undefined?undefined:Number(args['trade-limit'])});
+    const stop=async()=>{
+      process.off('SIGINT',stop);process.off('SIGTERM',stop);
+      try{await local.close();}catch(error){console.error(error.message);process.exitCode=1;}
+    };
+    process.once('SIGINT',stop);process.once('SIGTERM',stop);
+    return {url:local.url,playUrl:local.playUrl,tools:local.tools,supervisors:local.tools.includes('fleet')?supervisors:0,mode:'local-sandbox',payments:'simulated'};
   }
   if (action === 'compose') {
     requireThat(Boolean(args.input)!==Boolean(args.brief),'Choose --input or --brief');

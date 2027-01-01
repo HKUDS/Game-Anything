@@ -1,0 +1,16 @@
+body{overflow:hidden}
+main{display:block;padding-top:4svh}
+h1{max-width:81%;text-wrap:balance}
+section{margin:1.3vh auto .7vh;line-height:1.5}
+output{font-size:.92em}
+nav button,nav button:active{position:absolute;transform:translateX(-50%);bottom:14svh;height:38svh;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+main[data-style] nav button,nav button,nav button:hover{background:none;border:0;box-shadow:none;outline:none;text-shadow:0 2px 4px #120b26}
+nav button:focus-visible b,nav button:hover b{color:#ffdf67;border-color:white}
+nav b,nav small{box-sizing:border-box;display:block;min-width:60%;max-width:100%;overflow-wrap:anywhere;font-size:clamp(13px,1.9vw,21px);color:#fff4d0;border:1px solid #ffce7a;background:#221934ec;border-radius:5px 14px;padding:.12em .34em}
+nav small{color:#fff;border:0;background:#120b26ad;font-weight:bold;font-size:.81em}
+nav button:disabled{opacity:.63}
+#reset,#confirmation{position:absolute;bottom:3svh}
+#reset{right:4vw;font-size:1em}
+#confirmation{left:4vw;max-width:58vw}
+@media(max-aspect-ratio:4/5){section{max-width:92vw}nav b,nav small{font-size:12px;padding:.18em .08em}}
+@media(max-height:500px){main{padding-top:1vh}section{margin:0}nav button,nav button:active{bottom:6vh}#confirmation{display:none}#reset{left:2vw;right:auto;bottom:1vh}nav small,nav b{font-size:12px}}

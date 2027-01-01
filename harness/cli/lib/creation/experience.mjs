@@ -42,6 +42,7 @@ export function sessionText(result,zh) {
   let opening;
   for(const r of result.routes) {
     lines.push('['+r.name+'] '+r.frames);
+    if(r.inputEvidence)lines.push(JSON.stringify({inputEvidence:r.inputEvidence,retest:r.retest}));
     if(r.video) lines.push((zh?'录像':'Video')+' · '+r.video);
     if(r.beforeFrames) lines.push((zh?'相同输入':'Same inputs')+' · '+r.beforeFrames+'/last.jpg → '+r.frames+'/last.jpg');
     const start=r.events[0]?.appeared+' | '+choices(r.controls);

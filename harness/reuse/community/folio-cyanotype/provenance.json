@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-cyanotype",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-cyanotype/index.mjs",
+  "sha256": "499d469dd17b0e0265d2976bb342c63a940f9e45d2a0d79ce2974f6e7566d424",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "1844e8c67af06137d9febd7c8ebe6a1946a9b2cb08dfd36e285b559c78cdd753",
+    "index.mjs": "499d469dd17b0e0265d2976bb342c63a940f9e45d2a0d79ce2974f6e7566d424",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

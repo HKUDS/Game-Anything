@@ -1,5 +1,5 @@
 // Runs in the page. These diagnostics never participate in verification.
-export function installProbe() {
+export function installProbe(mode) {
   const nextFrame=window.requestAnimationFrame.bind(window);
   const inputs = [], audio = [];
   for (const type of ['pointerdown', 'touchstart', 'click', 'keydown', 'keyup']) {
@@ -18,7 +18,7 @@ export function installProbe() {
   // Carry a trusted dispatch through one-shot callbacks. Intervals, startup
   // animation loops and observer polling do not inherit a dispatch.
   let parent;
-  for (const method of ['setTimeout','requestAnimationFrame','queueMicrotask']) {
+  if(mode!=='response')for (const method of ['setTimeout','requestAnimationFrame','queueMicrotask']) {
     const schedule=window[method];
     window[method]=function(callback,...args) {
       const event=window.event;
@@ -75,6 +75,21 @@ export function installProbe() {
       peak = Math.max(peak, level);
     }
   }, 20);
+  // An author sample needs no game callbacks, stack traces or control inventory.
+  if(mode==='response'){
+    window.__gaReadResponse=()=>{
+      // A pointerdown handler can play audio before the subsequent click.
+      const input=inputs[0];
+      const calls=audio.filter(a=>input&&a.at>=input.at);
+      const event=input&&{dispatchMs:Math.round(input.dispatchMs),nextFrameMs:input.nextFrameMs===undefined?null:Math.round(input.nextFrameMs),
+        triggers:calls.length,firstTriggerMs:calls.length?Math.round(calls[0].at-input.at):null,
+        failed:calls.some(a=>a.failed),muted:calls.some(a=>a.muted),peak:peak===null?null:Number(peak.toFixed(4))};
+      inputs.length=audio.length=settlements.length=0;
+      branches=[];peak=null;
+      return event;
+    };
+    return;
+  }
   window.__gaReadExperience = () => {
     let state;
     try { state = JSON.parse(JSON.stringify(window.__GA__.state())); } catch { /* optional */ }

@@ -3,6 +3,12 @@ name: ga-start
 description: Create a new playable game from a brief or reshape a prototype. Choose what to make playable first and what to leave open. Not for packaging or publishing.
 ---
 
+For a new Three.js game, choose by player action. Use `route` for path choices, `timing` for a moving target, `switch` for linked changes or `queue` for scheduling. If one fits, choose a subject, silhouette and setting in [ga-threejs](../ga-threejs/SKILL.md). Pass your plan to `use_part` with `id:"three"` and `game`, or run `./node_modules/.bin/ga build-game '<plan JSON>' --chapters --brief`. Check the actual frames under `review.path` and use `ga refine-game` for a specific visual change. Replay after edits. Automated keyboard checks do not establish touch support or player understanding.
+
+For explicitly requested design mode, `ga design-game --prompt --lines` lists the choices. Send only the model’s key=value lines to `ga design-game --lines` on stdin. For other mechanics, write the game directly.
+
+For a custom 3D sketch, use specialty `threejs` and call use_part with `{"id":"three","sculpt":true}`. On a new project add sketch with your first action to the same call as shown in design_reading.art. Use art.compose for lighting, subject framing, forms and jointed actions. See the [short contact example](../ga-threejs/references/first-contact.mjs). For a walking or winged subject try [first gait](../ga-threejs/references/first-gait.mjs). Use stage.actor for upright characters. Adapt the structure to the subject. Play it immediately. For 2D, start from the [runnable drawing study](../ga-art-direction/references/code2anything.mjs). Adapt the silhouette to the subject and tie the pose to a rule. For an offline Canvas renderer call use_part with id code2anything, or run `ga kit PROJECT code2anything --json`. Add `--scene config.json` for a playable opening. See node_modules/game-anything/harness/cli/lib/creation/CODE-ART.md for the fields. Inspect actual gameplay and recovery frames.
+
 For a requested [WebGL2 effect](../../../harness/capabilities/README.md#webgl2-effects),
 use the effects builder. Match the brief to creation.choices under effects
 or pass its exact folio ID. For existing Web games preview and apply the

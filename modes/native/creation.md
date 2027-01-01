@@ -2,6 +2,10 @@
 
 Run `ga start <dir> "<request>" --mode native` or resume with `ga next <dir>`.
 
+For procedural scenes see [Code2Anything](../../harness/cli/lib/creation/CODE-ART.md).
+For 3D use the [Three.js study](../../integrations/skills/ga-threejs/references/code2anything.md) to build silhouettes, light volumes and animate joints.
+For 2D use the [drawing study](../../integrations/skills/ga-art-direction/references/code2anything.mjs) to adapt materials and poses to the player's action.
+
 Start from the request. Decide what the player does, what changes, and how they feel it.
 Choose the engine, files, art, sound, camera and controls yourself. Ask only for missing
 information that materially changes the game. Work directly in the project.

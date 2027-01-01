@@ -1,0 +1,6 @@
+{
+  "trade": 100,
+  "purchase": 1000,
+  "windowMs": 30000,
+  "threshold": 3
+}

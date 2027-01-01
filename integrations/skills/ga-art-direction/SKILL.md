@@ -1,9 +1,11 @@
 ---
 name: ga-art-direction
-description: Develop coherent visual language, silhouettes, material, light, composition and art review for playable scenes. 美术风格与画面评审。 Not for release administration.
+description: Draw original game art in code and tune silhouettes, materials, lighting, composition and motion for playable scenes. 代码美术、画面风格与实机评审。 Not for release administration.
 ---
 
 # Establish a visual hierarchy at play size
+
+For original art without an image model, open the [runnable Canvas example](references/code2anything.mjs) and [adaptation exercise](references/code2anything.md). Transfer the drawing techniques to the requested subject. Write a new outline, change the staging to fit the input, and connect a moving joint or surface to an actual rule value. Test the opening and one consequential action at play size. No image files or catalog access required.
 
 Choose a shape language and lighting rule that express the place. A wax workshop might use rounded pools, opaque cool edges and warm translucent centers. Apply the rule to objects of different scale. A picture with the same highlight on wax, stone and cloth loses the material distinctions the player needs.
 

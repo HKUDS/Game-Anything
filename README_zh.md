@@ -28,7 +28,7 @@
 
 [![关注 X – 追踪最新进展](https://img.shields.io/badge/%E5%85%B3%E6%B3%A8%20X-%E8%BF%BD%E8%B8%AA%E6%9C%80%E6%96%B0%E8%BF%9B%E5%B1%95-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[玩着学](#玩着学) · [自己做游戏](#做一款自己的游戏) · [逛逛 GameHub](#gamehub做一款游戏提一个-pr分享给所有人) · [快速上手](#快速上手) · [AI 练习场](#ai-练习场)
+[玩着学](#玩着学) · [自己做游戏](#做一款自己的游戏) · [逛逛 GameHub](#gamehub做一款游戏提一个-pr分享给所有人) · [快速上手](#快速上手) · [AI 练习场](#ai-练习场) · [生态合作伙伴](#-生态合作伙伴)
 
 </div>
 
@@ -85,7 +85,57 @@
 
 在[《央行十二月》][play-monetary]里，你来定利率。换到真实市场，降息后买入股票会怎样？把这个想法交给你的个人交易智能体 **[Vibe-Trading](https://github.com/HKUDS/Vibe-Trading)**，和它一起制定买卖规则、回测策略，再用模拟账户跟踪表现。
 
+## 🤝 生态合作伙伴
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="知乎 AI Works × HKUDS — Knowledge Works">
+</p>
+
+携手 **知乎 AI Works**，让专业知识变成可交互的游戏。
+
+<details>
+<summary>查看完整联名海报</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="知乎 AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+欢迎围绕知识内容、互动学习与游戏创作开展合作：[通过 X 联系我们](https://x.com/Warren_Wu1)。
+
 ## 📰 近况
+
+- **2027-01-01** 🎮 **Code2Anything · 把审美和游戏制作经验写进代码，让普通模型也能做出好看的游戏。**
+
+  12 月 18 日，我们开始推出第一版 Code2Anything。我们希望，即使你不会建模、布光或写动画，也能在创作时用上美术师和游戏开发者积累的经验。
+
+  这次对 Harness 做了一点小改进。你用自己的话描述画面和玩法，模型就能调用可复用的代码，调整角色比例、安排场景构图、用光影拉开远近层次，并让角色的动作及时回应玩家的操作。整个过程无需生图服务。
+
+- **2026-12-31** ⚔️ **给一把剑加 1 点攻击力，哪些对局会翻盘？** [新增 10 项游戏设计与内容创作工具](harness/cli/lib/project/production/DESIGN.md)，[Harness](harness/capabilities/README.md) 现在有 **39 项可组合工具**。让 Agent 读取角色和装备属性，用相同的随机种子重跑对战，比较胜率，再回看改动前后的每一回合。
+
+  🗺️ **从一页策划案到玩家自制关卡。** 先模拟核心玩法，估算工期和成本。生成地下城后，手动挪动宝箱、修改通道，再检查从入口到出口的路线。玩家提交改版后，审核人能看到待发布的完整地图、署名和许可。
+
+  📊 **在 Excel 里调数值，在游戏里验证。** 我们把攻击力从 6 调到 7，再回退到 6。Unity、Godot 和 Node.js 三端每次读到的数值都一致。
+
+  🎬 **记录一个赛季的故事。** 安排排位赛和淘汰赛，回放关键得分。让 NPC 记住之前的相遇，用 A/B 实验比较玩家留存，再用实机录屏剪出带字幕的预告片，起草商店介绍。[查看十项工具的组合示例](harness/cli/lib/project/production/examples/design.json)
+
+- **2026-12-30** 🚀 **从单人冒险到多人联机，从角色扮演到虚拟现实。** [新增 10 项游戏制作工具](harness/cli/lib/project/production/SERVICES.md)，[Harness](harness/capabilities/README.md) 现在拥有 **29 项可组合工具**。告诉 Agent 你想做什么游戏，让它按需选择工具，也可以把其中任何一项接入已有项目。
+
+  ⚔️ **做一款有完整成长系统的 RPG。** 击败怪物获得装备，打开背包使用道具，在技能树中解锁新的战斗方式。加入游戏内商店、订阅奖励和成就系统，让玩家的冒险进度随存档一起保留。鼠标、键盘和手柄都能操作游戏菜单。
+
+  🎧 **和朋友组队，挑战同一个地下城。** 添加好友、邀请队友、开启组队语音。用专用服务器同步战斗和玩家状态，处理断线重连、房间分配和服务器扩缩容。你可以用这些工具制作合作生存、多人竞技或回合制策略游戏。
+
+  🌍 **让游戏世界每天都有新变化。** 设计周末双倍经验、限时挑战和节日活动，调整敌人强度与道具掉落。先让一部分玩家体验新规则，根据游戏表现逐步开放。服务端校验、异常交易监控和自动回滚帮助你维护公平的游戏环境。
+
+  🎬 **把一段表演变成游戏角色的动作。** 从视频中提取身体动作，结合手指运动、面部表情和角色位移，生成可编辑的 Godot 动画。让不同骨架的角色复用同一段表演，用于剧情对话、战斗演出和过场动画。
+
+  🥽 **做一款需要玩家亲手解谜的 VR 游戏。** 伸手抓起钥匙，转动物件寻找线索，传送到房间另一端。也可以设计 AR 游戏，把虚拟道具摆放在现实空间里。没有头显时，先在桌面上调试双手交互。
+
+  🎮 **让同一个游戏适应更多游玩方式。** 接入 Steam 成就、云存档和创意工坊，支持玩家分享自制内容。为 PlayStation、Xbox 和 Nintendo Switch 准备手柄映射、用户存档与暂停恢复逻辑。
+
+<details>
+<summary>查看往期更新</summary>
 
 - **2026-12-29** 🧩 **新建游戏和接手老项目，共用一套 [Harness](harness/capabilities/README.md)。** Agent 现在能按需调用 **19 项工具**，包括[八项专业制作工具](harness/cli/lib/project/production/STUDIO.md)和[12 月 28 日新增的五项工具](harness/capabilities/README.md#workshop-tools-in-a-creation-round)。输入“做一款 3D 赛车游戏，暴雨天气，触控转向，支持云存档”，`ga start` 会选用物理、天气、触控和本地存档后端。在已有项目中，用 `ga project compose` 也能生成相同的可编辑文件。新增的 [30 种 WebGL2 特效](harness/capabilities/README.md#webgl2-effects)也能按需接入。比如给已有游戏加流星雨，Agent 会选中对应特效，保留原有操作。
 
@@ -118,9 +168,6 @@
   🛠️ **Agent API 修复。** 在 Python 中，`VecEnv.step_selected()` 返回后可以直接复用动作对象，已排队的动作不受影响（[#107](https://github.com/HKUDS/Game-Anything/pull/107)）。通过 stdio 或 HTTP 发送的请求超过 4 MiB 时，JavaScript 客户端会明确提示超限，并继续处理下一条请求（[#108](https://github.com/HKUDS/Game-Anything/pull/108)）。感谢 [@asahikiko](https://github.com/asahikiko) 提交这两项修复。
 
   🔒 现可通过 GitHub [私密提交漏洞报告](https://github.com/HKUDS/Game-Anything/security/advisories/new)。
-
-<details>
-<summary>查看往期更新</summary>
 
 - **2026-12-26** 🕹️ **和异地的朋友一起玩。** 用 `ga online init` 创建实时合作或回合对战游戏，通过 [Cloudflare 或 Pinggy](#和朋友在不同电脑上玩) 分享临时邀请链接。朋友用浏览器就能加入，掉线后有 30 秒重连。已有单机游戏可以用 [`ga online add`](integrations/skills/ga-online/SKILL.md) 预览联机改动，沿用原有规则并保留单机模式。用 [`ga environment`](integrations/skills/ga-environment/SKILL.md) 把无界面运行的 Godot 场景或独立规则打包成带版本号的任务，在 JavaScript 和 Python 中重放相同操作，核对成功、失败和达到步数上限时的结果。 ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 

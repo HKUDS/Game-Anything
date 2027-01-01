@@ -21,7 +21,11 @@ async function play(t, actions, clock, amps, fuse) {
   const click = (id) => page.locator(`[data-ga-action="${id}"]`).click();
   for (const id of actions) await click(id);
   assert.equal(await page.locator('#clockText').innerText(), clock);
-  const meter = page.locator('[data-ga-meter="line-a"]');
+  // Meter keys follow the rule-state paths used by action previews.
+  assert.equal(await page.evaluate(() => window.__GA__.state().lines[0].id), 'a');
+  const meter = page.locator('[data-ga-meter="lines.0.amps"]');
+  assert.equal(await meter.getAttribute('data-ga-min'), '0');
+  assert.equal(await meter.getAttribute('data-ga-max'), String(fuse));
   assert.equal(await meter.locator('.amps').innerText(), `${amps} / ${fuse} A`);
   assert.match(await meter.locator('.wire').innerText(), /15 A/);
 

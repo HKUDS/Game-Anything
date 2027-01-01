@@ -78,3 +78,60 @@ export function speakLocal(text,lang='zh-CN',synth=globalThis.speechSynthesis){
   synth.speak(line);
   return true;
 }
+
+// Eight bars per cue. Write tails and two early reflections around the ring
+// so the last chord continues through the first downbeat.
+function soundtrack({bpm,bass,melody,voice,duration}){
+  const beat=60/bpm,pcm=new Float32Array(Math.round(duration*rate));
+  function note(start,key,beats,volume,kind){
+    const length=beat*beats,f=440*2**((key-69)/12),at=Math.round(start*beat*rate);
+    for(let i=0;i<length*rate;i++){
+      const t=i/rate,u=t/length,p=t*tau*f;
+      let v;
+      if(kind==='pad'){
+        v=(Math.sin(p)+.32*Math.sin(p*1.501)+.23*Math.sin(p*2.003))*Math.sin(Math.PI*u)**2;
+      }else if(kind==='flute'){
+        const q=p+.24*Math.sin(t*31)*u+.14*Math.exp(-28*t);
+        v=(Math.sin(q)+.19*Math.sin(2*q))*Math.sin(Math.PI*u)**.7;
+      }else{
+        const pluck=kind==='silk';
+        v=(Math.sin(p)+.43*Math.sin(2.002*p)*Math.exp(-4*t)+.21*Math.sin((pluck?3.01:4.02)*p)*Math.exp(-7*t))
+          *Math.min(1,t*(pluck?360:83))*Math.exp(-5*u)*(1-u);
+      }
+      v*=volume;
+      const pos=(at+i)%pcm.length;
+      pcm[pos]+=v;pcm[(pos+6360)%pcm.length]+=.19*v;pcm[(pos+10632)%pcm.length]+=.09*v;
+    }
+  }
+  bass.forEach((key,bar)=>{
+    const at=bar*4;
+    note(at-1+32,key,6,.36,'pad');
+    note(at+32,key+7,5,.21,'pad');
+    if(voice!=='flute'){
+      [12,19,24,19].forEach((k,j)=>note(at+j*.75,key+k,2,.15,voice));
+    }else note(at+.25,key+12,4,.29,'silk');
+    melody[bar].forEach(([offset,n,len])=>note(at+offset,n,len,.41,voice));
+  });
+  let peak=0;
+  for(const v of pcm)peak=Math.max(peak,Math.abs(v));
+  return pcm.map(v=>v*.72/peak);
+}
+for(const score of [
+  {id:'lantern-song',name:'灯市小调',pair:'lantern-lake',tags:'国风 古风 中国风 民乐 弹拨 轻快',bpm:96,voice:'silk',
+   bass:[38,43,40,45,38,43,45,38],melody:[
+    [[0,69,2],[.75,71,1],[1,74,2],[2.5,76,1],[3,74,2]],[[.5,71,2],[1.5,69,1],[2,67,3]],
+    [[0,64,2],[1,67,2],[1.75,69,1],[2.5,71,2]],[[0,69,3],[3,64,1],[3.5,67,1]],
+    [[0,69,1],[.5,74,2],[1.5,76,1],[2,78,2],[3,76,1]],[[0,74,2],[1,71,2],[2.5,67,2]],
+    [[0,64,1],[.5,67,1],[1,69,2],[2,71,2],[3,69,2]],[[0,62,4],[2.75,64,1],[3.5,66,1]]]},
+  {id:'ink-song',name:'远岫回声',pair:'ink-river',tags:'水墨 古风 国画 山水 笛 箫 冥想 安静',bpm:60,voice:'flute',
+   bass:[38,38,36,33,34,36,33,38],melody:[
+    [[.5,69,1.6],[2,72,2.4]],[[.6,69,.65],[1.2,67,2]],[[0,64,2.6],[3,67,.75]],[[0,62,3]],
+    [[1,65,1],[2,69,2]],[[.25,72,1.4],[1.5,74,2.2]],[[0,72,1],[1,69,1.5],[2.5,67,1]],[[0,62,3.3]]]},
+  {id:'alpine-song',name:'冰川晨光',pair:'alpine-lake',tags:'写实 自然 风景 雪山 环境 电影 钢琴 治愈 ambient',bpm:80,voice:'felt',
+   bass:[41,36,45,43,41,40,38,43],melody:[
+    [[0,72,3],[2,76,3]],[[1,79,3],[3,76,2]],[[0,71,3],[2,72,2]],[[0,67,4]],
+    [[.5,69,2],[1.5,72,2],[2.5,79,2]],[[0,83,3],[2,79,2]],[[0,77,2],[1,76,2],[2,74,3]],[[0,71,3],[3,67,2]]]}
+]){
+  score.duration=32*60/score.bpm;
+  items.push({...score,loop:true,group:'audio',samples:()=>soundtrack(score)});
+}

@@ -1,4 +1,6 @@
 // Numeric handles are short-lived aliases. Project sessions survive reconnection.
+import {inputEvidence} from './input-evidence.mjs';
+import {retest} from './play-signals.mjs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {save} from '../discovery/cache.mjs';
@@ -19,10 +21,11 @@ function compare(before,after,prefix) {
     row.states.at(-1)?.observed!==false;
   const sameViewport=before.viewport?.width===after.viewport?.width&&before.viewport?.height===after.viewport?.height;
   const action=step=>typeof step==='string'||step?.click||step?.selector||step?.key||step?.keys||step?.point||step?.drag;
-  return {against:before.runId,sharedInputs:prefix,beforeBuild:before.build,afterBuild:after.build,
+  const paired=sameInputs&&sameViewport&&before.device===after.device&&complete(before)&&complete(after)&&after.steps.some(action);
+  return {against:before.runId,...(paired&&{retest:retest(inputEvidence(before),inputEvidence(after))}),sharedInputs:prefix,beforeBuild:before.build,afterBuild:after.build,
     buildChanged:before.build!==after.build,runtimeChanged:before.runtime!==after.runtime,
     completed:{before:complete(before),after:complete(after)},
-    repeated:sameInputs&&sameViewport&&before.device===after.device&&complete(before)&&complete(after)&&after.steps.some(action),
+    repeated:paired,
     loadedFilesChanged:(before.loadedDigest??before.build)!==(after.loadedDigest??after.build),
     sameInputs,changed,missing,
     priorErrors:before.errors.slice(0,2),priorAtSplit:prior&&{step:prior.step,text:prior.text.slice(-480),
@@ -63,6 +66,7 @@ export function replayBook(limit=16) {
     return {...fromSession(snapshot(work.folder,key),entry??alias?.entry),runId:id};
   }
   return {
+    trace(work,id,entry){return lookup(work,id,entry);},
     entry(args){return args?.entry??runs.get(args?.replay)?.entry;},
     resolve(args,work){
       if(args?.replay===undefined)return args;

@@ -1,0 +1,23 @@
+{
+  "currency": "USD",
+  "products": [
+    {
+      "sku": "cape",
+      "price": 299,
+      "kind": "purchase",
+      "days": 0
+    },
+    {
+      "sku": "pass",
+      "price": 499,
+      "kind": "subscription",
+      "days": 30
+    },
+    {
+      "sku": "boost",
+      "price": 0,
+      "kind": "ad",
+      "days": 0
+    }
+  ]
+}

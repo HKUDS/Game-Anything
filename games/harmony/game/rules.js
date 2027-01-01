@@ -75,7 +75,7 @@
   // RL tiers: one song each, rising vocabulary and pressure.
   const TIERS = [
     { key: 0, tempo: 72, sections: ['warmup'], hype: 5, target: 1, mercy: true },
-    { key: 7, tempo: 80, sections: ['warmup', 'verse'], hype: 5, target: 18 },
+    { key: 7, tempo: 80, sections: ['verse', 'verse'], hype: 5, target: 20 },
     { key: 5, tempo: 86, sections: ['verse', 'bridge'], hype: 4, target: 22 },
     { key: 2, tempo: 92, sections: ['bridge', 'finale'], hype: 3, target: 26 },
   ];

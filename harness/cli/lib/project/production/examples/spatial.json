@@ -1,0 +1,6 @@
+{
+  "mode": "vr",
+  "reach": 4,
+  "grab": "trigger_click",
+  "mask": 1
+}

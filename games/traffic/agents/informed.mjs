@@ -1,37 +1,63 @@
-// Informed arena policy: reads only {observation, legal}. Applies the three sourced rules:
-// Webster's cycle for the critical junction, splits that equalise critical v/c, offsets = travel time.
-const SAT = 1800;
+// Compare timings using only the last counts, public forecast and queue readings.
+// Estimate each block's peak occupancy over the next ten minutes.
 const LANES = [2, 2, 1, 1];
-const LOST = 8;
 
-function ratios(j) {
-  const f = j.flows.map((x, i) => Math.max(x, j.forecast[i]));
-  const yMain = Math.max(f[0], f[1]) / (SAT * LANES[0]);
-  const yCross = Math.max(f[2], f[3]) / (SAT * LANES[2]);
-  return { yMain, yCross, Y: yMain + yCross };
+function cost(j, k, cycle, share, offset) {
+  const wave = Math.cos(2 * Math.PI * (offset - j.travel) / cycle);
+  let loss = 0;
+  for (let i = 0; i < LANES.length; i++) {
+    const green = (1 - 8 / cycle) * (i < 2 ? share : 100 - share) / 100;
+    const cap = 1800 * LANES[i] * green;
+    const flow = i < 2 ? j.forecast[i] : Math.max(j.forecast[i], j.flows[i]);
+    const residual = Math.max(0, j.queues[i] + (flow - cap) / 6);
+    let arrivals = green;
+    if (i === 0 && k > 0) arrivals += wave * (wave > 0 ? 0.92 - green : 0.85 * green);
+    const fill = (residual + (1 - arrivals) * flow * cycle / 3600) / (LANES[i] * j.storage[i]);
+    // Protect short blocks and leave capacity for unexpected arrivals.
+    loss += fill ** 4 + 20 * Math.max(0, fill - 0.9) ** 2 + (flow / cap) ** 8 + residual / LANES[i];
+  }
+  return loss;
 }
 
 export function act({ observation: o, legal }) {
-  const ids = new Set(legal.map((a) => (typeof a === 'string' ? a : a.id)));
-  const open = o.junctions.map((j, k) => ({ ...j, k })).filter((j) => j.open);
-  const Y = Math.max(...open.map((j) => ratios(j).Y));
-  const C0 = Y >= 0.95 ? 150 : Math.min(150, Math.max(40, (1.5 * LOST + 5) / (1 - Y)));
-  const wants = [];
-  if (Math.abs(o.cycle - C0) >= 6) wants.push([Math.abs(o.cycle - C0) / 10, o.cycle < C0 ? 'cycle-up' : 'cycle-down']);
-  for (const j of open) {
-    const { yMain, yCross } = ratios(j);
-    const target = 100 * yMain / Math.max(1e-6, yMain + yCross);
-    if (Math.abs(j.share - target) >= 3) wants.push([Math.abs(j.share - target) / 5 * 1.2, j.share < target ? `main-${j.k}` : `cross-${j.k}`]);
-    if (j.k > 0 && o.junctions[j.k - 1].open) {
-      const ideal = j.travel % o.cycle;
-      const d = ((j.offset - ideal) % o.cycle + o.cycle) % o.cycle;
-      const dist = Math.min(d, o.cycle - d);
-      if (dist >= 3) wants.push([dist / 5 * 0.8, d < o.cycle - d ? `early-${j.k}` : `late-${j.k}`]);
+  if (!o.changes) return 'run';
+  const ids = new Set(legal.map(a => typeof a === 'string' ? a : a.id));
+  let best = Infinity, action = 'run';
+  // The cycle is shared. For each reachable cycle, allocate remaining
+  // adjustments among junctions, keeping the cheapest plan at each cost.
+  for (let c = -o.changes; c <= o.changes; c++) {
+    const cycle = o.cycle + 10 * c;
+    const first = c > 0 ? 'cycle-up' : c < 0 ? 'cycle-down' : null;
+    if (cycle < 40 || cycle > 150 || (first && !ids.has(first))) continue;
+    let plans = [{ left: o.changes - Math.abs(c), loss: 0, first }];
+    for (const [k, j] of o.junctions.entries()) {
+      if (!j.open) continue;
+      const next = [];
+      for (const plan of plans) {
+        for (let s = -plan.left; s <= plan.left; s++) {
+          const share = j.share + 5 * s;
+          if (share < 25 || share > 80) continue;
+          const spare = plan.left - Math.abs(s);
+          const range = k ? spare : 0;
+          for (let a = -range; a <= range; a++) {
+            const left = spare - Math.abs(a);
+            const loss = plan.loss + cost(j, k, cycle, share, j.offset + 5 * a);
+            if (next[left] && next[left].loss <= loss) continue;
+            const move = s ? (s > 0 ? 'main-' : 'cross-') + k : a ? (a > 0 ? 'late-' : 'early-') + k : null;
+            next[left] = { left, loss, first: plan.first || move };
+          }
+        }
+      }
+      plans = next.filter(Boolean);
+    }
+    for (const plan of plans) {
+      if (plan.loss < best && ids.has(plan.first || 'run')) {
+        best = plan.loss;
+        action = plan.first || 'run';
+      }
     }
   }
-  wants.sort((a, b) => b[0] - a[0]);
-  for (const [, id] of wants) if (ids.has(id)) return id;
-  return 'run';
+  return action;
 }
 
 export function reset() {}

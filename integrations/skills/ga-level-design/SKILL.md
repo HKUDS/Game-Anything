@@ -27,6 +27,8 @@ When controls stay comparable, compare_routes accepts two setups and two routes.
 
 ## Test the old solution, including shortcuts
 
+Read `inputEvidence.winningPatterns` as a playtest lead. A period counts controls within one level. A `fromLevel` means two clears used the same full input sequence. Waits are ignored. Check what the controls actually did and whether timing or mastery makes the repetition intentional. If the player can skip the intended decision, change one visible cost or constraint. Replay both plans with the same controls and budget, then ask a fresh player where their plan changed.
+
 Keep the old goal configuration and try to reconstruct it from each new start. Also try the same reasoning with controls remapped. A fresh layout can defeat recorded coordinates while rewarding the identical plan. For discrete levels, compare the sets of successful configurations where practical. A common solution invites a memorization test. Disjoint sets still allow trivial one-move answers.
 
 In a rescue game, first teach the player to open a sluice and float a raft. Next, show that opening it strands a second passenger. Compare boarding first with opening first, including the cost of the return trip. Then test the last legal move, recovery after a wrong commitment and a restart at the new checkpoint. Show where and why the old plan starts losing value.
@@ -44,3 +46,7 @@ Separate navigation clicks from gameplay in the test record. Try a mistake, pay 
 Sketch the likely action sequence with the artwork hidden. In the next encounter change what the player must predict. An early commitment could remove a rescue option later. A reserve kept for that rescue could cost a bonus now. Carry one visible consequence across the boundary. Give the player a chance to exploit the new situation before adding pressure. Keep inputs stable.
 
 Test a single repeated move with one emergency switch and an alternating pair. Record the final payout compared with a deliberate plan. A cheap survival route can be good accessibility if planning earns a genuinely different outcome. Avoid an extra confirmation, a moving button or a forced interlude to defeat a test. Check the blind player's reasons before claiming variety.
+
+## graybox production bundle
+
+Use `ga project invoke --tool graybox --operation build --input input.json --out NEW --json`. Preserve manual anchors and replay measured steps after each patch. See `harness/cli/lib/project/production/DESIGN.md` and `examples/graybox.json`.

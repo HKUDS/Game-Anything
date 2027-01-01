@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkShards, testFiles, testShards } from './test-plan.mjs';
+import { checkShards, testBatches, testFiles, testShards } from './test-plan.mjs';
 
 const root = pathToFileURL(resolve('.') + sep);
 const args = process.argv.slice(2);
@@ -49,20 +49,25 @@ try {
     if (args.includes('--list')) {
       for (const file of selected) console.log(file);
     } else {
-      const child = spawn(process.execPath, ['--test', `--test-concurrency=${concurrency}`, ...nodeFlags, ...selected],
-        { cwd: root, stdio: 'inherit' });
-      const interrupt = () => child.kill('SIGINT');
-      const terminate = () => child.kill('SIGTERM');
-      process.once('SIGINT', interrupt);
-      process.once('SIGTERM', terminate);
-      try {
-        process.exitCode = await new Promise((resolve, reject) => {
-          child.once('error', reject);
-          child.once('exit', (code, signal) => resolve(code ?? (signal === 'SIGINT' ? 130 : 143)));
-        });
-      } finally {
-        process.removeListener('SIGINT', interrupt);
-        process.removeListener('SIGTERM', terminate);
+      for (const batch of testBatches(selected, concurrency)) {
+        console.log(`Running ${batch.files.length} test files (concurrency ${batch.concurrency})`);
+        const child = spawn(process.execPath, ['--test', `--test-concurrency=${batch.concurrency}`, ...nodeFlags, ...batch.files],
+          { cwd: root, stdio: 'inherit' });
+        const interrupt = () => child.kill('SIGINT');
+        const terminate = () => child.kill('SIGTERM');
+        process.once('SIGINT', interrupt);
+        process.once('SIGTERM', terminate);
+        try {
+          const status = await new Promise((resolve, reject) => {
+            child.once('error', reject);
+            child.once('exit', (code, signal) => resolve(code ?? (signal === 'SIGINT' ? 130 : 143)));
+          });
+          if (status) process.exitCode = status;
+          if (child.signalCode || child.killed) break;
+        } finally {
+          process.removeListener('SIGINT', interrupt);
+          process.removeListener('SIGTERM', terminate);
+        }
       }
     }
   }

@@ -3,6 +3,7 @@
   "subtitle": "今晚你值班。挨家挨户接好电，留神保险丝。",
   "goal": "让小镇一直亮到午夜。",
   "lang": "中文",
+  "sound": {"mute": "静音", "unmute": "开声"},
   "hud": {
     "mood": "小镇心情",
     "main": "全镇 {amps} / {max} 安"

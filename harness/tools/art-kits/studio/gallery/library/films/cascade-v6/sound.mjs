@@ -1,7 +1,7 @@
 import {writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-const dir=fileURLToPath(new URL('../../media/studies/water6/',import.meta.url)),rate=48000,n=12*rate,tau=2*Math.PI;
+const dir=process.env.GA_STEMS_DIR||fileURLToPath(new URL('../../media/studies/water6/',import.meta.url)),rate=48000,n=12*rate,tau=2*Math.PI;
 const tracks=[new Float32Array(n),new Float32Array(n)];let seed=1913;
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const noise=()=>random()*2-1;
@@ -22,4 +22,4 @@ const data=Buffer.alloc(n*4);
 for(let i=0;i<n;i++){const t=i/rate,fade=Math.min(1,t/.6,(12-t)/1.3);for(let k=0;k<2;k++)data.writeInt16LE(Math.round(tracks[k][i]/peak*.79*32767*fade),i*4+k*2)}
 const ff=process.env.FFMPEG||'ffmpeg';
 execFileSync(ff,['-loglevel','error','-y','-f','s16le','-ar','48000','-ac','2','-i','pipe:0','-c:a','libmp3lame','-b:a','256k',dir+'cascade-mix.mp3'],{input:data});
-execFileSync(ff,['-loglevel','error','-y','-i',dir+'cascade-0.mp4','-i',dir+'cascade-mix.mp3','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-t','12','-movflags','+faststart',dir+'cascade-film.mp4']);
+if(!process.env.GA_STEMS_DIR)execFileSync(ff,['-loglevel','error','-y','-i',dir+'cascade-0.mp4','-i',dir+'cascade-mix.mp3','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-t','12','-movflags','+faststart',dir+'cascade-film.mp4']);

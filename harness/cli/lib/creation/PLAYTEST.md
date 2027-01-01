@@ -113,3 +113,35 @@ Across projects the private author history returns build digests for observed ex
 A continuous player receives the number of remaining input slots. If a batch no longer fits after elapsed waits, it can be shortened on the same page. Only a fully exhausted history or interrupted input needs a new attempt.
 
 On desktop, `{"hover":[420,300]}` moves the pointer without clicking. Capture that frame before using `{"point":[420,300]}` to commit. A touchscreen needs its own preview gesture. After layout changes, compare the original hit with the new frame before attributing an unchanged result to a game rule.
+
+### Check the revision in actual play
+
+For a new decision use compare_routes with routes [old, alternative]. Repeat
+the returned replayRequest on the edited build. Read retest.routes for the
+two outcome pairs, levels, recovery steps and costs. The costs object contains
+raw before and after values, including remaining budget. Compare the same
+milestone and inspect the starting resources. A changed seed, different hit
+target or missing state makes a tactic claim uncertain. A two-setup matrix
+also returns its complete request for rerunning both tactics in both setups.
+Keep intentional rhythm and practice patterns. CLI authors can use named
+routes and --try again --against with the same inputs and viewport.
+
+For unprompted play inspect player_report.behavior.opening. Only the first
+page counts. Use the attempt and the preceding frame to check what the
+player saw. Gaps include tool and model time. Compare the player's own goal
+description and first action with a separate new player's report after
+one change. Missing frames, an empty report or absence of an independent
+player leave understanding unknown. No diagnostic reaches the guest.
+
+For feedback use inspect_scene with capture:true on the commitment, mistake,
+retry and adjustment. inputEvidence.opening records the first observed
+change in common rule fields. Increment moves only on a committed move.
+A score tick, timer or pointer hit can coincide with a change. Check the
+player's intention before attributing cause. feedback samples up to eight
+input windows. Browser dispatch and next animation callback are timing
+observations. Triggers and Web Audio peaks can include other sounds.
+An absent peak can mean silence or a missing sample. Listen and replay
+in play_game without the probe. Inspect recovery.lost, retry and recovered
+against the actual frames. Verify the intended checkpoint and cost.
+A reset by itself gives no evidence of a new decision. None of these
+observations replaces formal verification.

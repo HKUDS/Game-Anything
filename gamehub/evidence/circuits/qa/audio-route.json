@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mode": "on-start",
+  "scenes": [
+    {
+      "seed": 1,
+      "steps": [
+        {
+          "selector": "[data-ga-ui=\"start\"]",
+          "event": "start",
+          "cue": "startBell",
+          "role": "startBell",
+          "impact": "#clockText"
+        },
+        {
+          "selector": "[data-ga-action=\"hang-b\"]",
+          "event": "success",
+          "cue": "place",
+          "role": "place",
+          "impact": "#stage"
+        },
+        {
+          "selector": "[data-ga-action=\"hang-b\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"hang-a\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"swap-c\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"swap-c\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"chain-c\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"hang-c\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"hang-c\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"mend-a\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "event": "win",
+          "cue": "win",
+          "role": "win",
+          "impact": "#resTitle"
+        },
+        {
+          "selector": "#again",
+          "event": "retry",
+          "cue": "retry",
+          "role": "retry",
+          "impact": "#clockText"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "steps": [
+        {
+          "selector": "[data-ga-ui=\"start\"]",
+          "event": "start",
+          "cue": "startBell",
+          "role": "startBell",
+          "impact": "#clockText"
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "event": "costly",
+          "cue": "decline",
+          "role": "decline",
+          "impact": "#mood"
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "waitMs": 160
+        },
+        {
+          "selector": "[data-ga-action=\"run\"]",
+          "event": "loss",
+          "cue": "lose",
+          "role": "lose",
+          "impact": "#resTitle"
+        },
+        {
+          "selector": "#again",
+          "event": "retry",
+          "cue": "retry",
+          "role": "retry",
+          "impact": "#clockText"
+        }
+      ]
+    }
+  ]
+}

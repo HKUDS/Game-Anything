@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-rust-dunes",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-rust-dunes/index.mjs",
+  "sha256": "fe23830138b29222012c7f51bf55fb5399ba0f3157fa4ef67b9688cb4ce51517",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "3f11391c910b0ed9476f2b7434431193f1eda80a2e720ae328d1e5c11cafba1a",
+    "index.mjs": "fe23830138b29222012c7f51bf55fb5399ba0f3157fa4ef67b9688cb4ce51517",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-bronze-hunt",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-bronze-hunt/index.mjs",
+  "sha256": "a99f0f08dd27195e296deeafaefb1f643689acd52b4b03d2e6e009eda2167f71",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "21968e06aacae7bb37c6e0368c5ccb7900652b5abe9cb502275cb0ae84d24431",
+    "index.mjs": "a99f0f08dd27195e296deeafaefb1f643689acd52b4b03d2e6e009eda2167f71",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

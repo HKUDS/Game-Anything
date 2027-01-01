@@ -1,3 +1,4 @@
+import {actions} from '../harness/cli/lib/creation/play-signals.mjs';
 import {historyLimit} from '../harness/cli/lib/creation/player-history.mjs';
 import {fileURLToPath} from 'node:url';
 // Start in the project directory, registered only for an independent player.
@@ -101,7 +102,10 @@ async function respond({method,params}) {
     if(['playing','lost','won'].includes(state.outcome))published.outcome=state.outcome;
     if(typeof state.chapterClear==='boolean')published.chapterClear=state.chapterClear;
   }catch{}
-  onAttempt({...progress,published,errors:result.errors,endpoint:result.states.at(-1)?.text?.slice(-500),build:result.build,timing:observations.timing,interCallWaits:observations.interCallWaits},image);
+  const offset=result.steps.length-steps.length;
+  const signals=image&&!result.errors.length&&!result.blocked?.length?
+    actions(steps.slice(0,requestedCompleted),result.states.slice(offset)):undefined;
+  onAttempt({...progress,published,signals,errors:result.errors,endpoint:result.states.at(-1)?.text?.slice(-500),build:result.build,timing:observations.timing,interCallWaits:observations.interCallWaits},image);
   return {content:[{type:'text',text:JSON.stringify(progress)},
     ...(image?[{type:'image',mimeType:'image/jpeg',data:image}]:[])]};
 }

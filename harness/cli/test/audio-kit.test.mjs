@@ -120,3 +120,41 @@ test('phase and tension blend aligned stems on the audio clock', { timeout: 2000
   assert.ok(Math.min(...result.peak) > 0.01, JSON.stringify(result));
   assert.ok(Math.max(...result.stopped) < 0.000001, JSON.stringify(result));
 });
+
+test('real voice buffers can be replaced and stopped without leaking a source', { timeout: 20000 }, async (t) => {
+  const page = await (await getBrowser()).newPage();
+  t.after(() => page.close());
+  await page.setContent('<button>Speak</button>');
+  await page.addScriptTag({ path: kit });
+  await page.evaluate(() => {
+    document.querySelector('button').onclick = async () => {
+      const ctx = new AudioContext();
+      window.result = (async () => {
+        try {
+          await ctx.resume();
+          const audio = GAAudio.create({ context: ctx, persist: false });
+          const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+          const ended = [];
+          const create = ctx.createBufferSource.bind(ctx);
+          ctx.createBufferSource = () => {
+            const source = create();
+            ended.push(new Promise(resolve => source.addEventListener('ended', () => resolve(ctx.currentTime))));
+            return source;
+          };
+          const first = audio.playVoice('a', { buffer });
+          const next = audio.playVoice('b', { buffer });
+          const stop = next.stop();
+          return { startsAtStop: first.stop() === next.at, repeat: stop === next.stop(),
+            ended: await Promise.all(ended), naturalEnd: first.end };
+        } finally {
+          await ctx.close();
+        }
+      })();
+    };
+  });
+  await page.click('button');
+  const result = await page.evaluate(() => window.result);
+  assert.ok(result.startsAtStop && result.repeat);
+  assert.equal(result.ended.length, 2);
+  assert.ok(result.ended.every(t => t < result.naturalEnd));
+});

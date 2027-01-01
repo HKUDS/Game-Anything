@@ -148,7 +148,15 @@ cmp legacy.json recovered.json
 ~~~
 
 Legacy format is `{"version":1,"files":[{"id":"pilot","file":"pilot.svg","requires":[]}]}`.
-Review the new file and place it beside a copy of compile.mjs as manifest.json.
+Review the new file and place it beside compile.mjs and ugc-check.mjs as manifest.json.
+The compiler and web packager reject private recipe, research and review files.
+Recompose old automatic lists from a trusted recipe in a new directory. A kit
+with no runtime data may contain only public pipeline metadata. Private-only
+design jobs require an explicit runtime selection or omitting the pipeline.
+Optional sha256 pins refer to the actual file bytes. For UGC retain the pair
+ugc/manifest.json and ugc/release.json with both pins from a reviewed build.
+Compile them with compile.mjs before including the resulting asset pack in a
+web build. Retain the trusted pipeline manifest separately from editable data.
 Preserve the .rollback sidecar. Rollback refuses edited migrations. See report.json for changed, reused and removed IDs.
 Import the default array from assets.mjs in Web code. Call `load("res://packs/assets.gd").unpack()`
 in Godot for parsed JSON and byte arrays. Arbitrary scene bytes remain data and require the original project for execution.

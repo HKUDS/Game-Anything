@@ -148,7 +148,20 @@ function planEvidence(root) {
   for (const id of entries.keys()) if (!seen.has(id)) {
     throw new Error(`${id}: missing release evidence descriptor in gamehub/evidence/index.json; add the pinned inputs for this registry listing`);
   }
-  return plan;
+  // Standalone launch routes are inputs for a fresh measurement. They never
+  // provide a report, trust decision, or a community registry listing.
+  const routes = new Map();
+  for (const row of index.launchAudio ?? []) {
+    const id = row?.id;
+    if (!['circuits', 'ecology'].includes(id) || entries.has(id) || routes.has(id)) {
+      throw new Error('Unexpected or duplicate launch audio ID');
+    }
+    const file = {path:'qa/audio-route.json', sha256:row.sha256, bytes:row.bytes};
+    fileShape(file);
+    const bytes = regularFile(root, 'gamehub/evidence/' + id + '/' + file.path);
+    routes.set(id, checkBytes(bytes, file));
+  }
+  return {plan, routes};
 }
 
 /** Copy only pinned inputs. Call registryAdmission separately for actual release approval. */
@@ -163,9 +176,14 @@ export async function prepareReleaseEvidence(out, { root = repository, fetchImpl
       throw new Error('Release evidence output must be outside game packages and evidence sources');
     }
   }
-  const plan = planEvidence(root);
+  const {plan, routes} = planEvidence(root);
   mkdirSync(output);
   try {
+    for (const [id, bytes] of routes) {
+      const qa = path.join(output, id, 'qa');
+      mkdirSync(qa, {recursive:true});
+      writeFileSync(path.join(qa, 'audio-route.json'), bytes, {flag:'wx'});
+    }
     for (const game of plan) {
       const destination = path.join(output, game.id);
       mkdirSync(destination);
@@ -184,7 +202,7 @@ export async function prepareReleaseEvidence(out, { root = repository, fetchImpl
     rmSync(output, { recursive: true, force: true });
     throw error;
   }
-  return { root: output, games: plan.length, files: plan.reduce((n, game) => n + game.files.length + game.references.length, 0) };
+  return { root: output, games: plan.length, files: routes.size + plan.reduce((n, game) => n + game.files.length + game.references.length, 0) };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

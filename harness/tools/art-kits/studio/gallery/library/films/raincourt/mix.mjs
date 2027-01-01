@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const rate=48000,N=24*rate,tau=Math.PI*2;
-const base=fileURLToPath(new URL('../../media/',import.meta.url));
+const base=process.env.GA_STEMS_DIR||fileURLToPath(new URL('../../media/',import.meta.url));
 const ff=(...args)=>execFileSync(process.env.FFMPEG||'ffmpeg',['-y','-loglevel','error',...args],{cwd:base});
 let seed=23813;
 const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),noise=()=>r()*2-1;
@@ -69,5 +69,5 @@ for(const [buf,name] of [[fx,'effects'],[music,'score'],[master,'mix']]){
  writeFileSync(base+'raincourt.f32',Buffer.from(buf.buffer));
  ff('-f','f32le','-ar','48000','-ac','2','-i','raincourt.f32','-b:a','256k','raincourt-'+name+'.mp3');
 }
-writeFileSync(base+'raincourt.concat',[0,1,2,3].map(i=>"file 'raincourt-"+i+".mp4'").join('\n'));
-ff('-f','concat','-safe','0','-i','raincourt.concat','-f','f32le','-ar','48000','-ac','2','-i','raincourt.f32','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart','raincourt-film.mp4');
+if(!process.env.GA_STEMS_DIR)writeFileSync(base+'raincourt.concat',[0,1,2,3].map(i=>"file 'raincourt-"+i+".mp4'").join('\n'));
+if(!process.env.GA_STEMS_DIR)ff('-f','concat','-safe','0','-i','raincourt.concat','-f','f32le','-ar','48000','-ac','2','-i','raincourt.f32','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart','raincourt-film.mp4');

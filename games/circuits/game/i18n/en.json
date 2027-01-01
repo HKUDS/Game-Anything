@@ -3,6 +3,7 @@
   "subtitle": "Light every shop. Don't blow a fuse.",
   "goal": "Keep the town glowing until midnight.",
   "lang": "EN",
+  "sound": {"mute": "Mute", "unmute": "Unmute"},
   "hud": {
     "mood": "Town mood",
     "main": "Town {amps} / {max} A"
@@ -105,7 +106,7 @@
     "fire": "Wire fire",
     "lit": "{n} half-hours lit (shops and lanterns)",
     "blows": "Fuses blown: {n}",
-    "mood": "Mood left: {n}",
+    "mood": "Town mood: {n}",
     "again": "Play again",
     "next": "New night"
   }

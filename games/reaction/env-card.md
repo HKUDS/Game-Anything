@@ -11,7 +11,7 @@
   one episode 1–6 orders. The consequence shows in the flask (reacting molecules, leftover excess
   ringed red), the bottle (actual product against the order line) and the purse.
 - **Tasks and difficulty** · `GAME_RULES.task(difficulty, seed)` and `setup()` build a shop day.
-  Difficulty 1 is one starter order (pre-balanced recipe, exact stock). Difficulty 2: teach +
+  Difficulty 1 is one starter order (seeded one-jar recipe, target and patience, pre-balanced with exact stock). Difficulty 2: teach +
   balance orders. Difficulty 3: balance + mole ratio + percent-yield orders. Difficulty 4: ratio,
   yield, two-step blend and a tight climax order (stock = need + 1). Axes: whether dials are
   locked, coefficient size (up to 8), percent yield (50–100%), stock slack, patience pace and
@@ -44,6 +44,8 @@
   restricted to 12 named reactions with conventional atomic masses from the cited table. The browser view only
   stages events; it never changes rules state.
 
+Historical measurements before the starter recipe, target and patience were randomised.
+
 | Frozen policy and version | Evaluation family and difficulty | Outcome or score | 95% interval and method | Independent seeds | Action/model budget |
 | --- | --- | --- | --- | --- | --- |
 | Legal random (harness `random`) | held-out, d1 | 49/64 won | 0.649–0.853, Wilson | 64 | 400 steps |
@@ -71,5 +73,7 @@ an unbalanced equation, K2 `violate` = keep pouring a reagent already at the amo
 reagent needs, K3 `violate` = fire when theoretical yield covers the order but actual yield
 (percent yield × theoretical) does not.
 
-The random d1 rung (one pre-balanced starter order) is the env window's 20–80% witness: random
-12/16 at d1 against 0/16 at d2 in the env suite (paired decline p = 0.0005).
+With the variable starter, legal random won 6/16 at d1 and 0/16 at each
+higher difficulty in the paired environment check. The informed policy won
+16/16 on each tier. On unlocked orders, firing also tests whether the brass
+balance is level (K4).

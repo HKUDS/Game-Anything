@@ -1,0 +1,142 @@
+{
+  "catalog": {
+    "version": 2,
+    "renames": [
+      {
+        "version": 1,
+        "kind": "item",
+        "old": "blade",
+        "next": "foil"
+      }
+    ],
+    "classes": [
+      {
+        "id": "pilot",
+        "hp": 100,
+        "attack": 10,
+        "armor": 1,
+        "growth": {
+          "hp": 4,
+          "attack": 1,
+          "armor": 0
+        }
+      },
+      {
+        "id": "guard",
+        "hp": 110,
+        "attack": 12,
+        "armor": 4,
+        "growth": {
+          "hp": 5,
+          "attack": 1,
+          "armor": 1
+        }
+      }
+    ],
+    "items": [
+      {
+        "id": "foil",
+        "slot": "hand",
+        "jobs": [
+          "pilot"
+        ],
+        "color": "#db804a",
+        "sockets": 1,
+        "hp": 0,
+        "attack": 6,
+        "armor": 0
+      },
+      {
+        "id": "coat",
+        "slot": "body",
+        "jobs": [
+          "guard",
+          "pilot"
+        ],
+        "color": "#506162",
+        "sockets": 0,
+        "hp": 8,
+        "attack": 0,
+        "armor": 1
+      }
+    ],
+    "affixes": [
+      {
+        "id": "ember",
+        "slots": [
+          "hand"
+        ],
+        "hp": 0,
+        "attack": 4,
+        "armor": 0
+      }
+    ],
+    "skills": [
+      {
+        "id": "lunge",
+        "job": "pilot",
+        "requires": [],
+        "cost": 1,
+        "hp": 0,
+        "attack": 1,
+        "armor": 0
+      },
+      {
+        "id": "rush",
+        "job": "pilot",
+        "requires": [
+          "lunge"
+        ],
+        "cost": 1,
+        "hp": 0,
+        "attack": 2,
+        "armor": 0
+      }
+    ]
+  },
+  "saves": [
+    {
+      "id": "Piper",
+      "version": 1,
+      "job": "pilot",
+      "level": 2,
+      "learned": [
+        "lunge",
+        "rush"
+      ],
+      "worn": [
+        {
+          "item": "blade",
+          "mods": [
+            "ember"
+          ]
+        }
+      ],
+      "face": {
+        "skin": "#b57c58",
+        "width": 0.6,
+        "spacing": 0.67,
+        "smile": 0.8
+      }
+    },
+    {
+      "id": "Eddy",
+      "version": 2,
+      "job": "guard",
+      "level": 2,
+      "learned": [],
+      "worn": [
+        {
+          "item": "coat",
+          "mods": []
+        }
+      ],
+      "face": {
+        "skin": "#f2c694",
+        "width": 0.4,
+        "spacing": 0.9,
+        "smile": -0.25
+      }
+    }
+  ]
+}

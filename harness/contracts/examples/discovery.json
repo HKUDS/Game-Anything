@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "request": "调查证据",
   "status": "matched",
-  "catalogRevision": "sha256:eaef772fce474dd922c0b3021c3b4d8a3089d528c6d76619371aeca894576fe1",
+  "catalogRevision": "sha256:cc76a659cb9acdd857c761063942fa2d50ce24971b4dcbb6cad017828318cfee",
   "candidates": [
     {
       "id": "objection",
-      "revision": "sha256:db23ec7601a7083e29292924c6239f5ae335b881ab436210563cec74139082e5",
+      "revision": "sha256:4610068e33908ced0119d7c8185228f354184ed19738db103527ef3e4fa14463",
       "kind": "game",
       "matched": [
         "evidence"

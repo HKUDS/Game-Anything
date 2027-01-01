@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "mode": "on-start",
+  "scenes": [
+    {
+      "seed": 4,
+      "steps": [
+        {
+          "selector": "[data-ga-ui=\"start\"]",
+          "event": "start",
+          "cue": "paper",
+          "role": "paper",
+          "impact": "#m-deer"
+        },
+        {
+          "selector": "[data-ga-action=\"cull-deer\"]",
+          "event": "costly",
+          "cue": "cull",
+          "role": "cull",
+          "impact": "#m-deer"
+        },
+        {
+          "selector": "[data-ga-action=\"restore-meadow\"]",
+          "event": "success",
+          "cue": "seed",
+          "role": "seed",
+          "impact": "#m-meadow"
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"cull-deer\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"restore-meadow\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"release-wolf\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"cull-deer\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"cull-deer\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"restore-meadow\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"cull-wolf\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"cull-wolf\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"cull-wolf\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"cull-wolf\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"cull-wolf\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"feed-deer\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "event": "win",
+          "cue": "win",
+          "role": "win",
+          "impact": "#end-title"
+        },
+        {
+          "selector": "#again",
+          "event": "retry",
+          "cue": "retry",
+          "role": "retry",
+          "impact": "#m-deer"
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "steps": [
+        {
+          "selector": "[data-ga-ui=\"start\"]",
+          "event": "start",
+          "cue": "paper",
+          "role": "paper",
+          "impact": "#m-deer"
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "waitMs": 120
+        },
+        {
+          "selector": "[data-ga-action=\"end-season\"]",
+          "event": "loss",
+          "cue": "lose",
+          "role": "lose",
+          "impact": "#end-title"
+        },
+        {
+          "selector": "#again",
+          "event": "retry",
+          "cue": "retry",
+          "role": "retry",
+          "impact": "#m-deer"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+:root{--ink:#183f37;--fog:#f6f3e6;--seal:#a5402d}
+body{background:var(--fog);color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:0}
+header,main{max-width:850px;margin:auto;padding:0 24px}
+header,nav,#moves,form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+[hidden]{display:none!important}
+header{padding-top:20px}
+h1,h2,#seat,output,label{font-family:"Songti SC","Noto Serif SC",serif}
+h1{font-size:24px;letter-spacing:.1em;margin:0}
+i{background:var(--seal);color:white;font-size:18px;padding:3px 4px;border-radius:4px;font-style:normal}
+nav,button,input{font:inherit}
+a{color:inherit;text-underline-offset:.32em}
+button{min-height:44px;background:var(--ink);border:0;color:var(--fog);border-radius:28px;padding:8px 24px;cursor:pointer}
+button:hover:enabled{background:#356855}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid #c76438;outline-offset:4px}
+main{text-align:center;padding-bottom:100px}
+h2{font-weight:600;font-size:clamp(30px,5vw,46px);margin:0;letter-spacing:.06em}
+p{margin:.4em auto}
+#seat{color:var(--seal);margin:12px auto 2px;font-weight:bold;letter-spacing:.15em}
+#rule{font-size:15px}
+#land{position:relative;overflow:hidden;margin:22px 0;border-radius:48% 48% 26px 26px / 15% 15% 26px 26px;height:clamp(296px,45vh,440px);background:radial-gradient(circle at 71% 18%,#d8724e 0 clamp(22px,5vw,42px),transparent clamp(23px,5.1vw,43px)),linear-gradient(#fbedd0,#b6cebc 56%,#80ada2)}
+svg{position:absolute;inset:0;width:100%;height:100%}
+#stones{position:absolute;inset:37% 11% 11%;display:grid;grid-template-columns:repeat(5,1fr);place-items:center}
+#stones b{width:min(61%,9vh);aspect-ratio:1.56;position:relative;border-radius:63% 39% 45% 55% / 67% 64% 43% 38%;background:radial-gradient(ellipse at 42% 20%,var(--tone),#485d54 104%);box-shadow:inset 1px 3px 3px #fff5,inset 0 -6px 4px #122e3059,1px 5px 0 #18433860,0 7px 9px #1938313d;transform:rotate(var(--angle))}
+#stones b:after{content:"";position:absolute;inset:12% 26% 28% 19%;border-top:2px solid #f8f5d680;border-radius:50%}
+#stones b.gone{height:11px;box-shadow:none;border:1px solid #f7f9db94;background:none}
+#stones b.gone:after{display:none}
+#remaining{position:absolute;bottom:9px;left:0;right:0;font-weight:bold;letter-spacing:.08em}
+#moves{justify-content:center}
+#moves button{width:25%;font-weight:bold;font-size:18px}
+form{margin:22px auto 0;max-width:620px;border-top:1px solid #afbfaf;padding-top:16px}
+input{flex:1;min-width:60px;background:transparent;border:0;padding:8px;color:inherit}
+form button,#refund,#close,nav button{color:var(--ink);border:1px solid #719085;background:transparent;padding:6px 18px}
+form button:hover:enabled,#refund:hover,#close:hover,nav button:hover{background:#d8e4d5}
+ul{word-break:break-word;text-align:left;max-width:620px;margin:8px auto;list-style:none;padding:0}
+#error{color:var(--seal)}
+dialog{background:var(--fog);border:none;width:min(440px,94vw);border-radius:24px;padding:24px;color:inherit}
+dialog::backdrop{background:#1a392dc9}
+#close{float:right}
+dialog h2{font-size:26px}
+#store button{display:block;width:100%;margin:10px 0}
+#store output{display:block;margin:12px 0}
+@media(max-width:560px){
+  header,main{padding-inline:12px}
+  header{padding-top:12px}
+  h1{font-size:18px}
+  nav,#rule{font-size:13px}
+  nav{gap:8px}
+  #moves button{width:32%;font-size:16px;padding:8px}
+  #stones{inset-inline:4%}
+  #stones b{width:76%}
+  #land{height:clamp(248px,39vh,350px);margin:16px 0}
+  form{gap:4px}
+}

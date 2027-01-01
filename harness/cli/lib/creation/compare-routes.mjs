@@ -1,5 +1,6 @@
 // Use the host's ordinary replay handles. A pair has no extra history store.
 import {inputEvidence,validPayoff} from './input-evidence.mjs';
+import {comparePlayEvidence} from './play-evidence.mjs';
 import {hostInputs,hostWorkspace} from './workspace.mjs';
 
 export function routeTool(play){
@@ -85,6 +86,8 @@ export async function compareRoutes(ws,input,book,observer,check,originsOut){
     for(const s of settlements)if(s.next&&!contrast.next.includes(s.next))contrast.next+=' '+s.next;
     const design=comparable?check?.observe(entry,device,rows[0].routes[0].build,rows.flatMap(row=>row.routes.map(r=>r.inputEvidence)),contrast):undefined;
     const result={matrix,comparable,contrast,payoffs,settlements,design,rows,
+      replayRequest:{entry,device,setups,routes,frame},
+      costs:rows.map(row=>row.routes.map(r=>r.inputEvidence.costs)),
       note:'Rows are setups, columns are tactics. Outcomes are game claims. Check that the setup reached its intended situation and controls still mean the same thing. Compare visible consequences and explain why the preferred choice changes.'};
     return {content:[{type:'text',text:JSON.stringify(result)},...pairs.flatMap(p=>p.images)]};
   }
@@ -107,6 +110,7 @@ export async function compareRoutes(ws,input,book,observer,check,originsOut){
   let shared=0;
   while(shared<Math.min(left.length,right.length)&&left[shared]===right[shared])shared++;
   if(shared===left.length&&shared===right.length)throw Error('Choose two different routes.');
+  const prior=handles.map(id=>book.trace?.(work,id,entry));
   const samples=await observer.pair(ws,args);
   originsOut?.push(samples.map(s=>signal(s.observations.states[prefix.length])));
   const starts=samples.map(s=>s.observations.states[shared]);
@@ -119,12 +123,26 @@ export async function compareRoutes(ws,input,book,observer,check,originsOut){
     return {inputEvidence:inputEvidence(r),payoff:benefits(r.states.at(-1)),settlement:benefits(r.states.at(-1),'settlement'),handle:r.sessionId??r.runId,build:r.build,jpeg:r.jpeg,errors:r.errors,
       requested:r.steps.length,completed:Math.max(0,r.states.length-1),start:summary(starts[i]),end:summary(r.states.at(-1)),
       ...(c&&{previous:{build:c.beforeBuild,sameInputs:c.sameInputs,complete:c.completed,
-        changedBuild:c.buildChanged,endpoint:c.priorAtSplit,errors:c.priorErrors}})};
+        changedBuild:c.buildChanged,retest:c.retest,endpoint:c.priorAtSplit,errors:c.priorErrors}})};
   });
   const result={replayRequest:{entry,replay:rows.map(r=>r.handle),frame},device:samples[0].observations.device,
     sharedInputs:shared,observedStartDifferences:differences,matchingBuildDigest:rows[0].build===rows[1].build,
     complete:rows.every(r=>!r.errors.length&&r.requested===r.completed&&r.end),routes:rows};
   const matched=result.complete&&result.matchingBuildDigest&&differences?.length===0;
+  if(handles.length){
+    if(prior.every(Boolean)){
+      const {rows:traces,...comparison}=comparePlayEvidence({
+        before:{old:prior[0],alternative:prior[1]},
+        after:{old:samples[0].observations,alternative:samples[1].observations}
+      });
+      result.playEvidence=comparison;
+    }
+    const pair=rows.map(r=>r.previous?.retest);
+    const ready=matched&&rows.every(r=>r.previous?.changedBuild&&r.previous?.retest?.status==='observed')&&
+      rows[0].previous.build===rows[1].previous.build;
+    result.retest={status:ready?'observed':'incomplete',routes:pair,
+      next:ready?'Compare the old plan with its alternative at the same milestone. Check target identity, initial resources and paid costs before judging the revision.':'Check both original routes, builds and starting conditions before attributing a change.'};
+  }
   result.payoff=compareBenefits(rows,matched);
   const won=rows.every(r=>r.inputEvidence.outcome==='won');
   result.settlement=compareBenefits(rows.map(r=>({...r,payoff:r.settlement})),matched&&won);

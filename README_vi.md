@@ -28,7 +28,7 @@
 
 [![Theo dõi trên X – Cập nhật tiến độ mới nhất](https://img.shields.io/badge/Theo%20dõi%20trên%20X-Cập%20nhật%20tiến%20độ%20mới%20nhất-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/Warren_Wu1)
 
-[Học qua chơi](#học-qua-chơi) · [Tự làm game của bạn](#tự-làm-game-của-bạn) · [Khám phá GameHub](#gamehub-làm-một-game-gửi-pr-chia-sẻ-với-mọi-người) · [Bắt đầu nhanh](#bắt-đầu-nhanh) · [Luyện tập cho AI](#luyện-tập-cho-ai)
+[Học qua chơi](#học-qua-chơi) · [Tự làm game của bạn](#tự-làm-game-của-bạn) · [Khám phá GameHub](#gamehub-làm-một-game-gửi-pr-chia-sẻ-với-mọi-người) · [Bắt đầu nhanh](#bắt-đầu-nhanh) · [Luyện tập cho AI](#luyện-tập-cho-ai) · [Đối tác](#-đối-tác-hệ-sinh-thái)
 
 </div>
 
@@ -85,7 +85,57 @@ Khám phá các chủ đề này trong [22 game trên trình duyệt][gamehub].
 
 Trong [Twelve Months at the Bank][play-monetary], bạn là người quyết định lãi suất. Nếu sau mỗi lần hạ lãi suất bạn lại mua cổ phiếu thì sao? Hãy làm việc cùng **[Vibe-Trading](https://github.com/HKUDS/Vibe-Trading)**, agent giao dịch cá nhân của bạn, để định ra quy tắc vào và thoát lệnh, kiểm chứng chiến lược trên dữ liệu quá khứ, rồi theo dõi nó trong tài khoản giao dịch giấy.
 
+## 🤝 Đối tác hệ sinh thái
+
+<p align="center">
+  <img src="assets/readme/zhihu-ai-works-card.svg" width="960" alt="Zhihu AI Works × HKUDS — Knowledge Works">
+</p>
+
+Cùng với **Zhihu AI Works**, chúng tôi biến kiến thức chuyên môn thành những game tương tác.
+
+<details>
+<summary>Xem toàn bộ poster hợp tác</summary>
+
+<p align="center">
+  <a href="assets/readme/zhihu-ai-works-game-anything.png"><img src="assets/readme/zhihu-ai-works-game-anything.png" width="480" alt="Zhihu AI Works × HKUDS — Knowledge Works"></a>
+</p>
+
+</details>
+
+Bạn muốn hợp tác về kiến thức, học tập hay làm game? [Liên hệ qua X](https://x.com/Warren_Wu1).
+
 ## 📰 Tin tức
+
+- **2027-01-01** 🎮 **Code2Anything · Chúng tôi đưa gu thẩm mỹ và bí quyết làm game vào code để ngay cả các mô hình AI phổ thông cũng làm được game đẹp.**
+
+  Chúng tôi bắt đầu triển khai phiên bản đầu tiên của Code2Anything từ ngày 18 tháng 12. Ý tưởng là biến những kỹ thuật mà họa sĩ và nhà phát triển game mài giũa qua nhiều năm thực hành thành code tái sử dụng được để các mô hình AI áp dụng vào ý tưởng của bạn.
+
+  Bản cập nhật nhỏ này cho Harness giúp mô hình kiểm soát tinh tế hơn vẻ ngoài và cảm giác chơi của game. Hãy mô tả hình ảnh và lối chơi bằng lời của bạn, mô hình có thể dùng code đó để tạo hình nhân vật, thêm chiều sâu cho cảnh, dựng ánh sáng và làm nhân vật phản ứng kịp thời với thao tác của người chơi. Không cần dịch vụ tạo ảnh.
+
+- **2026-12-31** ⚔️ **Thêm một điểm tấn công cho thanh kiếm có thể biến thua thành thắng không?** Với [10 công cụ mới cho thiết kế game và sáng tạo nội dung](harness/cli/lib/project/production/DESIGN.md), [Harness](harness/capabilities/README.md) giờ có **39 công cụ bạn có thể kết hợp**. Hãy yêu cầu agent chạy các trận đấu với nhân vật và trang bị của bạn, lặp lại với cùng hạt giống ngẫu nhiên sau khi thay đổi, rồi so sánh tỉ lệ thắng và phát lại cả hai trận theo từng lượt.
+
+  🗺️ **Đưa một hầm ngục từ bản phác thảo thiết kế tới bản remix do người chơi tự làm.** Mô phỏng vòng lặp cốt lõi và ước tính thời gian cùng chi phí. Tạo một hầm ngục, di chuyển một rương, sửa một lối đi và kiểm tra đường từ lối vào tới lối ra. Khi người chơi gửi bản remix, người duyệt có thể kiểm tra đúng bản đồ, ghi công và giấy phép trước khi xuất bản.
+
+  📊 **Tinh chỉnh chỉ số trong Excel và kiểm tra ngay trong game.** Chúng tôi nâng tấn công từ 6 lên 7 rồi trả về 6. Unity, Godot và Node.js đọc cùng một giá trị ở mọi bước.
+
+  🎬 **Kể câu chuyện của một mùa giải.** Chạy các trận xếp hạng và vòng loại trực tiếp, rồi phát lại khoảnh khắc quyết định. Cho NPC ký ức về những lần gặp trước, so sánh mức giữ chân trong một bài kiểm tra A/B và biến cảnh chơi thành trailer có phụ đề cùng bản nháp mô tả cửa hàng. [Xem cách mười công cụ phối hợp với nhau](harness/cli/lib/project/production/examples/design.json).
+
+- **2026-12-30** 🚀 **Từ phiêu lưu một người chơi tới nhiều người chơi trực tuyến, từ RPG tới thực tế ảo.** [10 công cụ phát triển game mới](harness/cli/lib/project/production/SERVICES.md) đưa [Harness](harness/capabilities/README.md) lên **29 công cụ kết hợp được**. Hãy mô tả game bạn muốn làm và để agent chọn những công cụ cần thiết, hoặc đưa bất kỳ công cụ nào vào một dự án sẵn có.
+
+  ⚔️ **Làm một game RPG có hệ thống tiến triển đầy đủ.** Đánh bại quái vật, thu thập trang bị, dùng vật phẩm trong túi đồ và mở khóa những cách chiến đấu mới qua cây kỹ năng. Thêm cửa hàng trong game, phần thưởng đăng ký và thành tựu. Cho người chơi điều hướng menu bằng chuột, bàn phím hoặc tay cầm và tiếp tục cuộc phiêu lưu từ bản lưu.
+
+  🎧 **Lập đội với bạn bè và đột kích một hầm ngục cùng nhau.** Thêm bạn bè, mời đồng đội và phối hợp qua đàm thoại đội. Dùng máy chủ riêng để đồng bộ chiến đấu và trạng thái người chơi, kết nối lại người chơi, phân bổ phòng và mở rộng theo nhu cầu. Kết hợp các công cụ này để làm game co-op sinh tồn, đấu trường cạnh tranh hoặc chiến thuật theo lượt.
+
+  🌍 **Cho người chơi điều gì đó mới để khám phá mỗi ngày.** Tạo cuối tuần nhân đôi kinh nghiệm, thử thách giới hạn thời gian và sự kiện theo mùa. Tinh chỉnh độ khó của kẻ địch và vật phẩm rơi. Cho một nhóm nhỏ người chơi thử luật mới trước khi áp dụng cho mọi người. Kiểm chứng phía máy chủ, theo dõi giao dịch đáng ngờ và hoàn tác tự động giúp game luôn công bằng.
+
+  🎬 **Biến một màn trình diễn thành animation nhân vật.** Trích xuất chuyển động cơ thể từ video, kết hợp với cử động ngón tay, biểu cảm khuôn mặt và chuyển động gốc, rồi tạo animation Godot sửa được. Chuyển cùng màn trình diễn đó sang các bộ xương nhân vật khác nhau cho hội thoại, cảnh chiến đấu và đoạn cắt cảnh.
+
+  🥽 **Làm một game giải đố VR mà người chơi giải bằng chính đôi tay.** Với tay lấy chìa khóa, xoay một vật thể để tìm manh mối ẩn và dịch chuyển khắp phòng. Tạo trải nghiệm AR đặt vật thể ảo vào không gian thật. Kiểm thử tương tác hai tay trên máy tính trước khi đeo kính thực tế ảo.
+
+  🎮 **Đưa game của bạn tới nhiều cách chơi hơn.** Kết nối thành tựu Steam, lưu game trên cloud và tích hợp Workshop cho nội dung do người chơi tạo. Ánh xạ tay cầm, bản lưu riêng cho từng người chơi và hành vi tạm dừng rồi tiếp tục cho PlayStation, Xbox và Nintendo Switch.
+
+<details>
+<summary>Xem các cập nhật trước đó</summary>
 
 - **2026-12-29** 🧩 **Một [Harness](harness/capabilities/README.md) cho cả game mới lẫn dự án sẵn có.** Giờ đây agent có thể chọn trong **19 công cụ**, gồm [tám công cụ sản xuất](harness/cli/lib/project/production/STUDIO.md) và [cả năm công cụ thêm ngày 28 tháng 12](harness/capabilities/README.md#workshop-tools-in-a-creation-round). Hãy thử “đua xe 3D trong mưa lớn, lái bằng cảm ứng và lưu game trên cloud”. `ga start` sẽ chọn vật lý, thời tiết, điều khiển cảm ứng và backend lưu game cục bộ. Dùng `ga project compose` để tạo đúng những file sửa được đó trong một dự án sẵn có. Muốn có mưa sao băng, agent sẽ chọn một trong [30 hiệu ứng WebGL2](harness/capabilities/README.md#webgl2-effects) mà không giành quyền điều khiển game.
 
@@ -118,9 +168,6 @@ Trong [Twelve Months at the Bank][play-monetary], bạn là người quyết đ�
   🛠️ **Sửa lỗi Agent API.** Trong Python, bạn có thể dùng lại một đối tượng hành động sau khi `VecEnv.step_selected()` trả về mà không làm thay đổi hành động đang chờ ([#107](https://github.com/HKUDS/Game-Anything/pull/107)). Giờ đây client JavaScript báo giới hạn yêu cầu 4 MiB trên cả stdio lẫn HTTP và tiếp tục với yêu cầu tiếp theo ([#108](https://github.com/HKUDS/Game-Anything/pull/108)). Cảm ơn [@asahikiko](https://github.com/asahikiko) vì cả hai bản sửa.
 
   🔒 [Báo cáo lỗ hổng một cách riêng tư](https://github.com/HKUDS/Game-Anything/security/advisories/new) trên GitHub.
-
-<details>
-<summary>Xem các cập nhật trước đó</summary>
 
 - **2026-12-26** 🕹️ **Chơi với bạn bè trên các mạng khác nhau.** Bắt đầu một game co-op thời gian thực hoặc theo lượt bằng `ga online init` và chia sẻ link mời tạm thời qua [Cloudflare hoặc Pinggy](#chơi-với-bạn-ở-máy-tính-khác). Bạn bè tham gia trong trình duyệt và có 30 giây để kết nối lại. Dùng [`ga online add`](integrations/skills/ga-online/SKILL.md) để xem trước thay đổi nhiều người chơi trong khi giữ nguyên luật gốc và chế độ chơi đơn. Với [`ga environment`](integrations/skills/ga-environment/SKILL.md), đóng gói một cảnh Godot headless hoặc luật độc lập thành một nhiệm vụ có phiên bản và phát lại cùng thao tác nhập trong JavaScript và Python để kiểm tra thành công, thất bại và giới hạn bước. ([#105](https://github.com/HKUDS/Game-Anything/pull/105))
 

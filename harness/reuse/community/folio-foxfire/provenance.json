@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-foxfire",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-foxfire/index.mjs",
+  "sha256": "9acd79aef767089c5e8ddc82d28fe13b90eea1b16b5f658a9d99a101c45983fe",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "fd67dd698cf82276629ec6fc5c5204c629d8fbdc153ee6a8a16496306e718e2a",
+    "index.mjs": "9acd79aef767089c5e8ddc82d28fe13b90eea1b16b5f658a9d99a101c45983fe",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

@@ -14,3 +14,7 @@ Test missing storage, interrupted writes, old data and an unknown future version
 [A resumable reward transaction](references/implementation.md)
 
 [Saves and progression](workflow.md)
+
+## loadout production bundle
+
+Use `ga project invoke --tool loadout --operation build --input input.json --out NEW --json`. Keep the old slot and re-import migrated saves to check idempotence. See `harness/cli/lib/project/production/DESIGN.md` and `examples/loadout.json`.

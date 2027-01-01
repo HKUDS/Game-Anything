@@ -1,0 +1,237 @@
+{
+  "players": [
+    {
+      "id": "Ash",
+      "rating": 1700
+    },
+    {
+      "id": "Bea",
+      "rating": 1600
+    },
+    {
+      "id": "Cy",
+      "rating": 1500
+    },
+    {
+      "id": "Dax",
+      "rating": 1400
+    }
+  ],
+  "goal": 2,
+  "k": 32,
+  "cut": 4,
+  "seasons": [
+    {
+      "id": "Spring",
+      "rounds": 1,
+      "games": [
+        {
+          "pair": [
+            "Ash",
+            "Bea"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Ash"
+            },
+            {
+              "tick": 42,
+              "player": "Bea"
+            },
+            {
+              "tick": 54,
+              "player": "Ash"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "Cy",
+            "Dax"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Cy"
+            },
+            {
+              "tick": 42,
+              "player": "Dax"
+            },
+            {
+              "tick": 54,
+              "player": "Cy"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "Ash",
+            "Dax"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Ash"
+            },
+            {
+              "tick": 42,
+              "player": "Dax"
+            },
+            {
+              "tick": 54,
+              "player": "Ash"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "Bea",
+            "Cy"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Bea"
+            },
+            {
+              "tick": 42,
+              "player": "Cy"
+            },
+            {
+              "tick": 54,
+              "player": "Bea"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "Ash",
+            "Bea"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Ash"
+            },
+            {
+              "tick": 42,
+              "player": "Bea"
+            },
+            {
+              "tick": 54,
+              "player": "Ash"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Autumn",
+      "rounds": 1,
+      "games": [
+        {
+          "pair": [
+            "Ash",
+            "Bea"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Ash"
+            },
+            {
+              "tick": 42,
+              "player": "Bea"
+            },
+            {
+              "tick": 54,
+              "player": "Ash"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "Cy",
+            "Dax"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Cy"
+            },
+            {
+              "tick": 42,
+              "player": "Dax"
+            },
+            {
+              "tick": 54,
+              "player": "Cy"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "Ash",
+            "Dax"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Ash"
+            },
+            {
+              "tick": 42,
+              "player": "Dax"
+            },
+            {
+              "tick": 54,
+              "player": "Ash"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "Bea",
+            "Cy"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Bea"
+            },
+            {
+              "tick": 42,
+              "player": "Cy"
+            },
+            {
+              "tick": 54,
+              "player": "Bea"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "Ash",
+            "Bea"
+          ],
+          "events": [
+            {
+              "tick": 30,
+              "player": "Ash"
+            },
+            {
+              "tick": 42,
+              "player": "Bea"
+            },
+            {
+              "tick": 54,
+              "player": "Bea"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

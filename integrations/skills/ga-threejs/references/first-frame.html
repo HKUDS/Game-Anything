@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>body{margin:0}canvas{display:block;width:100vw;height:100svh}</style>
+<canvas></canvas>
+<script type="module">
+import * as T from './part-three/three.module.js';
+import {studio} from './details.mjs';
+const canvas=document.querySelector('canvas');
+const {scene,solid,casing,joint,link,finish,view,sight}=studio(T,canvas,{span:4});
+const ink=finish(0x162331),enamel=finish(0x007b79,.3),gold=finish(0xffb83e,.27,.48);
+const base=joint(scene,[0,-.74,0]),arm=joint(base,[0,.28,0]);
+solid(base,casing(2,.32,1,.14),enamel,[0,0,0],[2,.32,1]);
+link(base,gold,[0,.28,-.24],[0,.28,.24],.2);
+link(arm,ink,[0,0,0],[0,1.2,0],.07);
+const ball=solid(arm,new T.SphereGeometry(),gold,[0,1.2,0],[.46,.46,.46]);
+solid(scene,new T.BoxGeometry(),finish(0xf6d3a0),[0,-1,0],[20,.2,20]);
+let side=1;
+function draw(){arm.rotation.z=side*.62;view()}
+canvas.onpointerdown=()=>{side=-side;draw()};
+window.onresize=draw;draw();
+</script>

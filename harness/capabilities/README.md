@@ -1,5 +1,7 @@
 # Harness production capabilities
 
+See [in-game systems and local services](../cli/lib/project/production/SERVICES.md) for editable recipes and runtime APIs.
+
 Start with the player's brief. Both creation modes and existing projects use
 the same builders. Installing separate SDKs is optional.
 
@@ -209,7 +211,7 @@ undo. The command refuses to overwrite an edited source.
 
 ## Workshop tools in a creation round
 
-The shared registry now has 19 builders. The [five workshop tools](../cli/lib/workshop/README.md)
+The shared registry now has 29 builders. The [five workshop tools](../cli/lib/workshop/README.md)
 also retain their individual commands and offline packages. Use Node 24 or
 a Node release with built-in SQLite for accounts and LiveOps.
 
@@ -270,7 +272,10 @@ ga project compose --input first/recipe.json --out revised --json
 A minimal plan.json can contain the following. Omitted inputs use the registered
 starter for that operation. Other operations require full input from the
 schema in ga project capabilities. An omitted pipeline input derives the
-asset manifest from sibling outputs. Supply exact dependency paths for external
+asset manifest from sibling runtime outputs. Workshop reports and the full
+recipe stay private. Recompose old manifests in a fresh directory. A UGC review
+must identify the approved content by digest as described in
+[Design tools](../cli/lib/project/production/DESIGN.md). Supply exact dependency paths for external
 assets, and review dynamic dependencies before compilation.
 
 ~~~json
@@ -322,3 +327,12 @@ The comparison checks the puzzle solutions in both orientations, the traffic
 replay and the flight state, geometry, culling counts and hit decisions.
 Each browser trial independently checks rendering error. Timing is excluded
 from equality checks.
+
+## Design and content tools
+
+[Design workflows](../cli/lib/project/production/DESIGN.md) cover preflight,
+graybox, loadout, balance, ugc, league, study, tables, society and marketing.
+Use the same jobs in start, an existing project's polish round, or project compose.
+Each tool is optional. Use from to feed a sibling JSON asset into a job.
+The browser exports are direct APIs for game code. Review and import explicitly.
+Keep private research, moderation and acquisition inputs outside game/.

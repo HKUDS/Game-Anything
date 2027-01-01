@@ -32,7 +32,7 @@ function client(t,existing=false,memory=history(t),runner){
       assert.ok(!Object.hasOwn(result.tools.find(t=>t.name==='play_game').inputSchema.properties,'reference'));
       return result.tools.map(t=>t.name);
     }
-    if(name==='use_part'&&args.id==='three'&&!args.include&&!result.isError){
+    if(name==='use_part'&&args.id==='three'&&!args.include&&!args.sculpt&&!args.game&&!result.isError){
       const image=result.content.find(c=>c.type==='image');
       const modules=JSON.parse(result.content[0].text).localImports.modules;
       assert.ok(modules.every(x=>x.matched),'only explicitly matched modules belong in the renderer menu');
@@ -772,6 +772,20 @@ test('crossed routes separate a change in strategy from a longer path or unknown
   assert.deepEqual(unknown.matrix,[['unknown','unknown'],['unknown','unknown']]);
 });
 
+test('installed author receives an input pattern without publishing a solution key',async t=>{
+  const {ws,call}=client(t);
+  mkdirSync(join(ws,'game'));
+  writeFileSync(join(ws,'game/index.html'),`<button id="a" onclick="act()">A</button>
+    <button id="b" onclick="act()">B</button>
+    <script>window.gameState={level:0,win:false,n:0};
+    function act(){gameState.win=++gameState.n===4}</script>`);
+  const result=await call('play_game',{steps:['#a','#b','#a','#b'],frame:false});
+  assert.equal(result.inputEvidence.outcome,'unknown');
+  assert.deepEqual(result.inputEvidence.winningPatterns,[{level:0,period:2,repeats:2}]);
+  assert.match(result.design.next.join(' '),/timing and targets/);
+  assert.match(result.design.guidance[0].body,/winningPatterns/);
+});
+
 test('installed author keeps design goals across skills and drops evidence after a game edit',async t=>{
   const {ws,call}=client(t);
   mkdirSync(join(ws,'game'));
@@ -938,4 +952,66 @@ test('a local reward reversal cannot hide a constant click that wins across stag
   assert.equal(healthy.review.checks.shortcut,undefined);
   assert.equal(healthy.review.status,'needs-test');
   assert.equal((await call('play_game',{steps:action(100)})).review.status,'ready');
+});
+
+
+test('installed Three author tools surface real frame defects and compare both tactics across edits',async t=>{
+  const {call,ws}=client(t);
+  const {art}=await call('design_reading',{genre:'logic-puzzle',specialty:'threejs'});
+  const instructions=readFileSync(join(ws,'AGENTS.md'),'utf8');
+  assert.match(instructions,/stage=art\.compose/);
+  assert.doesNotMatch(instructions,/art\.land\(/);
+  assert.match(art.example,/art\.compose\(/);
+  assert.ok(existsSync(join(ws,art.lessons)));
+  const sketch=`
+const stage=art.compose({focus:['goal'],space:{setting:'wild'}});
+const goal=stage.form('goal',{profile:'faceted'});
+const parent=joint(scene,[0,0,0]);
+stage.decorate('extra',parent);
+stage.move('extra',[1,2,3]);
+state.undone=stage.revert()&&parent.position.length()===0;
+stage.sweep('bend',{path:[[0,-1.6,0],[1,-.2,0],[2,0,0]],radii:[.1,.14,.08]});
+const layer=document.createElement('div');
+layer.id='screen';
+layer.style.cssText='position:fixed;inset:0;opacity:0';
+document.body.appendChild(layer);
+Object.assign(state,{level:1,seed:17,moves:0,rules:'either'});
+function press(x,y,key){
+ if(key==='Space'){layer.remove();return}
+ state.moves++;
+ state.outcome=x>0||state.rules==='either'?'won':'lost';
+}`;
+  const result=await call(art.tool,{...art.args,sketch});
+  assert.equal(result.study.entry,'game/index.html');
+  const blocked=await call('inspect_scene');
+  assert.deepEqual(blocked.errors,[]);
+  assert.ok(blocked.after.art.issues.some(x=>x.code==='dom-input-blocked'),JSON.stringify(blocked.after.art));
+  const open=await call('inspect_scene',{steps:[{key:'Space'}]});
+  assert.ok(!open.after.art.issues.some(x=>x.code==='dom-input-blocked'));
+  assert.equal(JSON.parse(open.after.state).undone,true);
+  const first=await call('compare_routes',{routes:[[{key:'ArrowLeft'}],[{key:'ArrowRight'}]],frame:false});
+  const file=join(ws,'game/sketch.mjs');
+  writeFileSync(file,readFileSync(file,'utf8').replace("rules:'either'","rules:'right'"));
+  const again=await call('compare_routes',first.replayRequest);
+  assert.equal(again.playEvidence.status,'observed',JSON.stringify(again.playEvidence));
+  assert.deepEqual(again.playEvidence.deltas.map(d=>d.outcomes),[['won','lost'],['won','won']]);
+  assert.equal(again.playEvidence.decisionQuality,'requires-review');
+  const single=await call('play_game',{steps:[{key:'ArrowRight'}]});
+  assert.equal(single.playEvidence.opening.first.step,0);
+});
+
+test('installed author can refine a generated design then play three chapters in one call',async t=>{
+  const {ws,call}=client(t);
+  const {study}=await call('use_part',{id:'three',game:{subject:'试飞',mode:'route',craft:'carved',framing:'portrait'}});
+  const file=join(ws,study.edit.file);
+  const src=readFileSync(file,'utf8');
+  assert.ok(src.includes(study.edit.target));
+  writeFileSync(file,src.replace('"portrait"','"tableau"'));
+  const result=await call('play_game',{chapters:true,device:'phone'});
+  assert.equal(result.chapters.complete,true,JSON.stringify([result.errors,result.after,result.chapters]));
+  assert.deepEqual(result.chapters.wins.map(w=>w.level),[1,2,3]);
+  assert.equal(result.chapters.device,'phone');
+  await assert.rejects(call('play_game',{chapters:true,steps:['button']}),/alone/);
+  writeFileSync(file,src.replace(study.edit.target,'const plan=process.exit();'));
+  await assert.rejects(call('play_game',{chapters:true}),/multiline JSON/);
 });

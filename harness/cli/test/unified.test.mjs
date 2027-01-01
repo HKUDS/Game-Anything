@@ -22,8 +22,8 @@ function tmp(t){
 
 test('every registered builder round trips through old imports, host, SDK and composed output',async t=>{
   const p=tmp(t),inventory=run('project','capabilities','--all');
-  assert.equal(inventory.creation.length,19);
-  assert.equal(inventory.creation.filter(r=>r.domain!=='workshop').length,14);
+  assert.equal(inventory.creation.length,39);
+  assert.equal(inventory.creation.filter(r=>r.domain!=='workshop').length,34);
   assert.ok(inventory.cli.some(x=>x.command==='start'&&x.flags.includes('recipe=')));
   for(const name of ['online','art studio','component','production profile','project compose'])
     assert.ok(inventory.cli.some(r=>r.command===name),name);
@@ -44,6 +44,9 @@ test('every registered builder round trips through old imports, host, SDK and co
     assert.equal(plugin.manifest.id,tool);
     const expected=host.invoke(tool,operation,input);
     execFileSync(process.execPath,[path.join(path.dirname(cli),'lib/project/pack-sdk.mjs'),tool,p(tool)]);
+    const guide={graybox:'DESIGN',hud:'SERVICES',pipeline:'STUDIO'}[tool];
+    if(guide)assert.equal(fs.readFileSync(p(tool+'/README.md'),'utf8'),
+      fs.readFileSync(new URL('../lib/project/production/'+guide+'.md',import.meta.url),'utf8'));
     const sdk=await import(path.join(p(tool),'index.mjs'));
     assert.deepEqual(sdk.invoke(operation,input),expected);
     for(const file of expected.files)assert.equal(fs.readFileSync(p('all/'+tool+'/'+file.name),'utf8'),file.content);

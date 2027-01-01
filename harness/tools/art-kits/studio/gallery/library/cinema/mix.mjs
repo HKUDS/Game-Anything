@@ -3,7 +3,7 @@
 import {writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-const dir=fileURLToPath(new URL('../media/',import.meta.url));
+const dir=process.env.GA_STEMS_DIR||fileURLToPath(new URL('../media/',import.meta.url));
 const ffmpeg=process.env.FFMPEG||'ffmpeg',rate=48000,tau=2*Math.PI;
 let seed=418;
 const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -66,6 +66,7 @@ function room(a,n){
  }
 }
 for(const id of ['autumn','sunset']){
+ if(process.argv[2]&&process.argv[2]!==id)continue;
  const court=id==='autumn',len=court?24:12,fx=track(len),score=track(len),mix=track(len);
  room(fx,len);
  if(court){
@@ -113,7 +114,7 @@ for(const id of ['autumn','sunset']){
  for(let k=0;k<2;k++)for(let j=0;j<len*rate;j++)mix.channels[k][j]=score.channels[k][j]+fx.channels[k][j]*(court?.76:.51);
  mix.save(id+'-mix',.85);fx.save(id+'-effects',.78);score.save(id+'-score',.81);
  const list=Array.from({length:court?5:1},(_,j)=>"file '"+id+"-"+j+".mp4'").join('\n');
- writeFileSync(dir+id+'.concat',list);
- execFileSync(ffmpeg,['-loglevel','error','-y','-f','concat','-safe','0','-i',dir+id+'.concat','-i',dir+id+'-mix.mp3','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',dir+id+'-film.mp4']);
+ if(!process.env.GA_STEMS_DIR)writeFileSync(dir+id+'.concat',list);
+ if(!process.env.GA_STEMS_DIR)execFileSync(ffmpeg,['-loglevel','error','-y','-f','concat','-safe','0','-i',dir+id+'.concat','-i',dir+id+'-mix.mp3','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',dir+id+'-film.mp4']);
 }
 function cosine(j){return Math.cos(j)*.76}

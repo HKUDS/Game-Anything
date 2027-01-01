@@ -1,0 +1,61 @@
+{
+  "rules": {
+    "capacity": 5,
+    "upkeep": 1,
+    "events": [
+      {
+        "id": "rescue",
+        "trust": 45,
+        "stock": 0,
+        "danger": 5,
+        "importance": 95
+      },
+      {
+        "id": "share",
+        "trust": 5,
+        "stock": 7,
+        "danger": -10,
+        "importance": 10
+      }
+    ],
+    "triggers": [
+      {
+        "id": "aid",
+        "actor": "Eddy",
+        "target": "Piper",
+        "minTrust": 40,
+        "maxStock": 2,
+        "minDanger": 0,
+        "remember": "rescue",
+        "kind": "share",
+        "interval": 5
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "tick": 0,
+    "world": {
+      "stock": 7,
+      "danger": 30
+    },
+    "actors": [
+      "Eddy",
+      "Piper"
+    ],
+    "links": [],
+    "memories": [],
+    "consumed": [],
+    "cooldowns": []
+  },
+  "events": [
+    {
+      "id": "bridge",
+      "tick": 2,
+      "actor": "Eddy",
+      "target": "Piper",
+      "kind": "rescue"
+    }
+  ],
+  "until": 14
+}

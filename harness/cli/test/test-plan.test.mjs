@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { checkShards, testFiles, testShards } from '../../../scripts/test-plan.mjs';
+import { checkShards, testBatches, testFiles, testShards } from '../../../scripts/test-plan.mjs';
 
 function fixture(t, { readmeTest = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'ga-test-plan-'));
@@ -80,4 +80,14 @@ test('checkShards accepts an exact partition and names every defect', () => {
   assert.throws(
     () => checkShards(files, [['harness/cli/test/alpha.test.mjs']]),
     /Missing from shards: harness\/cli\/test\/hub\.test\.mjs/);
+});
+
+test('timed WebGL suites run alone without changing shard membership or ordinary concurrency', () => {
+  const timed = ['c2a-decision-mode', 'c2a-production', 'c2a-refine', 'creation-host', 'sculpt'].map(name => 'harness/cli/test/' + name + '.test.mjs');
+  const regular = ['harness/cli/test/play-host.test.mjs', 'scripts/sync-readme-links.test.mjs'];
+  const all = [...regular, ...timed];
+  assert.deepEqual(testBatches(all, 2), [{files: timed, concurrency: 1}, {files: regular, concurrency: 2}]);
+  assert.deepEqual(testBatches(timed, 2), [{files: timed, concurrency: 1}]);
+  assert.deepEqual(testBatches(regular, 3), [{files: regular, concurrency: 3}]);
+  assert.deepEqual(testBatches(all, 1), [{files: all, concurrency: 1}]);
 });
