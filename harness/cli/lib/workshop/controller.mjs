@@ -98,6 +98,8 @@ export function playGame(env, profile, options = {}) {
 function simulate(env, profile, options, recording) {
   validate(env, profile);
   const { resume, advisor, pauseAt } = options;
+  // Older saves do not distinguish an explicit start from the host clock. Keep their timestamps.
+  const automaticTime = resume ? resume.automaticTime === true : options.at == null;
   const session = resume
     ? structuredClone(resume.session)
     : {
@@ -149,6 +151,7 @@ function simulate(env, profile, options, recording) {
     if (pauseAt === trace.length && !view.terminated && !view.truncated)
       return {
         schema: 'ga.checkpoint/1',
+        ...(automaticTime && { automaticTime: true }),
         session,
         profile: structuredClone(profile),
         trace,
@@ -159,7 +162,7 @@ function simulate(env, profile, options, recording) {
     events = [];
   // Bound the synthetic event clock by completion time unless a test specifies an epoch.
   const count = trace.length + fired.size + 2;
-  if (!options.at && !resume)
+  if (automaticTime)
     session.at = new Date(Math.min(Date.parse(session.at), Date.now() - count)).toISOString();
   // Synthetic monotonic clock keeps events in action order even on a fast headless host.
   function event(name) {
