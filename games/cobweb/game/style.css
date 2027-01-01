@@ -1,0 +1,457 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #203e34;
+  background: #e8e8d9;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+  --dark: #193e34;
+  --paper: #fffdf3;
+}
+body {
+  margin: 0;
+}
+header,
+.brand,
+label,
+.controls,
+nav,
+.quotes {
+  display: flex;
+  align-items: center;
+}
+header {
+  background: var(--dark);
+  color: var(--paper);
+  gap: 3vw;
+  padding: 15px max(4%, (100vw - 1400px)/2);
+}
+.brand {
+  font: bold 30px Georgia;
+  gap: 12px;
+  margin-right: auto;
+}
+strong {
+  font-size: 21px;
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+small {
+  display: block;
+  font: bold 11px/1.5 system-ui;
+  text-transform: uppercase;
+  letter-spacing: 1.55px;
+  color: #577061;
+}
+header small {
+  color: #c1ceba;
+}
+button {
+  border: none;
+  background: #e9eddf;
+  color: var(--dark);
+  font: 650 15px system-ui;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 13px 17px;
+}
+button:hover {
+  filter: brightness(0.93);
+}
+button:active {
+  translate: 0 2px;
+}
+#office {
+  background: #ffcf74;
+}
+main {
+  width: 93%;
+  max-width: 1400px;
+  margin: 3vh auto;
+}
+/* Two columns keep the market and production controls side by side. */
+#farm {
+  display: grid;
+  grid-template-columns: 1fr clamp(360px, 32vw, 440px);
+  gap: 20px;
+}
+[hidden] {
+  display: none !important;
+}
+.scene,
+aside,
+#book {
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #32461e10;
+}
+.scene {
+  position: relative;
+  background: #adc96e;
+  min-height: 570px;
+}
+#world {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.quotes,
+.status,
+#door {
+  position: absolute;
+  background: var(--paper);
+  box-shadow: 0 4px 12px #354a2922;
+  border-radius: 14px;
+}
+.quotes {
+  left: 4%;
+  top: 4%;
+  padding: 14px 0;
+}
+.quotes div {
+  padding: 0 22px;
+}
+.quotes div + div {
+  border-left: 1px solid #d5dbca;
+}
+#door {
+  left: 80%;
+  top: 24%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  white-space: nowrap;
+}
+#door:after {
+  content: '';
+  position: absolute;
+  left: 45%;
+  top: 98%;
+  border: 7px solid transparent;
+  border-top-color: var(--paper);
+}
+.status {
+  bottom: 4%;
+  left: 4%;
+  padding: 12px 18px;
+  font-weight: 600;
+  font-size: 14px;
+}
+aside,
+#book {
+  background: var(--paper);
+  padding: clamp(22px, 2.2vw, 38px);
+}
+h1 {
+  font: bold clamp(32px, 2.8vw, 46px) Georgia;
+  letter-spacing: -1.3px;
+  margin: 5px 0;
+}
+p,
+.sub,
+details {
+  font-size: 14px;
+  color: #526557;
+}
+p {
+  margin: 10px 0;
+}
+label {
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 650;
+  margin-top: 19px;
+}
+output {
+  color: #21624c;
+  background: #eaf1de;
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+input {
+  width: 100%;
+  accent-color: #28785a;
+  cursor: pointer;
+  margin: 12px 0 3px;
+}
+.sub {
+  font-size: 13px;
+}
+hr {
+  border: none;
+  border-top: 1px solid #dde0ce;
+  margin: 20px 0;
+}
+.controls,
+nav {
+  gap: 7px;
+  margin-top: 23px;
+}
+.controls button {
+  padding: 13px 10px;
+  flex: auto;
+}
+.primary {
+  color: white;
+  background: #23684e;
+}
+details {
+  margin-top: 16px;
+}
+summary {
+  cursor: pointer;
+}
+#book {
+  max-width: 1000px;
+  margin: auto;
+  padding: 4%;
+  background:
+    repeating-linear-gradient(90deg, #d9ba84 0 3px, transparent 3px 7px) left/12px 100% no-repeat,
+    var(--paper);
+}
+/* Keep increasing chart values left to right even when the interface reads right to left. */
+#chart {
+  display: block;
+  width: 100%;
+  margin: 16px auto;
+}
+nav {
+  justify-content: space-between;
+}
+#reading {
+  font-weight: bold;
+  text-align: center;
+}
+.animal {
+  animation: root 3s ease-in-out infinite alternate;
+}
+@keyframes root {
+  to {
+    transform: translate(5px, -3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animal {
+    animation: none;
+  }
+}
+@media (min-width: 1051px) {
+  .scene {
+    max-height: 740px;
+    position: sticky;
+    top: 10px;
+  }
+}
+/* Narrow layouts repeat the current quote beside the time controls. */
+.summary {
+  display: none;
+}
+@media (max-width: 1050px) {
+  .controls {
+    position: sticky;
+    top: 6px;
+    z-index: 2;
+    align-self: start;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 3px 12px #203e3420;
+    display: grid;
+    grid-template-columns: auto 1fr 1.4fr;
+  }
+  .controls button {
+    padding: 11px 8px;
+    min-height: 44px;
+  }
+  .summary {
+    display: flex;
+    grid-column: 1/-1;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .summary b {
+    font-size: 17px;
+    color: #21624c;
+    white-space: nowrap;
+  }
+  aside :is(input, select, button, summary) {
+    scroll-margin-top: 135px;
+  }
+
+  #farm {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .scene {
+    min-height: 0;
+    aspect-ratio: 1.25;
+  }
+  main {
+    margin: 12px auto;
+  }
+  #book {
+    padding: 25px;
+  }
+}
+@media (max-width: 640px) {
+  header {
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 4%;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 30px;
+  }
+  .date {
+    font-size: 13px;
+    order: 4;
+    width: 100%;
+  }
+  strong {
+    font-size: 16px;
+  }
+  small {
+    font-size: 9px;
+  }
+  button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .quotes {
+    padding: 7px 0;
+  }
+  .quotes div {
+    padding: 0 10px;
+  }
+  #door {
+    font-size: 12px;
+    padding: 5px 9px;
+    top: 20%;
+  }
+  .status {
+    font-size: 12px;
+    padding: 6px 10px;
+    bottom: 2%;
+  }
+  #book {
+    padding: 20px 12px 20px 22px;
+  }
+  #chart {
+    width: 100%;
+  }
+}
+
+#version {
+  font: 600 13px system-ui;
+  color: #ffda90;
+  direction: ltr;
+}
+.brand {
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+}
+header {
+  flex-wrap: wrap;
+}
+label,
+.controls {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+output {
+  white-space: nowrap;
+}
+#chart {
+  direction: ltr;
+}
+[dir='rtl'] small {
+  letter-spacing: normal;
+}
+[dir='rtl'] .quotes div + div {
+  border: 0;
+  border-right: 1px solid #d5dbca;
+}
+@media (max-width: 640px) {
+  .brand {
+    width: 100%;
+  }
+  .date {
+    width: auto;
+    order: 0;
+  }
+  .money {
+    margin-inline: auto;
+  }
+  .quotes {
+    max-width: 70%;
+  }
+  .quotes div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #door {
+    left: 84%;
+    top: 30%;
+  }
+}
+
+#mode {
+  font: 650 15px system-ui;
+  color: #20563f;
+  background: #edf2df;
+  padding: 9px 14px;
+  border: 1px solid #ccd7c0;
+  border-radius: 10px;
+  width: 100%;
+}
+#result {
+  margin-top: 12px;
+  padding: 14px;
+  background: #edf2df;
+  border-radius: 12px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#reading {
+  font-size: 15px;
+}
+#leader {
+  color: #ab531b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .growth {
+    transition: transform 0.48s ease-out;
+    animation: arrival 0.3s ease-out;
+  }
+  @keyframes arrival {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .growth.singleMonth {
+    animation:
+      arrival 0.25s ease-out,
+      mature 0.75s ease-out;
+  }
+  /* A one-month production cycle must show the entire growth phase in one turn. */
+  @keyframes mature {
+    from {
+      transform: scale(0.56);
+    }
+  }
+}
