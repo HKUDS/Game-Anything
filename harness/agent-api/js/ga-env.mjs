@@ -7,8 +7,18 @@ const defaultCommand = fileURLToPath(new URL('../../cli/lib/commands-env.mjs', i
 class GAClient {
   #id = 0;
   #pending = Promise.resolve();
-  constructor(exchange) { this.exchange = exchange; }
+  #closing;
+  #shutdown;
+  constructor(exchange, shutdown = send => send()) {
+    this.exchange = exchange;
+    this.#shutdown = shutdown;
+  }
   request(op, params = {}) {
+    if (op === 'close') return this.#closing ??= this.#shutdown(() => this.#enqueue(op, params));
+    if (this.#closing) return Promise.reject(new Error('Environment is closed'));
+    return this.#enqueue(op, params);
+  }
+  #enqueue(op, params) {
     const id = ++this.#id;
     let message, serializationError;
     const result = this.#pending.then(async () => {
@@ -59,21 +69,18 @@ export function connectStdio(dir, { command = process.execPath, args = [defaultC
   let fault;
   child.on('error', (error) => { fault = error; });
   child.stdin.on('error', (error) => { fault = error; });
-  const client = new GAClient(async (message) => {
+  const ended = new Promise((resolve) => child.once('close', resolve));
+  return new GAClient(async (message) => {
     if (fault) throw fault;
     child.stdin.write(message + '\n');
     const { value, done } = await iterator.next();
     if (done) throw fault || new Error('Environment process exited');
     return JSON.parse(value);
-  });
-  const close = client.close.bind(client);
-  const ended = new Promise((resolve) => child.once('close', resolve));
-  client.close = async () => {
+  }, async (send) => {
     if (child.exitCode === null && child.signalCode === null) {
-      try { await close(); }
+      try { await send(); }
       finally { child.stdin.end(); }
     }
     await ended;
-  };
-  return client;
+  });
 }

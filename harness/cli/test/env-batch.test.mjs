@@ -12,6 +12,25 @@ const v2 = new URL('fixtures/env-v2/', import.meta.url);
 const item = (env, params) => ({ env, params });
 
 for (const transport of ['stdio', 'http']) {
+  test(`${transport} closes once after queued work and refuses later requests`, async () => {
+    const root = transport === 'http' ? await loadEnv(market) : null;
+    const server = root ? await serveHTTP(root) : null;
+    const client = server ? connectHTTP(server.url) : connectStdio(market);
+    try {
+      const reset = client.reset({ seed: 100004, split: 'train', difficulty: 3 });
+      const [start] = await Promise.all([
+        reset, client.close(), client.close(), client.request('close'),
+        assert.rejects(client.describe(), /Environment is closed/),
+      ]);
+      assert.deepEqual(start.legal.map(({ id }) => id), ['crate-half', 'crate-full', 'open']);
+      await client.close();
+      await assert.rejects(client.describe(), /Environment is closed/);
+    } finally {
+      await server?.close();
+      root?.close();
+    }
+  });
+
   test(`${transport} reports the request size limit and keeps the queue usable`, async () => {
     const root = transport === 'http' ? await loadEnv(market) : null;
     const server = root ? await serveHTTP(root) : null;
