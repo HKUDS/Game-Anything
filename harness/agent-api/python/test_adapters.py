@@ -238,6 +238,20 @@ class VecEnvTests(unittest.TestCase):
             env.close()
         self.assertTrue(all(worker._closed for worker in env.workers))
 
+    def test_close_after_a_worker_exits_does_not_raise(self):
+        env = VecEnv(MARKET, 2)
+        env.reset(seeds=[100001, 100002], options={"split": "train", "difficulty": 3})
+        env.workers[0]._process.kill()
+        env.workers[0]._process.wait()
+        env.close()
+        self.assertTrue(all(worker._closed for worker in env.workers))
+        with self.assertRaisesRegex(RuntimeError, "VecEnv is closed"):
+            env.step(["open", "open"])
+        with self.assertRaisesRegex(RuntimeError, "VecEnv is closed"):
+            env.step_selected({})
+        with self.assertRaisesRegex(RuntimeError, "VecEnv is closed"):
+            env.reset_selected({})
+
 
 class GymnasiumTests(unittest.TestCase):
     def test_registration_checker_and_vector_batch(self):

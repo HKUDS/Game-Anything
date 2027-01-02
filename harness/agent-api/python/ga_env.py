@@ -181,7 +181,10 @@ class Env:
     def _stop_process(self):
         if self._process is None:
             return
-        self._process.stdin.close()
+        try:
+            self._process.stdin.close()
+        except OSError:
+            pass
         try:
             self._process.wait(timeout=3)
         except subprocess.TimeoutExpired:
@@ -195,6 +198,11 @@ class Env:
             return
         try:
             self.request("close")
+        except OSError:
+            pass
+        except RuntimeError as error:
+            if str(error) != "Environment worker exited":
+                raise
         finally:
             self._closed = True
             self._stop_process()
@@ -223,7 +231,12 @@ class VecEnv:
             self.close()
             raise
 
+    def _check_open(self):
+        if self._closed:
+            raise RuntimeError("VecEnv is closed")
+
     def _map(self, function, values):
+        self._check_open()
         if len(values) != len(self.workers):
             raise ValueError("Pass one input per worker")
         return list(self._pool.map(function, self.workers, values))
@@ -246,6 +259,7 @@ class VecEnv:
         returns (observation, info) or raises the task error, such as a seed
         outside the requested split. Resolve it before stepping that worker.
         """
+        self._check_open()
         selected = self._prepare_selected(resets, "reset")
         for index, _, params in selected:
             if not isinstance(params, dict) or params.keys() - {"seed", "options"}:
@@ -265,6 +279,7 @@ class VecEnv:
         steps. Negative indices are allowed, but two indices must not select
         the same worker.
         """
+        self._check_open()
         selected = self._prepare_selected(actions, "step")
         return {index: self._pool.submit(worker.step, action) for index, worker, action in selected}
 
