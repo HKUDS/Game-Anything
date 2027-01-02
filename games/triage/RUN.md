@@ -4,6 +4,9 @@ From the Game-Anything checkout, run `node harness/cli/ga.mjs serve games/triage
 Add `?lang=en` or `?lang=zh-CN` to pick the language (the 中文 / EN button switches it mid-shift), and
 `?seed=7` for a different night. `?fast=1` skips animation for agents.
 
+**Challenge a friend** on the result screen makes a link to the same night with your score to beat
+(`?seed=7&beat=12`). On a phone it opens the share sheet; elsewhere it copies the link.
+
 You are the triage nurse on a night shift. Walk-ins sit in the lit chair one at a time. Tap the yellow
 **Assess patient** tag to hear what is wrong and read the likely orders. Then clip a wristband with the
 five-level emergency triage algorithm (ESI v5):
@@ -39,6 +42,8 @@ a triage training tool. Rules source: the emergency nursing association, *the tr
 
 在 Game-Anything 仓库运行 `node harness/cli/ga.mjs serve games/triage`，打开终端显示的链接。网址末尾加
 `?lang=zh-CN` 或 `?lang=en` 选择语言（游戏中的 中文 / EN 按钮可随时切换），`?seed=7` 换一个夜班。
+
+结算页的「向好友发起挑战」会生成同一夜班的链接，并带上你的成绩（`?seed=7&beat=12`）。手机上打开系统分享，其他设备复制链接。
 
 你是夜班分诊护士。来诊的人一个个坐到灯下的椅子上。点黄色的「查看患者」，听他说哪里不舒服，看预计医嘱。
 然后按急诊严重度指数（ESI 第5版）夹腕带：
