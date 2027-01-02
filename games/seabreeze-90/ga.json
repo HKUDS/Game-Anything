@@ -1,0 +1,190 @@
+{
+  "id": "seabreeze-90",
+  "title": "90 Days in Seabreeze",
+  "subtitle": "Write a pocket guide to the lighthouse. Get your guests past a road closure and onto the last ferry.",
+  "titleZh": "海风镇的90天",
+  "entry": "game/index.html",
+  "version": "1.0.1",
+  "domain": "English directions, source checking and field testing",
+  "genre": {
+    "en": "Branching travel story",
+    "zh-CN": "分支叙事与路线解谜"
+  },
+  "minutes": 8,
+  "contributors": [
+    {
+      "name": "p33333333333333l",
+      "url": "https://github.com/p33333333333333l"
+    }
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "catalogue": {
+    "setting": "seabreeze-harbour",
+    "era": "present-day",
+    "coreVerb": "draft-test-detour",
+    "layout": "panorama-and-journal",
+    "paletteFamily": "seafoam-sunflower"
+  },
+  "i18n": {
+    "locales": [
+      "zh-CN",
+      "en"
+    ],
+    "default": "zh-CN",
+    "dir": "game/i18n",
+    "copy": {
+      "zh-CN": {
+        "domain": "英语指路和信息核验",
+        "pitch": "给旅店画一张英文路线图，带客人绕开断路，赶上末班船。"
+      },
+      "en": {
+        "domain": "English directions and source checking",
+        "pitch": "Write a pocket guide to the lighthouse. Get your guests past a road closure and onto the last ferry."
+      }
+    }
+  },
+  "play": {
+    "mode": "finite",
+    "steps": [
+      {
+        "click": "[data-do=\"pick\"][data-id=\"0\"]",
+        "expect": "下午要认路，出门前先看看精力还剩多少。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "一双空着的雨靴"
+      },
+      {
+        "click": "[data-do=\"pick\"][data-id=\"2\"]",
+        "expect": "想请人一起试走，先把上次失约的事说开。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "第一位问路的客人"
+      },
+      {
+        "click": "[data-do=\"pick\"][data-id=\"0\"]",
+        "expect": "把自己卡住的地方录下来，下次试走就知道该听哪一句。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "灯塔怎么走？"
+      },
+      {
+        "click": "[data-do=\"tile\"][data-id=\"1\"]",
+        "expect": "Turn right …"
+      },
+      {
+        "click": "[data-do=\"tile\"][data-id=\"2\"]",
+        "expect": "把地标接在 at 后面，听的人才知道在哪儿转。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "一封长邮件"
+      },
+      {
+        "click": "[data-do=\"pick\"][data-id=\"2\"]",
+        "expect": "挑路线的毛病用不着房号。这里的 AI 回复是虚构的。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "三份船期表"
+      },
+      {
+        "click": "[data-do=\"pick\"][data-id=\"1\"]",
+        "expect": "记下发布人和季节。等到换班次时，就知道该查哪里了。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "书店的明信片"
+      },
+      {
+        "click": "[data-do=\"tile\"][data-id=\"0\"]",
+        "expect": "Turn left …"
+      },
+      {
+        "click": "[data-do=\"tile\"][data-id=\"3\"]",
+        "expect": "原来的路口和方向都变了，句子的骨架还能用。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "打烊后的五分钟"
+      },
+      {
+        "click": "[data-do=\"pick\"][data-id=\"1\"]",
+        "expect": "给下一次练习定个小到今晚或明早就能做的目标。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "蓝雨棚下见"
+      },
+      {
+        "click": "[data-do=\"pick\"][data-id=\"1\"]",
+        "expect": "别替试走的人指路。记下他们停在哪儿，那就是下次要改的地方。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "最后一道闸门"
+      },
+      {
+        "click": "[data-do=\"pick\"][data-id=\"2\"]",
+        "expect": "船票上有两个时间。要赶船，得先赶在闸门关上之前。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "柜台空出了一角"
+      },
+      {
+        "click": "[data-do=\"pick\"][data-id=\"2\"]",
+        "expect": "在读者出门前把能用的那一页交到他手上。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "抽屉里的两张图"
+      },
+      {
+        "click": "[data-do=\"pick\"][data-id=\"2\"]",
+        "expect": "对照两次指路的记录，看看哪个路口仍说不清。"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "暴雨过后"
+      },
+      {
+        "click": "[data-do=\"tile\"][data-id=\"1\"]",
+        "expect": "Turn right …"
+      },
+      {
+        "click": "[data-do=\"tile\"][data-id=\"3\"]",
+        "expect": "把这次绕行和第一条近路对照一下。什么变了？"
+      },
+      {
+        "click": "[data-do=\"next\"]",
+        "expect": "海风领航员"
+      },
+      {
+        "click": "[data-do=\"reset\"]",
+        "expect": "要重新开始吗？"
+      },
+      {
+        "click": "[data-do=\"confirm\"]",
+        "expect": "夜车到站了"
+      }
+    ]
+  },
+  "cover": "game/assets/cover.webp",
+  "engine": "plain",
+  "license": {
+    "code": "MIT",
+    "file": "LICENSE"
+  },
+  "contentRating": "everyone",
+  "original": true
+}

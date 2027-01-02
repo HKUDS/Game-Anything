@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "bay.png",
+      "kind": "background",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "bolt.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "book.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "bot.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "cat.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "figtree.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "license": "OFL-1.1",
+        "author": "The Figtree Project Authors",
+        "url": "https://github.com/erikdkennedy/figtree"
+      }
+    },
+    {
+      "path": "flag.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "heart.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "hearttip.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "hero.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "leaf.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "logo.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "mail.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "map.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "moon.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "night.png",
+      "kind": "background",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "note.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "park.png",
+      "kind": "background",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "phone.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "pixel.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "license": "OFL-1.1",
+        "author": "TakWolf and Fusion Pixel contributors",
+        "url": "https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10"
+      }
+    },
+    {
+      "path": "rice.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "star.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "sun.png",
+      "kind": "icon",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "sunset.png",
+      "kind": "background",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "cover.webp",
+      "kind": "ui",
+      "source": {
+        "kind": "code",
+        "author": "p33333333333333l",
+        "license": "MIT",
+        "tool": "ga pack"
+      }
+    }
+  ]
+}

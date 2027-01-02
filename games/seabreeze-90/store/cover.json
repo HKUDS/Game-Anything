@@ -1,0 +1,44 @@
+{
+  "title": {
+    "zh-CN": "海风镇的90天",
+    "en": "90 Days in Seabreeze"
+  },
+  "font": {
+    "file": "game/assets/pixel.woff2",
+    "family": "Seabreeze Pixel",
+    "weight": 400
+  },
+  "colors": {
+    "fill": [
+      "#fffbe2",
+      "#ffdb66"
+    ],
+    "rim": "#242c3b",
+    "stroke": "#e79445",
+    "shade": "#273449",
+    "scrim": "#263c53"
+  },
+  "logo": {
+    "scrim": 0.22,
+    "tracking": 0.02,
+    "box": {
+      "16x9": [
+        0.08,
+        0.04,
+        0.92,
+        0.34
+      ],
+      "3x4": [
+        0.05,
+        0.04,
+        0.95,
+        0.28
+      ]
+    }
+  },
+  "registrySource": {
+    "kind": "code",
+    "author": "p33333333333333l",
+    "license": "MIT"
+  }
+}
