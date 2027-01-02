@@ -75,7 +75,7 @@
     "modes/guided/style-packs",
     "modes/guided/starters",
     "harness/README.md",
-    "{README_zh,README_tr,README_pt-BR,README_ko,CONTRIBUTING,CHANGELOG,SECURITY,THIRD_PARTY_NOTICES}.md",
+    "{README_zh,README_tr,README_pt-BR,README_ko,README_ja,CONTRIBUTING,CHANGELOG,SECURITY,THIRD_PARTY_NOTICES}.md",
     "CITATION.cff",
     "site.json",
     ".github/ISSUE_TEMPLATE",
