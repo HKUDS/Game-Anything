@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>临界轨道</title>
+<style>
+body{background:#03050b;margin:0;color:#fff9ec;font:14px system-ui}canvas{width:100%;height:100dvh;display:block;touch-action:none;cursor:move}div,button{position:absolute;left:4vw}div{top:6vh;pointer-events:none}small{letter-spacing:.42em}h1{letter-spacing:.18em;font:400 clamp(26px,3vw,50px) serif;margin:6px 0}button{bottom:6vh;padding:10px 20px;color:inherit;border:1px solid #ffc58f;background:#150d11aa;cursor:pointer}
+</style><canvas></canvas><div><small>UMBRA / 09</small><h1>临界轨道</h1>拖动改变观测角度</div><button>近掠</button>
+<script type=module>
+import {create} from './index.mjs'
+const c=document.querySelector('canvas'),b=document.querySelector('button'),art=create(c)
+const gl=c.getContext('webgl2'),ext=gl.getExtension('WEBGL_debug_renderer_info')
+const software=ext&&/swiftshader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
+function size(){c.width=Math.min(innerWidth*devicePixelRatio,software?480:1600);c.height=Math.min(1000,c.width*innerHeight/innerWidth)}
+onresize=size;size()
+b.onclick=()=>b.textContent=art.action()?'撤离':'近掠'
+c.onpointermove=e=>{if(e.buttons)art.walk(e.clientX/innerWidth,e.clientY/innerHeight)}
+let last=0
+function step(ms){art.draw(Math.min(.1,(ms-last)/1000));last=ms;requestAnimationFrame(step)}
+requestAnimationFrame(step)
+</script></html>

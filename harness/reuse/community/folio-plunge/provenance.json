@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-plunge",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-plunge/index.mjs",
+  "sha256": "bcf48a9bd741d9cd01f3cf70dc5f1f4544eb708b4cc1108c9cf5e27ec8256b9d",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "a1eaaacf66cc2f94c4493b9dd06c5d38dc80285232252050396c56ab865603e0",
+    "index.mjs": "bcf48a9bd741d9cd01f3cf70dc5f1f4544eb708b4cc1108c9cf5e27ec8256b9d",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

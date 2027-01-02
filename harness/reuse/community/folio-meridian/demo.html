@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>子午星室</title>
+<style>
+body{margin:0;color:#ffe8b3;background:radial-gradient(ellipse at 54% 45%,#52405c,#12192e 53%,#070814);font:13px system-ui}canvas{width:100%;height:100dvh;display:block;touch-action:none;cursor:grab}header,nav{position:fixed;left:4vw}header{top:6vh;pointer-events:none}nav{bottom:5vh}h1{font:600 clamp(22px,3.4vw,48px) serif;letter-spacing:.14em;margin:6px 0}small{letter-spacing:.36em}button{cursor:pointer;background:#0c1223ca;border:1px solid #dbaf68;color:inherit;padding:10px 16px}
+</style>
+<canvas></canvas><header><small>MERIDIAN</small><h1>子午星室</h1>拖动环视 · 滚轮查看细节</header>
+<nav><button>拆解</button> <button>逆行</button> <button>停表</button></nav>
+<script type=module>
+import * as T from '../../../assets/three/three.module.js'
+import {create} from './index.mjs'
+const canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,100),art=create(T)
+scene.add(art.object)
+const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info'),soft=ext&&/swiftshader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.94
+const env=new Float32Array(256*128*4)
+for(let i=0;i<32768;i++){
+ const u=i%256/256,v=Math.floor(i/256)/128
+ const light=(a,b,w,h)=>Math.exp(-(((u-a)/w)**6+((v-b)/h)**6))
+ const gold=light(.21,.66,.05,.22)*5+light(.81,.54,.025,.21)*8
+ const sky=light(.57,.71,.1,.09)*4+.41*v
+ env.set([gold+sky*.5,gold*.65+sky*.7,gold*.4+sky,1],i*4)
+}
+scene.environment=new T.DataTexture(env,256,128,T.RGBAFormat,T.FloatType)
+scene.environment.mapping=T.EquirectangularReflectionMapping;scene.environment.needsUpdate=true
+scene.add(new T.HemisphereLight(0xffe7c0,0x7383ef,.64))
+for(const [x,y,z,color,k] of [[-4,8,5,0xffce97,2.7],[3,4,-6,0x70bbff,5]]){
+ const l=new T.DirectionalLight(color,k);l.position.set(x,y,z);scene.add(l)
+}
+const xyz=[]
+for(let i=0;i<4300;i++){
+ const r=22+10*Math.abs(Math.cos(i*123.341))
+ xyz.push(r*Math.cos(i*7),r*Math.sin(i*94.81349),r*Math.sin(i*7))
+}
+const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+const stars=new T.Points(geom,new T.PointsMaterial({size:.052,color:0xe0f4ff}));scene.add(stars)
+const stamp=document.createElement('canvas');stamp.width=stamp.height=128
+const c=stamp.getContext('2d'),l=c.createRadialGradient(64,64,0,64,64,64)
+l.addColorStop(0,'#ffbe60');l.addColorStop(.31,'#ff782e55');l.addColorStop(1,'#ff6c2100');c.fillStyle=l;c.fillRect(0,0,128,128)
+const glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(stamp),blending:T.AdditiveBlending,depthWrite:false}))
+glow.scale.setScalar(3.9);art.object.getObjectByProperty('isPointLight',true).parent.add(glow)
+let pull=0,open=false,a=.25,h=.48,z=1,last=0,drag,rate=1,stop=false
+function frame(t){
+ const dt=Math.min(.1,(t-last)*.001);last=t
+ pull+=(Number(open)-pull)*(1-Math.exp(-dt*6));art.update(dt);stars.rotation.y+=dt*.012
+ const r=(16.3+pull*3.8)*Math.max(1,1.23/camera.aspect)/z
+ camera.position.set(r*Math.sin(a)*Math.cos(h),2.25+r*Math.sin(h),r*Math.cos(a)*Math.cos(h))
+ camera.lookAt(0,2.25,0);renderer.render(scene,camera);requestAnimationFrame(frame)
+}
+function resize(){
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+ const s=Math.min(soft?560/Math.max(innerWidth,innerHeight):2,devicePixelRatio)
+ renderer.setSize(innerWidth*s,innerHeight*s,false)
+}
+onresize=resize;resize();requestAnimationFrame(frame)
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{if(drag){a-=(e.clientX-drag[0])*.008;h=Math.min(1.5,Math.max(.03,h+.006*(e.clientY-drag[1])));drag=[e.clientX,e.clientY]}}
+canvas.onlostpointercapture=()=>drag=null
+canvas.onwheel=e=>z=Math.min(3.4,Math.max(.7,z*Math.exp(-e.deltaY*.001)))
+const [openBtn,reverse,pause]=document.querySelectorAll('button')
+openBtn.onclick=()=>openBtn.textContent=(open=art.explode())?'合拢':'拆解'
+reverse.onclick=()=>{rate=-rate;art.speed(stop?0:rate);reverse.textContent=rate>0?'逆行':'顺行'}
+pause.onclick=()=>{stop=!stop;art.speed(stop?0:rate);pause.textContent=stop?'启动':'停表'}
+</script></html>

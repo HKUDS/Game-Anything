@@ -53,10 +53,16 @@ test('Folio models animate finite meshes and toggle their action off again', asy
     try {
       model.update(0);
       const initial = pose();
-      assert.equal(model.action(), true, id);
+      const toggle = model.explode ? () => model.explode() : () => model.action();
+      if (model.explode) {
+        model.speed(0);
+        model.update(0.1);
+        assert.deepEqual(pose(), initial, id);
+      }
+      assert.equal(toggle(), true, id);
       for (let frame = 0; frame < 60; frame++) model.update(1 / 60);
       assert.notDeepEqual(pose(), initial, id);
-      assert.equal(model.action(), false, id);
+      assert.equal(toggle(), false, id);
     } finally {
       model.dispose();
     }

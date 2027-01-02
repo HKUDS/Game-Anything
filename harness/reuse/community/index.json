@@ -6504,6 +6504,818 @@
       "sourcePage": "harness/reuse/community/folio-lullaby",
       "provenance": "community/folio-lullaby/provenance.json",
       "demo": "community/folio-lullaby/demo.html"
+    },
+    {
+      "id": "folio-meridian",
+      "kind": "model",
+      "entry": "community/folio-meridian/index.mjs",
+      "description": "子午星室 · 三维 · 天文钟 齿轮 行星仪 orrery",
+      "api": "create(THREE) → {object,update(dt),speed(rate),explode(),dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "拖动环视、滚轮放大，拆解三层轨道，反转传动",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-meridian",
+      "sourceName": "子午星室",
+      "sourcePage": "harness/reuse/community/folio-meridian",
+      "provenance": "community/folio-meridian/provenance.json",
+      "demo": "community/folio-meridian/demo.html"
+    },
+    {
+      "id": "folio-umbra",
+      "kind": "effect",
+      "entry": "community/folio-umbra/index.mjs",
+      "description": "临界轨道 · 光影 · CG 黑洞 引力透镜 吸积盘 black hole shader",
+      "api": "create(canvas) → {draw(dt),walk(u,v),action(),dispose()}",
+      "exampleCall": [
+        "create",
+        "const effect=create(canvas); effect.walk(.54,.4); effect.draw(1/60); // Call effect.dispose() on exit."
+      ],
+      "effect": "拖动改变观测角度，切换近掠与撤离",
+      "dependencies": [
+        "WebGL2"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-umbra",
+      "sourceName": "临界轨道",
+      "sourcePage": "harness/reuse/community/folio-umbra",
+      "provenance": "community/folio-umbra/provenance.json",
+      "demo": "community/folio-umbra/demo.html"
+    },
+    {
+      "id": "folio-persimmon",
+      "kind": "model",
+      "entry": "community/folio-persimmon/index.mjs",
+      "description": "柿子屋药铺 · 三维 · 中药铺 柜台 微缩室内 apothecary",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 打开抽屉 / 收起药材",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-persimmon",
+      "sourceName": "柿子屋药铺",
+      "sourcePage": "harness/reuse/community/folio-persimmon",
+      "provenance": "community/folio-persimmon/provenance.json",
+      "demo": "community/folio-persimmon/demo.html"
+    },
+    {
+      "id": "folio-carousel",
+      "kind": "model",
+      "entry": "community/folio-carousel/index.mjs",
+      "description": "蜜糖旋木 · 三维 · 游乐园 木马 童话 音乐盒 carousel horse",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 开始旋转 / 停靠",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-carousel",
+      "sourceName": "蜜糖旋木",
+      "sourcePage": "harness/reuse/community/folio-carousel",
+      "provenance": "community/folio-carousel/provenance.json",
+      "demo": "community/folio-carousel/demo.html"
+    },
+    {
+      "id": "folio-drawbridge",
+      "kind": "model",
+      "entry": "community/folio-drawbridge/index.mjs",
+      "description": "苔石要塞 · 三维 · 城堡 中世纪 护城河 castle gate",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 放下吊桥 / 升桥",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-drawbridge",
+      "sourceName": "苔石要塞",
+      "sourcePage": "harness/reuse/community/folio-drawbridge",
+      "provenance": "community/folio-drawbridge/provenance.json",
+      "demo": "community/folio-drawbridge/demo.html"
+    },
+    {
+      "id": "folio-greenhouse-cafe",
+      "kind": "model",
+      "entry": "community/folio-greenhouse-cafe/index.mjs",
+      "description": "藤萝咖啡馆 · 三维 · 建筑 微缩街角 咖啡店 cafe awning",
+      "api": "create(THREE) → {object,update(dt),action(),state,dispose()}",
+      "exampleCall": [
+        "create",
+        "const art=create(THREE); scene.add(art.object); art.update(1/60);"
+      ],
+      "effect": "环视、缩放 · 打开遮阳棚 / 收棚",
+      "dependencies": [
+        "Three.js",
+        "WebGL2",
+        "community/atelier/sculpt.mjs",
+        "community/folio-workshop/craft.mjs",
+        "community/folio-workshop/orbit.mjs"
+      ],
+      "previewSteps": [
+        "button:first-of-type",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-greenhouse-cafe",
+      "sourceName": "藤萝咖啡馆",
+      "sourcePage": "harness/reuse/community/folio-greenhouse-cafe",
+      "provenance": "community/folio-greenhouse-cafe/provenance.json",
+      "demo": "community/folio-greenhouse-cafe/demo.html"
+    },
+    {
+      "id": "folio-nephrite",
+      "kind": "effect",
+      "entry": "community/folio-nephrite/index.mjs",
+      "description": "翡翠裂谷 · 光影 · 峡谷 水晶 矿脉 洞穴 crystal cavern CG",
+      "api": "create(canvas) → {draw(dt),walk(u,v),action(),dispose()}",
+      "exampleCall": [
+        "create",
+        "const effect=create(canvas); effect.walk(.54,.4); effect.draw(1/60); // Call effect.dispose() on exit."
+      ],
+      "effect": "移动指针 · 晶体共振 / 冷却",
+      "dependencies": [
+        "WebGL2",
+        "community/folio-cinema/lens.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-nephrite",
+      "sourceName": "翡翠裂谷",
+      "sourcePage": "harness/reuse/community/folio-nephrite",
+      "provenance": "community/folio-nephrite/provenance.json",
+      "demo": "community/folio-nephrite/demo.html"
+    },
+    {
+      "id": "folio-plunge",
+      "kind": "effect",
+      "entry": "community/folio-plunge/index.mjs",
+      "description": "高空跳伞 · 光影 · 云海 高空 体积云 sky dive clouds CG",
+      "api": "create(canvas) → {draw(dt),walk(u,v),action(),dispose()}",
+      "exampleCall": [
+        "create",
+        "const effect=create(canvas); effect.walk(.54,.4); effect.draw(1/60); // Call effect.dispose() on exit."
+      ],
+      "effect": "移动指针 · 加速俯冲 / 滑翔",
+      "dependencies": [
+        "WebGL2",
+        "community/folio-cinema/lens.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-plunge",
+      "sourceName": "高空跳伞",
+      "sourcePage": "harness/reuse/community/folio-plunge",
+      "provenance": "community/folio-plunge/provenance.json",
+      "demo": "community/folio-plunge/demo.html"
+    },
+    {
+      "id": "folio-bismuth",
+      "kind": "effect",
+      "entry": "community/folio-bismuth/index.mjs",
+      "description": "铋晶迷城 · 光影 · 虹彩 台阶 金属 bismuth crystal CG",
+      "api": "create(canvas) → {draw(dt),walk(u,v),action(),dispose()}",
+      "exampleCall": [
+        "create",
+        "const effect=create(canvas); effect.walk(.54,.4); effect.draw(1/60); // Call effect.dispose() on exit."
+      ],
+      "effect": "移动指针 · 晶面生长 / 收缩",
+      "dependencies": [
+        "WebGL2",
+        "community/folio-cinema/lens.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-bismuth",
+      "sourceName": "铋晶迷城",
+      "sourcePage": "harness/reuse/community/folio-bismuth",
+      "provenance": "community/folio-bismuth/provenance.json",
+      "demo": "community/folio-bismuth/demo.html"
+    },
+    {
+      "id": "folio-red-gorge",
+      "kind": "effect",
+      "entry": "community/folio-red-gorge/index.mjs",
+      "description": "锈色峡湾 · 光影 · 峡湾 峭壁 水面 fjord cliffs CG",
+      "api": "create(canvas) → {draw(dt),walk(u,v),action(),dispose()}",
+      "exampleCall": [
+        "create",
+        "const effect=create(canvas); effect.walk(.54,.4); effect.draw(1/60); // Call effect.dispose() on exit."
+      ],
+      "effect": "移动指针 · 落日 / 暮光",
+      "dependencies": [
+        "WebGL2",
+        "community/folio-cinema/lens.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-red-gorge",
+      "sourceName": "锈色峡湾",
+      "sourcePage": "harness/reuse/community/folio-red-gorge",
+      "provenance": "community/folio-red-gorge/provenance.json",
+      "demo": "community/folio-red-gorge/demo.html"
+    },
+    {
+      "id": "folio-oil-lamp",
+      "kind": "music",
+      "entry": "community/folio-oil-lamp/index.mjs",
+      "description": "油灯以北 · 音乐 · 三拍 旧城钢琴 soundtrack harmonic 94 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-oil-lamp",
+      "sourceName": "油灯以北",
+      "sourcePage": "harness/reuse/community/folio-oil-lamp",
+      "provenance": "community/folio-oil-lamp/provenance.json",
+      "demo": "community/folio-oil-lamp/demo.html"
+    },
+    {
+      "id": "folio-semaphore",
+      "kind": "music",
+      "entry": "community/folio-semaphore/index.mjs",
+      "description": "风旗竞速 · 音乐 · 合成器 赛艇 soundtrack ionian 162 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-semaphore",
+      "sourceName": "风旗竞速",
+      "sourcePage": "harness/reuse/community/folio-semaphore",
+      "provenance": "community/folio-semaphore/provenance.json",
+      "demo": "community/folio-semaphore/demo.html"
+    },
+    {
+      "id": "folio-basalt",
+      "kind": "music",
+      "entry": "community/folio-basalt/index.mjs",
+      "description": "火山口哨所 · 音乐 · 重型 金属 低频 soundtrack phrygian 127 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-basalt",
+      "sourceName": "火山口哨所",
+      "sourcePage": "harness/reuse/community/folio-basalt",
+      "provenance": "community/folio-basalt/provenance.json",
+      "demo": "community/folio-basalt/demo.html"
+    },
+    {
+      "id": "folio-prayer",
+      "kind": "music",
+      "entry": "community/folio-prayer/index.mjs",
+      "description": "冰川上的祈愿 · 音乐 · 空灵 女声合成 长线 soundtrack aeolian 59 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-prayer",
+      "sourceName": "冰川上的祈愿",
+      "sourcePage": "harness/reuse/community/folio-prayer",
+      "provenance": "community/folio-prayer/provenance.json",
+      "demo": "community/folio-prayer/demo.html"
+    },
+    {
+      "id": "folio-blacktea",
+      "kind": "music",
+      "entry": "community/folio-blacktea/index.mjs",
+      "description": "冬天的茶会 · 音乐 · 童话 宫廷舞曲 soundtrack ionian 119 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-blacktea",
+      "sourceName": "冬天的茶会",
+      "sourcePage": "harness/reuse/community/folio-blacktea",
+      "provenance": "community/folio-blacktea/provenance.json",
+      "demo": "community/folio-blacktea/demo.html"
+    },
+    {
+      "id": "folio-copperwind",
+      "kind": "music",
+      "entry": "community/folio-copperwind/index.mjs",
+      "description": "雁过铜关 · 音乐 · 民乐 双簧管 战鼓 soundtrack gong 106 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-copperwind",
+      "sourceName": "雁过铜关",
+      "sourcePage": "harness/reuse/community/folio-copperwind",
+      "provenance": "community/folio-copperwind/provenance.json",
+      "demo": "community/folio-copperwind/demo.html"
+    },
+    {
+      "id": "folio-glasshouse",
+      "kind": "music",
+      "entry": "community/folio-glasshouse/index.mjs",
+      "description": "春日玻璃房 · 音乐 · 印象派 钢琴 柔和 六拍 soundtrack lydian 78 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-glasshouse",
+      "sourceName": "春日玻璃房",
+      "sourcePage": "harness/reuse/community/folio-glasshouse",
+      "provenance": "community/folio-glasshouse/provenance.json",
+      "demo": "community/folio-glasshouse/demo.html"
+    },
+    {
+      "id": "folio-torchlit",
+      "kind": "music",
+      "entry": "community/folio-torchlit/index.mjs",
+      "description": "盗火节 · 音乐 · 拉丁 切分 打击乐 soundtrack harmonic 124 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-torchlit",
+      "sourceName": "盗火节",
+      "sourcePage": "harness/reuse/community/folio-torchlit",
+      "provenance": "community/folio-torchlit/provenance.json",
+      "demo": "community/folio-torchlit/demo.html"
+    },
+    {
+      "id": "folio-icepath",
+      "kind": "music",
+      "entry": "community/folio-icepath/index.mjs",
+      "description": "玉阶听雪 · 音乐 · 国风 竹笛 古琴 雪山 soundtrack gong 71 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-icepath",
+      "sourceName": "玉阶听雪",
+      "sourcePage": "harness/reuse/community/folio-icepath",
+      "provenance": "community/folio-icepath/provenance.json",
+      "demo": "community/folio-icepath/demo.html"
+    },
+    {
+      "id": "folio-oracle",
+      "kind": "music",
+      "entry": "community/folio-oracle/index.mjs",
+      "description": "谕言之泉 · 音乐 · 圣歌 光明 神圣 殿堂 soundtrack ionian 67 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-oracle",
+      "sourceName": "谕言之泉",
+      "sourcePage": "harness/reuse/community/folio-oracle",
+      "provenance": "community/folio-oracle/provenance.json",
+      "demo": "community/folio-oracle/demo.html"
+    },
+    {
+      "id": "folio-canyon-run",
+      "kind": "music",
+      "entry": "community/folio-canyon-run/index.mjs",
+      "description": "破风峡谷 · 音乐 · 吉他 竞速 摇滚 soundtrack mixolydian 155 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-canyon-run",
+      "sourceName": "破风峡谷",
+      "sourcePage": "harness/reuse/community/folio-canyon-run",
+      "provenance": "community/folio-canyon-run/provenance.json",
+      "demo": "community/folio-canyon-run/demo.html"
+    },
+    {
+      "id": "folio-stargazer",
+      "kind": "music",
+      "entry": "community/folio-stargazer/index.mjs",
+      "description": "屋顶看彗星 · 音乐 · 慢拍 氛围 电钢琴 soundtrack lydian 64 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-stargazer",
+      "sourceName": "屋顶看彗星",
+      "sourcePage": "harness/reuse/community/folio-stargazer",
+      "provenance": "community/folio-stargazer/provenance.json",
+      "demo": "community/folio-stargazer/demo.html"
+    },
+    {
+      "id": "folio-gravel",
+      "kind": "music",
+      "entry": "community/folio-gravel/index.mjs",
+      "description": "黄昏马车 · 音乐 · 西部 公路 牛仔 soundtrack mixolydian 109 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-gravel",
+      "sourceName": "黄昏马车",
+      "sourcePage": "harness/reuse/community/folio-gravel",
+      "provenance": "community/folio-gravel/provenance.json",
+      "demo": "community/folio-gravel/demo.html"
+    },
+    {
+      "id": "folio-bubblegum",
+      "kind": "music",
+      "entry": "community/folio-bubblegum/index.mjs",
+      "description": "棉花糖星球 · 音乐 · 电子 甜美 合成舞曲 soundtrack ionian 128 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-bubblegum",
+      "sourceName": "棉花糖星球",
+      "sourcePage": "harness/reuse/community/folio-bubblegum",
+      "provenance": "community/folio-bubblegum/provenance.json",
+      "demo": "community/folio-bubblegum/demo.html"
+    },
+    {
+      "id": "folio-spire",
+      "kind": "music",
+      "entry": "community/folio-spire/index.mjs",
+      "description": "空塔回音 · 音乐 · 空灵 遗迹 八音琴 五拍 soundtrack aeolian 76 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-spire",
+      "sourceName": "空塔回音",
+      "sourcePage": "harness/reuse/community/folio-spire",
+      "provenance": "community/folio-spire/provenance.json",
+      "demo": "community/folio-spire/demo.html"
+    },
+    {
+      "id": "folio-overload",
+      "kind": "music",
+      "entry": "community/folio-overload/index.mjs",
+      "description": "回路过载 · 音乐 · 工业 机关 动作 七拍 soundtrack phrygian 151 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-overload",
+      "sourceName": "回路过载",
+      "sourcePage": "harness/reuse/community/folio-overload",
+      "provenance": "community/folio-overload/provenance.json",
+      "demo": "community/folio-overload/demo.html"
+    },
+    {
+      "id": "folio-orchard",
+      "kind": "music",
+      "entry": "community/folio-orchard/index.mjs",
+      "description": "桔梗果园 · 音乐 · 田园 轻快三拍 手风琴 soundtrack ionian 114 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-orchard",
+      "sourceName": "桔梗果园",
+      "sourcePage": "harness/reuse/community/folio-orchard",
+      "provenance": "community/folio-orchard/provenance.json",
+      "demo": "community/folio-orchard/demo.html"
+    },
+    {
+      "id": "folio-ripple-stone",
+      "kind": "music",
+      "entry": "community/folio-ripple-stone/index.mjs",
+      "description": "漂石记 · 音乐 · 仙境 古琴 瀑布 soundtrack hirajoshi 89 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-ripple-stone",
+      "sourceName": "漂石记",
+      "sourcePage": "harness/reuse/community/folio-ripple-stone",
+      "provenance": "community/folio-ripple-stone/provenance.json",
+      "demo": "community/folio-ripple-stone/demo.html"
+    },
+    {
+      "id": "folio-kite-chase",
+      "kind": "music",
+      "entry": "community/folio-kite-chase/index.mjs",
+      "description": "风筝追逐战 · 音乐 · 管弦 乐园 追逐 soundtrack ionian 146 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-kite-chase",
+      "sourceName": "风筝追逐战",
+      "sourcePage": "harness/reuse/community/folio-kite-chase",
+      "provenance": "community/folio-kite-chase/provenance.json",
+      "demo": "community/folio-kite-chase/demo.html"
+    },
+    {
+      "id": "folio-tinroof",
+      "kind": "music",
+      "entry": "community/folio-tinroof/index.mjs",
+      "description": "铁皮屋顶 · 音乐 · 手鼓 爵士 拍手 放克 soundtrack dorian 118 BPM",
+      "api": "create(rate=24000) → {play(ctx,offset),duration,events,left,right}",
+      "exampleCall": [
+        "create",
+        "const music=create(); const source=music.play(context); // source.stop() on scene exit"
+      ],
+      "effect": "播放或点谱面跳转，循环立体声",
+      "dependencies": [
+        "Web Audio",
+        "community/folio-studio/studio.mjs",
+        "community/folio-studio/player.mjs"
+      ],
+      "previewSteps": [
+        "button",
+        900
+      ],
+      "license": "MIT",
+      "sourceId": "local-folio-tinroof",
+      "sourceName": "铁皮屋顶",
+      "sourcePage": "harness/reuse/community/folio-tinroof",
+      "provenance": "community/folio-tinroof/provenance.json",
+      "demo": "community/folio-tinroof/demo.html"
     }
   ]
 }

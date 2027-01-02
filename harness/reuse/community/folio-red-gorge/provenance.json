@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-red-gorge",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-red-gorge/index.mjs",
+  "sha256": "37474f6bb52a545d90a68e5428dcdff514040ad954a6db074e8cb85f7bd91687",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "9d7a386ac82732b376a498faa25da2e7ee158ec654b15dcfffa6c292eb5f3634",
+    "index.mjs": "37474f6bb52a545d90a68e5428dcdff514040ad954a6db074e8cb85f7bd91687",
+    "../folio-cinema/lens.mjs": "333c203f5f13964388bdf36e7be2c427c52cc4ade6ce9cba167edef7a97371a0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-stargazer",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-stargazer/index.mjs",
+  "sha256": "9aa04469c8e1589b91f37b13128300989122bddb360a7d40ed39569eb83dd9db",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "58db8662bc7e4da12c74b81ac24d0c234e6c910e001d1280917e898cb8268198",
+    "index.mjs": "9aa04469c8e1589b91f37b13128300989122bddb360a7d40ed39569eb83dd9db",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

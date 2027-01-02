@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-semaphore",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-semaphore/index.mjs",
+  "sha256": "cdcfa145360e651db22fa8d857c69e227ee1d380d303716012699ebb25009553",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "d93e1fcc43f14fbca01ebe53dfa14775a59a61688fa3ba75983c05508fd37473",
+    "index.mjs": "cdcfa145360e651db22fa8d857c69e227ee1d380d303716012699ebb25009553",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

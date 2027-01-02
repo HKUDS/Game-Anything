@@ -1,0 +1,13 @@
+{
+  "id": "local-folio-meridian",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-meridian/index.mjs",
+  "sha256": "9af5c7113496518f480d422a1a886838850a21328e7a8a56a425a13aeaf47f33",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "14149c16f4af916704252e11ebcaa65ed2ebc43266eb2e2accfe072c3b58a2f8",
+    "index.mjs": "9af5c7113496518f480d422a1a886838850a21328e7a8a56a425a13aeaf47f33",
+    "../atelier/sculpt.mjs": "63288f84aea12b160dc5263fe1ad486ccf06b5d8f465fc791fdb79a8e36bc788"
+  }
+}

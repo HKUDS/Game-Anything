@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-gravel",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-gravel/index.mjs",
+  "sha256": "222f77dd195cc1419fd37a9eb3e329a5f90efddd1138554fb1a7ace8f886d1b4",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "3a8e394ada684dcedce68d028112d4a74c029e615582c5e08b929b4392233cc7",
+    "index.mjs": "222f77dd195cc1419fd37a9eb3e329a5f90efddd1138554fb1a7ace8f886d1b4",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}

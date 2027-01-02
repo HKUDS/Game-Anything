@@ -1,0 +1,14 @@
+{
+  "id": "local-folio-icepath",
+  "version": "1.0.0",
+  "license": "MIT",
+  "source": "harness/reuse/community/folio-icepath/index.mjs",
+  "sha256": "a4a6a9ca38f13c3d8ac7c48fe640bf2d675155365c86f00ca864c43f4cc064f3",
+  "files": {
+    "LICENSE": "a223c955c7276e23ba990c962b1b506f7e14b95aa721baedd62a9f830b5a9ca8",
+    "demo.html": "fb1258c7c3c02cbf8898f49f0820cc60467dc3966b181d65bb4eb755e0b4ca81",
+    "index.mjs": "a4a6a9ca38f13c3d8ac7c48fe640bf2d675155365c86f00ca864c43f4cc064f3",
+    "../folio-studio/studio.mjs": "ecd73fb90e23f8eda736c648d0e7056c82e6d75c5c010a220ac2d439960ca3cf",
+    "../folio-studio/player.mjs": "6c246378af8caf7333c3107d87863fc2c03fcd49d0e0f2dbc082b4dc3342fdd3"
+  }
+}
